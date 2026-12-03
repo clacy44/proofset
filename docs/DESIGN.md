@@ -178,7 +178,8 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 | `generate/OpenAiImageGenerator.kt` | The second provider (stretch): the same contract against a different API | The same three tests |
 | `hero/HeroResolver.kt` | Supplied asset, else earlier generation, else generate and save, in either hero mode | Supplied asset means the generator is not called; second run reuses; a changed prompt regenerates; `single` generates once per product and `per-ratio` once per ratio; a placeholder is never saved |
 | `localize/Translator.kt` | Interface, plus the Gemini implementation (stretch) | Supplied translation wins; no translator means the language is skipped with a warning |
-| `compose/Composer.kt` | Crop, scrim, message, accent rule, logo | Exact size per ratio; text and logo boxes inside the canvas; a long message wraps and shrinks; a message that cannot fit is an error |
+| `compose/MessageLayout.kt` | Wrap the message into lines and choose the largest font size that fits | One line when short; wraps when long; a smaller font for a very long message; no line too wide; a word is never split; a message that cannot fit is an error |
+| `compose/Composer.kt` | Crop, scrim, accent rule, message, logo | Exact size per ratio; text and logo boxes inside the canvas and the safe area; the hero covers the canvas and is centred; the scrim darkens the picture behind the text |
 | `check/LegalCheck.kt` | Prohibited words in any message | Whole words only, case-insensitive, per-language lists |
 | `check/BrandCheck.kt` | Three checks on the finished pixels | Pass on a normal creative; each check fails on a case built to fail it |
 | `report/Report.kt` | Report data, JSON and HTML writers | JSON round trip; HTML names every creative |
@@ -207,8 +208,8 @@ These three interfaces are the only abstractions. Each exists because there are 
 
 **The composer, step by step**
 1. Scale the hero until it covers the canvas, then crop from the centre.
-2. Draw a dark gradient over the lower part so text stays readable on any image.
-3. Draw the message in the brand font inside the text box. It wraps to at most four lines and the font steps down in size until it fits. If it does not fit at the smallest size, that creative fails with a clear error and is never clipped.
+2. Draw a scrim behind the message: black at 60 percent opacity from the accent rule down to the bottom edge, fading out above it. Even over pure white, that leaves white text above a contrast of 4.5 to 1.
+3. Draw the message in the brand font inside the text box. It wraps to at most four lines and the font steps down in size until it fits. A word is never split across lines. If the message does not fit at the smallest size, that creative fails with a clear error and is never clipped.
 4. Draw a short rule in the brand's accent colour above the message.
 5. Draw the logo badge at the top left, inside the margin.
 6. Return the image together with the text box and the logo box, so the checks know where to look.
