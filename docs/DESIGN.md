@@ -70,7 +70,7 @@ flowchart TD
   H --> I[7. Save creatives and the report]
 ```
 
-Each stage is one function with a narrow input and output, and `Pipeline.kt` calls them in this order, top to bottom. That file is the place to start reading.
+Each stage is one function with a narrow input and output. `Main.kt` loads and validates the inputs (stage 1), because that deals with file paths, and `Pipeline.kt` runs stages 2 to 7 in order, top to bottom. `Pipeline.kt` is the place to start reading.
 
 | # | Stage | Input | Output |
 |---|---|---|---|
@@ -165,8 +165,8 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 
 | File | Job | Tested by |
 |---|---|---|
-| `Main.kt` | Read the flags, build the parts, call the pipeline, print the summary, set the exit code | End-to-end test |
-| `Pipeline.kt` | The seven stages in order | End-to-end test with the placeholder generator |
+| `Main.kt` | Read the flags, load and validate the inputs (stage 1), call the pipeline, print the summary, set the exit code | The example runs and exits 0; a missing flag, an invalid brief and a prohibited word each exit as documented |
+| `Pipeline.kt` | Stages 2 to 7 in order | The exact output files for the example; the legal stop; both hero modes; reuse on a second run; one product failing while the other succeeds |
 | `model/Brief.kt` | `Brief`, `Market`, `Product`, loading and validation | Valid brief; each invalid case; all problems reported together |
 | `model/Brand.kt` | `Brand` as written, `BrandKit` as loaded (logo image, font, colours) | Loads; bad colour or missing logo is a clear error |
 | `model/AspectRatio.kt` | The three ratios, their sizes and folder names | Parse, size, folder name |
@@ -176,8 +176,10 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 | `generate/PlaceholderImageGenerator.kt` | An offline generator: a deterministic image from the prompt | Same prompt gives the same image; correct size |
 | `generate/GeminiImageGenerator.kt` | The real generator: one HTTP call, with retry | Request built correctly; canned response parsed; error statuses mapped. No network in tests. |
 | `generate/Http.kt` | One JSON POST, and the retry rule the providers share | Retries only on no reply, 429 and server errors; at most three attempts |
+| `generate/Generators.kt` | Choose the generator from the flag and the environment | Key or no key, flag or no flag; asking for Gemini without a key is an error |
 | `generate/OpenAiImageGenerator.kt` | The second provider (stretch): the same contract against a different API | The same three tests |
 | `hero/HeroResolver.kt` | Supplied asset, else earlier generation, else generate and save, in either hero mode | Supplied asset means the generator is not called; second run reuses; a changed prompt regenerates; `single` generates once per product and `per-ratio` once per ratio; a placeholder is never saved |
+| `localize/Messages.kt` | The message in each language to produce: English, plus the market's language when the brief supplies it | English always first; a supplied translation is included; English only when there is none |
 | `localize/Translator.kt` | Interface, plus the Gemini implementation (stretch) | Supplied translation wins; no translator means the language is skipped with a warning |
 | `compose/MessageLayout.kt` | Wrap the message into lines and choose the largest font size that fits | One line when short; wraps when long; a smaller font for a very long message; no line too wide; a word is never split; a message that cannot fit is an error |
 | `compose/Composer.kt` | Crop, scrim, accent rule, message, logo | Exact size per ratio; text and logo boxes inside the canvas and the safe area; the hero covers the canvas and is centred; the scrim darkens the picture behind the text |
