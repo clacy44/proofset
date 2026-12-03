@@ -1,0 +1,19 @@
+{
+  "name": "Larkwell",
+  "logo": "logo.png",
+  "font": "fonts/Inter-SemiBold.ttf",
+  "textColor": "#FFFFFF",
+  "accentColor": "#FF7A1A",
+  "imageStyle": "bright natural light, clean background, premium product photography",
+  "prohibitedWords": [
+    "guaranteed",
+    "cure",
+    "free"
+  ],
+  "prohibitedWordsByLocale": {
+    "es-MX": [
+      "garantizado",
+      "gratis"
+    ]
+  }
+}
