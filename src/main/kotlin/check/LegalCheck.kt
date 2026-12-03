@@ -1,8 +1,10 @@
 package io.github.clacy44.creative.check
 
 import io.github.clacy44.creative.model.Brand
+import kotlinx.serialization.Serializable
 
 /** One prohibited word found in one message: which language's message, which word, and the full message text, for the report. */
+@Serializable
 data class LegalFlag(val locale: String, val word: String, val message: String)
 
 /**

@@ -182,7 +182,8 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 | `compose/Composer.kt` | Crop, scrim, accent rule, message, logo | Exact size per ratio; text and logo boxes inside the canvas and the safe area; the hero covers the canvas and is centred; the scrim darkens the picture behind the text |
 | `check/LegalCheck.kt` | Prohibited words in any message | Whole words only, case-insensitive, per-language lists |
 | `check/BrandCheck.kt` | Three checks on the finished pixels | Pass on a normal creative; each check fails on a case built to fail it |
-| `report/Report.kt` | Report data, JSON and HTML writers | JSON round trip; HTML names every creative |
+| `report/Report.kt` | Report data and the JSON writer | JSON round trip; both files written under the campaign folder |
+| `report/ReportHtml.kt` | The report as one self-contained HTML page | Names every creative and product; PASS and FAIL shown; text is escaped; empty sections are left out |
 
 **The seams**
 
