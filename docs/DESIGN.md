@@ -175,6 +175,7 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 | `generate/HeroPrompt.kt` | Build the image prompt from product, audience, market, brand style and the shape being generated | Names the product; always forbids text and logos; asks for space where the message will go |
 | `generate/PlaceholderImageGenerator.kt` | An offline generator: a deterministic image from the prompt | Same prompt gives the same image; correct size |
 | `generate/GeminiImageGenerator.kt` | The real generator: one HTTP call, with retry | Request built correctly; canned response parsed; error statuses mapped. No network in tests. |
+| `generate/Http.kt` | One JSON POST, and the retry rule the providers share | Retries only on no reply, 429 and server errors; at most three attempts |
 | `generate/OpenAiImageGenerator.kt` | The second provider (stretch): the same contract against a different API | The same three tests |
 | `hero/HeroResolver.kt` | Supplied asset, else earlier generation, else generate and save, in either hero mode | Supplied asset means the generator is not called; second run reuses; a changed prompt regenerates; `single` generates once per product and `per-ratio` once per ratio; a placeholder is never saved |
 | `localize/Translator.kt` | Interface, plus the Gemini implementation (stretch) | Supplied translation wins; no translator means the language is skipped with a warning |
@@ -296,7 +297,7 @@ Each one records what was chosen, what was not, why, and what it costs.
 | Brief or brand kit invalid | Every problem listed; exit 2; nothing generated |
 | Prohibited word in a message | Flag listed with word and language; exit 2; nothing generated |
 | No API key for either provider | Placeholder generator, with a warning on the console and in the report |
-| API rate limit, server error or timeout | Retried three times with increasing waits; then that product fails |
+| API rate limit, server error, timeout or no reply | Tried up to three times with increasing waits; then that product fails |
 | API refuses the prompt | That product fails with the provider's reason; the others continue |
 | Message does not fit a ratio | That creative fails with a clear error; the others continue |
 | Supplied hero smaller than the output | Used, with a low-resolution warning in the report |
@@ -352,8 +353,8 @@ One commit per row. Every commit builds and its tests pass.
 | 8 | Composer | Crop, scrim, message, rule, logo |
 | 9 | Brand checks | Three checks |
 | 10 | Report | Data, JSON, HTML |
-| 11 | Pipeline and CLI | The seven stages wired; flags; exit codes; end-to-end test |
-| 12 | Gemini generator | The HTTP call, retry, error mapping |
+| 11 | Gemini generator | The HTTP call, retries, error mapping; not yet wired in |
+| 12 | Pipeline and CLI | Stages 2 to 7 wired; flags; exit codes; the `run` task; end-to-end tests |
 | 13 | Translation (stretch) | Translator interface and Gemini implementation |
 | 14 | OpenAI generator (stretch) | The second provider, shipped only once it has been run with a real key |
 | 15 | README and examples | How to run, example input and output, the two hero modes compared, decisions, limitations |
@@ -380,9 +381,9 @@ Built with Kotlin 2.4 on Gradle 9, targeting JVM 17. Each dependency is added in
 - Console lines state what happened and to which product, in plain text.
 - No file over roughly 150 lines. If one grows past that, it is doing two jobs.
 
-**The Gemini call, as documented on 2026-12-03.** Confirm against the live API reference when implementing.
+**The Gemini call, as documented on 2026-12-03.** The code follows this; the README records the first run against the live service.
 - **Endpoint:** `POST https://generativelanguage.googleapis.com/v1beta/interactions`, with the key in the `x-goog-api-key` header.
-- **Request:** `model`, `input`, and `response_format` with `type: "image"`, `aspect_ratio` and `image_size`.
+- **Request:** `model`, `input`, and `response_format` with `type: "image"`, `mime_type: "image/jpeg"`, `aspect_ratio` and `image_size: "2K"`. The `Api-Revision: 2026-05-20` header is sent as in the documented examples.
 - **Response:** in `steps`, the step of type `model_output` holds `content` blocks; the block of type `image` carries the image as base64 in `data`.
 - **Model:** `gemini-nano-banana-2.1` by default, overridable with `GEMINI_IMAGE_MODEL`.
 - **Watermark:** every generated image carries a SynthID watermark; the README says so.
