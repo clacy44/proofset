@@ -1,0 +1,18 @@
+package io.github.clacy44.creative.generate
+
+import io.github.clacy44.creative.model.AspectRatio
+
+/** The seam between the pipeline and any image provider, so a provider is one new file and tests need no network. */
+interface ImageGenerator {
+    /** Names the generator in the report, for example "gemini" or "placeholder". */
+    val id: String
+
+    /** True only for stand-in output, which must never be saved to the asset library. */
+    val isPlaceholder: Boolean get() = false
+
+    /**
+     * Returns an encoded image (PNG or JPEG) in roughly the shape of [ratio]. A provider that cannot produce
+     * the exact ratio returns its nearest shape, and the composer crops to the exact size later.
+     */
+    suspend fun generate(prompt: String, ratio: AspectRatio): ByteArray
+}
