@@ -1,0 +1,10 @@
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+out/
+output/
+.env
+local.properties
+.DS_Store
