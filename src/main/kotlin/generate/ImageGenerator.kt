@@ -17,8 +17,9 @@ interface ImageGenerator {
     val isPlaceholder: Boolean get() = false
 
     /**
-     * Returns an encoded image (PNG or JPEG) in roughly the shape of [ratio]. A provider that cannot produce
-     * the exact ratio returns its nearest shape, and the composer crops to the exact size later.
+     * Returns an encoded image (PNG or JPEG) in roughly the shape of [ratio] and at least the ratio's output size,
+     * so every later crop is a downscale. A provider that cannot produce the exact ratio returns its nearest shape,
+     * and the composer crops to the exact size.
      */
     suspend fun generate(prompt: String, ratio: AspectRatio): ByteArray
 }

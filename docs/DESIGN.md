@@ -174,8 +174,8 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 | `generate/ImageGenerator.kt` | The generator interface | n/a |
 | `generate/HeroPrompt.kt` | Build the image prompt from product, audience, market, brand style and the shape being generated | Names the product; always forbids text and logos; asks for space where the message will go |
 | `generate/PlaceholderImageGenerator.kt` | An offline generator: a deterministic image from the prompt | Same prompt gives the same image; correct size |
-| `generate/GeminiImageGenerator.kt` | The real generator: one HTTP call, with retry | Request built correctly; canned response parsed; error statuses mapped. No network in tests. |
-| `generate/Http.kt` | One JSON POST, and the retry rule the providers share | Retries only on no reply, 429 and server errors; at most three attempts |
+| `generate/GeminiImageGenerator.kt` | What is Gemini's own: its request body and where the image sits in the reply | Request built correctly; canned response parsed; a reply with no image explained. No network in tests. |
+| `generate/Http.kt` | One JSON POST, the retry rule, and `requestImage`: the steps every HTTP provider shares | Retries only on no reply, 429 and server errors, at most three attempts; a failed status worded in the provider's name; an unreadable reply and bad Base64 each reported |
 | `generate/Generators.kt` | Choose the generator from the flag and the environment | Key or no key, flag or no flag; asking for Gemini without a key is an error |
 | `generate/OpenAiImageGenerator.kt` | The second provider (stretch): the same contract against a different API | The same three tests |
 | `hero/HeroResolver.kt` | Supplied asset, else earlier generation, else generate and save, in either hero mode | Supplied asset means the generator is not called; second run reuses; a changed prompt regenerates; `single` generates once per product and `per-ratio` once per ratio; a placeholder is never saved |

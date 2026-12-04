@@ -6,7 +6,9 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration as JavaDuration
+import java.util.Base64
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.future.await
 import kotlinx.serialization.SerializationException
@@ -18,6 +20,13 @@ import kotlinx.serialization.json.contentOrNull
 
 /** The most characters of a provider's raw reply that an error message or a report line will quote. */
 internal const val MAX_QUOTED_CHARACTERS = 300
+
+/** How long the first retry waits; the second waits twice as long. */
+internal val DEFAULT_RETRY_WAIT = 2.seconds
+
+/** Reads provider replies, ignoring the many fields this code does not use. */
+internal val replyJson = Json { ignoreUnknownKeys = true }
+
 private const val MAX_ATTEMPTS = 3
 private const val CONNECT_TIMEOUT_SECONDS = 20L
 private const val REQUEST_TIMEOUT_SECONDS = 180L
@@ -59,6 +68,33 @@ suspend fun sendWithRetries(wait: Duration, send: suspend () -> HttpReply): Http
 }
 
 private fun HttpReply.isRetryable() = status == 0 || status == 429 || status >= 500
+
+/**
+ * The steps shared by every provider that answers one JSON POST with an inline Base64 image: send with retries,
+ * turn a failed status into an [ImageGenerationException], pull the Base64 text out of the reply body with
+ * [imageData], and decode it. [imageData] throws [SerializationException] for a body it cannot read, which becomes
+ * "could not be read", and [ImageGenerationException] when the reply holds no image, which passes through untouched.
+ */
+internal suspend fun requestImage(
+    provider: String,
+    retryWait: Duration,
+    imageData: (replyBody: String) -> String,
+    send: suspend () -> HttpReply,
+): ByteArray {
+    val reply = sendWithRetries(retryWait, send)
+    if (reply.status != 200) throw ImageGenerationException(failureMessage(provider, reply))
+    // A SerializationException is also an IllegalArgumentException, so each try wraps only the one call it explains.
+    val data = try {
+        imageData(reply.body)
+    } catch (e: SerializationException) {
+        throw ImageGenerationException("$provider sent a reply that could not be read: ${e.message}")
+    }
+    return try {
+        Base64.getDecoder().decode(data)
+    } catch (e: IllegalArgumentException) {
+        throw ImageGenerationException("$provider sent image data that is not valid Base64")
+    }
+}
 
 /**
  * Describes a failed [reply] from [provider]: what went wrong, then the service's own reason. The reason is the
