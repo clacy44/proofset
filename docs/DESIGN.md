@@ -176,8 +176,8 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 | `generate/PlaceholderImageGenerator.kt` | An offline generator: a deterministic image from the prompt | Same prompt gives the same image; correct size |
 | `generate/GeminiImageGenerator.kt` | What is Gemini's own: its request body and where the image sits in the reply | Request built correctly; canned response parsed; a reply with no image explained. No network in tests. |
 | `generate/Http.kt` | One JSON POST, the retry rule, and `requestImage`: the steps every HTTP provider shares | Retries only on no reply, 429 and server errors, at most three attempts; a failed status worded in the provider's name; an unreadable reply and bad Base64 each reported |
-| `generate/Generators.kt` | Choose the generator from the flag and the environment | Key or no key, flag or no flag; asking for Gemini without a key is an error |
-| `generate/OpenAiImageGenerator.kt` | The second provider (stretch): the same contract against a different API | The same three tests |
+| `generate/Generators.kt` | `GeneratorName`, and the choice of generator from the flag and the environment | Key or no key, flag or no flag, for both providers; asking for a provider without its key is an error |
+| `generate/OpenAiImageGenerator.kt` | What is OpenAI's own: its request body, the size it asks for per ratio and where the image sits in the reply | Request has exactly four fields; each size is the exact ratio, a multiple of 16 and at least the output size; canned response parsed. No network in tests. |
 | `hero/HeroResolver.kt` | Supplied asset, else earlier generation, else generate and save, in either hero mode | Supplied asset means the generator is not called; second run reuses; a changed prompt regenerates; `single` generates once per product and `per-ratio` once per ratio; a placeholder is never saved |
 | `localize/Messages.kt` | The message in each language to produce: English, plus the market's language when the brief supplies it | English always first; a supplied translation is included; English only when there is none |
 | `localize/Translator.kt` | Interface, plus the Gemini implementation (stretch) | Supplied translation wins; no translator means the language is skipped with a warning |
@@ -264,7 +264,7 @@ Each one records what was chosen, what was not, why, and what it costs.
 - **Why:** a reviewer runs it with whichever key they hold, or with none. The tests cost nothing and need no network, and adding a provider is one new file with no change to the pipeline.
 - **Keys:** each person uses their own, from an environment variable. A key committed to a public repository is picked up by automated scanners and billed to its owner, so none is included.
 - **Shapes:** a provider that cannot produce exactly 9:16 or 16:9 returns its nearest shape, and the composer's crop does the rest.
-- **Firefly:** the Firefly API is the natural provider for this client and fits the same interface: submit a job, poll its status, download the result. It is not implemented here because its credentials are issued through an Adobe representative on an enterprise contract, and a provider that has never made a real call does not ship.
+- **Firefly:** the Firefly API is the natural provider for this client and fits the same interface: submit a job, poll its status, download the result. It is not implemented here because its credentials are issued through an Adobe representative on an enterprise contract, and a provider that has never made a real call does not ship. It would be one new file in `generate/` and one more `GeneratorName`.
 - **Cost:** placeholder output is not a real ad. The console and the report say so whenever it is used.
 
 **6. Storage is three operations on a key.**
@@ -357,8 +357,8 @@ One commit per row. Every commit builds and its tests pass.
 | 10 | Report | Data, JSON, HTML |
 | 11 | Gemini generator | The HTTP call, retries, error mapping; not yet wired in |
 | 12 | Pipeline and CLI | Stages 2 to 7 wired; flags; exit codes; the `run` task; end-to-end tests |
-| 13 | Translation (stretch) | Translator interface and Gemini implementation |
-| 14 | OpenAI generator (stretch) | The second provider, shipped only once it has been run with a real key |
+| 13 | OpenAI generator | The second provider, released only once it has been run with a real key |
+| 14 | Translation (stretch) | Translator interface and Gemini implementation |
 | 15 | README and examples | How to run, example input and output, the two hero modes compared, decisions, limitations |
 
 ## 13. Dependencies and conventions
@@ -392,8 +392,10 @@ Built with Kotlin 2.4 on Gradle 9, targeting JVM 17. Each dependency is added in
 - **First live run, 2026-12-03:** the example brief produced two 2048 by 2048 JPEGs in 39 seconds, with the request and response as documented above.
 - **Errors:** documented as `{"error": {"message": ...}}`. The live service sends that object wrapped in a one-element array, so both shapes are read.
 
-**The OpenAI call (stretch).** Confirm against the live API reference when implementing.
+**The OpenAI call, as documented on 2026-12-03.** It has not yet been run against the live service.
 - **Endpoint:** `POST https://api.openai.com/v1/images/generations`, with the key as a bearer token.
-- **Request:** `model`, `prompt` and `size`. The sizes on offer are square, landscape and portrait, not exactly 16:9 or 9:16.
+- **Request:** `model`, `prompt`, `size` and `output_format: "jpeg"`. `response_format` is not sent, because these models reject it and always return base64.
+- **Sizes:** 2048x2048, 1152x2048 and 2048x1152. The current models accept any size whose sides are multiples of 16, so each is the exact ratio and at least the output size.
 - **Response:** the image as base64 in `data[0].b64_json`.
-- **Model:** overridable with `OPENAI_IMAGE_MODEL`.
+- **Model:** `gpt-image-2.5-sunburst` by default, overridable with `OPENAI_IMAGE_MODEL`.
+- **Access:** OpenAI's guide says an organisation may need to be verified before the image models can be used.

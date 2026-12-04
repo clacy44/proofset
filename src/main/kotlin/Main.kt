@@ -9,6 +9,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.choice
 import com.github.ajalt.clikt.parameters.types.path
+import io.github.clacy44.creative.generate.GeneratorName
 import io.github.clacy44.creative.generate.ImageGenerator
 import io.github.clacy44.creative.generate.chooseGenerator
 import io.github.clacy44.creative.hero.HeroMode
@@ -27,12 +28,23 @@ private const val EXIT_NOTHING_GENERATED = 2
 class CreativePipelineCommand : CliktCommand(name = "creative-pipeline") {
     private val briefFile by option("--brief", help = "The campaign brief (JSON)").path().required()
     private val brandFile by option("--brand", help = "The brand kit (JSON)").path().default(Path.of("brand/brand.json"))
-    private val assetsFolder by option("--assets", help = "The asset library, one folder per product").path().default(Path.of("assets"))
-    private val outFolder by option("--out", help = "Where creatives and the report are written").path().default(Path.of("output"))
-    private val generatorName by option("--generator", help = "The image generator; default gemini if GEMINI_API_KEY is set, else placeholder")
-        .choice("gemini", "placeholder")
-    private val heroMode by option("--hero", help = "single: one image per product, cropped to each ratio; per-ratio: one image per ratio")
-        .choice("single" to HeroMode.SINGLE, "per-ratio" to HeroMode.PER_RATIO)
+    private val assetsFolder by option(
+        "--assets",
+        help = "The asset library, one folder per product",
+    ).path().default(Path.of("assets"))
+    private val outFolder by option(
+        "--out",
+        help = "Where creatives and the report are written",
+    ).path().default(Path.of("output"))
+    private val generatorName by option(
+        "--generator",
+        help = "The image generator; by default gemini if GEMINI_API_KEY is set, " +
+            "else openai if OPENAI_API_KEY is set, else placeholder",
+    ).choice(GeneratorName.entries.associateBy { it.flag })
+    private val heroMode by option(
+        "--hero",
+        help = "single: one image per product, cropped to each ratio; per-ratio: one image per ratio",
+    ).choice("single" to HeroMode.SINGLE, "per-ratio" to HeroMode.PER_RATIO)
         .default(HeroMode.SINGLE)
 
     override fun run() {
