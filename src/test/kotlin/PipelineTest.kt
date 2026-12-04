@@ -7,7 +7,6 @@ import io.github.clacy44.creative.hero.HeroMode
 import io.github.clacy44.creative.hero.HeroSource
 import io.github.clacy44.creative.model.AspectRatio
 import io.github.clacy44.creative.model.Brief
-import io.github.clacy44.creative.model.loadBrandKit
 import io.github.clacy44.creative.model.loadBrief
 import io.github.clacy44.creative.report.RunReport
 import io.github.clacy44.creative.storage.LocalStorage
@@ -25,7 +24,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 
 private val exampleBrief = loadBrief(Path.of("examples/brief.json"))
-private val brandKit = loadBrandKit(Path.of("brand/brand.json"))
 private const val CITRUS = "citrus-sparkling-water"
 private const val CHOCOLATE = "sea-salt-dark-chocolate"
 
@@ -58,7 +56,7 @@ class PipelineTest {
         brief: Brief = exampleBrief,
         generator: ImageGenerator = PlaceholderImageGenerator(),
         mode: HeroMode = HeroMode.SINGLE,
-    ): RunReport = runBlocking { runPipeline(brief, PipelineConfig(brandKit, assets, output, generator, mode, log = {})) }
+    ): RunReport = runBlocking { runPipeline(brief, PipelineConfig(exampleBrandKit, assets, output, generator, mode, log = {})) }
 
     private fun outputFiles(): Set<String> = Files.walk(dir.resolve("output")).use { paths ->
         paths.filter(Files::isRegularFile).map { dir.resolve("output").relativize(it).joinToString("/") }.toList().toSet()

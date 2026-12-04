@@ -2,52 +2,45 @@ package io.github.clacy44.creative.check
 
 import io.github.clacy44.creative.compose.Composition
 import io.github.clacy44.creative.compose.compose
+import io.github.clacy44.creative.exampleBrandKit
 import io.github.clacy44.creative.model.AspectRatio
 import io.github.clacy44.creative.model.BrandKit
-import io.github.clacy44.creative.model.loadBrandKit
+import io.github.clacy44.creative.solidImage
 import java.awt.Color
 import java.awt.Rectangle
-import java.awt.image.BufferedImage
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private val brand = loadBrandKit(Path.of("brand/brand.json"))
 private const val MESSAGE = "Refresh your everyday"
 private val BLUE_HERO = Color(40, 90, 160) // neither the accent nor the text colour
 
-private fun solid(color: Color): BufferedImage {
-    val image = BufferedImage(400, 300, BufferedImage.TYPE_INT_RGB)
-    val g = image.createGraphics()
-    g.color = color
-    g.fillRect(0, 0, image.width, image.height)
-    g.dispose()
-    return image
-}
+private fun creative(
+    ratio: AspectRatio = AspectRatio.SQUARE,
+    hero: Color = Color.WHITE,
+    kit: BrandKit = exampleBrandKit,
+) = compose(solidImage(hero), ratio, MESSAGE, kit)
 
-private fun creative(ratio: AspectRatio = AspectRatio.SQUARE, hero: Color = Color.WHITE, kit: BrandKit = brand) =
-    compose(solid(hero), ratio, MESSAGE, kit)
+private fun kitWith(textColor: Color = exampleBrandKit.textColor, accentColor: Color = exampleBrandKit.accentColor) =
+    BrandKit(exampleBrandKit.brand, exampleBrandKit.logo, exampleBrandKit.font, textColor, accentColor)
 
-private fun kitWith(textColor: Color = brand.textColor, accentColor: Color = brand.accentColor) =
-    BrandKit(brand.brand, brand.logo, brand.font, textColor, accentColor)
-
-private fun result(name: String, composition: Composition, kit: BrandKit = brand) =
+private fun result(name: String, composition: Composition, kit: BrandKit = exampleBrandKit) =
     brandChecks(composition, kit).single { it.name == name }
 
 class BrandCheckTest {
     @Test
     fun `a normal creative passes all three checks on every ratio`() {
         AspectRatio.entries.forEach { ratio ->
-            val results = brandChecks(creative(ratio, BLUE_HERO), brand)
+            val results = brandChecks(creative(ratio, BLUE_HERO), exampleBrandKit)
             assertTrue(results.all { it.passed }, "$ratio: $results")
         }
     }
 
     @Test
     fun `the results come in the order logo, accent colour, text contrast`() {
-        assertEquals(listOf("logo_present", "brand_color_used", "text_contrast"), brandChecks(creative(), brand).map { it.name })
+        val names = brandChecks(creative(), exampleBrandKit).map { it.name }
+        assertEquals(listOf("logo_present", "brand_color_used", "text_contrast"), names)
     }
 
     @Test
@@ -80,14 +73,14 @@ class BrandCheckTest {
 
     @Test
     fun `each result's detail states the measured number and the limit`() {
-        brandChecks(creative(), brand).forEach {
+        brandChecks(creative(), exampleBrandKit).forEach {
             assertEquals(2, Regex("""\d+\.\d+""").findAll(it.detail).count(), it.detail)
         }
     }
 
     @Test
     fun `text_contrast fails when the text box has no background pixels`() {
-        val composition = Composition(solid(Color.WHITE), Rectangle(0, 0, 10, 10), Rectangle(0, 0, 1, 1))
+        val composition = Composition(solidImage(Color.WHITE), Rectangle(0, 0, 10, 10), Rectangle(0, 0, 1, 1))
         val check = result("text_contrast", composition)
         assertFalse(check.passed)
         assertTrue("no background" in check.detail)

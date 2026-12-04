@@ -1,32 +1,20 @@
 package io.github.clacy44.creative.compose
 
+import io.github.clacy44.creative.exampleBrandKit
 import io.github.clacy44.creative.model.AspectRatio
-import io.github.clacy44.creative.model.loadBrandKit
+import io.github.clacy44.creative.solidImage
 import java.awt.Color
 import java.awt.Rectangle
-import java.awt.image.BufferedImage
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-private val brand = loadBrandKit(Path.of("brand/brand.json"))
 private const val MESSAGE = "Refresh your everyday"
 
-// 400 by 300: smaller than every canvas, and 4:3, a shape none of the ratios has.
-private fun solid(color: Color): BufferedImage {
-    val image = BufferedImage(400, 300, BufferedImage.TYPE_INT_RGB)
-    val g = image.createGraphics()
-    g.color = color
-    g.fillRect(0, 0, image.width, image.height)
-    g.dispose()
-    return image
-}
-
 private fun creative(ratio: AspectRatio, hero: Color = Color.WHITE, message: String = MESSAGE) =
-    compose(solid(hero), ratio, message, brand)
+    compose(solidImage(hero), ratio, message, exampleBrandKit)
 
 class ComposerTest {
     @Test
@@ -67,12 +55,12 @@ class ComposerTest {
 
     @Test
     fun `the hero is centred so both sides are cropped equally`() {
-        val hero = solid(Color.RED)
+        val hero = solidImage(Color.RED)
         val g = hero.createGraphics()
         g.color = Color.BLUE
         g.fillRect(200, 0, 200, 300)
         g.dispose()
-        val image = compose(hero, AspectRatio.SQUARE, MESSAGE, brand).image
+        val image = compose(hero, AspectRatio.SQUARE, MESSAGE, exampleBrandKit).image
         assertEquals(Color.RED.rgb, image.getRGB(520, 0))
         assertEquals(Color.BLUE.rgb, image.getRGB(560, 0))
     }
@@ -82,7 +70,7 @@ class ComposerTest {
         val result = creative(AspectRatio.SQUARE, Color.BLUE)
         val box = result.textBox
         val drawn = (box.x until box.x + box.width).any { x ->
-            (box.y until box.y + box.height).any { y -> result.image.getRGB(x, y) == brand.textColor.rgb }
+            (box.y until box.y + box.height).any { y -> result.image.getRGB(x, y) == exampleBrandKit.textColor.rgb }
         }
         assertTrue(drawn)
     }

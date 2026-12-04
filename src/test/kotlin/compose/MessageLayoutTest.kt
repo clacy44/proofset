@@ -1,15 +1,14 @@
 package io.github.clacy44.creative.compose
 
-import io.github.clacy44.creative.model.loadBrandKit
+import io.github.clacy44.creative.exampleBrandKit
 import java.awt.font.FontRenderContext
 import java.awt.font.TextLayout
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-private val font = loadBrandKit(Path.of("brand/brand.json")).font
+private val font = exampleBrandKit.font
 private const val SHORT_MESSAGE = "Hi"
 private val longMessage = "word ".repeat(30).trim()
 

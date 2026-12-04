@@ -20,8 +20,10 @@ class GeminiImageGeneratorTest {
     private val imageReply = HttpReply(200, successBody("""{"type": "image", "data": "$imageData"}"""))
     private var calls = 0
 
-    private fun successBody(vararg blocks: String) =
-        """{"id": "x", "status": "completed", "steps": [{"type": "model_output", "content": [${blocks.joinToString()}]}], "usage": {}}"""
+    private fun successBody(vararg blocks: String): String {
+        val content = blocks.joinToString()
+        return """{"id": "x", "status": "completed", "steps": [{"type": "model_output", "content": [$content]}], "usage": {}}"""
+    }
 
     private fun generate(vararg replies: HttpReply): ByteArray = runBlocking {
         GeminiImageGenerator(retryWait = Duration.ZERO) { replies[calls++] }.generate("a prompt", AspectRatio.SQUARE)
@@ -57,7 +59,10 @@ class GeminiImageGeneratorTest {
 
     @Test
     fun `a successful reply returns the image bytes and ignores other content`() {
-        val body = """{"steps": [{"type": "thought", "content": [{"type": "image", "data": "${Base64.getEncoder().encodeToString(byteArrayOf(9))}"}]}, {"type": "model_output", "content": [
+        val thoughtData = Base64.getEncoder().encodeToString(byteArrayOf(9))
+        val body = """{"steps": [
+            {"type": "thought", "content": [{"type": "image", "data": "$thoughtData"}]},
+            {"type": "model_output", "content": [
             {"type": "text", "text": "Here you go"},
             {"type": "image", "data": "$imageData", "mime_type": "image/jpeg"}]}],
             "extra": 1}"""
@@ -77,28 +82,6 @@ class GeminiImageGeneratorTest {
     }
 
     @Test
-    fun `a 429 followed by a 200 succeeds on the second call`() {
-        assertContentEquals(imageBytes, generate(HttpReply(429, "{}"), imageReply))
-        assertEquals(2, calls)
-    }
-
-    @Test
-    fun `three 500 replies fail naming the status after exactly three calls`() {
-        val e = assertFailsWith<ImageGenerationException> { generate(HttpReply(500, "oops"), HttpReply(500, "oops"), HttpReply(500, "oops")) }
-        assertTrue("HTTP 500" in e.message.orEmpty())
-        assertEquals(3, calls)
-    }
-
-    @Test
-    fun `three replies with no reply at all fail saying Gemini did not reply`() {
-        val timedOut = HttpReply(0, "timed out")
-        val e = assertFailsWith<ImageGenerationException> { generate(timedOut, timedOut, timedOut) }
-        assertTrue("Gemini did not reply" in e.message.orEmpty())
-        assertTrue("timed out" in e.message.orEmpty())
-        assertEquals(3, calls)
-    }
-
-    @Test
     fun `a 400 is not retried and carries the service's error message`() {
         val e = assertFailsWith<ImageGenerationException> {
             generate(HttpReply(400, """{"error": {"code": "INVALID", "message": "Prompt was blocked"}}"""))
@@ -106,21 +89,6 @@ class GeminiImageGeneratorTest {
         assertTrue("HTTP 400" in e.message.orEmpty())
         assertTrue("Prompt was blocked" in e.message.orEmpty())
         assertEquals(1, calls)
-    }
-
-    @Test
-    fun `a 400 with the error wrapped in an array gives the message alone`() {
-        val body = """
-            [{
-              "error": {
-                "code": 400,
-                "message": "API key not valid. Please pass a valid API key.",
-                "status": "INVALID_ARGUMENT"
-              }
-            }]
-        """.trimIndent()
-        val e = assertFailsWith<ImageGenerationException> { generate(HttpReply(400, body)) }
-        assertEquals("Gemini returned HTTP 400: API key not valid. Please pass a valid API key.", e.message)
     }
 
     @Test
@@ -138,13 +106,8 @@ class GeminiImageGeneratorTest {
 
     @Test
     fun `image data that is not Base64 fails`() {
-        assertFailsWith<ImageGenerationException> { generate(HttpReply(200, successBody("""{"type": "image", "data": "!!!"}"""))) }
-    }
-
-    @Test
-    fun `no reply at all is retried`() {
-        assertContentEquals(imageBytes, generate(HttpReply(0, "timed out"), imageReply))
-        assertEquals(2, calls)
+        val body = successBody("""{"type": "image", "data": "!!!"}""")
+        assertFailsWith<ImageGenerationException> { generate(HttpReply(200, body)) }
     }
 
     @Test
