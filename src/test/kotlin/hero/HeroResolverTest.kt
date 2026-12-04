@@ -10,7 +10,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -148,9 +147,9 @@ class HeroResolverTest {
     }
 
     @Test
-    fun `bytes that are not an image raise an error naming the product id`() {
+    fun `bytes that are not an image raise an error naming the generator they came from`() {
         val error = assertFailsWith<IllegalStateException> { resolve(CountingGenerator(byteArrayOf(1, 2, 3))) }
-        assertContains(error.message.orEmpty(), "citrus")
+        assertEquals("the image from generator fake is not a readable image", error.message)
     }
 
     @Test
@@ -160,8 +159,8 @@ class HeroResolverTest {
     }
 
     @Test
-    fun `a truncated png raises an error naming the product id`() {
+    fun `a truncated png raises an error naming the generator it came from`() {
         val error = assertFailsWith<IllegalStateException> { resolve(CountingGenerator(png.copyOf(20))) }
-        assertContains(error.message.orEmpty(), "citrus")
+        assertEquals("the image from generator fake is not a readable image", error.message)
     }
 }

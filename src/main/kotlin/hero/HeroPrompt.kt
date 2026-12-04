@@ -1,4 +1,4 @@
-package io.github.clacy44.creative.generate
+package io.github.clacy44.creative.hero
 
 import io.github.clacy44.creative.model.AspectRatio
 import io.github.clacy44.creative.model.Brand
@@ -11,7 +11,8 @@ import io.github.clacy44.creative.model.Product
  */
 fun heroPrompt(product: Product, brief: Brief, brand: Brand, shape: AspectRatio): String {
     val composition = when (shape) {
-        AspectRatio.SQUARE -> "Composition: product centred with clear space on every side, as this image may also be cropped tall or wide."
+        AspectRatio.SQUARE ->
+            "Composition: product centred with clear space on every side, as this image may also be cropped tall or wide."
         AspectRatio.PORTRAIT -> "Composition: tall vertical frame, product in the upper two thirds, lower third uncluttered."
         AspectRatio.LANDSCAPE -> "Composition: wide frame, product centred, lower third uncluttered."
     }

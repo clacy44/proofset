@@ -42,12 +42,12 @@ suspend fun resolveHero(
     generator: ImageGenerator,
 ): Hero {
     val supplied = suppliedNames.map { "${product.id}/$it" }.firstOrNull(assets::exists)
-    if (supplied != null) return Hero(decode(assets.read(supplied), product, supplied), HeroSource.SUPPLIED)
+    if (supplied != null) return Hero(decode(assets.read(supplied), supplied), HeroSource.SUPPLIED)
     val earlier = listOf("png", "jpg").map { generatedKey(product, shape, prompt, it) }.firstOrNull(assets::exists)
-    if (earlier != null) return Hero(decode(assets.read(earlier), product, earlier), HeroSource.GENERATED_EARLIER)
+    if (earlier != null) return Hero(decode(assets.read(earlier), earlier), HeroSource.GENERATED_EARLIER)
 
     val bytes = generator.generate(prompt, shape)
-    val image = decode(bytes, product, "the image from generator ${generator.id}")
+    val image = decode(bytes, "the image from generator ${generator.id}")
     if (generator.isPlaceholder) return Hero(image, HeroSource.PLACEHOLDER)
     assets.write(generatedKey(product, shape, prompt, if (isPng(bytes)) "png" else "jpg"), bytes)
     return Hero(image, HeroSource.GENERATED_NOW)
@@ -63,8 +63,8 @@ private fun promptHash(prompt: String): String {
 
 private fun isPng(bytes: ByteArray) = bytes.take(pngSignature.size) == pngSignature.toList()
 
-private fun decode(bytes: ByteArray, product: Product, origin: String): BufferedImage {
-    val message = "product ${product.id}: $origin is not a readable image"
+private fun decode(bytes: ByteArray, origin: String): BufferedImage {
+    val message = "$origin is not a readable image"
     val image = try {
         ImageIO.read(ByteArrayInputStream(bytes))
     } catch (e: IOException) {

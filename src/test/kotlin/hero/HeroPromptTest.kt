@@ -1,4 +1,4 @@
-package io.github.clacy44.creative.generate
+package io.github.clacy44.creative.hero
 
 import io.github.clacy44.creative.model.AspectRatio
 import io.github.clacy44.creative.model.Brand
