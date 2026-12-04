@@ -389,6 +389,8 @@ Built with Kotlin 2.4 on Gradle 9, targeting JVM 17. Each dependency is added in
 - **Response:** in `steps`, the step of type `model_output` holds `content` blocks; the block of type `image` carries the image as base64 in `data`.
 - **Model:** `gemini-nano-banana-2.1` by default, overridable with `GEMINI_IMAGE_MODEL`.
 - **Watermark:** every generated image carries a SynthID watermark; the README says so.
+- **First live run, 2026-12-03:** the example brief produced two 2048 by 2048 JPEGs in 39 seconds, with the request and response as documented above.
+- **Errors:** documented as `{"error": {"message": ...}}`. The live service sends that object wrapped in a one-element array, so both shapes are read.
 
 **The OpenAI call (stretch).** Confirm against the live API reference when implementing.
 - **Endpoint:** `POST https://api.openai.com/v1/images/generations`, with the key as a bearer token.

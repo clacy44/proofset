@@ -9,7 +9,15 @@ import java.time.Duration as JavaDuration
 import kotlin.time.Duration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.future.await
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
+/** The most characters of a provider's raw reply that an error message or a report line will quote. */
+internal const val MAX_QUOTED_CHARACTERS = 300
 private const val MAX_ATTEMPTS = 3
 private const val CONNECT_TIMEOUT_SECONDS = 20L
 private const val REQUEST_TIMEOUT_SECONDS = 180L
@@ -51,3 +59,32 @@ suspend fun sendWithRetries(wait: Duration, send: suspend () -> HttpReply): Http
 }
 
 private fun HttpReply.isRetryable() = status == 0 || status == 429 || status >= 500
+
+/**
+ * Describes a failed [reply] from [provider]: what went wrong, then the service's own reason. The reason is the
+ * error message in the body when there is one, otherwise the start of the body, flattened onto one line so the
+ * console and the report stay readable.
+ */
+internal fun failureMessage(provider: String, reply: HttpReply): String {
+    val problem = if (reply.status == 0) "$provider did not reply" else "$provider returned HTTP ${reply.status}"
+    val detail = errorMessageIn(reply.body) ?: reply.body.replace(Regex("\\s+"), " ").trim().take(MAX_QUOTED_CHARACTERS)
+    return if (detail.isBlank()) problem else "$problem: $detail"
+}
+
+/**
+ * Finds the text at error.message in an error [body], or null when the body has no such text. Both providers send
+ * {"error": {"message": ...}}, but Google's live service wraps that object in a one-element array, so an array is
+ * unwrapped to its first element. Every step is a safe cast, so a body of any other JSON shape gives null instead
+ * of an exception, and a message that is not a string is ignored.
+ */
+internal fun errorMessageIn(body: String): String? {
+    val root = try {
+        Json.parseToJsonElement(body)
+    } catch (e: SerializationException) {
+        return null
+    }
+    val errorReply = if (root is JsonArray) root.firstOrNull() else root
+    val error = (errorReply as? JsonObject)?.get("error") as? JsonObject
+    val message = error?.get("message") as? JsonPrimitive
+    return message?.takeIf { it.isString }?.contentOrNull
+}

@@ -15,7 +15,6 @@ const val DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
 
 private const val GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 private const val GEMINI_API_REVISION = "2026-05-20"
-private const val MAX_QUOTED_CHARACTERS = 300
 private val json = Json { ignoreUnknownKeys = true }
 
 @Serializable
@@ -26,12 +25,6 @@ private data class GeminiStep(val type: String = "", val content: List<GeminiCon
 
 @Serializable
 private data class GeminiContent(val type: String = "", val data: String? = null, val text: String? = null)
-
-@Serializable
-private data class GeminiErrorReply(val error: GeminiError? = null)
-
-@Serializable
-private data class GeminiError(val message: String? = null)
 
 /**
  * Generates images with Google's Gemini Interactions API. The HTTP call is the function [send], so tests give it
@@ -47,7 +40,7 @@ class GeminiImageGenerator(
     /** Asks Gemini for an image, retrying transient failures, and throws [ImageGenerationException] if none arrives. */
     override suspend fun generate(prompt: String, ratio: AspectRatio): ByteArray {
         val reply = sendWithRetries(retryWait) { send(geminiRequestBody(model, prompt, ratio)) }
-        if (reply.status != 200) throw ImageGenerationException(failureMessage(reply))
+        if (reply.status != 200) throw ImageGenerationException(failureMessage("Gemini", reply))
         return imageFromGeminiReply(reply.body)
     }
 }
@@ -92,16 +85,3 @@ private fun noImageMessage(blocks: List<GeminiContent>): String {
     val text = blocks.filter { it.type == "text" }.mapNotNull { it.text }.joinToString(" ")
     return if (text.isEmpty()) "Gemini returned no image" else "Gemini returned no image, only text: ${text.take(MAX_QUOTED_CHARACTERS)}"
 }
-
-private fun failureMessage(reply: HttpReply): String {
-    val problem = if (reply.status == 0) "Gemini did not reply" else "Gemini returned HTTP ${reply.status}"
-    val detail = serviceMessage(reply.body) ?: reply.body.take(MAX_QUOTED_CHARACTERS)
-    return if (detail.isBlank()) problem else "$problem: $detail"
-}
-
-private fun serviceMessage(body: String): String? =
-    try {
-        json.decodeFromString<GeminiErrorReply>(body).error?.message
-    } catch (e: SerializationException) {
-        null
-    }

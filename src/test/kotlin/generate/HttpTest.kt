@@ -2,6 +2,8 @@ package io.github.clacy44.creative.generate
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlinx.coroutines.runBlocking
 
@@ -37,5 +39,58 @@ class HttpTest {
     fun `three 503 replies return the last one after three calls`() {
         assertEquals(HttpReply(503, "reply 3"), sendStatuses(503, 503, 503))
         assertEquals(3, calls)
+    }
+
+    private val wrappedError = """
+        [{
+          "error": {
+            "code": 400,
+            "message": "API key not valid. Please pass a valid API key.",
+            "status": "INVALID_ARGUMENT",
+            "details": [ { "reason": "API_KEY_INVALID", "domain": "googleapis.com" } ]
+          }
+        }]
+    """.trimIndent()
+
+    @Test
+    fun `a bare error object gives its message`() {
+        val reply = HttpReply(400, """{"error": {"message": "Prompt was blocked"}}""")
+        assertEquals("Acme returned HTTP 400: Prompt was blocked", failureMessage("Acme", reply))
+    }
+
+    @Test
+    fun `an error object wrapped in a pretty-printed array gives its message`() {
+        assertEquals("API key not valid. Please pass a valid API key.", errorMessageIn(wrappedError))
+        assertEquals(
+            "Acme returned HTTP 400: API key not valid. Please pass a valid API key.",
+            failureMessage("Acme", HttpReply(400, wrappedError)),
+        )
+    }
+
+    @Test
+    fun `status 0 says the provider did not reply and gives the reason`() {
+        assertEquals("Acme did not reply: timed out", failureMessage("Acme", HttpReply(0, "timed out")))
+    }
+
+    @Test
+    fun `a multi-line body that is not JSON is quoted on one line and cut short`() {
+        val body = "first line\n\n   second line\n" + "x".repeat(1000)
+        val message = failureMessage("Acme", HttpReply(500, body))
+        assertTrue(message.startsWith("Acme returned HTTP 500: first line second line xxx"), message)
+        assertTrue('\n' !in message, message)
+        assertTrue(message.length <= "Acme returned HTTP 500: ".length + MAX_QUOTED_CHARACTERS, message)
+    }
+
+    @Test
+    fun `a blank body gives the problem alone`() {
+        assertEquals("Acme returned HTTP 502", failureMessage("Acme", HttpReply(502, "  \n ")))
+    }
+
+    @Test
+    fun `JSON without an error message falls back to quoting the body`() {
+        assertNull(errorMessageIn("""{"error": "text"}"""))
+        assertNull(errorMessageIn("[]"))
+        assertEquals("Acme returned HTTP 400: []", failureMessage("Acme", HttpReply(400, "[]")))
+        assertEquals("""Acme returned HTTP 400: {"error": "text"}""", failureMessage("Acme", HttpReply(400, """{"error": "text"}""")))
     }
 }

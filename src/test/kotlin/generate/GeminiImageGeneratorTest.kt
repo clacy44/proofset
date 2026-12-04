@@ -109,6 +109,21 @@ class GeminiImageGeneratorTest {
     }
 
     @Test
+    fun `a 400 with the error wrapped in an array gives the message alone`() {
+        val body = """
+            [{
+              "error": {
+                "code": 400,
+                "message": "API key not valid. Please pass a valid API key.",
+                "status": "INVALID_ARGUMENT"
+              }
+            }]
+        """.trimIndent()
+        val e = assertFailsWith<ImageGenerationException> { generate(HttpReply(400, body)) }
+        assertEquals("Gemini returned HTTP 400: API key not valid. Please pass a valid API key.", e.message)
+    }
+
+    @Test
     fun `a 200 without an image fails and quotes the model's text`() {
         val e = assertFailsWith<ImageGenerationException> {
             generate(HttpReply(200, successBody("""{"type": "text", "text": "I cannot draw that"}""")))
