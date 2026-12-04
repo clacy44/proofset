@@ -4,6 +4,7 @@ import io.github.clacy44.creative.check.CheckResult
 import io.github.clacy44.creative.check.LegalFlag
 import io.github.clacy44.creative.hero.HeroMode
 import io.github.clacy44.creative.hero.HeroSource
+import io.github.clacy44.creative.localize.MessageSource
 import io.github.clacy44.creative.storage.LocalStorage
 import java.nio.file.Files
 import java.nio.file.Path
@@ -12,7 +13,10 @@ import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.io.TempDir
 
-/** A small run with two products, one passed and one failed check, and one entry in each list, shared by both report test files. */
+/**
+ * A small run with two products, one passed and one failed check, and one entry in each list, shared by both report
+ * test files.
+ */
 internal fun sampleReport() = RunReport(
     campaignId = "summer-refresh",
     generator = "placeholder",

@@ -4,6 +4,7 @@ import io.github.clacy44.creative.check.CheckResult
 import io.github.clacy44.creative.check.LegalFlag
 import io.github.clacy44.creative.hero.HeroMode
 import io.github.clacy44.creative.hero.HeroSource
+import io.github.clacy44.creative.localize.MessageSource
 import io.github.clacy44.creative.storage.Storage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -13,9 +14,6 @@ private val prettyJson = Json {
     // Write empty lists too, so report.json always has the same keys whatever the run found.
     encodeDefaults = true
 }
-
-/** Where a creative's message text came from. */
-enum class MessageSource { SUPPLIED, MACHINE_TRANSLATED }
 
 /**
  * One finished creative. [product] is the product id, [ratio] the label such as "9:16", and [file] its path

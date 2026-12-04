@@ -3,7 +3,6 @@ package io.github.clacy44.creative.localize
 import io.github.clacy44.creative.model.Brief
 import io.github.clacy44.creative.model.Market
 import io.github.clacy44.creative.model.Product
-import io.github.clacy44.creative.report.MessageSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

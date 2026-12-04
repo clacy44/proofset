@@ -1,7 +1,12 @@
 package io.github.clacy44.creative.localize
 
 import io.github.clacy44.creative.model.Brief
-import io.github.clacy44.creative.report.MessageSource
+
+/**
+ * Where a creative's message text came from. MACHINE_TRANSLATED is the value a translator would set, and it is part
+ * of the report.json vocabulary.
+ */
+enum class MessageSource { SUPPLIED, MACHINE_TRANSLATED }
 
 /** A campaign message in one language, with where the text came from, which the report shows. */
 data class LocalizedMessage(val text: String, val source: MessageSource)
