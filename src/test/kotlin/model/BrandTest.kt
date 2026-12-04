@@ -82,9 +82,19 @@ class BrandTest {
     }
 
     @Test
-    fun `invalid JSON is rejected`() {
+    fun `invalid JSON is rejected as one short line`() {
         val file = dir.resolve("brand.json").also { Files.writeString(it, "{") }
-        assertEquals(1, problemsOf(file).size)
+        val problem = problemsOf(file).single()
+        assertTrue(problem.startsWith("not valid JSON: "), problem)
+        assertTrue('\n' !in problem, problem)
+        assertTrue("JSON input" !in problem && "builder" !in problem, problem)
+    }
+
+    @Test
+    fun `the exception message has the heading and an indented line per problem`() {
+        val file = dir.resolve("brand.json").also { Files.writeString(it, "{") }
+        val message = assertFailsWith<InvalidInputException> { loadBrandKit(file) }.message.orEmpty()
+        assertTrue(message.startsWith("The brand kit is invalid:\n  - not valid JSON: "), message)
     }
 
     @Test

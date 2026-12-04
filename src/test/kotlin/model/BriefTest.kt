@@ -101,6 +101,23 @@ class BriefTest {
     }
 
     @Test
+    fun `the exception message is a heading and one indented line per problem`() {
+        val e = assertFailsWith<InvalidInputException> { parseBrief(Json.encodeToString(example.copy(audience = "", message = " "))) }
+        assertEquals(
+            "The brief is invalid:\n  - audience must not be blank, but is \"\"\n  - message must not be blank, but is \" \"",
+            e.message,
+        )
+    }
+
+    @Test
+    fun `a JSON syntax error is one short line`() {
+        val problem = assertFailsWith<InvalidInputException> { parseBrief("{") }.problems.single()
+        assertTrue(problem.startsWith("not valid JSON: "), problem)
+        assertTrue('\n' !in problem, problem)
+        assertTrue("JSON input" !in problem && "builder" !in problem, problem)
+    }
+
+    @Test
     fun `a missing brief file names the path`() {
         val path = Path.of("no-such-brief.json")
         val e = assertFailsWith<InvalidInputException> { loadBrief(path) }

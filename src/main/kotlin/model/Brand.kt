@@ -97,6 +97,6 @@ private fun readBrand(file: Path): Brand {
     } catch (e: IOException) {
         throw InvalidInputException("brand kit", listOf("cannot read $file: ${e.message}"))
     } catch (e: SerializationException) {
-        throw InvalidInputException("brand kit", listOf(e.message ?: "invalid JSON"))
+        throw InvalidInputException("brand kit", listOf(jsonProblem(e)))
     }
 }

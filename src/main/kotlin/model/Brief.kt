@@ -35,7 +35,7 @@ fun parseBrief(json: String): Brief {
     val brief = try {
         Json.decodeFromString<Brief>(json)
     } catch (e: SerializationException) {
-        throw InvalidInputException("brief", listOf(e.message ?: "invalid JSON"))
+        throw InvalidInputException("brief", listOf(jsonProblem(e)))
     }
     val problems = validateBrief(brief)
     if (problems.isNotEmpty()) throw InvalidInputException("brief", problems)
@@ -70,7 +70,7 @@ fun validateBrief(brief: Brief): List<String> = buildList {
     reportIfBlank("message", brief.message)
     brief.translations.forEach { (locale, text) -> reportIfBlank("translations[$locale]", text) }
 
-    if (brief.products.size < 2) add("at least two products are required, but there are ${brief.products.size}")
+    if (brief.products.size < 2) add("at least two products are required, but the brief has ${brief.products.size}")
     brief.products.forEach { product ->
         reportIfBadId("product id", product.id)
         reportIfBlank("product \"${product.id}\" name", product.name)
