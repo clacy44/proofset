@@ -1,5 +1,9 @@
 package io.github.clacy44.creative.model
 
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
 import kotlinx.serialization.SerializationException
 
 /**
@@ -18,3 +22,16 @@ internal fun jsonProblem(e: SerializationException): String {
     val firstLine = e.message?.lineSequence()?.first() ?: return "not valid JSON"
     return "not valid JSON: $firstLine"
 }
+
+/**
+ * Reads an input file as UTF-8 text. A file that is missing or cannot be read becomes an [InvalidInputException] for
+ * [source], the same as any other bad input, so the user gets one kind of message for every problem with a file.
+ */
+internal fun readInputFile(source: String, file: Path): String =
+    try {
+        Files.readString(file)
+    } catch (e: NoSuchFileException) {
+        throw InvalidInputException(source, listOf("file not found: $file"))
+    } catch (e: IOException) {
+        throw InvalidInputException(source, listOf("cannot read $file: ${e.message}"))
+    }

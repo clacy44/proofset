@@ -17,7 +17,10 @@ class MessageTooLongException(message: String) : Exception(message)
 
 /** The message broken into lines at one font size, ready to draw, with the space it takes. */
 class FittedMessage(val lines: List<TextLayout>) {
-    /** The width of the widest line as drawn; trailing spaces are left out, because the line breaker lets them hang past the edge. */
+    /**
+     * The width of the widest line as drawn; trailing spaces are left out, because the line breaker lets them hang
+     * past the edge.
+     */
     val width = lines.maxOf { it.visibleAdvance }
 
     /** The vertical space of all lines together, each counted as ascent, descent and leading. */

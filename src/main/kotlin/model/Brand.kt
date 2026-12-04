@@ -7,7 +7,6 @@ import java.awt.image.BufferedImage
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.InvalidPathException
-import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlinx.serialization.SerializationException
@@ -89,14 +88,9 @@ fun loadBrandKit(brandFile: Path): BrandKit {
     return BrandKit(brand, logo, font, textColor, accentColor)
 }
 
-private fun readBrand(file: Path): Brand {
+private fun readBrand(file: Path): Brand =
     try {
-        return Json.decodeFromString<Brand>(Files.readString(file))
-    } catch (e: NoSuchFileException) {
-        throw InvalidInputException("brand kit", listOf("file not found: $file"))
-    } catch (e: IOException) {
-        throw InvalidInputException("brand kit", listOf("cannot read $file: ${e.message}"))
+        Json.decodeFromString<Brand>(readInputFile("brand kit", file))
     } catch (e: SerializationException) {
         throw InvalidInputException("brand kit", listOf(jsonProblem(e)))
     }
-}

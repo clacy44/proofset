@@ -1,8 +1,5 @@
 package io.github.clacy44.creative.model
 
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
@@ -30,7 +27,10 @@ data class Brief(
 
 private val idPattern = Regex("[a-z0-9]+(-[a-z0-9]+)*")
 
-/** Decodes and validates a brief, rejecting unknown keys so a typo is caught. Throws [InvalidInputException] listing every problem. */
+/**
+ * Decodes and validates a brief, rejecting unknown keys so a typo is caught. Throws [InvalidInputException] listing
+ * every problem.
+ */
 fun parseBrief(json: String): Brief {
     val brief = try {
         Json.decodeFromString<Brief>(json)
@@ -43,16 +43,7 @@ fun parseBrief(json: String): Brief {
 }
 
 /** Reads a brief file as UTF-8 and parses it. */
-fun loadBrief(file: Path): Brief {
-    val text = try {
-        Files.readString(file)
-    } catch (e: NoSuchFileException) {
-        throw InvalidInputException("brief", listOf("file not found: $file"))
-    } catch (e: IOException) {
-        throw InvalidInputException("brief", listOf("cannot read $file: ${e.message}"))
-    }
-    return parseBrief(text)
-}
+fun loadBrief(file: Path): Brief = parseBrief(readInputFile("brief", file))
 
 /** Returns every rule the brief breaks, each naming the field and the offending value; empty means valid. */
 fun validateBrief(brief: Brief): List<String> = buildList {
