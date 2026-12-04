@@ -207,12 +207,15 @@ interface ImageGenerator {
     suspend fun generate(prompt: String, ratio: AspectRatio): ByteArray
 }
 
+// Planned, not built yet.
 interface Translator {
     suspend fun translate(text: String, locale: String): String
 }
 ```
 
-These three interfaces are the only abstractions. Each exists because there are two real implementations or a named future one, not for symmetry.
+These interfaces are the only abstractions. Each exists because there are two real implementations or a named future one, not for symmetry.
+
+**The packages follow the flow in section 4.** `model` holds what stage 1 loads, `localize` is stage 2, `check` is stages 3 and 6, `hero` is stage 4, `compose` is stage 5 and `report` is stage 7. `generate` and `storage` are the two seams, each an interface with its implementations beside it. `Pipeline.kt` calls the stages in order.
 
 **The composer, step by step**
 1. Scale the hero until it covers the canvas, then crop from the centre.
@@ -349,7 +352,7 @@ Each one records what was chosen, what was not, why, and what it costs.
 
 ## 12. Build order
 
-One commit per row. Every commit builds and its tests pass.
+The rows are the planned order, one commit each. Fixes found by running the tool, the tidy-up after the second provider, and the S3 storage are commits of their own between them. Every commit builds and its tests pass.
 
 | # | Commit | Contents |
 |---|---|---|
