@@ -1,12 +1,14 @@
 package io.github.clacy44.creative.storage
 
+import io.github.clacy44.creative.model.InvalidInputException
 import java.nio.file.Files
+import java.nio.file.InvalidPathException
 import java.nio.file.Path
 
 /**
  * Where creatives and assets live, addressed by key: a relative path with forward slashes, such as
  * "citrus-sparkling-water/hero.png". S3, Azure Blob Storage and Dropbox all offer these three operations,
- * which is why there is no listing and no delete.
+ * which is why there is no listing and no delete. Every operation throws IOException when the storage itself fails.
  */
 interface Storage {
     /** True when something is stored under [key]. */
@@ -17,6 +19,21 @@ interface Storage {
 
     /** Stores [bytes] under [key], replacing anything already there. */
     fun write(key: String, bytes: ByteArray)
+
+    /** Where [key] lives, written for a person: a file path or an s3:// address. Used only in messages. */
+    fun locationOf(key: String): String
+}
+
+/** Opens the storage that a --assets or --out value names: an s3://bucket/prefix address, or else a local folder. */
+fun openStorage(location: String): Storage {
+    if (location.startsWith(S3_SCHEME)) return openS3Storage(location)
+    try {
+        return LocalStorage(Path.of(location))
+    } catch (e: InvalidPathException) {
+        // A mistyped scheme such as "S3://bucket" is not a legal path on Windows; report it like any other bad location.
+        val problem = "\"$location\" is not a folder path or s3://bucket/prefix: ${e.reason}"
+        throw InvalidInputException("storage location", listOf(problem))
+    }
 }
 
 /**
@@ -35,6 +52,8 @@ class LocalStorage(root: Path) : Storage {
         Files.createDirectories(path.parent)
         Files.write(path, bytes)
     }
+
+    override fun locationOf(key: String): String = pathFor(key).toString()
 
     private fun pathFor(key: String): Path {
         require(key.isNotBlank()) { "storage key must not be blank" }

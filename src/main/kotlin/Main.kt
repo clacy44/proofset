@@ -17,7 +17,9 @@ import io.github.clacy44.creative.model.InvalidInputException
 import io.github.clacy44.creative.model.loadBrandKit
 import io.github.clacy44.creative.model.loadBrief
 import io.github.clacy44.creative.report.RunReport
-import io.github.clacy44.creative.storage.LocalStorage
+import io.github.clacy44.creative.storage.Storage
+import io.github.clacy44.creative.storage.openStorage
+import java.io.IOException
 import java.nio.file.Path
 import kotlinx.coroutines.runBlocking
 
@@ -28,14 +30,14 @@ private const val EXIT_NOTHING_GENERATED = 2
 class CreativePipelineCommand : CliktCommand(name = "creative-pipeline") {
     private val briefFile by option("--brief", help = "The campaign brief (JSON)").path().required()
     private val brandFile by option("--brand", help = "The brand kit (JSON)").path().default(Path.of("brand/brand.json"))
-    private val assetsFolder by option(
+    private val assetsLocation by option(
         "--assets",
-        help = "The asset library, one folder per product",
-    ).path().default(Path.of("assets"))
-    private val outFolder by option(
+        help = "The asset library, one folder per product: a local folder or s3://bucket/prefix",
+    ).default("assets")
+    private val outLocation by option(
         "--out",
-        help = "Where creatives and the report are written",
-    ).path().default(Path.of("output"))
+        help = "Where creatives and the report are written: a local folder or s3://bucket/prefix",
+    ).default("output")
     private val generatorName by option(
         "--generator",
         help = "The image generator; by default gemini if GEMINI_API_KEY is set, " +
@@ -48,26 +50,38 @@ class CreativePipelineCommand : CliktCommand(name = "creative-pipeline") {
         .default(HeroMode.SINGLE)
 
     override fun run() {
-        val report = try {
-            val brief = loadBrief(briefFile)
-            val config = PipelineConfig(
-                brand = loadBrandKit(brandFile),
-                assets = LocalStorage(assetsFolder),
-                output = LocalStorage(outFolder),
-                generator = pickGenerator(),
-                heroMode = heroMode,
-                log = ::logLine,
-            )
-            runBlocking { runPipeline(brief, config) }
+        val (report, output) = try {
+            execute()
         } catch (e: InvalidInputException) {
-            echo(e.message, err = true)
-            throw ProgramResult(EXIT_NOTHING_GENERATED)
+            fail(e.message, EXIT_NOTHING_GENERATED)
+        } catch (e: IOException) {
+            fail("storage failed: ${e.message}", EXIT_FAILURES)
         }
-        printSummary(report)
+        printSummary(report, output)
         when {
             report.legalFlags.isNotEmpty() -> throw ProgramResult(EXIT_NOTHING_GENERATED)
             report.failures.isNotEmpty() -> throw ProgramResult(EXIT_FAILURES)
         }
+    }
+
+    // Returns the output storage as well, because the summary names the report's location in it.
+    private fun execute(): Pair<RunReport, Storage> {
+        val brief = loadBrief(briefFile)
+        val output = openStorage(outLocation)
+        val config = PipelineConfig(
+            brand = loadBrandKit(brandFile),
+            assets = openStorage(assetsLocation),
+            output = output,
+            generator = pickGenerator(),
+            heroMode = heroMode,
+            log = ::logLine,
+        )
+        return runBlocking { runPipeline(brief, config) } to output
+    }
+
+    private fun fail(message: String?, exitCode: Int): Nothing {
+        echo(message, err = true)
+        throw ProgramResult(exitCode)
     }
 
     private fun pickGenerator(): ImageGenerator =
@@ -81,13 +95,12 @@ class CreativePipelineCommand : CliktCommand(name = "creative-pipeline") {
     @Synchronized
     private fun logLine(line: String) = echo(line)
 
-    private fun printSummary(report: RunReport) {
+    private fun printSummary(report: RunReport, output: Storage) {
         echo("${report.creatives.size} creatives, ${report.imagesGenerated} images generated, ${report.imagesReused} reused")
         report.legalFlags.forEach { echo("legal flag: \"${it.word}\" in ${it.locale}: ${it.message}") }
         report.failures.forEach { echo("failure: $it") }
         report.warnings.forEach { echo("warning: $it") }
-        val page = outFolder.resolve(report.campaignId).resolve("report.html")
-        echo("report: ${page.toAbsolutePath()}")
+        echo("report: ${output.locationOf("${report.campaignId}/report.html")}")
     }
 }
 

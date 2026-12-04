@@ -36,13 +36,14 @@ The scenario is a global consumer goods company launching hundreds of localized 
 |---|---|---|
 | `--brief <file>` | required | The campaign brief |
 | `--brand <file>` | `brand/brand.json` | The brand kit: logo, colours, font, prohibited words |
-| `--assets <dir>` | `assets` | The asset library, one folder per product |
-| `--out <dir>` | `output` | Where creatives and the report are written |
+| `--assets <location>` | `assets` | The asset library, one folder per product: a local folder or `s3://bucket/prefix` |
+| `--out <location>` | `output` | Where creatives and the report are written: a local folder or `s3://bucket/prefix` |
 | `--generator <name>` | `gemini` if `GEMINI_API_KEY` is set, else `openai` if `OPENAI_API_KEY` is set, else `placeholder` | Which image generator to use |
 | `--hero <mode>` | `single` | `single`: one generated image per product, cropped to each ratio. `per-ratio`: one generated image for each ratio. |
 
 - **Prerequisite:** JDK 17 or newer. The Gradle wrapper downloads everything else.
 - **API keys:** read from the `GEMINI_API_KEY` or `OPENAI_API_KEY` environment variable only. A key is never written to a file or a log, and none is stored in this repository.
+- **S3:** when a location starts with `s3://`, the region and credentials come from the AWS SDK's default chain: the `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables, or the files in `~/.aws`. The bucket is checked before anything is generated.
 - **Without a key:** the example brief still produces real creatives, because its images are already in the asset library. A product with no image anywhere gets a placeholder, and the console and the report say so.
 
 **Exit codes**
@@ -50,8 +51,8 @@ The scenario is a global consumer goods company launching hundreds of localized 
 | Code | Meaning |
 |---|---|
 | 0 | Every creative was produced. Brand checks may have flagged some for review. |
-| 1 | The run finished but one or more products failed. |
-| 2 | Nothing was generated: the brief or brand kit is invalid, or the legal check stopped the run. |
+| 1 | The run finished but one or more products failed, or the storage failed part-way. |
+| 2 | Nothing was generated: the brief or brand kit is invalid, a storage location could not be opened, or the legal check stopped the run. |
 
 ## 4. Flow
 
@@ -170,7 +171,8 @@ One Gradle module. Each file has one job and is small enough to read in a sittin
 | `model/Brief.kt` | `Brief`, `Market`, `Product`, loading and validation | Valid brief; each invalid case; all problems reported together |
 | `model/Brand.kt` | `Brand` as written, `BrandKit` as loaded (logo image, font, colours) | Loads; bad colour or missing logo is a clear error |
 | `model/AspectRatio.kt` | The three ratios, their sizes and folder names | Parse, size, folder name |
-| `storage/Storage.kt` | `exists`, `read`, `write` by key; a local-folder implementation | Round trip in a temporary folder |
+| `storage/Storage.kt` | `exists`, `read`, `write` by key, and `locationOf` for messages; the local-folder implementation; `openStorage`, which picks the implementation from a location | Round trip in a temporary folder; a key cannot leave the folder; a malformed location is invalid input |
+| `storage/S3Storage.kt` | The same operations on an Amazon S3 bucket under a key prefix; the bucket is checked when it is opened | Against an in-memory stand-in for the S3 client: round trip, prefix, content type, a missing object, a refused request. No network in tests. |
 | `generate/ImageGenerator.kt` | The generator interface | n/a |
 | `generate/PlaceholderImageGenerator.kt` | An offline generator: a deterministic image from the prompt | Same prompt gives the same image; correct size |
 | `generate/GeminiImageGenerator.kt` | What is Gemini's own: its request body and where the image sits in the reply | Request built correctly; canned response parsed; a reply with no image explained. No network in tests. |
@@ -196,6 +198,7 @@ interface Storage {
     fun exists(key: String): Boolean
     fun read(key: String): ByteArray
     fun write(key: String, bytes: ByteArray)
+    fun locationOf(key: String): String   // for messages only
 }
 
 interface ImageGenerator {
@@ -271,6 +274,8 @@ Each one records what was chosen, what was not, why, and what it costs.
 **6. Storage is three operations on a key.**
 - **Instead of:** reading and writing files directly throughout the code.
 - **Why:** `exists`, `read` and `write` are what S3, Azure Blob Storage and Dropbox all offer, so a cloud adapter is one new class.
+- **Built:** a local folder and Amazon S3, chosen by the location: `--assets s3://bucket/library` or `--out s3://bucket/campaigns`. With the asset library in a bucket, any number of copies of the tool can run on different briefs and share what has already been generated.
+- **Not built:** Azure Blob Storage. It is the same three calls on a blob client (`exists`, `downloadContent`, `upload`), and a second cloud would add a dependency without showing anything new.
 - **Cost:** no directory listing, so asset names are fixed by convention.
 
 **7. Only image generation runs concurrently, with a cap.**
@@ -298,6 +303,8 @@ Each one records what was chosen, what was not, why, and what it costs.
 | What goes wrong | What happens |
 |---|---|
 | Brief or brand kit invalid | Every problem listed; exit 2; nothing generated |
+| Storage location cannot be opened: no such bucket, wrong region, no credentials or a malformed address | Reported as invalid input; exit 2; nothing generated |
+| Storage fails part-way through a run | The run stops with the storage's own message; exit 1. A rerun reuses every image already saved. |
 | Prohibited word in a message | Flag listed with word and language; exit 2; nothing generated |
 | No API key for either provider | Placeholder generator, with a warning on the console and in the report |
 | API rate limit, server error, timeout or no reply | Tried up to three times with increasing waits; then that product fails |
@@ -322,7 +329,7 @@ Each one records what was chosen, what was not, why, and what it costs.
 |---|---|---|
 | Throughput | One process, a few concurrent API calls | Each creative becomes a job on a queue, picked up by stateless workers. The job key is a hash of brief, product, ratio, language and brand version, so a retry or a duplicate does no harm. |
 | Rate limits and spend | A concurrency cap and retries | The queue provides back-pressure; failed jobs go to a dead-letter queue; a budget per campaign |
-| Files | A local folder behind `Storage` | Object storage behind the same interface, with a CDN in front for delivery |
+| Files | A local folder or an S3 bucket behind `Storage` | The same bucket shared by every worker, with a CDN in front for delivery |
 | Records | `report.json` | A database row per asset: status, lineage (brief, prompt, model, checks), approver |
 | Approvals | Checks flag; a person reads the report | A status on each asset (generated, checked, needs review, approved, published), so reviewers in each market see only the exceptions |
 | Insight | Counts and timings | Every creative carries an id that ties ad performance back to product, market, message and ratio |
@@ -364,13 +371,15 @@ One commit per row. Every commit builds and its tests pass.
 
 ## 13. Dependencies and conventions
 
-**Runtime dependencies: three**
+**Runtime dependencies: five**
 
 | Library | Used for |
 |---|---|
 | kotlinx-serialization-json | The brief, the brand kit, the report, API requests and responses |
 | kotlinx-coroutines-core | Concurrent hero resolution with a cap |
 | Clikt | Command-line flags and `--help` |
+| AWS SDK for Java, S3 module | The S3 implementation of `Storage`. Signing requests, finding credentials and retrying are not code to write by hand. |
+| slf4j-nop | Discards the AWS SDK's log output, which would otherwise print a notice into the tool's own |
 
 Images use `java.awt` and `javax.imageio`; HTTP uses `java.net.http`. Tests use kotlin-test on JUnit 5.
 

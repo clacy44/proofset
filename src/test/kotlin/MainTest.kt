@@ -27,6 +27,15 @@ class MainTest {
     }
 
     @Test
+    fun `an s3 location that names no bucket exits 2 and mentions the storage location`() {
+        val result = CreativePipelineCommand().test(
+            "--brief", "examples/brief.json", "--generator", "placeholder", "--out", "s3://",
+        )
+        assertEquals(2, result.statusCode)
+        assertContains(result.stderr, "storage location")
+    }
+
+    @Test
     fun `a missing --brief is a usage error with a non-zero exit code`() {
         val result = CreativePipelineCommand().test("--out", dir.toString())
         assertNotEquals(0, result.statusCode)
@@ -48,7 +57,8 @@ class MainTest {
 
     @Test
     fun `a brief whose message cannot fit exits 1`() {
-        val brief = Files.readString(Path.of("examples/brief.json")).replace("Refresh your everyday", "refresh ".repeat(60).trim())
+        val brief = Files.readString(Path.of("examples/brief.json"))
+            .replace("Refresh your everyday", "refresh ".repeat(60).trim())
         val result = run(writeBrief(brief))
         assertEquals(1, result.statusCode)
         assertContains(result.stdout, "failure:")

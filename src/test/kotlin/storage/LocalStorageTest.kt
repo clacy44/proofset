@@ -1,10 +1,12 @@
 package io.github.clacy44.creative.storage
 
+import io.github.clacy44.creative.model.InvalidInputException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -71,6 +73,25 @@ class LocalStorageTest {
     fun `a folder is not reported as existing`() {
         storage().write("citrus/hero.png", bytes)
         assertFalse(storage().exists("citrus"))
+    }
+
+    @Test
+    fun `locationOf is the absolute path of the key inside the root`() {
+        assertEquals(dir.resolve("citrus/hero.png").toAbsolutePath().toString(), storage().locationOf("citrus/hero.png"))
+    }
+
+    @Test
+    fun `openStorage of a plain folder name gives a storage that round-trips`() {
+        val opened = openStorage(dir.toString())
+        assertTrue(opened is LocalStorage)
+        opened.write("hero.png", bytes)
+        assertContentEquals(bytes, opened.read("hero.png"))
+    }
+
+    @Test
+    fun `openStorage rejects a location that is not a legal path`() {
+        val e = assertFailsWith<InvalidInputException> { openStorage("out\u0000") }
+        assertTrue(e.message.orEmpty().contains("storage location"))
     }
 
     @Test
