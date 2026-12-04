@@ -33,7 +33,9 @@ data class CreativeReport(
 /**
  * Everything one run did. [imagesGenerated] against [imagesReused] is the cost story, because generation is what costs money.
  * [failures] are products or creatives that could not be produced, [warnings] are things a person should know,
- * and [startedAt] is an ISO-8601 instant supplied by the caller so this code never reads the clock.
+ * and [startedAt] is an ISO-8601 instant supplied by the caller so this code never reads the clock. [durationMs] is the
+ * whole run in milliseconds, of which [heroMs] is stage 4 (finding or generating the hero images, the slow step that
+ * costs money) and [composeMs] is stages 5 to 7 (compose, check and save every creative).
  */
 @Serializable
 data class RunReport(
@@ -42,6 +44,8 @@ data class RunReport(
     val heroMode: HeroMode,
     val startedAt: String,
     val durationMs: Long,
+    val heroMs: Long,
+    val composeMs: Long,
     val imagesGenerated: Int,
     val imagesReused: Int,
     val creatives: List<CreativeReport>,

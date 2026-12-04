@@ -23,6 +23,8 @@ internal fun sampleReport() = RunReport(
     heroMode = HeroMode.SINGLE,
     startedAt = "2026-01-01T00:00:00Z",
     durationMs = 1234,
+    heroMs = 1100,
+    composeMs = 120,
     imagesGenerated = 1,
     imagesReused = 2,
     creatives = listOf(
@@ -48,7 +50,10 @@ class ReportTest {
     @Test
     fun `reportJson decodes back to an equal RunReport`() {
         val report = sampleReport()
-        assertEquals(report, Json.decodeFromString<RunReport>(reportJson(report)))
+        val decoded = Json.decodeFromString<RunReport>(reportJson(report))
+        assertEquals(report, decoded)
+        assertEquals(1100, decoded.heroMs)
+        assertEquals(120, decoded.composeMs)
     }
 
     @Test

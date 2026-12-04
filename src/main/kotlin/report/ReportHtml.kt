@@ -43,7 +43,8 @@ private fun legalFlagText(flag: LegalFlag) = "${flag.locale}: \"${flag.word}\" i
 private fun header(report: RunReport) = """
 <h1>${escape(report.campaignId)}</h1>
 <p>Generator: ${escape(report.generator)} | Hero mode: ${report.heroMode} |
-Duration: ${report.durationMs} ms | Images generated: ${report.imagesGenerated} | Images reused: ${report.imagesReused}</p>
+Duration: ${report.durationMs} ms (heroes ${report.heroMs} ms, compose ${report.composeMs} ms) |
+Images generated: ${report.imagesGenerated} | Images reused: ${report.imagesReused}</p>
 """
 
 private fun listSection(title: String, items: List<String>) =

@@ -15,6 +15,11 @@ class ReportHtmlTest {
     }
 
     @Test
+    fun `the summary line shows the total and the hero and compose times`() {
+        assertContains(reportHtml(report), "Duration: 1234 ms (heroes 1100 ms, compose 120 ms)")
+    }
+
+    @Test
     fun `the page has a section for every product`() {
         val html = reportHtml(report)
         assertContains(html, "<h2>citrus-sparkling-water</h2>")

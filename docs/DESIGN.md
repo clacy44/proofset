@@ -157,7 +157,7 @@ output/summer-refresh/
 | 9:16 | `9x16` | 1080 x 1920 |
 | 16:9 | `16x9` | 1920 x 1080 |
 
-**The report** lists, for every creative: product, ratio, language, file, where the hero came from (supplied, generated earlier, generated now, placeholder), where the message came from (supplied, machine-translated), each check with its measured value, and timings. The run summary names the generator and the hero mode, and counts images generated against images reused, because generation is what costs money. `report.html` shows the same as a grid of the images, grouped by product.
+**The report** lists, for every creative: product, ratio, language, file, where the hero came from (supplied, generated earlier, generated now, placeholder), where the message came from (supplied, machine-translated), each check with its measured value, and timings. The run summary names the generator and the hero mode, and counts images generated against images reused, because generation is what costs money. It also gives the time spent finding or generating heroes and the time spent composing, so which stage is slow is a measured number. `report.html` shows the same as a grid of the images, grouped by product.
 
 ## 7. Components
 

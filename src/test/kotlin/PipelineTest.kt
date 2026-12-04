@@ -66,7 +66,9 @@ class PipelineTest {
     fun `the example brief produces the twelve creatives and the two report files`() {
         run()
         val creatives = listOf(CITRUS, CHOCOLATE).flatMap { product ->
-            AspectRatio.entries.flatMap { ratio -> listOf("en", "es-MX").map { "summer-refresh/$product/${ratio.folder}/$it.png" } }
+            AspectRatio.entries.flatMap { ratio ->
+                listOf("en", "es-MX").map { "summer-refresh/$product/${ratio.folder}/$it.png" }
+            }
         }
         assertEquals(creatives.toSet() + "summer-refresh/report.json" + "summer-refresh/report.html", outputFiles())
     }
@@ -77,6 +79,14 @@ class PipelineTest {
         assertEquals(12, report.creatives.size)
         assertContains(report.warnings, "2 placeholder image(s) used: no image API key is set")
         assertTrue(report.warnings.none { "smaller than the output" in it })
+    }
+
+    @Test
+    fun `the stage timings are not negative and add up to no more than the whole run`() {
+        val report = run()
+        assertTrue(report.heroMs >= 0)
+        assertTrue(report.composeMs >= 0)
+        assertTrue(report.heroMs + report.composeMs <= report.durationMs)
     }
 
     @Test

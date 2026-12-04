@@ -25,12 +25,10 @@ import io.github.clacy44.creative.storage.Storage
 import java.io.ByteArrayOutputStream
 import java.time.Instant
 import javax.imageio.ImageIO
-import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.TimeSource
+import kotlin.time.measureTimedValue
 
-/**
- * Everything a run needs besides the brief. [log] receives one plain-text line at a time and may be called from
- * several threads.
- */
+/** Everything a run needs besides the brief. [log] gets one plain-text line at a time, possibly from several threads. */
 class PipelineConfig(
     val brand: BrandKit,
     val assets: Storage,
@@ -46,7 +44,7 @@ class PipelineConfig(
  */
 suspend fun runPipeline(brief: Brief, config: PipelineConfig): RunReport {
     val startedAt = Instant.now()
-    val startNanos = System.nanoTime()
+    val runStart = TimeSource.Monotonic.markNow()
     val warnings = mutableListOf<String>()
     val failures = mutableListOf<String>()
 
@@ -59,10 +57,12 @@ suspend fun runPipeline(brief: Brief, config: PipelineConfig): RunReport {
     val flags = legalCheck(messages.mapValues { it.value.text }, config.brand.brand)
 
     // Stage 4: heroes. A legal flag means nothing is generated or composed.
-    val heroResults = if (flags.isEmpty()) {
-        resolveHeroes(brief, config.brand.brand, config.heroMode, config.assets, config.generator, config.log)
-    } else {
-        HeroResults(emptyMap(), emptyList())
+    val (heroResults, heroTime) = measureTimedValue {
+        if (flags.isEmpty()) {
+            resolveHeroes(brief, config.brand.brand, config.heroMode, config.assets, config.generator, config.log)
+        } else {
+            HeroResults(emptyMap(), emptyList())
+        }
     }
     failures += heroResults.failures
     val heroes = heroResults.heroes
@@ -70,7 +70,9 @@ suspend fun runPipeline(brief: Brief, config: PipelineConfig): RunReport {
     if (placeholders > 0) warnings += "$placeholders placeholder image(s) used: no image API key is set"
 
     // Stages 5 to 7: compose, check, save.
-    val creatives = if (flags.isEmpty()) composeCreatives(brief, config, messages, heroes, failures, warnings) else emptyList()
+    val (creatives, composeTime) = measureTimedValue {
+        if (flags.isEmpty()) composeCreatives(brief, config, messages, heroes, failures, warnings) else emptyList()
+    }
 
     val sources = heroes.values.map { it.source }
     val report = RunReport(
@@ -78,7 +80,9 @@ suspend fun runPipeline(brief: Brief, config: PipelineConfig): RunReport {
         generator = config.generator.id,
         heroMode = config.heroMode,
         startedAt = startedAt.toString(),
-        durationMs = (System.nanoTime() - startNanos).nanoseconds.inWholeMilliseconds,
+        durationMs = runStart.elapsedNow().inWholeMilliseconds,
+        heroMs = heroTime.inWholeMilliseconds,
+        composeMs = composeTime.inWholeMilliseconds,
         imagesGenerated = sources.count { it == HeroSource.GENERATED_NOW },
         imagesReused = sources.count { it == HeroSource.SUPPLIED || it == HeroSource.GENERATED_EARLIER },
         creatives = creatives,
