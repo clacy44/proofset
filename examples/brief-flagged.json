@@ -1,0 +1,11 @@
+{
+  "campaignId": "summer-refresh-flagged",
+  "market": { "region": "Mexico", "locale": "es-MX" },
+  "audience": "Active adults aged 25 to 40 who buy on-the-go drinks and snacks",
+  "message": "Refresh your everyday, guaranteed",
+  "translations": { "es-MX": "Refresca tu día, garantizado" },
+  "products": [
+    { "id": "citrus-sparkling-water", "name": "Citrus Sparkling Water", "description": "Lightly sparkling water with lemon and lime, in a slim can" },
+    { "id": "sea-salt-dark-chocolate", "name": "Sea Salt Dark Chocolate", "description": "A 70 percent dark chocolate bar with sea salt flakes" }
+  ]
+}
