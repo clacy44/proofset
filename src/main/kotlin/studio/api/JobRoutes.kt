@@ -28,7 +28,7 @@ fun Route.jobRoutes(app: StudioApp) {
     get("/campaigns/{campaignId}/jobs") {
         val campaignId = call.slug("campaignId")
         app.campaigns.require(campaignId)
-        call.respond(app.jobs.forCampaign(campaignId).map { it.copy(events = emptyList()) })
+        call.respond(runner.forCampaign(campaignId).map { it.copy(events = emptyList()) })
     }
 
     route("/jobs/{jobId}") {

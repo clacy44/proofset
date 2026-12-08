@@ -1,5 +1,7 @@
 package io.github.clacy44.creative.studio.store
 
+import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
 import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.pipeline.storage.StoreProblem
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
@@ -17,13 +19,20 @@ import io.github.clacy44.creative.studio.document
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.getText
 import io.github.clacy44.creative.studio.model.BrandView
+import io.github.clacy44.creative.studio.model.Job
+import io.github.clacy44.creative.studio.model.JobKind
 import io.github.clacy44.creative.studio.model.JobStatus
+import io.github.clacy44.creative.studio.model.isActive
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.putJson
+import io.github.clacy44.creative.studio.run.FAKE_KEY
+import io.github.clacy44.creative.studio.run.ScriptedGemini
+import io.github.clacy44.creative.studio.run.StreamItem
 import io.github.clacy44.creative.studio.run.awaitJob
 import io.github.clacy44.creative.studio.run.seedProduction
+import io.github.clacy44.creative.studio.run.startLayouts
 import io.github.clacy44.creative.studio.save
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
@@ -46,7 +55,12 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.io.TempDir
 
@@ -56,6 +70,8 @@ private const val ACCOUNT = "123456789012"
 private const val REQUEST_ID = "4442587FB7D0A2F9"
 
 private val offline = ObjectStoreException(StoreProblem.OFFLINE, "AWS cannot be reached. Check the network connection and try again.")
+
+private const val OTHER_CAMPAIGN = "summer-refresh"
 
 /** The studio over an in-memory bucket: every file of the workspace must have an identical object, and the bucket must hold nothing else. */
 class S3ParityTest {
@@ -69,6 +85,16 @@ class S3ParityTest {
         val root = dir.resolve(folder)
         val ws = openWorkspace(root, mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX), openStore = { bucket })
         return StudioApp(StudioConfig(root, DEFAULT_PORT, null, examplesFolder), emptyMap(), workspace = ws)
+    }
+
+    /** [appOn] with a Gemini key and a layout writer over [gemini], so that a request for layouts is accepted and nothing calls out. */
+    private fun appWithLayoutsOn(folder: String, gemini: ScriptedGemini): StudioApp {
+        val root = dir.resolve(folder)
+        val ws = openWorkspace(root, mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX), openStore = { bucket })
+        return StudioApp(
+            StudioConfig(root, DEFAULT_PORT, null, examplesFolder), mapOf("GEMINI_API_KEY" to FAKE_KEY), workspace = ws,
+            layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, retryWait = Duration.ZERO, thinking = thinking) { body -> gemini.send(body) } },
+        )
     }
 
     /** The first start as openStudio does it: the examples are seeded through the stores, with the seed production. */
@@ -222,6 +248,62 @@ class S3ParityTest {
         assertEquals(emptyList(), if (Files.isDirectory(exportsFolder)) filesUnder(exportsFolder).keys.toList() else emptyList<String>(), "and no file on disk")
         assertEquals(app.scrubPaths(leaky.message!!), app.scrubPaths(app.scrubPaths(leaky.message!!)), "the scrub is stable")
         assertFalse(ARN in app.scrubPaths(leaky.message!!) || ACCOUNT in app.scrubPaths(leaky.message!!) || REQUEST_ID in app.scrubPaths(leaky.message!!))
+    }
+
+    @Test
+    fun `a job whose last save the bucket refuses is read as failed with the store's sentence at once, frees its campaign, and is saved when the bucket answers again`() = testApplication {
+        val app = appWithLayoutsOn("w1", ScriptedGemini { _, _, _ -> HttpReply(500, "{}") })
+        firstStart(app)
+        application { studioModule(app) }
+        val sentence = "There is no valid AWS sign-in. Sign in again (run aws login) and try again."
+        val refusal = ObjectStoreException(StoreProblem.OTHER, "$sentence\nDenied for $ARN in account $ACCOUNT (Request ID: $REQUEST_ID)")
+        // The bucket starts refusing once the jobs have started: the answer file cannot be saved, and neither can the files of the jobs.
+        val gate = CompletableDeferred<Unit>()
+        val first = app.jobRunner.submit(JobKind.DESIGN_LAYOUT, GOLDEN, JsonObject(emptyMap())) { _ ->
+            gate.await()
+            bucket.refusing = { operation, key -> if (operation == "put" && (key.startsWith("$PREFIX/jobs/") || key.startsWith("$PREFIX/layouts/answers/"))) refusal else null }
+            app.workspace.writeBytes(app.workspace.resolve("layouts", "answers", "refused-1-1.json"), "{}".toByteArray())
+            null
+        }
+        val other = app.jobRunner.submit(JobKind.DESIGN_LAYOUT, OTHER_CAMPAIGN, JsonObject(emptyMap())) { _ -> gate.await(); throw refusal }
+        gate.complete(Unit)
+        val ended = app.awaitJob(first.id, seconds = 20)
+        assertEquals(JobStatus.FAILED, ended.status)
+        assertEquals(sentence, ended.error)
+        assertEquals(listOf("queued", "started", "failed"), ended.events.map { it.type })
+        assertEquals(sentence, ended.events.last().message)
+        val seen = ended.error.orEmpty() + ended.events.joinToString("\n") { it.message + it.data }
+        listOf(ARN, ACCOUNT, REQUEST_ID, "Denied").forEach { assertFalse(it in seen, "'$it' in the job: $seen") }
+        assertEquals(JobStatus.FAILED, app.awaitJob(other.id, seconds = 20).status)
+        assertEquals(JobStatus.RUNNING, app.jobs.get(first.id)!!.status, "positive control: the file of the job is still the one saved while it ran")
+
+        val items = ArrayList<StreamItem>()
+        assertTrue(app.jobRunner.watch(first.id, 0) { items += it })
+        assertEquals(StreamItem.End(JobStatus.FAILED), items.last())
+        assertEquals(listOf("queued", "started", "failed"), items.filterIsInstance<StreamItem.Event>().map { it.event.type })
+        assertFalse(app.jobRunner.isActive(first.id))
+        assertEquals(emptyList(), app.jobRunner.active(GOLDEN).map { it.id })
+        val listed = studioJson.decodeFromString<List<Job>>(client.getText("/api/campaigns/$GOLDEN/jobs")).first { it.id == first.id }
+        assertEquals(JobStatus.FAILED, listed.status, "the list of the campaign's jobs says what the job says")
+        assertEquals(sentence, listed.error)
+        assertTrue(studioJson.decodeFromString<List<Job>>(client.getText("/api/campaigns/$GOLDEN/jobs")).none { it.status.isActive }, "no job of the campaign is still going")
+        assertEquals(HttpStatusCode.Conflict, client.postJson("/api/jobs/${first.id}/cancel", "{}").status, "an ended job is not cancelled")
+        assertEquals(HttpStatusCode.NoContent, client.delete("/api/campaigns/$OTHER_CAMPAIGN").status, "a campaign whose only job has ended can be deleted")
+
+        // The campaign is free: the request is not refused as a conflict. Here the bucket still refuses the new job's file, so it is a 503.
+        val refused = client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":1}")
+        assertEquals(HttpStatusCode.ServiceUnavailable, refused.status, refused.bodyAsText())
+
+        bucket.refusing = { _, _ -> null }
+        // A read of the job starts the save again, and does not wait for it.
+        assertEquals(JobStatus.FAILED, app.jobRunner.find(first.id)!!.status)
+        withTimeout(20_000) { while (app.jobs.get(first.id)!!.status != JobStatus.FAILED) delay(10) }
+        assertEquals(sentence, app.jobs.get(first.id)!!.error)
+        assertContains(String(bucket.bytes("$PREFIX/jobs/${first.id}.json")!!), "\"failed\"")
+        assertEquals(JobStatus.FAILED, app.jobRunner.find(first.id)!!.status, "and a later read gives the same")
+
+        val second = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
+        assertFalse(second.status.isActive, "the following job reached an end: ${second.status}")
     }
 
     @Test

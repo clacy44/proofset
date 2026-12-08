@@ -197,7 +197,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                 val id = call.slug("campaignId")
                 app.workspace.withCampaignLock(id) {
                     app.campaigns.require(id)
-                    if (app.jobs.forCampaign(id).any { it.status.isActive }) {
+                    if (app.jobRunner.forCampaign(id).any { it.status.isActive }) {
                         throw conflict("conflict", "A production run for this campaign is still going; wait for it or cancel it first.")
                     }
                     app.campaigns.delete(id)
