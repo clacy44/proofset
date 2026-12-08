@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * A layout plan: what a model answers instead of a template. Every value is a fixed word or a small whole number; there
- * are no lengths, no fonts and no hex colours. Positions are in twelfths of the artboard ([Area]). [PlanCompiler.kt]
+ * are no lengths, no fonts and no hex colours. Positions are in twelfths of the artboard ([Area]). `PlanCompiler.kt`
  * turns an accepted plan into a template. Read strictly (PlanDecode.kt): an unknown key, a missing key (except
  * headlineAccent and typeSet, which read as none and classic), a number with a fraction or a word outside the lists
  * below is an error.

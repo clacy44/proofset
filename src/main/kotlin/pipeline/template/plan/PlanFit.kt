@@ -51,7 +51,7 @@ internal fun cropOf(focus: PictureFocus, zoom: Int): Crop = when (focus) {
 }
 
 /**
- * The pair [fit] chose: [size] is the least, over the windows and pictures it was asked about, of the share of the
+ * The pair `fit` chose: [size] is the least, over the windows and pictures it was asked about, of the share of the
  * artboard the product is drawn at.
  */
 internal class FitChoice(
@@ -319,13 +319,12 @@ fun fitSentence(facts: PictureFacts): String? = if (facts.measured) FIT_SENTENCE
 
 /** The window masks the smallest window is worked out for, with the words a sentence calls them by. */
 private enum class Frame(
-    val phrase: String,
-    val mask: PictureMask
+    val phrase: String
 ) {
-    NONE("no mask", PictureMask.NONE),
-    ARCH("an arch", PictureMask.ARCH),
-    OVAL("an oval", PictureMask.ELLIPSE),
-    CIRCLE("a circle", PictureMask.CIRCLE),
+    NONE("no mask"),
+    ARCH("an arch"),
+    OVAL("an oval"),
+    CIRCLE("a circle"),
 }
 
 /**

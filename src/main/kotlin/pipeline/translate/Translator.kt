@@ -40,8 +40,8 @@ data class TranslationRequest(
 )
 
 /**
- * What came of one field: the [lines] a model wrote that passed every check, or the [problem] that says why they were
- * left out.
+ * What came of one field: the [lines] a model wrote that passed every check, or the [FieldFailed.problem] that says why
+ * they were left out.
  */
 sealed interface FieldOutcome
 

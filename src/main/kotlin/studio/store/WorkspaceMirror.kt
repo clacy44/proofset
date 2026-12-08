@@ -111,7 +111,7 @@ class WorkspaceMirror(
     }
 
     /**
-     * Stores every ([key], bytes) pair, at most [parallelism] at a time. The first failure stops the rest from starting
+     * Stores every (`key`, bytes) pair, at most [parallelism] at a time. The first failure stops the rest from starting
      * and is thrown once the ones under way have ended.
      */
     fun putAll(items: List<Pair<String, ByteArray>>) = inParallel(items) { (key, bytes) -> store.put(objectKey(key), bytes) }

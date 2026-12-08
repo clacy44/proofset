@@ -73,6 +73,8 @@ private data class PicturesFile(
     val backdrop: PictureOrigin? = null
 )
 
+private val picturesJson = Json { ignoreUnknownKeys = true }
+
 /** The ids of the two assets a product is shown with when it is split: the product alone, and its backdrop. */
 private class SplitPictures(
     val productId: String,
@@ -124,7 +126,7 @@ private fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<P
     if (cutoutFile == null || backdropFile == null) return null
     val origins = product.folder.resolve("pictures.json").takeIf { Files.isRegularFile(it) }?.let {
         try {
-            Json { ignoreUnknownKeys = true }.decodeFromString(PicturesFile.serializer(), Files.readString(it))
+            picturesJson.decodeFromString(PicturesFile.serializer(), Files.readString(it))
         } catch (e: SerializationException) {
             throw SeedException("$where/pictures.json is not valid: ${e.message?.lineSequence()?.first()}")
         }

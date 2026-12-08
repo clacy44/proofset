@@ -36,8 +36,8 @@ data class CheckResult(
  * has no logo to look at. [logo] is the picture of the logo variant the document draws, which is the brand's primary
  * logo unless the layout used another. [ground] is the same document drawn without the logo, at the scale of [image]:
  * the logo is expected over what it is really drawn on, so a plate or a panel behind a soft edge does not count as a
- * difference; null expects the logo alone, as before. [Review] maps the results to outcomes; the contrast check is per
- * layer and lives in DocumentChecks.kt.
+ * difference; null expects the logo alone, as before. [reviewCreative] maps the results to outcomes; the contrast check
+ * is per layer and lives in DocumentChecks.kt.
  */
 fun brandChecks(
     image: BufferedImage,

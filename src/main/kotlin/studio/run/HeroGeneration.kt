@@ -159,7 +159,6 @@ private class GenerationPlan(
     val prompt: String,
     val reference: Pair<String, ReferenceImage>?,
     logo: ReferenceImage?,
-    val request: GenerateHeroRequest,
     val purpose: Purpose
 ) {
     /** The image sent with each call: the chosen photograph, else the brand's logo, else none. */
@@ -258,7 +257,6 @@ class HeroGeneration(private val app: StudioApp) {
             promptFor(purpose, creative, shape, referenceOf(reference != null, logo), key),
             reference,
             logo,
-            request,
             purpose
         )
     }

@@ -6,12 +6,10 @@ import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
-import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.template.Built

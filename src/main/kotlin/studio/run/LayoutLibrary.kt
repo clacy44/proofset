@@ -264,7 +264,7 @@ class LayoutLibrary(private val app: StudioApp) {
     /** [check] for an id that a file named: an id that is no plain name names nothing. */
     private fun exists(check: () -> Boolean): Boolean = try {
         check()
-    } catch (e: UnsafePathException) {
+    } catch (_: UnsafePathException) {
         false
     }
 
@@ -318,7 +318,7 @@ class LayoutLibrary(private val app: StudioApp) {
         val saved = saveCandidate(id, accepted, proof, LayoutSource.FILE, provenance, status, setOfNotNull(from?.id)) ?: throw if (from != null && room.hasRoom()) conflict("layout_limit", ONLY_SOURCE_COULD_GO_SENTENCE) else limitReached()
         // The reply is built from the design in hand: a concurrent save may have removed it again (a candidate goes
         // before any accepted design), and a person must not be told 404 for a plan that was stored.
-        val shown = viewOf(saved.layout, saved.layout.name, saved.layout.idea, null)
+        val shown = viewOf(saved.layout, saved.layout.name, saved.layout.idea)
         return shown.copy(proof = shown.proof.copy(notes = shown.proof.notes + saved.removed.map(::removedSentence)))
     }
 
@@ -483,7 +483,7 @@ class LayoutLibrary(private val app: StudioApp) {
     }
 
     private fun view(found: LayoutLookup): MadeLayoutView = when (found) {
-        is LayoutLookup.Found -> viewOf(found.layout, found.accepted.plan.name, found.accepted.plan.idea, null)
+        is LayoutLookup.Found -> viewOf(found.layout, found.accepted.plan.name, found.accepted.plan.idea)
         // The id shown is the file's own: a copy kept under another name must not pass for the layout it was copied
         // from. Nothing is repeated whole from a file that cannot be used: its words are cut short, and its notes are
         // left out.
@@ -507,7 +507,7 @@ class LayoutLibrary(private val app: StudioApp) {
         found.problem
     )
 
-    private fun viewOf(layout: MadeLayout, name: String, idea: String, problem: String?) = MadeLayoutView(
+    private fun viewOf(layout: MadeLayout, name: String, idea: String) = MadeLayoutView(
         layout.id,
         name,
         idea,
@@ -519,6 +519,6 @@ class LayoutLibrary(private val app: StudioApp) {
         layout.provenance.createdAt,
         layout.provenance.attempts,
         LayoutProofView(layout.proof.sizes, layout.proof.notes),
-        problem
+        null
     )
 }

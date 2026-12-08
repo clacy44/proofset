@@ -243,8 +243,6 @@ internal class UnderColour(val role: Role) : Under
 
 internal class UnderProblem(val sentence: String) : Under
 
-private val textFriendly = listOf(Role.PRIMARY, Role.ACCENT, Role.SURFACE, Role.INK)
-
 /**
  * What is under [area] of [layout]: the elements in drawing order are the background, the panels below the picture, the
  * picture and the panels over it, and the topmost one that touches the area decides. It must contain the whole area, be

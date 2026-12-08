@@ -31,8 +31,8 @@ private val shapeOfFolder = AspectRatio.entries.associateBy { it.folder }
  *
  * | the pipeline asks for | the answer |
  * |---|---|
- * | product/hero.png or .jpg | the original of media[product].heroAssetId, under the one name that matches its type (a placeholder is not a hero); for a product shown as a product and a backdrop with no such hero, its backdrop |
- * | product/reference.png or .jpg | the same for media[product].referenceAssetId |
+ * | product/hero.png or .jpg | the original of `media[product].heroAssetId`, under the one name that matches its type (a placeholder is not a hero); for a product shown as a product and a backdrop with no such hero, its backdrop |
+ * | product/reference.png or .jpg | the same for `media[product].referenceAssetId` |
  * | product/generated-SHAPE-HASH.EXT | the ACTIVE asset of the campaign's brand whose provenance.pipelineKey is that key |
  * | write of a generated name | a new ACTIVE HERO asset, origin GENERATED, with the provider, model and prompt |
  * | anything else | exists is false, read throws IOException, write throws IllegalArgumentException |

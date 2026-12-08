@@ -14,11 +14,11 @@ import io.github.clacy44.creative.pipeline.template.StrokeSpec
 
 /**
  * The wide and strip shapes of a made design: the family's own layout for the shape, drawn in the colours of the plan's
- * landscape layout, so that the sizes of one design read as one system. The ground [T] is the colour behind the
- * landscape's words (the colour its text area sits on) and [K] is the colour of its button, or the other of primary and
- * accent when that colour is the ground. Everything the family draws on its own ground takes [T]; every other shape and
- * outline, the button and the picture's outline take [K]; all words take the text colour of what they sit on. Nothing
- * here moves a box or changes a size, so a layout that fits today still fits. When [T] and [K] are the family's own
+ * landscape layout, so that the sizes of one design read as one system. The ground `T` is the colour behind the
+ * landscape's words (the colour its text area sits on) and `K` is the colour of its button, or the other of primary and
+ * accent when that colour is the ground. Everything the family draws on its own ground takes `T`; every other shape and
+ * outline, the button and the picture's outline take `K`; all words take the text colour of what they sit on. Nothing
+ * here moves a box or changes a size, so a layout that fits today still fits. When `T` and `K` are the family's own
  * ground and button colour, [base] itself is returned and the compiled bytes do not change. [devices], when the plan
  * has them for this banner [shape], are added on top of that (see [withDevices]); without them the result is exactly
  * what it always was.

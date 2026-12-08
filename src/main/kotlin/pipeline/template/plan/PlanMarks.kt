@@ -532,14 +532,14 @@ private val minimumParts: Map<PanelShape, Int> = mapOf(
     PanelShape.BRUSH to 2
 )
 
-/** The cells of the grid that [reach] touches by more than an edge. */
+/** The cells of the grid that `reach` touches by more than an edge. */
 private fun MarkReach.cells(): List<Area> {
     val columns = floor(x + EDGE).toInt() until ceil(x + w - EDGE).toInt()
     val rows = floor(y + EDGE).toInt() until ceil(y + h - EDGE).toInt()
     return rows.flatMap { row -> columns.map { column -> Area(column, row, 1, 1) } }
 }
 
-/** Whether [reach] lies wholly on the artboard. */
+/** Whether `reach` lies wholly on the artboard. */
 private fun MarkReach.onArtboard(): Boolean = x >= -EDGE && y >= -EDGE && x + w <= GRID + EDGE && y + h <= GRID + EDGE
 
 /**

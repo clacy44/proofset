@@ -9,6 +9,7 @@ import io.github.clacy44.creative.studio.review.ReviewService
 import io.github.clacy44.creative.studio.run.HeroGeneration
 import io.github.clacy44.creative.studio.run.LayoutDesign
 import io.github.clacy44.creative.studio.run.LayoutLibrary
+import io.github.clacy44.creative.studio.run.LAYOUT_LOOK_SETTING
 import io.github.clacy44.creative.studio.run.LookMode
 import io.github.clacy44.creative.studio.run.SubjectStore
 import io.github.clacy44.creative.studio.run.holdsKey
@@ -82,7 +83,7 @@ data class StudioConfig(
  */
 class StudioHooks {
     /**
-     * A campaign was changed through the API: [before] is null for a new one. Copy, media, template and format changes
+     * A campaign was changed through the API: `before` is null for a new one. Copy, media, template and format changes
      * propagate from here.
      */
     var campaignSaved: suspend (before: Campaign?, after: Campaign) -> Unit = { _, _ -> }
@@ -190,7 +191,9 @@ class StudioApp(
     val renderContexts = StudioRenderContexts(brands, assets, tokensFor)
     val documentService = DocumentService(this)
     val renderService = RenderService(this)
-    val propagation = Propagation(this).also { it.install() }
+    init {
+        Propagation(this).install()
+    }
 
     /**
      * Where every job (production, hero generation, export) is submitted; see JobRunner.submit. What a job records

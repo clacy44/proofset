@@ -30,7 +30,6 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.math.roundToInt
 
 /**
  * The longest side, in pixels, of a photograph as the model is sent it; the photograph itself is measured at its own
@@ -49,7 +48,6 @@ private const val PROMPT_PICTURE_TYPE = "image/png"
  */
 class DesignPicture(
     val number: Int,
-    val productName: String,
     val assetId: String,
     val facts: PictureFacts,
     val prompt: PromptPicture?,
@@ -184,7 +182,7 @@ suspend fun StudioApp.designLook(context: LayoutContext, send: Boolean, locating
             split != null -> PictureFacts(measured.width, measured.height, PictureKind.PRODUCT, subjectOf(split.first), null)
             else -> box?.let { measured.locatedAt(it) } ?: measured
         }
-        val picture = DesignPicture(number, product.name, assetId, facts, prompt, formats)
+        val picture = DesignPicture(number, assetId, facts, prompt, formats)
         pictures += picture
         notes += PlanPictureNote(number, attached, image.width, image.height, picture.sentences)
     }

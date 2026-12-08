@@ -251,12 +251,11 @@ fun measurePicture(image: BufferedImage): PictureFacts {
     val plain = band.count { distance(it, ground) <= PICTURE_FOREGROUND_DISTANCE } >= PICTURE_PLAIN_SHARE * band.size
     val scene = PictureFacts(image.width, image.height, PictureKind.SCENE, null, null)
     if (!plain) return scene
-    val rough = occupied(far, w, h, 0 until w, 0 until h, PICTURE_OCCUPIED_SHARE)
+    val rough = occupied(far, w, 0 until w, 0 until h, PICTURE_OCCUPIED_SHARE)
     if (rough.first.isEmpty() || rough.second.isEmpty()) return scene
     val (cols, rows) = occupied(
         far,
         w,
-        h,
         rough.first.first()..rough.first.last(),
         rough.second.first()..rough.second.last(),
         PICTURE_BODY_SHARE
@@ -286,7 +285,6 @@ fun measurePicture(image: BufferedImage): PictureFacts {
 private fun occupied(
     far: BooleanArray,
     w: Int,
-    h: Int,
     xs: IntRange,
     ys: IntRange,
     share: Double
@@ -626,7 +624,7 @@ internal fun measurePictureRules(
         val where = "${format.name} ${format.width}x${format.height}"
         val window = heroWindowOf(document, shape, where, layoutArtboardOf(template, format))
         heroes += heroMeasures(window, packShots)
-        bandMeasure(document, shape, where)?.let { bands += it }
+        bands += bandMeasure(document, shape, where)
         buttons += buttonMeasures(document, shape, where, tokens)
         cuts += cutMeasures(document, shape, where)
         slivers += sliverMeasures(document, window, tokens, shape, where)
@@ -645,7 +643,7 @@ private fun builtFor(
     (buildDocument(template, format, content, tokens, fonts) as? Built)?.document
 } catch (e: CancellationException) {
     throw e
-} catch (e: Exception) {
+} catch (_: Exception) {
     null // the proof says that the engine stopped; this check has nothing to measure
 }
 
@@ -813,7 +811,7 @@ internal fun lineOutline(layer: ShapeLayer): Shape = strokeOf(checkNotNull(layer
 )
 
 /**
- * Where the drawn product lies for one crop, and the shares of its width and height that [view] leaves out on each
+ * Where the drawn product lies for one crop, and the shares of its width and height that `view` leaves out on each
  * side.
  */
 private class Edges(

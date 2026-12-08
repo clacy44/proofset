@@ -187,7 +187,7 @@ private fun JsonElement.described(): String = when (this) {
     else -> "a number"
 }
 
-/** What a value of [descriptor] is called in a sentence. */
+/** What a value of `descriptor` is called in a sentence. */
 private fun SerialDescriptor.called(): String = when (kind) {
     StructureKind.CLASS -> "an object"
     StructureKind.LIST -> "a list"

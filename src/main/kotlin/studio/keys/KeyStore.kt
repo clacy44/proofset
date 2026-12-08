@@ -19,7 +19,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Asks a provider, with the key [value] of [key], whether it accepts the key: one real request that makes nothing.
+ * Asks a provider, with the key `value` of `key`, whether it accepts the key: one real request that makes nothing.
  * Tests pass a scripted one.
  */
 typealias KeyProbe = suspend (key: ProviderKey, value: String) -> HttpReply

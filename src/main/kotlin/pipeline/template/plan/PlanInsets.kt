@@ -19,9 +19,7 @@ internal data class Insets(
     val top: Double,
     val right: Double,
     val bottom: Double
-) {
-    val isNone: Boolean get() = left == 0.0 && top == 0.0 && right == 0.0 && bottom == 0.0
-}
+)
 
 /**
  * The insets of the four sides of [area], an area of words (the text column, the legal line or a button's own area) in

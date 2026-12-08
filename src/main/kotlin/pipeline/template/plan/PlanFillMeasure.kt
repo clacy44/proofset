@@ -41,7 +41,7 @@ class WordsReading(
     val cut: Double = 0.0
 )
 
-/** Reads the words of [shape] in [template] at every size of the shape and in every language of the campaign. */
+/** Reads the words of `shape` in `template` at every size of the shape and in every language of the campaign. */
 fun interface WordsMeter {
     fun read(template: Template, shape: AspectClass): List<WordsReading>
 }

@@ -21,6 +21,7 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val CUT_OUT_SUFFIX = " cut-out"
 private const val NO_BACKDROP = "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph with its background."
 
 /** What a separation saved: the campaign as it is now, and the two assets it made. */
@@ -40,7 +41,7 @@ fun Route.pictureRoutes(app: StudioApp) {
         val source = app.assets.require(call.assetId())
         val made = withContext(Dispatchers.IO) { keyed(app, source) }
         val draft = AssetDraft(
-            name = namedAfter(source.name, " cut-out"),
+            name = namedAfter(source.name),
             kind = AssetKind.CUTOUT,
             brandId = source.brandId,
             campaignId = source.campaignId,
@@ -124,8 +125,8 @@ private fun keyed(app: StudioApp, source: Asset): CutOut = when (val outcome = c
     is NotCut -> throw cannotCutOut(outcome.sentence)
 }
 
-/** [name] with [suffix], at most [MAX_ASSET_NAME] characters: it is the name that gives way, never the suffix. */
-private fun namedAfter(name: String, suffix: String): String = name.take(MAX_ASSET_NAME - suffix.length) + suffix
+/** [name] with [CUT_OUT_SUFFIX], at most [MAX_ASSET_NAME] characters: the name gives way, never the suffix. */
+private fun namedAfter(name: String): String = name.take(MAX_ASSET_NAME - CUT_OUT_SUFFIX.length) + CUT_OUT_SUFFIX
 
 /** The file name of [asset] without its extension. */
 private fun fileBase(asset: Asset): String = asset.file.name.substringBeforeLast('.', asset.file.name)

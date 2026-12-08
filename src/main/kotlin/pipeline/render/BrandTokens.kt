@@ -94,7 +94,7 @@ fun brandTokens(kit: BrandKit, logoRefs: Map<LogoVariant, String> = defaultLogoR
         "surface" to (given?.let { parseHexColor(it.surface) } ?: hsl(hueOf(accent), 0.35, 0.95)),
         "ink" to ink,
         "onPrimary" to onPrimary,
-        "onAccent" to (given?.let { parseHexColor(it.onAccent) } ?: moreContrasting(accent, Color.WHITE, ink))
+        "onAccent" to (given?.let { parseHexColor(it.onAccent) } ?: moreContrasting(accent, ink))
     )
     // The kit's own font file is registered as family "brand" by FontRegistry.registerBrandFont when no typography is
     // given.
@@ -158,5 +158,5 @@ private fun hsl(hue: Double, saturation: Double, lightness: Double): Color {
     return Color(channel(r), channel(g), channel(b))
 }
 
-private fun moreContrasting(against: Color, first: Color, second: Color): Color =
-    if (contrastRatio(first, against) >= contrastRatio(second, against)) first else second
+private fun moreContrasting(against: Color, second: Color): Color =
+    if (contrastRatio(Color.WHITE, against) >= contrastRatio(second, against)) Color.WHITE else second

@@ -17,7 +17,7 @@ private const val ICON_GAP = 0.4 // em
 private const val HUG_LINE = 1.2 // the hug height is 1.2 x font size + 2 x paddingY
 private const val SHRINK_FLOOR = 0.6
 
-/** One line of text at [size]: its layout and its width without the trailing tracking. */
+/** One line of text at `size`: its layout and its width without the trailing tracking. */
 internal class OneLine(
     val layout: TextLayout,
     val width: Double
@@ -126,7 +126,6 @@ private fun drawIcon(g: Graphics2D, icon: CtaIcon, x: Double, cy: Double, size: 
             path.lineTo(mid + 0.11 * size, cy)
             path.lineTo(mid - 0.11 * size, cy + 0.22 * size)
         }
-        CtaIcon.NONE -> Unit
     }
     g.draw(path)
 }

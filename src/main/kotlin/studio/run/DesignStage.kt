@@ -74,7 +74,7 @@ internal fun designChoiceOf(design: String?): DesignChoice = when (design) {
  * that uses a standard design: nothing is added to the production. [Keep] builds with the design the campaign has.
  * [Fallback] wanted a design and cannot ask for one now, so it builds with [Fallback.fallbackId] and says why. [Ask]
  * asks the model for designs, and builds with [Ask.fallbackId] if none can be used. [unusable] is the sentence for a
- * made design of the campaign that can no longer be used, which [fallbackId] then replaces.
+ * made design of the campaign that can no longer be used, which `fallbackId` then replaces.
  */
 internal sealed interface DesignStep {
     data object Standard : DesignStep

@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.SerialKind
@@ -56,7 +55,7 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
 }
 
 /**
- * One property of a class: its schema, [nullable] when the type is, and with the limit on a list that the plan states.
+ * One property of a class: its schema, `nullable` when the type is, and with the limit on a list that the plan states.
  */
 private fun elementSchema(parent: SerialDescriptor, index: Int): JsonElement {
     val element = parent.getElementDescriptor(index)

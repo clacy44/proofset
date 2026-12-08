@@ -94,7 +94,7 @@ fun invalid(message: String, problems: List<String>) =
 
 /**
  * 422 with the problems as the pipeline's validators word them under details.problems and, parallel to them, each with
- * its field and kind under details.issues (issues[i].message is problems[i]).
+ * its field and kind under details.issues (`issues[i].message` is `problems[i]`).
  */
 @JvmName("invalidWithIssues")
 fun invalid(message: String, issues: List<InputProblem>) =
