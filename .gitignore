@@ -6,5 +6,9 @@ build/
 out/
 output/
 .env
+.env.*.tmp
 local.properties
 .DS_Store
+workspace*/
+studio-web/node_modules/
+studio-web/dist/

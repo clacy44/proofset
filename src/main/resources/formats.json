@@ -1,0 +1,19 @@
+[
+  {"id": "social-square", "name": "Square social", "group": "social", "width": 1080, "height": 1080},
+  {"id": "social-portrait", "name": "Portrait social", "group": "social", "width": 1080, "height": 1350},
+  {"id": "story", "name": "Vertical story", "group": "social", "width": 1080, "height": 1920, "safeArea": {"top": 333.6, "right": 64.8, "bottom": 448.8, "left": 64.8}},
+  {"id": "social-landscape", "name": "Landscape social", "group": "social", "width": 1200, "height": 628},
+  {"id": "widescreen", "name": "Widescreen", "group": "social", "width": 1920, "height": 1080},
+  {"id": "medium-rectangle", "name": "Medium rectangle", "group": "display", "width": 300, "height": 250},
+  {"id": "large-rectangle", "name": "Large rectangle", "group": "display", "width": 336, "height": 280},
+  {"id": "leaderboard", "name": "Leaderboard", "group": "display", "width": 728, "height": 90},
+  {"id": "large-leaderboard", "name": "Large leaderboard", "group": "display", "width": 970, "height": 90},
+  {"id": "billboard", "name": "Billboard", "group": "display", "width": 970, "height": 250},
+  {"id": "half-page", "name": "Half-page", "group": "display", "width": 300, "height": 600},
+  {"id": "wide-skyscraper", "name": "Wide skyscraper", "group": "display", "width": 160, "height": 600},
+  {"id": "skyscraper", "name": "Skyscraper", "group": "display", "width": 120, "height": 600},
+  {"id": "mobile-banner", "name": "Mobile banner", "group": "display", "width": 320, "height": 50},
+  {"id": "large-mobile-banner", "name": "Large mobile banner", "group": "display", "width": 320, "height": 100},
+  {"id": "web-hero", "name": "Website hero banner", "group": "web", "width": 1920, "height": 640, "inDefaultSet": false},
+  {"id": "email-banner", "name": "Email banner", "group": "email", "width": 600, "height": 200, "inDefaultSet": false}
+]
