@@ -60,6 +60,7 @@ object ImageGate {
         }
     }
 
+    // Blocking wait: called only on Dispatchers.IO or the start thread; coroutines elsewhere use decodingOffThread.
     fun <T> decoding(block: () -> T): T {
         runBlocking { permits.acquire() }
         try {

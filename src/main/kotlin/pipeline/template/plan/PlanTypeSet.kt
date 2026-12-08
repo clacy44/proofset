@@ -15,7 +15,6 @@ import io.github.clacy44.creative.pipeline.template.parseLength
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.runBlocking
 
 // The type sets of the plan language (LayoutPlan.kt, TypeSet): six looks for the type of a whole plan. classic is the
 // family's own type; the others restyle the eyebrow, the headline and the button in every size, and the weight of every
@@ -279,14 +278,7 @@ private fun faultOf(problem: String): String = problem.replace(Regex("-?[0-9]+(\
  * in each set (every size, every language, the campaign's words and copy at the limits) and a set is kept when its
  * proof finds no fault that the proof of [base] in the family's own type does not already find: a fault the family has
  * in every set (a wide logo at the smallest size, say) is not the set's doing. Classic is always kept, as it is the
- * family's own type. This blocks the calling thread while the proofs run (one to two seconds with the proofs side by
- * side, measured on the gallery brands; a caller that is a coroutine uses provedTypeSets instead), so call it from a
- * worker thread, before the model is asked.
- */
-fun fittingTypeSets(base: Template, campaign: ProofCampaign): List<TypeSet> = runBlocking { provedTypeSets(base, campaign) }
-
-/**
- * The same as [fittingTypeSets], for a caller that is already a coroutine: the proofs run side by side and the answer
+ * family's own type. The proofs run side by side (one to two seconds, measured on the gallery brands) and the answer
  * keeps the order of [TypeSet.entries].
  */
 suspend fun provedTypeSets(base: Template, campaign: ProofCampaign): List<TypeSet> = coroutineScope {

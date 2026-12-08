@@ -34,6 +34,8 @@ import io.github.clacy44.creative.studio.store.shortText
 import io.github.clacy44.creative.studio.serverLog
 import io.github.clacy44.creative.studio.studioJson
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -358,7 +360,7 @@ internal suspend fun StudioApp.runDesignStage(
 ): DesignRun = when (step) {
     DesignStep.Standard -> DesignRun(c, template, null)
     DesignStep.Keep -> {
-        val info = labelOf(c.brandId, c.templateId)
+        val info = withContext(Dispatchers.IO) { labelOf(c.brandId, c.templateId) }
         DesignRun(c, template, ProductionDesign(DesignOutcome.KEPT, c.templateId, info.name, info.source))
     }
     is DesignStep.Fallback -> {
@@ -574,7 +576,7 @@ private fun provedSentence(own: String, used: String?, failed: List<Pair<String,
 /** The most characters of one design's first problem in the sentence that says why it was not used. */
 private const val MAX_PROVED_PROBLEM = 120
 
-private fun StudioApp.made(
+private suspend fun StudioApp.made(
     ctx: JobContext,
     c: Campaign,
     after: Campaign,
@@ -607,7 +609,7 @@ private fun StudioApp.made(
         }
     )
     return DesignRun(
-        c.copy(templateId = design.layoutId), templateChosenFor(after, design.layoutId),
+        c.copy(templateId = design.layoutId), withContext(Dispatchers.IO) { templateChosenFor(after, design.layoutId) },
         ProductionDesign(DesignOutcome.MADE, design.layoutId, design.name, DesignSource.MODEL, candidates, design.index)
     )
 }
@@ -627,7 +629,7 @@ private suspend fun StudioApp.changed(
     candidates: List<String>
 ): DesignRun {
     val own = try {
-        templateChosenFor(current, current.templateId)
+        withContext(Dispatchers.IO) { templateChosenFor(current, current.templateId) }
     } catch (_: ApiException) {
         null
     }
@@ -651,7 +653,7 @@ private suspend fun StudioApp.fallBack(
     candidates: List<String>,
     proved: String? = null
 ): DesignRun {
-    val info = labelOf(c.brandId, usedId)
+    val info = withContext(Dispatchers.IO) { labelOf(c.brandId, usedId) }
     val message = fallbackMessage(reason, providerSentence, info.phrase()) + (proved?.let { " $it" } ?: "")
     ctx.emit(
         "warning", message, "design",

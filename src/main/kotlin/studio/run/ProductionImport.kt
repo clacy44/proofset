@@ -45,7 +45,9 @@ suspend fun importRun(
     var created = 0
     var updated = 0
     var kept = 0
-    withContext(Dispatchers.Default) {
+    // The store calls in this block wait on disk and bucket, so it runs on IO; the three stretches of layout work
+    // go back to Default.
+    withContext(Dispatchers.IO) {
         app.workspace.withCampaignLock(campaignId) {
             var c = app.campaigns.require(campaignId)
             val media = c.media.toMutableMap()
@@ -69,13 +71,20 @@ suspend fun importRun(
                 val current = app.documentService.readDocument(c.id, key)
                 val drawing = brand.context(key.locale)
                 when {
-                    current == null -> { pending += DocumentStore.Pending(key, normalize(runDoc, drawing)); created++ }
+                    current == null -> {
+                        val doc = withContext(Dispatchers.Default) { normalize(runDoc, drawing) }
+                        pending += DocumentStore.Pending(key, doc)
+                        created++
+                    }
                     current.origin == null || current.origin.templateOverridden == true -> kept++
                     else -> {
-                        val merged = mergeRebuild(runDoc, current).let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
-                        // The run laid its columns out for the campaign's words; the words a person wrote into the
-                        // creative are laid out for, as a rebuild does.
-                        val next = normalize(app.restackedDocument(c, key, merged), drawing)
+                        val next = withContext(Dispatchers.Default) {
+                            val merged = mergeRebuild(runDoc, current)
+                                .let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
+                            // The run laid its columns out for the campaign's words; the words a person wrote into the
+                            // creative are laid out for, as a rebuild does.
+                            normalize(app.restackedDocument(c, key, merged), drawing)
+                        }
                         // The same rule as DocumentService.store: a document saved before drop kinds existed is the
                         // same creative with them filled in.
                         val same = next.copy(revision = current.revision)

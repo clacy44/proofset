@@ -124,7 +124,8 @@ class WorkspaceMirror(
 
     /**
      * Runs [work] on every one of [items], at most [parallelism] at a time, and returns the results in the order of
-     * [items]; the first failure is thrown.
+     * [items]; the first failure is thrown. Blocking by contract, like the stores: callers are on Dispatchers.IO or the
+     * start thread.
      */
     private fun <T, R> inParallel(items: List<T>, work: (T) -> R): List<R> {
         if (items.size <= 1) return items.map(work)

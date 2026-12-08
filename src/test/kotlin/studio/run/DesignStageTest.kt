@@ -46,6 +46,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
@@ -672,6 +673,7 @@ class DesignStageTest {
     }
 
     @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun `a production's budget starts after the photographs are located, so a locator slower than the budget does not use it up before the model is asked`() = testApplication {
         val scripted = conceptAnswers()
         // The seeded campaign's second product is a scene, so one locating call is made before any candidate is asked;

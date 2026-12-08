@@ -25,6 +25,8 @@ import io.github.clacy44.creative.pipeline.render.renderLayer
 import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.Failed
 import io.github.clacy44.creative.pipeline.sha256Hex
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.ceil
@@ -113,14 +115,17 @@ class RenderService(private val app: StudioApp) {
     suspend fun preview(campaignId: String, key: DocKey, templateId: String?, scale: Double): ByteArray = app.computing(
         campaignId
     ) {
-        val c = app.campaigns.require(campaignId)
-        val issues = briefIssues(c)
-        if (issues.isNotEmpty()) throw invalid(
-            "The creative brief is not complete, so nothing can be laid out yet.",
-            issues
-        )
-        templateId?.let { app.templateChosenFor(c, it, allowCandidate = true) }
-        val current = app.documentService.readDocument(campaignId, key)
+        // The reads run on IO: this block is on Default, where a blocked thread would stall other work.
+        val (c, current) = withContext(Dispatchers.IO) {
+            val c = app.campaigns.require(campaignId)
+            val issues = briefIssues(c)
+            if (issues.isNotEmpty()) throw invalid(
+                "The creative brief is not complete, so nothing can be laid out yet.",
+                issues
+            )
+            templateId?.let { app.templateChosenFor(c, it, allowCandidate = true) }
+            c to app.documentService.readDocument(campaignId, key)
+        }
         val result = when {
             current?.origin != null -> app.rebuiltDocument(c, key, current, templateId, allowCandidate = true)
             else -> app.freshDocument(c, key, templateId ?: c.templateId, allowCandidate = true).let { fresh ->

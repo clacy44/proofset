@@ -2,10 +2,12 @@ package io.github.clacy44.creative.studio.store
 
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
 import io.github.clacy44.creative.studio.HoldingStore
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -16,9 +18,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.io.TempDir
 
 private const val WAIT_LIMIT_MS = 10_000L
+private const val STILL_WAITING_MS = 500L
 
 /** What a batch of uploads does to the coroutine that feeds it. */
 class UploadBatchTest {
@@ -71,8 +75,12 @@ class UploadBatchTest {
                 }
             }
             owner.cancel()
+            // The write is still held, so abandon must still be waiting for it: an abandon that came back would have
+            // completed the outcome by now.
+            assertNull(withTimeoutOrNull(STILL_WAITING_MS) { outcome.await() }, "abandon came back with the write held")
             store.release.countDown()
             assertTrue(withTimeout(WAIT_LIMIT_MS) { outcome.await() }, "abandon came back before the write ended")
+            assertTrue(Files.exists(file(workspace, 0)), "the write that began did not finish")
         } finally {
             store.release.countDown()
         }

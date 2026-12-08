@@ -41,7 +41,9 @@ import io.github.clacy44.creative.studio.store.templateDigest
 import io.github.clacy44.creative.studio.studioJson
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonObject
@@ -227,6 +229,8 @@ class LayoutLibrary(private val app: StudioApp) {
      * the sentence of [staleLayoutProblem] and are kept while the file is as it is. A failure that is not the design's
      * (an unexpected exception) is not kept, and is asked again.
      */
+    // Runs only on a Dispatchers.IO thread: every LayoutStore.lookup caller is a request handler or switches to IO
+    // first; the proof itself runs on Default (prove).
     private fun reprove(layout: MadeLayout, accepted: AcceptedPlan): Reproof = runBlocking {
         val campaignId = layout.provenance.campaignId
         val brandId = layout.provenance.brandId
@@ -270,7 +274,9 @@ class LayoutLibrary(private val app: StudioApp) {
 
     /** Runs the proof of [accepted] against [context], at most two at once across the studio. */
     suspend fun prove(accepted: AcceptedPlan, context: LayoutContext): PlanProof {
-        val proof = proofs.withPermit { proveTemplate(accepted.template, context.proof) }
+        val proof = proofs.withPermit {
+            withContext(Dispatchers.Default) { proveTemplate(accepted.template, context.proof) }
+        }
         // The engine's own errors are for this log and for nobody else: no sentence a person reads quotes them.
         proof.engineErrors.forEach { serverLog.warn("The layout engine stopped while a layout was proved: {}", app.scrubPaths(clean(it))) }
         return proof
@@ -427,7 +433,8 @@ class LayoutLibrary(private val app: StudioApp) {
                 if (current.templateId != expectedTemplateId || current.designMode != DesignMode.AI || app.marksLegalRequired(current)) {
                     return@withCampaignLock AdoptResult.CampaignChanged(current)
                 }
-                val found = app.layouts.lookup(layoutId) as? LayoutLookup.Found ?: return@withCampaignLock AdoptResult.LayoutGone
+                val found = withContext(Dispatchers.IO) { app.layouts.lookup(layoutId) } as? LayoutLookup.Found
+                    ?: return@withCampaignLock AdoptResult.LayoutGone
                 if (found.layout.status == LayoutStatus.REJECTED || found.layout.provenance.brandId != current.brandId) return@withCampaignLock AdoptResult.LayoutGone
                 if (found.layout.status != LayoutStatus.ACCEPTED) app.layouts.write(
                     found.layout.copy(status = LayoutStatus.ACCEPTED, decidedAt = nowIso())

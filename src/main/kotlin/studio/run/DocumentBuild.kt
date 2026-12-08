@@ -23,6 +23,8 @@ import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Failed
 import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.studio.store.UnsafePathException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * What the template makes now for [key], from the campaign's words and its chosen hero (C.4, C.9), before it is merged
@@ -42,7 +44,7 @@ suspend fun StudioApp.freshDocument(
     val message = localizedMessages(toBrief(c))[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
     val format = if (key.formatId in c.formatIds) formats.find(key.formatId) else null
     format ?: throw notFound("\"${key.formatId}\" is not one of this campaign's formats.")
-    val template = templateFor(templateId, c.brandId, allowCandidate)
+    val template = withContext(Dispatchers.IO) { templateFor(templateId, c.brandId, allowCandidate) }
     val brand = renderContexts.forBrand(c.brandId)
     // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as it
     // does in a production run.

@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.ItemSpec
 import io.github.clacy44.creative.pipeline.template.LengthTerm
 import io.github.clacy44.creative.pipeline.template.LengthUnit
+import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.exampleBrands
@@ -31,6 +32,10 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
 
 private val otherSets = TypeSet.entries - TypeSet.CLASSIC
+
+/** [provedTypeSets] for a test, which is not a coroutine. */
+internal fun fittingTypeSets(base: Template, campaign: ProofCampaign): List<TypeSet> =
+    runBlocking { provedTypeSets(base, campaign) }
 
 private fun ClassLayout.item(slot: String): ItemSpec = stacks.flatMap { it.items }.single { it.slot == slot }
 
