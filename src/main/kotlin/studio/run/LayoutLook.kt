@@ -13,6 +13,7 @@ import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.generate.LookFault
 import io.github.clacy44.creative.pipeline.generate.PromptPicture
@@ -43,12 +44,11 @@ private const val SENT_BADGE_WORDS = 3
 
 private val whiteSpaceRun = Regex("\\s+")
 
-/**
- * The three sizes a look draws: the first built-in format of the tall, the portrait and the square shape (today the story, the social portrait and the
- * social square), in that order.
- */
-internal fun lookFormats(): List<Format> =
-    listOf(AspectClass.TALL, AspectClass.PORTRAIT, AspectClass.SQUARE).map { shape -> builtInFormats().first { aspectClassOf(it) == shape } }
+/** The ids of the three sizes a look draws, in that order: the half-page, the social portrait and the social square. They are named, not found as the first size of a shape, so that the look does not move when a shape's size list does. */
+internal val LOOK_FORMAT_IDS = listOf("half-page", "social-portrait", "social-square")
+
+/** The three sizes a look draws, named by [LOOK_FORMAT_IDS]. */
+internal fun lookFormats(): List<Format> = LOOK_FORMAT_IDS.map { id -> builtInFormats().first { it.id == id } }
 
 /** One picture a look is shown: the [format] it is drawn at, its [shape], its one-line [size] ("Vertical story 1080x1920") and the PNG. */
 internal class LookRender(val format: Format, val shape: AspectClass, val size: String, val picture: PromptPicture)
@@ -106,7 +106,9 @@ private fun greyBox(layer: Layer) = ShapeLayer(
  */
 internal suspend fun StudioApp.lookRenders(context: LayoutContext, accepted: AcceptedPlan, hero: DesignPicture, sent: SentWords): List<LookRender> {
     val brand = renderContexts.forBrandSuspending(context.brandId)
-    return lookRendersOf(accepted.template, context.marketContent, context.proof.tokens, context.proof.fonts, lookImages(context.campaign, hero, brand.images), hero.assetId, sent)
+    // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one photograph.
+    val shown = context.marketContent.copy(product = null, backdrop = null)
+    return lookRendersOf(accepted.template, shown, context.proof.tokens, context.proof.fonts, lookImages(context.campaign, hero, brand.images), hero.assetId, sent)
 }
 
 /** [lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no other picture is ever asked for. */
@@ -121,7 +123,7 @@ internal suspend fun lookRendersOf(
         val drawn = standIns(normalise(built, ctx), sent, heroAsset)
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / max(format.width, format.height)
         val size = "${format.name} ${format.width}x${format.height}"
-        LookRender(format, aspectClassOf(format), size, PromptPicture(encodePng(renderDocument(drawn, ctx, scale).image), "image/png", "look ${i + 1}: $size"))
+        LookRender(format, layoutClassOf(format), size, PromptPicture(encodePng(renderDocument(drawn, ctx, scale).image), "image/png", "look ${i + 1}: $size"))
     }
 }
 

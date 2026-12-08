@@ -1,4 +1,4 @@
-The pictures are one advertisement drawn by a layout program in 3 sizes: picture 1 is Vertical story 1080x1920, picture 2 is Portrait social 1080x1350 and picture 3 is Square social 1080x1080. You are not asked whether you like it. Plain grey boxes stand in for the logo and for some of the words: treat each grey box as words or a logo that are there, and never as a fault.
+The pictures are one advertisement drawn by a layout program in 3 sizes: picture 1 is Half-page 300x600, picture 2 is Portrait social 1080x1350 and picture 3 is Square social 1080x1080. You are not asked whether you like it. Plain grey boxes stand in for the logo and for some of the words: treat each grey box as words or a logo that are there, and never as a fault.
 
 Look at each picture for these four faults, and only these:
 overProduct: a panel, band, triangle, line, outline, ring, badge or logo is drawn over the product itself (the pack, bottle, can, jar or object that is sold), so that part of the product is hidden or crossed. A shape over the photograph's background, beside the product, is not this fault.

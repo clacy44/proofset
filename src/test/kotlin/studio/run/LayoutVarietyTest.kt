@@ -49,7 +49,9 @@ class LayoutVarietyTest {
 
     private fun LayoutPlan.portrait(change: (ShapeLayout) -> ShapeLayout) = copy(layouts = layouts.copy(portrait = change(layouts.portrait)))
 
-    private fun LayoutPlan.shrinkTall() = tall { it.copy(picture = checkNotNull(it.picture).let { p -> p.copy(area = p.area.let { a -> Area(a.x + 1, a.y + 1, a.w - 2, a.h - 2) }) }) }
+    // The worked arch plan's tall window at 3 by 2 cells: the tall shape is the half-page alone since the story is laid out as a square size (StoryFrame.kt), which draws the worked window with one cell in
+    // above the floor; this one is under it, and it is still a plan the written rules let through.
+    private fun LayoutPlan.shrinkTall() = tall { it.copy(picture = checkNotNull(it.picture).let { p -> p.copy(area = Area(5, 9, 3, 2)) }) }
 
     /** The studio's worked arch plan, which candidate 1 of the first request (arch, windowed) may answer, with its tall window drawn smaller than the size floor lets. */
     private val tooSmall: LayoutPlan get() = plan(WORKED_ARCH).shrinkTall()
@@ -64,6 +66,7 @@ class LayoutVarietyTest {
                 )
             }
         },
+        fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline,
     )
 
     private fun answerFile(app: StudioApp, job: Job, index: Int, attempt: Int): JsonObject =
@@ -82,7 +85,7 @@ class LayoutVarietyTest {
         assertEquals(1, job.events("providerCall").size)
         assertTrue(job.events("layoutRefused").isEmpty(), job.events("layoutRefused").map { it.problems() }.toString())
         val enlarged = job.events("layoutMended").single()
-        val sentence = "tall: the picture window was made larger, from 12 to 24 cells, to meet the size floor."
+        val sentence = "tall: the picture window was made larger, from 6 to 20 cells, to meet the size floor."
         assertEquals("Layout 1: the studio corrected the answer before judging it. $sentence", enlarged.message)
         assertEquals(1, enlarged.number("index"))
         assertEquals(1, enlarged.number("attempt"))
@@ -97,7 +100,7 @@ class LayoutVarietyTest {
         assertEquals(saved.data!!.getValue("layoutId").jsonPrimitive.content, enlarged.data!!.getValue("layoutId").jsonPrimitive.content)
         // What is stored is the larger window, with zoom and focus fitted to it; the answer file says it was accepted at its first call.
         val found = app.layouts.lookup(saved.data!!.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found
-        assertEquals(Area(4, 8, 6, 4), checkNotNull(found.accepted.plan.layouts.tall.picture).area)
+        assertEquals(Area(4, 8, 5, 4), checkNotNull(found.accepted.plan.layouts.tall.picture).area)
         assertEquals("accepted", answerFile(app, job, 1, 1).getValue("outcome").jsonPrimitive.content)
         assertEquals(1, job.events("layoutSaved").size)
     }
@@ -144,7 +147,15 @@ class LayoutVarietyTest {
 
     @Test
     fun `an answer whose window has no room to grow is refused for the size floor as it was`() = testApplication {
-        val scripted = ScriptedGemini { _, _, _ -> modelReply(Files.readString(Path.of(LIVE_ARCH))) }
+        // The arch answer of the live batch, whose tall window was under the floor of the story, is not under the floor of the half-page once the fit has set zoom and focus. The same answer with its tall
+        // window 3 by 2 cells at the top, the words directly below it from row 2 across the whole width, the badge on its left and the button on its right has no room to grow, which is what this test is about.
+        val noRoom = plan(LIVE_ARCH).tall {
+            it.copy(
+                picture = checkNotNull(it.picture).copy(area = Area(4, 0, 3, 2)), text = it.text.copy(area = Area(0, 2, 12, 5)),
+                badge = checkNotNull(it.badge).copy(area = Area(0, 0, 4, 2)), button = it.button.copy(area = Area(7, 0, 5, 2)), panels = emptyList(),
+            )
+        }
+        val scripted = ScriptedGemini { _, _, _ -> modelReply(encodePlan(noRoom)) }
         val app = layoutApp(dir, scripted)
         app.layoutDesign.corrections = enlarging()
         app.unsplit()

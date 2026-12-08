@@ -84,14 +84,15 @@ class LayoutLookRenderTest {
     // ---- R4: the three sizes ----
 
     @Test
-    fun `the look draws the story, the social portrait and the social square, at 432 by 768, 614 by 768 and 768 by 768, as PNG`() {
-        assertEquals(listOf("story", "social-portrait", "social-square"), lookFormats().map { it.id })
+    fun `the look draws the half-page, the social portrait and the social square, at 384 by 768, 614 by 768 and 768 by 768, as PNG`() {
+        // The tall size of the look is the half-page: the story is a square-class size now (StoryFrame.kt), and the first size of the tall shape is 300 by 600.
+        assertEquals(listOf("half-page", "social-portrait", "social-square"), lookFormats().map { it.id })
         assertEquals(listOf(AspectClass.TALL, AspectClass.PORTRAIT, AspectClass.SQUARE), lookFormats().map { aspectClassOfFormat(it) })
         val renders = world().render()
-        assertEquals(listOf("Vertical story 1080x1920", "Portrait social 1080x1350", "Square social 1080x1080"), renders.map { it.size })
-        assertEquals(listOf(432 to 768, 614 to 768, 768 to 768), renders.map { decode(it).let { image -> image.width to image.height } })
+        assertEquals(listOf("Half-page 300x600", "Portrait social 1080x1350", "Square social 1080x1080"), renders.map { it.size })
+        assertEquals(listOf(384 to 768, 614 to 768, 768 to 768), renders.map { decode(it).let { image -> image.width to image.height } })
         assertEquals(listOf("image/png", "image/png", "image/png"), renders.map { it.picture.mimeType })
-        assertEquals(listOf("look 1: Vertical story 1080x1920", "look 2: Portrait social 1080x1350", "look 3: Square social 1080x1080"), renders.map { it.picture.label })
+        assertEquals(listOf("look 1: Half-page 300x600", "look 2: Portrait social 1080x1350", "look 3: Square social 1080x1080"), renders.map { it.picture.label })
         assertTrue(renders.all { it.picture.bytes.size > 2000 }, "real pictures")
     }
 

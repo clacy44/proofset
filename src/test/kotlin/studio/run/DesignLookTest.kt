@@ -71,8 +71,8 @@ import org.slf4j.LoggerFactory
 private fun layoutFileOf(app: StudioApp, id: String): MadeLayout =
     studioJson.decodeFromString(MadeLayout.serializer(), Files.readString(app.workspace.root.resolve("layouts/$id.json")))
 
-/** What a look saw, as the page is told: the tall picture of the story, with the fault the first test picks. */
-private const val OVER_PRODUCT_TALL = "Layout 1 was looked at in 3 sizes and these faults were seen: something is drawn over the product (Vertical story)."
+/** What a look saw, as the page is told: the tall picture of the half-page, with the fault the first test picks. */
+private const val OVER_PRODUCT_TALL = "Layout 1 was looked at in 3 sizes and these faults were seen: something is drawn over the product (Half-page)."
 
 private const val KEPT_AS_PASSED = "so the layout stays as it passed the checks."
 
@@ -113,7 +113,7 @@ private class LogCapture {
 
 /** The sentence a repair is told for the tall picture's fault of something drawn over the product. */
 private const val TALL_OVER_PRODUCT_SENTENCE =
-    "tall picture (Vertical story 1080x1920): seen as drawn, a shape, line, badge or logo lies over the product; move it off the product or move the window, so that nothing is drawn over the product"
+    "tall picture (Half-page 300x600): seen as drawn, a shape, line, badge or logo lies over the product; move it off the product or move the window, so that nothing is drawn over the product"
 
 /**
  * The designer looks at a design that passed every check, once, before it saves it, and asks for one mended layout when the look names a fault. Every provider is
@@ -181,12 +181,15 @@ class DesignLookTest {
         val script = LookScript()
         val app = StudioApp(
             StudioConfig(dir.resolve(folder).resolve("w"), DEFAULT_PORT, null, photographExamples), mapOf("GEMINI_API_KEY" to FAKE_KEY, LAYOUT_LOOK_SETTING to "on"),
+            // recorded before systems (prompt 12 and earlier)
+            designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a look test builds the placeholder only, not ${name?.flag}") },
             layoutWriterFactory = { _, model, thinking ->
                 GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> script.gemini.send(body) }
             },
             designLookerFactory = { _, _ -> looker },
         )
+        app.layoutDesign.corrections = Corrections().withoutFill()
         runBlocking { seedIfNeeded(app) }
         lateinit var job: Job
         testApplication {
@@ -310,7 +313,7 @@ class DesignLookTest {
     // ---- what is sent ----
 
     @Test
-    fun `the look request is worded as the recorded one, holds the three pictures in the order story, portrait, square as PNG of 432 by 768, 614 by 768 and 768 by 768, and no campaign word`() {
+    fun `the look request is worded as the recorded one, holds the three pictures in the order half-page, portrait, square as PNG of 384 by 768, 614 by 768 and 768 by 768, and no campaign word`() {
         val key = FAKE_KEY
         val r = run(LookScript(), prepare = { app ->
             val c = app.campaigns.require(GOLDEN)
@@ -322,12 +325,12 @@ class DesignLookTest {
         assertEquals(LOOK_SYSTEM, body.getValue("system_instruction").jsonPrimitive.content)
         val input = body.getValue("input").jsonArray.map { it.jsonObject }
         assertEquals(listOf("text", "image", "image", "image"), input.map { it.getValue("type").jsonPrimitive.content })
-        val sizes = listOf("Vertical story 1080x1920", "Portrait social 1080x1350", "Square social 1080x1080")
+        val sizes = listOf("Half-page 300x600", "Portrait social 1080x1350", "Square social 1080x1080")
         assertEquals(lookPrompt(sizes), input[0].getValue("text").jsonPrimitive.content)
         assertEquals(Files.readString(Path.of("src/test/resources/look-prompts/look-user-three-sizes.txt")), input[0].getValue("text").jsonPrimitive.content)
         assertEquals(listOf("image/png", "image/png", "image/png"), input.drop(1).map { it.getValue("mime_type").jsonPrimitive.content })
         val dims = input.drop(1).map { block -> Base64.getDecoder().decode(block.getValue("data").jsonPrimitive.content).let { ImageIO.read(it.inputStream()).let { image -> image.width to image.height } } }
-        assertEquals(listOf(432 to 768, 614 to 768, 768 to 768), dims)
+        assertEquals(listOf(384 to 768, 614 to 768, 768 to 768), dims)
         val generation = body.getValue("generation_config").jsonObject
         assertEquals("low", generation.getValue("thinking_level").jsonPrimitive.content)
         assertEquals(8192, generation.getValue("max_output_tokens").jsonPrimitive.content.toInt())
@@ -373,11 +376,11 @@ class DesignLookTest {
         assertEquals("look", file.kind)
         assertEquals("clean", file.outcome)
         assertEquals("""{"faults":[]}""", file.answer)
-        assertEquals(listOf("look 1: Vertical story 1080x1920", "look 2: Portrait social 1080x1350", "look 3: Square social 1080x1080"), file.pictures)
+        assertEquals(listOf("look 1: Half-page 300x600", "look 2: Portrait social 1080x1350", "look 3: Square social 1080x1080"), file.pictures)
         assertEquals("jsonOnly", file.schemaMode)
         assertEquals(LOOK_THINKING, file.thinkingLevel)
         assertEquals(1, file.promptVersion)
-        assertEquals(lookPrompt(listOf("Vertical story 1080x1920", "Portrait social 1080x1350", "Square social 1080x1080")), file.userPrompt)
+        assertEquals(lookPrompt(listOf("Half-page 300x600", "Portrait social 1080x1350", "Square social 1080x1080")), file.userPrompt)
         assertFalse(Files.exists(clean.answerPath(3)), "no repair, no second file")
     }
 
@@ -568,7 +571,7 @@ class DesignLookTest {
         assertEquals("$OVER_PRODUCT_TALL It was asked for once more, and the mended layout passed every check.", r.looked.single().message)
         assertEquals("mended", r.looked.single().data!!.str("outcome"))
         assertEquals(
-            listOf(buildJsonObject { put("fault", "overProduct"); put("shape", "tall"); put("size", "story") }),
+            listOf(buildJsonObject { put("fault", "overProduct"); put("shape", "tall"); put("size", "half-page") }),
             r.looked.single().data!!.getValue("faults").jsonArray.map { it.jsonObject },
         )
         assertEquals(3, r.saved.single().number("attempts"))

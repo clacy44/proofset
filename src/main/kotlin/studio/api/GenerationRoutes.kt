@@ -27,7 +27,7 @@ fun Route.generationRoutes(app: StudioApp) {
                 "true" -> true
                 else -> throw badRequest("The \"withReference\" parameter must be true or false, but is \"${raw.take(20)}\".")
             }
-            call.respond(app.heroGeneration.prompt(call.slug("campaignId"), productId, shape, withReference, query["purpose"]))
+            call.respond(app.heroGeneration.prompt(call.slug("campaignId"), productId, shape, withReference, query["purpose"], query["provider"]))
         }
 
         post("/generations") {

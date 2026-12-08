@@ -51,6 +51,8 @@ class DesignStageUnexpectedFailureTest {
     private fun appWith(writer: LayoutWriter, built: AtomicInteger = AtomicInteger()): StudioApp {
         val app = StudioApp(
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), mapOf("GEMINI_API_KEY" to FAKE_KEY),
+            // recorded before systems (prompt 12 and earlier)
+            designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("only the placeholder picture provider is built here") },
             layoutWriterFactory = { _, _, _ -> built.incrementAndGet(); writer },
         )

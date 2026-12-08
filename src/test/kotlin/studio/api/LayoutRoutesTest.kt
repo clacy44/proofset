@@ -173,10 +173,10 @@ class LayoutRoutesTest {
         val app = app()
         application { studioModule(app) }
         val expected = mapOf(
-            "unexpected-key" to "Not valid layout data: the top level has the key \"mood\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet.",
+            "unexpected-key" to "Not valid layout data: the top level has the key \"mood\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners.",
             "out-of-range" to "tall panel 1 opacity: 5 is too small; use a whole number from 20 to 100",
             "unsafe-name" to "name: has a character that is not allowed; use 3 to 32 letters, digits, spaces, apostrophes, ampersands and hyphens, beginning with a letter or a digit",
-            "wrong-shape" to "Not valid layout data: the top level has the key \"layout\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet.",
+            "wrong-shape" to "Not valid layout data: the top level has the key \"layout\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners.",
             "oversized" to "The answer has 33462 characters; at most 24000 are read.",
         )
         for ((name, sentence) in expected) {

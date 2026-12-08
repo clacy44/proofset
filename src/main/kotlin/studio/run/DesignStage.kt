@@ -120,7 +120,7 @@ internal fun StudioApp.briefHoldsKey(context: LayoutContext, direction: String?,
     if (holds(planUserPrompt(context.brief(null, direction)))) return true
     return (PictureKind.entries + null).any { kind ->
         setOf(MAX_LAYOUT_COUNT, count).any { asked ->
-            val concepts = conceptsFor(asked, kind, context.proof.tokens, round)
+            val concepts = conceptsFor(asked, kind, context.proof.tokens, round, systems = designSystemSpecs())
             concepts.withIndex().any { (i, concept) ->
                 holds(planUserPrompt(context.brief(concept, direction, null, concepts.filter { it !== concept }, i + 1, asked)))
             }
@@ -245,7 +245,7 @@ internal fun StudioApp.campaignDesign(c: Campaign): CampaignDesignView {
 
 /** The newest production of [campaignId] that succeeded and whose result has a design block. */
 private fun StudioApp.lastProductionDesign(campaignId: String): LastProductionDesign? =
-    jobs.forCampaign(campaignId).filter { it.kind == JobKind.PRODUCE && it.status == JobStatus.SUCCEEDED }.firstNotNullOfOrNull { job ->
+    jobRunner.forCampaign(campaignId).filter { it.kind == JobKind.PRODUCE && it.status == JobStatus.SUCCEEDED }.firstNotNullOfOrNull { job ->
         val block = job.result?.get("design") ?: return@firstNotNullOfOrNull null
         try {
             LastProductionDesign(job.id, job.finishedAt, studioJson.decodeFromJsonElement(ProductionDesign.serializer(), block))

@@ -37,7 +37,7 @@ import kotlinx.serialization.json.put
 
 /** The looker at finished renders of a design on the shared Gemini transport, over scripted replies: no network is touched. */
 class GeminiDesignLookerTest {
-    private val sizes = listOf("Vertical story 1080x1920", "Portrait social 1080x1350", "Square social 1080x1080")
+    private val sizes = listOf("Half-page 300x600", "Portrait social 1080x1350", "Square social 1080x1080")
     private val pictures = listOf(1, 2, 3).map { n -> PromptPicture(ByteArray(300) { (it * 17 + n * 5).toByte() }, "image/png", "look $n: secret label $n") }
     private val encoded = pictures.map { Base64.getEncoder().encodeToString(it.bytes) }
 

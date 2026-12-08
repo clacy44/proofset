@@ -42,12 +42,15 @@ fun designApp(
     val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
+        // recorded before systems (prompt 12 and earlier)
+        designSystems = emptyList(),
         generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a design test builds the placeholder only, not ${name?.flag}") },
         layoutWriterFactory = { _, model, thinking ->
             built.incrementAndGet()
             GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> gemini.send(body) }
         },
     )
+    app.layoutDesign.corrections = Corrections().withoutFill()
     runBlocking { seedIfNeeded(app) }
     return app
 }

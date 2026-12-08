@@ -3,8 +3,8 @@ package io.github.clacy44.creative.studio.run
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.template.Built
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.model.UpdateCampaignRequest
@@ -102,7 +102,8 @@ class SwitchRebuildStudioTest {
 
     private fun tallKey(app: StudioApp): DocKey {
         val c = app.campaigns.require(GOLDEN)
-        val format = c.formatIds.first { aspectClassOf(app.formats.find(it)!!) == AspectClass.TALL }
+        // The shape that holds panel-2 is the tall layout, which the half-page draws; the story is laid out as a square (StoryFrame.kt), so it would show no difference between the two designs.
+        val format = c.formatIds.first { layoutClassOf(app.formats.find(it)!!) == AspectClass.TALL }
         return DocKey("hot-cake-mix", format, "es-MX")
     }
 

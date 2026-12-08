@@ -61,6 +61,8 @@ internal fun picturesApp(
     val settings = (if (keys) mapOf("GEMINI_API_KEY" to FAKE_KEY) else emptyMap()) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
+        // recorded before systems (prompt 12 and earlier)
+        designSystems = emptyList(),
         generatorFactory = { name, _ ->
             asked += name
             if (name == GeneratorName.PLACEHOLDER || name == null) PlaceholderImageGenerator() else generator
@@ -71,6 +73,7 @@ internal fun picturesApp(
         },
         subjectLocatorFactory = locate?.let { located -> { _, model, holdsKey -> GeminiSubjectLocator(model, holdsKey, retryWait = Duration.ZERO) { body -> located.send(body) } } },
     )
+    app.layoutDesign.corrections = Corrections().withoutFill()
     runBlocking { seedIfNeeded(app) }
     return app
 }

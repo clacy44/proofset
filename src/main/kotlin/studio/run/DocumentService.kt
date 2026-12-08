@@ -177,6 +177,8 @@ class DocumentService(private val app: StudioApp) {
             val present = next.layers.mapNotNull { it.slot }.toSet()
             if (next.removedSlots.any { it in present }) next = next.copy(removedSlots = next.removedSlots - present)
             if (request.reset.isNotEmpty() && next.origin != null) next = returnToTemplate(c, key, next)
+            // Words that changed in this save are the words the columns must be laid out for; boxes the person changed in it stay theirs.
+            if (next.origin != null && wordsOf(next) != wordsOf(current)) next = app.restackedDocument(c, key, next)
             next = normalise(next, brand.context(key.locale))
             val saved = documents.write(campaignId, key, next, request.baseRevision)
             viewOf(c, key, saved)
@@ -225,7 +227,7 @@ class DocumentService(private val app: StudioApp) {
 
     /** Hands the named properties back to the template: the overrides go, then a merge with the template's output fills them in. */
     private fun returnToTemplate(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument =
-        when (val fresh = app.freshDocument(c, key, doc.origin?.takeIf { it.templateOverridden }?.templateId ?: c.templateId)) {
+        when (val fresh = app.freshDocument(c, key, doc.origin?.takeIf { it.templateOverridden }?.templateId ?: c.templateId, words = doc)) {
             is Failed -> throw layoutFailure(fresh.failure)
             is Built -> mergeRebuild(fresh.document, doc, keepAll = true).let { it.copy(origin = it.origin?.copy(templateOverridden = doc.origin?.templateOverridden == true)) }
         }

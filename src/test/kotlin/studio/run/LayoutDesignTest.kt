@@ -1125,8 +1125,8 @@ class LayoutDesignTest {
         assertTrue("THE LAYOUT TO REVISE" in input && "\n\"a bigger headline\"\n" in input, input)
         assertTrue(input.indexOf(storedPlanText(app, sourceId)) < input.indexOf("\"a bigger headline\""), "the plan comes first, then the direction")
         assertTrue(input.trimEnd().endsWith("Answer with ONE complete new layout plan as one JSON object: change what the direction asks and keep everything else of the layout above."), input)
-        assertEquals(10, job.events("stageStarted").first().number("promptVersion"), "the job's first event says which version of the instructions asked")
-        assertEquals(10, PROMPT_VERSION)
+        assertEquals(17, job.events("stageStarted").first().number("promptVersion"), "the job's first event says which version of the instructions asked")
+        assertEquals(17, PROMPT_VERSION)
 
         // The revision is a new layout beside the source, which is as it was; the file says where it came from and with which instructions.
         val made = job.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content
@@ -1315,7 +1315,7 @@ class LayoutDesignTest {
     )
 
     /** The studio's two corrections, both correcting nothing: a test of the loop does not depend on what the corrections do. */
-    private val noCorrections = Corrections(plan = { it to emptyList() }, pictures = { _, _, _, _, _, _ -> null })
+    private val noCorrections = Corrections(plan = { it to emptyList() }, pictures = { _, _, _, _, _, _ -> null }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
 
     private fun reply(plan: LayoutPlan) = modelReply(encodePlan(plan))
 
@@ -1334,6 +1334,7 @@ class LayoutDesignTest {
         val sentences = listOf("tall: the text area was made 10 wide, as the rules ask.", "portrait: the text area was made 10 wide, as the rules ask.")
         app.layoutDesign.corrections = Corrections(
             plan = { plan -> plan.copy(layouts = plan.layouts.copy(tall = goodArch.layouts.tall, portrait = goodArch.layouts.portrait)) to listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentences[0]), Mend(AspectClass.PORTRAIT, MendKind.DECOR_CROSSES_WORDS, sentences[1])) },
+            fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline,
         )
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
@@ -1408,7 +1409,7 @@ class LayoutDesignTest {
         val scripted = ScriptedGemini { call, _, _ -> reply(if (call == 1) goodArch.withSmallWords() else goodArch) }
         val app = layoutApp(dir, scripted)
         // A correction that is made but leaves the answer refused: the studio tells it, shows the model the plan as corrected, and asks only for what is left.
-        app.layoutDesign.corrections = Corrections(plan = { plan -> plan to if (plan == goodArch) emptyList() else listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentence)) })
+        app.layoutDesign.corrections = Corrections(plan = { plan -> plan to if (plan == goodArch) emptyList() else listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentence)) }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -1470,7 +1471,7 @@ class LayoutDesignTest {
         val secret = "ledger-Q7x9-notashape"
         val scripted = ScriptedGemini { _, _, _ -> reply(goodArch) }
         val app = layoutApp(dir, scripted, key = secret)
-        app.layoutDesign.corrections = Corrections(plan = { it.copy(idea = "x " + secret) to emptyList() }, pictures = noCorrections.pictures)
+        app.layoutDesign.corrections = Corrections(plan = { it.copy(idea = "x " + secret) to emptyList() }, pictures = noCorrections.pictures, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)

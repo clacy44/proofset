@@ -61,8 +61,9 @@ suspend fun importRun(
                     current == null -> { pending += DocumentStore.Pending(key, normalise(runDoc, drawing)); created++ }
                     current.origin == null || current.origin?.templateOverridden == true -> kept++
                     else -> {
-                        val merged = mergeRebuild(runDoc, current)
-                        val next = normalise(merged.copy(origin = merged.origin?.copy(templateOverridden = false)), drawing)
+                        val merged = mergeRebuild(runDoc, current).let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
+                        // The run laid its columns out for the campaign's words; the words a person wrote into the creative are laid out for, as a rebuild does.
+                        val next = normalise(app.restackedDocument(c, key, merged), drawing)
                         // The same rule as DocumentService.store: a document saved before drop kinds existed is the same creative with them filled in.
                         val same = next.copy(revision = current.revision)
                         if (same == current || same == current.withLegacyDropKinds()) kept++ else { pending += DocumentStore.Pending(key, next, current.revision); updated++ }

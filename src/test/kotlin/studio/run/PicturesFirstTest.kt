@@ -74,12 +74,13 @@ class PicturesFirstTest {
         assertEquals(expected.portrait, actual.portrait)
         assertEquals(expected.crops, actual.crops)
         // The values the layouts route gives the same photograph (LayoutPictureRulesTest): the control is the reference where they differ.
-        assertEquals(listOf(1 to "picture", 2 to "picture"), expected.refusals.map { it.first to it.second }.distinct())
-        assertEquals(mapOf(1 to 4, 2 to 4, 3 to 1), expected.callsOfCandidate)
-        assertEquals("made" to 3, expected.outcome to expected.index)
-        assertEquals(PictureFocus.BOTTOM to 130, expected.portrait)
+        // The arch answer (candidate 1) was refused for its tall window under the size floor at the story; the story is laid out as a square now (StoryFrame.kt) and the half-page draws that window above the floor once the fit has set zoom and focus, so it is saved at its first request (LayoutPictureRulesTest). The diagonal answer (candidate 2) is still refused at the picture stage, which is what the order of the stages needs.
+        assertEquals(listOf(2 to "picture"), expected.refusals.map { it.first to it.second }.distinct())
+        assertEquals(mapOf(1 to 1, 2 to 4, 3 to 1), expected.callsOfCandidate)
+        assertEquals("made" to 1, expected.outcome to expected.index)
+        assertEquals(PictureFocus.BOTTOM to 135, expected.portrait)
         val crop = expected.crops.values.first()
-        assertEquals(listOf(0.5, 0.7, 1.3), listOf(crop.focusX, crop.focusY, crop.zoom).map { Math.round(it * 1000) / 1000.0 })
+        assertEquals(listOf(0.5, 0.7, 1.35), listOf(crop.focusX, crop.focusY, crop.zoom).map { Math.round(it * 1000) / 1000.0 })
         assertEquals(5, Json.parseToJsonElement(Files.readString(test.app.workspace.root.resolve("layouts/answers/${test.job.id}-3-1.json"))).jsonObject.getValue("fitted").jsonArray.size)
 
         // The test's creatives draw the generated photograph, once, and the design came after it.

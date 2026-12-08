@@ -1,0 +1,519 @@
+{
+  "name": "Sunburst Orbit",
+  "idea": "A round window on a warm accent ground, ringed by orbits and lit from behind by fanning rays.",
+  "type": "orbit",
+  "layouts": {
+    "skyscraper": {
+      "background": "accent",
+      "panels": [
+        {
+          "shape": "ellipse",
+          "area": {
+            "x": -1,
+            "y": 8,
+            "w": 14,
+            "h": 5
+          },
+          "color": "secondary",
+          "opacity": 45,
+          "overPicture": false
+        },
+        {
+          "shape": "rays",
+          "area": {
+            "x": 0,
+            "y": 8,
+            "w": 12,
+            "h": 4
+          },
+          "color": "surface",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "rule",
+          "area": {
+            "x": 1,
+            "y": 8,
+            "w": 10,
+            "h": 1
+          },
+          "color": "primary",
+          "opacity": 90,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 4
+        },
+        "mask": "circleOutlined",
+        "focus": "center",
+        "zoom": 110
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 2,
+          "w": 12,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "asWritten"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 7,
+          "w": 12,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "tall": {
+      "background": "accent",
+      "panels": [
+        {
+          "shape": "ellipse",
+          "area": {
+            "x": 2,
+            "y": 0,
+            "w": 8,
+            "h": 3
+          },
+          "color": "secondary",
+          "opacity": 40,
+          "overPicture": false
+        },
+        {
+          "shape": "rays",
+          "area": {
+            "x": 2,
+            "y": 0,
+            "w": 8,
+            "h": 3
+          },
+          "color": "surface",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "ellipse",
+          "area": {
+            "x": 2,
+            "y": 9,
+            "w": 8,
+            "h": 4
+          },
+          "color": "secondary",
+          "opacity": 45,
+          "overPicture": false
+        },
+        {
+          "shape": "rule",
+          "area": {
+            "x": 1,
+            "y": 9,
+            "w": 10,
+            "h": 1
+          },
+          "color": "surface",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "dots",
+          "area": {
+            "x": 9,
+            "y": 0,
+            "w": 3,
+            "h": 3
+          },
+          "color": "primary",
+          "opacity": 80,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 3,
+          "y": 0,
+          "w": 6,
+          "h": 3
+        },
+        "mask": "circleOutlined",
+        "focus": "center",
+        "zoom": 125
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 3,
+          "w": 10,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "asWritten"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 8,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "bottom",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "portrait": {
+      "background": "accent",
+      "panels": [
+        {
+          "shape": "circle",
+          "area": {
+            "x": 2,
+            "y": 1,
+            "w": 8,
+            "h": 6
+          },
+          "color": "secondary",
+          "opacity": 40,
+          "overPicture": false
+        },
+        {
+          "shape": "rays",
+          "area": {
+            "x": 1,
+            "y": 1,
+            "w": 10,
+            "h": 6
+          },
+          "color": "surface",
+          "opacity": 95,
+          "overPicture": false
+        },
+        {
+          "shape": "ring",
+          "area": {
+            "x": 9,
+            "y": -1,
+            "w": 5,
+            "h": 4
+          },
+          "color": "surface",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "rule",
+          "area": {
+            "x": 5,
+            "y": 0,
+            "w": 7,
+            "h": 1
+          },
+          "color": "primary",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "dots",
+          "area": {
+            "x": 0,
+            "y": 3,
+            "w": 2,
+            "h": 4
+          },
+          "color": "surface",
+          "opacity": 85,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 2,
+          "y": 2,
+          "w": 7,
+          "h": 5
+        },
+        "mask": "circleOutlined",
+        "focus": "bottom",
+        "zoom": 105
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 7,
+          "w": 10,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "asWritten"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 1,
+          "y": 11,
+          "w": 10,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "square": {
+      "background": "accent",
+      "panels": [
+        {
+          "shape": "circle",
+          "area": {
+            "x": 5,
+            "y": 0,
+            "w": 8,
+            "h": 8
+          },
+          "color": "secondary",
+          "opacity": 40,
+          "overPicture": false
+        },
+        {
+          "shape": "rays",
+          "area": {
+            "x": 5,
+            "y": 1,
+            "w": 7,
+            "h": 7
+          },
+          "color": "surface",
+          "opacity": 95,
+          "overPicture": false
+        },
+        {
+          "shape": "ring",
+          "area": {
+            "x": 8,
+            "y": 8,
+            "w": 5,
+            "h": 5
+          },
+          "color": "surface",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "rule",
+          "area": {
+            "x": 5,
+            "y": 9,
+            "w": 7,
+            "h": 1
+          },
+          "color": "primary",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "dots",
+          "area": {
+            "x": 0,
+            "y": 11,
+            "w": 5,
+            "h": 1
+          },
+          "color": "surface",
+          "opacity": 85,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 5,
+          "y": 1,
+          "w": 7,
+          "h": 7
+        },
+        "mask": "circleOutlined",
+        "focus": "bottom",
+        "zoom": 105
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 3,
+          "w": 5,
+          "h": 6
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "small",
+        "eyebrow": "asWritten"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 10,
+          "w": 5,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "landscape": {
+      "background": "accent",
+      "panels": [
+        {
+          "shape": "ellipse",
+          "area": {
+            "x": 5,
+            "y": 0,
+            "w": 7,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 40,
+          "overPicture": false
+        },
+        {
+          "shape": "rays",
+          "area": {
+            "x": 5,
+            "y": 1,
+            "w": 7,
+            "h": 10
+          },
+          "color": "surface",
+          "opacity": 95,
+          "overPicture": false
+        },
+        {
+          "shape": "ring",
+          "area": {
+            "x": 9,
+            "y": -2,
+            "w": 5,
+            "h": 7
+          },
+          "color": "surface",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "rule",
+          "area": {
+            "x": 5,
+            "y": 11,
+            "w": 7,
+            "h": 1
+          },
+          "color": "primary",
+          "opacity": 90,
+          "overPicture": false
+        },
+        {
+          "shape": "dots",
+          "area": {
+            "x": 11,
+            "y": 5,
+            "w": 1,
+            "h": 5
+          },
+          "color": "surface",
+          "opacity": 85,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 5,
+          "y": 1,
+          "w": 6,
+          "h": 10
+        },
+        "mask": "circleOutlined",
+        "focus": "bottom",
+        "zoom": 105
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 3,
+          "w": 5,
+          "h": 6
+        },
+        "align": "left",
+        "valign": "middle",
+        "size": "regular",
+        "eyebrow": "asWritten"
+      },
+      "button": {
+        "area": null,
+        "color": "primary",
+        "shape": "pill",
+        "icon": "arrow"
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 10,
+          "w": 5,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    }
+  },
+  "typeSet": "kicker"
+}

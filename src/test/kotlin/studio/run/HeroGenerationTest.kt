@@ -1,8 +1,12 @@
 package io.github.clacy44.creative.studio.run
 
 import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.LogoVariant
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
+import io.github.clacy44.creative.pipeline.generate.ImageGenerator
+import io.github.clacy44.creative.pipeline.generate.ReferenceImage
+import io.github.clacy44.creative.pipeline.hero.PromptReference
 import io.github.clacy44.creative.pipeline.hero.backdropCreative
 import io.github.clacy44.creative.pipeline.hero.backdropPromptFrom
 import io.github.clacy44.creative.pipeline.hero.fillPromptTemplate
@@ -28,6 +32,7 @@ import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.photographExamples
+import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.run.NOT_PLAIN
 import io.github.clacy44.creative.studio.store.DocKey
@@ -43,10 +48,14 @@ import io.github.clacy44.creative.studio.unsplit
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
+import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.CopyOnWriteArrayList
 import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -58,6 +67,20 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.io.TempDir
+
+/** A generator that keeps the prompt and the reference image of every call, to check what a provider is really sent. */
+private class RecordingProvider(override val usesReference: Boolean, private val answer: (AspectRatio) -> ByteArray = { pngBytes(it.width / 4, it.height / 4) }) : ImageGenerator {
+    override val id = "gemini"
+    override val model: String? = "fake-model-1"
+    val prompts = CopyOnWriteArrayList<String>()
+    val references = CopyOnWriteArrayList<ReferenceImage?>()
+
+    override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
+        prompts += prompt
+        references += reference
+        return answer(ratio)
+    }
+}
 
 class HeroGenerationTest {
     @TempDir
@@ -233,8 +256,9 @@ class HeroGenerationTest {
 
         val job = app.awaitJob(client.start(request(count = 1, extra = ",\"creativePrompt\":\"Only this scene.\"")).bodyAsText().obj().str("jobId"))
         val prompt = app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!).provenance.prompt!!
-        assertEquals(heroPromptFrom("Only this scene.", AspectRatio.SQUARE, false), prompt)
-        assertTrue(prompt.contains("No text, lettering, logos or watermarks"))
+        // This provider takes a reference and no photograph is chosen, so the brand's logo goes with the prompt, which keeps its framing and closing sentences.
+        assertEquals(heroPromptFrom("Only this scene.", AspectRatio.SQUARE, PromptReference.LOGO), prompt)
+        assertTrue(prompt.contains("Composition: product centred") && prompt.endsWith("Add no other text, lettering or watermarks."))
     }
 
     @Test
@@ -254,6 +278,109 @@ class HeroGenerationTest {
         assertEquals(AssetStatus.ACTIVE, app.assets.require(candidate).status)
         assertEquals(candidate, heroOf(SQUARE_ES)); assertEquals(candidate, heroOf("hot-cake-mix/leaderboard/en"))
         assertEquals(before.getValue("maple-style-syrup/social-square/en"), heroOf("maple-style-syrup/social-square/en"), "another product's creative is untouched")
+    }
+
+    private fun StudioApp.kitLogo(): Asset = assets.require(brands.readMeta("migasol")!!.logoAssets.getValue(LogoVariant.PRIMARY))
+
+    @Test
+    fun `with no photograph chosen a provider that takes a reference is sent the brand's logo and the logo prompt, which is recorded with the picture`() = testApplication {
+        val provider = RecordingProvider(usesReference = true)
+        val app = providerApp(dir) { provider }
+        application { studioModule(app) }
+        val c = app.campaigns.require(GOLDEN)
+        val creative = fillPromptTemplate(c.brief.products.first { it.id == "hot-cake-mix" }, toBrief(c), app.brands.readBrand("migasol")!!)
+        val job = app.awaitJob(client.start(request(count = 1)).bodyAsText().obj().str("jobId"))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        val logo = app.kitLogo()
+        assertContentEquals(app.assets.readOriginal(logo), provider.references.single()!!.bytes)
+        assertEquals(logo.file.mediaType, provider.references.single()!!.mimeType)
+        val expected = heroPromptFrom(creative, AspectRatio.SQUARE, PromptReference.LOGO)
+        assertEquals(expected, provider.prompts.single())
+        assertTrue(expected.startsWith("The attached image is the brand's logo. "), expected)
+        assertTrue(expected.endsWith(" Add no other text, lettering or watermarks."), expected)
+        val saved = app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!)
+        assertEquals(expected, saved.provenance.prompt)
+        assertEquals("gemini", saved.provenance.provider); assertEquals("fake-model-1", saved.provenance.model)
+        assertEquals(emptyList(), saved.provenance.derivedFrom, "the logo is not a photograph of the product")
+        assertEquals("true", job.events.single { it.type == "heroStarted" }.field("withReference"))
+        assertEquals(expected, job.events.single { it.type == "heroStarted" }.field("prompt"))
+    }
+
+    @Test
+    fun `a chosen photograph is sent instead of the logo, with the photograph prompt`() = testApplication {
+        val provider = RecordingProvider(usesReference = true)
+        val app = providerApp(dir) { provider }
+        application { studioModule(app) }
+        val c = app.campaigns.require(GOLDEN)
+        val creative = fillPromptTemplate(c.brief.products.first { it.id == "hot-cake-mix" }, toBrief(c), app.brands.readBrand("migasol")!!)
+        val reference = c.media.getValue("hot-cake-mix").referenceAssetId!!
+        val job = app.awaitJob(client.start(request(count = 1, extra = ",\"referenceAssetId\":\"$reference\"")).bodyAsText().obj().str("jobId"))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertContentEquals(app.assets.readOriginal(app.assets.require(reference)), provider.references.single()!!.bytes)
+        assertEquals(heroPromptFrom(creative, AspectRatio.SQUARE, true), provider.prompts.single())
+        assertFalse(provider.prompts.single().contains("brand's logo"))
+    }
+
+    @Test
+    fun `a provider that takes no reference is sent nothing, and its prompt has no logo sentence`() = testApplication {
+        val provider = RecordingProvider(usesReference = false)
+        val app = providerApp(dir) { provider }
+        application { studioModule(app) }
+        val c = app.campaigns.require(GOLDEN)
+        val creative = fillPromptTemplate(c.brief.products.first { it.id == "hot-cake-mix" }, toBrief(c), app.brands.readBrand("migasol")!!)
+        val job = app.awaitJob(client.start(request(count = 1)).bodyAsText().obj().str("jobId"))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(listOf<ReferenceImage?>(null), provider.references.toList())
+        assertEquals(heroPromptFrom(creative, AspectRatio.SQUARE, false), provider.prompts.single())
+        assertEquals("false", job.events.single { it.type == "heroStarted" }.field("withReference"))
+    }
+
+    @Test
+    fun `a backdrop never carries the logo`() = testApplication {
+        val provider = RecordingProvider(usesReference = true)
+        val app = providerApp(dir) { provider }
+        application { studioModule(app) }
+        val job = app.awaitJob(client.start(request(count = 1, extra = withBackdrop)).bodyAsText().obj().str("jobId"))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(listOf<ReferenceImage?>(null), provider.references.toList())
+        assertFalse(provider.prompts.single().contains("brand's logo"))
+    }
+
+    @Test
+    fun `the prompt route shows the logo prompt when the provider it is asked about takes a reference and no photograph is chosen`() = testApplication {
+        val app = providerApp(dir) { RecordingProvider(usesReference = true) }
+        application { studioModule(app) }
+        val c = app.campaigns.require(GOLDEN)
+        val creative = fillPromptTemplate(c.brief.products.first { it.id == "hot-cake-mix" }, toBrief(c), app.brands.readBrand("migasol")!!)
+        val base = "/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1"
+        assertEquals(heroPromptFrom(creative, AspectRatio.SQUARE, PromptReference.LOGO), client.getJson("$base&provider=gemini").str("fullPrompt"))
+        assertEquals(heroPromptFrom(creative, AspectRatio.SQUARE, false), client.getJson(base).str("fullPrompt"), "no provider named: no logo")
+        assertEquals(heroPromptFrom(creative, AspectRatio.SQUARE, true), client.getJson("$base&provider=gemini&withReference=true").str("fullPrompt"))
+        assertEquals(heroPromptFrom(creative, AspectRatio.SQUARE, false), client.getJson("$base&provider=placeholder").str("fullPrompt"), "the placeholder takes no reference")
+        assertError(client.get("$base&provider=nobody"), HttpStatusCode.BadRequest, "bad_request")
+    }
+
+    @Test
+    fun `the product alone with the logo as the reference is asked for on a key colour away from the logo's colours`() = testApplication {
+        val key = 0x00B140
+        val provider = RecordingProvider(usesReference = true, answer = { productOn(0xE6007E) })
+        val app = providerApp(dir) { provider }
+        application { studioModule(app) }
+        // A kit whose logo is all green: the cut-out may not be asked for on green, which green ink would be taken for.
+        Files.write(app.assets.originalPath(app.kitLogo()), productOn(key, key))
+        val c = app.campaigns.require(GOLDEN)
+        app.campaigns.write(c.copy(media = c.media + ("hot-cake-mix" to ProductMedia())))
+        val preview = client.getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product&provider=gemini").str("fullPrompt")
+        assertTrue(preview.startsWith("The attached image is the brand's logo. "), preview)
+        assertContains(preview, "one pure colour, magenta (#E6007E)")
+        assertTrue(preview.endsWith(" Add no other text, lettering or watermarks."), preview)
+        assertContains(client.getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product").str("fullPrompt"), "one pure colour, green (#00B140)")
+
+        val job = app.awaitJob(client.start(request(count = 1, extra = withProduct)).bodyAsText().obj().str("jobId"))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
+        assertEquals(preview, provider.prompts.single())
+        assertContentEquals(app.assets.readOriginal(app.kitLogo()), provider.references.single()!!.bytes)
+        assertEquals("#E6007E", app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!).cutout!!.ground)
     }
 
     private val withBackdrop = ",\"purpose\":\"background\""

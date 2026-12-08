@@ -26,18 +26,28 @@ import io.github.clacy44.creative.pipeline.generate.impl.lowerLayoutThinking
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
+import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.Template
+import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.LabelledFacts
 import io.github.clacy44.creative.pipeline.template.plan.MAX_PLAN_TEXT
 import io.github.clacy44.creative.pipeline.template.plan.Mend
 import io.github.clacy44.creative.pipeline.template.plan.MendedPlan
+import io.github.clacy44.creative.pipeline.template.plan.airyProblems
+import io.github.clacy44.creative.pipeline.template.plan.smallHeadlineProblems
+import io.github.clacy44.creative.pipeline.template.plan.FilledPlan
+import io.github.clacy44.creative.pipeline.template.plan.WordsMeter
+import io.github.clacy44.creative.pipeline.template.plan.campaignMeter
+import io.github.clacy44.creative.pipeline.template.plan.fillPlan
+import io.github.clacy44.creative.pipeline.template.plan.pictureFindings
 import io.github.clacy44.creative.pipeline.template.plan.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.PlanConcept
 import io.github.clacy44.creative.pipeline.template.plan.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.PlanProof
 import io.github.clacy44.creative.pipeline.template.plan.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.SystemSpec
 import io.github.clacy44.creative.pipeline.template.plan.ProofCampaign
 import io.github.clacy44.creative.pipeline.template.plan.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.compilePlan
@@ -57,6 +67,8 @@ import io.github.clacy44.creative.pipeline.template.plan.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.planUserPrompt
 import io.github.clacy44.creative.pipeline.template.plan.smallestWindowSentences
 import io.github.clacy44.creative.pipeline.template.plan.startedSentence
+import io.github.clacy44.creative.pipeline.template.plan.systemProblems
+import io.github.clacy44.creative.pipeline.template.plan.systemSpecs
 import io.github.clacy44.creative.pipeline.template.plan.windowRangeSentences
 import io.github.clacy44.creative.pipeline.template.plan.word
 import io.github.clacy44.creative.pipeline.template.plan.workedPlanFor
@@ -209,6 +221,9 @@ internal fun StudioApp.designRound(campaignId: String, self: String? = null): In
         job.id != self && current.events.any { it.type == CANDIDATE_STARTED }
     }
 
+/** The design systems of the studio that [StudioApp.designSystems] names, in its order; an id with no system plan is left out. */
+internal fun StudioApp.designSystemSpecs(): List<SystemSpec> = designSystems.mapNotNull { id -> systemSpecs.firstOrNull { it.id == id } }
+
 /** What a job makes, checked before it is queued. [source] is the plan of the layout a revision changes. */
 private class DesignPlan(
     val context: LayoutContext, val writer: LayoutWriter, val count: Int, val direction: String?, val request: GenerateLayoutsRequest, val source: LayoutPlan? = null,
@@ -222,6 +237,8 @@ private class DesignPlan(
     val round: Int = 0,
     /** The standard design the type sets are tried on before the first request, or null where they are not tried (a job's own, which is not timed): then every type set is offered. */
     val base: Template? = null,
+    /** The design systems the candidates' concepts may carry ([StudioApp.designSystems]); which of them a campaign is offered is decided by its pictures and type sets (conceptsFor). */
+    val systems: List<SystemSpec> = emptyList(),
 ) {
     /** The type sets the candidates' concepts are given: the ones whose type fits the campaign's words ([provedTypeSets]), told once before the clock starts. */
     @Volatile var typeSets: List<TypeSet> = TypeSet.entries
@@ -272,10 +289,13 @@ private data class Judged(
 /** The plan of the last answer of a candidate that was judged as a plan, with the shapes that passed every check in it: what the next answer's passed shapes are taken from. */
 private class Kept(val plan: LayoutPlan, val shapes: Set<AspectClass>)
 
-/** The studio's two corrections, which the judging calls: a test may put its own in their place. */
+/** The studio's corrections and the fill, which the judging calls: a test may put its own in their place. */
 internal class Corrections(
     val plan: (LayoutPlan) -> Pair<LayoutPlan, List<Mend>> = ::mendPlan,
     val pictures: (AcceptedPlan, List<Format>, CreativeContent, BrandTokens, FontRegistry, List<LabelledFacts>) -> MendedPlan? = ::mendPictures,
+    val fill: (AcceptedPlan, WordsMeter?) -> FilledPlan = ::fillPlan,
+    val airy: (LayoutPlan) -> List<String> = ::airyProblems,
+    val smallHeadline: (AcceptedPlan, WordsMeter?) -> List<String> = ::smallHeadlineProblems,
 )
 
 /** What the picture stage came to for one plan: the plan as the studio fitted it, the shapes it fitted, and the picture rules' sentences for it. */
@@ -337,7 +357,7 @@ class LayoutDesign(private val app: StudioApp) {
         if (provider != null && provider != GeneratorName.GEMINI) throw badRequest("Layouts are written by gemini only; \"${provider.flag}\" cannot write them yet.")
         val writer = app.layoutWriterFor()
         app.layoutLibrary.requireRoom()
-        val plan = DesignPlan(context, writer, count, direction, request, source, app.subjectLocatorFor(), app.designLookerFor(), layoutLookMode(app), round)
+        val plan = DesignPlan(context, writer, count, direction, request, source, app.subjectLocatorFor(), app.designLookerFor(), layoutLookMode(app), round, systems = app.designSystemSpecs())
         // The job keeps the request as it was checked: the count filled in, the direction trimmed (and left out when blank), not as it was sent.
         val asJson = studioJson.encodeToJsonElement(GenerateLayoutsRequest.serializer(), request.copy(count = count, direction = direction)) as JsonObject
         synchronized(lock) {
@@ -431,7 +451,7 @@ class LayoutDesign(private val app: StudioApp) {
         val started = TimeSource.Monotonic.markNow()
         val plan = DesignPlan(
             context, writer, MAX_LAYOUT_COUNT, direction, GenerateLayoutsRequest(MAX_LAYOUT_COUNT, direction),
-            locator = locator, looker = looker, lookMode = layoutLookMode(app), round = round, base = base,
+            locator = locator, looker = looker, lookMode = layoutLookMode(app), round = round, base = base, systems = app.designSystemSpecs(),
         )
         val outcomes = ask(ctx, plan, timed = true)
         val saved = outcomes.filterIsInstance<Outcome.Saved>().map { SavedDesign(it.layoutId, it.index, it.name, it.dropped, it.squeezed) }
@@ -495,12 +515,15 @@ class LayoutDesign(private val app: StudioApp) {
         // The photographs are read once for the job, by the first candidate that needs them: a scene's product is located then (once for each photograph), before any call.
         val look = plan.look.get { app.designLook(plan.context, layoutPicturesOn(app), locating(ctx, plan)) }
         // A revision has no concept: it keeps what the layout it changes has. A new design is asked for its own family and its own ground.
-        val concepts = if (plan.source == null) conceptsFor(plan.count, look.kind, plan.context.proof.tokens, plan.round, plan.typeSets) else emptyList()
+        val concepts = if (plan.source == null) conceptsFor(plan.count, look.kind, plan.context.proof.tokens, plan.round, plan.typeSets, plan.systems) else emptyList()
         val concept = concepts.getOrNull(index - 1)
         concept?.let {
             ctx.emit(
                 CANDIDATE_STARTED, it.startedSentence(index), "ask",
-                buildJsonObject { put("index", index); put("family", planTypeWord(it.family)); put("wordsOn", it.wordsOn.name.lowercase()); put("concept", it.id) },
+                buildJsonObject {
+                    put("index", index); put("family", planTypeWord(it.family)); put("wordsOn", it.wordsOn.name.lowercase()); put("concept", it.id)
+                    it.system?.let { system -> put("system", system) }
+                },
             )
         }
         val brief = plan.context.brief(concept, plan.direction, plan.sourceText, concepts.filter { it !== concept }, index, plan.count, look.notes)
@@ -1058,30 +1081,40 @@ class LayoutDesign(private val app: StudioApp) {
             listOfNotNull(Fault(null, "The plan could not be turned into a template.").takeIf { compiled == null })
         if (accepted != null && ruleFaults.isEmpty()) sameAsKnown(plan, concept, accepted)?.let { return it.copy(mends = mends, corrected = corrected) }
         // The concept is the candidate's own family, the colour its words sit on, its motif and its ground: an answer that leaves it makes three candidates one design.
-        val conceptFaults = concept?.let { faultsOf(conceptProblems(corrected, it) + directionProblems(corrected, it)) }.orEmpty()
+        val conceptFaults = concept?.let { faultsOf(conceptProblems(corrected, it) + directionProblems(corrected, it) + systemProblems(corrected, it)) }.orEmpty()
         // The picture rules need the photograph, which a stored layout does not know, so only the designer runs them (never the gate or the proof). Zoom and focus of a pack
         // shot's window are arithmetic, so the studio sets them first (fitPlan): the plan that is proved and stored is the fitted one.
         var proving = accepted
         var fitted = emptyList<String>()
         var pictureFaults = emptyList<Fault>()
         var picturesRan = true
+        var filledMends = emptyList<Mend>()
         if (accepted != null && look != null) {
-            val judged = if (ruleFaults.isEmpty() && conceptFaults.isEmpty()) judgePictures(plan, accepted, look) else judgedPictures(plan, accepted, look)
+            val clean = ruleFaults.isEmpty() && conceptFaults.isEmpty()
+            // The fill (PlanFill.kt) mends the size of what the plan has, once the written rules and the concept have nothing to say; it stands only when it adds no fault.
+            val filled = if (clean) filledJudgement(plan, accepted, look, concept, conceptFaults) else null
+            val judged = filled?.first ?: if (clean) judgePictures(plan, accepted, look) else judgedPictures(plan, accepted, look)
+            filledMends = filled?.second.orEmpty()
             picturesRan = judged != null
             judged?.let { proving = it.accepted; fitted = it.fitted; pictureFaults = faultsOf(it.problems) }
+            // Only the designer asks what a plan leaves empty (never checkPlan, so a stored plan still passes): the engine has mended the size, the model is asked about composition.
+            if (clean) proving?.let { pictureFaults = pictureFaults + faultsOf(corrections.airy(it.plan)) }
+            // The same for what the plan's division of the frame costs the headline: the fill cannot widen a column that the picture beside it bounds, so the model is told, by measurement.
+            if (clean) proving?.let { pictureFaults = pictureFaults + faultsOf(corrections.smallHeadline(it, plan.context.proof.let { p -> campaignMeter(formatsOf(plan), p.copy, p.tokens, p.fonts) })) }
         }
+        val allMends = mends + filledMends
         val proof = proving?.let { proveAnswer(ctx, plan, index, it) }
         val secrets = app.secretValues()
         val faults = (ruleFaults + conceptFaults + pictureFaults + proof?.faults.orEmpty().map { Fault(it.shape, it.sentence) }).map { Fault(it.shape, redactSecrets(it.sentence, secrets)) }
         if (mendPicturesAllowed && pictureFaults.isNotEmpty() && ruleFaults.isEmpty() && proving != null && look != null) {
             mendedPictures(plan, proving, look)?.let { mendedPlan ->
-                val again = judgePlan(ctx, plan, index, id, mendedPlan.accepted.plan, mends + mendedPlan.mends, concept, look, mendPicturesAllowed = false)
+                val again = judgePlan(ctx, plan, index, id, mendedPlan.accepted.plan, allMends + mendedPlan.mends, concept, look, mendPicturesAllowed = false)
                 val known = faults.map { it.sentence }.toSet()
                 if (again.faults.all { it.sentence in known }) return again
             }
         }
         if (faults.isEmpty() && proving != null && proof != null && picturesRan) {
-            return Judged("proof", "accepted", emptyList(), canRepair = false, accepted = proving, proof = proof, fitted = fitted, mends = mends, corrected = corrected)
+            return Judged("proof", "accepted", emptyList(), canRepair = false, accepted = proving, proof = proof, fitted = fitted, mends = allMends, corrected = corrected)
         }
         val (stage, outcome) = when {
             ruleFaults.isNotEmpty() -> "rules" to "refusedByRules"
@@ -1091,9 +1124,50 @@ class LayoutDesign(private val app: StudioApp) {
         }
         return Judged(
             stage, outcome, spreadFaults(faults, MAX_REASONS, MAX_REASONS).map { it.sentence }, canRepair = true, fitted = fitted,
-            pictureProblems = pictureFaults.map { redactSecrets(it.sentence, secrets) }, mends = mends, corrected = corrected, faults = faults,
+            pictureProblems = pictureFaults.map { redactSecrets(it.sentence, secrets) }, mends = allMends, corrected = corrected, faults = faults,
             kept = keptShapes(faults, compiled = proving != null && proof != null && picturesRan),
         )
+    }
+
+    /**
+     * [accepted] filled (PlanFill.kt) and judged by the picture rules again, with the shapes the fill changed told as mends; null when the fill changes nothing, when the concept, the direction
+     * or the system finds a fault in the filled plan that it did not find in [accepted], when the picture rules find a kind of fault in a shape that they did not find in [accepted], or when the
+     * work stops. The plan then stays as the model wrote it.
+     */
+    private fun filledJudgement(plan: DesignPlan, accepted: AcceptedPlan, look: DesignLook, concept: PlanConcept?, conceptFaults: List<Fault>): Pair<PictureJudgement, List<Mend>>? = try {
+        val proofOf0 = plan.context.proof
+        val filled = corrections.fill(accepted, campaignMeter(formatsOf(plan), proofOf0.copy, proofOf0.tokens, proofOf0.fonts, look.labelled))
+        val kept = conceptFaults.map { it.sentence }.toSet()
+        val conceptAgain = concept?.let { faultsOf(conceptProblems(filled.accepted.plan, it) + directionProblems(filled.accepted.plan, it) + systemProblems(filled.accepted.plan, it)) }.orEmpty()
+        if (filled.mends.isEmpty() || conceptAgain.any { it.sentence !in kept }) {
+            null
+        } else {
+            val judged = judgePictures(plan, filled.accepted, look)
+            val formats = formatsOf(plan)
+            val proofOf = plan.context.proof
+            val content = plan.context.marketContent
+            val before = judgePictures(plan, accepted, look)
+            val faultsBefore = pictureFindings(before.accepted.template, formats, content, proofOf.tokens, proofOf.fonts, look.labelled).map { it.shape to it.kind }.toSet()
+            val faultsAfter = pictureFindings(judged.accepted.template, formats, content, proofOf.tokens, proofOf.fonts, look.labelled).map { it.shape to it.kind }.toSet()
+            // A size that has to leave out a line, or squeeze one, that it kept before the fill is a worse plan, whatever the picture rules say.
+            val leftOut = leftOutOf(accepted.template, formats, plan)
+            if (faultsBefore.containsAll(faultsAfter) && leftOut.containsAll(leftOutOf(judged.accepted.template, formats, plan))) judged to filled.mends else null
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
+    /** The lines [template] leaves out or squeezes in each of [formats] with the campaign's own copy, each as the size and the slot; a size that does not build is told as well. */
+    private fun leftOutOf(template: Template, formats: List<Format>, plan: DesignPlan): Set<String> {
+        val proofOf = plan.context.proof
+        return formats.flatMap { format ->
+            when (val built = buildDocument(template, format, plan.context.marketContent, proofOf.tokens, proofOf.fonts)) {
+                is Built -> built.document.origin?.let { origin -> origin.dropped.map { "${format.id} left out ${it.slot}" } + origin.squeezed.map { "${format.id} squeezed ${it.slot}" } }.orEmpty()
+                else -> listOf("${format.id} does not build")
+            }
+        }.toSet()
     }
 
     /** The proof of [accepted] on every size of the job, told with a stageStarted event of the stage "prove". */

@@ -5,11 +5,16 @@ import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
 import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
 import io.github.clacy44.creative.pipeline.generate.impl.GeminiSubjectLocator
 import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
+import io.github.clacy44.creative.pipeline.template.plan.FilledPlan
+import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.PROMPT_VERSION
+import io.github.clacy44.creative.pipeline.template.plan.WordsMeter
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobEvent
@@ -221,15 +226,39 @@ fun isRepair(input: String) = "Your previous answer" in input
  * A studio on a workspace seeded from the repository's examples (no seed production), whose Gemini key is [key] and whose writer of layouts is
  * the real [GeminiLayoutWriter] over [gemini], so that nothing can call out. Without [key] no provider has one.
  */
+/**
+ * The fill and the airy check (PlanFill.kt) switched off. The answers the tests of the loop replay were recorded before the fill rail, and most leave a good share of the grid in no area, so a test
+ * that is about something else asks for the loop as it was; LayoutFillTest runs the rail itself.
+ */
+internal val noFill: (AcceptedPlan, WordsMeter?) -> FilledPlan = { accepted, _ -> FilledPlan(accepted, emptyList(), emptyList(), emptyList()) }
+
+internal val noAiry: (LayoutPlan) -> List<String> = { emptyList() }
+
+/** The small-headline check (PlanFillMeasure.kt) switched off, for the same reason: the recorded answers divide the frame as they like, and the check measures every size of every shape. */
+internal val noSmallHeadline: (AcceptedPlan, WordsMeter?) -> List<String> = { _, _ -> emptyList() }
+
+/** These corrections with the fill, the airy check and the small-headline check switched off. */
+internal fun Corrections.withoutFill() = Corrections(plan, pictures, noFill, noAiry, noSmallHeadline)
+
+/** These corrections with only the small-headline check switched off. */
+internal fun Corrections.withoutSmallHeadline() = Corrections(plan, pictures, fill, airy, noSmallHeadline)
+
 fun layoutApp(
     dir: Path, gemini: ScriptedGemini, key: String? = FAKE_KEY, extra: Map<String, String> = emptyMap(), timeout: Duration = LAYOUT_CALL_TIMEOUT,
     folder: String = "workspace",
+    // The recorded answers were made before systems (prompt 12 and earlier), so a studio asks for none unless a test says which it offers.
+    designSystems: List<String> = emptyList(),
+    // The designer's tests judge one photograph for each product unless one asks for the repository's examples, which show a product and a backdrop where they have a cut-out.
+    examples: Path = photographExamples,
 ): StudioApp {
     val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
-        StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
+        StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, examples), settings,
+        // recorded before systems (prompt 12 and earlier)
+        designSystems = designSystems,
         layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = timeout, thinking = thinking) { body -> gemini.send(body) } },
     )
+    app.layoutDesign.corrections = Corrections().withoutFill()
     runBlocking { seedIfNeeded(app) }
     return app
 }
@@ -306,12 +335,15 @@ fun locateApp(
     val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
+        // recorded before systems (prompt 12 and earlier)
+        designSystems = emptyList(),
         layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = timeout, thinking = thinking) { body -> gemini.send(body) } },
         subjectLocatorFactory = { _, model, holdsKey ->
             built.incrementAndGet()
             GeminiSubjectLocator(model, holdsKey, retryWait = Duration.ZERO) { body -> locate.send(body) }
         },
     )
+    app.layoutDesign.corrections = Corrections().withoutFill()
     runBlocking { seedIfNeeded(app) }
     return app
 }

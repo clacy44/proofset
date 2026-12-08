@@ -2,6 +2,8 @@ package io.github.clacy44.creative.studio.run
 
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
+import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.hero.PromptReference
 import io.github.clacy44.creative.pipeline.hero.backdropCreative
 import io.github.clacy44.creative.pipeline.hero.backdropPromptFrom
 import io.github.clacy44.creative.pipeline.hero.fillPromptTemplate
@@ -50,6 +52,8 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.awt.Color
+import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import javax.imageio.ImageIO
@@ -121,9 +125,12 @@ class GenerationFailed(message: String) : JobFailure(message)
 /** What a generation will do, checked before the job is queued. */
 private class GenerationPlan(
     val campaign: Campaign, val product: Product, val shape: AspectRatio, val count: Int, val generator: ImageGenerator,
-    val creativePrompt: String, val prompt: String, val reference: Pair<String, ReferenceImage>?, val request: GenerateHeroRequest,
+    val creativePrompt: String, val prompt: String, val reference: Pair<String, ReferenceImage>?, val logo: ReferenceImage?, val request: GenerateHeroRequest,
     val purpose: Purpose,
 ) {
+    /** The image sent with each call: the chosen photograph, else the brand's logo, else none. */
+    val attached: ReferenceImage? = reference?.second ?: logo
+
     /** What a picture is called in this job's sentences, in lower case and with a capital. */
     val noun = purpose.noun
     val nounCapitalised = noun.replaceFirstChar { it.uppercase() }
@@ -138,14 +145,22 @@ private class GenerationPlan(
  */
 class HeroGeneration(private val app: StudioApp) {
     /** GET .../prompt: the creative part (the brand's prompt template filled in for the product) and the full prompt a provider would be sent. */
-    suspend fun prompt(campaignId: String, productId: String, shape: String, withReference: Boolean, purpose: String? = null): PromptSuggestion {
+    suspend fun prompt(campaignId: String, productId: String, shape: String, withReference: Boolean, purpose: String? = null, provider: String? = null): PromptSuggestion {
         val kind = purposeOf(purpose)
         val c = app.campaigns.require(campaignId)
         val product = productOf(c, productId)
         val creative = defaultCreativePrompt(c, product, kind)
         val ratio = shapeOf(shape)
-        val key = if (kind == Purpose.PRODUCT) keyColourFor(c.media[productId]) else keyColours.first()
-        return PromptSuggestion(creative, promptFor(kind, creative, ratio, withReference, key))
+        // Only a provider that is named and takes a reference can be sent the brand's logo, so a request that names none is asked for the prompt without one.
+        val name = provider?.let { parseProvider(it) }
+        val takesReference = name != null && try {
+            app.generatorFor(name).usesReference
+        } catch (e: ApiException) {
+            false
+        }
+        val logo = if (!withReference && takesReference) kitLogo(c.brandId, kind) else null
+        val key = if (kind == Purpose.PRODUCT) keyColourFor(c.media[productId], logo) else keyColours.first()
+        return PromptSuggestion(creative, promptFor(kind, creative, ratio, referenceOf(withReference, logo), key))
     }
 
     /** Checks [request] and queues the job (400, 404, 409 provider_unavailable, 422 as G.2 says). */
@@ -178,24 +193,47 @@ class HeroGeneration(private val app: StudioApp) {
             id to ReferenceImage(app.assets.readOriginal(asset), asset.file.mediaType)
         }
         val creative = request.creativePrompt?.trim()?.takeIf { it.isNotEmpty() } ?: defaultCreativePrompt(c, product, purpose)
-        val key = if (purpose == Purpose.PRODUCT) keyColourFor(c.media[product.id]) else keyColours.first()
-        return GenerationPlan(c, product, shape, request.count, generator, creative, promptFor(purpose, creative, shape, reference != null, key), reference, request, purpose)
+        // With no photograph chosen, a provider that takes a reference is given the brand's logo to print on the product's packaging.
+        val logo = if (reference == null && generator.usesReference) kitLogo(c.brandId, purpose) else null
+        val key = if (purpose == Purpose.PRODUCT) keyColourFor(c.media[product.id], logo) else keyColours.first()
+        return GenerationPlan(c, product, shape, request.count, generator, creative, promptFor(purpose, creative, shape, referenceOf(reference != null, logo), key), reference, logo, request, purpose)
     }
 
-    private fun promptFor(purpose: Purpose, creative: String, shape: AspectRatio, withReference: Boolean, key: KeyColour): String = when (purpose) {
-        Purpose.HERO -> heroPromptFrom(creative, shape, withReference)
-        Purpose.BACKGROUND -> backdropPromptFrom(creative, shape, withReference)
-        Purpose.PRODUCT -> productAlonePromptFrom(creative, key.word, key.hex, withReference)
+    private fun referenceOf(photo: Boolean, logo: ReferenceImage?): PromptReference = when {
+        photo -> PromptReference.PHOTO
+        logo != null -> PromptReference.LOGO
+        else -> PromptReference.NONE
+    }
+
+    private fun promptFor(purpose: Purpose, creative: String, shape: AspectRatio, reference: PromptReference, key: KeyColour): String = when (purpose) {
+        Purpose.HERO -> heroPromptFrom(creative, shape, reference)
+        // A backdrop has no product to print the logo on, so only a photograph changes its prompt.
+        Purpose.BACKGROUND -> backdropPromptFrom(creative, shape, reference == PromptReference.PHOTO)
+        Purpose.PRODUCT -> productAlonePromptFrom(creative, key.word, key.hex, reference)
+    }
+
+    /** The brand kit's primary logo as a reference image for a [purpose] that shows a product; null for a backdrop, or when the kit has no readable logo. */
+    private fun kitLogo(brandId: String, purpose: Purpose): ReferenceImage? {
+        if (purpose == Purpose.BACKGROUND) return null
+        val asset = app.brands.readMeta(brandId)?.logoAssets?.get(LogoVariant.PRIMARY)?.let { app.assets.get(it) } ?: return null
+        return try {
+            ReferenceImage(app.assets.readOriginal(asset), asset.file.mediaType)
+        } catch (e: IOException) {
+            null
+        }
     }
 
     /**
      * The colour the product is asked for on: of green, blue and magenta the one furthest from every colour of the product's own picture (the
-     * reference photograph, else the hero), so that removing it cannot take part of the product; green when the product has no picture.
+     * reference photograph, else the hero) and of the [logo] when the brand's logo is the reference, which is printed on the product, so that removing
+     * the colour cannot take part of the product; green when there is no picture.
      */
-    private suspend fun keyColourFor(media: ProductMedia?): KeyColour {
-        val asset = (media?.referenceAssetId ?: media?.heroAssetId)?.let { app.assets.get(it) } ?: return keyColours.first()
-        val image = ImageGate.decodingOffThread { ImageIO.read(app.assets.originalPath(asset).toFile()) } ?: return keyColours.first()
-        val palette = suggestPalette(image, 5)
+    private suspend fun keyColourFor(media: ProductMedia?, logo: ReferenceImage? = null): KeyColour {
+        val picture = (media?.referenceAssetId ?: media?.heroAssetId)?.let { app.assets.get(it) }?.let { asset ->
+            ImageGate.decodingOffThread { ImageIO.read(app.assets.originalPath(asset).toFile()) }
+        }
+        val mark = logo?.let { ImageGate.decodingOffThread { ImageIO.read(ByteArrayInputStream(it.bytes)) } }
+        val palette = listOfNotNull(picture, mark).flatMap { suggestPalette(it, 5) }
         if (palette.isEmpty()) return keyColours.first()
         return keyColours.maxBy { key -> palette.minOf { key.distanceTo(it) } }
     }
@@ -231,7 +269,7 @@ class HeroGeneration(private val app: StudioApp) {
             "heroStarted", "The prompt is ready.", "generate",
             buildJsonObject {
                 put("productId", plan.product.id); put("shape", plan.shape.label); put("generator", plan.generator.id)
-                put("prompt", plan.prompt); put("withReference", plan.reference != null)
+                put("prompt", plan.prompt); put("withReference", plan.attached != null)
                 if (plan.purpose != Purpose.HERO) put("purpose", plan.purpose.word)
             },
         )
@@ -245,7 +283,7 @@ class HeroGeneration(private val app: StudioApp) {
                         ctx.ensureActive()
                         try {
                             val callStarted = TimeSource.Monotonic.markNow()
-                            val bytes = generator.generate(plan.prompt, plan.shape, plan.reference?.second)
+                            val bytes = generator.generate(plan.prompt, plan.shape, plan.attached)
                             save(ctx, plan, bytes, index, calls, callStarted.elapsedNow().inWholeMilliseconds)
                         } catch (e: CancellationException) {
                             throw e

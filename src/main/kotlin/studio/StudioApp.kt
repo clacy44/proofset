@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio
 
+import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.studio.api.CatalogSources
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.defaultCatalogSources
@@ -121,6 +122,11 @@ class StudioApp(
      * are then all there is, as in the tests). [settings] is what the store read at start when there is one.
      */
     val keyStore: KeyStore? = null,
+    /**
+     * The ids of the design systems that a candidate of a new layout may carry (PlanSystem.kt); all of them in the running studio. A campaign whose pictures or type rule a system
+     * out is offered none whatever this holds, and a studio given an empty list asks for the plain concepts only: the tests that replay recorded answers do so.
+     */
+    val designSystems: List<String> = systemPlanIds,
 ) {
     /** The studio's version: the jar manifest's, or "dev" when run from classes. */
     val version: String = StudioApp::class.java.`package`?.implementationVersion ?: "dev"

@@ -59,7 +59,7 @@ import org.junit.jupiter.api.io.TempDir
 /** What the model is told when its panel lies over the can of the seeded photograph, once in each shape (the located box is the can, so the product is "the product"). */
 private val PANEL_SENTENCES = listOf(
     "skyscraper panel 1 (Wide skyscraper 160x600): it covers 38% of the product, which lies in columns 2 to 9 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
-    "tall panel 1 (Vertical story 1080x1920): it covers 100% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
+    "tall panel 1 (Half-page 300x600): it covers 100% of the product, which lies in columns 3 to 8 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
     "portrait panel 1 (Portrait social 1080x1350): it covers 38% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
     "square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
     "landscape panel 1 (Landscape social 1200x628): it covers 50% of the product, which lies in columns 4 to 7 and rows 1 to 11 (counted from 0); move panel 1 off the product or move the window",
@@ -376,6 +376,8 @@ class SceneLocationTest {
     private fun productionApp(folder: String, scripted: ScriptedGemini, locate: ScriptedGemini, builtWriters: AtomicInteger, builtLocators: AtomicInteger): StudioApp {
         val app = StudioApp(
             StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), mapOf("GEMINI_API_KEY" to FAKE_KEY),
+            // recorded before systems (prompt 12 and earlier)
+            designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a production test builds the placeholder only") },
             layoutWriterFactory = { _, model, thinking ->
                 builtWriters.incrementAndGet()
@@ -386,6 +388,8 @@ class SceneLocationTest {
                 GeminiSubjectLocator(model, holdsKey, retryWait = Duration.ZERO) { body -> locate.send(body) }
             },
         )
+        // These productions are about the writer and the locator: the recorded good answers are narrow-column designs that the small-headline check (measured with the engine's builds) now refuses, so it is off here.
+        app.layoutDesign.corrections = Corrections().withoutSmallHeadline()
         runBlocking { seedIfNeeded(app) }
         return app
     }
