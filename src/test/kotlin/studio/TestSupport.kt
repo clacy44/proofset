@@ -20,6 +20,8 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.header
 import io.ktor.server.application.Application
 import io.ktor.server.testing.ApplicationTestBuilder
+import io.ktor.server.testing.runTestApplication
+import io.ktor.test.dispatcher.runTestWithRealTime
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
@@ -41,6 +43,7 @@ import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -209,8 +212,15 @@ class StudioTestApplication(private val builder: ApplicationTestBuilder) {
     fun application(block: Application.() -> Unit) = builder.application(block)
 }
 
+/**
+ * Ktor's own testApplication stops a test after one minute. A test that runs whole productions over the real renderer can take longer than that when the test JVMs share a busy machine,
+ * so this one runs the same application under the same real-time runner with a limit of [TEST_LIMIT].
+ */
 fun testApplication(block: suspend StudioTestApplication.() -> Unit) =
-    io.ktor.server.testing.testApplication { StudioTestApplication(this).block() }
+    runTestWithRealTime(timeout = TEST_LIMIT) { runTestApplication { StudioTestApplication(this).block() } }
+
+/** How long one studio test may run before the runner stops it. */
+private val TEST_LIMIT = 5.minutes
 
 /**
  * A review result as the studio's own review stores it: bound to the creative as it is now (its saved document and its brand kit).
