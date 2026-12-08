@@ -1,0 +1,26 @@
+/* ---- the canvas column ---- */
+.ed-center {
+  background: var(--sheet);
+}
+/*
+ * The row above the stage is one row while the stage is wide enough: history and save at the left, the size in the middle,
+ * product and language at the right. The stage's own width decides (a container query), because the panels beside it are a
+ * fixed width: it gives up the words of the save state and the pixels of the size first, and on the narrowest it moves the size to a
+ * line of its own.
+ */
+.ed-stagehead {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.ed-stagerow {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sp-3);
+  min-width: 0;
+}

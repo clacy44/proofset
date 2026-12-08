@@ -1,0 +1,191 @@
+.stages {
+  flex: 1 1 auto;
+  min-width: 0;
+  container: stages / inline-size;
+}
+.stages ol {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stage {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-width: 0;
+}
+.stage:has(.stage-line) {
+  flex: 1 1 auto;
+}
+.stage > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  transition: background var(--t) var(--ease-out);
+}
+.stage > button:hover {
+  background: var(--paper);
+}
+.stage > button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.stage-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--rule-2);
+  background: var(--sheet);
+  color: var(--ink-3);
+  font: 600 var(--fs-micro) / 1 var(--f-mono);
+  transition:
+    background var(--t) var(--ease-out),
+    box-shadow var(--t) var(--ease-out);
+}
+.stage-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.stage-tx b,
+.stage-tx small {
+  white-space: nowrap;
+}
+.stage-tx small {
+  overflow: visible;
+}
+.stage-tx b {
+  font: 600 var(--fs-small) / 1.15 var(--f-ui);
+  color: var(--ink-2);
+}
+.stage-tx small {
+  font: 400 var(--fs-small) / 1.2 var(--f-ui);
+  color: var(--ink-3);
+}
+.stage-line {
+  flex: 1 1 16px;
+  min-width: 16px;
+  height: 1px;
+  margin: 0 8px;
+  background: var(--rule-2);
+}
+/* Where the band is too narrow for a line a person can see, there is no line (a stub beside the text reads as an underscore): the steps are spaced by a gap instead. */
+@container stages (max-width: 900px) {
+  .stages ol {
+    gap: 12px;
+  }
+  .stage:has(.stage-line) {
+    flex: 0 0 auto;
+  }
+  .stage-line {
+    display: none;
+  }
+}
+.stage.done .stage-dot {
+  background: var(--ok);
+  box-shadow: none;
+  color: var(--on-vm);
+}
+.stage.done .stage-line {
+  background: var(--ok);
+}
+.stage.on .stage-tx b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stage.on .stage-tx small {
+  color: var(--ink-2);
+}
+.stage.on:not(.done) .stage-dot {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--paper);
+}
+.stage.next .stage-dot,
+.stage.on.next:not(.done) .stage-dot {
+  box-shadow:
+    inset 0 0 0 1.5px var(--vm),
+    0 0 0 3px var(--block-tint);
+  background: var(--sheet);
+  color: var(--vm);
+}
+.stage.next .stage-tx b {
+  color: var(--ink);
+}
+.stage.next .stage-tx small {
+  color: var(--vm);
+  font-weight: 600;
+}
+.stage.lock .stage-tx b {
+  color: var(--ink-3);
+}
+
+/* An amber state that is not an error: the step is not finished, and nothing is broken ("1 stand-in"). Beats the vermilion of the next step. */
+.stage.warn .stage-dot,
+.stage.warn.next .stage-dot {
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+  color: var(--warn);
+}
+.stage.warn .stage-tx small,
+.stage.warn.next .stage-tx small {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* A locked step cannot be opened. It stays reachable by keyboard so that its reason can be read on focus as well as on hover. */
+.stage.lock > button {
+  cursor: default;
+}
+.stage.lock > button:hover {
+  background: none;
+}
+.stage {
+  position: relative;
+}
+.stage-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 6px;
+  z-index: 1;
+  padding: 7px 11px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 var(--fs-small) / 1.3 var(--f-ui);
+  white-space: nowrap;
+  box-shadow: var(--lift-2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  pointer-events: none;
+  transition:
+    opacity var(--t) var(--ease-out),
+    transform var(--t) var(--ease-out),
+    visibility 0s linear var(--t);
+}
+.stage > button:hover + .stage-tip,
+.stage > button:focus-visible + .stage-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-tip {
+    transition: none;
+  }
+}

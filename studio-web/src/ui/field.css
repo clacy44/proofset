@@ -1,0 +1,147 @@
+/* Fields: a box with a sentence-case label above, the help line below, and a visible focus ring. */
+.field {
+  position: relative;
+  margin-bottom: var(--sp-4);
+}
+.lbl {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.lbl-opt {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+/* A label with an information button: the button follows the words, the count stays at the far edge. */
+.lbl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.lbl-row .lbl {
+  margin-bottom: 0;
+}
+.lbl-row .cnt {
+  margin-left: auto;
+}
+.cnt {
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+  transition: color 0.15s;
+}
+.cnt.hot {
+  color: var(--warn);
+  font-weight: 600;
+}
+.in-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.in-wrap .in-icon {
+  color: var(--ink-3);
+}
+.in {
+  display: block;
+  width: 100%;
+  min-height: var(--h-main);
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--field-fill);
+  color: var(--ink);
+  font: 400 var(--fs-body) / 1.35 var(--f-ui);
+  caret-color: var(--ink);
+  outline: none;
+  resize: vertical;
+  transition:
+    border-color var(--t) var(--ease-out),
+    box-shadow var(--t) var(--ease-out);
+}
+.in::placeholder {
+  color: var(--ink-4);
+}
+.in:hover {
+  border-color: var(--strong);
+}
+.in:focus {
+  border-color: var(--ink);
+  background: var(--sheet-2);
+  box-shadow: var(--field-ring);
+}
+.in:disabled,
+.in[readonly] {
+  background: var(--paper-2);
+  color: var(--ink-2);
+  border-color: transparent;
+}
+.in.big {
+  min-height: 52px;
+  padding: 8px 14px;
+  font: 600 var(--fs-h3) / 1.2 var(--f-title);
+  letter-spacing: -0.02em;
+}
+.in.sm {
+  min-height: var(--h-compact);
+  padding: 6px 12px;
+  font-size: var(--fs-ui);
+}
+.in-wrap-search .in-icon-in {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+.in.in-search {
+  padding-left: 36px;
+  border-radius: var(--radius-pill);
+}
+.in.mono {
+  font: 500 var(--fs-small) var(--f-mono);
+}
+.field-error .in {
+  border-color: var(--block);
+  background: var(--sheet-2);
+}
+.field-error .in:focus {
+  box-shadow: 0 0 0 3px var(--block-tint);
+}
+.hint {
+  margin: 5px 0 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.hint-error {
+  color: var(--block);
+  font-weight: 600;
+}
+
+/* A menu: the same soft fill as a text field, and one drawn chevron everywhere. */
+select.in,
+select.in:hover,
+select.in:focus {
+  appearance: none;
+  padding-right: 38px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+    linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 19px) 50%,
+    calc(100% - 14px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+select.in:focus {
+  background-color: var(--sheet-2);
+}
+select.in.sm {
+  padding-right: 34px;
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+}

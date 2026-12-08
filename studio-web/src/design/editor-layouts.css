@@ -1,0 +1,124 @@
+/*
+ * The design maker inside the editor: a dialog with the maker's own parts in it, the Design section of the artboard inspector (the
+ * design this creative has, then the made designs and the standard ones), and the made designs' cards with a "more" menu on the corner.
+ */
+.ed-maker-box {
+  width: min(880px, 94vw);
+  max-height: min(900px, 92vh);
+  overflow: auto;
+  gap: var(--sp-3);
+}
+.ed-maker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.ed-maker-box .lm {
+  margin-top: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+/* The dialog is wide: the candidates sit side by side, the creative as it is now first, so each drawing stays a drawing and not a poster. */
+.ed-maker-box .lm-cands ul {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  align-items: start;
+}
+.ed-maker-box .lm-current .lm-pvs {
+  max-width: 100%;
+}
+
+/* In the list of designs: a made design's card has a menu in its corner, so the card keeps its place in the grid in a cell of its own. */
+.ed-layout-cell {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.ed-layout-cell > .ed-layout {
+  min-width: 0;
+}
+.ed-layout-cell .ed-layout-more {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: color-mix(in srgb, var(--sheet) 88%, transparent);
+  border-radius: 999px;
+}
+.ed-layout-why {
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.3 var(--f-ui);
+}
+
+/* ---- the Design section: the design this creative has, in a well, and the two lists under it ---- */
+.ed-design-now {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--field-fill);
+}
+.ed-design-name {
+  color: var(--ink);
+  font: 600 var(--fs-ui) / 1.25 var(--f-title);
+  overflow-wrap: anywhere;
+}
+.ed-design-by {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-3);
+  font: 400 var(--fs-caption) / 1.3 var(--f-ui);
+}
+.ed-design-by .mono {
+  font: 400 var(--fs-caption) var(--f-mono);
+  overflow-wrap: anywhere;
+}
+/* The vermilion spark means one thing: a model made this. */
+.ed-design-spark {
+  display: inline-grid;
+  place-items: center;
+  color: var(--vm);
+}
+.ed-design-family {
+  color: var(--ink-3);
+  font: 400 var(--fs-caption) / 1.3 var(--f-ui);
+}
+.ed-design-own {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font: 500 var(--fs-micro) / 1.4 var(--f-ui);
+}
+.ed-design-cap {
+  margin: var(--sp-1) 0 0;
+  color: var(--ink-3);
+  font: 600 var(--fs-caption) var(--f-ui);
+}
+.ed-design-review {
+  align-self: flex-start;
+  margin-left: -10px; /* the link's own padding: its words line up with the rest of the section */
+}
+.ed-design-fold {
+  align-self: flex-start;
+  margin-left: -10px; /* the link's own padding, as above */
+}
+/* The standard designs are the quiet list: no fill, a hairline, and a name in the lighter ink. The current one keeps its mark. */
+.ed-layouts-std .ed-layout:not([data-current]) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rule-soft);
+}
+.ed-layouts-std .ed-layout:not([data-current]):hover:not(:disabled) {
+  background: var(--paper-2);
+}
+.ed-layouts-std .ed-layout:not([data-current]):focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.ed-layouts-std .ed-layout:not([data-current]) .ed-layout-name {
+  color: var(--ink-2);
+  font-weight: 500;
+}

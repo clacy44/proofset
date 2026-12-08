@@ -1,0 +1,42 @@
+/* ---- the tool rail ---- */
+.ed-rail {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 7px;
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+}
+.ed-tool {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-2);
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+.ed-tool:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.ed-tool[aria-pressed='true'] {
+  background: var(--select-wash);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.ed-tool:focus-visible,
+.ed-icon-btn:focus-visible,
+.ed-row-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+

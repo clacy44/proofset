@@ -1,0 +1,67 @@
+/* ---- crop mode: the whole picture dimmed round the layer's window ---- */
+.ed-crop {
+  position: absolute;
+  box-sizing: border-box;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+.ed-crop-pic,
+.ed-crop-live {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ed-crop-pic {
+  opacity: 0.38;
+  pointer-events: auto;
+  cursor: grab;
+}
+.ed-crop-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper-2);
+  pointer-events: auto;
+  cursor: grab;
+}
+.ed-crop-edge {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    0 0 0 2px var(--select),
+    0 0 0 4px rgb(var(--paper-rgb) / 0.55);
+}
+.ed-crop-extent {
+  position: absolute;
+  outline: 1px dashed var(--ink-3);
+}
+.ed-crop-bar {
+  position: absolute;
+  top: var(--sp-3);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 6px var(--sp-3);
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background: rgb(var(--paper-rgb) / 0.92);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-1);
+  pointer-events: auto;
+}
+.ed-crop-bar b {
+  font: 600 var(--fs-ui) var(--f-ui);
+}
+.ed-crop-zoom {
+  flex: none;
+  width: 150px;
+}
+.ed-crop-zoomval {
+  min-width: 44px;
+  color: var(--ink-3);
+  font-size: var(--fs-caption);
+}
+

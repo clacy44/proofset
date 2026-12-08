@@ -1,0 +1,163 @@
+/* A creative preview: the artwork under a soft shadow, a plain caption beneath. */
+.proof {
+  position: relative;
+  display: block;
+  margin: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  transition: background 0.12s;
+}
+.proof-sheet {
+  padding: 6px 6px 0;
+}
+.proof-art-wrap {
+  position: relative;
+}
+.proof-art {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--paper-2);
+  box-shadow: var(--lift-1);
+}
+.proof-art > img,
+.proof-art > svg,
+.proof-art > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.proof-i {
+  cursor: pointer;
+}
+.proof-i:hover .proof-art {
+  box-shadow: var(--lift-2);
+}
+.proof-i:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.proof.sel {
+  background: var(--select-wash);
+}
+.proof.sel .proof-art {
+  outline: 2px solid var(--select);
+  outline-offset: 0;
+}
+
+/* A preview that does not exist yet. */
+.proof-ghost {
+  background: transparent;
+}
+.proof-art-ghost {
+  background: var(--sheet);
+  box-shadow: none;
+  border: 1px dashed var(--ink-4);
+}
+.proof-ghost-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 10px;
+  overflow: hidden;
+  font: 400 var(--fs-small) / 1.25 var(--f-ui);
+  color: var(--ink-3);
+}
+.proof-ghost-in b {
+  font: 700 var(--fs-small) var(--f-ui);
+  color: var(--ink);
+}
+
+/* The caption: plain words, with sizes in mono. */
+.proof-slug {
+  display: block;
+  min-height: 40px;
+  padding: 9px 4px 9px;
+}
+.slug {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font: 400 var(--fs-small) / 1.35 var(--f-ui);
+  color: var(--ink-2);
+}
+.slug .r1 {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.7em;
+  align-items: baseline;
+}
+.slug .nm {
+  font: 600 var(--fs-small) / 1.35 var(--f-ui);
+  color: var(--ink);
+}
+.slug .sz {
+  white-space: nowrap;
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.slug-file b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 var(--fs-small) / 1.3 var(--f-ui);
+  color: var(--ink);
+}
+.slug-file small {
+  display: block;
+  margin-top: 1px;
+  font: 400 var(--fs-caption) / 1.35 var(--f-mono);
+  color: var(--ink-3);
+}
+
+/* Status marks. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font: 500 var(--fs-small) var(--f-ui);
+  color: var(--st-pass);
+}
+.mark .sq {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 1.5px;
+  background: var(--st-blocking);
+}
+.mark .ring {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--st-pending);
+  border-radius: 50%;
+}
+.mark-info,
+.mark-notChecked {
+  color: var(--st-info);
+}
+.mark-notChecked .ring {
+  border-style: dashed;
+  border-color: var(--st-not-checked);
+}
+.mark-pending {
+  color: var(--st-pending);
+}
+.mark-warning {
+  color: var(--warn);
+  font-weight: 600;
+}
+.mark-blocking {
+  color: var(--block);
+  font-weight: 600;
+}

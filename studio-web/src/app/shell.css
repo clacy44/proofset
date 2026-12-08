@@ -1,0 +1,82 @@
+.app {
+  /* What the bars above the screen take of the window: a screen that sticks something to the top of .main sizes it by this. */
+  --chrome-h: calc(var(--topbar-h) + 1px);
+  --storage-line-h: 24px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  overflow: hidden;
+}
+.app-guided {
+  --chrome-h: calc(var(--topbar-h) + 1px + var(--guide-h) + var(--sp-6));
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+/* The screen scrolls here, at the window's edge: a wheel turned anywhere over it moves the page, margins included. */
+.main {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
+}
+.stub {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--sp-8);
+}
+.stub-card {
+  width: min(640px, 100%);
+}
+.stub-card .empty {
+  background-color: var(--sheet-2);
+}
+
+/* Small pieces shared by the screens. */
+.frame-wait {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+}
+.screen-wait {
+  min-height: 60vh;
+}
+.problem-list {
+  margin: var(--sp-2) 0 0;
+  padding: 0 0 0 var(--sp-5);
+  font: 400 var(--fs-small) / 1.45 var(--f-mono);
+  color: var(--ink-2);
+}
+.problem-list li + li {
+  margin-top: var(--sp-1);
+}
+.mono {
+  font-family: var(--f-mono);
+}
+.dim {
+  color: var(--ink-3);
+}
+.row-gap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+/* A refusal of the studio, in its own words, next to the button that was pressed. */
+.inline-problem {
+  display: inline-block;
+  max-width: 60ch;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  background: var(--block-tint);
+  color: var(--ink);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+}
+.inline-problem[data-block='true'] {
+  display: block;
+  max-width: none;
+}
+.app:has(> .storage-line) { --chrome-h: calc(var(--topbar-h) + 1px + var(--storage-line-h)); }
+.app-guided:has(> .storage-line) { --chrome-h: calc(var(--topbar-h) + 1px + var(--guide-h) + var(--sp-6) + var(--storage-line-h)); }

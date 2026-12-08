@@ -1,0 +1,276 @@
+/*
+ * The design tokens and base styles of the application.
+ *
+ * Warm paper and ink with one vermilion accent, in a plain component language: hairlines, boxed inputs, small
+ * radii, and a soft shadow only under creative previews. Every colour, type size and space used by a component
+ * comes from a variable in this file; a component stylesheet never writes a literal colour.
+ */
+
+/* Self-hosted type, bundled by Vite from the @fontsource packages (no request leaves the machine). */
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/spline-sans-mono/wght.css';
+
+:root {
+  /* ---- surfaces ---- */
+  --paper: #f3eee4; /* the page */
+  --paper-rgb: 243 238 228;
+  --paper-2: #eae4d6; /* one step down: wells, hover, segmented tracks */
+  --sheet: #fffdf8; /* grouped panels */
+  --sheet-2: #fffdf8; /* a focused input */
+  --soft: #f8f4eb; /* the fill of an input */
+  --white: #ffffff; /* the thumb of a segmented control */
+  --track: #ede7db; /* the track of a segmented control, the fill of a switch that is off */
+
+  /* ---- text ---- */
+  --ink: #191613;
+  --ink-2: #5b554c; /* secondary text */
+  --ink-3: #6b6256; /* captions: 5.2:1 on paper (the muted #8a8377 is 3.3:1, so it is kept for placeholders and decoration) */
+  --ink-4: #8a8377; /* muted: placeholders, disabled, decoration */
+  --ink-rgb: 25 22 19;
+  --rule: #ddd6c8; /* hairline */
+  --rule-soft: rgb(var(--ink-rgb) / 0.07); /* the hairline round a panel, and between rows */
+  --strong: rgb(var(--ink-rgb) / 0.18); /* the border of an outlined button */
+  --rule-2: #c9c1b0; /* stronger hairline: control borders */
+  --grid-line: rgb(var(--ink-rgb) / 0.055);
+  --swatch-ring: rgb(var(--ink-rgb) / 0.3);
+  --art-ring: rgb(var(--ink-rgb) / 0.1);
+  --scrim: rgb(var(--ink-rgb) / 0.32);
+
+  /* ---- the one accent: the next step, the active stage, blocking issues ---- */
+  --vm: #e4412b; /* vermilion: rings, bars and marks */
+  --vm-btn: #e4412b; /* the next-step button: white text at 14 px and weight 600 or more is large text (3:1 needed; this is 4.1:1) */
+  --vm-hi: #ff6a52;
+  --vm-rgb: 228 65 43;
+  --vm-t: rgb(var(--vm-rgb) / 0.09);
+  --on-vm: #ffffff;
+
+  /* ---- status: a colour, an icon and a word. Every text colour is 4.5:1 or better on paper, panel and its tint ---- */
+  --ok: #2a7449; /* approved, complete, ready */
+  --ok-tint: #e4f0e7;
+  --warn: #8f5e06; /* warning */
+  --warn-tint: #f6ebd3;
+  --block: #b8321d; /* blocked: the vermilion family, dark enough for text */
+  --block-tint: #fbe6e1;
+  --st-pass: var(--ok);
+  --st-info: var(--ink-3);
+  --st-not-checked: var(--ink-3);
+  --st-warning: var(--warn);
+  --st-blocking: var(--block);
+  --st-pending: var(--ink-3);
+  --select: var(--ink); /* the outline of a chosen item */
+  --select-wash: #f5e9df;
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); /* buttons, tabs, rows */
+  --field-ring: 0 0 0 3px var(--select-wash); /* a focused input */
+  --field-fill: var(--soft);
+
+  /* ---- shadows: a soft one under creative previews, nothing else ---- */
+  --shadow-rgb: 60 40 15;
+  --lift-panel: 0 1px 2px rgb(var(--ink-rgb) / 0.04);
+  --lift-thumb: 0 1px 3px rgb(var(--ink-rgb) / 0.16), 0 0 0 0.5px rgb(var(--ink-rgb) / 0.05);
+  --switch-off: #d9d2c2;
+  --lift-sheet: 0 20px 50px -12px rgb(var(--ink-rgb) / 0.3);
+  --lift-bar: 0 -6px 22px -10px rgb(var(--ink-rgb) / 0.24); /* the save bar, which floats over the page above it */
+  --lift-1: 0 1px 1px rgb(var(--shadow-rgb) / 0.08), 0 6px 16px -6px rgb(var(--shadow-rgb) / 0.28);
+  --lift-2: 0 1px 1px rgb(var(--shadow-rgb) / 0.1), 0 10px 22px -8px rgb(var(--shadow-rgb) / 0.34);
+  --lift-sel: 0 0 0 2px var(--select), 0 6px 16px -6px rgb(var(--shadow-rgb) / 0.28);
+  --lift-flat: 0 0 0 1px var(--art-ring);
+  --offset-shadow: none;
+  --offset-shadow-lg: none;
+
+  /* ---- type families ---- */
+  --f-title: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Instrument Sans Variable', system-ui, sans-serif;
+  --f-serif: var(--f-title); /* the old name of the title face */
+  --f-ui: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'Spline Sans Mono Variable', 'Spline Sans Mono', ui-monospace, Consolas, monospace;
+  --fv-serif: normal;
+
+  /* ---- type sizes ---- */
+  --fs-micro: 11px;
+  --fs-caption: 12px; /* mono counts and sizes */
+  --fs-small: 13px; /* captions, help lines, section headers */
+  --fs-ui: 14px; /* small buttons, tabs */
+  --fs-body: 15px;
+  --fs-lead: 16px;
+  --fs-h4: 17px;
+  --fs-h3: 22px;
+  --fs-h2: 34px; /* page titles */
+  --fs-h1: 34px;
+  --fs-display: 44px;
+  --ls-caps: 0;
+
+  /* ---- spacing scale (4 px grid) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-14: 56px;
+
+  /* ---- shape and motion ---- */
+  --radius: 10px; /* inputs and buttons */
+  --radius-sm: 9px; /* the track of a segmented control */
+  --radius-lg: 14px; /* panels */
+  --radius-sheet: 16px; /* dialogs */
+  --radius-pill: 99px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---- layout ---- */
+  --topbar-h: 52px;
+  --subbar-h: 40px;
+  --guide-h: 64px;
+  --h-compact: 36px; /* controls */
+  --h-main: 44px; /* main actions */
+  --h-row: 48px; /* a row of a grouped list: never under 44 */
+  --gutter: 24px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t: 180ms;
+  --t-bar: 160ms; /* the save bar slides in and out */
+  --brief-w: clamp(360px, 28vw, 450px);
+
+  /* ---- layers ---- */
+  --z-bar: 40;
+  --z-menu: 60;
+  --z-dialog: 80;
+  --z-toast: 95;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--fs-body) / 1.4 var(--f-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--f-mono);
+}
+
+svg.i {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+::selection {
+  background: var(--select-wash);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* A well on the page: a plain stone ground. */
+.table-grid {
+  background-color: var(--paper-2);
+}
+
+/* Thin scrollbars in the ink. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

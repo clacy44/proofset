@@ -1,0 +1,63 @@
+/* The information button: a quiet round "i" after a label, and the small popover it opens. */
+.infotip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  vertical-align: middle;
+}
+.infotip-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  font: 600 var(--fs-micro) / 1 var(--f-ui);
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out),
+    border-color var(--t) var(--ease-out);
+}
+/* The target is larger than the drawing: 30 px square, without taking room from the line. */
+.infotip-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.infotip-btn:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.infotip-btn[aria-expanded='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.infotip-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.infotip-pop {
+  position: fixed;
+  display: block;
+  z-index: var(--z-menu);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: var(--sp-3);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-sheet);
+  color: var(--ink-2);
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  animation: pop 0.16s var(--ease);
+}

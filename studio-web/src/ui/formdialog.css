@@ -1,0 +1,16 @@
+.dlg-form {
+  width: min(560px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+}
+.dlg-body {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+.dlg-body .field {
+  margin-bottom: 0;
+}
+.dlg-body .picker {
+  max-height: 52vh;
+}

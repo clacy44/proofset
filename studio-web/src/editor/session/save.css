@@ -1,0 +1,53 @@
+/* ---- the save indicator ---- */
+.ed-save {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 500 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.ed-save > svg,
+.ed-save-dot {
+  flex: none;
+}
+.ed-save-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-save[data-status='saved'] {
+  color: var(--ok);
+}
+.ed-save[data-status='failed'] {
+  color: var(--block);
+}
+.ed-save-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+.ed-save[data-status='saving'] .ed-save-dot {
+  background: var(--ink);
+  animation: ed-pulse 0.9s ease-in-out infinite;
+}
+.ed-save-retry {
+  flex: none;
+  white-space: nowrap;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 var(--fs-small) var(--f-ui);
+  text-decoration: underline;
+}
+@keyframes ed-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+

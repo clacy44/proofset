@@ -1,0 +1,81 @@
+/* Status badges: a colour, an icon and a word. Text colours are the status tokens, 4.5:1 or better on their tint. */
+.sbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: 600 var(--fs-small) / 1 var(--f-ui);
+  white-space: nowrap;
+}
+.sbadge-lg {
+  height: 30px;
+  padding: 0 13px 0 11px;
+  font-size: var(--fs-ui);
+}
+.sbadge .i {
+  stroke-width: 2.2;
+}
+.sb-g {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+.sb-dot {
+  border-radius: 50%;
+  background: currentColor;
+}
+.sb-square {
+  background: currentColor;
+  border-radius: 1.5px;
+}
+.sb-ring {
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.sb-dash {
+  height: 2px;
+  background: currentColor;
+}
+.sbadge .spin {
+  border-color: currentColor;
+  border-top-color: transparent;
+}
+
+.sb-approved {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.sb-inReview {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.sb-warning {
+  background: var(--warn-tint);
+  color: var(--warn);
+}
+.sb-blocked {
+  background: var(--block-tint);
+  color: var(--block);
+}
+.sb-draft {
+  background: var(--sheet);
+  border-color: var(--rule-2);
+  color: var(--ink-2);
+}
+.sb-ready {
+  background: var(--sheet);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.sb-archived {
+  background: var(--paper-2);
+  color: var(--ink-3);
+}
+.sb-processing {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}

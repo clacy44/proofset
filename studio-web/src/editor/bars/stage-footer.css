@@ -1,0 +1,58 @@
+/* ---- under the stage ---- */
+.ed-stagefoot .switch-label {
+  white-space: nowrap;
+}
+.ed-stagefoot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 52px;
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--rule-soft);
+}
+.ed-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ed-zoom-pct,
+.ed-fit {
+  height: 32px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  font: 500 var(--fs-ui) var(--f-ui);
+}
+.ed-zoom-pct {
+  min-width: 52px;
+  font-family: var(--f-mono);
+  font-size: var(--fs-caption);
+}
+.ed-zoom-pct:hover,
+.ed-fit:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.ed-fit[aria-pressed='true'] {
+  background: var(--select-wash);
+  color: var(--ink);
+}
+.ed-status {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--fs-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-pointer {
+  min-width: 108px;
+  color: var(--ink-3);
+  font-size: var(--fs-caption);
+  text-align: right;
+  white-space: pre;
+}
+

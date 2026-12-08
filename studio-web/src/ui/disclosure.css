@@ -1,0 +1,89 @@
+/* A disclosure: a header that is a button, and a body that folds. Closed, the chevron points down; open, it points up. */
+.disc-chev {
+  flex: none;
+  color: var(--ink-4);
+  transform: none;
+}
+.disc.is-open > button .disc-chev {
+  transform: rotate(180deg);
+}
+
+/* The fold: 0fr to 1fr is the one way to animate "auto" height without measuring it. */
+.disc-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.disc.is-open > .disc-fold {
+  grid-template-rows: 1fr;
+}
+.disc-clip {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.disc.is-open > .disc-fold > .disc-clip {
+  visibility: visible;
+}
+.disc-body {
+  padding: var(--sp-2) var(--sp-4) var(--sp-4);
+}
+
+/* Motion only for a person who has not asked for less of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .disc-chev {
+    transition: transform var(--t) var(--ease-out);
+  }
+  .disc-fold {
+    transition: grid-template-rows var(--t) var(--ease-out);
+  }
+  .disc-clip {
+    transition: visibility 0s linear var(--t);
+  }
+  .disc.is-open > .disc-fold > .disc-clip {
+    transition-delay: 0s;
+  }
+}
+
+/* The row variant sits in a GroupedList: its body is inset to where the title starts, over a hairline. */
+.disc-v-row .disc-body {
+  padding: 0 var(--sp-4) var(--sp-4);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.lrow-item:last-child > .disc-v-row > .disc-fold > .disc-clip > .disc-body {
+  border-bottom: 0;
+}
+.disc-v-row.is-open > button .lrow-body {
+  border-bottom-color: transparent;
+}
+
+/* The plain variant: a quiet line on the page. */
+.disc-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 var(--sp-2) 0 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-2);
+  font: 600 var(--fs-small) var(--f-ui);
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+.disc-plain:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.disc-plain:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.disc-secondary {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.disc-plain + .disc-fold .disc-body {
+  padding: var(--sp-2) 6px var(--sp-2);
+}

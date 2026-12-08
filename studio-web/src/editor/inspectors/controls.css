@@ -1,0 +1,12 @@
+/* ---- small controls shared by the inspectors ---- */
+.ed-num-caption[data-scrub] {
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.ed-select {
+  width: 100%;
+}
+.ed-toggle {
+  min-height: 28px;
+}

@@ -1,0 +1,286 @@
+/* The Product pictures screen: one block per product holding its two pictures, the history, and the sheet (hero-sheet.css). */
+.hp {
+  display: grid;
+  gap: var(--sp-5);
+  align-content: start;
+  width: 100%;
+  max-width: 1040px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-8) var(--sp-10);
+}
+.hp .pagehdr {
+  margin-bottom: var(--sp-1);
+}
+.pb-list {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+/* One product: its name, and the two pictures a creative is made of. */
+.pb {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow: var(--lift-panel);
+}
+.pb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  min-width: 0;
+}
+.pb-name {
+  min-width: 0;
+  font: 600 var(--fs-h4) / 1.2 var(--f-title);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.pb-layers {
+  color: var(--ink-3);
+  font: 500 var(--fs-caption) / 1.2 var(--f-mono);
+}
+
+/* The two wells, equal in weight, joined by a small plus: the product sits on the backdrop. */
+.pb-wells {
+  --art-h: clamp(220px, 22vw, 320px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.pb-join {
+  position: absolute;
+  top: calc(var(--art-h) / 2);
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--rule-2), var(--lift-1);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pb-join::before,
+.pb-join::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--ink-2);
+  transform: translate(-50%, -50%);
+}
+.pb-join::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.pw {
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.pw:focus-visible {
+  outline: none;
+}
+.pw-art {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  height: var(--art-h);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--lift-flat);
+}
+.pw-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The product whole, on a quiet ground; its shadow follows its outline, so it reads as an object and its transparency is plain. */
+.pw-art-product,
+.pw-art-pending,
+.pw-art-flat {
+  background: radial-gradient(120% 95% at 50% 28%, var(--sheet) 0%, var(--paper-2) 100%);
+}
+.pw-art-product {
+  padding: var(--sp-6) var(--sp-8);
+}
+.pw-art-product img {
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgb(var(--shadow-rgb) / 0.3)) drop-shadow(0 2px 2px rgb(var(--shadow-rgb) / 0.28));
+}
+.pw-art-backdrop img {
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pw-art {
+    transition: box-shadow var(--t) var(--ease), transform var(--t) var(--ease);
+  }
+}
+button.pw:hover .pw-art {
+  box-shadow: 0 0 0 1px var(--strong), var(--lift-2);
+  transform: translateY(-1px);
+}
+button.pw:focus-visible .pw-art {
+  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink);
+}
+button.pw:hover .pw-change {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pw-cap {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: 0 var(--sp-1);
+}
+.pw-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+  font-size: var(--fs-small);
+}
+.pw-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+}
+.pw-line b {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.pw-facts {
+  color: var(--ink-3);
+}
+.pw-facts::before {
+  content: '\00b7';
+  margin-right: var(--sp-2);
+}
+.pw-change {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.pw-ref,
+.pw-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.pw-ref img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: var(--lift-flat);
+}
+.pw-note {
+  color: var(--ink-2);
+}
+.pw-note::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--vm);
+}
+
+/* An empty well: a dashed frame, one sentence, and the ways to fill it. */
+.pw-frame {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-4);
+  height: var(--art-h);
+  padding: var(--sp-5);
+  border: 1.5px dashed var(--rule-2);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.pw-sentence {
+  max-width: 32ch;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.pw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+
+/* A product with one flat picture: shown across both places, with the two ways to make its layers. */
+.pb-flat {
+  --art-h: clamp(200px, 20vw, 280px);
+  display: grid;
+  gap: var(--sp-3);
+}
+.pb-flat-text {
+  display: grid;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-1);
+}
+.pb-flat-text .pw-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pb-flat-text b {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.pb-flat-text p {
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.pb-flat-text .pw-actions {
+  justify-content: flex-start;
+  margin-top: var(--sp-1);
+}
+.pw-art-flat img {
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .hp {
+    padding-inline: var(--sp-4);
+  }
+  .pb-wells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pb-join {
+    display: none;
+  }
+}
+
+.hp-history .lrow-item > .gn-hrow,
+.gn-hrow {
+  display: block;
+}
+.gn-replay {
+  padding: var(--sp-1) 0 var(--sp-1);
+}

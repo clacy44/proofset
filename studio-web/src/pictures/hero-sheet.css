@@ -1,0 +1,38 @@
+/* The sheet of a product's picture or backdrop: a wide dialog with its head and tabs always in view. */
+.dlg-box.hs {
+  width: min(1080px, 94vw);
+  min-height: min(640px, 92vh);
+  max-height: 92vh;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.hs-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  padding: var(--sp-5) var(--sp-6) 0;
+  background: var(--sheet);
+}
+.hs-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.hs-title h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hs-tabs {
+  grid-column: 1 / -1;
+  margin: 0 calc(-1 * var(--sp-6));
+  padding: 0 var(--sp-6);
+}
+.hs-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--sp-5) var(--sp-6) var(--sp-6);
+  overflow: auto;
+}

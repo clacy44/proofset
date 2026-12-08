@@ -1,0 +1,58 @@
+/* ---- the button presets ---- */
+.ed-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+}
+.ed-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--sp-2) 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--field-fill);
+  color: var(--ink-2);
+  font: 500 var(--fs-small) var(--f-ui);
+  transition:
+    border-color var(--t) var(--ease-out),
+    background var(--t) var(--ease-out);
+}
+.ed-preset:hover {
+  border-color: var(--strong);
+}
+.ed-preset[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+}
+.ed-preset:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ed-preset-sample {
+  display: block;
+  width: 44px;
+  height: 18px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+}
+.ed-preset-sample[data-preset='pill'] {
+  border-radius: 9px;
+}
+.ed-preset-sample[data-preset='pillOutline'] {
+  border-radius: 9px;
+  background: none;
+}
+.ed-preset-sample[data-preset='rounded'] {
+  border-radius: 5px;
+}
+.ed-preset-sample[data-preset='square'] {
+  border-radius: 0;
+}
+.ed-preset-sample[data-preset='ghost'] {
+  border-radius: 5px;
+  border-style: dashed;
+  background: none;
+}

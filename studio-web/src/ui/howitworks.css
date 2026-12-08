@@ -1,0 +1,68 @@
+.how {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+}
+.how-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+.how-h h2 {
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.how-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+}
+.how-x:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.how-x:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.how-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.how-steps b {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font: 600 var(--fs-ui) var(--f-ui);
+  color: var(--ink);
+}
+.how-n {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--track);
+  color: var(--ink);
+  font: 700 var(--fs-caption) / 1 var(--f-ui);
+}

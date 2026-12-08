@@ -1,0 +1,741 @@
+/*
+ * The creative brief: one grouped list of five parts, each a row that opens. Rows, hairlines and the header come from the
+ * shared GroupedList and Disclosure; this file holds what is inside the parts.
+ */
+.bf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.bf-meter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bf-meter span {
+  flex: 0 0 36px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--rule-2);
+}
+.bf-meter span.on {
+  background: var(--ink);
+}
+.bf-meter small {
+  margin-left: var(--sp-2);
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+
+/* A part's header: the title, a red dot in the margin when the part holds a problem, the summary and the chevron. */
+.bf-part > .disc-head {
+  position: relative;
+}
+.bf-ttl {
+  display: inline;
+}
+.bf-dot {
+  position: static;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--sp-2);
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--block);
+}
+.bf-dot-warn {
+  background: var(--warn);
+}
+/* Words the brand kit prohibits: a warning, in the amber of "1 stand-in", on the line and on the box. Advice: the brief still saves. */
+.bf-avoid {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--warn);
+  font-weight: 600;
+}
+.bf-avoid .i {
+  flex: none;
+}
+.field-warn:not(.field-error) .in,
+.field-warn:not(.field-error) .in:focus {
+  border-color: var(--warn);
+}
+.field-warn:not(.field-error) .in:focus {
+  box-shadow: 0 0 0 3px var(--warn-tint);
+}
+.bf-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  padding-top: var(--sp-2);
+}
+.bf-body .field {
+  margin-bottom: 0;
+}
+.bf-body > .hint {
+  margin: 0;
+}
+.bf-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-4);
+}
+.dlg .bf-two .field {
+  margin-bottom: 0;
+}
+
+/* The brand kit: swatches that read as one mark. */
+.bf-sw {
+  display: flex;
+  flex: none;
+  padding-left: 6px;
+}
+.bf-sw i {
+  width: 22px;
+  height: 22px;
+  margin-left: -6px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px var(--swatch-ring),
+    0 0 0 2px var(--sheet);
+}
+.bf-kit {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 500 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+
+/*
+ * One product. The card is its own size container: stacked (the picture and its menu in a row above the fields) at the
+ * width of a narrow brief, and the picture in a column beside the fields once the card has room for both.
+ */
+.bf-products {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+.bf-product {
+  container-type: inline-size;
+  min-width: 0;
+  padding: var(--sp-4) 0 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.bf-product:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.bf-pcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3) var(--sp-4);
+}
+.bf-pic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.bf-tilewrap {
+  position: relative;
+  flex: none;
+  width: 72px;
+}
+/* The tile is a button for a pointer only; the labelled button beside it is the one control for everything else. */
+.bf-tile-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.bf-tile-btn:hover .bf-notile {
+  border-color: var(--ink-3);
+  color: var(--ink-2);
+}
+.bf-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+.bf-gone {
+  flex-basis: 100%;
+  margin: 0;
+}
+.bf-notile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--ink-4);
+  border-radius: var(--radius);
+  color: var(--ink-3);
+}
+.bf-up {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  width: calc(100% - 16px);
+  height: 4px;
+}
+.bf-pfields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-content: start;
+  min-width: 0;
+}
+.bf-pname {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+.bf-pname .field {
+  flex: 1;
+  min-width: 0;
+}
+/* The menu sits level with the name box: the label above it is 26 px, the box 44, the button 36. */
+.bf-pname .mm {
+  flex: none;
+  margin: 30px -6px 0 0;
+}
+.bf-ref {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  min-width: 0;
+  margin-top: calc(var(--sp-1) * -1);
+  border-top: 1px solid var(--rule-soft);
+}
+.bf-ref-l {
+  flex: none;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.bf-ref-v {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.bf-ref-v .athumb {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.bf-ref-v b {
+  /* A width of 0 and room to grow: the name takes what is left and never asks the row for its own length. */
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 var(--fs-ui) var(--f-ui);
+  color: var(--ink);
+}
+.bf-ref .linkbtn {
+  flex: none;
+  margin-right: -10px;
+}
+@container (min-width: 340px) {
+  .bf-pcard {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .bf-pic {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--sp-2);
+  }
+  .bf-tilewrap {
+    width: 100%;
+  }
+  .bf-pic .mm,
+  .bf-pic .mm-btn {
+    width: 100%;
+  }
+  .bf-pic .mm-btn {
+    justify-content: center;
+  }
+}
+@container (min-width: 520px) {
+  .bf-pcard {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+}
+
+/* Copy */
+.bf-copy {
+  display: grid;
+  gap: var(--sp-4);
+}
+.bf-headline {
+  display: grid;
+  gap: var(--sp-2);
+}
+.bf-lines {
+  justify-self: start;
+}
+/* The language names are long ("Spanish (Mexico) \u00b7 not made"): at a narrow brief they wrap inside their segment instead of passing its edge. */
+.bf-copy > .seg button {
+  height: auto;
+  min-height: 26px;
+  min-width: 0;
+  padding: 4px 6px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+/* Many languages: the switch is a menu, kept to the width of its words. */
+.bf-copy > .bf-langmenu {
+  justify-self: start;
+}
+
+/* Market and languages */
+.bf-langs {
+  min-width: 0;
+}
+.bf-lang-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bf-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  color: var(--ink);
+  font: 500 var(--fs-ui) / 1 var(--f-ui);
+}
+.bf-lang-base {
+  padding-right: 12px;
+}
+.bf-lang-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bf-lang small {
+  color: var(--ink-3);
+  font: 500 var(--fs-caption) / 1 var(--f-ui);
+}
+.bf-lang-x {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+/* The look is 22 px; the target is 30: an invisible disc round the button. */
+.bf-lang-x::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+.bf-lang-x:hover {
+  background: rgb(var(--ink-rgb) / 0.09);
+  color: var(--ink);
+}
+.bf-lang-x:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.bf-lang-add {
+  display: inline-flex;
+}
+/* The popups of the market box and of "Add language": a search above, the options in a list that scrolls, a sentence at the foot. */
+.bf-pop {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: min(560px, calc(100vw - 16px));
+  overflow: hidden;
+}
+.bf-pop-lang {
+  width: 340px;
+}
+.bf-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 4px 8px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rule-soft);
+  color: var(--ink-3);
+}
+.bf-search input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 var(--fs-body) var(--f-ui);
+  caret-color: var(--ink);
+  outline: none;
+}
+.bf-search input::placeholder {
+  color: var(--ink-4);
+}
+.bf-opts {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 288px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bf-opt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: 500 var(--fs-body) / 1.3 var(--f-ui);
+  cursor: pointer;
+}
+.bf-opt[data-active] {
+  background: var(--paper-2);
+}
+.bf-opt.on .bf-opt-l {
+  font-weight: 700;
+}
+.bf-opt-l {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bf-opt-n {
+  flex: none;
+  color: var(--ink-3);
+  font: 400 var(--fs-small) var(--f-ui);
+}
+.bf-opts-none {
+  margin: 0;
+  padding: 10px;
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+}
+.bf-pop-foot {
+  flex: none;
+  margin: 4px 0 0;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--rule-soft);
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+}
+/* Where a new campaign's values came from: one quiet line above the form. */
+.np-from {
+  margin: 0 0 var(--sp-3);
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+}
+
+/* Design and sizes */
+.bf-templates {
+  display: grid;
+  /* A card is never narrower than its longest name needs ("Full-bleed", "Design now"): on a wide screen there are more columns, not narrower ones. */
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: var(--sp-3);
+}
+.bf-tpl {
+  display: grid;
+  gap: 3px;
+  padding: var(--sp-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet-2);
+  text-align: left;
+  cursor: pointer;
+  max-width: 360px;
+}
+.bf-tpl:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.bf-tpl.on {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.bf-tpl svg {
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius) / 2);
+}
+.bf-tpl b {
+  font: 600 var(--fs-ui) var(--f-ui);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* The cards and the tile share one grid; the radio group is only a group for the keyboard and the screen reader. */
+.bf-templates {
+  grid-auto-rows: auto;
+}
+.bf-tpl-group {
+  display: contents;
+}
+/* The lead of the Design part: who designs, and under it what that means. The spark is the product's one mark for "a model made this". */
+.bf-design-lead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.bf-design-spark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: 22px;
+  color: var(--vm);
+}
+.bf-design-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.bf-design-title {
+  color: var(--ink);
+  font: 600 var(--fs-body) / 22px var(--f-title);
+}
+.bf-design-line {
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.35 var(--f-ui);
+  overflow-wrap: anywhere;
+}
+/* The switch under the cards: a quiet action whose words line up with the cards above it (the link's own padding is pulled back). */
+.bf-design-switch {
+  justify-self: start;
+  margin-left: -10px;
+}
+/* "Show all 12 standard designs": the same quiet action, across the grid under the cards. */
+.bf-tpl-fold {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-left: -10px;
+}
+.bf-design-switch .i {
+  color: var(--vm);
+}
+/* The standard designs brought in by the switch come in with a short fade and a 4px rise; with less motion asked for they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .bf-tpl-cell[data-reveal],
+  .bf-templates .bf-tpl-cap[data-reveal] {
+    animation: bf-reveal var(--t) var(--ease-out) both;
+  }
+}
+@keyframes bf-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* The line between the made designs and the standard ones: a caption across the grid, drawn only when both kinds are there. */
+.bf-tpl-cap {
+  grid-column: 1 / -1;
+  margin-top: var(--sp-1);
+  color: var(--ink-3);
+  font: 600 var(--fs-caption) var(--f-ui);
+}
+/* A card and, for a made design, the "more" menu on its corner. The cell is the grid item; the card inside is the radio. */
+.bf-tpl-cell {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.bf-tpl-cell > .bf-tpl {
+  min-width: 0;
+}
+.bf-tpl-more {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+}
+.bf-tpl-cell[data-menu] .bf-tpl b {
+  padding-right: calc(var(--h-compact) - 4px);
+}
+/* A design the studio wrote: the server's own drawing of it on this campaign, and a small spark. */
+.bf-tpl-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: calc(var(--radius) / 2);
+  background: var(--paper-2);
+  box-shadow: var(--lift-flat);
+}
+.bf-tpl-pic img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.bf-tpl-pic small {
+  color: var(--ink-3);
+  font: 500 var(--fs-micro) var(--f-ui);
+}
+.bf-tpl-spark {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--sheet);
+  color: var(--vm);
+  box-shadow: 0 0 0 1px var(--rule-soft), var(--lift-thumb);
+}
+/* The trailing tile: it asks for new designs, so it is drawn as a blank card, dashed. */
+.bf-new {
+  align-content: center;
+  justify-items: center;
+  gap: var(--sp-1);
+  min-height: 86px;
+  border-style: dashed;
+  border-color: var(--rule-2);
+  background: transparent;
+  text-align: center;
+  color: var(--ink);
+}
+.bf-new .i {
+  color: var(--vm);
+}
+.bf-new small {
+  color: var(--ink-3);
+  font: 400 var(--fs-caption) / 1.25 var(--f-ui);
+}
+.bf-new:hover:not(:disabled) {
+  background: var(--sheet-2);
+  border-style: solid;
+}
+.bf-new.open {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--sheet-2);
+}
+.bf-new:disabled {
+  cursor: default;
+}
+.bf-new:disabled .i {
+  color: var(--ink-4);
+}
+.bf-new:disabled b {
+  color: var(--ink-2);
+}
+/* The designs could not be read: the studio's sentence, and one way to try again, left-aligned and no wider than its words. */
+.bf-tpl-failed {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+}
+.bf-tpl-failed .hint {
+  margin: 0;
+}
+.bf-sub {
+  margin: var(--sp-2) 0 0;
+  font: 600 var(--fs-body) var(--f-ui);
+}
+.bf-sizes {
+  display: grid;
+  gap: var(--sp-3);
+}
+.bf-sizes fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 2px var(--sp-4);
+}
+.bf-sizes legend {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: baseline;
+  padding: 0;
+  margin-bottom: var(--sp-1);
+  font: 600 var(--fs-ui) var(--f-ui);
+  float: left;
+  width: 100%;
+}
+.bf-size {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: 3px 0;
+  font: 400 var(--fs-ui) var(--f-ui);
+  cursor: pointer;
+}
+.bf-size input {
+  accent-color: var(--ink);
+}
+.bf-size small {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: var(--fs-caption);
+}
+.bf-sizes-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.bf-sizes-foot .hint {
+  margin: 0;
+}
+.bf-sizes-foot .linkbtn {
+  margin-left: -10px;
+}
+.picker-box,
+.formdialog.picker-box {
+  max-width: 760px;
+}
+.imp-file {
+  margin: 0;
+  font: 500 var(--fs-ui) var(--f-ui);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}

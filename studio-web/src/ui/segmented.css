@@ -1,0 +1,107 @@
+/* Segmented control: a track with a white thumb that slides under the chosen segment. */
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--track);
+}
+.seg-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--seg-n, 1));
+  border-radius: 7px;
+  background: var(--white);
+  box-shadow: var(--lift-thumb);
+  transform: translateX(calc(var(--seg-i, 0) * 100%));
+  transition: transform var(--t) var(--ease-out);
+}
+.seg button {
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-2);
+  font: 500 var(--fs-ui) var(--f-ui);
+  white-space: nowrap;
+  transition: color var(--t) var(--ease-out);
+}
+.seg button:hover:not(:disabled) {
+  color: var(--ink);
+}
+.seg button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.seg button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.seg button:disabled {
+  opacity: 0.4;
+}
+.seg-sm button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--fs-caption);
+}
+.seg-fill {
+  display: grid;
+  width: 100%;
+}
+.seg-count {
+  margin-left: 6px;
+  font-family: var(--f-mono);
+  color: var(--ink-3);
+}
+
+.tabs {
+  display: inline-flex;
+  border-bottom: 1px solid var(--rule);
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 14px 9px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 600 var(--fs-ui) var(--f-ui);
+  transition: color 0.12s;
+}
+.tab:hover:not(:disabled) {
+  color: var(--ink);
+}
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.tab[aria-selected='true'] {
+  color: var(--ink);
+}
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+}
+.tab small {
+  font: 500 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.tabs-ui .tab {
+  padding: 9px 16px 10px;
+}

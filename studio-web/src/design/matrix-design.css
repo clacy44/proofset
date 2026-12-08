@@ -1,0 +1,68 @@
+/*
+ * The Design row of the creatives pane: the design the creatives are made from, who made it, and the ways on, in one quiet row on the same ground as the
+ * production card. It wraps (never scrolls sideways) when the page is narrow.
+ */
+.mx-design {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+  min-width: 0;
+}
+.mx-design-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  min-width: 0;
+}
+.mx-design-label {
+  min-width: 60px;
+  color: var(--ink-2);
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.mx-design-id {
+  display: grid;
+  gap: 1px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.mx-design-name {
+  color: var(--ink);
+  font: 600 17px / 1.25 var(--f-title);
+  overflow-wrap: anywhere;
+}
+.mx-design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+/* The note is the studio's own sentence, as a warning: the creatives were made, so it is amber and not red. */
+.mx-design-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--rule-soft);
+  color: var(--warn);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  overflow-wrap: anywhere;
+}
+.mx-design-note .i {
+  flex: none;
+  margin-top: 2px;
+}
+.mx-design-note span {
+  min-width: 0;
+}
+/* The maker in its dialog on the campaign page is the editor's dialog: one box, one width. */
+.mx-maker {
+  width: min(880px, 94vw);
+}

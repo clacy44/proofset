@@ -1,0 +1,14 @@
+/* ---- the Review tab of a creative that changed since its review ---- */
+.rv-slot-body .rv-stale {
+  padding: 0;
+  border-top: 0;
+  background: none;
+  box-shadow: none;
+}
+.rv-slot-body .rv-stale .rv-appr-row .btn.primary {
+  flex: 0 0 auto;
+}
+.rv-slot-body .rv-earlier .disc-body {
+  padding: var(--sp-2) 0 var(--sp-3);
+}
+

@@ -1,0 +1,33 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  height: var(--h-main);
+  border-radius: var(--radius);
+  background: var(--track);
+  overflow: hidden;
+}
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  transition: background var(--t) var(--ease-out);
+}
+.stepper button:hover:not(:disabled) {
+  background: rgb(var(--ink-rgb) / 0.06);
+}
+.stepper button:disabled {
+  opacity: 0.35;
+}
+.stepper button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.stepper output {
+  min-width: 28px;
+  text-align: center;
+  font: 500 var(--fs-ui) var(--f-mono);
+}

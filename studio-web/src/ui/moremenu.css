@@ -1,0 +1,161 @@
+/* The more button and its menu. The menu is a popover (top layer), placed by script next to its button. */
+.mm {
+  display: inline-flex;
+}
+.mm-trigger {
+  display: grid;
+  place-items: center;
+  width: var(--h-compact);
+  height: var(--h-compact);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-2);
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+.mm-trigger:hover:not(:disabled),
+.mm-trigger[aria-expanded='true'] {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.mm-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.mm-trigger:disabled {
+  opacity: 0.4;
+}
+
+/* The labelled button: a secondary button; its chevron turns over while the menu is open, as a disclosure's does. */
+.mm-btn[aria-expanded='true'] {
+  border-color: rgb(var(--ink-rgb) / 0.3);
+  background: rgb(var(--ink-rgb) / 0.045);
+}
+.mm-chev {
+  flex: none;
+  margin-right: -4px;
+  color: var(--ink-3);
+}
+.mm-btn[aria-expanded='true'] .mm-chev {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mm-chev {
+    transition: transform var(--t) var(--ease-out);
+  }
+}
+/* The row: a row of a grouped list that opens a menu. It is a button, so it has no chevron; its menu is the same. */
+.mm-row[aria-expanded='true'] {
+  background: var(--paper);
+}
+.mm-row:disabled {
+  cursor: default;
+}
+.mm-row:disabled .lrow-lead,
+.mm-row:disabled .lrow-title {
+  opacity: 0.45;
+}
+
+.mm-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 16px));
+  /* The script gives it a maxHeight when the window is too short for it: its own list then scrolls, never the page behind it. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-sheet);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mm-menu {
+    animation: pop 0.16s var(--ease);
+    transform-origin: top right;
+  }
+  .mm-menu[data-align='start'] {
+    transform-origin: top left;
+  }
+}
+.mm-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: 500 var(--fs-body) / 1.3 var(--f-ui);
+  text-align: left;
+}
+.mm-item:hover,
+.mm-item:focus-visible {
+  background: var(--paper-2);
+  outline: none;
+}
+.mm-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.mm-icon {
+  color: var(--ink-2);
+}
+/* The slot of a choice: 18 px wide, holding a check or nothing, so the words of every item start at the same place. */
+.mm-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+.mm-on .mm-check {
+  color: var(--ink);
+}
+.mm-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.mm-label {
+  overflow-wrap: anywhere;
+}
+.mm-reason {
+  font: 400 var(--fs-small) / 1.35 var(--f-ui);
+  color: var(--ink-3);
+}
+.mm-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--rule-soft);
+}
+.mm-danger,
+.mm-danger .mm-icon {
+  color: var(--block);
+}
+.mm-danger:hover,
+.mm-danger:focus-visible {
+  background: var(--block-tint);
+}
+.mm-off .mm-label,
+.mm-off .mm-icon {
+  opacity: 0.45;
+}
+.mm-off:hover {
+  background: none;
+}
+.mm-off:focus-visible:hover {
+  background: var(--paper-2);
+}

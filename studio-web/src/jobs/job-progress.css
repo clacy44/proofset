@@ -1,0 +1,306 @@
+/* One card for a job: the title and what it is doing, a thin bar with its count, the outcome and its next action, the steps behind a disclosure. */
+.jp {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+}
+.jp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: 32px;
+}
+.jp-title {
+  min-width: 0;
+}
+.jp[data-phase='succeeded'] .jp-head {
+  min-height: 0;
+}
+/* focus is sent to the heading when the card appears; the heading is a place to read from, not a control, so it wears no ring */
+.jp-title h3:focus {
+  outline: none;
+}
+.jp-title h3 {
+  font: 600 var(--fs-h4) / 1.25 var(--f-ui);
+  overflow-wrap: anywhere;
+}
+.jp-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 2px;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.jp[data-phase='failed'] .jp-line {
+  color: var(--block);
+  font-weight: 600;
+}
+.jp-sentence {
+  margin: 0;
+  font: 400 var(--fs-body) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.jp-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.jp-bar .prog {
+  flex: 1;
+}
+.jp-count {
+  flex: none;
+  min-width: 4.5em;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  text-align: right;
+}
+.jp-next {
+  display: grid;
+}
+.jp-notes {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+}
+.jp-notes h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.jp-notes ul {
+  margin: var(--sp-2) 0 0;
+  padding: 0 0 0 var(--sp-5);
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+}
+.jp-notes h4 + ul {
+  margin-top: var(--sp-2);
+}
+.jp-notes > ul:first-child {
+  margin-top: 0;
+}
+.jp-notes li + li {
+  margin-top: var(--sp-1);
+}
+/* The reason a line follows: one step quieter, under the line's text (the list's indent keeps it off the bullet). */
+.jp-notes .jp-detail {
+  display: block;
+  margin-top: 2px;
+  font: 400 var(--fs-caption) / 1.45 var(--f-ui);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.jp-notes summary {
+  margin-top: var(--sp-2);
+  cursor: pointer;
+  font: 500 var(--fs-small) var(--f-ui);
+}
+.jp-warn {
+  background: var(--warn-tint);
+  color: var(--warn);
+}
+.jp-warn li {
+  color: var(--ink);
+}
+.jp-neutral {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.jp-neutral li {
+  color: var(--ink);
+}
+.jp-fail {
+  background: var(--block-tint);
+  color: var(--block);
+}
+.jp-fail li {
+  color: var(--ink);
+}
+.jp-cancel-error {
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--block);
+}
+.jp-gone p {
+  margin-top: var(--sp-1);
+  color: var(--block);
+  font: 400 var(--fs-small) var(--f-ui);
+}
+
+/* the steps */
+.jp-steps-box {
+  margin-left: -6px;
+}
+.jp-stages {
+  display: grid;
+  margin: 0;
+  padding: var(--sp-1) 0 0 var(--sp-1);
+  list-style: none;
+}
+.jp-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 32px;
+}
+.jp-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--track);
+  color: var(--ink-2);
+}
+.jp-done .jp-mark {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.jp-dash {
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.jp-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.jp-text b {
+  font: 500 var(--fs-small) / 1.35 var(--f-ui);
+}
+.jp-stopped .jp-text b {
+  color: var(--ink-2);
+}
+.jp-text small {
+  font: 400 var(--fs-caption) / 1.35 var(--f-ui);
+  color: var(--ink-3);
+}
+.jp-steps {
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+
+/* the outcomes of a production or an export, worst first: a count and its words, and the action that follows from it */
+.jp-outs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jp-out {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.jp-out:first-child {
+  border-top: 0;
+}
+.jp-out-text {
+  flex: 1;
+  min-width: 0;
+  font: 400 var(--fs-body) / 1.35 var(--f-ui);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.jp-out-text b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.jp-out-failed .jp-out-text b,
+.jp-out-blocked .jp-out-text b {
+  color: var(--block);
+}
+.jp-out-blocked .jp-out-text b {
+  color: var(--warn);
+}
+.jp-out > .btn {
+  flex: none;
+}
+/* a quiet text button under the outcome sentence lines up with it */
+.jp-next > .btn,
+.jp-next > .linkbtn {
+  justify-self: start;
+}
+.jp-next > .linkbtn {
+  margin-left: -10px; /* the label lines up with the sentence above; the padding is the hover area */
+}
+
+/* the inside of a history row: the sentence and the steps, on the row's own ground */
+.jp-details {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.jp-details .jp-head {
+  min-height: 0;
+}
+.jp-details .jp-stages {
+  padding-left: 0;
+}
+
+/* What the production did about the design: the design it used and who made it, or the studio's own sentence as a warning. */
+.jp-design {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.jp-design b {
+  color: var(--ink);
+  font: 600 17px / 1.25 var(--f-title);
+}
+.jp-design small {
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.jp-design-mark {
+  display: inline-flex;
+  align-self: center;
+  flex: none;
+  color: var(--vm);
+}
+.jp-design-warn {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  color: var(--warn);
+}
+.jp-design-warn .jp-design-mark {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--warn);
+}
+.jp-design-warn span:last-child {
+  min-width: 0;
+}
+
+/* What the job used: small type under the steps, one sentence a line, with a hairline above. Not a dashboard. */
+.jp-facts {
+  display: grid;
+  gap: 2px;
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-2) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-soft);
+  font: 400 var(--fs-caption) / 1.5 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}

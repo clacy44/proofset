@@ -1,0 +1,368 @@
+/* The row is three places: history and save at the left, the size in the middle, product and language at the right. */
+.ed-head-lead {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.ed-head-pick {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.ed-history {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.ed-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+.ed-icon-btn:hover:not(:disabled) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.ed-icon-btn:disabled {
+  opacity: 0.35;
+}
+.ed-icon-btn[aria-pressed='true'] {
+  background: var(--select-wash);
+  color: var(--ink);
+}
+
+/* ---- the size: the arrows and the name that opens the menu of every size ---- */
+.ed-size {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: var(--h-compact);
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+.ed-size-step,
+.ed-size-now {
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  transition:
+    background var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+.ed-size-step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+}
+.ed-size-step[data-dir='prev'] svg {
+  transform: rotate(90deg);
+}
+.ed-size-step[data-dir='next'] svg {
+  transform: rotate(-90deg);
+}
+.ed-size-step:hover:not(:disabled),
+.ed-size-now:hover,
+.ed-size-now[aria-expanded='true'] {
+  background: var(--sheet);
+  color: var(--ink);
+}
+.ed-size-step:disabled {
+  opacity: 0.3;
+}
+.ed-size-step:focus-visible,
+.ed-size-now:focus-visible,
+.ed-size-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ed-size-now {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  color: var(--ink);
+  font: 600 var(--fs-ui) var(--f-ui);
+  white-space: nowrap;
+}
+.ed-size-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-size-px {
+  flex: none;
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.ed-size-chev {
+  flex: none;
+  color: var(--ink-3);
+}
+.ed-size-now[aria-expanded='true'] .ed-size-chev {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ed-size-chev {
+    transition: transform var(--t) var(--ease-out);
+  }
+}
+
+/* The shape of a size's proportions: solid when the creative exists, dashed when it has not been created yet. */
+.ed-shape-cell {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.ed-shape {
+  display: block;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink-3);
+  border-radius: 2px;
+  background: var(--sheet);
+}
+.ed-shape[data-missing] {
+  border-style: dashed;
+  background: none;
+}
+.ed-shape[data-chosen] {
+  border-color: var(--ink);
+  background: var(--select-wash);
+}
+
+/* The menu of sizes: the product's menu skin (mm-menu), with a heading for each group and a row for each size. */
+.ed-sizemenu {
+  width: min(330px, calc(100vw - 16px));
+  padding: 2px 6px 6px;
+  transform-origin: top center;
+}
+.ed-size-group + .ed-size-group {
+  margin-top: 4px;
+  border-top: 1px solid var(--rule-soft);
+}
+.ed-size-cap {
+  padding: 10px 10px 4px;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.ed-size-item {
+  min-height: 38px;
+  padding: 3px 10px;
+  font-size: var(--fs-ui);
+}
+.ed-size-item[aria-checked='true'] {
+  background: var(--paper-2);
+}
+.ed-size-itemname {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.ed-size-itemname small {
+  font: 400 var(--fs-caption) / 1.25 var(--f-ui);
+  color: var(--ink-3);
+}
+.ed-size-item[data-missing] .ed-size-itemname > span {
+  color: var(--ink-2);
+}
+.ed-size-itempx {
+  flex: none;
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.ed-size-itemmark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--ink);
+}
+
+/* ---- product and language: two matching compact menus ---- */
+.ed-pick {
+  min-width: 0;
+}
+/* The language is short and is never cut; the product's name gives way first, but never below 96 px (its name ends in an ellipsis). */
+.ed-language {
+  flex: none;
+}
+.ed-pick.ed-product,
+.ed-pick.ed-product .mm-btn {
+  min-width: 96px;
+}
+/* The language's tag stands in for its name on a narrow stage head (below); the name stays the button's accessible name. */
+.ed-pick-short {
+  display: none;
+}
+.ed-pick.ed-language .mm-btn {
+  max-width: none;
+}
+.ed-pick .mm-btn {
+  min-width: 0;
+  max-width: 260px;
+  padding: 0 10px 0 12px;
+  border-color: transparent;
+  background: var(--paper-2);
+  font-weight: 500;
+}
+.ed-pick .mm-btn:hover:not(:disabled),
+.ed-pick .mm-btn[aria-expanded='true'] {
+  border-color: transparent;
+  background: var(--track);
+}
+.ed-pick-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A narrower stage: the middle is no longer centred on the row but between the sides, the pixels go, and then the save words. */
+@container (max-width: 959px) {
+  /* The left side keeps room for the longest of the usual save words, so the size does not move as they change, and is never wider than a failure's words. */
+  .ed-stagerow {
+    grid-template-columns: fit-content(280px) minmax(max-content, 1fr) auto;
+  }
+  .ed-head-lead {
+    min-width: 200px;
+  }
+  /* The right side keeps room for the product's 96 px, a gap and a language's tag, so it is the left that is squeezed, never the product. */
+  .ed-head-pick:has(.ed-product) {
+    min-width: calc(96px + var(--sp-2) + 88px);
+  }
+  .ed-size {
+    justify-self: center;
+  }
+  .ed-size-px {
+    display: none;
+  }
+}
+@container (max-width: 759px) {
+  .ed-pick-full {
+    display: none;
+  }
+  .ed-pick-short {
+    display: inline;
+  }
+  /* A failed save needs "Not saved" and "Try again" whole beside the product's 96 px: it gives up its icon and some air for them. */
+  .ed-stagerow {
+    column-gap: var(--sp-2);
+  }
+  .ed-head-lead {
+    gap: var(--sp-2);
+  }
+  .ed-save[data-status='failed'] > svg {
+    display: none;
+  }
+  .ed-save-retry {
+    padding: 0 4px;
+  }
+}
+@container (max-width: 699px) {
+  .ed-stagerow {
+    grid-template-columns: fit-content(280px) minmax(max-content, 1fr) auto;
+  }
+  .ed-head-lead {
+    min-width: 0;
+  }
+  .ed-size-now > .ed-shape-cell {
+    display: none;
+  }
+  .ed-product .mm-btn {
+    max-width: 120px;
+  }
+  /* The save state keeps its icon and its place: the words stay for the readers of a screen, and come back when a save failed. */
+  .ed-save:not([data-status='failed']) .ed-save-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* The narrowest: the size takes a line of its own under history, save, product and language. */
+@container (max-width: 519px) {
+  .ed-stagerow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--sp-2);
+  }
+  .ed-size-now > .ed-shape-cell {
+    display: grid;
+  }
+  .ed-size {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ed-product .mm-btn {
+    max-width: 130px;
+  }
+}
+
+/* A failed save below about 680 px: its words do not fit beside the size and the menus, so it has a line of its own above them. */
+@container (max-width: 679px) {
+  .ed-stagerow:has(.ed-save[data-status='failed']) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--sp-2);
+  }
+  .ed-stagerow:has(.ed-save[data-status='failed']) > .ed-head-lead {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .ed-stagerow:has(.ed-save[data-status='failed']) > .ed-size {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .ed-stagerow:has(.ed-save[data-status='failed']) > .ed-head-pick {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+/* The narrowest stage head with a failed save: the size and the menus do not fit on one line either, so each has its own. */
+@container (max-width: 519px) {
+  .ed-stagerow:has(.ed-save[data-status='failed']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ed-stagerow:has(.ed-save[data-status='failed']) > .ed-head-lead {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ed-stagerow:has(.ed-save[data-status='failed']) > .ed-head-pick {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+  .ed-stagerow:has(.ed-save[data-status='failed']) > .ed-size {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
+}
+

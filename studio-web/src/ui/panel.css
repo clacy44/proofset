@@ -1,0 +1,31 @@
+/* Grouped panels and inset rows. */
+.panel-group + .panel-group {
+  margin-top: var(--sp-6);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--sp-4) var(--sp-2);
+}
+.panel-head h2 {
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.panel {
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+}
+.panel-flush {
+  padding: 0;
+  overflow: hidden;
+}
+.panel-foot {
+  padding: var(--sp-2) var(--sp-4) 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}

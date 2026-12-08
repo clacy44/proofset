@@ -1,0 +1,31 @@
+/* ---- the shortcuts sheet ---- */
+.ed-keys-box {
+  width: min(760px, 92vw);
+}
+.ed-keys-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4) var(--sp-6);
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+.ed-keys-grid h4 {
+  margin-bottom: var(--sp-2);
+  color: var(--ink-3);
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.ed-keys-grid dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 4px 0;
+  font: 400 var(--fs-ui) var(--f-ui);
+}
+.ed-keys-grid dt {
+  flex: none;
+  width: 9.5rem;
+}
+.ed-keys-grid dd {
+  flex: 1;
+  color: var(--ink-2);
+}
+

@@ -1,0 +1,582 @@
+/* The creative review: a summary, the creatives as a list, and one creative's checks beside it. Theme tokens only. */
+.rv {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  min-height: 100%;
+  padding: var(--sp-6) var(--gutter) var(--sp-8);
+}
+.rv-main > .pagehdr {
+  margin-bottom: var(--sp-1);
+}
+
+/* ---- the bar: one segmented control for the states, two menus for the rest ---- */
+.rv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-5);
+}
+.rv-menus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rv-menu-words {
+  display: inline-block;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.rv-note {
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.rv-showing {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* ---- what several rows have in common, said once; then the rows by product ---- */
+.rv-shared {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-shared li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  color: var(--ink-2);
+}
+.rv-shared b {
+  flex: none;
+  min-width: 9ch;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-shared li[data-state='toFix'] b {
+  color: var(--block);
+}
+.rv-shared li[data-state='toLookAt'] b {
+  color: var(--warn);
+}
+.rv-products {
+  display: grid;
+  gap: var(--sp-5);
+}
+.rv-product-counts {
+  font: 400 var(--fs-caption) var(--f-ui);
+  color: var(--ink-3);
+}
+
+.rv-dot {
+  margin: 0 var(--sp-2);
+  color: var(--ink-4);
+}
+
+/* ---- columns ---- */
+.rv-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(400px, 25vw, 560px);
+  gap: var(--sp-6);
+  align-items: start;
+}
+.rv-main {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  min-width: 0;
+}
+.rv-side {
+  min-width: 0;
+  /* The panel of one creative starts level with the page title and stays in view while the list scrolls. */
+  position: sticky;
+  top: var(--sp-6);
+}
+.rv-pick {
+  color: var(--ink-3);
+  font: 400 var(--fs-body) / 1.45 var(--f-ui);
+}
+.rv-none {
+  padding: var(--sp-8) var(--sp-5);
+  text-align: center;
+  color: var(--ink-3);
+}
+
+/* ---- the list ---- */
+.rv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-4);
+  border: 0;
+  border-bottom: 1px solid var(--rule-soft);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--t) var(--ease-out);
+}
+.rv-list li:last-child .rv-row {
+  border-bottom: 0;
+}
+.rv-row:hover {
+  background: var(--paper);
+}
+.rv-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.rv-row[aria-current='true'] {
+  background: var(--select-wash);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.rv-thumb {
+  position: relative;
+  flex: none;
+  width: 88px;
+  height: 60px;
+  border-radius: 8px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+/* The whole creative, whatever its shape, centred on the thumbnail's ground: a story is as tall as the box, a banner as wide. */
+.rv-thumb img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 1px 2px rgb(var(--shadow-rgb) / 0.3));
+}
+/* One line: size and language at the left, the few words of why before the state at the right. */
+.rv-row-title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  min-width: 0;
+  font: 400 var(--fs-body) / 1.3 var(--f-ui);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rv-row-title b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rv-row-title span:not(.rv-dot) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-reason {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.rv-row[data-state='blocked'] .rv-reason {
+  color: var(--block);
+}
+
+/* ---- one creative ---- */
+.rv-detail {
+  display: flex;
+  flex-direction: column;
+  /* As tall as the window allows, so its foot is never below the fold. */
+  max-height: calc(100vh - var(--chrome-h) - var(--sp-6) - var(--sp-4));
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+  overflow: hidden;
+}
+/* What is read scrolls; the foot (what can be done now) does not. */
+.rv-detail-body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--sp-4);
+  min-height: 0;
+  padding: var(--sp-5);
+  overflow-y: auto;
+}
+/* The picture uses the panel's width; a tall one is held to what the window can show. */
+.rv-prev {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-3);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+.rv-prev img {
+  display: block;
+  max-width: 100%;
+  max-height: clamp(140px, calc(100vh - 760px), 300px);
+  object-fit: contain;
+  box-shadow: var(--lift-1);
+}
+.rv-detail-title {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.rv-detail-name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.rv-detail-name .btn {
+  flex: none;
+}
+.rv-detail-title h2 {
+  font: 600 var(--fs-h4) / 1.25 var(--f-ui);
+  overflow-wrap: anywhere;
+}
+.rv-detail-title p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.rv-detail-title p > span {
+  white-space: nowrap;
+}
+.rv-detail-title .rv-dims {
+  color: var(--ink-3);
+}
+.rv-quiet {
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.rv-when {
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.rv-detail > .inline-problem {
+  margin: 0 var(--sp-5) var(--sp-3);
+}
+
+/* A message in the editor's panel with its one button (the review could not be read). */
+.rv-state {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+}
+
+/* ---- outcomes ---- */
+.rv-outcomes {
+  display: grid;
+  gap: var(--sp-4);
+}
+.rv-outcomes.earlier {
+  opacity: 0.65;
+}
+.rv-group h3,
+.rv-group summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.rv-group summary {
+  cursor: pointer;
+  list-style: none;
+}
+.rv-group summary::-webkit-details-marker {
+  display: none;
+}
+/* The closed line of what passed: a small chevron that turns when it opens. */
+.rv-group[data-status='pass'] summary {
+  align-items: center;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.rv-group[data-status='pass'] summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--t) var(--ease-out);
+}
+.rv-group[data-status='pass'][open] summary::before {
+  transform: rotate(45deg);
+}
+.rv-group[data-status='pass'] summary:hover {
+  color: var(--ink-2);
+}
+.rv-group[data-status='pass'] summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-group[data-status='pass'] summary::before {
+    transition: none;
+  }
+}
+/* Opened, it names the checks and nothing more: a tick and the name on one line. */
+.rv-passed {
+  display: grid;
+  gap: var(--sp-1);
+  margin: var(--sp-2) 0 0;
+  padding: 0 0 0 var(--sp-4);
+  list-style: none;
+}
+.rv-passed li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font: 400 var(--fs-small) / 1.5 var(--f-ui);
+  color: var(--ink-2);
+}
+.rv-passed .icon,
+.rv-passed svg {
+  flex: none;
+  color: var(--ok);
+}
+.rv-group[data-status='blocking'] h3 {
+  color: var(--block);
+}
+.rv-group[data-status='toLookAt'] h3 {
+  color: var(--warn);
+}
+.rv-group h3 .mono,
+.rv-group summary .mono {
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.rv-outs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-out {
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.rv-out:first-child {
+  border-top: 0;
+}
+.rv-out-main {
+  display: grid;
+  gap: var(--sp-1);
+}
+.rv-out-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+}
+.rv-out-head b {
+  font: 600 var(--fs-body) var(--f-ui);
+}
+.rv-out p {
+  font: 400 var(--fs-body) / 1.45 var(--f-ui);
+  color: var(--ink);
+}
+.rv-out-layer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+
+/* ---- the foot: what can be done now, by the creative's state ---- */
+.rv-appr {
+  display: grid;
+  flex: none;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border-top: 1px solid var(--rule-soft);
+  background: var(--sheet);
+  box-shadow: var(--lift-bar);
+}
+.rv-appr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rv-appr-row .btn.primary {
+  flex: 1 1 auto;
+}
+.rv-appr-why {
+  display: grid;
+  gap: 2px;
+}
+.rv-appr-line {
+  font: 600 var(--fs-ui) / 1.35 var(--f-ui);
+  color: var(--ink);
+}
+.rv-appr[data-kind='toFix'] .rv-appr-line {
+  color: var(--block);
+}
+.rv-appr-fixes {
+  display: grid;
+  gap: var(--sp-2);
+}
+.rv-appr-fixes .btn {
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+.rv-fix-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-appr-done {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.rv-appr-done .linkbtn {
+  flex: none;
+  white-space: nowrap;
+}
+.rv-refusal {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--block-tint);
+  color: var(--ink);
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+}
+.rv-refusal[data-kind='notReviewed'],
+.rv-refusal[data-kind='changed'] {
+  background: var(--warn-tint);
+}
+.rv-refusal ul,
+.rv-refused {
+  display: grid;
+  gap: var(--sp-1);
+  margin: var(--sp-2) 0 0;
+  padding: 0 0 0 var(--sp-4);
+  font-size: var(--fs-small);
+}
+
+@media (max-width: 1100px) {
+  .rv-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rv-side {
+    position: static;
+  }
+  .rv-detail {
+    max-height: none;
+  }
+}
+
+/* ---- the review in the editor's side panel ---- */
+.rv-slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.rv-slot-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
+}
+/* The outcomes scroll; Approve stays at the foot of the panel, always in reach. */
+.rv-slot-body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--sp-3);
+  min-height: 0;
+  padding: 0 var(--sp-4) var(--sp-3);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.rv-slot > .rv-appr {
+  flex: none;
+  max-height: 55%;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  overflow-y: auto;
+  background: var(--sheet);
+}
+.rv-slot .rv-appr-line {
+  font-size: var(--fs-small);
+}
+.rv-slot-head h2 {
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.rv-slot .rv-out p {
+  font-size: var(--fs-small);
+}
+.rv-slot .rv-out-head b {
+  font-size: var(--fs-small);
+}
+.rv-slot .rv-refusal {
+  font-size: var(--fs-small);
+}
+
+.rv-appr-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-2);
+  min-width: 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.rv-appr-when b {
+  font-weight: 600;
+  color: var(--ok);
+}
+.rv-appr-note {
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.rv-appr-note::before {
+  content: '\201C';
+}
+.rv-appr-note::after {
+  content: '\201D';
+}

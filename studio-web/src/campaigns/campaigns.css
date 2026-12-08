@@ -1,0 +1,335 @@
+/* The campaign list. (Not ".lg": the large button is ".btn.lg", and a bare ".lg" rule reached it.) */
+.lg-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  min-height: 100%;
+  padding: var(--sp-6) var(--gutter) var(--sp-8);
+}
+.lg-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 400 var(--fs-ui) var(--f-ui);
+  color: var(--ink);
+  outline: none;
+}
+.lg-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--sp-5);
+  align-items: start;
+}
+.lg-main {
+  min-width: 0;
+}
+.lg-side {
+  display: grid;
+  gap: var(--sp-3);
+}
+.lg-side h2 {
+  margin: 0;
+  font: 600 var(--fs-h3) / 1.15 var(--f-serif);
+  letter-spacing: -0.01em;
+}
+.lg-side p {
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 var(--fs-body) / 1.45 var(--f-ui);
+}
+.lg-import {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 var(--fs-ui) var(--f-ui);
+  cursor: pointer;
+}
+.lg-import:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.lg-import small {
+  margin-left: auto;
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+@media (max-width: 1100px) {
+  .lg-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* One campaign: a row. */
+.lg-row {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr) auto;
+  gap: var(--sp-5);
+  align-items: start;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--rule);
+}
+.lg-row:last-child {
+  border-bottom: 0;
+}
+.lg-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  height: 132px;
+  overflow: hidden;
+}
+.lg-stage-arch {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.lg-stage-ghost {
+  align-items: center;
+}
+.lg-ghost {
+  width: 100%;
+  padding: var(--sp-5) var(--sp-4);
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.lg-ghost b {
+  display: block;
+  font: 600 var(--fs-body) var(--f-ui);
+}
+.lg-ghost small {
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.lg-sheet {
+  flex: none;
+  background: var(--sheet-2);
+  box-shadow: var(--lift-1);
+}
+.lg-sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lg-info {
+  min-width: 0;
+}
+.lg-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.lg-title h2 {
+  margin: 0;
+  font: 600 var(--fs-h3) / 1.15 var(--f-serif);
+  letter-spacing: -0.01em;
+}
+.lg-title h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.lg-title h2 a:hover {
+  text-decoration: underline;
+}
+.is-archived .lg-title h2 {
+  color: var(--ink-3);
+}
+.lg-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.lg-meta b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.lg-dots {
+  display: inline-flex;
+}
+.lg-dots i {
+  width: 14px;
+  height: 14px;
+  margin-right: -4px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px var(--swatch-ring),
+    0 0 0 1.5px var(--sheet);
+}
+.lg-dots + span {
+  margin-left: var(--sp-2);
+}
+.lg-nums {
+  display: flex;
+  gap: var(--sp-8);
+  margin: var(--sp-3) 0;
+}
+.lg-nums dt {
+  order: 2;
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.lg-nums dd {
+  order: 1;
+  margin: 0;
+  font: 600 var(--fs-h3) / 1.1 var(--f-serif);
+}
+.lg-nums div {
+  display: flex;
+  flex-direction: column;
+}
+.lg-nums .lg-upd {
+  font: 500 var(--fs-ui) var(--f-ui);
+  padding-top: 5px;
+}
+.is-archived .lg-nums dd {
+  color: var(--ink-3);
+}
+.lg-path {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  list-style: none;
+  max-width: 420px;
+}
+.lg-path i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule-2);
+}
+.lg-path span {
+  display: block;
+  margin-top: 4px;
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.lg-path .dn i {
+  background: var(--ok);
+}
+.lg-path .cur i {
+  background: var(--vm);
+}
+.lg-path .cur span {
+  color: var(--ink);
+  font-weight: 600;
+}
+.lg-path .hot i {
+  background: var(--block);
+}
+.lg-path .ar i {
+  background: var(--rule-2);
+}
+.lg-note {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.35 var(--f-ui);
+  color: var(--ink-2);
+}
+.lg-note-in {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+}
+.lg-note-in svg {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  flex: none;
+}
+.lg-note-in.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.lg-note-in.hot {
+  color: var(--block);
+  font-weight: 600;
+}
+.lg-acts {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: var(--sp-4);
+}
+.lg-more {
+  display: flex;
+  gap: 2px;
+}
+.lg-ico {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.lg-ico:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.lg-ico.danger:hover {
+  color: var(--block);
+}
+.lg-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.lg-steps li {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--rule);
+}
+.lg-steps b {
+  font: 600 var(--fs-body) var(--f-ui);
+}
+.lg-steps span {
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.in.lg-head-sel {
+  width: auto;
+  min-height: 40px;
+}
+@media (max-width: 1280px) {
+  .lg-row {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .lg-acts {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+  }
+}
+.lg-search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 240px;
+  height: 40px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--field-fill);
+  color: var(--ink-3);
+}
+/* The input draws no outline of its own, so the pill carries the ring when the keyboard is in it. */
+.lg-search:focus-within {
+  box-shadow: var(--focus-ring);
+}

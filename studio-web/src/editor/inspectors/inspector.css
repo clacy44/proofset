@@ -1,0 +1,235 @@
+/* ---- the inspector ---- */
+.ed-inspector {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.ed-insp-head {
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+}
+.ed-insp-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.ed-insp-head h2 {
+  overflow: hidden;
+  font: 600 var(--fs-h4) / 1.3 var(--f-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-insp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3) var(--sp-2);
+}
+.ed-arrange,
+.ed-alignbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.ed-sec {
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--rule-soft);
+}
+.ed-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--sp-2);
+}
+.ed-sec-head .ed-sec-meta {
+  margin-left: auto;
+}
+.ed-sec-head h3 {
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.ed-sec-meta {
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.ed-sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.ed-sec .field {
+  margin-bottom: 0;
+}
+.ed-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+.ed-num {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: var(--h-compact);
+  padding: 0 var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--field-fill);
+  transition:
+    border-color var(--t) var(--ease-out),
+    box-shadow var(--t) var(--ease-out);
+}
+.ed-num:hover {
+  border-color: var(--strong);
+}
+.ed-num:focus-within {
+  border-color: var(--ink);
+  background: var(--sheet-2);
+  box-shadow: var(--field-ring);
+}
+.ed-num.is-disabled {
+  opacity: 0.5;
+}
+/* A number with its word above it (where no row label already stands over the field). */
+.ed-numf {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ed-numf.is-disabled .ed-num {
+  opacity: 0.5;
+}
+.ed-num-caption {
+  font: 500 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.ed-num input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 var(--fs-ui) var(--f-mono);
+  outline: none;
+}
+.ed-num-unit {
+  color: var(--ink-3);
+  font: 400 var(--fs-caption) var(--f-mono);
+}
+.ed-slider {
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.ed-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--ink) var(--fill, 0%), var(--track) var(--fill, 0%));
+}
+.ed-slider::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--lift-thumb);
+}
+.ed-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.ed-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.ed-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--lift-thumb);
+}
+.ed-slider:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+.ed-row-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ed-row-label {
+  font: 500 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.ed-row-labeled {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ed-row-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.ed-hint {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+/* "This size only": the reach of an edit, said once, under the words or the picture that came from the campaign. */
+.ed-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-3);
+  row-gap: 2px;
+  margin: 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.ed-reach-lead {
+  display: inline-flex;
+  align-items: baseline;
+  column-gap: var(--sp-3);
+  margin-right: auto;
+}
+/* The two actions read as links: underlined words with no box, flush with the line so the right one ends where the column ends. */
+.ed-reach .ed-reach-revert,
+.ed-reach .ed-reach-all {
+  height: auto;
+  margin-block: -4px;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ed-reach .ed-reach-revert:hover,
+.ed-reach .ed-reach-all:hover {
+  background: none;
+  color: var(--ink);
+}
+.ed-reach[data-edited] .ed-reach-state {
+  color: var(--ink);
+  font-weight: 500;
+}
+.ed-grid-end {
+  align-self: end;
+  justify-self: start;
+}
+.ed-fact {
+  font: 400 var(--fs-ui) var(--f-ui);
+  color: var(--ink-2);
+}
+

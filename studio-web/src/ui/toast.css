@@ -1,0 +1,83 @@
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: 54px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  align-items: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast-stack {
+    transition: bottom var(--t-bar) var(--ease-out);
+  }
+}
+/*
+ * While a save bar is on screen the toasts sit above it: the stack's foot goes 12 px above the bar's top edge. The bar says where
+ * that edge is (--sbar-lift, its distance from the foot of the window: SaveBar.tsx), because it is not always where it sticks:
+ * scrolled to the end of a page it sits after the last field, higher than 12 px from the foot. Before the bar has said (the
+ * first frame) the stack assumes the stuck place: the bar is 56 px high on one line, about 96 px where its words wrap onto a
+ * second line (a narrow window), and 12 px above the foot. A bar that is leaving (is-leaving) still counts. While a bar is on screen
+ * the stack does not animate its foot: the bar's lift changes on every frame of a scroll, and an animated foot would trail the bar
+ * and let the two meet. The stack only ever moves up and away from the bar when one arrives, so nothing is lost.
+ */
+:root:has(.sbar) .toast-stack {
+  bottom: calc(var(--sbar-lift, calc(var(--sp-3) + 56px)) + var(--sp-3));
+  transition: none;
+}
+@media (max-width: 700px) {
+  :root:has(.sbar) .toast-stack {
+    bottom: calc(var(--sbar-lift, calc(var(--sp-3) + 96px)) + var(--sp-3));
+    transition: none;
+  }
+}
+.toast {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 var(--fs-small) var(--f-ui);
+  border-radius: 12px;
+  box-shadow: var(--lift-2);
+  pointer-events: auto;
+  animation: pop 0.25s var(--ease);
+}
+.toast-inline {
+  display: inline-flex;
+  animation: none;
+}
+.toast-error {
+  box-shadow: 0 0 0 2px var(--block-tint), var(--lift-2);
+}
+.toast .i {
+  color: var(--paper);
+}
+.toast-act {
+  border: 0;
+  border-bottom: 1px solid var(--paper);
+  background: none;
+  padding: 0;
+  color: var(--paper);
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.toast-act:hover {
+  color: var(--paper-2);
+  border-color: var(--paper-2);
+}
+.toast-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: none;
+  color: var(--ink-4);
+}
+.toast-x:hover {
+  color: var(--paper);
+}

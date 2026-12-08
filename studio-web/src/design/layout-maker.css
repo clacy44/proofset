@@ -1,0 +1,307 @@
+/*
+ * The layout maker, under the layout cards of the brief: one line for a direction and one button, the slots while the studio
+ * works, then the candidates with three of the server's drawings each. Plain, in the product's own tokens: hairlines, small
+ * radii, paper behind the working surface and the panel colour for what can be chosen.
+ */
+.lm {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule-soft);
+  min-width: 0;
+}
+.lm[hidden] {
+  display: none;
+}
+.lm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.lm-head h4,
+.lm-cands h4 {
+  font: 600 var(--fs-h4) / 1.2 var(--f-title);
+  letter-spacing: -0.005em;
+}
+.lm-head .linkbtn {
+  margin-right: calc(var(--sp-2) * -1);
+}
+
+/* The one action, with who writes the layouts beside it. */
+.lm-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: var(--h-compact);
+}
+.lm-writer {
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.3 var(--f-ui);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lm-line {
+  color: var(--ink-2);
+  font: 500 var(--fs-ui) var(--f-ui);
+}
+.lm-run {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+/* The slots while the studio works: one quiet row each. A layout that was refused, or never made, is a dashed card that says why. */
+.lm-slots {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lm-slot {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sp-3);
+  row-gap: 2px;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--rule-soft);
+  font: 500 var(--fs-ui) var(--f-ui);
+}
+.lm-slot.stopped {
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--rule-2);
+  padding-block: var(--sp-3);
+}
+.lm-slot-mark {
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+}
+.lm-slot[data-state='ready'] .lm-slot-mark {
+  color: var(--ok);
+}
+.lm-dash {
+  width: 10px;
+  height: 1.5px;
+  background: var(--ink-4);
+}
+.lm-slot-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lm-slot-word {
+  color: var(--ink-3);
+  font: 400 var(--fs-small) var(--f-ui);
+}
+.lm-slot.stopped .lm-slot-word {
+  color: var(--block);
+  font-weight: 600;
+}
+/* A layout the job never got to (cancelled, or the job failed first) is not an error of its own: its word stays quiet. */
+.lm-slot[data-state='stopped'] .lm-slot-word {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.lm-slot-why,
+.lm-slot-more,
+.lm-slot-mended {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  overflow-wrap: anywhere;
+}
+.lm-slot-mended p {
+  margin: 0;
+}
+.lm-slot-mended ul,
+.lm-slot-more ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: var(--sp-1);
+}
+.lm-slot-more .disc-plain {
+  padding-left: 0;
+}
+
+/* The candidates. */
+.lm-cands {
+  display: grid;
+  gap: var(--sp-3);
+}
+.lm-cands h4 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.lm-cands h4 .mono {
+  color: var(--ink-3);
+  font: 500 var(--fs-caption) var(--f-mono);
+}
+.lm-cands ul {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lm-card {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+  min-width: 0;
+  animation: lm-in 220ms var(--ease-out) both;
+}
+@keyframes lm-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Three drawings of one layout: the tall one beside the other two, stacked, all at one height (the columns are set from the shapes). One or two sit in a row, each as wide as its own shape asks. */
+.lm-pvs {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  min-height: 0;
+}
+.lm-pvs[data-layout='collage'] {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-items: start;
+}
+.lm-pv[data-stretch] {
+  grid-row: 1 / span 2;
+  align-self: stretch;
+}
+.lm-pv {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--paper-2);
+  box-shadow: var(--lift-flat);
+}
+.lm-pv[data-state='loading'] {
+  background: linear-gradient(100deg, var(--paper-2) 30%, var(--track) 50%, var(--paper-2) 70%) 0 0 / 220% 100%;
+  animation: lm-sheen 1.3s linear infinite;
+}
+@keyframes lm-sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.lm-pv img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lm-pv[data-state='failed'] img {
+  visibility: hidden;
+}
+.lm-pv small {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-1);
+  text-align: center;
+  color: var(--ink-3);
+  font: 500 var(--fs-micro) / 1.2 var(--f-ui);
+}
+.lm-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  margin-top: var(--sp-1);
+}
+.lm-name {
+  margin: 0;
+  min-width: 0;
+  font: 600 var(--fs-lead) / 1.25 var(--f-title);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+.lm-from {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 var(--fs-small) / 1.3 var(--f-ui);
+}
+.lm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+/* What a candidate is for, first; Revise and Reject are quiet and sit apart at the end. */
+.lm-use,
+.lm-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.lm-aside {
+  margin-left: auto;
+}
+
+/* A layout being revised: which one, and a way back to asking for three. */
+.lm-rev {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--ink-2);
+  font: 500 var(--fs-ui) var(--f-ui);
+}
+.lm-rev b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.lm-rev .linkbtn {
+  margin-left: auto;
+}
+
+/* In the editor: the creative as it is now stands first, plainly (it is not a button), and the candidates follow. */
+.lm-current {
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--rule-soft);
+  animation: none;
+}
+.lm-current .lm-from {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-card {
+    animation: none;
+  }
+}

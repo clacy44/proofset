@@ -1,0 +1,115 @@
+/* ---- the artboard inspector ---- */
+.ed-layouts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+.ed-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--field-fill);
+  text-align: left;
+  transition:
+    background var(--t) var(--ease-out),
+    box-shadow var(--t) var(--ease-out);
+}
+.ed-layout:hover:not(:disabled) {
+  background: var(--paper-2);
+}
+.ed-layout[data-current] {
+  background: var(--select-wash);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.ed-layout:disabled:not([data-current]) {
+  opacity: 0.7;
+}
+.ed-layout:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* "Try layouts" with the cards already in view: a ring round the cards that fades out (revealDesign.ts sets data-reveal for 1.2 s). */
+[data-layouts-anchor][data-reveal] .ed-layouts {
+  border-radius: 12px; /* the corners of .ed-layout */
+  animation: ed-layouts-reveal 1.2s ease-out;
+}
+@keyframes ed-layouts-reveal {
+  from {
+    background: var(--vm-t);
+    box-shadow: 0 0 0 2px var(--vm);
+  }
+  to {
+    background: transparent;
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The same ring, with no fade, for as long as data-reveal is set. */
+  [data-layouts-anchor][data-reveal] .ed-layouts {
+    animation: none;
+    background: var(--vm-t);
+    box-shadow: 0 0 0 2px var(--vm);
+  }
+}
+.ed-layout-pic {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--paper-2);
+  box-shadow: var(--lift-flat);
+}
+.ed-layout-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ed-layout-fail {
+  color: var(--block);
+  font: 600 var(--fs-caption) var(--f-ui);
+}
+.ed-layout-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 0 2px;
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.ed-layout-name small {
+  margin-left: auto;
+  color: var(--ink-3);
+  font: 500 var(--fs-caption) var(--f-ui);
+}
+/* A layout the studio wrote carries a small spark after its name. */
+.ed-layout-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ed-layout-spark {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  color: var(--vm);
+}
+.ed-layout-reason {
+  padding: 0 2px 2px;
+  color: var(--block);
+  font: 400 var(--fs-caption) / 1.35 var(--f-ui);
+}
+.ed-dialog-problem {
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--block);
+}
+

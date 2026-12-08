@@ -1,0 +1,463 @@
+/*
+ * The style guide page. The sample ads use a sample brand's three colours, declared here once, because
+ * they stand in for the renders the server will produce; nothing else on the page uses a literal colour.
+ */
+.dev {
+  --sample-surface: #fdf2e2;
+  --sample-primary: #49271a;
+  --sample-accent: #f2b13c;
+  --sample-secondary: #b5561c;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-6) var(--sp-14);
+}
+.dev-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-3) var(--sp-4);
+  max-width: 460px;
+}
+.dev-box {
+  padding: var(--sp-6) var(--sp-6) var(--sp-2);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+}
+.dev-part {
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--rule-2);
+}
+.dev-part-h {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 var(--sp-4);
+  font: 700 var(--fs-h4) / 1.2 var(--f-ui);
+  color: var(--ink);
+}
+.dev-part-h em {
+  font: 400 var(--fs-small) var(--f-ui);
+  font-style: normal;
+  color: var(--ink-3);
+}
+.dev-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: var(--sp-3);
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.dev-row-bare {
+  display: block;
+  padding: 0;
+  border: 0;
+  margin-top: var(--sp-2);
+}
+.dev-label {
+  display: block;
+  margin-bottom: var(--sp-2);
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.dev-row > .dev-label {
+  margin-bottom: 0;
+}
+.dev-items {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.dev-wrap {
+  flex-wrap: wrap;
+}
+.dev-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-8);
+  align-items: start;
+}
+.dev-gap {
+  margin-top: var(--sp-4);
+}
+
+.dev-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--sp-4) var(--sp-3);
+}
+.dev-sw {
+  display: grid;
+  gap: 1px;
+}
+.dev-sw i {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  margin-bottom: 4px;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--swatch-ring);
+  font: 700 var(--fs-body) var(--f-ui);
+  font-style: normal;
+}
+.dev-sw b {
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.dev-sw code {
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.dev-sw small {
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.dev-type {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-8);
+  margin-top: var(--sp-6);
+}
+.dev-type p {
+  margin: var(--sp-1) 0 0;
+}
+.dev-t1 {
+  font: 500 var(--fs-display) / 1.05 var(--f-serif);
+  letter-spacing: -0.02em;
+  font-variation-settings: var(--fv-serif);
+}
+.dev-t2 {
+  font: 500 var(--fs-h2) / 1.1 var(--f-serif);
+  letter-spacing: -0.015em;
+  font-variation-settings: var(--fv-serif);
+}
+.dev-u1 {
+  font: 700 var(--fs-lead) var(--f-ui);
+}
+.dev-u2 {
+  font: 400 var(--fs-body) / 1.45 var(--f-ui);
+  color: var(--ink-2);
+}
+.dev-m1 {
+  font: 700 var(--fs-body) var(--f-mono);
+}
+.dev-m2 {
+  font: 500 var(--fs-small) var(--f-mono);
+  overflow-wrap: anywhere;
+}
+.dev-space {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.dev-space i {
+  display: block;
+  height: 14px;
+  background: var(--ink);
+}
+.dev-space code {
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.dev-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.dev-wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 26px 24px;
+  padding: 28px 26px;
+  border-radius: var(--radius-lg);
+}
+/* Full width of the page, so the bars are seen at the width of the mockup's screens. */
+.dev-frame {
+  margin: 0 calc(var(--sp-6) * -1) var(--sp-5);
+  padding-bottom: var(--sp-2);
+  border-block: 1px solid var(--rule);
+}
+.dev-frame .guide + .guide {
+  margin-top: var(--sp-2);
+}
+.dev-toasts {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+}
+.dev-prog {
+  display: block;
+  width: 130px;
+}
+
+/* ---- the sample ad ---- */
+.ad {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: var(--sample-surface);
+  color: var(--sample-primary);
+}
+.ad-sun {
+  position: absolute;
+  right: -10cqw;
+  bottom: -10cqh;
+  width: 80cqmin;
+  height: 80cqmin;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sample-accent) 30%, transparent);
+}
+.ad-sun::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sample-accent) 45%, transparent);
+}
+.ad-pack {
+  position: absolute;
+  right: 14cqw;
+  bottom: 9cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 26cqmin;
+  height: 40cqmin;
+  background: var(--sample-accent);
+  border-radius: 1.4cqmin;
+  box-shadow: 0 1.6cqmin 2.4cqmin -1cqmin color-mix(in srgb, var(--sample-primary) 55%, transparent);
+  text-align: center;
+}
+.ad-pack b {
+  font: 800 4.6cqmin / 1 var(--f-ui);
+}
+.ad-pack i {
+  margin-top: 1cqmin;
+  font: 600 2.4cqmin / 1 var(--f-ui);
+  font-style: normal;
+  color: var(--sample-secondary);
+}
+.ad-copy {
+  position: absolute;
+  left: 7cqw;
+  top: 9cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.6cqmin;
+  width: 46cqw;
+}
+.ad-copy small {
+  font: 600 3cqmin / 1 var(--f-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sample-secondary);
+}
+.ad-copy b {
+  font: 800 8.6cqmin / 1.02 var(--f-ui);
+  letter-spacing: -0.02em;
+}
+.ad-cta {
+  padding: 1.7cqmin 3.6cqmin;
+  border-radius: 99px;
+  background: var(--sample-accent);
+  font: 700 3.1cqmin / 1 var(--f-ui);
+}
+.ad-tall .ad-copy {
+  width: 84cqw;
+}
+.ad-tall .ad-pack {
+  right: 16cqw;
+  bottom: 7cqh;
+  height: 30cqh;
+  width: 38cqw;
+}
+.ad-tall .ad-sun {
+  width: 120cqw;
+  height: 120cqw;
+  right: -20cqw;
+  bottom: -26cqw;
+}
+.ad-wide .ad-copy b {
+  font-size: 11cqh;
+}
+.ad-wide .ad-pack {
+  height: 78cqh;
+  width: 26cqh;
+  right: 10cqw;
+  bottom: 12cqh;
+}
+.ad-wide .ad-sun {
+  width: 118cqh;
+  height: 118cqh;
+  right: -6cqh;
+  bottom: -18cqh;
+}
+.ad-strip .ad-copy {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 70cqw;
+}
+.ad-strip .ad-copy b {
+  font-size: 34cqh;
+}
+.ad-strip .ad-pack {
+  right: 4cqw;
+  bottom: 8cqh;
+  width: 9cqw;
+  height: 84cqh;
+  border-width: 1px;
+}
+.ad-strip .ad-pack b,
+.ad-strip .ad-pack i {
+  display: none;
+}
+.ad-strip .ad-sun {
+  width: 100cqh;
+  height: 100cqh;
+  right: 0;
+  bottom: -30cqh;
+}
+
+/* ---- the shared pieces of the deeper screens ---- */
+/* The column is exactly 280 px of content; the dashed line sits outside it. */
+.dev-narrow {
+  box-sizing: content-box;
+  width: 280px;
+  max-width: 100%;
+  margin-top: var(--sp-5);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3);
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius-lg);
+}
+.dev-cols .dev-row {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.dev-narrow .dev-label {
+  margin-bottom: var(--sp-3);
+}
+.dev-cols > div > .dev-label {
+  margin-top: var(--sp-3);
+}
+.dev-cols > div > .dev-label:first-child {
+  margin-top: 0;
+}
+.dev-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ok);
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.dev-formdemo {
+  padding: var(--sp-4) var(--sp-4) var(--sp-1);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--rule-soft);
+}
+.dev-formfoot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.dev-formfoot .dev-label {
+  margin: 0;
+}
+.dev-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--sample-accent, var(--paper-2));
+}
+.dev-p {
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+}
+.dev-sizes {
+  margin-top: var(--sp-2);
+}
+.dev-steps {
+  margin: 0;
+  padding: 0 0 0 var(--sp-5);
+  color: var(--ink-2);
+  font: 400 var(--fs-small) / 1.6 var(--f-ui);
+}
+.dev-said {
+  margin: var(--sp-3) var(--sp-1) 0;
+  color: var(--ink-3);
+  font: 400 var(--fs-small) var(--f-ui);
+}
+.dev-card-edge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--rule-soft);
+}
+.dev-card-edge b {
+  font: 700 var(--fs-h4) / 1.2 var(--f-title);
+  letter-spacing: -0.02em;
+}
+.dev-scroll {
+  height: 360px;
+  overflow: auto;
+  padding: var(--sp-4) var(--sp-4) 0;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  scrollbar-width: thin;
+}
+.dev-scroll-page {
+  padding-top: var(--sp-1);
+}
+.dev-narrow .dev-scroll {
+  height: 320px;
+  padding: var(--sp-3) var(--sp-3) 0;
+}
+.dev-code {
+  font: 500 var(--fs-caption) var(--f-mono);
+  color: var(--ink-2);
+}
+.dev-guard {
+  padding: var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--rule-soft);
+}
+.dev-guard .dev-row {
+  grid-template-columns: 1fr;
+}
+
+/* Settings: each state of a provider's section in the dialog's box, two to a row. */
+.dev-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: var(--sp-6) var(--sp-5);
+  align-items: start;
+}
+.dev-setting {
+  display: grid;
+  gap: var(--sp-2);
+}
+.dev-setting .dlg-box {
+  width: 100%;
+  max-height: none;
+}

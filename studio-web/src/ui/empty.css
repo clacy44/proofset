@@ -1,0 +1,37 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 46px 30px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.empty-dashed {
+  border-radius: var(--radius-lg);
+  background-color: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+}
+.empty-art {
+  display: none; /* decoration only: removed in the clarity pass */
+}
+.empty-eyebrow {
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.empty h3 {
+  font: 700 var(--fs-h4) / 1.25 var(--f-ui);
+  color: var(--ink);
+}
+.empty p {
+  max-width: 52ch;
+  font: 400 var(--fs-body) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.empty-action {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}

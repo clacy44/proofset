@@ -1,0 +1,50 @@
+/* ---- the right panel: Design and Review ---- */
+.ed-inspector {
+  overflow: hidden;
+}
+.ed-panel-tabs {
+  flex: none;
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+}
+.ed-insp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.ed-review-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.ed-insp-scroll[hidden],
+.ed-review-pane[hidden] {
+  display: none;
+}
+.ed-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ed-tab-sign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--ink-3);
+  color: var(--white);
+  font: 600 10px var(--f-mono);
+}
+.ed-tab-sign[data-tone='blocked'] {
+  background: var(--block);
+}
+.ed-tab-sign[data-tone='warning'] {
+  background: var(--warn);
+}
+.ed-tab-sign[data-tone='approved'] {
+  background: var(--ok);
+}

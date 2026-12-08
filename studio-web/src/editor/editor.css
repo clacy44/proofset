@@ -1,0 +1,27 @@
+/*
+ * The editor: a tool rail, the layers panel, the stage with its bars, and the inspector. Panels are the grouped
+ * panels of the design system (sheet fill, 14 px corners, hairline); every colour, size and space is a token from
+ * theme.css.
+ */
+@import './editor-frame.css';
+@import './tools/tools.css';
+@import './panel/panel-head.css';
+@import './layers/layers.css';
+@import './canvas/canvas-column.css';
+@import './bars/stage-head.css';
+@import './session/save.css';
+@import './canvas/canvas.css';
+@import './inspectors/reapply-design.css';
+@import './panel/review-slot.css';
+@import './bars/stage-footer.css';
+@import './inspectors/inspector.css';
+@import './inspectors/controls.css';
+@import './tools/add-menu.css';
+@import './keys/shortcuts-sheet.css';
+@import './inspectors/color-field.css';
+@import './inspectors/fill-stroke.css';
+@import './inspectors/cta-presets.css';
+@import './inspectors/shape-image.css';
+@import './canvas/crop/crop.css';
+@import './inspectors/artboard-inspector.css';
+@import './panel/panel.css';

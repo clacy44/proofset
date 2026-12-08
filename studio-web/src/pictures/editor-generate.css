@@ -1,0 +1,35 @@
+/* The generation panel inside the editor: a sheet wider than a confirmation, with its Close button always in view. */
+.dlg-box.gen-dialog {
+  width: min(1080px, 94vw);
+  max-height: 92vh;
+  gap: var(--sp-5);
+  overflow: auto;
+}
+.gen-dialog-head {
+  position: sticky;
+  top: calc(-1 * var(--sp-6));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) 0;
+  padding: var(--sp-5) var(--sp-6) var(--sp-3);
+  background: var(--sheet);
+}
+/* In add mode the sheet starts with the choice of what to add, as wide as the form beside the pictures. */
+.gen-part {
+  width: min(100%, 380px);
+}
+/* A backdrop cannot be added under one photograph: the sentence that says so, and the button that separates it, in a column of their own. */
+.gen-separate {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+  width: min(100%, 460px);
+}
+.gen-dialog-head h3 {
+  margin: 0;
+  font: 600 var(--fs-h3) / 1.2 var(--f-ui);
+  letter-spacing: -0.01em;
+}

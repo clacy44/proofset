@@ -1,0 +1,110 @@
+/*
+ * Writing a language with Gemini: a calm strip above the fields of a language that is not the base one. The sheet's paper and hairline, the vermilion
+ * spark that marks what a model made, and mono for the numbers that were measured.
+ */
+.tr {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--soft);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius);
+}
+/* The brief sits in a narrow column, so the sentence takes the row and the action goes under it. */
+.tr-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-2) var(--sp-3);
+}
+.tr-row .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.tr-spark {
+  display: inline-grid;
+  place-items: center;
+  height: 1.4em;
+  color: var(--vm);
+}
+.tr[data-state='off'] .tr-spark {
+  color: var(--ink-4);
+}
+.tr-lead {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.tr-why {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.tr-why b {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.tr-error {
+  margin: 0;
+}
+.tr-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--sp-3);
+  margin: 0;
+  font: 600 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink);
+}
+.tr-usage {
+  font: 400 var(--fs-caption) / 1.4 var(--f-mono);
+  color: var(--ink-3);
+}
+.tr-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--rule-soft);
+}
+.tr-unchecked {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.tr-unchecked b {
+  font-weight: 600;
+  color: var(--warn);
+}
+/* The line under a field whose words Gemini wrote and nobody has checked. */
+.tr-gem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.tr-gem .i {
+  flex: none;
+  color: var(--vm);
+}
+.field-written:not(.field-error) .in {
+  border-color: rgb(var(--vm-rgb) / 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tr-done {
+    animation: tr-in 220ms ease-out;
+  }
+}
+@keyframes tr-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}

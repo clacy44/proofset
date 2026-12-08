@@ -1,0 +1,336 @@
+/* ---- the layers panel ---- */
+.ed-layer-list {
+  position: relative; /* the rows are measured from it, and the gap of a drag is placed in it */
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--sp-2) var(--sp-2);
+  overflow: auto;
+  list-style: none;
+}
+.ed-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 2px 0 var(--sp-2);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: 500 var(--fs-ui) var(--f-ui);
+  cursor: default;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y; /* a finger on the row still scrolls the list; a drag from the row starts after a hold, from the grip at once */
+  transition:
+    background var(--t) var(--ease-out),
+    box-shadow var(--t) var(--ease-out);
+}
+.ed-row[data-depth='1'] {
+  margin-left: var(--sp-5);
+}
+.ed-row:hover {
+  background: var(--paper);
+}
+.ed-row[data-selected] {
+  background: var(--select-wash);
+}
+.ed-row[data-hidden] .ed-row-name,
+.ed-row[data-hidden] .ed-row-icon {
+  opacity: 0.45;
+}
+/* ---- reordering: the row lifts into a card, the rows make room, the gap is the preview ---- */
+.ed-row[data-lifted] {
+  visibility: hidden; /* it is the card now; its place in the flow is kept so the rows can be measured */
+}
+.ed-row[data-reveal] {
+  animation: ed-row-in var(--reorder-t) var(--reorder-ease) both;
+}
+.ed-row[data-ring] {
+  background: var(--vm-t); /* the group is the target: no gap opens, the row takes a tint (the card carries the ring and the name) */
+}
+.ed-layer-list[data-drag='drag'] .ed-row,
+.ed-layer-list[data-drag='cancel'] .ed-row {
+  transition:
+    transform var(--reorder-t) var(--reorder-ease),
+    background var(--t) var(--ease-out),
+    box-shadow var(--t) var(--ease-out);
+}
+.ed-layer-list[data-drag] .ed-row:not([data-selected], [data-ring]):hover {
+  background: none;
+}
+.ed-gap {
+  position: absolute;
+  top: 0;
+  left: var(--sp-2);
+  right: var(--sp-2);
+  height: var(--gap-h);
+  margin-left: calc(var(--gap-depth) * var(--sp-5)); /* the left edge sits at the indent of the depth the drop lands at */
+  transform: translateY(var(--gap-y));
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  box-shadow: none; /* plain space, not a second card */
+  pointer-events: none;
+  animation: ed-gap-in var(--reorder-t) var(--reorder-ease) backwards;
+}
+.ed-layer-list[data-drag='drag'] .ed-gap,
+.ed-layer-list[data-drag='cancel'] .ed-gap {
+  transition:
+    transform var(--reorder-t) var(--reorder-ease),
+    height var(--reorder-t) var(--reorder-ease),
+    margin-left var(--reorder-t) var(--reorder-ease);
+}
+.ed-drag-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-menu);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-2);
+  scale: 1.02;
+  pointer-events: none;
+  will-change: translate;
+  animation: ed-lift var(--reorder-t) var(--reorder-ease) backwards;
+  transition: opacity var(--t) var(--ease-out);
+}
+.ed-drag-card .ed-row > * {
+  transition: opacity var(--t) var(--ease-out);
+}
+.ed-drag-card[data-refused] .ed-row > * {
+  opacity: 0.5; /* where a drop is not possible the card dims (its own face, so the row beneath does not show through) */
+}
+.ed-drag-card[data-count] {
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    0 5px 0 -3px var(--sheet),
+    0 5px 0 -2px var(--rule-soft),
+    var(--lift-2); /* the edge of the rows stacked under the top one */
+}
+.ed-drag-card[data-into]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--vm);
+  pointer-events: none;
+}
+.ed-drag-into {
+  max-width: 45%;
+  margin-left: auto;
+  padding-right: var(--sp-3);
+  overflow: hidden;
+  color: var(--vm);
+  font: 500 var(--fs-caption) var(--f-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-drag-card[data-settle] {
+  scale: 1;
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+  animation: none;
+  transition:
+    translate var(--reorder-t) var(--reorder-ease),
+    width var(--reorder-t) var(--reorder-ease),
+    scale var(--reorder-t) var(--reorder-ease),
+    opacity var(--reorder-t) var(--reorder-ease),
+    box-shadow var(--reorder-t) var(--reorder-ease);
+}
+.ed-drag-card .ed-row {
+  height: 100%;
+  border-radius: var(--radius);
+  background: none;
+  transition: none;
+}
+.ed-drag-card[data-settle][data-into] {
+  opacity: 0;
+  scale: 0.96; /* dropped into a closed group: the card sinks into that row */
+}
+.ed-drag-count {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--vm);
+  color: var(--on-vm);
+  box-shadow: 0 0 0 2px var(--sheet);
+  font: 600 var(--fs-caption) var(--f-mono);
+}
+.ed-drag-card[data-settle] .ed-drag-count {
+  opacity: 0;
+  transition: opacity var(--reorder-t) var(--reorder-ease);
+}
+@keyframes ed-lift {
+  from {
+    scale: 1;
+    box-shadow:
+      0 0 0 1px var(--rule-soft),
+      var(--lift-panel);
+  }
+}
+@keyframes ed-gap-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ed-row-in {
+  from {
+    opacity: 0;
+  }
+}
+html[data-reordering],
+html[data-reordering] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing glides or scales: the card, the gap and the ring still appear, and positions change at once. */
+  .ed-row,
+  .ed-gap,
+  .ed-drag-card,
+  .ed-drag-card .ed-row > *,
+  .ed-drag-card[data-into]::after,
+  .ed-layer-list[data-drag] .ed-row,
+  .ed-layer-list[data-drag] .ed-gap {
+    transition: none !important;
+    animation: none !important;
+  }
+  .ed-drag-card,
+  .ed-drag-card[data-settle] {
+    scale: none;
+  }
+}
+.ed-row-grip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 28px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-3);
+  opacity: 0.35;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    opacity var(--t) var(--ease-out),
+    color var(--t) var(--ease-out);
+}
+.ed-row:hover .ed-row-grip,
+.ed-row[data-selected] .ed-row-grip {
+  opacity: 0.7;
+}
+.ed-row .ed-row-grip:hover,
+.ed-row .ed-row-grip:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+}
+.ed-row-grip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ed-row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  color: var(--ink-3);
+}
+.ed-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-row-name small {
+  margin-left: var(--sp-2);
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.ed-row-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--ink);
+  border-radius: 7px;
+  background: var(--sheet-2);
+  font: 500 var(--fs-ui) var(--f-ui);
+  outline: none;
+  box-shadow: var(--field-ring);
+}
+.ed-row-fold {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 24px;
+  margin-left: -6px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+}
+.ed-turn {
+  transform: rotate(90deg);
+}
+.ed-row-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-3);
+  opacity: 0.4;
+  transition:
+    opacity var(--t) var(--ease-out),
+    background var(--t) var(--ease-out);
+}
+.ed-row:hover .ed-row-btn,
+.ed-row[data-selected] .ed-row-btn,
+.ed-row-btn[data-on],
+.ed-row-btn:focus-visible {
+  opacity: 1;
+}
+.ed-row-btn:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.ed-row-btn[data-on] {
+  color: var(--ink);
+}
+.ed-leftout {
+  padding: var(--sp-3) var(--sp-2);
+  border-top: 1px solid var(--rule-soft);
+}
+.ed-leftout .panel-head {
+  padding-left: var(--sp-2);
+}
+/* The action keeps its whole word ("Choose picture"): the list's 45% cap on the trailing slot would cut it off in this narrow panel. */
+.ed-notshown .lrow-trail {
+  max-width: none;
+}
+.ed-notshown .lrow {
+  padding-left: var(--sp-3);
+}
+.ed-notshown .lrow-body {
+  gap: var(--sp-2);
+  padding-right: var(--sp-3);
+}
+

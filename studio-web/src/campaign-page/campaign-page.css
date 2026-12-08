@@ -1,0 +1,187 @@
+/* A campaign and a new campaign: the brief on the left, the creatives on the right. */
+.np-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+/* One left edge for the title of every full-width screen: the top bar's own, --gutter (the brief and its form start there too). */
+.np-head {
+  padding: var(--sp-5) var(--gutter) var(--sp-4);
+}
+.np {
+  border-top: 1px solid var(--rule);
+  /* A campaign nobody has made creatives for is its brief: the form gets the room (a wide form reads as one column, and the summaries and
+     language names of its parts fit on one line) and the empty card takes what is left. A campaign page does the same through briefWidth.ts. */
+  --brief-w: clamp(360px, 42vw, 640px);
+}
+.cp,
+.np {
+  display: grid;
+  grid-template-columns: var(--brief-w) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.cp {
+  position: relative;
+}
+.cp-brief,
+.np-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-content: start;
+  overflow-y: auto;
+  min-height: 0;
+  padding: var(--sp-5) var(--gutter) var(--sp-8);
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
+}
+.np-right,
+.cp-side {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-5) var(--sp-6) var(--sp-8);
+  background: var(--paper);
+}
+.np-right {
+  display: grid;
+  align-content: start;
+}
+/*
+ * The title and, under it, how the brief is saved: one fixed place on one line. Beside the title the status could be too long for a
+ * narrow column (it wrapped under the title and the whole form dropped 16px with every keystroke, then jumped back when the save landed).
+ * Under the title it always has its own line, never wraps, and so never moves anything: the words change, the box does not.
+ */
+.cp-brief .pagehdr-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.cp-brief .pagehdr-text {
+  max-width: 100%;
+}
+.cp-brief .pagehdr h1 {
+  white-space: nowrap;
+}
+.cp-save {
+  display: block;
+  max-width: 100%;
+  min-height: 1.4em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.cp-save-dirty,
+.cp-save-saving,
+.cp-save-pending {
+  color: var(--ink-2);
+}
+.np-need {
+  margin-right: var(--sp-3);
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.cp-save-failed,
+.cp-save-conflict {
+  color: var(--block);
+}
+.cp-side-body {
+  padding-top: var(--sp-4);
+}
+
+/* the campaign file */
+.cf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.cf > .panel-group + .panel-group {
+  margin-top: 0;
+}
+.cf {
+  align-items: start;
+}
+.cf-wide {
+  grid-column: 1 / -1;
+}
+.cf-stack {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+}
+.cf-stack p {
+  margin: 0;
+  font: 400 var(--fs-ui) / 1.45 var(--f-ui);
+  color: var(--ink-2);
+}
+.cf-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.cf-brand b {
+  color: var(--ink);
+}
+.cf-facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+.cf-facts div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  padding: 3px 0;
+  font: 400 var(--fs-ui) var(--f-ui);
+}
+.cf-facts dt {
+  color: var(--ink-2);
+}
+.cf-facts dd {
+  margin: 0;
+  font: 500 var(--fs-ui) var(--f-mono);
+}
+.cf-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cf-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--rule);
+  font: 400 var(--fs-ui) var(--f-ui);
+}
+.cf-list li b {
+  font-weight: 600;
+}
+.cf-list small {
+  margin-left: auto;
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.cf-list .btn {
+  margin-left: var(--sp-2);
+}
+.cf-tech {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--sheet-2);
+}
+.cf-tech summary {
+  cursor: pointer;
+  font: 600 var(--fs-ui) var(--f-ui);
+}
+.cf-tech p {
+  margin: var(--sp-2) 0;
+  font: 400 var(--fs-ui) var(--f-ui);
+  color: var(--ink-2);
+}

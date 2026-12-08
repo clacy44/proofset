@@ -1,0 +1,24 @@
+/*
+ * The creative-state badge. It borrows the shape of a status badge (statusbadge.css) and sets its own colours by
+ * tone; Ready is outlined and Approved is filled, so the two greens never read as one.
+ */
+.st-block {
+  background: var(--block-tint);
+  color: var(--block);
+}
+.st-warn {
+  background: var(--warn-tint);
+  color: var(--warn);
+}
+.st-quiet {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.st-ok {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.st-ready {
+  background: var(--sheet);
+  border-color: var(--ok);
+}

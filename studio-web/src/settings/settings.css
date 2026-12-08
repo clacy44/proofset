@@ -1,0 +1,123 @@
+/* The Settings dialog: the studio's dialog box, with one well for each provider's key. */
+/* The title and Close stay in view; the parts between them scroll when the window is short. */
+.settings-box {
+  width: min(600px, 94vw);
+  max-height: 90vh;
+  overflow: hidden;
+}
+.settings-body {
+  display: grid;
+  gap: var(--sp-6);
+  min-height: 0;
+  /* room at the sides so the focus ring of a field is not cut off by the scrolling edge */
+  margin: 0 calc(-1 * var(--sp-2));
+  padding: var(--sp-1) var(--sp-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.settings-part {
+  display: grid;
+  gap: var(--sp-3);
+}
+.settings-part .sechead {
+  margin: 0;
+  padding: 0;
+}
+.settings-intro,
+.settings-storage {
+  margin: 0;
+  max-width: 62ch;
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  color: var(--ink-2);
+}
+.settings-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 400 var(--fs-small) var(--f-ui);
+  color: var(--ink-3);
+}
+.settings-keys {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+/* One provider: a well on the sheet, the name and its state on one line, then what the key is for. */
+.key-sec {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.key-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.key-name {
+  margin: 0;
+  font: 600 var(--fs-lead) / 1.2 var(--f-ui);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.key-use,
+.key-note {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  color: var(--ink-2);
+}
+.key-note-warn {
+  color: var(--ink);
+  font-weight: 600;
+}
+.key-form {
+  display: grid;
+  gap: var(--sp-3);
+}
+.key-form .field {
+  margin-bottom: 0;
+}
+.key-form .in {
+  background: var(--sheet);
+}
+.key-form .in:focus {
+  background: var(--sheet-2);
+}
+.key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.key-actions .linkbtn {
+  margin-left: auto;
+}
+
+/* The line that says what is happening or what the studio answered. It stays rendered, empty, so a screen reader announces its first message. */
+.key-live {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-height: 0;
+  margin: 0;
+  font: 500 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--ink-2);
+}
+.key-live:empty {
+  min-height: 0;
+}
+.key-live .i {
+  margin-top: 1px;
+}
+.key-live-ok {
+  color: var(--ok);
+}
+.key-live-block {
+  color: var(--block);
+}
+.key-live-warn {
+  color: var(--warn);
+}

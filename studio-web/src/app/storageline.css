@@ -1,0 +1,22 @@
+.storage-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-5);
+  height: var(--storage-line-h);
+  box-sizing: border-box;
+  border-top: 1px solid var(--rule-soft);
+  background: var(--paper);
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.storage-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}

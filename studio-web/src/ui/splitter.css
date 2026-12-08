@@ -1,0 +1,39 @@
+/* The handle of a resizable panel: a hairline on the panel's inner edge that firms up under the pointer and on focus. */
+.splitter {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.splitter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: transparent;
+  transition: background var(--t) var(--ease-out);
+}
+.splitter:hover::before {
+  background: var(--ink-4);
+}
+.splitter:focus-visible::before,
+.splitter-on::before {
+  background: var(--ink-2);
+}
+.splitter:focus-visible::before {
+  width: 3px;
+  background: var(--ink);
+}
+/* While a handle is dragged: no text is selected and the resize cursor stays wherever the pointer goes. */
+body.splitter-dragging,
+body.splitter-dragging * {
+  cursor: col-resize !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}

@@ -1,0 +1,82 @@
+/* Dialogs: a centred sheet over a dimmed backdrop. */
+.dlg {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.dlg[open] {
+  display: grid;
+  place-items: center;
+}
+.dlg::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(2px);
+}
+.dlg-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: min(420px, 92vw);
+  padding: var(--sp-6);
+  background: var(--sheet);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--lift-sheet);
+  animation: pop var(--t) var(--ease-out);
+}
+.dlg-box.inline {
+  width: 100%;
+  animation: none;
+  box-shadow: var(--lift-panel);
+  outline: 1px solid var(--rule-soft);
+}
+.dlg-box h3 {
+  margin: 0;
+  font: 600 var(--fs-h3) / 1.2 var(--f-ui);
+  letter-spacing: -0.01em;
+}
+.dlg-b {
+  font: 400 var(--fs-body) / 1.45 var(--f-ui);
+  color: var(--ink-2);
+}
+.dlg-b ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: left;
+}
+.dlg-b li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  font: 500 var(--fs-small) var(--f-ui);
+}
+.dlg-b li + li {
+  border-top: 1px solid var(--rule-soft);
+}
+.dlg-b li code {
+  font: 500 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+.dlg-a {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+/* A destructive confirmation is red text. */
+.dlg-a .btn.danger {
+  color: var(--block);
+  border-color: var(--block);
+}
+.dlg-a .btn.danger:hover:not(:disabled) {
+  background: var(--block-tint);
+}

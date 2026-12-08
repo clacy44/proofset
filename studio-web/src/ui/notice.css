@@ -1,0 +1,41 @@
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-panel);
+  color: var(--ink-2);
+}
+.notice-body {
+  flex: 1;
+  min-width: 0;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+}
+.notice-body b {
+  display: block;
+  font: 600 var(--fs-body) var(--f-ui);
+  color: var(--ink);
+}
+.notice-hold {
+  background: var(--block-tint);
+  box-shadow: none;
+  color: var(--block);
+}
+.notice-hold .notice-body {
+  color: var(--ink);
+}
+.notice-hold .notice-body b {
+  color: var(--block);
+}
+.notice .i {
+  align-self: flex-start;
+  margin-top: 1px;
+}
+.notice-hold .i {
+  align-self: center;
+  margin-top: 0;
+}

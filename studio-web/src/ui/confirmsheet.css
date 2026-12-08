@@ -1,0 +1,28 @@
+/* A confirm sheet: the dialog box, with room for a free body, an error line and up to three buttons. */
+.cs-body > * + * {
+  margin-top: var(--sp-3);
+}
+.cs-body p {
+  margin: 0;
+}
+.cs-error {
+  margin: 0;
+  font: 600 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--block);
+}
+.cs {
+  container-type: inline-size;
+}
+.cs .dlg-a {
+  flex-wrap: wrap;
+}
+/* A narrow sheet (a phone, or the 280 px column): the actions stack, full width, so none is left alone on a line. */
+@container (max-width: 300px) {
+  .cs .dlg-a {
+    flex-direction: column;
+  }
+  .cs .dlg-a > .btn {
+    justify-content: center;
+    width: 100%;
+  }
+}

@@ -1,0 +1,247 @@
+/* The generation panel: the form, the card of the running job, and the pictures to choose from. */
+.gp {
+  display: grid;
+  gap: var(--sp-6);
+  align-items: start;
+  min-width: 0;
+}
+.gp-wide {
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+}
+.gp-narrow {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+.gp-form,
+.gp-results {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  min-width: 0;
+}
+.gp-prompt {
+  display: grid;
+  gap: var(--sp-1);
+  justify-items: start;
+}
+.gp-prompt .field {
+  width: 100%;
+  margin: 0;
+}
+.gp-adds {
+  margin-left: -6px;
+}
+.gp-adds p {
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--radius);
+  background: var(--soft);
+  font: 400 var(--fs-small) / 1.5 var(--f-ui);
+  color: var(--ink-2);
+}
+.gp-shape {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.gp-form .lbl {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+.gp-rows .lrow-trail {
+  max-width: 62%;
+}
+.gp-rows .lrow-trail .btn {
+  flex: none;
+}
+.gp-rows .gp-stepper {
+  width: 132px;
+}
+.gp-rows .lrow-thumb {
+  width: 32px;
+  height: 32px;
+}
+/* "Use the current picture": the words are the label of the checkbox. */
+.gp-current-row .lrow-title label {
+  cursor: pointer;
+}
+.gp-check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.gp-check:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.gp-note,
+.gp-none {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.45 var(--f-ui);
+  color: var(--ink-3);
+}
+.gp-go {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.gp-go .btn {
+  min-width: 140px;
+  justify-content: center;
+}
+
+/* a failed provider call: the studio's own words, in the failure colour */
+.gp-calls {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--block-tint);
+  list-style: none;
+  font: 400 var(--fs-small) / 1.4 var(--f-ui);
+  color: var(--block);
+}
+
+/* the pictures */
+.gp-group {
+  display: grid;
+  gap: var(--sp-3);
+}
+.gp-group h4 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 600 var(--fs-small) var(--f-ui);
+  color: var(--ink-2);
+}
+/* Nothing new beside the Current tile: a quiet line under the grid, on its left edge, not a centred block. */
+.gp-group .gp-empty-beside {
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  margin-top: var(--sp-1);
+  text-align: left;
+}
+.gp-group .gp-empty-beside h3 {
+  font: 400 var(--fs-body) / 1.4 var(--f-ui);
+  color: var(--ink-3);
+}
+.gp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.gp-group h4 .mono {
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.gp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--sp-5) var(--sp-4);
+}
+.gp-narrow .gp-grid {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.gp-cand,
+.gp-current {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  min-width: 0;
+}
+.gp-cand-img {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--art-ring);
+}
+.gp-cand.fresh .gp-cand-img {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.gp-new {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 var(--fs-micro) / 1.4 var(--f-ui);
+}
+.gp-full {
+  position: absolute;
+  right: var(--sp-2);
+  bottom: var(--sp-2);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  font: 500 var(--fs-caption) var(--f-ui);
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity var(--t) var(--ease-out);
+}
+.gp-cand:hover .gp-full,
+.gp-full:focus-visible {
+  opacity: 1;
+}
+.gp-cand-meta {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+.gp-cand-meta b {
+  font: 600 var(--fs-small) var(--f-ui);
+}
+.gp-cand-meta .mono {
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.gp-cand-meta small {
+  font: 400 var(--fs-small) / 1.35 var(--f-ui);
+  color: var(--ink-3);
+}
+.gp-cand-meta .sbadge {
+  margin-top: var(--sp-1);
+}
+.gp-cand-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.gp-cand-act > .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.gp-cand-more {
+  flex: none;
+  margin-left: auto;
+}
+/* One action beside the menu (Add to this creative): they share a row instead of the menu falling to a line of its own. */
+.gp-cand-act-one {
+  flex-wrap: nowrap;
+}
+.gp-cand-act-one > .btn {
+  min-width: 0;
+  padding-inline: var(--sp-3);
+}
+@media (max-width: 1000px) {
+  .gp-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

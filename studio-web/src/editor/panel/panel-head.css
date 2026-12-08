@@ -1,0 +1,15 @@
+/* ---- panel headers ---- */
+.ed-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+}
+.ed-panel-head h2 {
+  font: 600 var(--fs-lead) var(--f-ui);
+}
+.ed-count {
+  font: 400 var(--fs-caption) var(--f-mono);
+  color: var(--ink-3);
+}
+
