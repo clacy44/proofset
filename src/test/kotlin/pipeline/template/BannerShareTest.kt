@@ -211,7 +211,7 @@ class BannerShareTest {
                 .bounds
                 .let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
             // A build whose share search found nothing wider keeps the family's window and its copy over the slanted
-            // edge of the colour panel, as before.
+            // edge of the color panel, as before.
             val widened = with.backdrop().width > without.backdrop().width + 0.5
             copy.filter { widened && it.x < window.x && it.maxX > window.x }.forEach { found += "$label: a piece of copy crosses the picture's edge (${it.x.toInt()}..${it.maxX.toInt()} against ${window.x.toInt()})" }
             overlapProblems(doc, ctx, format).forEach { found += "$label: $it" }
@@ -253,7 +253,7 @@ class BannerShareTest {
         assertNull(widened.hero.mask)
         assertTrue(
             widened.shapes.none { it.slot == "panel" },
-            "the ground-coloured panel that covered the old window is left out"
+            "the ground-colored panel that covered the old window is left out"
         )
         val wideAlready = diagonal.copy(
             layouts = diagonal.layouts.mapValues { (_, l) -> l.copy(bannerPicture = BannerPicture(0.10, 0.15)) }

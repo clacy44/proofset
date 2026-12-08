@@ -1,6 +1,6 @@
 {
   "name": "Diagonal",
-  "idea": "A colour panel with a slanted edge over the picture, light words and an accent button.",
+  "idea": "A color panel with a slanted edge over the picture, light words and an accent button.",
   "type": "diagonal",
   "layouts": {
     "skyscraper": {

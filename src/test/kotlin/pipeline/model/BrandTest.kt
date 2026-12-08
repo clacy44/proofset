@@ -70,7 +70,7 @@ class BrandTest {
     }
 
     @Test
-    fun `the example brand kit colours match the file`() {
+    fun `the example brand kit colors match the file`() {
         val kit = loadBrandKit(exampleBrand)
         assertEquals(Color(0xFFFFFF), kit.textColor)
         assertEquals(Color(0xFF7A1A), kit.accentColor)
@@ -125,7 +125,7 @@ class BrandTest {
     fun `parseHexColor rejects empty text`() = assertNull(parseHexColor(""))
 
     @Test
-    fun `a bad colour and a missing logo are both reported`() {
+    fun `a bad color and a missing logo are both reported`() {
         val file = writeKit(goodBrand.copy(textColor = "red"))
         Files.delete(dir.resolve("logo.png"))
         val problems = problemsOf(file)
@@ -197,7 +197,7 @@ class BrandTest {
     }
 
     @Test
-    fun `the example brand kits carry the colours, typography, template and ad copy of the contract`() {
+    fun `the example brand kits carry the colors, typography, template and ad copy of the contract`() {
         val migasol = loadBrandKit(Path.of("examples/migasol/brand.json")).brand
         assertEquals(BrandColors("#49271A", "#B15219", "#FDF2E2", "#49271A", "#49271A"), migasol.colors)
         assertEquals(Typography(FontRef("Outfit", 800), FontRef("Outfit", 500)), migasol.typography)
@@ -225,7 +225,7 @@ class BrandTest {
     }
 
     @Test
-    fun `a palette colour that is not #RRGGBB is rejected naming it`() {
+    fun `a palette color that is not #RRGGBB is rejected naming it`() {
         val colors = BrandColors("#5A2A12", "orange", "#FBF1DE", "#3B1A0A", "#3B1A0AFF")
         assertEquals(
             listOf(
@@ -285,7 +285,7 @@ class BrandTest {
     @Test
     fun `unknown keys are still rejected`() {
         val file = writeKit(goodBrand)
-        Files.writeString(file, Files.readString(file).replace("{", "{\"colours\":{},", ignoreCase = false))
+        Files.writeString(file, Files.readString(file).replace("{", "{\"colors\":{},", ignoreCase = false))
         assertTrue(problemsOf(file).single().startsWith("not valid JSON"))
     }
 

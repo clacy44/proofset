@@ -28,11 +28,11 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
     val cx = box.x + box.width / 2
     val cy = box.y + box.height / 2
     val d = min(box.width, box.height)
-    fun centred(w: Double, h: Double) = Box(cx - w / 2, cy - h / 2, w, h)
+    fun centered(w: Double, h: Double) = Box(cx - w / 2, cy - h / 2, w, h)
     return when (shape) {
         BadgeShape.CIRCLE -> BadgeGeometry(
             Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d),
-            centred(d / sqrt(2.0) * 0.96, d / sqrt(2.0) * 0.96)
+            centered(d / sqrt(2.0) * 0.96, d / sqrt(2.0) * 0.96)
         )
         BadgeShape.BURST -> {
             val outer = d / 2
@@ -43,12 +43,12 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
             }
             BadgeGeometry(
                 polygon(corners),
-                centred(outer * BURST_DEPTH * sqrt(2.0) * 0.96, outer * BURST_DEPTH * sqrt(2.0) * 0.96)
+                centered(outer * BURST_DEPTH * sqrt(2.0) * 0.96, outer * BURST_DEPTH * sqrt(2.0) * 0.96)
             )
         }
         BadgeShape.PILL -> BadgeGeometry(
             RoundRectangle2D.Double(box.x, box.y, box.width, box.height, box.height, box.height),
-            centred(max(1.0, box.width - 0.55 * box.height), box.height * 0.62)
+            centered(max(1.0, box.width - 0.55 * box.height), box.height * 0.62)
         )
         BadgeShape.RIBBON -> {
             // A banner with a swallowtail notch at each end.
@@ -58,7 +58,7 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
                 Point2D.Double(box.x + box.width - notch, cy), Point2D.Double(box.x + box.width, box.y + box.height),
                 Point2D.Double(box.x, box.y + box.height), Point2D.Double(box.x + notch, cy)
             )
-            BadgeGeometry(polygon(corners), centred(max(1.0, box.width - 2.4 * notch), box.height * 0.62))
+            BadgeGeometry(polygon(corners), centered(max(1.0, box.width - 2.4 * notch), box.height * 0.62))
         }
     }
 }

@@ -60,7 +60,7 @@ class WorkedExamplePlansTest {
     ).value
 
     @Test
-    fun `each worked plan reads with the strict reader, is of its own family and names a second headline colour`() {
+    fun `each worked plan reads with the strict reader, is of its own family and names a second headline color`() {
         for ((file, type) in workedPlanFiles) {
             val plan = readPlan(file)
             assertEquals(type, plan.type, file)
@@ -102,7 +102,7 @@ class WorkedExamplePlansTest {
             val plan = readPlan(file)
             val design = DesignOnFile(file, compiled(plan), plan)
             for (brand in exampleBrands) for (product in brand.products) for (locale in proofCampaignOf(brand).copy.keys) {
-                val pictures = listOf(LabelledFacts("product 1", "hero/${product.id}", seededFacts(product)))
+                val pictures = listOf(LabeledFacts("product 1", "hero/${product.id}", seededFacts(product)))
                 val fitted = fittedFor(design, brand, pictures, locale)
                 assertEquals(
                     emptyList(),
@@ -206,7 +206,7 @@ class WorkedExamplePlansTest {
     }
 
     /**
-     * The words that end a block of colour that lies below the photograph: a slant, or a corner whose slanted edge is
+     * The words that end a block of color that lies below the photograph: a slant, or a corner whose slanted edge is
      * its upper one.
      */
     private val endsBlockBelow = setOf(
@@ -217,7 +217,7 @@ class WorkedExamplePlansTest {
     )
 
     @Test
-    fun `in skyscraper, tall and portrait, where the worked diagonal's block lies below the photograph, a bottom corner in the block's colour lies over the photograph's last rows with overPicture true`() {
+    fun `in skyscraper, tall and portrait, where the worked diagonal's block lies below the photograph, a bottom corner in the block's color lies over the photograph's last rows with overPicture true`() {
         val layouts = readPlan("$WORKED_FOLDER/diagonal.json").layouts
         val below = listOf(AspectClass.SKYSCRAPER, AspectClass.TALL, AspectClass.PORTRAIT)
         // The sentence is about the shapes where the words lie below the photograph: those are these three, and in

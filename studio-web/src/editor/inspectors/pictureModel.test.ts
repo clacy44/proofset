@@ -32,13 +32,13 @@ describe('where a cut-out stands in the layer it was cut from', () => {
   })
 
   it('follows the crop of the old picture: zoomed in, and moved to a side', () => {
-    // Zoom 2 doubles the scale (1.6 per pixel) and the focus 0.25 puts the picture's quarter point at the box centre.
+    // Zoom 2 doubles the scale (1.6 per pixel) and the focus 0.25 puts the picture's quarter point at the box center.
     const p = removeBackgroundPatch(frame({ crop: { focusX: 0.25, focusY: 0.5, zoom: 2 } }), cut())
     // picture 1600 x 800; left = clamp(200 - 0.25 * 1600, 400 - 1600, 0) = -200; top = clamp(200 - 400, 400 - 800, 0) = -200
     expect([p.x, p.y, p.width, p.height]).toEqual([100 - 200 + 480, 50 - 200 + 160, 320, 480])
   })
 
-  it('puts the product where it stood in a picture shown whole, centred in its box', () => {
+  it('puts the product where it stood in a picture shown whole, centered in its box', () => {
     // 1000 x 500 whole in 400 x 400: 0.4 per pixel, 400 x 200, 100 down.
     const p = removeBackgroundPatch(frame({ fit: 'contain' }), cut())
     expect([p.x, p.y, p.width, p.height]).toEqual([220, 190, 80, 120])

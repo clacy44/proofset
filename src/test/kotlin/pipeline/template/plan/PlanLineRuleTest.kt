@@ -68,7 +68,7 @@ class PlanLineRuleTest {
 
     private val facts = PictureFacts(1000, 1000, PictureKind.PACK_SHOT, Frac(0.25, 0.25, 0.5, 0.5), Color.WHITE)
 
-    private val carton = LabelledFacts("product 1", "hero/test", facts)
+    private val carton = LabeledFacts("product 1", "hero/test", facts)
 
     /**
      * A window of the whole artboard, 1000 by 1000, over a photograph of the same size: the product is drawn at 250 to
@@ -93,7 +93,7 @@ class PlanLineRuleTest {
 
     @Test
     fun `a line that only grazes the edge of the product's box is not a crossing, and one that reaches inside the two percent of its inset is`() {
-        // The right edge of the rectangle is a line 4 px wide centred on x = 252 (250 to 254); the box is inset by 2
+        // The right edge of the rectangle is a line 4 px wide centered on x = 252 (250 to 254); the box is inset by 2
         // percent of 500, which is 10 px, so it starts at 260.
         assertNull(
         lineAcross(Box(100.0, 0.0, 152.0, 1000.0)),
@@ -128,7 +128,7 @@ class PlanLineRuleTest {
 
     @Test
     fun `an arcs panel whose smallest circle alone crosses the product is named by the panel the plan wrote, not by the circle that is drawn`() {
-        // The plan's panel 1 is three circles about one centre (PlanDecor.kt: slots panel-1, panel-1-arc2,
+        // The plan's panel 1 is three circles about one center (PlanDecor.kt: slots panel-1, panel-1-arc2,
         // panel-1-arc3, of 100, 72 and 44 percent of its area). This one is 12 cells wide about cell (9, 7), the middle
         // of the carton: the circles of 100 and 72 percent lie round the carton's inset box, and only the one of 44
         // percent runs through it. The words are narrowed to columns 0 to 2 and the badge dropped, because a panel may

@@ -56,7 +56,7 @@ interface Said {
   n: number
 }
 
-/** A brief pulse on a chip that was typed again: a nudge in size and a wash of colour, only a wash when motion is reduced. */
+/** A brief pulse on a chip that was typed again: a nudge in size and a wash of color, only a wash when motion is reduced. */
 function pulse(el: HTMLElement | null | undefined) {
   if (!el || typeof el.animate !== 'function') return
   const still = prefersReducedMotion()

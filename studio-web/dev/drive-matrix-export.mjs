@@ -276,7 +276,7 @@ try {
   await page.getByRole('group', { name: 'File type' }).getByRole('button', { name: 'JPEG' }).click()
   await shot('export-start')
   const exportsBefore = (await apiAt('GET', camp + '/exports')).json.length
-  // the large main button: under the pointer it stays ink (never the grey of a disabled button), pressed and focused it still reads, and while it starts it keeps its height with its label inside it (W2.8, W2.5)
+  // the large main button: under the pointer it stays ink (never the gray of a disabled button), pressed and focused it still reads, and while it starts it keeps its height with its label inside it (W2.8, W2.5)
   const mainButton = page.getByRole('button', { name: new RegExp('^Export ' + made + ' creatives$') })
   const look = () =>
     mainButton.evaluate((b) => {
@@ -303,7 +303,7 @@ try {
         parts: parts.length
       }
     })
-  // a colour as the browser paints it (color-mix answers in oklab): drawn on a canvas and read back
+  // a color as the browser paints it (color-mix answers in oklab): drawn on a canvas and read back
   const rgb = (c) =>
     page.evaluate((col) => {
       const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
@@ -318,7 +318,7 @@ try {
   const [hr, hg, hb] = await rgb(hovered.bg)
   const [rr] = await rgb(rest.bg)
   check(
-    'a hovered main button stays near-black ink, lifted a step, and is not the warm grey of a disabled one (rgb 91, 85, 76)',
+    'a hovered main button stays near-black ink, lifted a step, and is not the warm gray of a disabled one (rgb 91, 85, 76)',
     hovered.bg !== 'rgb(91, 85, 76)' && hovered.bg !== rest.bg && Math.max(hr, hg, hb) < 80 && hr > rr,
     rest.bg + ' -> ' + [hr, hg, hb].join(',')
   )

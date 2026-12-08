@@ -12,13 +12,13 @@ import java.awt.Color
 import java.util.Locale
 
 /**
- * The two colours a tinted photograph can be at its extremes: its tint colour over a black photograph and over a white
- * one. A tinted picture is drawn in greys moved towards the tint by [amount] percent (render/ImageTone.kt), so every
+ * The two colors a tinted photograph can be at its extremes: its tint color over a black photograph and over a white
+ * one. A tinted picture is drawn in grays moved towards the tint by [amount] percent (render/ImageTone.kt), so every
  * point of it lies between these two, and words that read against both read against the whole photograph.
  */
 internal fun tintExtremes(tint: Color, amount: Int): Pair<Color, Color> {
-    fun at(grey: Int, channel: Int) = (grey * (100 - amount) + channel * amount + 50) / 100
-    fun over(grey: Int) = Color(at(grey, tint.red), at(grey, tint.green), at(grey, tint.blue))
+    fun at(gray: Int, channel: Int) = (gray * (100 - amount) + channel * amount + 50) / 100
+    fun over(gray: Int) = Color(at(gray, tint.red), at(gray, tint.green), at(gray, tint.blue))
     return over(0) to over(255)
 }
 
@@ -43,7 +43,7 @@ internal fun tintGroundProblems(doc: CreativeDocument, ctx: RenderContext): List
             val black = contrastRatio(words, overBlack)
             val white = contrastRatio(words, overWhite)
             if (black >= needed && white >= needed) null
-            else "${text.id}: its words lie on a tinted photograph whose tint is too near their colour: they have contrast ${ratio(black)} to 1 against the tint over black and ${ratio(white)} to 1 over white and need ${ratio(needed)} to 1; use a darker or a lighter background colour in this shape, so that its tint sets the words apart"
+            else "${text.id}: its words lie on a tinted photograph whose tint is too near their color: they have contrast ${ratio(black)} to 1 against the tint over black and ${ratio(white)} to 1 over white and need ${ratio(needed)} to 1; use a darker or a lighter background color in this shape, so that its tint sets the words apart"
         }
     }
 }

@@ -24,7 +24,7 @@ class HeroShapeTest {
     }
 
     @Test
-    fun `distance is on a logarithmic scale, so the square wins between its neighbours' geometric means`() {
+    fun `distance is on a logarithmic scale, so the square wins between its neighbors' geometric means`() {
         // 9:16 is 0.5625 and 16:9 is 1.7778; the square is nearer to a window of 0.8 and of 1.25 than either of them.
         assertEquals(
         AspectRatio.SQUARE,

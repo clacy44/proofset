@@ -45,8 +45,8 @@ class BodyMessageTest {
         application { studioModule(app) }
         val noName = campaignJson("plain-one").replace("\"name\":\"Test Campaign\",", "")
         plain(client.postJson("/api/campaigns", noName).message(), "\"name\"")
-        val unknown = campaignJson("plain-two").replaceFirst("{", "{\"colour\":\"red\",")
-        plain(client.postJson("/api/campaigns", unknown).message(), "\"colour\"")
+        val unknown = campaignJson("plain-two").replaceFirst("{", "{\"color\":\"red\",")
+        plain(client.postJson("/api/campaigns", unknown).message(), "\"color\"")
         val noProductId = campaignJson("plain-three").replace("\"id\":\"alpha\",", "")
         plain(client.postJson("/api/campaigns", noProductId).message(), "products[0].id")
         plain(client.postJson("/api/campaigns", "[]").message())

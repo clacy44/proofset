@@ -14,7 +14,7 @@ sealed class Layer {
     abstract val y: Double
     abstract val width: Double // > 0
     abstract val height: Double // > 0
-    abstract val rotation: Double // degrees clockwise about the box centre, in (-180, 180]
+    abstract val rotation: Double // degrees clockwise about the box center, in (-180, 180]
     abstract val opacity: Double // 0.0..1.0
     abstract val visible: Boolean
     abstract val locked: Boolean // locked layers cannot be selected on the canvas; the layers panel can unlock
@@ -53,7 +53,7 @@ data class TextLayer(
     val maxLines: Int? = null, // null = no limit beyond the box height
     val shadow: Shadow? = null,
     val outline: Stroke? = null, // stroke of the glyph outlines, drawn under the fill
-    val accent: TextAccent? = null, // one line in another colour; drawn only when two or more lines have words
+    val accent: TextAccent? = null, // one line in another color; drawn only when two or more lines have words
 ) : Layer()
 
 @Serializable
@@ -130,7 +130,7 @@ data class LogoLayer(
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     val variant: LogoVariant = LogoVariant.PRIMARY, // resolved through the brand kit at render time
     val asset: String? = null, // an explicit asset wins over the variant
-    val align: HAlign = HAlign.LEFT, // horizontal position of the contained logo in its box; always centred vertically
+    val align: HAlign = HAlign.LEFT, // horizontal position of the contained logo in its box; always centered vertically
 ) : Layer()
 
 @Serializable
@@ -156,7 +156,7 @@ data class CtaLayer(
     val fontSize: Double,
     val textColor: ColorRef,
     val fill: Fill? = null,
-    val stroke: Stroke? = null, // border colour and width
+    val stroke: Stroke? = null, // border color and width
     val cornerRadius: Double = 0.0, // >= height / 2 draws a pill
     val paddingX: Double,
     val paddingY: Double,
@@ -188,7 +188,7 @@ data class BadgeLayer(
     override val overrides: Set<String> = emptySet(),
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     val shape: BadgeShape,
-    val lines: List<String>, // 1..3 lines, centred, each 1..24 characters
+    val lines: List<String>, // 1..3 lines, centered, each 1..24 characters
     val font: FontRef,
     val fontSize: Double, // largest size; the label shrinks to fit the shape's inner box (circle: inscribed square)
     val textColor: ColorRef,

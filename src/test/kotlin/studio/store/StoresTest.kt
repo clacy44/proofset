@@ -252,7 +252,7 @@ class StoresTest {
     }
 
     @Test
-    fun `the palette of a picture is its main colours, most common first, and is repeatable`() {
+    fun `the palette of a picture is its main colors, most common first, and is repeatable`() {
         val image = BufferedImage(100, 100, BufferedImage.TYPE_INT_RGB)
         val g = image.createGraphics()
         g.color = Color(0xFF0000)

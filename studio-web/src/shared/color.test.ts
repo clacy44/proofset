@@ -18,15 +18,15 @@ describe('luminance', () => {
 })
 
 describe('contrast', () => {
-  it('is 21 for black on white and 1 for a colour on itself', () => {
+  it('is 21 for black on white and 1 for a color on itself', () => {
     expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21, 5)
     expect(contrast('#FFFFFF', '#FFFFFF')).toBeCloseTo(1, 5)
     expect(contrast('#777777', '#FFFFFF')).toBeCloseTo(4.48, 1)
   })
-  it('is the same whichever colour comes first', () => {
+  it('is the same whichever color comes first', () => {
     expect(contrast('#0C3B49', '#FFFFFF')).toBeCloseTo(contrast('#FFFFFF', '#0C3B49'), 8)
   })
-  it('is NaN when either colour is not #RRGGBB', () => {
+  it('is NaN when either color is not #RRGGBB', () => {
     expect(Number.isNaN(contrast('red', '#FFFFFF'))).toBe(true)
     expect(Number.isNaN(contrast('#FFF', '#FFFFFF'))).toBe(true)
   })

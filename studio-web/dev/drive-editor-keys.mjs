@@ -27,7 +27,7 @@ const active = () =>
       : 'none'
   })
 const pick = async (id) => {
-  const c = L.centre(await rectOf(id))
+  const c = L.center(await rectOf(id))
   await page.mouse.click(c.x, c.y)
   await page.waitForTimeout(120)
 }
@@ -189,7 +189,7 @@ try {
   await key('Control+z')
   await fresh()
 
-  // a colour panel keeps the focus a click gives it: Escape closes the panel, and leaves the layer selected
+  // a color panel keeps the focus a click gives it: Escape closes the panel, and leaves the layer selected
   await pick('headline')
   const trigger = page.locator('.ed-inspector .ed-color-trigger').first()
   await trigger.scrollIntoViewIfNeeded()
@@ -197,7 +197,7 @@ try {
   await page.locator('.ed-color-panel .ed-swatch-btn').nth(1).click()
   await key('Escape')
   check(
-    'Escape after a click on a swatch closes the colour panel and keeps the layer selected',
+    'Escape after a click on a swatch closes the color panel and keeps the layer selected',
     (await trigger.getAttribute('aria-expanded')) === 'false' && (await heading()) === 'Headline',
     'expanded ' + (await trigger.getAttribute('aria-expanded')) + ', heading ' + (await heading())
   )

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createBrand, listBrands } from '../api/brands'
 import { deleteAsset, listAssets } from '../api/assets'
-import { listTemplates } from '../api/catalogues'
+import { listTemplates } from '../api/catalogs'
 import type { Asset, AssetStatus, BrandView } from '../api/types'
 import { errorText } from '../shared/errors'
 import { Button, Field, FormDialog, Icon } from '../ui'

@@ -225,7 +225,7 @@ describe('the languages of a brief', () => {
   })
 
   it('treats an English variant as a language of its own when it is a translation, and the base tag alone as the base', () => {
-    expect(formLocales(draftOf({ translations: { 'en-GB': 'Colour', EN: 'again' } }))).toEqual(['en', 'en-GB'])
+    expect(formLocales(draftOf({ translations: { 'en-GB': 'Color', EN: 'again' } }))).toEqual(['en', 'en-GB'])
   })
 
   it('reads the headline of the base language from the message and of another from its translation', () => {

@@ -4,7 +4,7 @@
   {
    "id": "ember-hill-coffee",
    "name": "Ember Hill Coffee",
-   "mood": "speciality coffee roaster: warm, editorial",
+   "mood": "specialty coffee roaster: warm, editorial",
    "colors": {
     "primary": "#3B2417",
     "secondary": "#8A5A3B",
@@ -70,7 +70,7 @@
     "translations": {
      "fr-FR": "Les matins lents commencent ici"
     },
-    "objective": "Introduce the autumn single-origin and the espresso blend to speciality coffee buyers.",
+    "objective": "Introduce the autumn single-origin and the espresso blend to specialty coffee buyers.",
     "direction": "Editorial and calm: a large serif headline, plenty of empty space, warm earth tones, the product treated like a still life.",
     "products": [
      {
@@ -125,7 +125,7 @@
     "Inter",
     600
    ],
-   "imageStyle": "dynamic low-angle shot on a mountain trail, high contrast, motion blur in the background, saturated colour",
+   "imageStyle": "dynamic low-angle shot on a mountain trail, high contrast, motion blur in the background, saturated color",
    "voice": "Short, punchy, direct. Talks like a training partner at the foot of a climb.",
    "tone": "Energetic, bold, confident",
    "guidelines": "Big uppercase headlines. Diagonal energy. Lime accent only for the call to action and one key word.",
@@ -187,7 +187,7 @@
     "copy": {
      "en": {
       "eyebrow": "New season",
-      "subheadline": "Grip that holds on wet rock and a ride built for the last kilometre.",
+      "subheadline": "Grip that holds on wet rock and a ride built for the last kilometer.",
       "cta": "Find your pair",
       "legal": "Strideon is a fictional brand.",
       "badge": [
@@ -484,11 +484,11 @@
     "products": [
      {
       "name": "Original Oat Drink",
-      "description": "1 litre carton in cream with blue hand-drawn oat stalks and a smiling sun"
+      "description": "1 liter carton in cream with blue hand-drawn oat stalks and a smiling sun"
      },
      {
       "name": "Chocolate Oat Drink",
-      "description": "1 litre carton in chocolate brown with pink swirls and a cartoon oat character"
+      "description": "1 liter carton in chocolate brown with pink swirls and a cartoon oat character"
      }
     ],
     "copy": {
@@ -590,7 +590,7 @@
      },
      {
       "name": "Arcvelo X9 Gravel",
-      "description": "Dark graphite electric gravel bike with wide tyres, a suspension fork and an integrated front light"
+      "description": "Dark graphite electric gravel bike with wide tires, a suspension fork and an integrated front light"
      }
     ],
     "copy": {
@@ -639,7 +639,7 @@
    "imageStyle": "black glass reflections, gold highlights, dramatic single spotlight, luxury still life, deep shadows",
    "voice": "Hushed and certain. Speaks in short, elegant sentences.",
    "tone": "Luxurious, restrained, sensual",
-   "guidelines": "Centred layouts. Light serif headlines, small spaced capitals for the rest. Gold only as a thin detail. Never more than six words of headline.",
+   "guidelines": "Centered layouts. Light serif headlines, small spaced capitals for the rest. Gold only as a thin detail. Never more than six words of headline.",
    "approvedMessaging": [
     "Composed in Grasse",
     "Eau de Parfum"
@@ -684,7 +684,7 @@
      "it-IT": "Indossa la sera"
     },
     "objective": "Present the two evening fragrances for the gifting season.",
-    "direction": "Luxurious and still: centred composition, a light serif headline in small capitals, deep dark ground, one thin gold line.",
+    "direction": "Luxurious and still: centered composition, a light serif headline in small capitals, deep dark ground, one thin gold line.",
     "products": [
      {
       "name": "Nuit Orvane Eau de Parfum",
@@ -738,10 +738,10 @@
     "Outfit",
     700
    ],
-   "imageStyle": "bright candy colours, splashes of milk, flying confetti, high key lighting, toy-like look",
+   "imageStyle": "bright candy colors, splashes of milk, flying confetti, high key lighting, toy-like look",
    "voice": "Excited and simple, written for parents to read aloud. Short words, lots of fun.",
    "tone": "Bright, silly, upbeat",
-   "guidelines": "Big round letters, tilted headlines, stars and confetti. Always show the cereal as colourful and crunchy. Mention whole grain once.",
+   "guidelines": "Big round letters, tilted headlines, stars and confetti. Always show the cereal as colorful and crunchy. Mention whole grain once.",
    "approvedMessaging": [
     "Whole grain",
     "Crunchy in milk"
@@ -785,12 +785,12 @@
     "translations": {
      "pt-PT": "Pequeno-almoço em órbita!"
     },
-    "objective": "Win the kids cereal shelf with two new flavours.",
-    "direction": "Bright and bouncy: huge tilted rounded headline, confetti and stars, saturated candy colours, the box big in the frame.",
+    "objective": "Win the kids cereal shelf with two new flavors.",
+    "direction": "Bright and bouncy: huge tilted rounded headline, confetti and stars, saturated candy colors, the box big in the frame.",
     "products": [
      {
       "name": "Zoomy Loops Fruity",
-      "description": "500 g cereal box with a rainbow ring graphic and a smiling comet mascot, showing colourful fruit loops"
+      "description": "500 g cereal box with a rainbow ring graphic and a smiling comet mascot, showing colorful fruit loops"
      },
      {
       "name": "Choco Comets",
@@ -800,7 +800,7 @@
     "copy": {
      "en": {
       "eyebrow": "Now with more crunch",
-      "subheadline": "Whole grain loops in fruity colours that stay crunchy in milk.",
+      "subheadline": "Whole grain loops in fruity colors that stay crunchy in milk.",
       "cta": "Blast off",
       "legal": "Zoomy Loops is a fictional brand. Part of a balanced breakfast.",
       "badge": [

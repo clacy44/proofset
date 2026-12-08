@@ -128,13 +128,13 @@ class RedactSecretsTest {
 
     @Test
     fun `the word bearer before a long word, and a word that begins sk-, are not held as keys unless they hold a digit`() {
-        assertFalse(holdsKey("a standard bearer carrying the brand colours", emptyList()))
+        assertFalse(holdsKey("a standard bearer carrying the brand colors", emptyList()))
         assertFalse(holdsKey("sk-etchy hand drawn lines", emptyList()))
         assertFalse(holdsKey("a bearer of good news", emptyList()))
         assertFalse(holdsKey("risk-based task-list desk-top", emptyList()))
         // A token with a digit is still one, and so is the configured key whatever its shape.
         assertTrue(holdsKey("Bearer abcdEFGH12345678", emptyList()))
-        assertTrue(holdsKey("a standard bearer carrying2 the brand colours", emptyList()))
+        assertTrue(holdsKey("a standard bearer carrying2 the brand colors", emptyList()))
         assertTrue(holdsKey("sk-ab12", emptyList()))
         assertTrue(holdsKey("sk-proj-****wxyz9", emptyList()))
         assertTrue(holdsKey("the bearer carrying the ledger-Q7x9-notashape key", listOf("ledger-Q7x9-notashape")))
@@ -147,8 +147,8 @@ class RedactSecretsTest {
     @Test
     fun `what is shown has the same words removed as before, digit or none, and only what is refused outright is narrowed`() {
         assertEquals(
-            "a standard [key removed] the brand colours",
-            cleaned("a standard bearer carrying the brand colours")
+            "a standard [key removed] the brand colors",
+            cleaned("a standard bearer carrying the brand colors")
         )
         assertEquals("[key removed] hand drawn lines", cleaned("sk-etchy hand drawn lines"))
     }

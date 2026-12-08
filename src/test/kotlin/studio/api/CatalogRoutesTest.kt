@@ -43,7 +43,7 @@ class CatalogRoutesTest {
     lateinit var dir: Path
 
     @Test
-    fun `templates and fonts are answered from the catalogue`() = testApplication {
+    fun `templates and fonts are answered from the catalog`() = testApplication {
         application { studioModule(testApp(dir)) }
         val templates = studioJson.decodeFromString<List<TemplateInfo>>(client.getText("/api/templates"))
         assertEquals(listOf("diagonal", "orbit", "arch", "fullbleed"), templates.map { it.id })
@@ -54,7 +54,7 @@ class CatalogRoutesTest {
     }
 
     @Test
-    fun `the default catalogue is the pipeline's template catalogue, every standard design in its order`() {
+    fun `the default catalog is the pipeline's template catalog, every standard design in its order`() {
         val found = shippedTemplates()
         assertEquals(builtInTemplateIds, found.map { it.id })
         assertTrue(found.all { it.name.isNotBlank() && it.description.isNotBlank() && it.categories.isNotEmpty() })

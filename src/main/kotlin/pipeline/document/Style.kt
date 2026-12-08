@@ -37,7 +37,7 @@ data class GradientStop(
     val opacity: Double = 1.0
 )
 
-/** Width in px, centred on the edge. */
+/** Width in px, centered on the edge. */
 @Serializable
 data class Stroke(
     val color: ColorRef,
@@ -45,7 +45,7 @@ data class Stroke(
 )
 
 /**
- * One line of a text in another colour: the first or the last of the lines with words that the text is set in
+ * One line of a text in another color: the first or the last of the lines with words that the text is set in
  * (DrawText.kt, accentLineIndex).
  */
 @Serializable
@@ -70,8 +70,8 @@ data class Shadow(
 )
 
 /**
- * How a picture is toned before it is drawn: none leaves its colours, mono turns it to greys, tinted lays a colour over
- * the greys, deep turns it to greys that are darker and stronger in contrast than mono's, so that a light backdrop
+ * How a picture is toned before it is drawn: none leaves its colors, mono turns it to grays, tinted lays a color over
+ * the grays, deep turns it to grays that are darker and stronger in contrast than mono's, so that a light backdrop
  * reads as a dark photograph (ImageTone.kt in the renderer).
  */
 @Serializable
@@ -82,11 +82,11 @@ enum class ToneMode {
     @SerialName("deep") DEEP,
 }
 
-/** The share, in 100, of the tint colour that a tinted picture shows over its greys when the tone does not say. */
+/** The share, in 100, of the tint color that a tinted picture shows over its grays when the tone does not say. */
 const val DEFAULT_TONE_AMOUNT = 70
 
 /**
- * The tone of a picture. [tint] is the colour a tinted picture is laid over with, [amount] its share in 100 (0 to 100);
+ * The tone of a picture. [tint] is the color a tinted picture is laid over with, [amount] its share in 100 (0 to 100);
  * a mono or a plain picture has no use for either.
  */
 @Serializable

@@ -8,7 +8,7 @@ const sources = {
 }
 
 describe('collectTargets', () => {
-  it('has the edges and centre lines of the artboard', () => {
+  it('has the edges and center lines of the artboard', () => {
     const t = collectTargets({ ...sources, safeArea: undefined, layers: [] })
     expect(t.filter((x) => x.axis === 'x').map((x) => x.value)).toEqual([0, 500, 1000])
     expect(t.filter((x) => x.axis === 'y').map((x) => x.value)).toEqual([0, 400, 800])
@@ -22,7 +22,7 @@ describe('collectTargets', () => {
         .sort((a, b) => a - b)
     ).toEqual([50, 50, 750, 950])
   })
-  it('adds the edges and centres of other layers', () => {
+  it('adds the edges and centers of other layers', () => {
     const t = collectTargets({ ...sources, safeArea: undefined })
     expect(t.filter((x) => x.kind === 'layer' && x.axis === 'x').map((x) => x.value)).toEqual([300, 350, 400])
   })
@@ -37,7 +37,7 @@ describe('snapRect', () => {
     expect(r.lines.some((l) => l.axis === 'x' && l.value === 0 && l.kind === 'artboard')).toBe(true)
   })
 
-  it('snaps the centre to the centre line', () => {
+  it('snaps the center to the center line', () => {
     const r = snapRect({ x: 458, y: 100, width: 80, height: 40 }, targets, 6)
     expect(r.dx).toBe(2)
     expect(r.lines.some((l) => l.value === 500)).toBe(true)

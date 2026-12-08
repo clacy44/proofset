@@ -49,13 +49,13 @@ export function ListItem({ children }: { children: ReactNode }) {
 }
 
 export interface RowSwatchProps {
-  /** Any CSS colour, from a brand kit: it is the one place a literal colour is allowed, because it is the data. */
+  /** Any CSS color, from a brand kit: it is the one place a literal color is allowed, because it is the data. */
   color: string
-  /** Names the colour for assistive technology; leave out when the row's title already does. */
+  /** Names the color for assistive technology; leave out when the row's title already does. */
   label?: string
 }
 
-/** A round colour chip for the leading slot of a row. */
+/** A round color chip for the leading slot of a row. */
 export function RowSwatch({ color, label }: RowSwatchProps) {
   return (
     <span

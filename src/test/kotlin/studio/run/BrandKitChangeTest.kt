@@ -35,8 +35,8 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * What a saved change to a brand kit does to the creatives that exist (R7). A creative keeps brand colours as
- * references ("brand:accent"), so a colour change reaches its picture with nothing to rebuild; a font change does not,
+ * What a saved change to a brand kit does to the creatives that exist (R7). A creative keeps brand colors as
+ * references ("brand:accent"), so a color change reaches its picture with nothing to rebuild; a font change does not,
  * because the weight a face is drawn in and the width of a button are written into the document when it is built, so
  * the kit's save lays the brand's creatives out again, as a logo change does, keeping what was edited by hand.
  */
@@ -70,7 +70,7 @@ class BrandKitChangeTest {
     )
 
     @Test
-    fun `a kit's colour change reaches the picture of an existing creative and leaves its document as it was, so a rebuild finds nothing to change`() = testApplication {
+    fun `a kit's color change reaches the picture of an existing creative and leaves its document as it was, so a rebuild finds nothing to change`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
         client.build(GOLDEN, listOf(SQUARE_ES))
@@ -79,7 +79,7 @@ class BrandKitChangeTest {
         assertEquals(
             "brand:accent",
             documentBefore.layer("sun").getValue("fill").jsonObject.str("color"),
-            "the document names the brand colour, not its value"
+            "the document names the brand color, not its value"
         )
 
         client.changeKit { brand ->
@@ -98,12 +98,12 @@ class BrandKitChangeTest {
         )
         val (second, pictureAfter) = client.getBytes("$SQUARE_ES_PATH/render.png")
         assertNotEquals(first.headers["ETag"], second.headers["ETag"])
-        assertTrue(!pictureBefore.contentEquals(pictureAfter), "the picture is drawn in the new colours")
+        assertTrue(!pictureBefore.contentEquals(pictureAfter), "the picture is drawn in the new colors")
         app.documentService.rebuildKeys(app.campaigns.require(GOLDEN), listOf(square))
         assertEquals(
             1L,
             app.documents.read(GOLDEN, square)!!.revision,
-            "a manual rebuild after the colour change writes nothing"
+            "a manual rebuild after the color change writes nothing"
         )
     }
 

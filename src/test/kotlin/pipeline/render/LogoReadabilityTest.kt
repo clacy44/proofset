@@ -44,7 +44,7 @@ class LogoReadabilityTest {
     private val tokens = migasolTokens
 
     @Test
-    fun `the ink of a wordmark with no background is its colour, and it carries no ground of its own`() {
+    fun `the ink of a wordmark with no background is its color, and it carries no ground of its own`() {
         val ink = assertNotNull(logoInkOf(wordmark(dark)))
         assertFalse(ink.carriesGround)
         assertEquals(1, ink.shares.size)
@@ -66,13 +66,13 @@ class LogoReadabilityTest {
     }
 
     @Test
-    fun `a very large logo is read on a grid and gives the same colours`() {
+    fun `a very large logo is read on a grid and gives the same colors`() {
         val ink = assertNotNull(logoInkOf(wordmark(orange, 4000, 4000)))
         assertEquals(orange, ink.shares.single().color)
     }
 
     @Test
-    fun `a wordmark in the colour of its ground is not seen, and on a light ground it is`() {
+    fun `a wordmark in the color of its ground is not seen, and on a light ground it is`() {
         val ink = assertNotNull(logoInkOf(wordmark(dark)))
         assertEquals(0.0, seenShare(ink, dark), 1e-9)
         assertEquals(1.0, seenShare(ink, cream), 1e-9)
@@ -99,7 +99,7 @@ class LogoReadabilityTest {
     }
 
     @Test
-    fun `the page and a panel are flat grounds, and a panel over half the box gives both colours`() {
+    fun `the page and a panel are flat grounds, and a panel over half the box gives both colors`() {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#102030"))
         assertEquals(
             listOf(Color(0x10, 0x20, 0x30)),
@@ -111,7 +111,7 @@ class LogoReadabilityTest {
     }
 
     @Test
-    fun `a panel with a colour of the brand is read through the brand's tokens`() {
+    fun `a panel with a color of the brand is read through the brand's tokens`() {
         val panel = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("brand:primary"))
         assertEquals(
             listOf(tokens.colors.getValue("primary")),
@@ -183,7 +183,7 @@ class LogoReadabilityTest {
     }
 
     @Test
-    fun `the kit's logo colours are read from its pictures`() {
+    fun `the kit's logo colors are read from its pictures`() {
         val ink = assertNotNull(tokens.logoInks[LogoVariant.PRIMARY])
         assertTrue(ink.carriesGround, "the MigaSol logo is a badge with its own cream ground")
     }

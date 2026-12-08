@@ -343,7 +343,7 @@ class SplitMediaTest {
     }
 
     @Test
-    fun `the designer is shown a plain backdrop as a pack shot of the cut-out on the backdrop's colour, labelled with the cut-out`() = testApplication {
+    fun `the designer is shown a plain backdrop as a pack shot of the cut-out on the backdrop's color, labeled with the cut-out`() = testApplication {
         val app = realApp(dir)
         app.unsplit()
         app.unsplit(productId = SYRUP)
@@ -360,7 +360,7 @@ class SplitMediaTest {
 
         val look = app.designLook(app.layoutContext(GOLDEN), send = true, PictureLocating(locator, {}, { false }))
         val picture = look.pictures.first()
-        assertEquals(cutout.id, picture.assetId, "the picture is labelled with the cut-out")
+        assertEquals(cutout.id, picture.assetId, "the picture is labeled with the cut-out")
         assertEquals(PictureKind.PACK_SHOT, picture.facts.kind)
         val surface = resolveColor("brand:surface", app.renderContexts.forBrand("migasol").tokens)
         val drawn = assertNotNull(
@@ -377,7 +377,7 @@ class SplitMediaTest {
         val corner = Color(drawn.getRGB(2, 2))
         assertTrue(listOf(corner.red - surface.red, corner.green - surface.green, corner.blue - surface.blue).all { abs(it) <= 2 }, "the corner is the backdrop: $corner")
         val ground = assertNotNull(picture.facts.ground)
-        assertTrue(listOf(ground.red - surface.red, ground.green - surface.green, ground.blue - surface.blue).all { abs(it) <= 2 }, "the ground is the backdrop's colour: $ground against $surface")
+        assertTrue(listOf(ground.red - surface.red, ground.green - surface.green, ground.blue - surface.blue).all { abs(it) <= 2 }, "the ground is the backdrop's color: $ground against $surface")
         assertEquals(Frac(CUT_X / 1254.0, CUT_Y / 1254.0, CUT_WIDTH / 1254.0, CUT_HEIGHT / 1254.0), picture.facts.subject)
         assertEquals(CANVAS to CANVAS, picture.facts.width to picture.facts.height)
         assertEquals(

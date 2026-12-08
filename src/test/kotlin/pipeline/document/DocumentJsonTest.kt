@@ -331,10 +331,10 @@ class DocumentJsonTest {
     }
 
     @Test
-    fun `colour strings must be hex or a known brand token`() {
-        assertRejected(doc(text(color = "red")), "colour \"red\"")
-        assertRejected(doc(text(color = "#12345")), "colour")
-        assertRejected(doc(text(color = "brand:purple")), "colour")
+    fun `color strings must be hex or a known brand token`() {
+        assertRejected(doc(text(color = "red")), "color \"red\"")
+        assertRejected(doc(text(color = "#12345")), "color")
+        assertRejected(doc(text(color = "brand:purple")), "color")
         assertRejected(
             doc(text(), artboard = Artboard(100, 100, "#GGGGGG", Insets(0.0, 0.0, 0.0, 0.0))),
             "artboard background"

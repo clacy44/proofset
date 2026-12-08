@@ -31,7 +31,7 @@ data class CheckResult(
 
 /**
  * Runs the two pixel checks on a finished creative: the logo is where the document drew it and unchanged, and the
- * brand's accent colour appears in the picture. [logoBox] is the logo's drawn rectangle in the image (a Rectangle is
+ * brand's accent color appears in the picture. [logoBox] is the logo's drawn rectangle in the image (a Rectangle is
  * accepted; the renderer's own metrics are fractional, and the check wants them as they are), or null when the document
  * has no logo to look at. [logo] is the picture of the logo variant the document draws, which is the brand's primary
  * logo unless the layout used another. [ground] is the same document drawn without the logo, at the scale of [image]:
@@ -94,7 +94,7 @@ private fun logoPresent(
         matches,
         // A pass says what is true in plain words; the measured sentence is kept for a failure, and the numbers stay in
         // measured and limit.
-        if (matches) "the logo matches the brand kit" else "logo differs by ${mean.format(1)} per colour channel (allows ${LOGO_MAX_DIFFERENCE.format(1)})",
+        if (matches) "the logo matches the brand kit" else "logo differs by ${mean.format(1)} per color channel (allows ${LOGO_MAX_DIFFERENCE.format(1)})",
         measured = mean.format(1), limit = LOGO_MAX_DIFFERENCE.format(1)
     )
 }
@@ -140,7 +140,7 @@ private fun brandColorUsed(image: BufferedImage, brand: BrandKit): CheckResult {
         "brand_color_used",
         used,
         // Two decimals here: the limit is 0.02, which one decimal would print as 0.0.
-        if (used) "the brand's accent colour is used" else "accent colour covers ${percent.format(2)} percent of the image (needs ${ACCENT_MIN_PERCENT.format(2)})",
+        if (used) "the brand's accent color is used" else "accent color covers ${percent.format(2)} percent of the image (needs ${ACCENT_MIN_PERCENT.format(2)})",
         measured = percent.format(2), limit = ACCENT_MIN_PERCENT.format(2)
     )
 }

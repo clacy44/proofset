@@ -329,7 +329,7 @@ class HeroGenerationTest {
         // This provider takes a reference and no photograph is chosen, so the brand's logo goes with the prompt, which
         // keeps its framing and closing sentences.
         assertEquals(heroPromptFrom("Only this scene.", AspectRatio.SQUARE, PromptReference.LOGO), prompt)
-        assertTrue(prompt.contains("Composition: product centred") && prompt.endsWith("Add no other text, lettering or watermarks."))
+        assertTrue(prompt.contains("Composition: product centered") && prompt.endsWith("Add no other text, lettering or watermarks."))
     }
 
     @Test
@@ -480,7 +480,7 @@ class HeroGenerationTest {
     }
 
     @Test
-    fun `the product alone with the logo as the reference is asked for on a key colour away from the logo's colours`() = testApplication {
+    fun `the product alone with the logo as the reference is asked for on a key color away from the logo's colors`() = testApplication {
         val key = 0x00B140
         val provider = RecordingProvider(usesReference = true, answer = { productOn(0xE6007E) })
         val app = providerApp(dir) { provider }
@@ -493,13 +493,13 @@ class HeroGenerationTest {
             .getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product&provider=gemini")
             .str("fullPrompt")
         assertTrue(preview.startsWith("The attached image is the brand's logo. "), preview)
-        assertContains(preview, "one pure colour, magenta (#E6007E)")
+        assertContains(preview, "one pure color, magenta (#E6007E)")
         assertTrue(preview.endsWith(" Add no other text, lettering or watermarks."), preview)
         assertContains(
             client
                 .getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product")
                 .str("fullPrompt"),
-            "one pure colour, green (#00B140)"
+            "one pure color, green (#00B140)"
         )
 
         val job = app.awaitJob(client.start(request(count = 1, extra = withProduct)).bodyAsText().obj().str("jobId"))
@@ -515,7 +515,7 @@ class HeroGenerationTest {
     private val withBackdrop = ",\"purpose\":\"background\""
     private val purposeSentence = "The \"purpose\" must be hero, background or product."
     private val backdropFromPhoto = "The attached photograph shows a product in its setting. " +
-        "Make the same setting with the product taken away: the same place, surfaces, light, colours, camera angle and framing, with nothing standing where the product stood."
+        "Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and framing, with nothing standing where the product stood."
     private val backdropFromPhotoClosing = "Composition: the framing of the attached photograph, with no product, no people and no new object. No text, lettering, logos or watermarks anywhere in the image."
 
     @Test
@@ -597,7 +597,7 @@ class HeroGenerationTest {
                 "MigaSol Classic Pancake Mix hero (1:1) candidate 1",
                 asset.name
             )
-            assertTrue(asset.provenance.prompt!!.contains("Composition: product centred"), "the hero prompt")
+            assertTrue(asset.provenance.prompt!!.contains("Composition: product centered"), "the hero prompt")
             assertFalse(job.events.single { it.type == "heroStarted" }.data!!.containsKey("purpose"))
         }
     }
@@ -692,7 +692,7 @@ class HeroGenerationTest {
 
     /**
      * A flat 512 x 512 picture of [ground] with a 120 x 200 block of [block] in the middle, as PNG: a product alone on
-     * a key colour.
+     * a key color.
      */
     private fun productOn(
         ground: Int,
@@ -708,7 +708,7 @@ class HeroGenerationTest {
         return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
     }
 
-    /** Bars of two colours across the whole picture: no ground to remove. */
+    /** Bars of two colors across the whole picture: no ground to remove. */
     private fun stripes(): ByteArray {
         val image = BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB)
         for (x in 0 until 512) for (y in 0 until 512) image.setRGB(x, y, if ((x / 8) % 2 == 0) 0x101010 else 0xF0F0F0)
@@ -736,7 +736,7 @@ class HeroGenerationTest {
         val prompt = gemini.prompts.single()
         assertEquals(preview.str("fullPrompt"), prompt, "the preview is the prompt the provider is sent")
         assertTrue(prompt.startsWith("The attached photograph shows the product.") && prompt.contains(creative) && prompt.contains("Composition: the product alone, whole and upright"), prompt)
-        assertTrue(Regex("one pure colour, (green|blue|magenta) \\(#[0-9A-F]{6}\\), lit evenly").containsMatchIn(prompt), prompt)
+        assertTrue(Regex("one pure color, (green|blue|magenta) \\(#[0-9A-F]{6}\\), lit evenly").containsMatchIn(prompt), prompt)
         assertEquals(listOf(true), gemini.references.toList())
 
         val asset = app.assets.require(job.events.single { it.type == "candidateSaved" }.field("assetId")!!)
@@ -764,7 +764,7 @@ class HeroGenerationTest {
     }
 
     /**
-     * The facts of [asset] describe the standard frame of aspect [aspect]: centred, [tallShare] of the canvas height
+     * The facts of [asset] describe the standard frame of aspect [aspect]: centered, [tallShare] of the canvas height
      * (or 0.80 of its width when that is wider), base at 0.86.
      */
     private fun assertStandardFrame(
@@ -777,7 +777,7 @@ class HeroGenerationTest {
         val w = asset.file.width
         val h = asset.file.height
         assertTrue(abs(facts.canvasWidth.toDouble() / facts.canvasHeight - aspect) < 0.01, "canvas ${facts.canvasWidth} x ${facts.canvasHeight} has the aspect ${facts.canvasWidth.toDouble() / facts.canvasHeight}, not $aspect")
-        assertTrue(abs(facts.x + w / 2.0 - facts.canvasWidth / 2.0) <= 1.0, "centred across: x ${facts.x}, width $w, canvas ${facts.canvasWidth}")
+        assertTrue(abs(facts.x + w / 2.0 - facts.canvasWidth / 2.0) <= 1.0, "centered across: x ${facts.x}, width $w, canvas ${facts.canvasWidth}")
         assertTrue(abs((facts.y + h).toDouble() / facts.canvasHeight - 0.86) < 0.005, "the base stands at ${(facts.y + h).toDouble() / facts.canvasHeight}")
         tallShare?.let { assertTrue(abs(h.toDouble() / facts.canvasHeight - it) < 0.005, "the height is ${h.toDouble() / facts.canvasHeight} of the canvas, not $it") }
         wideShare?.let { assertTrue(abs(w.toDouble() / facts.canvasWidth - it) < 0.005, "the width is ${w.toDouble() / facts.canvasWidth} of the canvas, not $it") }
@@ -847,16 +847,16 @@ class HeroGenerationTest {
     }
 
     @Test
-    fun `the colour a product is asked for on is the one of green, blue and magenta furthest from the colours of its own picture, and green when it has none`() = testApplication {
+    fun `the color a product is asked for on is the one of green, blue and magenta furthest from the colors of its own picture, and green when it has none`() = testApplication {
         val app = providerApp(dir) { FakeGenerator(usesReference = true) }
         application { studioModule(app) }
         val c = app.campaigns.require(GOLDEN)
-        fun colourOfPrompt(media: ProductMedia): String {
+        fun colorOfPrompt(media: ProductMedia): String {
             app.campaigns.write(c.copy(media = c.media + ("hot-cake-mix" to media)))
             val prompt = runBlocking { client
                 .getJson("/api/campaigns/$GOLDEN/prompt?productId=hot-cake-mix&shape=1:1&purpose=product")
                 .str("fullPrompt") }
-            return Regex("one pure colour, (\\w+) \\((#[0-9A-F]{6})\\)")
+            return Regex("one pure color, (\\w+) \\((#[0-9A-F]{6})\\)")
                 .find(prompt)!!
                 .groupValues
                 .drop(1)
@@ -867,17 +867,17 @@ class HeroGenerationTest {
             inspectImage(productOn(rgb, rgb)),
             Provenance(origin = AssetOrigin.UPLOADED, createdAt = "2026-01-01T00:00:00Z")
         ).id
-        assertEquals("green #00B140", colourOfPrompt(ProductMedia()))
+        assertEquals("green #00B140", colorOfPrompt(ProductMedia()))
         assertEquals(
             "magenta #E6007E",
-            colourOfPrompt(ProductMedia(referenceAssetId = pictureOf(0x00B140, AssetKind.REFERENCE)))
+            colorOfPrompt(ProductMedia(referenceAssetId = pictureOf(0x00B140, AssetKind.REFERENCE)))
         )
-        assertEquals("green #00B140", colourOfPrompt(ProductMedia(heroAssetId = pictureOf(0xE6007E, AssetKind.HERO))))
-        assertEquals("magenta #E6007E", colourOfPrompt(ProductMedia(heroAssetId = pictureOf(0x0047BB, AssetKind.HERO))))
+        assertEquals("green #00B140", colorOfPrompt(ProductMedia(heroAssetId = pictureOf(0xE6007E, AssetKind.HERO))))
+        assertEquals("magenta #E6007E", colorOfPrompt(ProductMedia(heroAssetId = pictureOf(0x0047BB, AssetKind.HERO))))
         // The reference photograph is the one asked, not the hero: a green hero with a magenta reference gives green.
         assertEquals(
             "green #00B140",
-            colourOfPrompt(
+            colorOfPrompt(
                 ProductMedia(
                     heroAssetId = pictureOf(0x00B140, AssetKind.HERO),
                     referenceAssetId = pictureOf(0xE6007E, AssetKind.REFERENCE)
@@ -894,9 +894,9 @@ class HeroGenerationTest {
         assertEquals("Fizz.", productCreative(product.copy(description = "")))
         val prompt = productAlonePromptFrom("Fizz. A drink.", "green", "#00B140")
         assertEquals(
-            "Fizz. A drink. Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, " +
-                "on a flat background of one pure colour, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, " +
-                "no reflection, no props and no other object. Use that colour nowhere on the product. No text, lettering, logos or watermarks anywhere in the image.",
+            "Fizz. A drink. Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, " +
+                "on a flat background of one pure color, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, " +
+                "no reflection, no props and no other object. Use that color nowhere on the product. No text, lettering, logos or watermarks anywhere in the image.",
             prompt
         )
     }

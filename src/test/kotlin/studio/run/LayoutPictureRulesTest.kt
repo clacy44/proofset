@@ -340,7 +340,7 @@ class LayoutPictureRulesTest {
         val expected = mapOf(
             "real-2026-12-06-picture-lead" to "tall picture (Half-page 300x600): the product is cut at the bottom (20% of its height is out of view)",
             "real-2026-12-06-word-lead" to "portrait picture (Portrait social 1080x1350): the product is drawn at 25.5% of the artboard; it needs at least 28%",
-            "real-2026-12-06-colour-frame" to "tall picture (Half-page 300x600): the product is cut at the bottom (11% of its height is out of view)"
+            "real-2026-12-06-color-frame" to "tall picture (Half-page 300x600): the product is cut at the bottom (11% of its height is out of view)"
         )
         for ((file, sentence) in expected) {
             testApplication {

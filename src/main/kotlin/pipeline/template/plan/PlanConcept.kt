@@ -4,8 +4,8 @@ import io.github.clacy44.creative.pipeline.render.BrandTokens
 import java.awt.Color
 
 /**
- * What one candidate of a request is asked to make: its own [family] (the plan's "type"), the colour [wordsOn] that the
- * words sit on in all five shapes, the colour of the [button], and a [brief] of two sentences, the family's and the
+ * What one candidate of a request is asked to make: its own [family] (the plan's "type"), the color [wordsOn] that the
+ * words sit on in all five shapes, the color of the [button], and a [brief] of two sentences, the family's and the
  * position's. Three candidates of one request are given three concepts, so that they differ by construction and not by
  * chance. The [id] is the family and the position, for example "arch-1". The [motif] and the [ground] are two more axes
  * on which the three differ (PlanAxes.kt); null asks for neither. The [typeSet] is the look of the type that the
@@ -44,7 +44,7 @@ private val familyWithoutPicture = listOf(PlanType.ARCH, PlanType.DIAGONAL, Plan
 internal fun familyOrderOf(kind: PictureKind?): List<PlanType> = kind?.let { familyOrder.getValue(it) } ?: familyWithoutPicture
 
 /**
- * The colours the words of a family may sit on, best first: a light page for arch and orbit, a block of colour for
+ * The colors the words of a family may sit on, best first: a light page for arch and orbit, a block of color for
  * diagonal and fullbleed.
  */
 internal val wordsOnPreference = mapOf(
@@ -56,9 +56,9 @@ internal val wordsOnPreference = mapOf(
 
 private val familySentence = mapOf(
     PlanType.ARCH to "A light page; the photograph stands whole in a tall arch window, the decoration of your motif rises behind it, and a badge, where the campaign has badge words, sits on the arch's shoulder.",
-    PlanType.DIAGONAL to "A block of colour carries the words and meets the photograph along a slanted edge, drawn over the photograph's edge in the block's colour: a slantUp, a slantDown or a bottom corner (cornerBottomLeft, cornerBottomRight) where the block lies below the photograph, a cornerTopLeft or cornerTopRight where it lies above it, a corner where it lies beside it. A thin accent band runs beside the slanted edge.",
+    PlanType.DIAGONAL to "A block of color carries the words and meets the photograph along a slanted edge, drawn over the photograph's edge in the block's color: a slantUp, a slantDown or a bottom corner (cornerBottomLeft, cornerBottomRight) where the block lies below the photograph, a cornerTopLeft or cornerTopRight where it lies above it, a corner where it lies beside it. A thin accent band runs beside the slanted edge.",
     PlanType.ORBIT to "The photograph in a round window on a calm ground, the decoration of your motif around it; the words beside or below it.",
-    PlanType.FULLBLEED to "The photograph covers most of the artboard; the words sit on a block or a fade of one colour that keeps clear of the product."
+    PlanType.FULLBLEED to "The photograph covers most of the artboard; the words sit on a block or a fade of one color that keeps clear of the product."
 )
 
 private val positionSentence = listOf(
@@ -74,7 +74,7 @@ private fun hexOf(role: Role, tokens: BrandTokens): Color? = tokens.colors[role.
  * these lists, it is added last, because it is the family's plain type and a candidate is given it only when nothing
  * else is offered or left.
  */
-private val typeSetNeighbours = mapOf(
+private val typeSetNeighbors = mapOf(
     TypeSet.POSTER to listOf(TypeSet.POSTER, TypeSet.CAPS, TypeSet.KICKER, TypeSet.EDITORIAL),
     TypeSet.EDITORIAL to listOf(TypeSet.EDITORIAL, TypeSet.KICKER, TypeSet.CAPS, TypeSet.POSTER),
     TypeSet.KICKER to listOf(TypeSet.KICKER, TypeSet.EDITORIAL, TypeSet.POSTER, TypeSet.CAPS),
@@ -96,7 +96,7 @@ internal val typeSetOfMotif = mapOf(
  * The type sets a candidate of [motif] takes in [round], best first: its motif's own set and the sets next to it,
  * turned left by one place for each round, and classic last.
  */
-internal fun typeSetPreference(motif: PlanMotif, round: Int): List<TypeSet> = typeSetNeighbours.getValue(
+internal fun typeSetPreference(motif: PlanMotif, round: Int): List<TypeSet> = typeSetNeighbors.getValue(
     typeSetOfMotif.getValue(motif)
 ).rotatedLeft(round) + TypeSet.CLASSIC
 
@@ -157,7 +157,7 @@ private fun motifsOfRound(order: List<PlanType>, count: Int, round: Int): List<P
 internal fun planTypeWord(type: PlanType): String = type.name.lowercase()
 
 /**
- * What the job tells when candidate [index] is asked for: its family and the colour its words sit on, with the right
+ * What the job tells when candidate [index] is asked for: its family and the color its words sit on, with the right
  * article ("an arch design", "a diagonal design").
  */
 fun PlanConcept.startedSentence(index: Int): String {
@@ -171,26 +171,26 @@ fun PlanConcept.startedSentence(index: Int): String {
 private fun <T> List<T>.rotatedLeft(places: Int): List<T> = if (isEmpty()) this else (places % size).let { drop(it) + take(it) }
 
 /**
- * The colours the words of the candidate with running number [running] may sit on: its family's preference, rotated
+ * The colors the words of the candidate with running number [running] may sit on: its family's preference, rotated
  * left once for each time the cycle of families has come back to it.
  */
 private fun wordsOnPreferenceOf(running: Int, order: List<PlanType>): List<Role> =
     wordsOnPreference.getValue(order[running % order.size]).rotatedLeft(running / order.size)
 
 /**
- * Whether each of the candidates whose preferences are [later] can still be given a colour of its own list that is not
- * in [taken] and not the colour of an earlier one of them.
+ * Whether each of the candidates whose preferences are [later] can still be given a color of its own list that is not
+ * in [taken] and not the color of an earlier one of them.
  */
-private fun canColourAll(later: List<List<Role>>, tokens: BrandTokens, taken: List<Color>): Boolean =
-    later.isEmpty() || later.first().any { role -> hexOf(role, tokens)?.let { it !in taken && canColourAll(later.drop(1), tokens, taken + it) } ?: false }
+private fun canColorAll(later: List<List<Role>>, tokens: BrandTokens, taken: List<Color>): Boolean =
+    later.isEmpty() || later.first().any { role -> hexOf(role, tokens)?.let { it !in taken && canColorAll(later.drop(1), tokens, taken + it) } ?: false }
 
 /**
  * The grounds a candidate of [family] that has gone round [turns] times may take, best first: the family's preference
  * list rotated left by [turns] places, and for a pack shot without the tinted ground, because a dark tint laid at low
- * opacity over a product photographed on a plain light ground turns that ground a muddy grey; a product on its own
+ * opacity over a product photographed on a plain light ground turns that ground a muddy gray; a product on its own
  * backdrop takes only the windowed, flat and tinted grounds: faded and split ask for a photograph too large to keep the
- * product whole beside the words. Its tinted ground is the photograph toned in the background colour (a tone, not a
- * panel), which leaves the product's own cut-out in its colours. A family takes only the grounds that do not contradict
+ * product whole beside the words. Its tinted ground is the photograph toned in the background color (a tone, not a
+ * panel), which leaves the product's own cut-out in its colors. A family takes only the grounds that do not contradict
  * it ([groundsOfFamily]).
  */
 private fun groundsOf(family: PlanType, turns: Int, kind: PictureKind): List<PlanGround> =
@@ -221,14 +221,14 @@ private fun distinctGrounds(lists: List<List<PlanGround>>, taken: List<PlanGroun
     }
 
 /**
- * The colour under the words of a candidate whose own rotated list is [preference] and whose later candidates' lists
- * are [later]: the first role of the list whose colour is not in [taken] and that leaves every later candidate a colour
- * of its own list; where no role does both, the first role whose colour is not taken, and where every colour of the
+ * The color under the words of a candidate whose own rotated list is [preference] and whose later candidates' lists
+ * are [later]: the first role of the list whose color is not in [taken] and that leaves every later candidate a color
+ * of its own list; where no role does both, the first role whose color is not taken, and where every color of the
  * list is taken, the first role of the list.
  */
 private fun wordsOnFor(preference: List<Role>, later: List<List<Role>>, tokens: BrandTokens, taken: List<Color>): Role {
     val free = preference.filter { role -> hexOf(role, tokens)?.let { it !in taken } ?: false }
-    val leavesRoom = free.firstOrNull { role -> hexOf(role, tokens)?.let { canColourAll(later, tokens, taken + it) } ?: false }
+    val leavesRoom = free.firstOrNull { role -> hexOf(role, tokens)?.let { canColorAll(later, tokens, taken + it) } ?: false }
     return leavesRoom ?: free.firstOrNull() ?: preference.first()
 }
 
@@ -254,12 +254,12 @@ private fun positionTurn(round: Int, cycle: Int): Int = if (cycle % positionSent
  * n-th of the order for its kind (round again past its length) and its position sentence the n-th of the sentences
  * (round again past three; [positionTurn] moves it on where the cycle of families is a multiple of three). Each time
  * the cycle of families has come back to a family (k = n / the length of the order times) its three preference lists,
- * for the colour under its words, the motif and the ground, are rotated left by k places, so that the next request
- * takes the family's next choices; round 0 is the concepts of the first request exactly. The colour its words sit on is
+ * for the color under its words, the motif and the ground, are rotated left by k places, so that the next request
+ * takes the family's next choices; round 0 is the concepts of the first request exactly. The color its words sit on is
  * always a role of the family's own rotated preference list, chosen in candidate order: the first role whose hex no
- * earlier candidate of this request has taken (so that a brand whose primary and ink are one colour does not give two
- * candidates the same ground) and with which every later candidate can still be given a colour of its own list; where
- * no role does both, the first one not taken, and where all are taken, the first of the list. A colour from outside the
+ * earlier candidate of this request has taken (so that a brand whose primary and ink are one color does not give two
+ * candidates the same ground) and with which every later candidate can still be given a color of its own list; where
+ * no role does both, the first one not taken, and where all are taken, the first of the list. A color from outside the
  * family's list is never taken. The button is accent, or primary when the words sit on accent. The motif is chosen the
  * same way, from the family's preferences (PlanAxes.kt), skipping any that an earlier candidate has taken; the grounds
  * of a round are chosen together ([groundsOfRound]), so that no two candidates share one where each can be given a
@@ -317,7 +317,7 @@ fun conceptsFor(
  * repeated requests of a campaign alternate between the systems of a family. A system is carried by one candidate of a
  * request: where it is taken already, the next of the family's systems is tried, and a candidate with none left is as
  * the plain concept has it. The candidate keeps its family and its position; what the system sets is its own: the
- * colour under the words and the button that goes with it, the motif, the ground, the type set and the id.
+ * color under the words and the button that goes with it, the motif, the ground, the type set and the id.
  */
 private fun withSystems(
     concepts: List<PlanConcept>,
@@ -349,7 +349,7 @@ private fun withSystems(
 
 /**
  * Why [plan] is not the one [concept] asks for: the sentences, empty when it is. The type must be the concept's family,
- * and the words must sit on the concept's colour in each of the five shapes (what they sit on is what the written rules
+ * and the words must sit on the concept's color in each of the five shapes (what they sit on is what the written rules
  * compute, see [underArea]). A shape whose words sit on something the written rules refuse is left to those rules,
  * which have said so already. The concept's motif and ground are not part of this check: they are checked by
  * [directionProblems] (PlanAxes.kt).
@@ -361,7 +361,7 @@ fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buil
     for (shape in planShapes) {
         val layout = plan.layouts[shape] ?: continue
         val under = underArea(shape.word, "text area", layout, layout.text.area)
-        if (under is UnderColour && under.role != concept.wordsOn) {
+        if (under is UnderColor && under.role != concept.wordsOn) {
             add("${shape.word} text area: the words sit on ${under.role.name.lowercase()}; in this candidate they sit on ${concept.wordsOn.name.lowercase()}")
         }
     }

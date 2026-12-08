@@ -226,7 +226,7 @@ class StoryVirtualFrameTest {
     }
 
     @Test
-    fun `a fade that ends on the virtual top or bottom runs on to the real edge in its end colour`() {
+    fun `a fade that ends on the virtual top or bottom runs on to the real edge in its end color`() {
         // The square layout of the fade plan with its band replaced by a fade from the bottom in the lower right and a
         // fade from the top in the upper middle, each on a free part of the artboard and running to its edge.
         val faded = readPlan("src/test/resources/layout-plans/decor-fade-under-words-over-a-tinted-photograph.json").withShape(AspectClass.SQUARE) { layout ->

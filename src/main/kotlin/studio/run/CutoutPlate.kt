@@ -10,10 +10,10 @@ private const val PLATE_FADE_LEAST = 5
 private const val PLATE_SMOOTH = 32
 
 /**
- * The ARGB pixel of the product at a pixel of colour [c] and alpha [a], with the colour of [below] (the ground that
+ * The ARGB pixel of the product at a pixel of color [c] and alpha [a], with the color of [below] (the ground that
  * shows through) taken out.
  */
-internal fun colourOf(c: Int, below: Int?, a: Float): Int {
+internal fun colorOf(c: Int, below: Int?, a: Float): Int {
     fun channel(shift: Int): Int {
         val seen = (c shr shift) and 0xFF
         if (below == null || a >= 1f) return seen
@@ -28,7 +28,7 @@ internal fun colourOf(c: Int, below: Int?, a: Float): Int {
  * edge of the shadow (pixels of [groundOnly] below row [fromRow] that are slightly darker than [ground] and reached
  * from [filled] without a step), and [PLATE_GLOW] pixels more on each side of every run, which hold the light edge of
  * the product. Each horizontal run takes a straight line between the nearest pixels left and right of it, or copies the
- * one side that exists at the edge of the picture (the colour of [ground] for a row that is all run); the rows are then
+ * one side that exists at the edge of the picture (the color of [ground] for a row that is all run); the rows are then
  * averaged along each column of the filled area, so that the noise of the ground does not draw lines in it.
  */
 internal fun plateOf(
@@ -129,7 +129,7 @@ private fun averageDown(pixels: IntArray, w: Int, h: Int, area: BooleanArray) {
     }
 }
 
-/** The colour [share] of the way from [from] to [to], channel by channel. */
+/** The color [share] of the way from [from] to [to], channel by channel. */
 private fun blend(from: Int, to: Int, share: Double): Int {
     fun channel(shift: Int): Int {
         val a = (from shr shift) and 0xFF

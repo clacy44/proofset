@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fontFileUrl } from './catalogues'
+import { fontFileUrl } from './catalogs'
 
 afterEach(() => vi.unstubAllGlobals())
 

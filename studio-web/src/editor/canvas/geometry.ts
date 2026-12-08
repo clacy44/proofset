@@ -1,8 +1,8 @@
 /*
  * Box geometry for the editor: rotated boxes, handles, resizing and rotating. Document coordinates are artboard
  * pixels with the origin at the top left and y down. A layer's box (x, y, width, height) is the unrotated rectangle;
- * rotation turns it clockwise about its centre (contract B.1), which is CSS translate(x, y) rotate(r) with the
- * transform origin at the centre. Nothing in this file touches the DOM.
+ * rotation turns it clockwise about its center (contract B.1), which is CSS translate(x, y) rotate(r) with the
+ * transform origin at the center. Nothing in this file touches the DOM.
  */
 
 export interface Vec {
@@ -43,7 +43,7 @@ export function centerOf(b: Rect): Vec {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
 }
 
-/** The point turned clockwise (y down) by deg degrees about a centre. */
+/** The point turned clockwise (y down) by deg degrees about a center. */
 export function rotatePoint(p: Vec, center: Vec, deg: number): Vec {
   const r = toRad(deg)
   const cos = Math.cos(r)
@@ -120,7 +120,7 @@ export const HANDLE_VECTORS: Record<HandleId, { x: -1 | 0 | 1; y: -1 | 0 | 1 }> 
 export interface ResizeOptions {
   /** Keep the proportions of the box at the start of the gesture. */
   keepAspect?: boolean
-  /** Resize about the centre instead of the opposite side or corner. */
+  /** Resize about the center instead of the opposite side or corner. */
   fromCenter?: boolean
   minSize?: number
 }
@@ -135,7 +135,7 @@ export function resizeBox(start: BoxLike, handle: HandleId, pointer: Vec, opts: 
   const c0 = centerOf(start)
   const w0 = start.width
   const h0 = start.height
-  // The pointer in the box's own frame: origin at the start centre, axes along the box.
+  // The pointer in the box's own frame: origin at the start center, axes along the box.
   const p = rotatePoint(pointer, c0, -start.rotation)
   const px = p.x - c0.x
   const py = p.y - c0.y
@@ -157,11 +157,11 @@ export function resizeBox(start: BoxLike, handle: HandleId, pointer: Vec, opts: 
     h = h0 * s
   }
 
-  // Local centre of the new box, relative to the start centre: the fixed side stays, the centre follows.
+  // Local center of the new box, relative to the start center: the fixed side stays, the center follows.
   const lx = opts.fromCenter || v.x === 0 ? 0 : (v.x * (w - w0)) / 2
   const ly = opts.fromCenter || v.y === 0 ? 0 : (v.y * (h - h0)) / 2
-  const centre = rotatePoint({ x: c0.x + lx, y: c0.y + ly }, c0, start.rotation)
-  return { x: centre.x - w / 2, y: centre.y - h / 2, width: w, height: h, rotation: start.rotation }
+  const center = rotatePoint({ x: c0.x + lx, y: c0.y + ly }, c0, start.rotation)
+  return { x: center.x - w / 2, y: center.y - h / 2, width: w, height: h, rotation: start.rotation }
 }
 
 export interface RotateOptions {
@@ -171,7 +171,7 @@ export interface RotateOptions {
   magnet?: number
 }
 
-/** The rotation that puts the rotation handle (straight above the centre at zero) under the pointer. */
+/** The rotation that puts the rotation handle (straight above the center at zero) under the pointer. */
 export function rotationFromPointer(center: Vec, pointer: Vec, opts: RotateOptions = {}): number {
   let deg = toDeg(Math.atan2(pointer.y - center.y, pointer.x - center.x)) + 90
   if (opts.step && opts.step > 0) deg = Math.round(deg / opts.step) * opts.step

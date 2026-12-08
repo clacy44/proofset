@@ -97,7 +97,7 @@
   justify-content: center;
 }
 
-/* a failed provider call: the studio's own words, in the failure colour */
+/* a failed provider call: the studio's own words, in the failure color */
 .gp-calls {
   display: grid;
   gap: var(--sp-1);
@@ -123,7 +123,7 @@
   font: 600 var(--fs-small) var(--f-ui);
   color: var(--ink-2);
 }
-/* Nothing new beside the Current tile: a quiet line under the grid, on its left edge, not a centred block. */
+/* Nothing new beside the Current tile: a quiet line under the grid, on its left edge, not a centered block. */
 .gp-group .gp-empty-beside {
   align-items: flex-start;
   gap: 0;

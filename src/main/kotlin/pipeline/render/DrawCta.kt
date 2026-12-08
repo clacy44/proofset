@@ -29,7 +29,7 @@ internal fun oneLine(text: String, font: Font, size: Double, letterSpacing: Doub
 }
 
 /**
- * Height of a capital H at [size]: labels are centred on it, which looks centred whatever the font's ascent and
+ * Height of a capital H at [size]: labels are centered on it, which looks centered whatever the font's ascent and
  * descent.
  */
 internal fun capHeight(font: Font, size: Double): Double =
@@ -106,7 +106,7 @@ internal fun planCta(layer: CtaLayer, ctx: RenderContext): LayerPlan {
     }
 }
 
-/** The vector glyph after the label: an arrow or a chevron, 0.6 em wide, centred on [cy]. */
+/** The vector glyph after the label: an arrow or a chevron, 0.6 em wide, centered on [cy]. */
 private fun drawIcon(g: Graphics2D, icon: CtaIcon, x: Double, cy: Double, size: Double) {
     if (icon == CtaIcon.NONE) return
     val width = ICON_WIDTH * size

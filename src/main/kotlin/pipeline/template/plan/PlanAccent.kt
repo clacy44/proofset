@@ -5,17 +5,17 @@ import io.github.clacy44.creative.pipeline.template.AccentSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 
 /**
- * The colours a headline's accent line may take, in the order the engine tries them: the brand's accent, then its
- * secondary colour (HeadlineAccent.kt).
+ * The colors a headline's accent line may take, in the order the engine tries them: the brand's accent, then its
+ * secondary color (HeadlineAccent.kt).
  */
-internal val accentColours: List<String> = listOf(brand(Role.ACCENT), brand(Role.SECONDARY))
+internal val accentColors: List<String> = listOf(brand(Role.ACCENT), brand(Role.SECONDARY))
 
 /**
- * The colour the words of a template item sit on, read back from the colour the compiler gave them: the inverse of
- * textColour (PlanCompiler.kt) and of textOn (PlanBanner.kt). Null for a colour neither gives; such an item gets no
+ * The color the words of a template item sit on, read back from the color the compiler gave them: the inverse of
+ * textColorOn (PlanCompiler.kt) and of textOn (PlanBanner.kt). Null for a color neither gives; such an item gets no
  * accent.
  */
-internal fun groundOfWords(textColour: String): String? = when (textColour) {
+internal fun groundOfWords(textColor: String): String? = when (textColor) {
     "brand:onPrimary" -> "brand:primary"
     "brand:onAccent" -> "brand:accent"
     "brand:ink" -> "brand:surface"
@@ -25,7 +25,7 @@ internal fun groundOfWords(textColour: String): String? = when (textColour) {
 
 /**
  * [layout] with its headline asking for [accent]; [layout] itself, unchanged, for NONE. The engine decides at every
- * size whether the colour shows.
+ * size whether the color shows.
  */
 internal fun withHeadlineAccent(layout: ClassLayout, accent: HeadlineAccent): ClassLayout {
     val line = when (accent) {
@@ -36,7 +36,7 @@ internal fun withHeadlineAccent(layout: ClassLayout, accent: HeadlineAccent): Cl
     return layout.copy(stacks = layout.stacks.map { stack ->
         stack.copy(items = stack.items.map { item ->
             val on = if (item.slot == "headline") groundOfWords(item.style.color) else null
-            if (on == null) item else item.copy(style = item.style.copy(accent = AccentSpec(line, accentColours, on)))
+            if (on == null) item else item.copy(style = item.style.copy(accent = AccentSpec(line, accentColors, on)))
         })
     })
 }

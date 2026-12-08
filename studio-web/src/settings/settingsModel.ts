@@ -77,7 +77,7 @@ const STATUS_BADGES: Record<SectionKind, BadgeStatus> = {
   empty: 'draft'
 }
 
-/** The badge that carries the status word: a colour, a shape and the word. */
+/** The badge that carries the status word: a color, a shape and the word. */
 export const statusBadge = (view: ProviderKeyView): BadgeStatus => STATUS_BADGES[sectionKind(view)]
 
 export const fieldLabel = (view: Pick<ProviderKeyView, 'name'>): string => view.name + ' API key'

@@ -29,7 +29,7 @@ export const CHECK_NAMES: Record<string, string> = {
   text_contrast: 'Text contrast',
   logo_min_size: 'Logo size',
   logo_readable: 'Logo readable',
-  brand_color_used: 'Brand colour',
+  brand_color_used: 'Brand color',
   font_fallback: 'Brand fonts',
   image_resolution: 'Picture sharpness',
   layout_dropped: 'Design left something out',
@@ -228,7 +228,7 @@ export interface SharedReason {
   /** The studio's full sentence when it is the same on every one of those rows; otherwise absent. */
   sentence?: string
   count: number
-  /** The state those rows are in, for the colour of the line. */
+  /** The state those rows are in, for the color of the line. */
   state: CreativeStateKey | undefined
 }
 

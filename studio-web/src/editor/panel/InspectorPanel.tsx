@@ -83,14 +83,14 @@ function MultiInspector({ count }: { count: number }) {
           <IconButton icon="alignLeft" label="Align left edges" onClick={() => alignSelection(session, 'left')} />
           <IconButton
             icon="alignCenterH"
-            label="Align centres horizontally"
+            label="Align centers horizontally"
             onClick={() => alignSelection(session, 'hcenter')}
           />
           <IconButton icon="alignRight" label="Align right edges" onClick={() => alignSelection(session, 'right')} />
           <IconButton icon="alignTop" label="Align top edges" onClick={() => alignSelection(session, 'top')} />
           <IconButton
             icon="alignMiddleV"
-            label="Align centres vertically"
+            label="Align centers vertically"
             onClick={() => alignSelection(session, 'vmiddle')}
           />
           <IconButton icon="alignBottom" label="Align bottom edges" onClick={() => alignSelection(session, 'bottom')} />

@@ -44,7 +44,7 @@ export interface KeySectionViewProps {
   onRemove: () => void
 }
 
-/** The tone of the line under the buttons: what the studio said about the key, in the status colours. */
+/** The tone of the line under the buttons: what the studio said about the key, in the status colors. */
 function liveTone(view: ProviderKeyView, phase: Phase): 'ok' | 'block' | 'warn' | undefined {
   const checked = shownCheck(view, phase)
   return checked ? checkTone(checked.outcome) : phase.kind === 'notChecked' ? 'warn' : undefined

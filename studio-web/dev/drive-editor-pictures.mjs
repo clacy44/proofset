@@ -594,7 +594,7 @@ try {
   )
   check(
     'the Background group has "Generated backdrop…" after its two items',
-    JSON.stringify(backdropItems) === '["Background colour","Gradient","Generated backdrop…"]',
+    JSON.stringify(backdropItems) === '["Background color","Gradient","Generated backdrop…"]',
     backdropItems.join(' | ')
   )
   await shot('add-menu')

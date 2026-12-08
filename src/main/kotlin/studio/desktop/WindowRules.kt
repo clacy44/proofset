@@ -21,7 +21,7 @@ sealed interface Route {
     data object Stay : Route
 
     /**
-     * The window stays where it is and the person's default browser opens [address], a normalised http or https
+     * The window stays where it is and the person's default browser opens [address], a normalized http or https
      * address.
      */
     data class DefaultBrowser(val address: String) : Route
@@ -72,7 +72,7 @@ private fun withoutDotSegments(path: String): String {
  * [uri] with the scheme in lower case and dot segments resolved, everything else as it was given: what is handed to the
  * default browser.
  */
-private fun normalised(uri: URI): String =
+private fun normalized(uri: URI): String =
     uri.scheme.lowercase() + ":" + (uri.rawAuthority?.let { "//$it" } ?: "") + withoutDotSegments(uri.rawPath.orEmpty()) +
         (uri.rawQuery?.let { "?$it" } ?: "") + (uri.rawFragment?.let { "#$it" } ?: "")
 
@@ -87,7 +87,7 @@ fun route(address: String, appOrigin: Origin): Route {
     return when (uri.scheme?.lowercase()) {
         "http", "https" -> {
             val origin = originOf(uri) ?: return Route.Refused("the address has no host")
-            if (origin == appOrigin) Route.Stay else Route.DefaultBrowser(normalised(uri))
+            if (origin == appOrigin) Route.Stay else Route.DefaultBrowser(normalized(uri))
         }
         "about" -> if (uri.rawSchemeSpecificPart == "blank") Route.Stay else Route.Refused("only about:blank is allowed")
         "blob" -> {
@@ -107,7 +107,7 @@ fun routePopup(address: String, appOrigin: Origin): Route {
     val decided = route(address, appOrigin)
     if (decided !is Route.Stay) return decided
     val uri = parse(address) ?: return Route.Refused("the address does not parse")
-    return if (uri.scheme?.lowercase() in webSchemes) Route.DefaultBrowser(normalised(uri)) else Route.Refused("a new window is never shown")
+    return if (uri.scheme?.lowercase() in webSchemes) Route.DefaultBrowser(normalized(uri)) else Route.Refused("a new window is never shown")
 }
 
 private val addressTitle = Regex("""^(?:[A-Za-z][A-Za-z0-9+.-]*://\S*|(?:127\.0\.0\.1|localhost)(?::\d+)?(?:/\S*)?)$""")

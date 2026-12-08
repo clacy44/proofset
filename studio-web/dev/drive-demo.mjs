@@ -26,7 +26,7 @@ import {
   reviewAll,
   waitSaved,
   rectOf,
-  centre,
+  center,
   drag
 } from './drive-lib.mjs'
 
@@ -351,7 +351,7 @@ try {
     await page.waitForTimeout(400)
     const h0 = await rectOf(page, 'headline')
     // Sideways only: moved down, the headline would lie over the sub-line, and the review blocks copy that overlaps (copy_spacing).
-    await drag(page, centre(h0), { x: centre(h0).x + 50, y: centre(h0).y }, 8)
+    await drag(page, center(h0), { x: center(h0).x + 50, y: center(h0).y }, 8)
     const h1 = await rectOf(page, 'headline')
     check(
       'step 7: the headline words changed and the headline moved',

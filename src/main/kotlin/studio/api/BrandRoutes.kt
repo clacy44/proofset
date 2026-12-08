@@ -50,7 +50,7 @@ internal fun Brand.toInput() = BrandInput(
 
 private fun hex(color: Color) = "#%02X%02X%02X".format(color.red, color.green, color.blue)
 
-/** The brand as the editor shows it: its fields, its kit data, the colours after derivation and the two typefaces. */
+/** The brand as the editor shows it: its fields, its kit data, the colors after derivation and the two typefaces. */
 suspend fun brandView(app: StudioApp, id: String): BrandView {
     // The content and the revision are read as one saved pair (their bytes, under the pair lock); the kit is parsed and
     // its logo decoded after the lock is released, through the decode gate, from the text that was read.
@@ -72,7 +72,7 @@ suspend fun brandView(app: StudioApp, id: String): BrandView {
 /** A logo variant as a key of a problem: "primary", "secondary", "mark", "light" or "dark". */
 internal fun LogoVariant.key() = name.lowercase()
 
-/** What a kit says about how its creatives look: the two colours it always has, its palette and its typography. */
+/** What a kit says about how its creatives look: the two colors it always has, its palette and its typography. */
 internal data class BrandLook(
     val textColor: String,
     val accentColor: String,
@@ -136,7 +136,7 @@ fun Route.brandRoutes(app: StudioApp) {
                     // The brand's default button text and legal line are drawn into creatives that have none of their
                     // own (they are built in).
                     if (storedCopy != request.brand.adCopy) app.hooks.brandCopyChanged(id)
-                    // Colours are kept in a creative as references and follow by themselves, but what a creative draws
+                    // Colors are kept in a creative as references and follow by themselves, but what a creative draws
                     // with them and with the faces (weights, widths, the accent that stands out) is chosen when it is
                     // built.
                     if (storedLook != lookOf(request.brand)) app.hooks.brandLookChanged(id)
@@ -183,7 +183,7 @@ fun Route.brandRoutes(app: StudioApp) {
                     suggestPalette(ImageGate.decoding { ImageIO.read(app.assets.originalPath(asset).toFile()) })
                 }
                 if (colors.isEmpty()) throw invalid(
-                    "That picture has no opaque pixels to take colours from.",
+                    "That picture has no opaque pixels to take colors from.",
                     listOf("the picture is fully transparent")
                 )
                 call.respond(PaletteSuggestion(colors, "k-means on opaque pixels"))

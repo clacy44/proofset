@@ -210,7 +210,7 @@ class SystemSignatureTest {
     @Test
     fun `the picture corrections keep the devices, the type set and the tone of a system, and a plan that passes its check before them passes it after them`() {
         val pictures = listOf(
-            LabelledFacts(
+            LabeledFacts(
                 "product 1",
                 "hero/hot-cake-mix",
                 measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile()))

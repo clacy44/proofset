@@ -98,7 +98,7 @@ class StudioHooks {
     var brandCopyChanged: suspend (brandId: String) -> Unit = { }
 
     /**
-     * The brand's colours or typography were changed by a save: the creatives of its campaigns are laid out again,
+     * The brand's colors or typography were changed by a save: the creatives of its campaigns are laid out again,
      * because the weight and width of what they draw are written into them.
      */
     var brandLookChanged: suspend (brandId: String) -> Unit = { }
@@ -106,7 +106,7 @@ class StudioHooks {
 
 /**
  * The wiring of the running studio: the workspace and its stores and, as later lanes add them, the job runner and
- * generator factory. [settings] holds the provider keys read at start; it is private so nothing can serialise or log it
+ * generator factory. [settings] holds the provider keys read at start; it is private so nothing can serialize or log it
  * by accident. [catalog] and [tokensFor] are the two points where the core reads the pipeline's renderer-side code
  * (templates, fonts and brand tokens); tests replace them.
  */
@@ -227,7 +227,7 @@ class StudioApp(
     /** H.1: N hero image candidates from a provider, as a job. */
     val heroGeneration = HeroGeneration(this)
 
-    /** The made layouts: their catalogue, and the import, accept, reject and delete of the routes. */
+    /** The made layouts: their catalog, and the import, accept, reject and delete of the routes. */
     val layoutLibrary = LayoutLibrary(this)
 
     /** Layouts written by a model, as a job. */

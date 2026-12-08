@@ -20,8 +20,8 @@ function picturesThenDesign(): JobEvent[] {
   return [
     ev('queued', 'The job is waiting for its turn.'),
     ev('started', 'The job started.'),
-    ev('stageStarted', 'Localising the copy.', { stage: 'localize' }),
-    ev('stageFinished', 'The copy is localised (3 ms).', { stage: 'localize' }),
+    ev('stageStarted', 'Localizing the copy.', { stage: 'localize' }),
+    ev('stageFinished', 'The copy is localized (3 ms).', { stage: 'localize' }),
     ev('stageStarted', 'Checking the copy for prohibited words.', { stage: 'legalCheck' }),
     ev('stageFinished', 'The legal check is done (2 ms).', { stage: 'legalCheck' }),
     ev('stageStarted', 'Finding or generating the hero pictures.', { stage: 'resolveHeroes' }),

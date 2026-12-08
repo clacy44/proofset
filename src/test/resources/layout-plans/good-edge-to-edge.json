@@ -1,6 +1,6 @@
 {
   "name": "Edge to Edge",
-  "idea": "The picture runs to the edges beside one solid colour panel on wide shapes, and sits above a dark band on tall ones.",
+  "idea": "The picture runs to the edges beside one solid color panel on wide shapes, and sits above a dark band on tall ones.",
   "type": "fullbleed",
   "layouts": {
     "skyscraper": {

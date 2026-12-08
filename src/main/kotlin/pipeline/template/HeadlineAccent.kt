@@ -9,10 +9,10 @@ import io.github.clacy44.creative.pipeline.render.resolveColor
 import java.awt.Color
 
 /**
- * The accent a text layer is written with: [spec]'s line, in the first of its colours that stands out against
+ * The accent a text layer is written with: [spec]'s line, in the first of its colors that stands out against
  * [AccentSpec.on] by the rule the review applies to every word (WCAG ratio, [neededContrast]) at the size and weight
- * the layer is written at, and that is not [words], the colour the words themselves have; null
- * when none does, and the text is drawn in one colour. Nothing is refused. A colour the brand cannot resolve counts as not standing out; this never throws.
+ * the layer is written at, and that is not [words], the color the words themselves have; null
+ * when none does, and the text is drawn in one color. Nothing is refused. A color the brand cannot resolve counts as not standing out; this never throws.
  */
 internal fun headlineAccent(
     spec: AccentSpec,
@@ -25,8 +25,8 @@ internal fun headlineAccent(
     val own = resolveOrNull(words, tokens)
     val needed = neededContrast(sizePx, weight)
     return spec.colors.firstOrNull { ref ->
-        val colour = resolveOrNull(ref, tokens)
-        colour != null && colour != own && contrastRatio(colour, ground) >= needed
+        val color = resolveOrNull(ref, tokens)
+        color != null && color != own && contrastRatio(color, ground) >= needed
     }?.let { TextAccent(spec.line, it) }
 }
 

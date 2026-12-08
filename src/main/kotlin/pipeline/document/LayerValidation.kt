@@ -6,7 +6,7 @@ private val colorPattern = Regex(
 
 internal fun MutableList<String>.checkColor(where: String, ref: ColorRef) {
     if (!colorPattern.matches(ref)) {
-        add("$where: colour \"$ref\" must be #RRGGBB, #RRGGBBAA or brand:primary, secondary, accent, surface, ink, onPrimary or onAccent")
+        add("$where: color \"$ref\" must be #RRGGBB, #RRGGBBAA or brand:primary, secondary, accent, surface, ink, onPrimary or onAccent")
     }
 }
 
@@ -30,7 +30,7 @@ private fun MutableList<String>.checkStroke(where: String, stroke: Stroke?) {
 
 private fun MutableList<String>.checkTone(where: String, tone: ImageTone) {
     if (tone.amount !in 0..100) add("$where: tone amount must be 0 to 100, but is ${tone.amount}")
-    if (tone.mode == ToneMode.TINTED && tone.tint == null) add("$where: a tinted tone needs a tint colour")
+    if (tone.mode == ToneMode.TINTED && tone.tint == null) add("$where: a tinted tone needs a tint color")
     tone.tint?.let { checkColor("$where tone tint", it) }
 }
 

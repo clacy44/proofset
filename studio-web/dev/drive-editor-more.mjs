@@ -1,5 +1,5 @@
 /*
- * The rest of the editor's behaviour in a real browser against a real studio server: snapping with guides, rotating
+ * The rest of the editor's behavior in a real browser against a real studio server: snapping with guides, rotating
  * and resizing a rotated layer, marquee selection, reordering, grouping, hiding, locking, duplicating, deleting and
  * restoring a layer, the dropped-slot list, a conflict (409) and a rejected save (422), format switching, and the
  * screen for a creative that could not be laid out.
@@ -17,11 +17,11 @@ const { browser, page, pageErrors, layerRequests, shot, mark } = await L.openBro
 const rectOf = (id) => L.rectOf(page, id)
 const num = (label) => L.num(page, label)
 const waitSaved = () => L.waitSaved(page)
-const centre = L.centre
+const center = L.center
 const heading = () => page.locator('.ed-insp-head h2').textContent()
 const rowNames = () => page.locator('.ed-row .ed-row-name').allTextContents()
 const clickLayer = async (id, mods = []) => {
-  const c = centre(await rectOf(id))
+  const c = center(await rectOf(id))
   for (const m of mods) await page.keyboard.down(m)
   await page.mouse.click(c.x, c.y)
   for (const m of mods) await page.keyboard.up(m)
@@ -40,7 +40,7 @@ try {
   await clickLayer('subheadline')
   const sx0 = await num('From left')
   const zoom = (await rectOf('background')).w / start.artboard.width
-  let c = centre(await rectOf('subheadline'))
+  let c = center(await rectOf('subheadline'))
   await page.mouse.move(c.x, c.y)
   await page.mouse.down()
   await page.mouse.move(c.x + 120, c.y, { steps: 6 })
@@ -167,7 +167,7 @@ try {
   await page.getByRole('button', { name: 'Show Eyebrow' }).click()
   await page.getByRole('button', { name: 'Lock Headline' }).click()
   const hx = await rectOf('headline')
-  await L.drag(page, centre(hx), { x: centre(hx).x + 60, y: centre(hx).y + 40 }, 6)
+  await L.drag(page, center(hx), { x: center(hx).x + 60, y: center(hx).y + 40 }, 6)
   const draggedName = await heading()
   await clickRow('Headline')
   await page.keyboard.press('ArrowRight')

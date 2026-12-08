@@ -305,7 +305,7 @@ class Workspace private constructor(
     inline fun <reified T> writeJsonAtomic(path: Path, value: T, json: Json = studioJson) =
         writeJsonAtomic(path, value, serializer<T>(), Json(json) { prettyPrint = true })
 
-    /** The lock that serialises changes to one campaign. Not reentrant: do not take it again while holding it. */
+    /** The lock that serializes changes to one campaign. Not reentrant: do not take it again while holding it. */
     fun campaignLock(campaignId: String): Mutex = locks.computeIfAbsent(campaignId) { Mutex() }
 
     suspend fun <T> withCampaignLock(campaignId: String, block: suspend () -> T): T = campaignLock(campaignId).withLock { block() }

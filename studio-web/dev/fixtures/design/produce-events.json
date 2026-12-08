@@ -61,12 +61,12 @@
       "seq": 6,
       "at": "2026-12-06T16:00:06.000Z",
       "type": "layoutSaved",
-      "message": "Layout 1 is ready: Harbour Dusk.",
+      "message": "Layout 1 is ready: Harbor Dusk.",
       "stage": "ask",
       "data": {
         "layoutId": "made-aaaa1111",
         "index": 1,
-        "name": "Harbour Dusk",
+        "name": "Harbor Dusk",
         "attempts": 1
       }
     },
@@ -147,12 +147,12 @@
         "seq": 6,
         "at": "2026-12-06T16:00:06.000Z",
         "type": "layoutSaved",
-        "message": "Layout 1 is ready: Harbour Dusk.",
+        "message": "Layout 1 is ready: Harbor Dusk.",
         "stage": "ask",
         "data": {
           "layoutId": "made-aaaa1111",
           "index": 1,
-          "name": "Harbour Dusk",
+          "name": "Harbor Dusk",
           "attempts": 1
         }
       },

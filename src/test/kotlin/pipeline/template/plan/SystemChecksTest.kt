@@ -48,7 +48,7 @@ class SystemChecksTest {
                     exampleLocales.associateWith { example.brand.content(product, it) },
                     example.brand.tokens,
                     exampleFonts,
-                    listOf(LabelledFacts("product 1", "hero/${product.id}", facts))
+                    listOf(LabeledFacts("product 1", "hero/${product.id}", facts))
                 )
             }
         }

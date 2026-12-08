@@ -139,7 +139,7 @@ export function AddMenu({
     const before = session.doc
     const id = addPreset(session, preset, undefined, brand?.tokens)
     if (preset !== 'background' && preset !== 'gradient') return
-    // "Background colour" and "Gradient" change the background's fill: when it already is that, nothing happened and the person is told.
+    // "Background color" and "Gradient" change the background's fill: when it already is that, nothing happened and the person is told.
     if (session.doc === before) {
       toast.show({ tone: 'info', message: 'The background already has this fill.' })
       return

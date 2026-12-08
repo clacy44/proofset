@@ -92,7 +92,7 @@ class LayoutGoldenAnswersTest {
             // The designer sets zoom and focus of a pack shot's window before it judges the picture, and proves and
             // stores the fitted plan: so the fixture is judged fitted.
             val proofOf = context.proof
-            val fitted = fitPlan(accepted, formats, context.marketContent, proofOf.tokens, proofOf.fonts, look.labelled).accepted
+            val fitted = fitPlan(accepted, formats, context.marketContent, proofOf.tokens, proofOf.fonts, look.labeled).accepted
             assertEquals(
                 emptyList(),
                 pictureProblems(
@@ -101,7 +101,7 @@ class LayoutGoldenAnswersTest {
                     context.marketContent,
                     proofOf.tokens,
                     proofOf.fonts,
-                    look.labelled
+                    look.labeled
                 ),
                 name
             )

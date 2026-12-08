@@ -167,7 +167,7 @@ const DRAW: Record<string, Draw> = {
       <rect x="46" y="69" width="28" height="7" rx="3.5" fill="none" stroke={c.surface} strokeWidth="1" />
     </>
   ),
-  // The picture above and a solid colour band across the lower half carrying every word, with an accent trim, a light tab and chevrons.
+  // The picture above and a solid color band across the lower half carrying every word, with an accent trim, a light tab and chevrons.
   'mid-band': (c) => (
     <>
       <rect width="120" height="80" fill={c.surface} />
@@ -268,7 +268,7 @@ const DRAW: Record<string, Draw> = {
       <rect x="66" y="52" width="24" height="8" rx="4" fill={c.accent} />
     </>
   ),
-  // A thin frame; a chamfered picture window stands on an accent shelf across the bottom with light rays behind it, under a centred headline.
+  // A thin frame; a chamfered picture window stands on an accent shelf across the bottom with light rays behind it, under a centered headline.
   'bottom-shelf': (c) => (
     <>
       <rect width="120" height="80" fill={c.surface} />

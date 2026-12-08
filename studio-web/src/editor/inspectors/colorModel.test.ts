@@ -21,13 +21,13 @@ import {
 
 const TOKENS = { primary: '#472914', accent: '#ff7a1a', onAccent: '#472914' }
 
-describe('colour references', () => {
+describe('color references', () => {
   it('reads a brand token and nothing else', () => {
     expect(tokenOf('brand:onAccent')).toBe('onAccent')
     expect(tokenOf('#FFFFFF')).toBeNull()
   })
 
-  it('reads what a person types as a hex colour', () => {
+  it('reads what a person types as a hex color', () => {
     expect(normalizeHex('ff7a1a')).toBe('#FF7A1A')
     expect(normalizeHex(' #ff7a1a ')).toBe('#FF7A1A')
     expect(normalizeHex('f80')).toBe('#FF8800')
@@ -45,7 +45,7 @@ describe('colour references', () => {
     expect(resolveColor('nonsense', TOKENS)).toBeUndefined()
   })
 
-  it('names a brand colour by its role and a custom one by its hex', () => {
+  it('names a brand color by its role and a custom one by its hex', () => {
     expect(describeColor('brand:onPrimary', TOKENS)).toEqual({
       name: 'Text on brand',
       hex: undefined,
@@ -55,7 +55,7 @@ describe('colour references', () => {
     expect(describeColor('#ff7a1a', TOKENS)).toEqual({ name: '#FF7A1A', hex: '#FF7A1A', token: null })
   })
 
-  it('makes CSS colours', () => {
+  it('makes CSS colors', () => {
     expect(rgbaOf('#FF7A1A')).toBe('rgba(255, 122, 26, 1)')
     expect(rgbaOf('#FF7A1A', 0.5)).toBe('rgba(255, 122, 26, 0.5)')
     expect(rgbaOf('#FF7A1A80', 1)).toBe('rgba(255, 122, 26, 0.502)')
@@ -64,7 +64,7 @@ describe('colour references', () => {
   })
 })
 
-describe('recent colours', () => {
+describe('recent colors', () => {
   it('puts the latest first, keeps each once and stops at eight', () => {
     let list: string[] = []
     for (const c of ['#000001', '#000002', '#000003']) list = pushRecent(list, c)
@@ -86,8 +86,8 @@ describe('recent colours', () => {
     let heard = 0
     a.subscribe(() => heard++)
     a.remember('#ff7a1a')
-    a.remember('#FF7A1A') // the same colour again changes nothing
-    a.remember('brand:primary') // a token is not a custom colour
+    a.remember('#FF7A1A') // the same color again changes nothing
+    a.remember('brand:primary') // a token is not a custom color
     expect(a.get()).toEqual(['#FF7A1A'])
     expect(heard).toBe(1)
     expect(createRecentStore(storage).get()).toEqual(['#FF7A1A'])
@@ -100,7 +100,7 @@ describe('recent colours', () => {
 })
 
 describe('fills', () => {
-  it('changes mode and carries the colour over', () => {
+  it('changes mode and carries the color over', () => {
     expect(fillMode(undefined)).toBe('none')
     expect(changeMode({ type: 'solid', color: 'brand:accent' }, 'none', 'brand:ink')).toBeUndefined()
     expect(changeMode(undefined, 'solid', 'brand:ink')).toEqual({ type: 'solid', color: 'brand:ink' })
@@ -127,7 +127,7 @@ describe('fills', () => {
     expect(removeStop(addStop(two), 1)).toHaveLength(2)
   })
 
-  it('moves a stop only between its neighbours', () => {
+  it('moves a stop only between its neighbors', () => {
     const stops = addStop(defaultLinear('brand:primary').stops)
     expect(moveStop(stops, 1, 0.8).map((s) => s.offset)).toEqual([0, 0.8, 1])
     expect(moveStop(stops, 1, 5).map((s) => s.offset)).toEqual([0, 1, 1])

@@ -24,7 +24,7 @@ export function jobLabel(
   return jobTitle(j, productName)
 }
 
-/** The pill a job's status wears in a history: the same shape and colour on the campaign file and on Hero pictures (the word is jobStatusLabel's). */
+/** The pill a job's status wears in a history: the same shape and color on the campaign file and on Hero pictures (the word is jobStatusLabel's). */
 const JOB_BADGES: Record<JobStatus, BadgeStatus> = {
   queued: 'processing',
   running: 'processing',

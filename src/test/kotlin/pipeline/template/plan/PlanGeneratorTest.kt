@@ -34,7 +34,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
 
 /**
- * Plans drawn at random within the declared ranges (a fixed seed, edges favoured), sent through the whole gate as text
+ * Plans drawn at random within the declared ranges (a fixed seed, edges favored), sent through the whole gate as text
  * (decode, check, compile), then built at every preset and at the extremes of the format range with several kinds of
  * copy. Nothing that passes the checks may make the compiler or the engine throw, give a non-finite or empty layer, an
  * invalid document, or take longer than the bound; the same plan always compiles to the same text. Mutated answers

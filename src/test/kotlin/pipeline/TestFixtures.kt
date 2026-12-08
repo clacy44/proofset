@@ -20,7 +20,7 @@ internal val exampleBrandKit: BrandKit by lazy { loadBrandKit(Path.of("examples/
  */
 internal suspend fun runPipeline(brief: Brief, config: PipelineConfig): RunReport = finishRun(prepareRun(brief, config))
 
-/** An image of one colour, 400 by 300: smaller than every canvas, and 4:3, a shape none of the ratios has. */
+/** An image of one color, 400 by 300: smaller than every canvas, and 4:3, a shape none of the ratios has. */
 internal fun solidImage(color: Color): BufferedImage {
     val image = BufferedImage(400, 300, BufferedImage.TYPE_INT_RGB)
     val g = image.createGraphics()

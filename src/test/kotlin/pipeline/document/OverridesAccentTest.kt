@@ -53,7 +53,7 @@ class OverridesAccentTest {
     private fun isRed(c: Color) = c.red > 150 && c.green < 80 && c.blue < 80
 
     @Test
-    fun `an edited headline keeps its new words and the accent the design gives, and the last line of the new words is the one drawn in the accent colour`() {
+    fun `an edited headline keeps its new words and the accent the design gives, and the last line of the new words is the one drawn in the accent color`() {
         val current = document("design-a", headline(text = "New words for the morning", overrides = setOf("text")))
         val merged = mergeRebuild(document("design-a", headline(accent = red)), current)
         assertEquals("New words for the morning", merged.headline().text)
@@ -84,7 +84,7 @@ class OverridesAccentTest {
     }
 
     @Test
-    fun `a person's accent is recorded as an override and kept by the same design, and a recolour is the same`() {
+    fun `a person's accent is recorded as an override and kept by the same design, and a recolor is the same`() {
         val saved = document("design-a", headline())
         val tracked = trackOverrides(
             saved,

@@ -1,6 +1,6 @@
 {
   "name": "Split Window",
-  "idea": "A picture window on one side, a primary colour panel carrying the words on the other, an accent edge between them.",
+  "idea": "A picture window on one side, a primary color panel carrying the words on the other, an accent edge between them.",
   "type": "diagonal",
   "layouts": {
     "skyscraper": {

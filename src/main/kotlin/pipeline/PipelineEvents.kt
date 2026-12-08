@@ -62,7 +62,7 @@ data class HeroFailed(
     val message: String
 ) : PipelineEvent
 
-/** [document] is handed over in memory and never serialised. */
+/** [document] is handed over in memory and never serialized. */
 @Serializable
 @SerialName("creativeDone")
 data class CreativeDone(

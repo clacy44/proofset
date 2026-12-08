@@ -215,7 +215,7 @@ export function ProductCard({
             onChange={(e) => onChange({ ...product, description: e.target.value })}
             onBlur={() => onTouch(productKey(product.key, 'description'))}
             error={err('description')}
-            placeholder="Barista oat milk, 1 litre"
+            placeholder="Barista oat milk, 1 liter"
           />
           {uploadError ? (
             <p className="hint hint-error" role="alert">

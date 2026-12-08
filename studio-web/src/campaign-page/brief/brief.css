@@ -145,7 +145,7 @@
   flex: none;
   width: 72px;
 }
-/* The tile is a button for a pointer only; the labelled button beside it is the one control for everything else. */
+/* The tile is a button for a pointer only; the labeled button beside it is the one control for everything else. */
 .bf-tile-btn {
   display: block;
   width: 100%;

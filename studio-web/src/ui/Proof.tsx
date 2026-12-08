@@ -108,7 +108,7 @@ export type MarkTone = 'pass' | 'info' | 'notChecked' | 'warning' | 'blocking' |
 export interface StatusMarkProps {
   tone: MarkTone
   /**
-   * A creative's state. The mark then draws the shape and colour that state has everywhere (CREATIVE_STATES: the same glyph the review
+   * A creative's state. The mark then draws the shape and color that state has everywhere (CREATIVE_STATES: the same glyph the review
    * list and the creatives pane draw), and `tone` is ignored. One state, one mark.
    */
   state?: CreativeStateKey
@@ -118,7 +118,7 @@ export interface StatusMarkProps {
 }
 
 /**
- * A status told by shape and word, not by colour alone: a tick for what passed or was approved, a ring
+ * A status told by shape and word, not by color alone: a tick for what passed or was approved, a ring
  * for what waits, a hollow ring for what was not checked, a triangle for a warning, a filled square for a
  * blocking issue.
  */

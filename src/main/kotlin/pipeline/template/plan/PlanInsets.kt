@@ -34,8 +34,8 @@ internal data class Insets(
  * (d) an edge of another area of words (the text column, the legal line or a button's own area) that faces it in the
  * same way: the two areas touch, and each moves its own
  *     side in, so that the copy of the one is a fifth of a cell from the edge and of the other another fifth, and the studio's spacing rule never finds them 6 px apart.
- *     The legal line is the exception above and below: it sits on the foot of the artboard and holds the smallest type, and a neighbour above it is padded at its own foot, so the
- *     legal line keeps its own top and bottom (beside a neighbour it still moves its left and right in). Padding both would shrink the colour rows the worked plans keep clear (WorkedExamplePlansTest).
+ *     The legal line is the exception above and below: it sits on the foot of the artboard and holds the smallest type, and a neighbor above it is padded at its own foot, so the
+ *     legal line keeps its own top and bottom (beside a neighbor it still moves its left and right in). Padding both would shrink the color rows the worked plans keep clear (WorkedExamplePlansTest).
  */
 internal fun areaInsets(layout: ShapeLayout, area: Area): Insets {
     val under = panelUnder(layout, area)
@@ -81,15 +81,15 @@ private fun Area.sharesColumns(other: Area) = x < other.right && other.x < right
 
 /**
  * The panel [underArea] finds under [area] in [layout], or null when it is the background or nothing settles.
- * [underArea] answers with the colour only, so the panel is the one whose colour decides the answer: colour each panel
+ * [underArea] answers with the color only, so the panel is the one whose color decides the answer: color each panel
  * in turn differently from the answer and see which one the answer follows.
  */
 private fun panelUnder(layout: ShapeLayout, area: Area): Panel? {
-    val role = (underArea("", "", layout, area) as? UnderColour)?.role ?: return null
+    val role = (underArea("", "", layout, area) as? UnderColor)?.role ?: return null
     val other = if (role == Role.PRIMARY) Role.ACCENT else Role.PRIMARY
     return layout.panels.withIndex().firstOrNull { (i, _) ->
-        val recoloured = layout.copy(panels = layout.panels.mapIndexed { j, panel -> if (j == i) panel.copy(color = other) else panel })
-        (underArea("", "", recoloured, area) as? UnderColour)?.role == other
+        val recolored = layout.copy(panels = layout.panels.mapIndexed { j, panel -> if (j == i) panel.copy(color = other) else panel })
+        (underArea("", "", recolored, area) as? UnderColor)?.role == other
     }?.value
 }
 

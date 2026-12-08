@@ -209,7 +209,7 @@ class LayoutReproofTest {
             "templateChosenFor (production)" to { app.templateChosenFor(campaign, id) },
             "designStepFor (the production's choice)" to { assertEquals(DesignStep.Keep, app.designStepFor(campaign, DesignChoice.AUTO)) },
             "describeDesign" to { assertEquals(null, app.describeDesign(campaign.brandId, id)!!.problem) },
-            "acceptedTemplates (the catalogue)" to { assertEquals(listOf(id), app.layoutLibrary.acceptedTemplates(campaign.brandId).map { it.id }) },
+            "acceptedTemplates (the catalog)" to { assertEquals(listOf(id), app.layoutLibrary.acceptedTemplates(campaign.brandId).map { it.id }) },
             "list" to { assertEquals(null, app.layoutLibrary.list(null, null).single().problem) },
             "campaignDesign" to { assertEquals(null, app.campaignDesign(campaign).current.problem) }
         )

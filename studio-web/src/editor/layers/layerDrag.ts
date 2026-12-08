@@ -9,7 +9,7 @@
  * packed list, which is where the rows that are above the gap are seen, so the row the pointer is over is the row
  * that is seen under it, and the target depends on the pointer alone, never on where the gap happens to be (no
  * feedback, no flicker). A plain row opens the gap in its own place (its row moves down and the pointer is in the
- * gap), as a list on a phone does: the neighbour gives way as the pointer leaves the gap. The last member of an open
+ * gap), as a list on a phone does: the neighbor gives way as the pointer leaves the gap. The last member of an open
  * group is the exception, so that a layer can be put last in the group: over its lower half the gap opens below it.
  * A group row has three bands: the middle one makes the group the target (no gap, a ring), the outer ones are before
  * and after it. Until the pointer has left the place of the rows it lifted (armed), it is over home: the group that

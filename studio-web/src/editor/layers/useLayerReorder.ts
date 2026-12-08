@@ -1,5 +1,5 @@
 /*
- * Reordering layers by dragging rows of the layers panel, the behaviour (the arithmetic is layerDrag.ts, what a drop
+ * Reordering layers by dragging rows of the layers panel, the behavior (the arithmetic is layerDrag.ts, what a drop
  * means is ops/order.ts).
  *
  * A press on a row waits: a mouse, or a finger or pen on the grip, lifts the row once it has moved LIFT_DISTANCE; a

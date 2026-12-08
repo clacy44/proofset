@@ -1,5 +1,5 @@
 /*
- * The creative-state badge. It borrows the shape of a status badge (statusbadge.css) and sets its own colours by
+ * The creative-state badge. It borrows the shape of a status badge (statusbadge.css) and sets its own colors by
  * tone; Ready is outlined and Approved is filled, so the two greens never read as one.
  */
 .st-block {

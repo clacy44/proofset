@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 class ProofsetMarkTest {
     private fun decode(png: ByteArray): BufferedImage = assertNotNull(ImageIO.read(ByteArrayInputStream(png)))
 
-    private fun assertColour(expectedRgb: Int, image: BufferedImage, x: Int, y: Int) {
+    private fun assertColor(expectedRgb: Int, image: BufferedImage, x: Int, y: Int) {
         val argb = image.getRGB(x, y)
         assertEquals(255, argb ushr 24, "pixel $x,$y is not opaque")
         listOf(16, 8, 0).forEach { shift ->
@@ -41,11 +41,11 @@ class ProofsetMarkTest {
     fun `the picture is paper with a red ring and four dark ticks, and its corners are cut`() {
         val image = decode(markPng(256))
         val unit = 256 / MARK_VIEW_BOX
-        assertColour(MARK_PAPER_COLOUR, image, 128, 128)
+        assertColor(MARK_PAPER_COLOR, image, 128, 128)
         val diagonal = (128 + MARK_RADIUS * unit * sqrt(0.5)).toInt() // on the ring, between two ticks
-        assertColour(MARK_RING_COLOUR, image, diagonal, diagonal)
-        assertColour(MARK_TICK_COLOUR, image, 128, (6.5 * unit).toInt())
-        assertColour(MARK_TICK_COLOUR, image, (25.5 * unit).toInt(), 128)
+        assertColor(MARK_RING_COLOR, image, diagonal, diagonal)
+        assertColor(MARK_TICK_COLOR, image, 128, (6.5 * unit).toInt())
+        assertColor(MARK_TICK_COLOR, image, (25.5 * unit).toInt(), 128)
         assertEquals(0, image.getRGB(0, 0) ushr 24, "the corner of the rounded square is transparent")
     }
 
@@ -77,14 +77,14 @@ class ProofsetMarkTest {
     fun `the numbers of the mark are the numbers of the page's own icon`() {
         val page = Files.readString(Path.of("studio-web/index.html"))
         fun number(value: Double) = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
-        fun colour(value: Int) = "%23" + "%06x".format(value)
-        val centre = number(MARK_CENTRE)
+        fun color(value: Int) = "%23" + "%06x".format(value)
+        val center = number(MARK_CENTER)
         val width = number(MARK_STROKE_WIDTH)
         val box = number(MARK_VIEW_BOX)
         assertTrue("viewBox='0 0 $box $box'" in page, "view box")
-        assertTrue("cx='$centre' cy='$centre' r='${number(MARK_RADIUS)}' fill='none' stroke='${colour(MARK_RING_COLOUR)}' stroke-width='$width'" in page, "ring")
-        assertTrue("d='$MARK_TICKS' stroke='${colour(MARK_TICK_COLOUR)}' stroke-width='$width' stroke-linecap='round'" in page, "ticks")
+        assertTrue("cx='$center' cy='$center' r='${number(MARK_RADIUS)}' fill='none' stroke='${color(MARK_RING_COLOR)}' stroke-width='$width'" in page, "ring")
+        assertTrue("d='$MARK_TICKS' stroke='${color(MARK_TICK_COLOR)}' stroke-width='$width' stroke-linecap='round'" in page, "ticks")
         val theme = Files.readString(Path.of("studio-web/src/app/theme.css"))
-        assertTrue("--paper: #%06x;".format(MARK_PAPER_COLOUR) in theme, "paper colour")
+        assertTrue("--paper: #%06x;".format(MARK_PAPER_COLOR) in theme, "paper color")
     }
 }

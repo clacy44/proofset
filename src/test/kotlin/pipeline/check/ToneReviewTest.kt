@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 /** What the review measures under words is the picture as it is drawn: toned. */
 class ToneReviewTest {
     // White words of 14 px over the red half of the picture: 4.0 to 1 against the red itself, which is under the 4.5
-    // that small words need, and 8.6 to 1 against the grey that red turns to.
+    // that small words need, and 8.6 to 1 against the gray that red turns to.
     private fun contrastOver(tone: ImageTone) = review(
         doc(
             480, 320,
@@ -27,7 +27,7 @@ class ToneReviewTest {
     ).of("text_contrast").single()
 
     @Test
-    fun `words over a picture are judged against its greys when the picture is toned, and against its colours when it is not`() {
+    fun `words over a picture are judged against its grays when the picture is toned, and against its colors when it is not`() {
         assertEquals(
             Status.WARNING,
             contrastOver(ImageTone()).status,
@@ -36,7 +36,7 @@ class ToneReviewTest {
         assertEquals(
             Status.PASS,
             contrastOver(ImageTone(ToneMode.MONO)).status,
-            "the grey that red turns to is dark enough"
+            "the gray that red turns to is dark enough"
         )
     }
 }

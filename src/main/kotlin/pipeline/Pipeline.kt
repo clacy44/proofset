@@ -68,7 +68,7 @@ private fun brandTemplate(brand: BrandKit): Template =
     )
 
 /**
- * Everything a run needs besides the brief. Everything after [heroMode] is optional, so a caller that wants the plain behaviour passes the first five:
+ * Everything a run needs besides the brief. Everything after [heroMode] is optional, so a caller that wants the plain behavior passes the first five:
  * the brand's own [template], the default set of [formats], [content] from the brand's adCopy, the bundled [fonts], the brand's
  * [tokens], and no pictures beyond the run's own. [images] is asked last, after the run's own heroes and the brand's logos.
  * [heroRef] names the picture a hero layer shows; [events] hears what the run does as it goes and may be called from several threads.

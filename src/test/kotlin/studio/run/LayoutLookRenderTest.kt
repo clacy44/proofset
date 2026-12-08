@@ -44,7 +44,7 @@ import org.junit.jupiter.api.io.TempDir
 /**
  * The three renders a look is shown hold only what the layout request sent: the words it carried and the photograph it
  * carried. Everything else (the logo, the subheadline, the legal text, a translated headline, a badge word that was not
- * among the first three, any other picture) is a flat grey box, which these tests prove by the pixels: change what was
+ * among the first three, any other picture) is a flat gray box, which these tests prove by the pixels: change what was
  * not sent and the PNGs are the same bytes; change what was sent and they differ. No provider is involved.
  */
 @Tag("slow")
@@ -189,7 +189,7 @@ class LayoutLookRenderTest {
     }
 
     @Test
-    fun `what a grey box still tells is the size its design gives it, so a text that takes more lines makes a taller box and no word of it is in the pixels`() {
+    fun `what a gray box still tells is the size its design gives it, so a text that takes more lines makes a taller box and no word of it is in the pixels`() {
         val w = world()
         val sent = SentWords(setOf("find a store"), emptySet())
         val short = w.render(w.base.copy(headline = "Short words"), sent)
@@ -207,12 +207,12 @@ class LayoutLookRenderTest {
         assertEquals(
             setOf(w.hero.assetId),
             asked.toSet(),
-            "the logo, and every other picture, are grey boxes: never read"
+            "the logo, and every other picture, are gray boxes: never read"
         )
     }
 
     @Test
-    fun `a logo and a word that was not sent are drawn as the grey box #9E9E9E, which a pixel of the render shows, and the sent headline is not grey`() {
+    fun `a logo and a word that was not sent are drawn as the gray box #9E9E9E, which a pixel of the render shows, and the sent headline is not gray`() {
         val w = world()
         val tall = lookFormats().first()
         val built = assertIs<Built>(
@@ -235,12 +235,12 @@ class LayoutLookRenderTest {
         assertEquals(
             0x9E9E9E,
             pixel(sentRender, logo.x + logo.width / 2, logo.y + logo.height / 2),
-            "the logo's box is grey in every render, the sent words or not"
+            "the logo's box is gray in every render, the sent words or not"
         )
         assertNotEquals(
             0x9E9E9E,
             pixel(sentRender, headline.x + headline.width / 2, headline.y + headline.height / 2),
-            "the sent headline is drawn, not a grey box"
+            "the sent headline is drawn, not a gray box"
         )
     }
 
@@ -260,7 +260,7 @@ class LayoutLookRenderTest {
         assertDifferentRenders(
             plain,
             w.render(w.base.copy(headline = "A headline that was never sent"), sent),
-            "a headline that was not sent is a grey box, not the headline"
+            "a headline that was not sent is a gray box, not the headline"
         )
         val heroRef = w.hero.assetId
         val otherHero = ImageSource { ref -> if (ref == heroRef) solid(0x2255AA) else w.images.image(ref) }
@@ -279,7 +279,7 @@ class LayoutLookRenderTest {
     // ---- R3: the badge ----
 
     @Test
-    fun `a badge with a line that is not among the first three sent badge words is a grey box, and one whose lines are all sent is drawn`() {
+    fun `a badge with a line that is not among the first three sent badge words is a gray box, and one whose lines are all sent is drawn`() {
         val w = world()
         val tall = lookFormats().first()
         val badge = listOf("NEW", "SALE", "HOT")
@@ -297,17 +297,17 @@ class LayoutLookRenderTest {
         val ctx = RenderContext(w.tokens, w.fonts, ImageSource { null }, Locale.ENGLISH)
         fun layersWith(sent: SentWords) = standIns(built, sent, w.hero.assetId).layers.first { it.id == badgeLayer.id }
         assertIs<BadgeLayer>(layersWith(SentWords(emptySet(), setOf("new", "sale", "hot"))), "all three sent: drawn")
-        val grey = assertIs<ShapeLayer>(
+        val gray = assertIs<ShapeLayer>(
             layersWith(SentWords(emptySet(), setOf("new", "sale"))),
-            "the third was not sent: grey"
+            "the third was not sent: gray"
         )
-        assertEquals(SolidFill("#9E9E9E"), grey.fill)
+        assertEquals(SolidFill("#9E9E9E"), gray.fill)
         assertEquals(
             listOf(badgeLayer.x, badgeLayer.y, badgeLayer.width, badgeLayer.height, badgeLayer.rotation),
-            listOf(grey.x, grey.y, grey.width, grey.height, grey.rotation)
+            listOf(gray.x, gray.y, gray.width, gray.height, gray.rotation)
         )
-        assertEquals(badgeLayer.groupId, grey.groupId)
-        assertEquals(badgeLayer.visible, grey.visible)
+        assertEquals(badgeLayer.groupId, gray.groupId)
+        assertEquals(badgeLayer.visible, gray.visible)
 
         // By the pixels: two badges that differ only in a line that was not sent are the same render; one with every
         // line sent is not.
@@ -375,7 +375,7 @@ class LayoutLookRenderTest {
     }
 
     @Test
-    fun `every layer that is not sent keeps its place, id, box, rotation, visibility and group as a grey box, and the hero photograph is kept`() {
+    fun `every layer that is not sent keeps its place, id, box, rotation, visibility and group as a gray box, and the hero photograph is kept`() {
         val w = world()
         val tall = lookFormats().first()
         val built = assertIs<Built>(
@@ -402,10 +402,10 @@ class LayoutLookRenderTest {
         for ((before, after) in doc.layers.zip(drawn.layers)) {
             val replaced = before is LogoLayer || before is TextLayer || before is CtaLayer || before is BadgeLayer || (before is ImageLayer && before.asset != w.hero.assetId)
             if (replaced) {
-                val grey = assertIs<ShapeLayer>(after, before.id)
-                assertEquals(SolidFill("#9E9E9E"), grey.fill, before.id)
-                assertEquals(null, grey.stroke)
-                assertEquals(1.0, grey.opacity)
+                val gray = assertIs<ShapeLayer>(after, before.id)
+                assertEquals(SolidFill("#9E9E9E"), gray.fill, before.id)
+                assertEquals(null, gray.stroke)
+                assertEquals(1.0, gray.opacity)
                 assertEquals(
                     listOf(
                         before.x,
@@ -416,7 +416,7 @@ class LayoutLookRenderTest {
                         before.visible,
                         before.groupId
                     ),
-                    listOf(grey.x, grey.y, grey.width, grey.height, grey.rotation, grey.visible, grey.groupId),
+                    listOf(gray.x, gray.y, gray.width, gray.height, gray.rotation, gray.visible, gray.groupId),
                     before.id
                 )
             } else {

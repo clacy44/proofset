@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { translateWords } from '../../api/catalogues'
+import { translateWords } from '../../api/catalogs'
 import { isAbortError } from '../../api/http'
 import type { TranslateResponse } from '../../api/types'
 import { errorText } from '../../shared/errors'

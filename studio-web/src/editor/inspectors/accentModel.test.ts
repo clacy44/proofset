@@ -17,12 +17,12 @@ describe('accentModel', () => {
     expect(JSON.stringify({ ...plain, ...patch })).not.toContain('accent')
   })
 
-  it('starts a line with the brand accent colour when there is no colour chosen yet', () => {
+  it('starts a line with the brand accent color when there is no color chosen yet', () => {
     expect(accentPatch(plain, 'last')).toEqual({ accent: { line: 'last', color: 'brand:accent' } })
     expect(DEFAULT_ACCENT_COLOR).toBe('brand:accent')
   })
 
-  it('keeps a chosen colour when the person switches between the first and the last line', () => {
+  it('keeps a chosen color when the person switches between the first and the last line', () => {
     const chosen = { ...plain, accent: { line: 'last' as const, color: '#00AA00' } }
     expect(accentPatch(chosen, 'first')).toEqual({ accent: { line: 'first', color: '#00AA00' } })
   })

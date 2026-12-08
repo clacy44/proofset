@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 
 class RendererTextTest {
     @Test
-    fun `the headline of B5 draws in the ink colour inside its bounds and the logo differs from the background`() {
+    fun `the headline of B5 draws in the ink color inside its bounds and the logo differs from the background`() {
         val ctx = migasolContext()
         val rendered = renderDocument(b5Document(), ctx)
         val bounds = rendered.metrics.getValue("headline").bounds
@@ -116,7 +116,7 @@ class RendererTextTest {
             ctx()
         )
         assertEquals(800.0, right.bounds.x + right.bounds.width, 4.0)
-        val centred = measureLayer(
+        val centered = measureLayer(
             textLayer(
                 "t",
                 "hola",
@@ -129,7 +129,7 @@ class RendererTextTest {
             ),
             ctx()
         )
-        assertEquals(400.0, centred.bounds.x + centred.bounds.width / 2, 4.0)
+        assertEquals(400.0, centered.bounds.x + centered.bounds.width / 2, 4.0)
     }
 
 
@@ -185,7 +185,7 @@ class RendererTextTest {
 
 
     @Test
-    fun `a derived palette follows D2 when brand_json gives no colours`() {
+    fun `a derived palette follows D2 when brand_json gives no colors`() {
         val kit = io.github.clacy44.creative.pipeline.model.loadBrandKit(
             java.nio.file.Path.of("examples/larkwell/brand.json")
         )
@@ -272,7 +272,7 @@ class RendererTextTest {
             val rendered = renderDocument(doc(200, 200, badge), ctx())
             val text = assertNotNull(rendered.metrics.getValue("b").text)
             assertTrue(text.fontSize < 90.0 && !text.overflow, "$shape fits at ${text.fontSize}")
-            assertTrue(rendered.image.alphaAt(100, 100) > 0, "\$shape draws at its centre")
+            assertTrue(rendered.image.alphaAt(100, 100) > 0, "\$shape draws at its center")
         }
     }
 

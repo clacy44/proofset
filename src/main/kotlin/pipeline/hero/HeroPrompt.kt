@@ -10,14 +10,14 @@ private const val NO_TEXT = "No text, lettering, logos or watermarks anywhere in
 private const val BACKDROP_COMPOSITION = "Composition: an empty backdrop with no product, no people and no single focal object; " +
     "even detail so words can sit on any part of it."
 private const val REFERENCE_INTRO = "The attached photograph shows the product. " +
-    "Keep the product exactly as it is in that photograph: the same shape, packaging, colours and lettering."
+    "Keep the product exactly as it is in that photograph: the same shape, packaging, colors and lettering."
 private const val BACKDROP_FROM_PHOTO = "The attached photograph shows a product in its setting. " +
-    "Make the same setting with the product taken away: the same place, surfaces, light, colours, camera angle and framing, " +
+    "Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and framing, " +
     "with nothing standing where the product stood."
 private const val BACKDROP_FROM_PHOTO_COMPOSITION = "Composition: the framing of the attached photograph, with no product, no people and no new object."
 private const val REFERENCE_NO_TEXT = "Add no text, lettering, logos or watermarks beyond what is already on the product."
 private const val LOGO_INTRO = "The attached image is the brand's logo. " +
-    "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colours and proportions."
+    "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions."
 private const val LOGO_NO_TEXT = "Add no other text, lettering or watermarks."
 
 /**
@@ -94,9 +94,9 @@ fun heroPromptFrom(creative: String, shape: AspectRatio, reference: PromptRefere
         // Only the square image is cropped to the other shapes, so only it carries the size rule.
         AspectRatio.SQUARE ->
             "The product is small in the frame, filling no more than a third of its height. " +
-                "Composition: product centred with clear space on every side, as this image may also be cropped tall or wide."
+                "Composition: product centered with clear space on every side, as this image may also be cropped tall or wide."
         AspectRatio.PORTRAIT -> "Composition: tall vertical frame, product in the upper two thirds, lower third uncluttered."
-        AspectRatio.LANDSCAPE -> "Composition: wide frame, product centred, lower third uncluttered."
+        AspectRatio.LANDSCAPE -> "Composition: wide frame, product centered, lower third uncluttered."
     }
     return sentences(reference, creative, composition).joinToString(" ")
 }
@@ -145,18 +145,18 @@ fun productCreative(product: Product): String {
 }
 
 /**
- * The full prompt for the product alone on one flat colour, [colourWord] and [colourHex] being the colour (the studio
+ * The full prompt for the product alone on one flat color, [colorWord] and [colorHex] being the color (the studio
  * then removes it, see studio/run/Cutout.kt). Its composition sentence is its own and does not depend on the shape of
  * the picture: the hero's sentences keep the product small, and a small product would be a small, coarse cut-out. The
  * framing, no-text and reference sentences are added here, so editing the creative part cannot remove them.
  */
 fun productAlonePromptFrom(
     creative: String,
-    colourWord: String,
-    colourHex: String,
+    colorWord: String,
+    colorHex: String,
     withReference: Boolean = false
 ): String =
-    productAlonePromptFrom(creative, colourWord, colourHex, photoReference(withReference))
+    productAlonePromptFrom(creative, colorWord, colorHex, photoReference(withReference))
 
 /**
  * [productAlonePromptFrom] for what the attached image shows: nothing, a photograph of the product, or the brand's
@@ -164,12 +164,12 @@ fun productAlonePromptFrom(
  */
 fun productAlonePromptFrom(
     creative: String,
-    colourWord: String,
-    colourHex: String,
+    colorWord: String,
+    colorHex: String,
     reference: PromptReference
 ): String {
-    val composition = "Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, " +
-        "on a flat background of one pure colour, $colourWord ($colourHex), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
-        "no shadow, no reflection, no props and no other object. Use that colour nowhere on the product."
+    val composition = "Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, " +
+        "on a flat background of one pure color, $colorWord ($colorHex), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
+        "no shadow, no reflection, no props and no other object. Use that color nowhere on the product."
     return sentences(reference, creative, composition).joinToString(" ")
 }

@@ -24,7 +24,7 @@ export function sizeOrder(formats: readonly Format[]): Format[] {
 }
 
 /** The format one step before (-1) or after (1) the current one in the menu's order; undefined at either end, or when the current one is not in the list. */
-export function neighbourSize(formats: readonly Format[], currentId: string, step: -1 | 1): Format | undefined {
+export function neighborSize(formats: readonly Format[], currentId: string, step: -1 | 1): Format | undefined {
   const order = sizeOrder(formats)
   const at = order.findIndex((f) => f.id === currentId)
   return at < 0 ? undefined : order[at + step]

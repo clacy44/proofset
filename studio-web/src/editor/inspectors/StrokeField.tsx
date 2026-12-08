@@ -12,12 +12,12 @@ export interface StrokeFieldProps {
   value: Stroke | undefined
   /** coalesce is true for the many small changes of a drag or the arrow keys; the caller makes them one undo entry. */
   onChange: (value: Stroke | undefined, coalesce: boolean) => void
-  /** The colour a new stroke starts with. */
+  /** The color a new stroke starts with. */
   defaultColor?: ColorRef
   disabled?: boolean
 }
 
-/** A line along the edge: off, or a colour and a width in pixels (centred on the edge). */
+/** A line along the edge: off, or a color and a width in pixels (centered on the edge). */
 export function StrokeField({
   label = 'Outline',
   value,
@@ -40,7 +40,7 @@ export function StrokeField({
       {value ? (
         <div className="ed-stroke-body">
           <ColorField
-            label={label + ' colour'}
+            label={label + ' color'}
             hideLabel
             value={value.color}
             disabled={disabled}

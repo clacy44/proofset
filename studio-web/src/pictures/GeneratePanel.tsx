@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { acceptAsset, rejectAsset } from '../api/assets'
 import { generateHero, getPrompt, listJobs } from '../api/jobs'
-import { listProviders } from '../api/catalogues'
+import { listProviders } from '../api/catalogs'
 import { urls } from '../api/http'
 import type { Asset, Job, JobEvent, ProviderInfo } from '../api/types'
 import { errorText } from '../shared/errors'
@@ -73,7 +73,7 @@ export interface GeneratePanelProps {
   roleAssetId?: string
   /** What a candidate's action says when it is used for every format. Default "Use for every format" beside "Use in this creative", else "Use as the flat picture". */
   everyLabel?: string
-  /** The picture the layer being edited shows now: it stands first beside the candidates, labelled "Current", and can be sent as the reference photo. */
+  /** The picture the layer being edited shows now: it stands first beside the candidates, labeled "Current", and can be sent as the reference photo. */
   currentAssetId?: string
   /** What a candidate's action says when it is used in this creative only. Default "Use in this creative". */
   hereLabel?: string

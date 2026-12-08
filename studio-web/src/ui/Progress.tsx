@@ -8,7 +8,7 @@ export interface SpinnerProps {
   className?: string
 }
 
-/** A small ring that turns, in the colour of the text beside it: for a wait of unknown length beside a control. */
+/** A small ring that turns, in the color of the text beside it: for a wait of unknown length beside a control. */
 export function Spinner({ size = 12, label = 'Working', className }: SpinnerProps) {
   return (
     <span

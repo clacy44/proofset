@@ -60,12 +60,12 @@ class PlanTintTest {
         assertEquals(
             Color(73, 39, 26) to Color(73, 39, 26),
             tintExtremes(Color(73, 39, 26), 100),
-            "all tint, one colour"
+            "all tint, one color"
         )
     }
 
     @Test
-    fun `the tinted field design draws a tinted picture with the background colour as its tint, and the words of a shape lie on it`() {
+    fun `the tinted field design draws a tinted picture with the background color as its tint, and the words of a shape lie on it`() {
         val doc = documentOf("social-square", migasol.tokens)
         val pictures = doc.layers.filterIsInstance<ImageLayer>().filter { it.tone.mode == ToneMode.TINTED }
         assertTrue(pictures.isNotEmpty(), "the positive control: the document has a tinted picture")
@@ -91,7 +91,7 @@ class PlanTintTest {
             val refused = problems(tokensWith(Color(110, 110, 110), words))
             assertTrue(refused.isNotEmpty(), "words $words")
             for (sentence in refused) {
-                assertTrue("its words lie on a tinted photograph whose tint is too near their colour" in sentence, sentence)
+                assertTrue("its words lie on a tinted photograph whose tint is too near their color" in sentence, sentence)
                 assertTrue(Regex("contrast \\d+\\.\\d to 1 against the tint over black and \\d+\\.\\d to 1 over white and need [34]\\.\\d to 1").containsMatchIn(sentence), sentence)
             }
         }
@@ -117,7 +117,7 @@ class PlanTintTest {
             ProofCampaign(mid, campaign.fonts, campaign.locales, campaign.customFormats, campaign.copy)
         )
         assertTrue(
-            refused.problems.any { "its words lie on a tinted photograph whose tint is too near their colour" in it },
+            refused.problems.any { "its words lie on a tinted photograph whose tint is too near their color" in it },
             refused.problems.toString()
         )
     }

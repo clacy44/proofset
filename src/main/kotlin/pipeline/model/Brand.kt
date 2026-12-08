@@ -33,7 +33,7 @@ val promptPlaceholders = setOf("product", "description", "style", "audience", "r
 internal val promptPlaceholderPattern = Regex("\\{(\\w+)}")
 
 /**
- * The brand kit file exactly as written: paths and colours are still text.
+ * The brand kit file exactly as written: paths and colors are still text.
  * The promptTemplate is the creative part of the image prompt, with {product}, {description}, {style}, {audience}
  * and {region} filled in for each product. The framing and no-text rules are added by the pipeline and cannot be
  * edited here.
@@ -83,7 +83,7 @@ data class AdCopy(
 )
 
 /**
- * The brand ready to draw with: logo decoded, font loaded, colours parsed.
+ * The brand ready to draw with: logo decoded, font loaded, colors parsed.
  * A plain class because comparing images for equality is meaningless.
  */
 class BrandKit(
@@ -206,7 +206,7 @@ private fun loadBrandKit(brandText: String, folder: Path, what: String): BrandKi
     return BrandKit(brand, logo, font, textColor, accentColor, logos)
 }
 
-/** Lists each palette colour that is not #RRGGBB; a brand with no palette has none to check. */
+/** Lists each palette color that is not #RRGGBB; a brand with no palette has none to check. */
 private fun paletteProblems(colors: BrandColors?): List<InputProblem> {
     colors ?: return emptyList()
     return listOf(

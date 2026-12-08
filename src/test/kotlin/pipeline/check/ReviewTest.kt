@@ -126,7 +126,7 @@ class ReviewTest {
     }
 
     @Test
-    fun `a passed logo and accent colour check say what is true in plain words and keep the measured number and the limit`() {
+    fun `a passed logo and accent color check say what is true in plain words and keep the measured number and the limit`() {
         val built = builtCreative()
         val outcomes = review(built.doc, built.ctx, migasol.kit)
         val logo = outcomes.of("logo_present").single()
@@ -136,7 +136,7 @@ class ReviewTest {
         assertTrue(logo.measured != null)
         val accent = outcomes.of("brand_color_used").single()
         assertEquals(Status.PASS, accent.status)
-        assertEquals("The brand's accent colour is used.", accent.message)
+        assertEquals("The brand's accent color is used.", accent.message)
         assertEquals("0.02", accent.limit)
         assertTrue(accent.measured != null)
     }
@@ -152,7 +152,7 @@ class ReviewTest {
         )
         val failed = review(onLogo, built.ctx, migasol.kit).of("logo_present").single()
         assertEquals(Status.BLOCKING, failed.status)
-        assertTrue(Regex("""Logo differs by \d+\.\d per colour channel \(allows 12\.0\): something covers or alters the logo: move the copy away from it or restore it\.""").matches(failed.message), failed.message)
+        assertTrue(Regex("""Logo differs by \d+\.\d per color channel \(allows 12\.0\): something covers or alters the logo: move the copy away from it or restore it\.""").matches(failed.message), failed.message)
         assertEquals("12.0", failed.limit)
         assertTrue(failed.measured != null)
     }

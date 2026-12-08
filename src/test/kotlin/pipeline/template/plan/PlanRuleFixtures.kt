@@ -25,7 +25,7 @@ private const val RULE_PACK_SHOT_FILE = "examples/migasol/assets/hot-cake-mix/re
 private const val LIVE_RUN_FOLDER = "src/test/resources/layout-live-run"
 
 /** The scene of the live runs of Larkwell: a can of citrus sparkling water, whose box was located, not measured. */
-internal val citrusCan = LabelledFacts(
+internal val citrusCan = LabeledFacts(
     "product 1",
     "hero/citrus-sparkling-water",
     PictureFacts(2048, 2048, PictureKind.SCENE, Frac(0.418, 0.321, 0.165, 0.429), null)
@@ -34,17 +34,17 @@ internal val citrusCan = LabelledFacts(
 /** The seeded pack shot of MigaSol's pancake mix, measured. */
 internal val rulePackShot: PictureFacts by lazy { measurePicture(ImageIO.read(Path.of(RULE_PACK_SHOT_FILE).toFile())) }
 
-internal fun rulePictures(): List<LabelledFacts> = listOf(LabelledFacts("product 1", "hero/hot-cake-mix", rulePackShot))
+internal fun rulePictures(): List<LabeledFacts> = listOf(LabeledFacts("product 1", "hero/hot-cake-mix", rulePackShot))
 
 /**
- * The sentences of the picture rules for [template] in every preset size, built for [brand]'s colours (or [tokens]) and
+ * The sentences of the picture rules for [template] in every preset size, built for [brand]'s colors (or [tokens]) and
  * its words in [locale].
  */
 internal fun ruleSentences(
     template: Template,
     brand: ExampleBrand = migasol,
     tokens: BrandTokens = brand.tokens,
-    pictures: List<LabelledFacts> = rulePictures(),
+    pictures: List<LabeledFacts> = rulePictures(),
     locale: String = "en"
 ): List<String> = pictureProblems(
     template,
@@ -127,7 +127,7 @@ internal enum class PictureRule { LINE, BUTTON, STUB, SLIVER, WORDS_LINE }
 internal fun fittedFor(
     design: DesignOnFile,
     brand: ExampleBrand,
-    pictures: List<LabelledFacts>,
+    pictures: List<LabeledFacts>,
     locale: String = "en"
 ): Template {
     val plan = design.plan

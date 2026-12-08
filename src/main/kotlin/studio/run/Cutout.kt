@@ -5,15 +5,15 @@ import io.github.clacy44.creative.pipeline.template.plan.measurePicture
 import io.github.clacy44.creative.studio.model.CutoutFacts
 import java.awt.image.BufferedImage
 
-/** The sentence for a picture that is not one product on one plain colour with space around it. */
-const val NOT_PLAIN = "The studio can remove a background only when the product stands whole on one plain colour with space around it, and this picture is not like that. " +
+/** The sentence for a picture that is not one product on one plain color with space around it. */
+const val NOT_PLAIN = "The studio can remove a background only when the product stands whole on one plain color with space around it, and this picture is not like that. " +
     "Use such a photograph, or generate the product alone."
 
 /** The sentence for a picture in which a second thing, as large as a part of the product, stands on the background. */
 const val MANY_THINGS = "This picture shows more than one thing on its background, so the studio cannot tell which one is the product."
 
-/** The sentence for a product whose edge is too close in colour to its background to be followed. */
-const val EDGE_LOST = "The edge of the product is too close in colour to its background, so the studio could not cut it out cleanly."
+/** The sentence for a product whose edge is too close in color to its background to be followed. */
+const val EDGE_LOST = "The edge of the product is too close in color to its background, so the studio could not cut it out cleanly."
 
 /** What [cutOut] made of a picture. */
 sealed interface CutOutcome
@@ -41,7 +41,7 @@ private const val TRANSPARENT_SHARE = 0.01
 private const val TRANSPARENT_BELOW = 16
 
 /**
- * Removes the plain ground a product photograph stands on. The product must be one thing, whole, on one plain colour ([measurePicture] says so);
+ * Removes the plain ground a product photograph stands on. The product must be one thing, whole, on one plain color ([measurePicture] says so);
  * the ground is found from the picture's border inwards, a cast shadow below the middle of the product is taken with
  * it, and the edge is made soft by how far each pixel is from the ground beside it. A picture that is already
  * transparent is only trimmed. The source is never changed.
@@ -58,10 +58,10 @@ fun cutOut(image: BufferedImage): CutOutcome {
     if (image.colorModel.hasAlpha() && argb.count { (it ushr 24) < TRANSPARENT_BELOW } >= TRANSPARENT_SHARE * argb.size) return alreadyCut(argb, w, h)
     val facts = measurePicture(image)
     val subject = facts.subject
-    val groundColour = facts.ground
-    if (facts.kind != PictureKind.PACK_SHOT || subject == null || groundColour == null) return NotCut(NOT_PLAIN)
+    val groundColor = facts.ground
+    if (facts.kind != PictureKind.PACK_SHOT || subject == null || groundColor == null) return NotCut(NOT_PLAIN)
     val rgb = IntArray(argb.size) { flatOnWhite(argb[it]) }
-    val ground = (groundColour.red shl 16) or (groundColour.green shl 8) or groundColour.blue
+    val ground = (groundColor.red shl 16) or (groundColor.green shl 8) or groundColor.blue
     val limit = (spreadOfBorder(rgb, w, h, ground) + GROUND_MARGIN).coerceIn(GROUND_LEAST, GROUND_MOST)
 
     val removed = groundRegion(rgb, w, h, ground, limit)
@@ -71,10 +71,10 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val under = HashMap<Int, Int>()
     val alpha = softEdge(rgb, w, h, removed, under, limit)
     val edgeAlpha = alpha.copyOf()
-    // On a key colour the edge mend, the glass and opening step and the spill limit run here, on the whole picture and
+    // On a key color the edge mend, the glass and opening step and the spill limit run here, on the whole picture and
     // before the one thing is kept and the box measured, so that an opening that let the ground through is no product
     // and the specks it frees are dropped as specks are; the alpha is then what that step left.
-    val pixels = IntArray(argb.size) { val a = alpha[it]; if (a <= 0f) 0 else colourOf(rgb[it], if (a < 1f) under[it] else null, a) }
+    val pixels = IntArray(argb.size) { val a = alpha[it]; if (a <= 0f) 0 else colorOf(rgb[it], if (a < 1f) under[it] else null, a) }
     var glass: BooleanArray? = null
     if (keyHueOf(ground) != null) {
         glass = removeKeySpill(pixels, w, h, ground)
@@ -98,7 +98,7 @@ fun cutOut(image: BufferedImage): CutOutcome {
         }
     }
     cut.setRGB(0, 0, outer.width, outer.height, cutPixels, 0, outer.width)
-    val hex = "#%02X%02X%02X".format(groundColour.red, groundColour.green, groundColour.blue)
+    val hex = "#%02X%02X%02X".format(groundColor.red, groundColor.green, groundColor.blue)
     return CutOut(
         cut,
         CutoutFacts(w, h, outer.x, outer.y, hex),

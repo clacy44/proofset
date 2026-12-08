@@ -65,7 +65,7 @@ fun reviewCreative(
         addAll(of("text_contrast"))
         addAll(of("logo_min_size"))
         addAll(of("logo_readable"))
-        addAll(pixels.filter { it.name == "brand_color_used" }.map { it.toOutcome(Status.WARNING, "Add the brand's accent colour to the design, for example on the button.") })
+        addAll(pixels.filter { it.name == "brand_color_used" }.map { it.toOutcome(Status.WARNING, "Add the brand's accent color to the design, for example on the button.") })
         addAll(of("font_fallback"))
         addAll(of("image_resolution"))
         addAll(of("layout_dropped"))

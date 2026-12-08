@@ -155,7 +155,7 @@
   background: var(--paper-2);
   overflow: hidden;
 }
-/* The whole creative, whatever its shape, centred on the thumbnail's ground: a story is as tall as the box, a banner as wide. */
+/* The whole creative, whatever its shape, centered on the thumbnail's ground: a story is as tall as the box, a banner as wide. */
 .rv-thumb img {
   position: absolute;
   inset: 0;

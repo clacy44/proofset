@@ -14,7 +14,7 @@ private val prefixShapes = listOf(
 
 /**
  * The same shapes for a text that is refused outright, so that they must not refuse ordinary English ("a standard
- * bearer carrying the brand colours", "sk-etchy hand drawn lines"): what follows "sk-" and the token after "bearer"
+ * bearer carrying the brand colors", "sk-etchy hand drawn lines"): what follows "sk-" and the token after "bearer"
  * must hold a digit. A key prefix "AIza" is as before.
  */
 private val refusingShapes = listOf(

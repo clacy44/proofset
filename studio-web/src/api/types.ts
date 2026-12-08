@@ -77,7 +77,7 @@ export interface Shadow {
 
 export type ToneMode = 'none' | 'mono' | 'tinted' | 'deep'
 
-/** How a picture is toned: mono draws it in greys, deep in darker greys with more contrast, tinted lays `tint` over the greys at `amount` in 100 (70 when left out). */
+/** How a picture is toned: mono draws it in grays, deep in darker grays with more contrast, tinted lays `tint` over the grays at `amount` in 100 (70 when left out). */
 export interface ImageTone {
   mode: ToneMode
   tint?: ColorRef
@@ -172,7 +172,7 @@ export interface LayerCommon {
   overrides: string[]
 }
 
-/** Which line of a text is drawn in another colour: the first or the last of the lines that have words. */
+/** Which line of a text is drawn in another color: the first or the last of the lines that have words. */
 export type AccentLine = 'first' | 'last'
 
 export interface TextAccent {
@@ -195,7 +195,7 @@ export interface TextLayer extends LayerCommon {
   maxLines?: number
   shadow?: Shadow
   outline?: Stroke
-  /** One line in another colour, drawn by the server on the first or last line with words; none on one line. */
+  /** One line in another color, drawn by the server on the first or last line with words; none on one line. */
   accent?: TextAccent
 }
 
@@ -217,7 +217,7 @@ export interface ImageLayer extends LayerCommon {
   stroke?: Stroke
   /** Drawn by the server under the picture, following what is drawn: a cut-out's own transparency, else the mask or the box. */
   shadow?: Shadow
-  /** Applied to the picture's pixels before they are drawn; left out for a picture that keeps its colours. */
+  /** Applied to the picture's pixels before they are drawn; left out for a picture that keeps its colors. */
   tone?: ImageTone
 }
 
@@ -600,7 +600,7 @@ export interface Provenance {
 
 /**
  * What is known of a cut-out: the picture it was cut from was canvasWidth x canvasHeight pixels, and the file (the product,
- * trimmed) stood at x, y in it. "ground" is the "#RRGGBB" colour that was removed, absent when the picture was already transparent.
+ * trimmed) stood at x, y in it. "ground" is the "#RRGGBB" color that was removed, absent when the picture was already transparent.
  */
 export interface CutoutFacts {
   canvasWidth: number
@@ -1046,7 +1046,7 @@ export interface TemplateInfo {
   name: string
   description: string
   categories: string[]
-  /** "made": a design written for a brand (only listed when the catalogue is asked for a campaign). */
+  /** "made": a design written for a brand (only listed when the catalog is asked for a campaign). */
   source: 'builtIn' | 'made'
   /** A made design: who wrote it, when the studio says (today's studio does not). Absent for the standard designs. */
   provider?: string
@@ -1120,7 +1120,7 @@ export interface BrandSaveCheck {
 }
 
 export interface PaletteSuggestion {
-  /** Five "#RRGGBB" colours. */
+  /** Five "#RRGGBB" colors. */
   colors: string[]
   method: string
 }

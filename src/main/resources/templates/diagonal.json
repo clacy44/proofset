@@ -1,7 +1,7 @@
 {
   "id": "diagonal",
   "name": "Diagonal",
-  "description": "A solid colour panel with a slanted edge over the photograph, a thin accent stripe along the edge, light text on the panel and an accent button.",
+  "description": "A solid color panel with a slanted edge over the photograph, a thin accent stripe along the edge, light text on the panel and an accent button.",
   "categories": [
     "Single-product hero",
     "Split image and text",
@@ -16,7 +16,7 @@
       "shapes": [
         {
           "slot": "panel",
-          "name": "Colour panel",
+          "name": "Color panel",
           "shape": "polygon",
           "box": {"x": "0w", "y": "0h", "w": "1w", "h": "1h"},
           "points": [{"x":0,"y":0.46}, {"x":1,"y":0.4}, {"x":1,"y":1}, {"x":0,"y":1}],
@@ -135,7 +135,7 @@
       "shapes": [
         {
           "slot": "panel",
-          "name": "Colour panel",
+          "name": "Color panel",
           "shape": "polygon",
           "box": {"x": "0w", "y": "0.895h - 1.02u", "w": "1w", "h": "0.105h + 1.02u"},
           "points": [{"x":0,"y":0.09}, {"x":1,"y":0}, {"x":1,"y":1}, {"x":0,"y":1}],
@@ -256,7 +256,7 @@
       "shapes": [
         {
           "slot": "panel",
-          "name": "Colour panel",
+          "name": "Color panel",
           "shape": "polygon",
           "box": {"x": "0w", "y": "0h", "w": "1w", "h": "1h"},
           "points": [{"x":0,"y":0.58}, {"x":1,"y":0.5}, {"x":1,"y":1}, {"x":0,"y":1}],
@@ -385,7 +385,7 @@
       "shapes": [
         {
           "slot": "panel",
-          "name": "Colour panel",
+          "name": "Color panel",
           "shape": "polygon",
           "box": {"x": "0w", "y": "0h", "w": "1w", "h": "1h"},
           "points": [{"x":0,"y":0}, {"x":0.6,"y":0}, {"x":0.46,"y":1}, {"x":0,"y":1}],
@@ -514,7 +514,7 @@
       "shapes": [
         {
           "slot": "panel",
-          "name": "Colour panel",
+          "name": "Color panel",
           "shape": "polygon",
           "box": {"x": "0w", "y": "0h", "w": "1w", "h": "1h"},
           "points": [{"x":0,"y":0}, {"x":0.54,"y":0}, {"x":0.44,"y":1}, {"x":0,"y":1}],
@@ -643,7 +643,7 @@
       "shapes": [
         {
           "slot": "panel",
-          "name": "Colour panel",
+          "name": "Color panel",
           "shape": "polygon",
           "box": {"x": "0w", "y": "0h", "w": "1w", "h": "1h"},
           "points": [{"x":0,"y":0}, {"x":0.88,"y":0}, {"x":0.82,"y":1}, {"x":0,"y":1}],
@@ -765,7 +765,7 @@
       "shapes": [
         {
           "slot": "panel",
-          "name": "Colour panel",
+          "name": "Color panel",
           "shape": "polygon",
           "box": {"x": "0w", "y": "0h", "w": "0.87w + 16px", "h": "1h"},
           "points": [{"x":0,"y":0}, {"x":0.972,"y":0}, {"x":0.939,"y":1}, {"x":0,"y":1}],

@@ -181,12 +181,12 @@ class PlanRulesTest {
             problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(opacity = 80), it.panels[1])) }
         )
         assertEquals(
-            textAndLegal("panel 1 behind it is secondary, which has no text colour; use primary, accent, surface or ink"),
+            textAndLegal("panel 1 behind it is secondary, which has no text color; use primary, accent, surface or ink"),
             problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.SECONDARY), it.panels[1])) }
         )
         assertEquals(
             textAndLegal(
-                "the background behind it is secondary, which has no text colour; use primary, accent, surface or ink"
+                "the background behind it is secondary, which has no text color; use primary, accent, surface or ink"
             ),
             problems(AspectClass.SQUARE) { it.copy(background = Role.SECONDARY, panels = listOf(it.panels[1])) }
         )
@@ -194,13 +194,13 @@ class PlanRulesTest {
     }
 
     @Test
-    fun `a button in the colour it sits on is refused`() {
+    fun `a button in the color it sits on is refused`() {
         assertOne(
-            "square button: its colour, primary, is the colour it sits on; use the other colour",
+            "square button: its color, primary, is the color it sits on; use the other color",
             problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(color = FillRole.PRIMARY)) }
         )
         assertOne(
-            "square button: its colour, accent, is the colour it sits on; use the other colour",
+            "square button: its color, accent, is the color it sits on; use the other color",
             problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.ACCENT), it.panels[1])) }
         )
     }
@@ -316,12 +316,12 @@ class PlanRulesTest {
     }
 
     @Test
-    fun `a mark is never what the words sit on, whatever its opacity or colour, and does not change what they sit on`() {
-        for (word in markWords) for ((opacity, colour) in listOf(100 to Role.PRIMARY, 30 to Role.ACCENT, 100 to Role.SECONDARY)) {
+    fun `a mark is never what the words sit on, whatever its opacity or color, and does not change what they sit on`() {
+        for (word in markWords) for ((opacity, color) in listOf(100 to Role.PRIMARY, 30 to Role.ACCENT, 100 to Role.SECONDARY)) {
             val layout = checkNotNull(basePlan.layouts[AspectClass.SQUARE])
-            val marked = layout.copy(panels = layout.panels + Panel(word, layout.text.area, colour, opacity, false))
+            val marked = layout.copy(panels = layout.panels + Panel(word, layout.text.area, color, opacity, false))
             val under = underArea("square", "text area", marked, marked.text.area)
-            assertEquals(Role.PRIMARY, assertIs<UnderColour>(under, "${word.word} $opacity $colour").role)
+            assertEquals(Role.PRIMARY, assertIs<UnderColor>(under, "${word.word} $opacity $color").role)
         }
     }
 

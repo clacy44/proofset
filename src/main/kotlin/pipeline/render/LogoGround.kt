@@ -17,8 +17,8 @@ private val sampleRows = doubleArrayOf(0.2, 0.5, 0.8)
 private const val HIDES_BELOW = 0.999
 
 /**
- * The flat colours that [below] (the layers drawn before the logo, in drawing order) leaves under [box], one for each
- * place of a grid of points in the box where the colour differs, or null when a picture or a gradient lies under any of
+ * The flat colors that [below] (the layers drawn before the logo, in drawing order) leaves under [box], one for each
+ * place of a grid of points in the box where the color differs, or null when a picture or a gradient lies under any of
  * the points: then there is no flat ground to judge the logo against. A panel and the page are flat; a shape with only
  * an outline does not change what is under it.
  */
@@ -31,7 +31,7 @@ internal fun flatGroundsUnder(below: List<Layer>, box: Box, tokens: BrandTokens)
     return grounds.values.toList()
 }
 
-/** The colour that shows at one point, or null when it is not a flat colour. */
+/** The color that shows at one point, or null when it is not a flat color. */
 private fun groundAt(layers: List<Layer>, x: Double, y: Double, tokens: BrandTokens): Color? {
     var ground: Color? = null
     for (layer in layers) {
@@ -46,7 +46,7 @@ private fun groundAt(layers: List<Layer>, x: Double, y: Double, tokens: BrandTok
 }
 
 /**
- * The colour at a point after [layer]'s fill is drawn over [below]; null when the fill is a gradient, or lets through a
+ * The color at a point after [layer]'s fill is drawn over [below]; null when the fill is a gradient, or lets through a
  * ground that is not known.
  */
 private fun under(layer: ShapeLayer, below: Color?, tokens: BrandTokens): Color? = when (val fill = layer.fill) {
@@ -65,7 +65,7 @@ private fun mixed(top: Color, bottom: Color, alpha: Double) = Color(
     (top.blue * alpha + bottom.blue * (1 - alpha)).toInt().coerceIn(0, 255)
 )
 
-/** Whether the point lies inside the shape, which may be turned about its centre. */
+/** Whether the point lies inside the shape, which may be turned about its center. */
 private fun covers(layer: ShapeLayer, x: Double, y: Double): Boolean {
     val box = Box(layer.x, layer.y, layer.width, layer.height)
     val point = Point2D.Double(x, y)

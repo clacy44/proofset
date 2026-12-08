@@ -52,7 +52,7 @@ class SystemReplayTest {
      * The system's plan adapted a little, as the model is asked to: the strokes lighter, in every shape. Everything
      * else is read from the system file as it is, so that the file passes the picture rules on its own
      * (SystemPicturesTest) and this adaptation differs from it only in the strokes' opacity: it is no copy of the file
-     * (the digest differs), and every device, the type set and the colours are the system's.
+     * (the digest differs), and every device, the type set and the colors are the system's.
      */
     private val adapted = flash.copy(name = "Script Adapted").let { base ->
         everyShape(base) { layout -> layout.copy(panels = layout.panels.map { if (it.shape.name == "BRUSH") it.copy(opacity = 80) else it }) }

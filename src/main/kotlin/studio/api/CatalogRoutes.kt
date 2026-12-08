@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.Serializable
 
 /**
- * The two catalogues that come from the pipeline's resources rather than from the workspace: the template families and
+ * The two catalogs that come from the pipeline's resources rather than from the workspace: the template families and
  * the font families. A function each so tests can replace them (the renderer's font loader needs the whole font
  * manifest).
  */
@@ -38,7 +38,7 @@ class CatalogSources(
     val fontFile: (family: String, weight: Int) -> ByteArray? = { family, weight -> bundledFontFile(family, weight) }
 )
 
-/** The template families the pipeline ships, straight from its template catalogue (template/Templates.kt). */
+/** The template families the pipeline ships, straight from its template catalog (template/Templates.kt). */
 fun shippedTemplates(): List<TemplateInfo> = builtInTemplates().map { TemplateInfo(it.id, it.name, it.description, it.categories) }
 
 fun defaultCatalogSources() = CatalogSources(templates = ::shippedTemplates, fonts = { bundledFonts().families() })

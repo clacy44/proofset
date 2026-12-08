@@ -373,7 +373,7 @@ class LayoutRoutesTest {
     private suspend fun HttpClient.listedLayouts() = getJson("/api/layouts").getValue("items").jsonArray.map { it.jsonObject }
 
     private suspend fun assertStillServing(client: HttpClient, id: String, problem: String) {
-        assertEquals(builtIns, studioJson.parseToJsonElement(client.getText("/api/templates?campaignId=$GOLDEN")).jsonArray.map { it.jsonObject.str("id") }, "the catalogue lists the four that ship")
+        assertEquals(builtIns, studioJson.parseToJsonElement(client.getText("/api/templates?campaignId=$GOLDEN")).jsonArray.map { it.jsonObject.str("id") }, "the catalog lists the four that ship")
         val listed = client.listedLayouts().single()
         assertEquals(id, listed.str("id"))
         assertEquals(problem, listed.str("problem"))
@@ -381,7 +381,7 @@ class LayoutRoutesTest {
     }
 
     @Test
-    fun `a layout file nested 100000 levels deep is listed with its problem, and the catalogue, the list and a campaign save still answer`() = testApplication {
+    fun `a layout file nested 100000 levels deep is listed with its problem, and the catalog, the list and a campaign save still answer`() = testApplication {
         val app = app()
         application { studioModule(app) }
         val id = "made-deep0001"
@@ -469,7 +469,7 @@ class LayoutRoutesTest {
             HttpStatusCode.OK,
             client.build(GOLDEN, listOf("hot-cake-mix/social-square/es-MX"), "missing").status
         )
-        assertFalse(client.getText("/api/templates?campaignId=$GOLDEN").contains(id), "it is not on the catalogue")
+        assertFalse(client.getText("/api/templates?campaignId=$GOLDEN").contains(id), "it is not on the catalog")
         assertEquals(
             "There is no template \"$id\".",
             assertError(client.useTemplate(id), HttpStatusCode.BadRequest, "bad_request").str("message")
@@ -582,7 +582,7 @@ class LayoutRoutesTest {
     }
 
     @Test
-    fun `an accepted layout is on the catalogue of a campaign of its brand and of no other, and without a campaign only the standard designs are listed`() = testApplication {
+    fun `an accepted layout is on the catalog of a campaign of its brand and of no other, and without a campaign only the standard designs are listed`() = testApplication {
         val app = app()
         application { studioModule(app) }
         val id = acceptedGood(client)
@@ -796,7 +796,7 @@ class LayoutRoutesTest {
     }
 
     @Test
-    fun `a campaign whose legal line is marked required cannot name an accepted made layout on a create, a save, a duplicate, a rebuild, a preview or a production, and the catalogue still lists it`() = testApplication {
+    fun `a campaign whose legal line is marked required cannot name an accepted made layout on a create, a save, a duplicate, a rebuild, a preview or a production, and the catalog still lists it`() = testApplication {
         val app = app()
         application { studioModule(app) }
         val id = acceptedGood(client)
@@ -878,7 +878,7 @@ class LayoutRoutesTest {
             "the creative was not changed"
         )
 
-        // The catalogue is unchanged: the layout is listed, and a built-in is still a choice, on every one of those
+        // The catalog is unchanged: the layout is listed, and a built-in is still a choice, on every one of those
         // routes.
         assertEquals(builtIns + id, idsOf(client.getText("/api/templates?campaignId=$GOLDEN")))
         assertEquals(HttpStatusCode.OK, client.postJson("$SQUARE_ES_PATH/rebuild", "{\"templateId\":\"orbit\"}").status)

@@ -27,7 +27,7 @@ import org.junit.jupiter.api.io.TempDir
 
 /**
  * R5-4: no answer, job event or stored record written by the server carries an absolute path of the machine. The
- * workspace is in a folder with a recognisable name; every failure that can be reached is driven, and then every
+ * workspace is in a folder with a recognizable name; every failure that can be reached is driven, and then every
  * answer, every job and every file the workspace holds is searched for that name (which no relative path, and no label,
  * contains) and for the folder the machine's home is in.
  */

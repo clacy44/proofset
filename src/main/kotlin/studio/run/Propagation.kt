@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory
  * - A changed brand logo rebuilds the documents of every campaign of that brand (the logo's shape sets its box); any
  *   save of a kit
  *   drops its render context. So does a changed brand default button text or legal line ([brandCopyChanged]), and so does a changed
- *   palette or typography ([brandLookChanged]): a creative keeps brand colours as references and draws them in the new ones at once,
- *   but the weight of each face, the width of a button and a colour chosen to stand out are written into it when it is built.
+ *   palette or typography ([brandLookChanged]): a creative keeps brand colors as references and draws them in the new ones at once,
+ *   but the weight of each face, the width of a button and a color chosen to stand out are written into it when it is built.
  * - Nothing is built for a new campaign, or when a brief first becomes complete: the person presses "Create creatives".
  *
  * A failure here never fails the save that caused it: layout failures are recorded on their creatives (failures.json)
@@ -71,7 +71,7 @@ class Propagation(private val app: StudioApp) {
     suspend fun brandCopyChanged(brandId: String) = rebuildBrand(brandId)
 
     /**
-     * The brand's colours or typography changed: the documents of every campaign of the brand are built again, the same
+     * The brand's colors or typography changed: the documents of every campaign of the brand are built again, the same
      * merge as for a changed logo or button text, so what a person changed by hand stays and a document that comes out
      * the same is not written again.
      */

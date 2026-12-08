@@ -70,7 +70,7 @@ class PlanDecorTest {
 
     private val squarePictures by lazy {
         val facts = measurePicture(ImageIO.read(Path.of("examples/migasol/assets/hot-cake-mix/reference.png").toFile()))
-        listOf(LabelledFacts("product 1", "hero/hot-cake-mix", facts))
+        listOf(LabeledFacts("product 1", "hero/hot-cake-mix", facts))
     }
 
     // ---- the corners' long edge ----
@@ -201,7 +201,7 @@ class PlanDecorTest {
     }
 
     @Test
-    fun `a lean is one filled shape in the panel's colour and opacity, named for its panel, and the mirror of the other`() {
+    fun `a lean is one filled shape in the panel's color and opacity, named for its panel, and the mirror of the other`() {
         val spec = decorOf(
             3,
             panel(PanelShape.LEAN_LEFT, Area(0, 0, 3, 3), Role.SECONDARY, 60, over = false),
@@ -362,7 +362,7 @@ class PlanDecorTest {
             "properties"
         )) as JsonObject).getValue("panels") as JsonObject
         assertEquals("6", panels.getValue("maxItems").jsonPrimitive.content)
-        assertTrue("panels: 0 to 6 coloured shapes" in planSystemPrompt())
+        assertTrue("panels: 0 to 6 colored shapes" in planSystemPrompt())
         assertTrue(planSchema.getValue("required") is JsonArray)
     }
 
@@ -427,7 +427,7 @@ class PlanDecorTest {
     }
 
     @Test
-    fun `words in the solid half of a fade over the picture are accepted and take the text colour of the fade's colour, the legal line and a button too`() {
+    fun `words in the solid half of a fade over the picture are accepted and take the text color of the fade's color, the legal line and a button too`() {
         // The base square holds its words in columns 0 to 5, rows 3 to 8 (text) and 10 to 11 (legal); a fade from the
         // left across the artboard is solid to column 6.
         val plan = withFade(PanelShape.FADE_FROM_LEFT, Area(0, 0, 12, 12))
@@ -495,7 +495,7 @@ class PlanDecorTest {
             checkPlan(withFade(PanelShape.FADE_FROM_LEFT, Area(0, 0, 12, 12), opacity = 80)).filter { "panel" in it }
         )
         assertEquals(
-            both("panel 1 behind it is secondary, which has no text colour; use primary, accent, surface or ink"),
+            both("panel 1 behind it is secondary, which has no text color; use primary, accent, surface or ink"),
             checkPlan(withFade(PanelShape.FADE_FROM_LEFT, Area(0, 0, 12, 12), Role.SECONDARY))
         )
         assertEquals(
@@ -521,7 +521,7 @@ class PlanDecorTest {
                 legal = LegalBlock(Area(0, 10, 5, 2))
             )
         })
-        // Width 10: the cells whose centre is within 6 columns are columns 0 to 5, half of the picture, which is the
+        // Width 10: the cells whose center is within 6 columns are columns 0 to 5, half of the picture, which is the
         // most allowed.
         assertEquals(emptyList(), cover(10))
         // Width 11: within 6.6 columns are columns 0 to 6, 7 of 12, 58 percent.
@@ -629,7 +629,7 @@ class PlanDecorTest {
     )
 
     @Test
-    fun `an outline is the filled word's own shape, points and corner radius with no fill and a stroke of the ring's width in the colour`() {
+    fun `an outline is the filled word's own shape, points and corner radius with no fill and a stroke of the ring's width in the color`() {
         for ((outline, filled) in outlines) {
             val line = decorShapesOrPlain(outline)
             val solid = decorShapesOrPlain(filled)
@@ -716,7 +716,7 @@ class PlanDecorTest {
     }
 
     @Test
-    fun `the arcs are three ellipses of one centre at 100, 72 and 44 percent of the largest circle, with no fill, the ring's line and the slots and names the contract gives`() {
+    fun `the arcs are three ellipses of one center at 100, 72 and 44 percent of the largest circle, with no fill, the ring's line and the slots and names the contract gives`() {
         val specs = decorOf(3, Panel(PanelShape.ARCS, Area(6, 2, 6, 8), Role.SECONDARY, 100, true), AspectClass.SQUARE)
         assertEquals(listOf("panel-3", "panel-3-arc2", "panel-3-arc3"), specs.map { it.slot })
         assertEquals(listOf("Panel 3", "Panel 3 arc 2", "Panel 3 arc 3"), specs.map { it.name })
@@ -737,17 +737,17 @@ class PlanDecorTest {
     }
 
     @Test
-    fun `on a built document the three arcs share a centre within half a pixel and their widths are in the ratio 100 to 72 to 44, in every size of every shape`() {
+    fun `on a built document the three arcs share a center within half a pixel and their widths are in the ratio 100 to 72 to 44, in every size of every shape`() {
         for (shape in planShapes) {
             val plan = basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.ARCS, Area(6, 0, 6, 2), Role.ACCENT, 100, true))) }
             for (format in builtInFormats().filter { layoutClassOf(it) == shape }) {
                 val built = assertIs<Built>(buildDocument(compiled(plan), format, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
                 val layers = built.document.layers.filterIsInstance<ShapeLayer>().filter { it.slot?.startsWith("panel-1") == true }
                 assertEquals(3, layers.size, "${shape.word} ${format.name}")
-                val centres = layers.map { (it.x + it.width / 2) to (it.y + it.height / 2) }
-                for (c in centres) {
-                    assertEquals(centres[0].first, c.first, 0.5, "${shape.word} ${format.name} x")
-                    assertEquals(centres[0].second, c.second, 0.5, "${shape.word} ${format.name} y")
+                val centers = layers.map { (it.x + it.width / 2) to (it.y + it.height / 2) }
+                for (c in centers) {
+                    assertEquals(centers[0].first, c.first, 0.5, "${shape.word} ${format.name} x")
+                    assertEquals(centers[0].second, c.second, 0.5, "${shape.word} ${format.name} y")
                 }
                 for (layer in layers) assertEquals(
                     layer.width,
@@ -784,7 +784,7 @@ class PlanDecorTest {
     ).layouts.getValue(AspectClass.SQUARE).hero!!
 
     @Test
-    fun `a framed picture is the whole rectangle with a border of sixteen thousandths of the shorter side plus 2px, in the surface colour and in ink where the background is surface`() {
+    fun `a framed picture is the whole rectangle with a border of sixteen thousandths of the shorter side plus 2px, in the surface color and in ink where the background is surface`() {
         for (background in listOf(Role.PRIMARY, Role.ACCENT, Role.INK)) {
             val hero = framedHero(background)
             assertEquals(null, hero.mask, "$background mask")

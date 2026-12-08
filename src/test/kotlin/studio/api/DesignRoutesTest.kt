@@ -345,7 +345,7 @@ class DesignRoutesTest {
             "kept",
             client.design().getValue("lastProduction").jsonObject.getValue("design").jsonObject.str("outcome")
         )
-        // The catalogue says the same of it, and says nothing new of a standard design.
+        // The catalog says the same of it, and says nothing new of a standard design.
         val templates = studioJson
             .parseToJsonElement(client.getText("/api/templates?campaignId=$GOLDEN"))
             .jsonArray

@@ -37,7 +37,7 @@ describe('the vocabulary', () => {
     for (const k of CREATIVE_STATE_ORDER) expect(CREATIVE_STATES[k].key).toBe(k)
   })
 
-  it('gives a tone and a shape to each, so a state reads without its colour', () => {
+  it('gives a tone and a shape to each, so a state reads without its color', () => {
     expect(CREATIVE_STATES.toFix).toMatchObject({ tone: 'block', icon: 'square' })
     expect(CREATIVE_STATES.toLookAt).toMatchObject({ tone: 'warn', icon: 'triangle' })
     expect(CREATIVE_STATES.ready).toMatchObject({ tone: 'ok', icon: 'ring' })

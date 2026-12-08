@@ -36,7 +36,7 @@
   border-color: var(--ink);
   color: var(--paper);
 }
-/* The ink stays ink under the pointer: one step lighter, with a little lift. It never goes the warm grey of a disabled button. */
+/* The ink stays ink under the pointer: one step lighter, with a little lift. It never goes the warm gray of a disabled button. */
 .btn.primary:hover:not(:disabled, .danger) {
   background: color-mix(in oklab, var(--ink) 86%, white);
   border-color: color-mix(in oklab, var(--ink) 86%, white);

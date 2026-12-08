@@ -79,7 +79,7 @@ internal fun moveInside(box: Box, area: Box, aspect: Double? = null, anchor: Anc
     return if (aspect != null && (w < box.width || h < box.height)) shrinkToAspect(moved, aspect, anchor) else moved
 }
 
-/** The axis-aligned box that holds [box] turned by [degrees] about its centre. */
+/** The axis-aligned box that holds [box] turned by [degrees] about its center. */
 internal fun turned(box: Box, degrees: Double): Box {
     val r = Math.toRadians(degrees)
     val w = abs(box.width * cos(r)) + abs(box.height * sin(r))

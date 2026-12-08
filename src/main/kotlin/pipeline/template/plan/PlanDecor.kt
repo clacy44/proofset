@@ -116,15 +116,15 @@ internal val decorPromptLines: List<String> = listOf(
     "bandDown: The same band, falling from left to right.",
     "cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight: A right triangle filling the named corner of the area, its long edge at the design's one angle.",
     "triangle: A triangle with its point at the top middle of the area and its base along the bottom. Its angle follows the shape of its area, not the design's angle.",
-    "fadeFromTop, fadeFromBottom, fadeFromLeft, fadeFromRight: A rectangle of the colour that is solid at the named edge, stays solid to the middle of the area and fades to nothing at the opposite edge; words may sit on its solid half over the picture.",
-    "rectOutline: The thin outline of rect in the colour, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "roundedOutline: The thin outline of rounded in the colour, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "triangleOutline: The thin outline of triangle in the colour, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "bandUpOutline: The thin outline of bandUp in the colour, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "bandDownOutline: The thin outline of bandDown in the colour, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "arcs: Three thin concentric circles, the largest the largest circle that fits the area and the others 72 and 44 percent of it, all centred in the area; run the area off an edge to show them as arcs, and keep their lines off the product. They count as one of the $MAX_PANELS panels.",
-    "framed (a picture mask): The photograph in its rectangle with a thick border, in the surface colour (ink when the shape's background is surface), like a print laid on the ground; put a panel behind it offset by one cell for a shadow.",
-    "slantUp, slantDown: A rectangle whose TOP edge rises or falls from left to right by about a fifth of its height; no other edge slants. It ends a block of colour that lies BELOW the photograph: lay its area inside the photograph's last rows, in the block's colour, with overPicture true; a cornerBottomLeft or cornerBottomRight laid there in the same way does it too, with its slanted edge uppermost. A slantUp or slantDown cannot end a block that lies ABOVE the photograph: there, lay cornerTopLeft or cornerTopRight in the block's colour over the photograph's first rows, with overPicture true; its slanted edge is the lower one. Give such a corner an area at least two rows high: its edge crosses the whole width of the area when the area has at least about seven tenths of the rows the band line below gives for that width, and stops short of the far side in a flatter area.",
+    "fadeFromTop, fadeFromBottom, fadeFromLeft, fadeFromRight: A rectangle of the color that is solid at the named edge, stays solid to the middle of the area and fades to nothing at the opposite edge; words may sit on its solid half over the picture.",
+    "rectOutline: The thin outline of rect in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
+    "roundedOutline: The thin outline of rounded in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
+    "triangleOutline: The thin outline of triangle in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
+    "bandUpOutline: The thin outline of bandUp in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
+    "bandDownOutline: The thin outline of bandDown in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
+    "arcs: Three thin concentric circles, the largest the largest circle that fits the area and the others 72 and 44 percent of it, all centered in the area; run the area off an edge to show them as arcs, and keep their lines off the product. They count as one of the $MAX_PANELS panels.",
+    "framed (a picture mask): The photograph in its rectangle with a thick border, in the surface color (ink when the shape's background is surface), like a print laid on the ground; put a panel behind it offset by one cell for a shadow.",
+    "slantUp, slantDown: A rectangle whose TOP edge rises or falls from left to right by about a fifth of its height; no other edge slants. It ends a block of color that lies BELOW the photograph: lay its area inside the photograph's last rows, in the block's color, with overPicture true; a cornerBottomLeft or cornerBottomRight laid there in the same way does it too, with its slanted edge uppermost. A slantUp or slantDown cannot end a block that lies ABOVE the photograph: there, lay cornerTopLeft or cornerTopRight in the block's color over the photograph's first rows, with overPicture true; its slanted edge is the lower one. Give such a corner an area at least two rows high: its edge crosses the whole width of the area when the area has at least about seven tenths of the rows the band line below gives for that width, and stops short of the far side in a flatter area.",
     "The design's one angle is $DIAGONAL_DEGREES degrees to the horizontal in the usual artboard of each shape. Draw every band and corner at it, in all five shapes, so that they are one motif; slantUp and slantDown keep their own fixed slant and are not drawn at this angle. A band whose area is too flat for the angle is refused, and the refusal says how many rows it needs.",
     bandAreaLine,
     "A fade at opacity $MAX_OPACITY may lie under the words, the legal line or a button's own area when the whole area is in its solid half; drawn over the picture, it lets the words sit over the photograph; it counts as covering the picture only over the first ${(FADE_COVER_SHARE * 100).toInt()} percent of its length.",
@@ -214,8 +214,8 @@ private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line
     return when {
         panel.shape.isFade -> listOf(spec.copy(shape = ShapeKind.RECT, fill = fade(panel)))
         panel.shape == PanelShape.ARCS -> arcScales.mapIndexed { i, scale ->
-            // The engine shrinks a box with an aspect of 1 to the largest square in it, centred: scaling both sides of
-            // the same area by one factor about its centre keeps the centre.
+            // The engine shrinks a box with an aspect of 1 to the largest square in it, centered: scaling both sides of
+            // the same area by one factor about its center keeps the center.
             val side = if (i == 0) "" else " arc ${i + 1}"
             spec.copy(
                 slot = "panel-$number" + if (i == 0) "" else "-arc${i + 1}", name = "Panel $number$side", shape = ShapeKind.ELLIPSE,
@@ -230,8 +230,8 @@ private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line
 }
 
 /**
- * The box of one circle of arcs: [area] scaled by [scale] about its centre, in twelfths with fractions, a square at the
- * centre of the area.
+ * The box of one circle of arcs: [area] scaled by [scale] about its center, in twelfths with fractions, a square at the
+ * center of the area.
  */
 private fun scaledBox(area: Area, scale: Double): BoxSpec {
     fun twelfths(value: Double, unit: String) = "${number(value / GRID)}$unit"
@@ -242,7 +242,7 @@ private fun scaledBox(area: Area, scale: Double): BoxSpec {
 }
 
 /**
- * The fill of a fade: the colour, solid at the named edge and to the middle of the area, then fading to nothing at the
+ * The fill of a fade: the color, solid at the named edge and to the middle of the area, then fading to nothing at the
  * opposite edge. The angle of a linear fill runs from its first stop.
  */
 private fun fade(panel: Panel): FillSpec {
@@ -252,18 +252,18 @@ private fun fade(panel: Panel): FillSpec {
         PanelShape.FADE_FROM_RIGHT -> 180.0
         else -> 270.0
     }
-    val colour = brand(panel.color)
+    val color = brand(panel.color)
     return FillSpec(
         gradient = LinearFill(
             angle,
-            listOf(GradientStop(0.0, colour, 1.0), GradientStop(0.5, colour, 1.0), GradientStop(1.0, colour, 0.0))
+            listOf(GradientStop(0.0, color, 1.0), GradientStop(0.5, color, 1.0), GradientStop(1.0, color, 0.0))
         )
     )
 }
 
 /**
  * Whether [cell] (one cell of the grid) counts as covered by this panel when it is over the picture: any cell of its
- * area, and for a fade only the cells whose centre lies within [FADE_COVER_SHARE] of the fade's length from its solid
+ * area, and for a fade only the cells whose center lies within [FADE_COVER_SHARE] of the fade's length from its solid
  * edge.
  */
 internal fun Panel.coversCell(cell: Area): Boolean {

@@ -58,16 +58,16 @@ class PlanPictureTest {
 
     private val migasolCopy get() = proofCampaignOf(migasol).copy.getValue("en")
 
-    private fun packPictures() = listOf(LabelledFacts("product 1", "hero/hot-cake-mix", packShot))
+    private fun packPictures() = listOf(LabeledFacts("product 1", "hero/hot-cake-mix", packShot))
 
     private fun problems(
         template: Template,
-        pictures: List<LabelledFacts> = packPictures(),
+        pictures: List<LabeledFacts> = packPictures(),
         formats: List<io.github.clacy44.creative.pipeline.format.Format> = builtInFormats()
     ) =
         pictureProblems(template, formats, migasolCopy, migasol.tokens, exampleFonts, pictures)
 
-    private fun planProblems(file: String, pictures: List<LabelledFacts> = packPictures()) = problems(
+    private fun planProblems(file: String, pictures: List<LabeledFacts> = packPictures()) = problems(
         compiled(readPlan(file)),
         pictures
     )
@@ -220,7 +220,7 @@ class PlanPictureTest {
         g.color = Color.WHITE
         g.fillRect(0, 0, 400, 300)
         g.color = Color.BLACK
-        g.fillRect(294, 34, 12, 12) // centre (300, 40)
+        g.fillRect(294, 34, 12, 12) // center (300, 40)
         g.dispose()
         val ctx = RenderContext(migasol.tokens, exampleFonts, ImageSource { if (it == "marker") marker else null }, Locale.ENGLISH)
         // The second case's focus is at the picture's edge, so the source rectangle is moved back inside the picture
@@ -257,7 +257,7 @@ class PlanPictureTest {
     }
 
     @Test
-    fun `the window guide of each shape equals a brute-force sweep of every window from 2 to 12 cells each way, worked out from the cover maths on paper`() {
+    fun `the window guide of each shape equals a brute-force sweep of every window from 2 to 12 cells each way, worked out from the cover math on paper`() {
         for (shape in planShapes) {
             // A size with a safe area of its own is laid out at its virtual frame (StoryFrame.kt), so its cells are
             // those of that frame.
@@ -270,7 +270,7 @@ class PlanPictureTest {
                     val bw = w * artboard
                     val bh = h.toDouble()
                     // Cover, zoom 100, focus center, on a photograph of iw by ih: the window shows sw by sh of it,
-                    // centred.
+                    // centered.
                     val scale = max(bw / packShot.width, bh / packShot.height)
                     val sw = bw / scale
                     val sh = bh / scale
@@ -367,7 +367,7 @@ class PlanPictureTest {
 
     @Test
     fun `the repair ranges of two products are worked out for each one and named by product`() {
-        val p1 = LabelledFacts(
+        val p1 = LabeledFacts(
             "product 1",
             "a1",
             PictureFacts(
@@ -378,7 +378,7 @@ class PlanPictureTest {
                 null
             )
         )
-        val p2 = LabelledFacts(
+        val p2 = LabeledFacts(
             "product 2",
             "a2",
             PictureFacts(
@@ -428,8 +428,8 @@ class PlanPictureTest {
     @Test
     fun `coverSource is the part of the picture a cover window shows, in the picture's own pixels, moved back inside the picture when the focus asks for more`() {
         val box = Box(0.0, 0.0, 200.0, 120.0)
-        val centre = coverSource(400.0, 300.0, box, Crop())
-        assertEquals(listOf(0.0, 30.0, 400.0, 240.0), listOf(centre.x, centre.y, centre.width, centre.height))
+        val center = coverSource(400.0, 300.0, box, Crop())
+        assertEquals(listOf(0.0, 30.0, 400.0, 240.0), listOf(center.x, center.y, center.width, center.height))
         val zoomed = coverSource(400.0, 300.0, box, Crop(0.5, 0.5, 2.0))
         assertEquals(listOf(100.0, 90.0, 200.0, 120.0), listOf(zoomed.x, zoomed.y, zoomed.width, zoomed.height))
         val corner = coverSource(400.0, 300.0, box, Crop(1.0, 1.0, 2.0))
@@ -439,7 +439,7 @@ class PlanPictureTest {
             "the focus at the corner shows the corner, not beyond it"
         )
         // A zoom below 1 is taken as 1: a cover window never shows less than the box it covers.
-        assertEquals(centre.width, coverSource(400.0, 300.0, box, Crop(0.5, 0.5, 0.4)).width)
+        assertEquals(center.width, coverSource(400.0, 300.0, box, Crop(0.5, 0.5, 0.4)).width)
     }
 
     // ---- the rules ----
@@ -485,13 +485,13 @@ class PlanPictureTest {
         // A product that fills 80 percent of a square photograph, in a round window: its corners lie outside the
         // circle.
         val filling = listOf(
-            LabelledFacts(
+            LabeledFacts(
                 "product 1",
                 "hero/filling",
                 PictureFacts(1000, 1000, PictureKind.PACK_SHOT, Frac(0.1, 0.1, 0.8, 0.8), Color.WHITE)
             )
         )
-        fun hides(mask: PictureMask, facts: List<LabelledFacts> = filling) =
+        fun hides(mask: PictureMask, facts: List<LabeledFacts> = filling) =
             problems(squarePlan(picture = Picture(Area(6, 3, 6, 6), mask, PictureFocus.CENTER, 100)), facts).filter { it.startsWith("square ") }
         val round = hides(PictureMask.ELLIPSE).single { "hides" in it }
         // In the 1080 by 1080 size the circle clips under 3 percent of the product; the 300 by 250 size, whose window
@@ -501,7 +501,7 @@ class PlanPictureTest {
         assertTrue(hides(PictureMask.NONE).none { "hides" in it })
         // The same window holds a product of half that size without touching its edge.
         val small = listOf(
-            LabelledFacts(
+            LabeledFacts(
                 "product 1",
                 "hero/small",
                 PictureFacts(1000, 1000, PictureKind.PACK_SHOT, Frac(0.3, 0.3, 0.4, 0.4), Color.WHITE)
@@ -549,9 +549,9 @@ class PlanPictureTest {
     }
 
     @Test
-    fun `a band of a third of the artboard or more that holds only colour is refused for any picture kind, and with no picture at all`() {
+    fun `a band of a third of the artboard or more that holds only color is refused for any picture kind, and with no picture at all`() {
         val template = compiled(basePlan)
-        // Everything of the tall layout is moved into its top 60 percent, leaving 40 percent of plain colour below.
+        // Everything of the tall layout is moved into its top 60 percent, leaving 40 percent of plain color below.
         val top = BoxSpec("0w", "0h", "1w", "0.2h")
         val tall = template.layouts.getValue(AspectClass.TALL)
         val crowded = template.copy(layouts = template.layouts + (AspectClass.TALL to tall.copy(
@@ -571,19 +571,19 @@ class PlanPictureTest {
         val measured = measurePictureRules(crowded, formats, migasolCopy, migasol.tokens, exampleFonts, emptyList())
         assertEquals(formats.size, measured.bands.size, "the crowded layout builds in every tall size")
         assertTrue(measured.bands.all { it.share >= PICTURE_MAX_EMPTY_BAND }, measured.bands.map { it.share }.toString())
-        for (pictures in listOf(emptyList(), packPictures(), listOf(LabelledFacts("product 1", "hero/syrup", measurePicture(read(SCENE_FILE)))))) {
-            val sentence = problems(crowded, pictures, formats).single { "hold only colour" in it }
+        for (pictures in listOf(emptyList(), packPictures(), listOf(LabeledFacts("product 1", "hero/syrup", measurePicture(read(SCENE_FILE)))))) {
+            val sentence = problems(crowded, pictures, formats).single { "hold only color" in it }
             assertTrue(sentence.startsWith("tall layout (Half-page 300x600): rows "), sentence)
-            assertTrue("hold only colour, " in sentence && "% of the height; put the picture, the words or a shape in them, or make what is next to them larger" in sentence, sentence)
+            assertTrue("hold only color, " in sentence && "% of the height; put the picture, the words or a shape in them, or make what is next to them larger" in sentence, sentence)
         }
     }
 
     @Test
     fun `a scene is held only to the empty-band rule, and the wide and strip sizes are the family's and are never looked at`() {
-        val scene = listOf(LabelledFacts("product 1", "hero/syrup", measurePicture(read(SCENE_FILE))))
+        val scene = listOf(LabeledFacts("product 1", "hero/syrup", measurePicture(read(SCENE_FILE))))
         for (file in PROBLEM_FILES) {
             val found = planProblems(file, scene)
-            assertTrue(found.all { "hold only colour" in it }, "$file: $found")
+            assertTrue(found.all { "hold only color" in it }, "$file: $found")
         }
         val wideAndStrip = builtInFormats().filter { aspectClassOf(it) == AspectClass.WIDE || aspectClassOf(it) == AspectClass.STRIP } + customFormat(1000, 150)
         assertTrue(wideAndStrip.isNotEmpty())
@@ -592,7 +592,7 @@ class PlanPictureTest {
 
     @Test
     fun `two products give each its own sentence and the facts of the second are held to the same rules`() {
-        val second = LabelledFacts(
+        val second = LabeledFacts(
             "product 2",
             "hero/second",
             PictureFacts(1000, 1000, PictureKind.PACK_SHOT, Frac(0.05, 0.05, 0.9, 0.9), Color.WHITE)
@@ -671,7 +671,7 @@ class PlanPictureTest {
         ).bands
         val tallest = bands.filter { it.shape == AspectClass.TALL }.maxOf { it.share }
         assertEquals(0.25, tallest, 0.005, "recorded: the empty band of this layout in the tall shape")
-        assertTrue(found.none { "hold only colour" in it })
+        assertTrue(found.none { "hold only color" in it })
     }
 
     // ---- calibration of the thresholds on the built-in templates ----
@@ -715,7 +715,7 @@ class PlanPictureTest {
         assertEquals(emptyList(), found.getValue("diagonal"))
         assertEquals(emptyList(), found.getValue("orbit"))
         assertEquals(emptyList(), found.getValue("arch"))
-        // The built-in full-bleed fades the lower part of the photograph into its colour; in the portrait shape that
+        // The built-in full-bleed fades the lower part of the photograph into its color; in the portrait shape that
         // fade reaches the carton: 12.5 percent of it.
         assertEquals(1, found.getValue("fullbleed").size, found.getValue("fullbleed").toString())
         assertTrue(
@@ -778,7 +778,7 @@ class PlanPictureTest {
         // its zoom and focus, so the plans are judged that way too. Measured 2026-12-06 as the plans stood: unfitted,
         // the orbit plan's circle window at zoom 140 runs the carton's foot 0.3 percent of the window's height past its
         // bottom edge in every shape, and the fit mends all five; the diagonal plan's tall window (four rows) cut the
-        // carton by 11 percent and its colour panel covered 24 percent of it, which no zoom or focus clears. The tall
+        // carton by 11 percent and its color panel covered 24 percent of it, which no zoom or focus clears. The tall
         // window of the diagonal plan is five rows now (its slanted panel on the fifth row, the words under it, and the
         // legal line on a small plain panel beside the panel's end), and the fit clears it.
         for (id in planFamilyIds) assertEquals(emptyList(), fittedProblems(assertNotNull(builtInPlan(id))), id)
@@ -837,7 +837,7 @@ class PlanPictureTest {
         // at 120). The product lies at y 510 to 900. Focus bottom would hold it whole at either zoom, and a lower zoom
         // would at 120, but the studio sets those itself (PlanFit.kt), so the sentence offers the window alone.
         val photograph = listOf(
-            LabelledFacts(
+            LabeledFacts(
                 "product 1",
                 "hero/low",
                 PictureFacts(1000, 1000, PictureKind.PACK_SHOT, Frac(0.2, 0.51, 0.5, 0.39), Color.WHITE)
@@ -863,7 +863,7 @@ class PlanPictureTest {
         fun square(x: Double) = planProblems(
             file,
             listOf(
-                LabelledFacts(
+                LabeledFacts(
                     "product 1",
                     "hero/x",
                     PictureFacts(1254, 1254, PictureKind.PACK_SHOT, Frac(x, 0.30, 0.30, 0.50), Color.WHITE)

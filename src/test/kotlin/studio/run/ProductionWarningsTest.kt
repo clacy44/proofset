@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir
 
 /**
  * F8a: the studio's job says what happened in the studio's words. The pipeline words its warnings for the command line
- * and gives them no kind, so the studio recognises each by its wording; this test runs the real pipeline, so a pipeline
+ * and gives them no kind, so the studio recognizes each by its wording; this test runs the real pipeline, so a pipeline
  * that rewords one fails here.
  */
 class ProductionWarningsTest {
@@ -80,7 +80,7 @@ class ProductionWarningsTest {
     }
 
     @Test
-    fun `the three recognised wordings are said in the studio's terms and any other warning is passed on as it is`() {
+    fun `the three recognized wordings are said in the studio's terms and any other warning is passed on as it is`() {
         val c = io.github.clacy44.creative.studio.realApp(dir).campaigns.require(summer)
         assertEquals("3 placeholder pictures were used: the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it.",
             studioWarning("3 placeholder image(s) used: the placeholder generator ran (chosen with --generator, or because no image API key is set)", c))

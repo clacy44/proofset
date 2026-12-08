@@ -31,7 +31,7 @@ class TintedFieldAndCalmRoundTest {
     }
 
     @Test
-    fun `tinted field is a full-bleed design in the kicker type set, with a tinted picture, a leaning bar, and its words on the primary colour`() {
+    fun `tinted field is a full-bleed design in the kicker type set, with a tinted picture, a leaning bar, and its words on the primary color`() {
         val tinted = spec("tinted-field")
         val plan = checkNotNull(systemPlan("tinted-field"))
         assertEquals(PlanType.FULLBLEED, tinted.family)
@@ -58,7 +58,7 @@ class TintedFieldAndCalmRoundTest {
         assertEquals(setOf(PanelShape.ELLIPSE), calm.devices.toSet(), "the oval of the ground that cuts the curve")
         assertEquals(PlanMotif.ROUNDS, calm.motif)
         assertEquals(Role.SURFACE, calm.wordsOn)
-        // The curve is the ground-coloured oval's, not a mask of the photograph, so that the product is set in the
+        // The curve is the ground-colored oval's, not a mask of the photograph, so that the product is set in the
         // whole of the window and not in a circle.
         for (layout in listOf(plan.layouts.square, plan.layouts.portrait, plan.layouts.landscape)) assertEquals(
             PictureMask.NONE,

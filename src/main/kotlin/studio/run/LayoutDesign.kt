@@ -30,7 +30,7 @@ import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.LabelledFacts
+import io.github.clacy44.creative.pipeline.template.plan.LabeledFacts
 import io.github.clacy44.creative.pipeline.template.plan.MAX_PLAN_TEXT
 import io.github.clacy44.creative.pipeline.template.plan.Mend
 import io.github.clacy44.creative.pipeline.template.plan.MendedPlan
@@ -372,7 +372,7 @@ private class Kept(
 /** The studio's corrections and the fill, which the judging calls: a test may put its own in their place. */
 internal class Corrections(
     val plan: (LayoutPlan) -> Pair<LayoutPlan, List<Mend>> = ::mendPlan,
-    val pictures: (AcceptedPlan, List<Format>, CreativeContent, BrandTokens, FontRegistry, List<LabelledFacts>) -> MendedPlan? = ::mendPictures,
+    val pictures: (AcceptedPlan, List<Format>, CreativeContent, BrandTokens, FontRegistry, List<LabeledFacts>) -> MendedPlan? = ::mendPictures,
     val fill: (AcceptedPlan, WordsMeter?) -> FilledPlan = ::fillPlan,
     val airy: (LayoutPlan) -> List<String> = ::airyProblems,
     val smallHeadline: (AcceptedPlan, WordsMeter?) -> List<String> = ::smallHeadlineProblems
@@ -382,7 +382,7 @@ internal class Corrections(
  * What the picture stage came to for one plan: the plan as the studio fitted it, the shapes it fitted, and the picture
  * rules' sentences for it.
  */
-private class PictureJudgement(
+private class PictureJudgment(
     val accepted: AcceptedPlan,
     val fitted: List<String>,
     val problems: List<String>
@@ -836,8 +836,8 @@ class LayoutDesign(private val app: StudioApp) {
         val corrected = result.corrected ?: return answerRepairText(first, answerOf(reply), result.problems)
         val shown = shownFaults(result.faults).map { it.sentence }.toSet()
         val named = result.pictureProblems.filter { it in shown }
-        val windows = if (named.isNotEmpty()) smallestWindowSentences(look.labelled, named, formatsOf(plan)) else emptyList()
-        val ranges = if (named.isNotEmpty()) windowRangeSentences(look.labelled, named, formatsOf(plan)) else emptyList()
+        val windows = if (named.isNotEmpty()) smallestWindowSentences(look.labeled, named, formatsOf(plan)) else emptyList()
+        val ranges = if (named.isNotEmpty()) windowRangeSentences(look.labeled, named, formatsOf(plan)) else emptyList()
         val text = redactSecrets(encodePlan(corrected).take(MAX_PLAN_TEXT), app.secretValues())
         return RepairBrief(
             first,
@@ -1598,7 +1598,7 @@ class LayoutDesign(private val app: StudioApp) {
             addAll(listOfNotNull(Fault(null, "The plan could not be turned into a template.").takeIf { compiled == null }))
         }
         if (accepted != null && ruleFaults.isEmpty()) sameAsKnown(plan, concept, accepted)?.let { return it.copy(mends = mends, corrected = corrected) }
-        // The concept is the candidate's own family, the colour its words sit on, its motif and its ground: an answer
+        // The concept is the candidate's own family, the color its words sit on, its motif and its ground: an answer
         // that leaves it makes three candidates one design.
         val conceptFaults = concept?.let { faultsOf(conceptProblems(corrected, it) + directionProblems(corrected, it) + systemProblems(corrected, it)) }.orEmpty()
         // The picture rules need the photograph, which a stored layout does not know, so only the designer runs them
@@ -1613,7 +1613,7 @@ class LayoutDesign(private val app: StudioApp) {
             val clean = ruleFaults.isEmpty() && conceptFaults.isEmpty()
             // The fill (PlanFill.kt) mends the size of what the plan has, once the written rules and the concept have
             // nothing to say; it stands only when it adds no fault.
-            val filled = if (clean) filledJudgement(plan, accepted, look, concept, conceptFaults) else null
+            val filled = if (clean) filledJudgment(plan, accepted, look, concept, conceptFaults) else null
             val judged = filled?.first ?: if (clean) judgePictures(plan, accepted, look) else judgedPictures(plan, accepted, look)
             filledMends = filled?.second.orEmpty()
             picturesRan = judged != null
@@ -1685,17 +1685,17 @@ class LayoutDesign(private val app: StudioApp) {
      * filled plan that it did not find in [accepted], when the picture rules find a kind of fault in a shape that they
      * did not find in [accepted], or when the work stops. The plan then stays as the model wrote it.
      */
-    private fun filledJudgement(
+    private fun filledJudgment(
         plan: DesignPlan,
         accepted: AcceptedPlan,
         look: DesignLook,
         concept: PlanConcept?,
         conceptFaults: List<Fault>
-    ): Pair<PictureJudgement, List<Mend>>? = try {
+    ): Pair<PictureJudgment, List<Mend>>? = try {
         val proofOf0 = plan.context.proof
         val filled = corrections.fill(
             accepted,
-            campaignMeter(formatsOf(plan), proofOf0.copy, proofOf0.tokens, proofOf0.fonts, look.labelled)
+            campaignMeter(formatsOf(plan), proofOf0.copy, proofOf0.tokens, proofOf0.fonts, look.labeled)
         )
         val kept = conceptFaults.map { it.sentence }.toSet()
         val conceptAgain = concept?.let { faultsOf(conceptProblems(filled.accepted.plan, it) + directionProblems(filled.accepted.plan, it) + systemProblems(filled.accepted.plan, it)) }.orEmpty()
@@ -1713,7 +1713,7 @@ class LayoutDesign(private val app: StudioApp) {
                 content,
                 proofOf.tokens,
                 proofOf.fonts,
-                look.labelled
+                look.labeled
             ).map { it.shape to it.kind }.toSet()
             val faultsAfter = pictureFindings(
                 judged.accepted.template,
@@ -1721,7 +1721,7 @@ class LayoutDesign(private val app: StudioApp) {
                 content,
                 proofOf.tokens,
                 proofOf.fonts,
-                look.labelled
+                look.labeled
             ).map { it.shape to it.kind }.toSet()
             // A size that has to leave out a line, or squeeze one, that it kept before the fill is a worse plan,
             // whatever the picture rules say.
@@ -1772,7 +1772,7 @@ class LayoutDesign(private val app: StudioApp) {
             plan.context.marketContent,
             proofOf.tokens,
             proofOf.fonts,
-            look.labelled
+            look.labeled
         )
     } catch (e: CancellationException) {
         throw e
@@ -1785,26 +1785,26 @@ class LayoutDesign(private val app: StudioApp) {
      * studio sets them first (fitPlan), and the picture rules judge the plan as fitted. The picture rules need the
      * photograph, which a stored layout does not know, so only the designer runs them (never the gate or the proof).
      */
-    private fun judgePictures(plan: DesignPlan, accepted: AcceptedPlan, look: DesignLook): PictureJudgement {
+    private fun judgePictures(plan: DesignPlan, accepted: AcceptedPlan, look: DesignLook): PictureJudgment {
         val formats = formatsOf(plan)
         val proofOf = plan.context.proof
-        val fit = fitPlan(accepted, formats, plan.context.marketContent, proofOf.tokens, proofOf.fonts, look.labelled)
+        val fit = fitPlan(accepted, formats, plan.context.marketContent, proofOf.tokens, proofOf.fonts, look.labeled)
         val problems = pictureProblems(
             fit.accepted.template,
             formats,
             plan.context.marketContent,
             proofOf.tokens,
             proofOf.fonts,
-            look.labelled
+            look.labeled
         )
-        return PictureJudgement(fit.accepted, fit.shapes.map { it.word }, problems)
+        return PictureJudgment(fit.accepted, fit.shapes.map { it.word }, problems)
     }
 
     /**
      * [judgePictures] for a plan that is refused at an earlier stage, which it must not turn into a failure: null when
      * the extra judging stops.
      */
-    private fun judgedPictures(plan: DesignPlan, accepted: AcceptedPlan, look: DesignLook): PictureJudgement? = try {
+    private fun judgedPictures(plan: DesignPlan, accepted: AcceptedPlan, look: DesignLook): PictureJudgment? = try {
         judgePictures(plan, accepted, look)
     } catch (e: CancellationException) {
         throw e

@@ -124,7 +124,7 @@ class PlanMarksFixtureTest {
     fun `the fixture passes the picture rules for each example product with its seeded photograph, fitted as the designer fits a plan, in both example brands and languages`() {
         val design = DesignOnFile(MARKS_PLAN, compiled(plan), plan)
         for (brand in exampleBrands) for (product in brand.products) for (locale in proofCampaignOf(brand).copy.keys) {
-            val pictures = listOf(LabelledFacts("product 1", "hero/${product.id}", seededFacts(product)))
+            val pictures = listOf(LabeledFacts("product 1", "hero/${product.id}", seededFacts(product)))
             val fitted = fittedFor(design, brand, pictures, locale)
             assertEquals(
                 emptyList(),

@@ -476,7 +476,7 @@ class KeyLeakTest {
         val scripted = ScriptedGemini { _, input, _ -> recordedFor(input, "good-split-window") }
         val app = layoutApp(dir, scripted, key = secret)
         application { studioModule(app) }
-        for (direction in listOf("a standard bearer carrying the brand colours", "sk-etchy hand drawn lines")) {
+        for (direction in listOf("a standard bearer carrying the brand colors", "sk-etchy hand drawn lines")) {
             val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1,\"direction\":\"$direction\"}"))
             assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
             assertTrue(scripted.inputs.last().contains(direction), "the direction is sent as written: $direction")

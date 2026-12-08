@@ -383,7 +383,7 @@ class BrandRoutesTest {
     }
 
     @Test
-    fun `the palette suggestion finds the main colours of a picture and says how`() = testApplication {
+    fun `the palette suggestion finds the main colors of a picture and says how`() = testApplication {
         application { studioModule(seededApp(dir)) }
         val image = BufferedImage(100, 50, BufferedImage.TYPE_INT_RGB)
         val g = image.createGraphics()
@@ -860,7 +860,7 @@ class BrandRoutesTest {
     }
 
     @Test
-    fun `a save that changes the brand's colours or typography tells the run lane, and one that changes only words, a picture or the prompt does not`() = testApplication {
+    fun `a save that changes the brand's colors or typography tells the run lane, and one that changes only words, a picture or the prompt does not`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
         val calls = mutableListOf<String>()
@@ -890,7 +890,7 @@ class BrandRoutesTest {
             HttpStatusCode.OK,
             client.saveKit("larkwell", accent, accent.brand.copy(accentColor = "#00AA55")).status
         )
-        assertEquals(listOf("larkwell"), calls, "the accent colour")
+        assertEquals(listOf("larkwell"), calls, "the accent color")
         val palette = client.brandView("larkwell")
         assertEquals(
             HttpStatusCode.OK,

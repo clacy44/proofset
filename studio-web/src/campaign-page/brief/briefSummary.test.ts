@@ -29,7 +29,7 @@ describe('markets and languages in words', () => {
 })
 
 describe('what a closed part says', () => {
-  it('summarises a filled campaign in one line each', () => {
+  it('summarizes a filled campaign in one line each', () => {
     const d = draftFromCampaign(campaign())
     expect(partSummary('campaign', d, {}).text).toBe('Mexico \u00b7 Spanish')
     expect(partSummary('campaign', addLanguage(addLanguage(d, 'fr-CA'), 'de'), {}).text).toBe(

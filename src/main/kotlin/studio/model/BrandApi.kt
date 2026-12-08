@@ -18,7 +18,7 @@ data class UpdateBrandRequest(
     val meta: BrandKitMeta
 )
 
-/** The answer of the palette route: the colours found in a picture, and the [method] that found them. */
+/** The answer of the palette route: the colors found in a picture, and the [method] that found them. */
 @Serializable
 data class PaletteSuggestion(
     val colors: List<String>,

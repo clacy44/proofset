@@ -290,7 +290,7 @@ try {
     JSON.stringify(refusedKey.json).slice(0, 220)
   )
   check(
-    'a refused plan leaves no layout and no change in the catalogue',
+    'a refused plan leaves no layout and no change in the catalog',
     (await layoutsOf()).length === 0 &&
       JSON.stringify(await templateIds('?campaignId=' + COPY)) === JSON.stringify(before.seededTemplates) &&
       JSON.stringify(await templateIds()) === JSON.stringify(before.plainTemplates)
@@ -506,7 +506,7 @@ try {
     color: getComputedStyle(el.querySelector('.lm-writer')).color
   }))
   S(
-    'Cancel is there, the ask button is gone, the direction line is locked, and the model is named in a muted colour',
+    'Cancel is there, the ask button is gone, the direction line is locked, and the model is named in a muted color',
     working.cancel &&
       !working.make &&
       working.input &&
@@ -835,7 +835,7 @@ try {
     JSON.stringify(await active())
   )
   S(
-    'a rejected layout is not a choice anywhere: not in the catalogue of the campaign',
+    'a rejected layout is not a choice anywhere: not in the catalog of the campaign',
     !(await templateIds('?campaignId=' + COPY)).includes(second.json.id)
   )
 
@@ -1077,7 +1077,7 @@ try {
   const campaignBefore = (await A('GET', '/api/campaigns/' + EDC)).json
   const baseTemplate = campaignBefore.campaign.templateId
   const baseName = (await A('GET', '/api/templates?campaignId=' + EDC)).json.find((t) => t.id === baseTemplate)?.name
-  const m1 = await imported(EDC, named('Harbour Split'))
+  const m1 = await imported(EDC, named('Harbor Split'))
   await accept(m1.json.id)
   // made layouts belong to the brand: the list shows every accepted layout of the brand, so the cards are counted against the studio's own list
   const madeHeld = async (id) =>
@@ -1109,7 +1109,7 @@ try {
         stdCount + (await madeHeld(EDC)),
     (await page.locator('.ed-layout-cell').count()) + ' cells, ' + (await madeHeld(EDC)) + ' made'
   )
-  const moreBtn = page.getByRole('button', { name: 'More for Harbour Split' })
+  const moreBtn = page.getByRole('button', { name: 'More for Harbor Split' })
   await moreBtn.focus()
   await page.keyboard.press('Enter')
   await page.waitForSelector('.mm-item')
@@ -1135,7 +1135,7 @@ try {
   await page.keyboard.press('Escape')
   check(
     'Escape closes the menu and the focus is back on its button',
-    (await page.locator('.mm-item').count()) === 0 && (await active()).label === 'More for Harbour Split',
+    (await page.locator('.mm-item').count()) === 0 && (await active()).label === 'More for Harbor Split',
     JSON.stringify(await active())
   )
 
@@ -1244,8 +1244,8 @@ try {
   await page.keyboard.press('Escape')
 
   // candidates: the studio's own drawings, this creative first, "Current" first of the cards
-  const c1 = await imported(EDC, named('Harbour Tall'))
-  const c2 = await imported(EDC, named('Harbour Wide'))
+  const c1 = await imported(EDC, named('Harbor Tall'))
+  const c2 = await imported(EDC, named('Harbor Wide'))
   await openEditor(EDC)
   await edBtn.click()
   await dlg.waitFor()
@@ -1276,8 +1276,8 @@ try {
   S(
     'the candidates follow, newest first, each with Use here, Use for campaign, Revise and Reject',
     cardsM.length === 3 &&
-      cardsM[1].name === 'Harbour Wide' &&
-      cardsM[2].name === 'Harbour Tall' &&
+      cardsM[1].name === 'Harbor Wide' &&
+      cardsM[2].name === 'Harbor Tall' &&
       cardsM.slice(1).every((c) => c.actions.join(',') === 'Use here,Use for campaign,Revise,Reject'),
     JSON.stringify(cardsM.map((c) => c.name + ':' + c.actions))
   )
@@ -1308,7 +1308,7 @@ try {
 
   // double press on "Use here": one accept, one rebuild
   const before1 = { accept: count(/^POST \/api\/layouts\/[^/]+\/accept$/), rebuild: count(/\/rebuild$/) }
-  await dlg.getByRole('button', { name: 'Use here Harbour Tall', exact: true }).dblclick()
+  await dlg.getByRole('button', { name: 'Use here Harbor Tall', exact: true }).dblclick()
   await page.waitForFunction(
     () =>
       [...document.querySelectorAll('.toast')].some((t) =>
@@ -1367,7 +1367,7 @@ try {
   await edBtn.click()
   await dlg.waitFor()
   await dlg.locator('.lm-card[data-layout-card]').first().waitFor()
-  const wideHere = dlg.getByRole('button', { name: 'Use here Harbour Wide', exact: true })
+  const wideHere = dlg.getByRole('button', { name: 'Use here Harbor Wide', exact: true })
   await wideHere.focus()
   await page.keyboard.press('Enter')
   await page.waitForFunction(
@@ -1397,13 +1397,13 @@ try {
   )
 
   // "Use for campaign": the studio's own numbers in the sheet, nothing changes until it is confirmed
-  const c3 = await imported(EDC, named('Harbour Square'))
+  const c3 = await imported(EDC, named('Harbor Square'))
   const counts = (await A('GET', '/api/campaigns/' + EDC)).json.counts
   await edBtn.click()
   await dlg.waitFor()
   await dlg.locator('.lm-card[data-layout-card]').first().waitFor()
   await edImagesLoaded()
-  await dlg.getByRole('button', { name: 'Use for campaign Harbour Square', exact: true }).click()
+  await dlg.getByRole('button', { name: 'Use for campaign Harbor Square', exact: true }).click()
   await page.waitForSelector('dialog[open] .cs')
   const sheetE = await page.locator('dialog[open] .cs').evaluate((el) => ({
     title: el.querySelector('h3')?.textContent,
@@ -1414,7 +1414,7 @@ try {
   }))
   S(
     '"Use for campaign" asks first: the sheet names the layout and gives the studio\'s own counts',
-    sheetE.title === 'Use Harbour Square for the campaign?' &&
+    sheetE.title === 'Use Harbor Square for the campaign?' &&
       sheetE.rows.map((r) => r.replace(/\s+/g, '')).join(',') ===
         'Creatives' + counts.documents + ',Approvednow' + counts.approved,
     JSON.stringify(sheetE)
@@ -1433,7 +1433,7 @@ try {
       (await dlgOpen()) &&
       (await layoutsOf()).find((l) => l.id === c3.json.id)?.status === 'candidate'
   )
-  await dlg.getByRole('button', { name: 'Use for campaign Harbour Square', exact: true }).click()
+  await dlg.getByRole('button', { name: 'Use for campaign Harbor Square', exact: true }).click()
   await page.waitForSelector('dialog[open] .cs')
   // the step after the accept is refused (stubbed): the campaign keeps its layout, the layout is accepted
   const stopCampaign = (route) =>
@@ -1469,21 +1469,21 @@ try {
   await page.keyboard.press('Escape')
 
   // the campaign is saved with the layout, then this creative cannot follow (the rebuild is refused, stubbed): the sentence starts with what is true of the campaign
-  const c3b = await imported(EDC, named('Harbour Sash'))
+  const c3b = await imported(EDC, named('Harbor Sash'))
   await edBtn.click()
   await dlg.waitFor()
   await dlg.locator('.lm-card[data-layout-card]').first().waitFor()
   await page.route('**/rebuild', stopRebuild)
-  await dlg.getByRole('button', { name: 'Use for campaign Harbour Sash', exact: true }).click()
+  await dlg.getByRole('button', { name: 'Use for campaign Harbor Sash', exact: true }).click()
   await page.waitForSelector('dialog[open] .cs')
   await page.getByRole('button', { name: 'Use for campaign', exact: true }).click()
   await page.waitForFunction(
     (m) => document.querySelector('.ed-maker-box .notice')?.textContent?.includes(m),
-    'The campaign uses Harbour Sash now. ' + refusal,
+    'The campaign uses Harbor Sash now. ' + refusal,
     { timeout: 15000 }
   )
   S(
-    'when the campaign is saved with the layout and this creative then cannot follow, the sentence starts "The campaign uses Harbour Sash now." and goes on with the studio\'s own',
+    'when the campaign is saved with the layout and this creative then cannot follow, the sentence starts "The campaign uses Harbor Sash now." and goes on with the studio\'s own',
     (await A('GET', '/api/campaigns/' + EDC)).json.campaign.templateId === c3b.json.id &&
       (await page.locator('dialog[open] .cs').count()) === 0 &&
       (await dlgOpen())
@@ -1497,11 +1497,11 @@ try {
     null,
     { timeout: 15000 }
   )
-  const c4 = await imported(EDC, named('Harbour Banner'))
+  const c4 = await imported(EDC, named('Harbor Banner'))
   await edBtn.click()
   await dlg.waitFor()
   await dlg.locator('.lm-card[data-layout-card]').first().waitFor()
-  const hereBtn = dlg.getByRole('button', { name: 'Use for campaign Harbour Banner', exact: true })
+  const hereBtn = dlg.getByRole('button', { name: 'Use for campaign Harbor Banner', exact: true })
   await hereBtn.focus()
   await page.keyboard.press('Enter')
   await page.waitForSelector('dialog[open] .cs')
@@ -1515,7 +1515,7 @@ try {
   await page.waitForFunction(
     () =>
       [...document.querySelectorAll('.toast')].some((t) =>
-        /The campaign uses Harbour Banner now/.test(t.textContent ?? '')
+        /The campaign uses Harbor Banner now/.test(t.textContent ?? '')
       ),
     null,
     { timeout: 20000 }
@@ -1534,8 +1534,8 @@ try {
   S(
     'and the notice says so: the campaign uses it now, this creative stays as it was (it does not say the layout changed)',
     (
-      (await page.locator('.toast', { hasText: 'The campaign uses Harbour Banner now' }).first().textContent()) ?? ''
-    ).includes('The campaign uses Harbour Banner now. This creative has a design of its own, so it stays as it was.') &&
+      (await page.locator('.toast', { hasText: 'The campaign uses Harbor Banner now' }).first().textContent()) ?? ''
+    ).includes('The campaign uses Harbor Banner now. This creative has a design of its own, so it stays as it was.') &&
       (await page.locator('.toast', { hasText: 'Design changed' }).count()) === 0
   )
   S(
@@ -1546,7 +1546,7 @@ try {
   await edShot('editor-after-use-campaign-own-layout', { wide: false })
 
   // a creative that follows the campaign takes the campaign's new layout
-  const c5 = await imported(EDC, named('Harbour Portrait'))
+  const c5 = await imported(EDC, named('Harbor Portrait'))
   await openEditor(EDC, 'social-portrait')
   check(
     "the portrait creative follows the campaign (no layout of its own) and shows the campaign's layout as current",
@@ -1567,7 +1567,7 @@ try {
         .evaluateAll((els) => els.map((i) => i.getAttribute('src')))
     )[0] === 'social-portrait'
   )
-  await dlg.getByRole('button', { name: 'Use for campaign Harbour Portrait', exact: true }).click()
+  await dlg.getByRole('button', { name: 'Use for campaign Harbor Portrait', exact: true }).click()
   await page.waitForSelector('dialog[open] .cs')
   await page.getByRole('button', { name: 'Use for campaign', exact: true }).click()
   await page.waitForFunction(
@@ -1600,7 +1600,7 @@ try {
   await unstubE()
 
   // Remove in the editor: a layout this creative uses is refused with the studio's sentence; one nothing uses is removed and the list drops it at once
-  const moreC1 = page.getByRole('button', { name: 'More for Harbour Portrait' })
+  const moreC1 = page.getByRole('button', { name: 'More for Harbor Portrait' })
   await moreC1.focus()
   await page.keyboard.press('Enter')
   await page.waitForSelector('.mm-item')
@@ -1652,7 +1652,7 @@ try {
   )
   check(
     'the sheet no longer says the layout is removed for good beside the refusal, and the focus is on "Keep it" (the Remove button went off)',
-    inUse.text.includes('Harbour Portrait cannot be brought back.') &&
+    inUse.text.includes('Harbor Portrait cannot be brought back.') &&
       !/removed for good/.test(inUse.text) &&
       (await active()).text === 'Keep it',
     JSON.stringify(await active())
@@ -1665,7 +1665,7 @@ try {
       (await page.locator('.ed-layout[data-template="' + c5.json.id + '"]').count()) === 1
   )
   // a layout nothing uses: m1 (accepted, never used)
-  await page.getByRole('button', { name: 'More for Harbour Split' }).click()
+  await page.getByRole('button', { name: 'More for Harbor Split' }).click()
   await page.waitForSelector('.mm-item')
   await page.locator('.mm-item', { hasText: 'Remove' }).click()
   await page.waitForSelector('dialog[open] .cs')
@@ -1703,9 +1703,9 @@ try {
   const RV = 'layouts-drive-revise'
   check('a copy for the Revise and Remove part was made', (await dup(RV, 'Layouts drive revise')).status === 201)
   const rvBase = (await A('GET', '/api/campaigns/' + RV)).json.campaign.templateId
-  const r1 = await imported(RV, named('Harbour Split'))
+  const r1 = await imported(RV, named('Harbor Split'))
   await accept(r1.json.id)
-  const k1 = await imported(RV, named('Harbour Wide'))
+  const k1 = await imported(RV, named('Harbor Wide'))
   const genUrl = '/api/campaigns/' + RV + '/layouts/generate'
   const noDirection = await A('POST', genUrl, { count: 1, fromLayoutId: k1.json.id })
   check(
@@ -1742,7 +1742,7 @@ try {
       (await page.locator('.bf-tpl-more').count()) === (await madeHeld(RV)),
     (await page.locator('.bf-tpl-cell[data-menu]').count()) + ' menus, ' + (await madeHeld(RV)) + ' made'
   )
-  const moreSplit = page.getByRole('button', { name: 'More for Harbour Split' })
+  const moreSplit = page.getByRole('button', { name: 'More for Harbor Split' })
   await moreSplit.focus()
   await page.keyboard.press('Enter')
   await page.waitForSelector('.mm-item')
@@ -1775,7 +1775,7 @@ try {
     null,
     { timeout: 20000 }
   )
-  const kReviseBtn = page.getByRole('button', { name: 'Revise Harbour Wide', exact: true })
+  const kReviseBtn = page.getByRole('button', { name: 'Revise Harbor Wide', exact: true })
   S(
     'a candidate has Revise beside Reject, quiet, after what the layout can be used for',
     (await page.locator('.lm-card[data-layout-card="' + k1.json.id + '"] .lm-aside button').allTextContents()).join(
@@ -1789,7 +1789,7 @@ try {
       'What should change?' &&
       ((await page.locator('.lm:visible .lm-act button').textContent()) ?? '').trim() === 'Revise' &&
       (await page.locator('.lm:visible .field input').evaluate((el) => el === document.activeElement)) &&
-      ((await page.locator('.lm-rev').textContent()) ?? '').replace(/\s+/g, ' ').includes('Revising Harbour Wide'),
+      ((await page.locator('.lm-rev').textContent()) ?? '').replace(/\s+/g, ' ').includes('Revising Harbor Wide'),
     (await page.locator('.lm:visible .field label').textContent()) ?? ''
   )
   await shot('revise-open', { s2l: true, scroll: '.lm', second: true })
@@ -1825,13 +1825,13 @@ try {
   const jobV = await stubJob(RV, k1.json.id)
   await kReviseBtn.click()
   jobV.set('revising', 'running')
-  await page.locator('.lm:visible .field input').fill('Softer colours')
+  await page.locator('.lm:visible .field input').fill('Softer colors')
   await page.locator('.lm:visible .field input').press('Enter')
   await page.waitForSelector('.lm-slot')
   S(
     'the request is one layout from this one, with the line',
     JSON.stringify(jobV.st.posted[0]) ===
-      JSON.stringify({ count: 1, fromLayoutId: k1.json.id, direction: 'Softer colours' }),
+      JSON.stringify({ count: 1, fromLayoutId: k1.json.id, direction: 'Softer colors' }),
     JSON.stringify(jobV.st.posted)
   )
   S(
@@ -1853,11 +1853,11 @@ try {
     'Cancel stops it, and the revision stays there to try again: the line and "Revise"',
     jobV.st.cancelled === 1 &&
       ((await page.locator('.lm:visible .lm-act button').textContent()) ?? '').trim() === 'Revise' &&
-      ((await page.locator('.lm-rev').textContent()) ?? '').includes('Revising Harbour Wide')
+      ((await page.locator('.lm-rev').textContent()) ?? '').includes('Revising Harbor Wide')
   )
 
   // the same job on the LIVE stream (stubbed stream): the page asks for the stream after the events it already has
-  const revised = await imported(RV, named('Harbour Revised'))
+  const revised = await imported(RV, named('Harbor Revised'))
   jobV.st.layoutId = revised.json.id
   jobV.st.live = { head: 3, served: false }
   jobV.set('revised', 'succeeded', { result: { layoutIds: [revised.json.id], refused: 0 } })
@@ -1886,7 +1886,7 @@ try {
   const order = await page.locator('.lm-card[data-layout-card] .lm-name').allTextContents()
   S(
     'the new layout is the first card and the source stays below it',
-    order[0] === 'Harbour Revised' && order[1] === 'Harbour Wide' && order.length === 2,
+    order[0] === 'Harbor Revised' && order[1] === 'Harbor Wide' && order.length === 2,
     JSON.stringify(order)
   )
   S(
@@ -1913,7 +1913,7 @@ try {
   await page.waitForSelector('.lm:visible .lm-rev')
   S(
     'the card\'s menu (by keyboard) opens the maker on "What should change?" for that layout, with the cursor in the line',
-    ((await page.locator('.lm-rev').textContent()) ?? '').replace(/\s+/g, ' ').includes('Revising Harbour Split') &&
+    ((await page.locator('.lm-rev').textContent()) ?? '').replace(/\s+/g, ' ').includes('Revising Harbor Split') &&
       (await page.locator('.lm:visible .field input').evaluate((el) => el === document.activeElement)) &&
       (await tile.getAttribute('aria-expanded')) === 'true'
   )
@@ -2044,7 +2044,7 @@ try {
     rm.title === 'Remove design?' &&
       rm.buttons.join(',') === 'Keep it,Remove design' &&
       rm.focus === 'Keep it' &&
-      rm.body.includes('Harbour Split'),
+      rm.body.includes('Harbor Split'),
     JSON.stringify(rm)
   )
   await shot('remove-sheet', { s2l: true, scroll: null, second: true })
@@ -2075,7 +2075,7 @@ try {
       (await layoutsOf()).some((l) => l.id === r1.json.id) &&
       (await page.locator('.bf-tpl[data-template="' + r1.json.id + '"]').count()) === 1
   )
-  // give the campaign another layout, then remove: gone from the picker and from every catalogue
+  // give the campaign another layout, then remove: gone from the picker and from every catalog
   const free = (await A('GET', '/api/campaigns/' + RV)).json.campaign
   free.templateId = rvBase
   check(
@@ -2095,7 +2095,7 @@ try {
   }
   await page.route('**/api/campaigns/' + RV, holdSave)
   await page.locator('.bf-tpl[data-template="' + r1.json.id + '"]').click()
-  await page.getByRole('button', { name: 'More for Harbour Split' }).click()
+  await page.getByRole('button', { name: 'More for Harbor Split' }).click()
   await page.waitForSelector('.mm-item')
   await page.locator('.mm-item', { hasText: 'Remove' }).click()
   await page.waitForSelector('dialog[open] .cs')
@@ -2115,7 +2115,7 @@ try {
   releaseSave()
   await page.unroute('**/api/campaigns/' + RV, holdSave)
   check(
-    'a layout nothing uses is removed: the card is gone, the studio no longer holds it, and no catalogue lists it',
+    'a layout nothing uses is removed: the card is gone, the studio no longer holds it, and no catalog lists it',
     !(await layoutsOf()).some((l) => l.id === r1.json.id) &&
       !(await templateIds('?campaignId=' + RV)).includes(r1.json.id) &&
       (await page.locator('.bf-tpl-cell[data-menu]').count()) === (await madeHeld(RV))
@@ -2186,7 +2186,7 @@ try {
   )
   const same = async (query, was) => JSON.stringify(await templateIds(query)) === JSON.stringify(was)
   check(
-    "teardown: the catalogue is as it was found: the seeded campaign's, the plain one and the other brand's",
+    "teardown: the catalog is as it was found: the seeded campaign's, the plain one and the other brand's",
     before !== undefined &&
       (await same('?campaignId=' + SEEDED_ID, before.seededTemplates)) &&
       (await same('', before.plainTemplates)) &&

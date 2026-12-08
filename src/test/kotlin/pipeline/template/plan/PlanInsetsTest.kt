@@ -34,7 +34,7 @@ class PlanInsetsTest {
 
     /**
      * The square layout of the example plan with the given panels, picture and areas; the button is accent so that it
-     * never sits on its own colour.
+     * never sits on its own color.
      */
     private fun layout(
         panels: List<Panel>,

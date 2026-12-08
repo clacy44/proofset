@@ -35,7 +35,7 @@ const fill = async (label, v) => {
   await page.keyboard.press('Enter')
 }
 const pick = async (id) => {
-  const c = L.centre(await L.rectOf(page, id))
+  const c = L.center(await L.rectOf(page, id))
   await page.mouse.click(c.x, c.y)
   await page.waitForTimeout(150)
 }
@@ -85,7 +85,7 @@ async function change(name, id, act, expect, spriteChanges) {
   }
   return stored
 }
-const colour = async (label, how) => {
+const color = async (label, how) => {
   await page.getByRole('button', { name: new RegExp('^' + label + ':') }).click()
   await how()
 }
@@ -244,9 +244,9 @@ try {
     true
   )
   await change(
-    'alignment centre',
+    'alignment center',
     'headline',
-    () => seg('Alignment', 'Centre'),
+    () => seg('Alignment', 'Center'),
     (l) => l.align === 'center',
     true
   )
@@ -279,17 +279,17 @@ try {
     true
   )
   await change(
-    'text colour: a brand swatch is stored as a token',
+    'text color: a brand swatch is stored as a token',
     'headline',
-    () => colour('Text colour', () => swatch('brand:primary')),
+    () => color('Text color', () => swatch('brand:primary')),
     (l) => l.color === 'brand:primary',
     true
   )
   await change(
-    'text colour: a typed hex',
+    'text color: a typed hex',
     'headline',
     async () => {
-      await page.getByLabel('Text colour: hex colour', { exact: true }).fill('#C0392B')
+      await page.getByLabel('Text color: hex color', { exact: true }).fill('#C0392B')
       await page.keyboard.press('Enter')
     },
     (l) => l.color === '#C0392B',
@@ -338,9 +338,9 @@ try {
     true
   )
   await change(
-    'shadow colour: a brand swatch',
+    'shadow color: a brand swatch',
     'headline',
-    () => colour('Shadow colour', () => swatch('brand:accent')),
+    () => color('Shadow color', () => swatch('brand:accent')),
     (l) => l.shadow.color === 'brand:accent',
     true
   )
@@ -360,9 +360,9 @@ try {
     true
   )
   await change(
-    'outline colour: a brand swatch',
+    'outline color: a brand swatch',
     'headline',
-    () => colour('Outline colour', () => swatch('brand:surface')),
+    () => color('Outline color', () => swatch('brand:surface')),
     (l) => l.outline.color === 'brand:surface',
     true
   )
@@ -469,7 +469,7 @@ try {
   await change(
     'CTA fill: a brand swatch',
     'cta',
-    () => colour('Fill colour', () => swatch('brand:primary')),
+    () => color('Fill color', () => swatch('brand:primary')),
     (l) => l.fill?.type === 'solid' && l.fill.color === 'brand:primary',
     true
   )
@@ -503,9 +503,9 @@ try {
     'cached'
   )
   await change(
-    'CTA label colour: a brand swatch',
+    'CTA label color: a brand swatch',
     'cta',
-    () => colour('Text colour', () => swatch('brand:onPrimary')),
+    () => color('Text color', () => swatch('brand:onPrimary')),
     (l) => l.textColor === 'brand:onPrimary',
     true
   )
@@ -525,9 +525,9 @@ try {
     true
   )
   await change(
-    'CTA border colour',
+    'CTA border color',
     'cta',
-    () => colour('Border colour', () => swatch('brand:ink')),
+    () => color('Border color', () => swatch('brand:ink')),
     (l) => l.stroke.color === 'brand:ink',
     true
   )
@@ -625,9 +625,9 @@ try {
     true
   )
   await change(
-    'CTA shadow colour',
+    'CTA shadow color',
     'cta',
-    () => colour('Shadow colour', () => swatch('brand:primary')),
+    () => color('Shadow color', () => swatch('brand:primary')),
     (l) => l.shadow.color === 'brand:primary',
     true
   )
@@ -660,19 +660,19 @@ try {
     // one word for the words on a button: the field is "Button text", and the rows beside it say "text", never "label"
     const words = ((await page.locator('.ed-inspector').textContent()) ?? '').replace(/\s+/g, ' ')
     check(
-      'the button inspector says "Button text", "Text colour" and "Fit to text", and no row of it says "label"',
-      /Button text/.test(words) && /Text colour/.test(words) && /Fit to text/.test(words) && !/label/i.test(words),
+      'the button inspector says "Button text", "Text color" and "Fit to text", and no row of it says "label"',
+      /Button text/.test(words) && /Text color/.test(words) && /Fit to text/.test(words) && !/label/i.test(words),
       words.slice(0, 160)
     )
     await sw('Fit to text').scrollIntoViewIfNeeded()
     await page.screenshot({ path: L.SHOTS + '/left-l1-editor-button-inspector.png' })
   }
-  for (const a of ['Centre', 'Right', 'Left']) {
+  for (const a of ['Center', 'Right', 'Left']) {
     await change(
       'CTA grow from ' + a,
       'cta',
       () => seg('Edge that stays in place', a),
-      (l) => l.anchor === a.toLowerCase().replace('centre', 'center'),
+      (l) => l.anchor === a.toLowerCase(),
       'cached'
     )
   }
@@ -756,7 +756,7 @@ try {
   await change(
     'badge fill: a brand swatch',
     'badge',
-    () => colour('Fill colour', () => swatch('brand:accent')),
+    () => color('Fill color', () => swatch('brand:accent')),
     (l) => l.fill.type === 'solid' && l.fill.color === 'brand:accent',
     true
   )
@@ -783,9 +783,9 @@ try {
       .count()) === 0
   )
   await change(
-    'badge text colour',
+    'badge text color',
     'badge',
-    () => colour('Text colour', () => swatch('brand:ink')),
+    () => color('Text color', () => swatch('brand:ink')),
     (l) => l.textColor === 'brand:ink',
     true
   )
@@ -853,12 +853,12 @@ try {
     variants.includes('primary'),
     variants.join(',')
   )
-  for (const a of ['Centre', 'Right', 'Left']) {
+  for (const a of ['Center', 'Right', 'Left']) {
     await change(
       'logo position ' + a,
       'logo',
       () => seg('Logo alignment', a),
-      (l) => l.align === a.toLowerCase().replace('centre', 'center'),
+      (l) => l.align === a.toLowerCase(),
       a === 'Left' ? 'cached' : true
     )
   }
@@ -918,7 +918,7 @@ try {
       const cy = l.y + l.height / 2
       const full = l.width >= a.width - 1 && l.height >= a.height - 1
       check(
-        'Add > ' + item + ': it is placed on the artboard' + (full ? ' (full artboard)' : ' and centred'),
+        'Add > ' + item + ': it is placed on the artboard' + (full ? ' (full artboard)' : ' and centered'),
         full ||
           (l.x >= 0 &&
             l.y >= 0 &&
@@ -974,7 +974,7 @@ try {
   }
   await shot('a-after-add')
 
-  // "Background colour" and "Gradient" change the fill of the creative's own background layer (one undo step each); only a creative with none gets a layer
+  // "Background color" and "Gradient" change the fill of the creative's own background layer (one undo step each); only a creative with none gets a layer
   const was = await serverDoc()
   const bg0 = was.layers.find((l) => l.slot === 'background')
   const pickBackdrop = async (item) => {
@@ -1008,25 +1008,25 @@ try {
     (await page.locator('.toast', { hasText: 'behind the picture' }).count()) === 0
   )
   await shot('a-backdrop-gradient')
-  bg1 = await pickBackdrop('Background colour')
+  bg1 = await pickBackdrop('Background color')
   check(
-    'Add > Background colour: the background layer now has the paper colour, and still no layer is added',
+    'Add > Background color: the background layer now has the paper color, and still no layer is added',
     bg1.fill?.type === 'solid' && bg1.fill.color === 'brand:surface' && (await countLayers()) === was.layers.length,
     JSON.stringify(bg1.fill)
   )
-  check('Add > Background colour: the background layer is selected', await selectedIsBackground())
-  await shot('a-backdrop-colour')
+  check('Add > Background color: the background layer is selected', await selectedIsBackground())
+  await shot('a-backdrop-color')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page
     .getByRole('group', { name: 'Background and gradient', exact: true })
-    .getByRole('menuitem', { name: 'Background colour', exact: true })
+    .getByRole('menuitem', { name: 'Background color', exact: true })
     .click()
   await page
     .locator('.toast', { hasText: 'already' })
     .waitFor({ timeout: 5000 })
     .catch(() => undefined)
   check(
-    'Add > Background colour when the background already has it: the studio says so and nothing is changed or made',
+    'Add > Background color when the background already has it: the studio says so and nothing is changed or made',
     (await page.locator('.toast', { hasText: 'The background already has this fill.' }).count()) === 1 &&
       (await countLayers()) === was.layers.length &&
       (await selectedIsBackground())
@@ -1036,11 +1036,11 @@ try {
   await waitSaved()
   const back = (await serverDoc()).layers.find((l) => l.slot === 'background')
   check(
-    'Add > Gradient and Background colour: two undos put the first fill back (one step each)',
+    'Add > Gradient and Background color: two undos put the first fill back (one step each)',
     JSON.stringify(back.fill) === JSON.stringify(bg0.fill) && (await countLayers()) === was.layers.length
   )
   {
-    // a creative whose picture and colour panel cover the whole artboard (Diagonal): the change is made, and the person is told it is behind the picture
+    // a creative whose picture and color panel cover the whole artboard (Diagonal): the change is made, and the person is told it is behind the picture
     const seaUrl = L.BASE + '/api/campaigns/summer-refresh/documents/sea-salt-dark-chocolate/social-square/en'
     const sea = await L.cleanStart([], seaUrl)
     check(
@@ -1166,7 +1166,7 @@ try {
     check(
       'the text sits where it was clicked',
       near(l.x + l.width / 2, (bg.w * 0.3) / zoom, 60),
-      'x centre ' + Math.round(l.x + l.width / 2) + ' vs ' + Math.round((bg.w * 0.3) / zoom)
+      'x center ' + Math.round(l.x + l.width / 2) + ' vs ' + Math.round((bg.w * 0.3) / zoom)
     )
     check(
       'the tool returns to select and the text content is focused for typing',
@@ -1231,7 +1231,7 @@ try {
   if (newImg[0]) {
     const l = newImg[0]
     check(
-      'the new image is a free copy, inside the artboard, centred',
+      'the new image is a free copy, inside the artboard, centered',
       l.slot == null &&
         l.link == null &&
         l.overrides.length === 0 &&
@@ -1427,7 +1427,7 @@ try {
     const back = await L.cleanStart([], url)
     check(tag + 'left as it was found', back.ok)
   }
-  // new text on Larkwell's dark teal reads: it takes the brand's "on primary" colour, not the dark ink the kit also has
+  // new text on Larkwell's dark teal reads: it takes the brand's "on primary" color, not the dark ink the kit also has
   {
     const url = L.BASE + '/api/campaigns/' + SECOND.campaign + '/documents/' + SECOND.creative
     await L.cleanStart([], url)
@@ -1437,7 +1437,7 @@ try {
     await waitSaved()
     const added = (await (await api('GET', url)).json.document.layers).find((l) => l.id === 'body')
     check(
-      'new body text on the dark teal panel takes the brand "on primary" colour',
+      'new body text on the dark teal panel takes the brand "on primary" color',
       added?.color === 'brand:onPrimary',
       String(added?.color)
     )

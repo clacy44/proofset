@@ -631,7 +631,7 @@ try {
   await run.off()
   await unstub()
 
-  // ---------------------------------------------------------------- 8. the matrix\'s Design row for a made design (stubbed catalogue), and the editor\'s line for a banner
+  // ---------------------------------------------------------------- 8. the matrix\'s Design row for a made design (stubbed catalog), and the editor\'s line for a banner
   const MADE = {
     templateId: 'made-stubfam1',
     source: 'model',

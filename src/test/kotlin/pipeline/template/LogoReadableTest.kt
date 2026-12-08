@@ -45,7 +45,7 @@ private fun GalleryBrand.build(templateId: String, formatId: String, tokens: Bra
 
 private fun GalleryBrand.built(templateId: String, formatId: String, tokens: BrandTokens = this.tokens) = assertIs<Built>(build(templateId, formatId, tokens))
 
-/** The same brand with no knowledge of its logo's colours, which is how every brand was laid out before the plate. */
+/** The same brand with no knowledge of its logo's colors, which is how every brand was laid out before the plate. */
 private fun BrandTokens.withoutInks() = BrandTokens(colors, display, text, logos, logoAspects, revision)
 
 /** A transparent picture with a bar of [color] across it: a wordmark with no background of its own. */
@@ -76,7 +76,7 @@ private fun BrandTokens.withVariant(variant: LogoVariant, color: Color): BrandTo
 @Tag("slow")
 class LogoReadableTest {
     @Test
-    fun `the gallery logos that vanish on a primary panel are set on a plate in the brand's surface or ink colour`() {
+    fun `the gallery logos that vanish on a primary panel are set on a plate in the brand's surface or ink color`() {
         for (brand in galleryBrands) {
             val doc = brand.built("diagonal", "social-square").document
             val plate = assertIs<ShapeLayer>(doc.layers.single { it.id == PLATE }, brand.id)
@@ -107,7 +107,7 @@ class LogoReadableTest {
     }
 
     @Test
-    fun `a logo on the page colour needs no plate, and the primary variant stays`() {
+    fun `a logo on the page color needs no plate, and the primary variant stays`() {
         for (brand in galleryBrands) for (template in listOf("arch", "orbit")) {
             val doc = brand.built(template, "social-square").document
             assertNull(doc.layers.firstOrNull { it.id == PLATE }, "${brand.id} $template")
@@ -207,7 +207,7 @@ class LogoReadableTest {
     @Test
     fun `the thresholds sit in the measured gap between a logo that vanishes and one that shows`() {
         // Measured on the gallery: the share of a logo's ink that stands out by 3 to 1 is at most 0.27 on the brand's
-        // primary colour (the panel it vanishes on) and at least 0.73 on its surface colour (the ground it shows on);
+        // primary color (the panel it vanishes on) and at least 0.73 on its surface color (the ground it shows on);
         // the limit of one half lies between.
         for (brand in galleryBrands) {
             val ink = brand.tokens.logoInks.getValue(LogoVariant.PRIMARY)

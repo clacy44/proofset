@@ -146,7 +146,7 @@ fun settingsFileWith(path: Path, text: String): Path {
 
 /**
  * A studio on [dir]'s "workspace" with a key store over [settingsFile] (by default dir/settings/.env, which may not
- * exist) and [environment]. [probe] answers every check (the default accepts the key). The stub catalogue and tokens
+ * exist) and [environment]. [probe] answers every check (the default accepts the key). The stub catalog and tokens
  * are used unless [renderer] is true; [examples] is the folder the first start seeds from. [generator] makes the image
  * generator from the provider and the key it was given; [writer] makes the layout writer; [move] replaces the move that
  * puts a written settings file in place.

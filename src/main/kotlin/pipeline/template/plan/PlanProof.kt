@@ -62,7 +62,7 @@ class ProofCampaign(
  * <campaign|limit|campaign and limit> copy): <slot>: <reason>" and the layout is refused when there is one. Every size,
  * language and copy case is built, so the list is whole: a fault that differs between two builds only by language or
  * copy case is one sentence, naming each. [faults] are the same sentences, each filed under the shape of the plan that
- * has to mend it (the wide and strip sizes take the landscape layout's colours, so theirs are filed under landscape).
+ * has to mend it (the wide and strip sizes take the landscape layout's colors, so theirs are filed under landscape).
  * [notes] (at most [MAX_PROOF_NOTES]) say what the layout leaves out or squeezes; they are not failures. [engineErrors]
  * are the exceptions the engine threw, for a log and never for a person: each problem sentence says only that the
  * engine stopped. [campaignDropped] and [campaignSqueezed] count, of [dropped] and [squeezed], only the items left out
@@ -173,7 +173,7 @@ private class BuildFault(
 /**
  * The [builtFaults] as sentences, in the order the sizes and faults were first met: one sentence for each size and
  * reason, which names every language and every copy case it was found in, filed under the shape of its size (the wide
- * and strip sizes under landscape, whose colours their banners take).
+ * and strip sizes under landscape, whose colors their banners take).
  */
 private fun mergedFaults(builtFaults: List<BuildFault>, languages: List<String>): List<ProofFault> =
     builtFaults.groupBy { it.format.id to it.reason }.values.map { group ->

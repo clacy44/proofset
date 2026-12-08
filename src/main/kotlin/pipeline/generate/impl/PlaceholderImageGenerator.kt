@@ -33,7 +33,7 @@ class PlaceholderImageGenerator : ImageGenerator {
             val height = ratio.height
             // mod, not %, keeps the hue positive for a negative hash.
             val hue = prompt.hashCode().mod(360) / 360f
-            // A light colour fading to a darker one of a neighbouring hue.
+            // A light color fading to a darker one of a neighboring hue.
             val from = Color.getHSBColor(hue, 0.6f, 0.9f)
             val to = Color.getHSBColor((hue + 0.15f) % 1f, 0.7f, 0.5f)
 

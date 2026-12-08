@@ -10,7 +10,7 @@ import kotlin.math.abs
 
 /**
  * The brand as the renderer sees it: palette, typography and logo references, so editing the brand kit changes every
- * document that used a token. Colours: primary, secondary, accent, surface, ink, onPrimary, onAccent.
+ * document that used a token. Colors: primary, secondary, accent, surface, ink, onPrimary, onAccent.
  */
 class BrandTokens(
     val colors: Map<String, Color>,
@@ -20,7 +20,7 @@ class BrandTokens(
     val logoAspects: Map<LogoVariant, Double>,
     // the studio's brand kit revision (a run of the pipeline on its own: 0); part of every cache key
     val revision: Long,
-    // the colours each variant is drawn in; a variant missing here is not judged for readability
+    // the colors each variant is drawn in; a variant missing here is not judged for readability
     val logoInks: Map<LogoVariant, LogoInk> = emptyMap()
 ) {
     /**
@@ -80,7 +80,7 @@ internal fun brandedWeight(family: String, templateWeight: Int, tokens: BrandTok
 /** PRIMARY -> "logo/primary", and "logo/<variant>" for the others (used when brand.json names the file). */
 val defaultLogoRefs: Map<LogoVariant, String> = LogoVariant.entries.associateWith { "logo/${it.name.lowercase()}" }
 
-/** Builds the tokens from a loaded brand kit, deriving the colours brand.json does not give (D.2). */
+/** Builds the tokens from a loaded brand kit, deriving the colors brand.json does not give (D.2). */
 fun brandTokens(kit: BrandKit, logoRefs: Map<LogoVariant, String> = defaultLogoRefs, revision: Long = 0): BrandTokens {
     val accent = kit.accentColor
     val onPrimary = kit.textColor
@@ -123,16 +123,16 @@ private val hexRef = Regex("#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?")
 private val tokenNames = setOf("primary", "secondary", "accent", "surface", "ink", "onPrimary", "onAccent")
 
 /**
- * The colour a ColorRef names: #RRGGBB, #RRGGBBAA, or a brand:<token> looked up in [tokens]. Throws
+ * The color a ColorRef names: #RRGGBB, #RRGGBBAA, or a brand:<token> looked up in [tokens]. Throws
  * IllegalArgumentException for anything else.
  */
 fun resolveColor(ref: ColorRef, tokens: BrandTokens): Color {
     if (ref.startsWith("brand:")) {
         val name = ref.removePrefix("brand:")
-        require(name in tokenNames) { "unknown brand colour \"$ref\"; use one of " + tokenNames.joinToString { "brand:$it" } }
-        return tokens.colors[name] ?: throw IllegalArgumentException("the brand has no colour \"$name\"")
+        require(name in tokenNames) { "unknown brand color \"$ref\"; use one of " + tokenNames.joinToString { "brand:$it" } }
+        return tokens.colors[name] ?: throw IllegalArgumentException("the brand has no color \"$name\"")
     }
-    require(hexRef.matches(ref)) { "colour \"$ref\" must be #RRGGBB, #RRGGBBAA or brand:<token>" }
+    require(hexRef.matches(ref)) { "color \"$ref\" must be #RRGGBB, #RRGGBBAA or brand:<token>" }
     val rgb = ref.substring(1, 7).toInt(16)
     val alpha = if (ref.length == 9) ref.substring(7, 9).toInt(16) else 255
     return Color(rgb shr 16 and 0xFF, rgb shr 8 and 0xFF, rgb and 0xFF, alpha)

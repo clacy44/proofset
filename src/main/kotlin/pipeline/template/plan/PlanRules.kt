@@ -236,17 +236,17 @@ private fun separationProblems(where: String, layout: ShapeLayout): List<String>
     }
 }
 
-/** What an area sits on: the colour of the topmost thing under it, or why that cannot be settled. */
+/** What an area sits on: the color of the topmost thing under it, or why that cannot be settled. */
 internal sealed interface Under
 
-internal class UnderColour(val role: Role) : Under
+internal class UnderColor(val role: Role) : Under
 
 internal class UnderProblem(val sentence: String) : Under
 
 /**
  * What is under [area] of [layout]: the elements in drawing order are the background, the panels below the picture, the
  * picture and the panels over it, and the topmost one that touches the area decides. It must contain the whole area, be
- * the background or an opaque plain (rect or rounded) panel, and not be the secondary colour, which has no text colour
+ * the background or an opaque plain (rect or rounded) panel, and not be the secondary color, which has no text color
  * of its own. [what] names the area in a sentence.
  */
 internal fun underArea(where: String, what: String, layout: ShapeLayout, area: Area): Under {
@@ -255,18 +255,18 @@ internal fun underArea(where: String, what: String, layout: ShapeLayout, area: A
     val below = layout.panels.withIndex().filter { !it.value.overPicture }.reversed()
     for ((index, value) in over) panelUnder(at, index + 1, value, area)?.let { return it }
     layout.picture?.let {
-        // A tinted photograph is laid under the layout's background colour, so words on it sit on that colour, as on
+        // A tinted photograph is laid under the layout's background color, so words on it sit on that color, as on
         // the background itself (PlanTint.kt holds them to a contrast that survives any photograph).
-        if (it.area.shares(area) && it.tone == PictureTone.TINTED && layout.background != Role.SECONDARY) return UnderColour(layout.background)
+        if (it.area.shares(area) && it.tone == PictureTone.TINTED && layout.background != Role.SECONDARY) return UnderColor(layout.background)
         if (it.area.shares(area)) return UnderProblem("$at: it sits on the picture; move it, or put an opaque panel over the picture behind it")
     }
     for ((index, value) in below) panelUnder(at, index + 1, value, area)?.let { return it }
     if (layout.background == Role.SECONDARY) {
         return UnderProblem(
-            "$at: the background behind it is secondary, which has no text colour; use primary, accent, surface or ink"
+            "$at: the background behind it is secondary, which has no text color; use primary, accent, surface or ink"
         )
     }
-    return UnderColour(layout.background)
+    return UnderColor(layout.background)
 }
 
 /**
@@ -282,10 +282,10 @@ private fun panelUnder(at: String, number: Int, panel: Panel, area: Area): Under
         panel.shape != PanelShape.RECT && panel.shape != PanelShape.ROUNDED && !panel.shape.isFade ->
             UnderProblem("$at: panel $number behind it is not a plain rectangle; use a rect or rounded panel there")
         panel.opacity != MAX_OPACITY -> UnderProblem("$at: panel $number behind it is see-through; use opacity $MAX_OPACITY there")
-        panel.color == Role.SECONDARY -> UnderProblem("$at: panel $number behind it is secondary, which has no text colour; use primary, accent, surface or ink")
+        panel.color == Role.SECONDARY -> UnderProblem("$at: panel $number behind it is secondary, which has no text color; use primary, accent, surface or ink")
         !panel.holdsInSolidHalf(area) ->
             UnderProblem("$at: it sits on the fading half of panel $number; keep it in the half nearest the fade's solid edge, or make the fade larger")
-        else -> UnderColour(panel.color)
+        else -> UnderColor(panel.color)
     }
 }
 
@@ -305,8 +305,8 @@ private fun underProblems(where: String, layout: ShapeLayout): List<String> = bu
         else -> underArea(where, "button area", layout, buttonArea)
     }
     if (buttonArea != null && button is UnderProblem) add(button.sentence)
-    if (button is UnderColour && button.role.name == layout.button.color.name) {
-        add("$where button: its colour, ${layout.button.color.name.lowercase()}, is the colour it sits on; use the other colour")
+    if (button is UnderColor && button.role.name == layout.button.color.name) {
+        add("$where button: its color, ${layout.button.color.name.lowercase()}, is the color it sits on; use the other color")
     }
     if (layout.button.shape == ButtonShape.CIRCLE && buttonArea == null) add(
         "$where button: a circle needs an area of its own; give it one"
@@ -316,7 +316,7 @@ private fun underProblems(where: String, layout: ShapeLayout): List<String> = bu
 
 /**
  * [this] as the ground side of a straddling button sees it: without the picture and without the panels that are not
- * plain colour (rings, circles, arcs and the other decoration words), which the button is drawn over.
+ * plain color (rings, circles, arcs and the other decoration words), which the button is drawn over.
  */
 internal fun ShapeLayout.onGroundSide(): ShapeLayout =
     copy(
@@ -344,7 +344,7 @@ private fun Area.containsWhole(other: Area) = x <= other.x && y <= other.y && x 
 
 /**
  * The window of a circle picture in cells, as a fraction of cells: the largest square of the shape's usual artboard,
- * centred in the picture's area.
+ * centered in the picture's area.
  */
 private class Window(
     val x: Double,

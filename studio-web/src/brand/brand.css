@@ -14,7 +14,7 @@
   flex-direction: column;
   gap: var(--sp-5);
 }
-/* The kit's groups: one column on a narrow window, and on a wide one two columns, the kit's look (name, logos, colours, fonts) beside its voice (photo style, tone, languages). */
+/* The kit's groups: one column on a narrow window, and on a wide one two columns, the kit's look (name, logos, colors, fonts) beside its voice (photo style, tone, languages). */
 .bk-cols {
   display: grid;
   gap: calc(var(--sp-5) + var(--sp-6)) var(--sp-8);

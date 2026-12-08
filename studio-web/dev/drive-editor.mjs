@@ -26,7 +26,7 @@ const rectOf = (id) => L.rectOf(page, id)
 const drag = (...a) => L.drag(page, ...a)
 const num = (label) => L.num(page, label)
 const waitSaved = (t) => L.waitSaved(page, t)
-const centre = L.centre
+const center = L.center
 
 try {
   // ---- 1. open: first paint, then one div per layer with its sprite
@@ -97,7 +97,7 @@ try {
   // ---- 3. select, then drag a layer: geometry never fetches
   const before = layerRequests.length
   let hr = await rectOf('headline')
-  await page.mouse.click(centre(hr).x, centre(hr).y)
+  await page.mouse.click(center(hr).x, center(hr).y)
   check('a click selects the headline', (await page.locator('.ed-insp-head h2').textContent()) === 'Headline')
   const x0 = await num('From left')
   const y0 = await num('From top')
@@ -107,7 +107,7 @@ try {
     'x ' + x0 + ' y ' + y0
   )
   const zoomNow = (await rectOf('background')).w / start.artboard.width
-  await drag(centre(hr), { x: centre(hr).x + 80, y: centre(hr).y + 60 })
+  await drag(center(hr), { x: center(hr).x + 80, y: center(hr).y + 60 })
   const x1 = await num('From left')
   const y1 = await num('From top')
   check(
@@ -179,7 +179,7 @@ try {
 
   // ---- 6. undo and redo
   const textNow = async () => {
-    await page.mouse.click(centre(await rectOf('headline')).x, centre(await rectOf('headline')).y - 20)
+    await page.mouse.click(center(await rectOf('headline')).x, center(await rectOf('headline')).y - 20)
     return await area.inputValue()
   }
   check('the edited text is in place', (await textNow()).endsWith('today'))
@@ -231,7 +231,7 @@ try {
   await page.reload()
   await page.waitForSelector('.ed-artboard[data-ready]', { timeout: 15000 })
   hr = await rectOf('headline')
-  await page.mouse.click(centre(hr).x, centre(hr).y - 20)
+  await page.mouse.click(center(hr).x, center(hr).y - 20)
   const after = {
     x: await num('From left'),
     y: await num('From top'),
@@ -270,7 +270,7 @@ try {
   // ---- 9. a second drag, then the final undo past a save sends the reset
   await page.keyboard.press('Control+0')
   const logo = await rectOf('logo')
-  await page.mouse.click(centre(logo).x, centre(logo).y)
+  await page.mouse.click(center(logo).x, center(logo).y)
   const lx = await num('From left')
   const logoStart = await serverLayer('logo')
   check(
@@ -311,7 +311,7 @@ try {
   const dbl = async (id) => {
     await page.locator('.ed-stage').click({ position: { x: 4, y: 4 } }) // nothing selected
     const r = await rectOf(id)
-    await page.mouse.dblclick(centre(r).x, centre(r).y)
+    await page.mouse.dblclick(center(r).x, center(r).y)
   }
   await dbl('headline')
   await page

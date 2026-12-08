@@ -91,7 +91,7 @@ internal fun buildInVirtualFrame(
 
 /**
  * [layer] of the virtual frame moved down by [top] in the real frame of height [frame]; the ground covers the whole
- * frame. What bleeds goes out to the real edge it touched: a rectangle with a fill that is one colour; and the backdrop
+ * frame. What bleeds goes out to the real edge it touched: a rectangle with a fill that is one color; and the backdrop
  * of a split picture (a backdrop layer with the product as a layer of its own), when it has no mask: its window grows
  * to the real edge and the renderer's cover crop takes a larger slice of the scenery, its tone kept, while the product
  * keeps the box the virtual build gave it, moved down. A single photograph ("hero") is NOT carried out: a window that
@@ -100,7 +100,7 @@ internal fun buildInVirtualFrame(
  * the bottom, drawn at 94% of the frame); it is only moved, and the ground shows in the covered bands. A polygon with a
  * straight edge on the virtual top or bottom gets a rectangle of the same fill, spanning that edge, out to the real
  * edge. A fade (a rectangle with a vertical linear fill) that ends on the virtual top or bottom gets a rectangle in its
- * end colour (and the stop's opacity) from that edge to the real one, so no line shows at the old boundary. An ellipse,
+ * end color (and the stop's opacity) from that edge to the real one, so no line shows at the old boundary. An ellipse,
  * a ring, an arch, a masked window, a single photograph and the product are only moved.
  */
 private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double): List<Layer> {
@@ -121,7 +121,7 @@ private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double
 
 /**
  * The rectangles that carry a fade (a rectangle with a linear fill that runs from top to bottom, 90 degrees, or from
- * bottom to top, 270) on to the frame's edge in its end colour: from the virtual top (when [onTop]) up to the frame's
+ * bottom to top, 270) on to the frame's edge in its end color: from the virtual top (when [onTop]) up to the frame's
  * top, from the virtual bottom ([onBottom]) down to [frame]. A fill at another angle, or a stop with no opacity at that
  * end, adds nothing.
  */

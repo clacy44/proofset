@@ -20,7 +20,7 @@ private const val ROOM_SHARE = 0.94
 
 private const val FIT_STEPS = 24
 
-/** The smallest share of its own size the product is shrunk to before another centre is tried. */
+/** The smallest share of its own size the product is shrunk to before another center is tried. */
 private const val MIN_FIT_SCALE = 0.05
 
 /**
@@ -28,8 +28,8 @@ private const val MIN_FIT_SCALE = 0.05
  * and [mask]) on [artboard]. The cut-out stood at ([cut].x, [cut].y) in a canvas of [cut].canvasWidth x
  * [cut].canvasHeight; the window shows that canvas as a cover picture does (the renderer's coverSource), so the product
  * lands on the pixels where it stood in the photograph it was cut from. When that box is not inside the window's
- * outline and the artboard (shrunk to [ROOM_SHARE] about its centre) the product is scaled down until it is: about its
- * own centre moved into the room, else about the room's centre.
+ * outline and the artboard (shrunk to [ROOM_SHARE] about its center) the product is scaled down until it is: about its
+ * own center moved into the room, else about the room's center.
  */
 fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard: Box): Box {
     val canvasWidth = max(1, cut.canvasWidth).toDouble()
@@ -49,18 +49,18 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
     if (allowed.holds(wanted)) return wanted
 
     val bounds = allowed.bounds2D
-    val centre = Point2D.Double(
+    val center = Point2D.Double(
         (wanted.x + wanted.width / 2).coerceIn(bounds.minX, bounds.maxX),
         (wanted.y + wanted.height / 2).coerceIn(bounds.minY, bounds.maxY)
     )
-    return fitAbout(allowed, wanted, centre)
+    return fitAbout(allowed, wanted, center)
         ?: fitAbout(allowed, wanted, Point2D.Double(bounds.centerX, bounds.centerY))
         ?: contained(wanted.width / wanted.height, Box(bounds.x, bounds.y, bounds.width, bounds.height), HAlign.CENTER)
 }
 
 /**
  * Where the product may be drawn: the part of [window] inside its [mask] (the window's own box for none) that lies on
- * [artboard], shrunk to [ROOM_SHARE] about its centre. Null when there is none.
+ * [artboard], shrunk to [ROOM_SHARE] about its center. Null when there is none.
  */
 internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
     val outline = mask?.let { shapePath(it.shape, window, it.cornerRadius, it.points) } ?: Rectangle2D.Double(window.x, window.y, window.width, window.height)
@@ -76,13 +76,13 @@ internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
 private fun Area.holds(box: Box): Boolean = contains(box.x, box.y, box.width, box.height)
 
 /**
- * [wanted] at the largest share of its size (by bisection) that [allowed] holds when centred on [centre]; null when
+ * [wanted] at the largest share of its size (by bisection) that [allowed] holds when centered on [center]; null when
  * even [MIN_FIT_SCALE] of it does not fit.
  */
-private fun fitAbout(allowed: Area, wanted: Box, centre: Point2D): Box? {
+private fun fitAbout(allowed: Area, wanted: Box, center: Point2D): Box? {
     fun at(share: Double) = Box(
-        centre.x - wanted.width * share / 2,
-        centre.y - wanted.height * share / 2,
+        center.x - wanted.width * share / 2,
+        center.y - wanted.height * share / 2,
         wanted.width * share,
         wanted.height * share
     )

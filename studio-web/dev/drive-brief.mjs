@@ -446,8 +446,8 @@ try {
       description: c.querySelector('textarea[id$="-description"]').placeholder
     }))
   check(
-    'a product\'s hints match: "Oat milk" with "Barista oat milk, 1 litre"',
-    productHints.name === 'Oat milk' && productHints.description === 'Barista oat milk, 1 litre',
+    'a product\'s hints match: "Oat milk" with "Barista oat milk, 1 liter"',
+    productHints.name === 'Oat milk' && productHints.description === 'Barista oat milk, 1 liter',
     JSON.stringify(productHints)
   )
   await page.getByRole('button', { name: /^Add picture for/ }).click()
@@ -1349,7 +1349,7 @@ try {
     String(avoid.text)
   )
   check(
-    'the line is a warning: the warning icon and the amber of the stand-in badge, not grey help',
+    'the line is a warning: the warning icon and the amber of the stand-in badge, not gray help',
     avoid.icon && avoid.color === rgbOfWarn,
     avoid.color + ' vs ' + rgbOfWarn
   )

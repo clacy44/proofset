@@ -39,7 +39,7 @@ class RunHelpersTest {
     }
 
     @Test
-    fun `a hugging button keeps the edge its anchor names, and normalising twice changes nothing more`() {
+    fun `a hugging button keeps the edge its anchor names, and normalizing twice changes nothing more`() {
         val app = realApp(dir)
         val campaign = app.campaigns.require("migasol-golden-mornings")
         val built = app.newDocument(campaign, DocKey("hot-cake-mix", "social-square", "en")) as Built
@@ -47,7 +47,7 @@ class RunHelpersTest {
         val cta = built.document.layers.filterIsInstance<CtaLayer>().single()
         for (anchor in HAlign.entries) {
             val wide = cta.copy(anchor = anchor, width = cta.width + 100)
-            val fixed = normalise(built.document.copy(layers = built.document.layers.map { if (it.id == cta.id) wide else it }), ctx)
+            val fixed = normalize(built.document.copy(layers = built.document.layers.map { if (it.id == cta.id) wide else it }), ctx)
                 .layers.filterIsInstance<CtaLayer>().single()
             assertTrue(
                 Math.abs(fixed.width - cta.width) < 0.01,
@@ -60,12 +60,12 @@ class RunHelpersTest {
             }
             assertTrue(Math.abs(edge.first - edge.second) < 0.01, "$anchor edge moved: $edge")
         }
-        val once = normalise(built.document, ctx)
-        assertEquals(once, normalise(once, ctx))
+        val once = normalize(built.document, ctx)
+        assertEquals(once, normalize(once, ctx))
         val fixedSize = cta.copy(hug = false, width = 500.0)
         assertEquals(
             500.0,
-            normalise(built.document.copy(layers = listOf(fixedSize)), ctx).layers.single().width,
+            normalize(built.document.copy(layers = listOf(fixedSize)), ctx).layers.single().width,
             "a fixed button is left alone"
         )
     }
@@ -82,7 +82,7 @@ class RunHelpersTest {
         val doc = base.copy(
             layers = listOf(group, box("a", 10.0, 20.0, 30.0, 40.0, "g"), box("b", -5.0, 100.0, 20.0, 20.0, "g"), empty)
         )
-        val fixed = normalise(doc, ctx).layers.filterIsInstance<GroupLayer>().associateBy { it.id }
+        val fixed = normalize(doc, ctx).layers.filterIsInstance<GroupLayer>().associateBy { it.id }
         assertEquals(
             listOf(-5.0, 20.0, 45.0, 100.0),
             fixed.getValue("g").let { listOf(it.x, it.y, it.width, it.height) }

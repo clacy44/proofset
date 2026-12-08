@@ -18,8 +18,8 @@ import kotlinx.serialization.json.put
  * After a run (E.2 stage 7 for the studio): the documents the pipeline made are stored under the campaign lock, so no
  * save of the editor can fall between reading a creative and writing it.
  *
- * - A creative that does not exist yet is stored as the run made it (normalised as every stored document is,
- *   DocumentNormalise.kt).
+ * - A creative that does not exist yet is stored as the run made it (normalized as every stored document is,
+ *   DocumentNormalize.kt).
  * - One built from a template is merged with the stored one by mergeRebuild (B.4): what the person changed by hand
  *   stays.
  * - One built by hand, or whose template was chosen for it alone, is left exactly as it is.
@@ -69,13 +69,13 @@ suspend fun importRun(
                 val current = app.documentService.readDocument(c.id, key)
                 val drawing = brand.context(key.locale)
                 when {
-                    current == null -> { pending += DocumentStore.Pending(key, normalise(runDoc, drawing)); created++ }
+                    current == null -> { pending += DocumentStore.Pending(key, normalize(runDoc, drawing)); created++ }
                     current.origin == null || current.origin?.templateOverridden == true -> kept++
                     else -> {
                         val merged = mergeRebuild(runDoc, current).let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
                         // The run laid its columns out for the campaign's words; the words a person wrote into the
                         // creative are laid out for, as a rebuild does.
-                        val next = normalise(app.restackedDocument(c, key, merged), drawing)
+                        val next = normalize(app.restackedDocument(c, key, merged), drawing)
                         // The same rule as DocumentService.store: a document saved before drop kinds existed is the
                         // same creative with them filled in.
                         val same = next.copy(revision = current.revision)

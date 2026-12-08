@@ -1,4 +1,4 @@
-/** Colours of a brand kit: the roles, their contrast, and the colours a kit derives from them. */
+/** Colors of a brand kit: the roles, their contrast, and the colors a kit derives from them. */
 import type { BrandInput, LogoVariant } from '../../api/types'
 import { contrast } from '../../shared/color'
 

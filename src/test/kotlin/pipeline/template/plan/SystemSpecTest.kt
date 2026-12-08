@@ -123,7 +123,7 @@ class SystemSpecTest {
     }
 
     @Test
-    fun `every system's words sit on the colour of its derived words-on in all five shapes, so its own concept passes the concept check`() {
+    fun `every system's words sit on the color of its derived words-on in all five shapes, so its own concept passes the concept check`() {
         for (spec in systemSpecs) {
             val concept = conceptsFor(
                 4,

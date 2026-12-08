@@ -38,7 +38,7 @@ export function statusBadgeLabel(status: BadgeStatus, label?: string): string {
   return own ? own : STATUS_LABELS[status]
 }
 
-/** The icon that tells the status apart without colour. */
+/** The icon that tells the status apart without color. */
 export type BadgeGlyph = 'check' | 'dot' | 'triangle' | 'square' | 'ring' | 'spinner' | 'dash'
 
 export const STATUS_GLYPHS: Record<BadgeStatus, BadgeGlyph> = {
@@ -61,7 +61,7 @@ export interface StatusBadgeProps {
   className?: string
 }
 
-/** The small shape that tells a status apart without colour; StatusBadge and the creative-state badge both draw it. */
+/** The small shape that tells a status apart without color; StatusBadge and the creative-state badge both draw it. */
 export function BadgeGlyphMark({ glyph }: { glyph: BadgeGlyph }) {
   switch (glyph) {
     case 'check':
@@ -76,7 +76,7 @@ export function BadgeGlyphMark({ glyph }: { glyph: BadgeGlyph }) {
 }
 
 /**
- * A status as a small badge: a colour, an icon and a word, so it reads without any one of them. It is the one
+ * A status as a small badge: a color, an icon and a word, so it reads without any one of them. It is the one
  * way the interface shows the state of a thing.
  */
 export function StatusBadge({ status, label, size = 'md', className }: StatusBadgeProps) {

@@ -153,12 +153,12 @@ class LayoutReuseTest {
             Files.readAllBytes(app.workspace.resolve("layouts", "$source.json")).contentEquals(sourceFile),
             "the design it was taken from is as it was"
         )
-        // It is on the catalogue of the campaign's brand, and the campaign may use it.
+        // It is on the catalog of the campaign's brand, and the campaign may use it.
         val templates = client.get("/api/templates?campaignId=$summer").bodyAsText()
         assertTrue(templates.contains(taken), templates)
         assertFalse(
             client.get("/api/templates?campaignId=$GOLDEN").bodyAsText().contains(taken),
-            "and not on the catalogue of the brand it was taken from"
+            "and not on the catalog of the brand it was taken from"
         )
         assertEquals(0, noCalls.calls.get(), "no provider was asked")
     }
@@ -225,7 +225,7 @@ class LayoutReuseTest {
     fun `a design whose idea holds the configured key is refused when it is taken, by the key check of an import, and nothing is stored`() {
         // The phrase is in the idea of the recorded plan: a studio that was given it as a key must not read the plan
         // again, whoever wrote it.
-        val phrase = "colour panel carrying the words"
+        val phrase = "color panel carrying the words"
         var source = ""
         testApplication {
             val first = app()

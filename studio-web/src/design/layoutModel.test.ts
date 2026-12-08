@@ -586,7 +586,7 @@ describe('what one press asks for', () => {
   })
 
   it('asks for one layout from one layout, always with its line (the studio says when the line is blank)', () => {
-    const revising = { layoutId: 'made-1', name: 'Harbour' }
+    const revising = { layoutId: 'made-1', name: 'Harbor' }
     expect(generateBody('Bigger headline', revising)).toEqual({
       count: 1,
       fromLayoutId: 'made-1',
@@ -597,7 +597,7 @@ describe('what one press asks for', () => {
 
   it('counts what a request asked for', () => {
     expect(countOf(undefined)).toBe(3)
-    expect(countOf({ layoutId: 'made-1', name: 'Harbour' })).toBe(1)
+    expect(countOf({ layoutId: 'made-1', name: 'Harbor' })).toBe(1)
   })
 
   it('reads how many a running job was asked for from its own request', () => {
@@ -609,7 +609,7 @@ describe('what one press asks for', () => {
   })
 
   it('says "Revise" on the button of a revision, and "Try again" only where asking again can succeed', () => {
-    const revising = { layoutId: 'made-1', name: 'Harbour' }
+    const revising = { layoutId: 'made-1', name: 'Harbor' }
     expect(actionWords(undefined, revising)).toBe('Revise')
     expect(actionWords({ kind: 'made', saved: 1, refused: 0 }, revising)).toBe('Revise')
     expect(actionWords({ kind: 'nonePassed' }, revising)).toBe('Try again')
@@ -663,8 +663,8 @@ describe('creativeFirst: the sizes a candidate is drawn at in the editor', () =>
 
 describe("campaignSheet: what a person is told before a layout becomes the campaign's", () => {
   it("names the layout and gives only the studio's own counts", () => {
-    const sheet = campaignSheet('Harbour', { documents: 12, approved: 5 })
-    expect(sheet.title).toBe('Use Harbour for the campaign?')
+    const sheet = campaignSheet('Harbor', { documents: 12, approved: 5 })
+    expect(sheet.title).toBe('Use Harbor for the campaign?')
     expect(sheet.consequences).toEqual([
       { label: 'Creatives', detail: '12' },
       { label: 'Approved now', detail: '5' }
@@ -673,7 +673,7 @@ describe("campaignSheet: what a person is told before a layout becomes the campa
   })
 
   it('says nothing is laid out again when no creative is made yet, and lists no number', () => {
-    const sheet = campaignSheet('Harbour', { documents: 0, approved: 0 })
+    const sheet = campaignSheet('Harbor', { documents: 0, approved: 0 })
     expect(sheet.consequences).toEqual([])
     expect(sheet.body).toBe('No creative is made yet, so nothing is laid out again.')
   })
@@ -708,21 +708,21 @@ describe('the words of the layout actions', () => {
   })
 
   it('says "Use for campaign" in design words when creatives exist', () => {
-    expect(campaignSheet('Harbour', { documents: 4, approved: 1 }).body).toBe(
+    expect(campaignSheet('Harbor', { documents: 4, approved: 1 }).body).toBe(
       'Every creative that follows the campaign\u2019s design is laid out again, and its approval is asked for again where the creative changes.'
     )
-    expect(campaignSheet('Harbour', { documents: 4, approved: 1 }).title).toBe('Use Harbour for the campaign?')
+    expect(campaignSheet('Harbor', { documents: 4, approved: 1 }).title).toBe('Use Harbor for the campaign?')
   })
 })
 
 describe('campaignUsedNotice: what the editor says once the campaign has the layout', () => {
   it('says the layout changed when this creative follows the campaign', () => {
-    expect(campaignUsedNotice('Harbour', true)).toBe('Design changed. Undo history cleared.')
+    expect(campaignUsedNotice('Harbor', true)).toBe('Design changed. Undo history cleared.')
   })
 
   it("says this creative stays as it was when it has a layout of its own, and names the campaign's layout", () => {
-    expect(campaignUsedNotice('Harbour', false)).toBe(
-      'The campaign uses Harbour now. This creative has a design of its own, so it stays as it was.'
+    expect(campaignUsedNotice('Harbor', false)).toBe(
+      'The campaign uses Harbor now. This creative has a design of its own, so it stays as it was.'
     )
   })
 })

@@ -55,7 +55,7 @@ class RepairBriefTest {
                 AspectClass.PORTRAIT,
                 "Portrait social 1080\u00D71350 (portrait, en, campaign copy): headline: the text does not fit its box"
             ),
-            fault(AspectClass.TALL, "tall button: its colour, accent, is the colour it sits on; use the other colour")
+            fault(AspectClass.TALL, "tall button: its color, accent, is the color it sits on; use the other color")
         ),
         fitted = listOf("tall", "portrait"),
         windows = listOf(

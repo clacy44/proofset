@@ -43,7 +43,7 @@ class AcceptHeaderAndSlotsTest {
     fun `every error is the JSON envelope whatever the Accept header says`() = testApplication {
         application { studioModule(realApp(dir)) }
         val view = client.builtSquare()
-        val broken = view.document().layer("headline").withText("color", "not-a-colour")
+        val broken = view.document().layer("headline").withText("color", "not-a-color")
         val body = buildJsonObject {
             put("locale", "es-MX"); put("artboard", view.document().getValue("artboard")); put("layer", broken); put(
                 "scale",

@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
 /**
  * The product of a split creative stands in the clear part of its window (ProductClear.kt): after the words, the badge
  * and the logo, and clear of a shape drawn over the picture. The window here is the top 70 percent of the artboard,
- * full width, with a ground-coloured panel over its lower part whose top edge rises 18 degrees from left to right (the
+ * full width, with a ground-colored panel over its lower part whose top edge rises 18 degrees from left to right (the
  * design angle) across the whole width: the cut of the owner's reference 5.
  */
 class ProductClearTest {

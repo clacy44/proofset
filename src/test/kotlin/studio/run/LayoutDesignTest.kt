@@ -107,7 +107,7 @@ class LayoutDesignTest {
 
     /**
      * The recorded answer named for each call. "good-split-window" stands for a good answer in general: a request for a
-     * new design, which asks for a family and a colour of its own, is answered with the plan of that family
+     * new design, which asks for a family and a color of its own, is answered with the plan of that family
      * (src/test/resources/layout-answers/good-<family>-golden.json). The recorded replies named "usage-..." keep their
      * status and usage and carry that plan in place of their own. Every other name is the recorded answer itself.
      */
@@ -308,7 +308,7 @@ class LayoutDesignTest {
     @Test
     fun `the second request of a campaign starts the candidates of round 1, a revision between them does not advance the round, and the third starts round 2`() = testApplication {
         // The recorded answers fit the concepts of round 0, so the candidates of later rounds may be refused for the
-        // colour under their words: what is asked is read from the candidateStarted events, and a job counts for the
+        // color under their words: what is asked is read from the candidateStarted events, and a job counts for the
         // round whatever its end.
         val scripted = ScriptedGemini { _, input, _ -> recordedFor(input, "good-arch-and-sun-fitted-to-the-pack-shot") }
         val app = layoutApp(dir, scripted)
@@ -342,7 +342,7 @@ class LayoutDesignTest {
         )
 
         val third = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
-        // One candidate alone has no earlier candidate to differ from, so it takes its family's first colour; the
+        // One candidate alone has no earlier candidate to differ from, so it takes its family's first color; the
         // recorded orbit answer has the words on accent, and the job may end without a layout.
         assertEquals(
             listOf("orbit" to "orbit-3"),
@@ -552,7 +552,7 @@ class LayoutDesignTest {
         // its square layout has a button column of 89 px, and the button text at the limit needs 95; so does the
         // studio's own arch design, whose square text column is 5 cells wide. Both
         // good-arch-and-sun-fitted-to-the-pack-shot and good-arch-wide-text-golden are plans of the arch family with
-        // the words on the surface colour, which the first candidate is asked for; the second gives the square 6 cells
+        // the words on the surface color, which the first candidate is asked for; the second gives the square 6 cells
         // for its words and fits that size, so it is the answer that settles the second call.
         val scripted = gemini(
             "good-arch-and-sun-fitted-to-the-pack-shot",
@@ -1434,8 +1434,8 @@ class LayoutDesignTest {
         assertTrue("THE LAYOUT TO REVISE" in input && "\n\"a bigger headline\"\n" in input, input)
         assertTrue(input.indexOf(storedPlanText(app, sourceId)) < input.indexOf("\"a bigger headline\""), "the plan comes first, then the direction")
         assertTrue(input.trimEnd().endsWith("Answer with ONE complete new layout plan as one JSON object: change what the direction asks and keep everything else of the layout above."), input)
-        assertEquals(17, job.events("stageStarted").first().number("promptVersion"), "the job's first event says which version of the instructions asked")
-        assertEquals(17, PROMPT_VERSION)
+        assertEquals(18, job.events("stageStarted").first().number("promptVersion"), "the job's first event says which version of the instructions asked")
+        assertEquals(18, PROMPT_VERSION)
 
         // The revision is a new layout beside the source, which is as it was; the file says where it came from and with
         // which instructions.

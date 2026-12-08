@@ -139,7 +139,7 @@ class PlanBannerCompileTest {
     }
 
     @Test
-    fun `familyDecor drop takes out the family's shapes that are not in the colour of its ground, and keep takes out none`() {
+    fun `familyDecor drop takes out the family's shapes that are not in the color of its ground, and keep takes out none`() {
         var removedSomewhere = false
         for (family in planFamilyIds) for (shape in shapes) {
             val before = own(family, shape)
@@ -148,17 +148,17 @@ class PlanBannerCompileTest {
             val dropped = bannerLayout(before, landscape, BannerDevices(emptyList(), FamilyDecor.DROP), shape)
             assertEquals(before.shapes, kept.shapes, "$family ${shape.word} keep")
             val ground = before.background
-            assertEquals(before.shapes.filter { (it.fill?.color ?: it.stroke?.color)?.let { colour -> colour != ground } != true }, dropped.shapes, "$family ${shape.word} drop")
+            assertEquals(before.shapes.filter { (it.fill?.color ?: it.stroke?.color)?.let { color -> color != ground } != true }, dropped.shapes, "$family ${shape.word} drop")
             if (dropped.shapes.size < before.shapes.size) removedSomewhere = true
         }
         assertTrue(
             removedSomewhere,
-            "positive control: at least one family has a shape that is not in its ground's colour"
+            "positive control: at least one family has a shape that is not in its ground's color"
         )
     }
 
     @Test
-    fun `button plan gives the banner button the corners and the icon of the plan's button and keeps its colour and padding, and button family leaves it alone`() {
+    fun `button plan gives the banner button the corners and the icon of the plan's button and keeps its color and padding, and button family leaves it alone`() {
         val family = "arch"
         val before = own(family, AspectClass.WIDE).stacks.flatMap { it.items }.mapNotNull { it.cta }.first()
         for ((buttonShape, radius) in listOf(ButtonShape.PILL to "pill", ButtonShape.ROUNDED to "0.012u", ButtonShape.SQUARE to "0px")) {
@@ -168,7 +168,7 @@ class PlanBannerCompileTest {
                 val cta = onPlan.layouts.getValue(AspectClass.WIDE).stacks.flatMap { it.items }.mapNotNull { it.cta }.first()
                 assertEquals(radius, cta.radius, "$buttonShape")
                 assertEquals(icon, cta.icon, "$buttonIcon")
-                assertEquals(before.copy(radius = radius, icon = icon), cta, "colour and padding are the banner's own")
+                assertEquals(before.copy(radius = radius, icon = icon), cta, "color and padding are the banner's own")
                 val onFamily = compiled(
                     plan.copy(banners = PlanBanners(wide = BannerDevices(listOf(panel(PanelShape.RULE)))))
                 )
@@ -202,7 +202,7 @@ class PlanBannerCompileTest {
         assertEquals(
             own(withBadge, AspectClass.WIDE).badge?.fill,
             pill.fill,
-            "the colour of the family's badge is kept"
+            "the color of the family's badge is kept"
         )
     }
 

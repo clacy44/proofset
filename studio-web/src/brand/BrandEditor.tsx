@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { checkBrandSave, updateBrand } from '../api/brands'
-import { listFonts } from '../api/catalogues'
+import { listFonts } from '../api/catalogs'
 import { listCampaigns } from '../api/campaigns'
 import { isApiError } from '../api/http'
 import type { BrandSaveCheck, BrandView, UpdateBrandRequest } from '../api/types'

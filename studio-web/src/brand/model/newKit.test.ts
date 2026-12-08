@@ -71,7 +71,7 @@ describe('a new brand kit', () => {
     expect(logoFileProblem({ name: 'notes.txt', type: '' })).toBe('Choose a PNG or JPEG picture.')
   })
 
-  it("takes the first template of the catalogue, and the studio's own default when it lists none", () => {
+  it("takes the first template of the catalog, and the studio's own default when it lists none", () => {
     expect(firstTemplateId([{ id: 'orbit' }, { id: 'arch' }])).toBe('orbit')
     expect(firstTemplateId([])).toBe('diagonal')
   })
@@ -109,7 +109,7 @@ describe('a new brand kit', () => {
     expect('typography' in r.brand).toBe(false)
     // what the form checks before a save is satisfied
     expect(clientProblems(r.brand)).toEqual({})
-    // every colour is a colour the page accepts, and the pairs that are read together do read
+    // every color is a color the page accepts, and the pairs that are read together do read
     for (const c of Object.values(r.brand.colors!)) expect(isHex(c)).toBe(true)
     for (const row of contrastRows(r.brand)) expect(row.grade).toBe('good')
   })

@@ -99,7 +99,7 @@ fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeDocument)
     }
     if (fresh !is Built) return doc
     val merged = mergeRebuild(fresh.document, doc)
-    return normalise(
+    return normalize(
         merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden)),
         renderContexts.forBrand(c.brandId).context(key.locale)
     )
@@ -136,11 +136,11 @@ fun StudioApp.canonicalLocale(c: Campaign, asked: String): String {
     return campaignViews.locales(c).firstOrNull { it.equals(asked, ignoreCase = true) } ?: throw notFound("This campaign has no \"$asked\" version.")
 }
 
-/** A first build: the template's output, normalised. */
+/** A first build: the template's output, normalized. */
 fun StudioApp.newDocument(c: Campaign, key: DocKey): BuildResult =
     when (val fresh = freshDocument(c, key, c.templateId)) {
         is Failed -> fresh
-        is Built -> Built(normalise(fresh.document, renderContexts.forBrand(c.brandId).context(key.locale)))
+        is Built -> Built(normalize(fresh.document, renderContexts.forBrand(c.brandId).context(key.locale)))
     }
 
 /**
@@ -183,5 +183,5 @@ fun StudioApp.rebuiltDocument(
     val merged = mergeRebuild(fresh.document, base, keepAll = keep == KeepOverrides.ALL)
     val chosen = templateId != null || own != null
     val result = merged.copy(origin = merged.origin?.copy(templateOverridden = chosen))
-    return Built(normalise(result, renderContexts.forBrand(c.brandId).context(key.locale)))
+    return Built(normalize(result, renderContexts.forBrand(c.brandId).context(key.locale)))
 }

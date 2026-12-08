@@ -1,6 +1,6 @@
 /*
  * The five looks of a button (contract I.4): Pill, Pill outline, Rounded, Square and Ghost. A preset sets the fill,
- * the border, the text colour and the corner radius, and leaves the words, the size and the position alone. Colours
+ * the border, the text color and the corner radius, and leaves the words, the size and the position alone. Colors
  * are brand tokens, so a change to the brand kit reaches the button.
  */
 import type { CtaLayer, Fill, Stroke } from '../../api/types'

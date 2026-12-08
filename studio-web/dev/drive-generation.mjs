@@ -596,7 +596,7 @@ try {
     (await page.locator('.gp-calls').count()) === 0
   )
   check(
-    "a placeholder candidate is labelled Stand-in, by the studio's own flag",
+    "a placeholder candidate is labeled Stand-in, by the studio's own flag",
     candText.includes('Stand-in') &&
       candAsset.provenance.placeholder === true &&
       (await page.locator('.gp-cand').first().getAttribute('data-placeholder')) !== null

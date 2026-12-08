@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { createFormat } from '../../api/catalogues'
+import { createFormat } from '../../api/catalogs'
 import type { BrandView, DesignMode, Format, TemplateInfo } from '../../api/types'
 import { errorText } from '../../shared/errors'
 import {

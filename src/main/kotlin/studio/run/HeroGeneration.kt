@@ -79,9 +79,9 @@ private const val PRODUCT_FRAME_BASE = 0.86
 /**
  * The standard frame of a generated product picture of [width] x [height] pixels for [shape]: where the product stood
  * in the frame is whatever the model happened to draw and means nothing, so the facts saved with the cut-out describe a
- * frame of the requested shape in which it is centred across, as tall as [PRODUCT_FRAME_HEIGHT] (or as wide as
+ * frame of the requested shape in which it is centered across, as tall as [PRODUCT_FRAME_HEIGHT] (or as wide as
  * [PRODUCT_FRAME_WIDTH] when it is wide) and standing on [PRODUCT_FRAME_BASE]. The canvas is in the cut-out's own
- * pixels, so the file is not scaled. [ground] is the colour that was keyed out.
+ * pixels, so the file is not scaled. [ground] is the color that was keyed out.
  */
 private fun standardFrame(shape: AspectRatio, width: Int, height: Int, ground: String?): CutoutFacts {
     val aspect = shape.width.toDouble() / shape.height
@@ -100,7 +100,7 @@ private fun standardFrame(shape: AspectRatio, width: Int, height: Int, ground: S
 
 /**
  * What a generated picture is for: a hero picture of a product, an empty backdrop behind a creative's words, or the
- * product alone on one flat colour (which the studio removes, so the picture saved is a cut-out). [noun] is what a
+ * product alone on one flat color (which the studio removes, so the picture saved is a cut-out). [noun] is what a
  * picture is called in the job's sentences; [kind] and [label] give the candidate's asset kind and the word in its
  * name.
  */
@@ -116,16 +116,16 @@ private enum class Purpose(
 }
 
 /**
- * A flat colour the product alone may be drawn on: the studio removes it afterwards, so it must be one the product does
+ * A flat color the product alone may be drawn on: the studio removes it afterwards, so it must be one the product does
  * not use.
  */
-private class KeyColour(
+private class KeyColor(
     val word: String,
     val hex: String
 ) {
     val rgb: Color = Color.decode(hex)
 
-    /** The distance in RGB to the colour [hexOther]. */
+    /** The distance in RGB to the color [hexOther]. */
     fun distanceTo(hexOther: String): Double {
         val other = Color.decode(hexOther)
         return sqrt(sq(rgb.red - other.red) + sq(rgb.green - other.green) + sq(rgb.blue - other.blue))
@@ -134,11 +134,11 @@ private class KeyColour(
     private fun sq(value: Int) = (value * value).toDouble()
 }
 
-/** The colours a product is asked for on, in the order of preference when the product's own colours say nothing. */
-private val keyColours = listOf(
-    KeyColour("green", "#00B140"),
-    KeyColour("blue", "#0047BB"),
-    KeyColour("magenta", "#E6007E")
+/** The colors a product is asked for on, in the order of preference when the product's own colors say nothing. */
+private val keyColors = listOf(
+    KeyColor("green", "#00B140"),
+    KeyColor("blue", "#0047BB"),
+    KeyColor("magenta", "#E6007E")
 )
 
 /** The purpose a request names; left out it is a hero picture. */
@@ -166,7 +166,7 @@ private class GenerationPlan(
 
     /** What a picture is called in this job's sentences, in lower case and with a capital. */
     val noun = purpose.noun
-    val nounCapitalised = noun.replaceFirstChar { it.uppercase() }
+    val nounCapitalized = noun.replaceFirstChar { it.uppercase() }
 }
 
 /**
@@ -204,7 +204,7 @@ class HeroGeneration(private val app: StudioApp) {
             false
         }
         val logo = if (!withReference && takesReference) kitLogo(c.brandId, kind) else null
-        val key = if (kind == Purpose.PRODUCT) keyColourFor(c.media[productId], logo) else keyColours.first()
+        val key = if (kind == Purpose.PRODUCT) keyColorFor(c.media[productId], logo) else keyColors.first()
         return PromptSuggestion(creative, promptFor(kind, creative, ratio, referenceOf(withReference, logo), key))
     }
 
@@ -246,7 +246,7 @@ class HeroGeneration(private val app: StudioApp) {
         // With no photograph chosen, a provider that takes a reference is given the brand's logo to print on the
         // product's packaging.
         val logo = if (reference == null && generator.usesReference) kitLogo(c.brandId, purpose) else null
-        val key = if (purpose == Purpose.PRODUCT) keyColourFor(c.media[product.id], logo) else keyColours.first()
+        val key = if (purpose == Purpose.PRODUCT) keyColorFor(c.media[product.id], logo) else keyColors.first()
         return GenerationPlan(
             c,
             product,
@@ -272,7 +272,7 @@ class HeroGeneration(private val app: StudioApp) {
         creative: String,
         shape: AspectRatio,
         reference: PromptReference,
-        key: KeyColour
+        key: KeyColor
     ): String = when (purpose) {
         Purpose.HERO -> heroPromptFrom(creative, shape, reference)
         // A backdrop has no product to print the logo on, so only a photograph changes its prompt.
@@ -295,19 +295,19 @@ class HeroGeneration(private val app: StudioApp) {
     }
 
     /**
-     * The colour the product is asked for on: of green, blue and magenta the one furthest from every colour of the
+     * The color the product is asked for on: of green, blue and magenta the one furthest from every color of the
      * product's own picture (the reference photograph, else the hero) and of the [logo] when the brand's logo is the
-     * reference, which is printed on the product, so that removing the colour cannot take part of the product; green
+     * reference, which is printed on the product, so that removing the color cannot take part of the product; green
      * when there is no picture.
      */
-    private suspend fun keyColourFor(media: ProductMedia?, logo: ReferenceImage? = null): KeyColour {
+    private suspend fun keyColorFor(media: ProductMedia?, logo: ReferenceImage? = null): KeyColor {
         val picture = (media?.referenceAssetId ?: media?.heroAssetId)?.let { app.assets.get(it) }?.let { asset ->
             ImageGate.decodingOffThread { ImageIO.read(app.assets.originalPath(asset).toFile()) }
         }
         val mark = logo?.let { ImageGate.decodingOffThread { ImageIO.read(ByteArrayInputStream(it.bytes)) } }
         val palette = listOfNotNull(picture, mark).flatMap { suggestPalette(it, 5) }
-        if (palette.isEmpty()) return keyColours.first()
-        return keyColours.maxBy { key -> palette.minOf { key.distanceTo(it) } }
+        if (palette.isEmpty()) return keyColors.first()
+        return keyColors.maxBy { key -> palette.minOf { key.distanceTo(it) } }
     }
 
     private fun productOf(c: Campaign, productId: String): Product =
@@ -367,7 +367,7 @@ class HeroGeneration(private val app: StudioApp) {
                             failures.incrementAndGet(); lastFailure.set(reason)
                             ctx.emit(
                                 "warning",
-                                "${plan.nounCapitalised} $index of $calls was not made: $reason",
+                                "${plan.nounCapitalized} $index of $calls was not made: $reason",
                                 "generate",
                                 buildJsonObject { put("index", index) }
                             )
@@ -431,7 +431,7 @@ class HeroGeneration(private val app: StudioApp) {
         )
         val asset = withContext(Dispatchers.IO) { app.assets.create(draft, image, provenance) }
         ctx.emit(
-            "candidateSaved", "${plan.nounCapitalised} $index of $calls is saved as a candidate.", "generate",
+            "candidateSaved", "${plan.nounCapitalized} $index of $calls is saved as a candidate.", "generate",
             buildJsonObject { put("assetId", asset.id); put("index", index); put("productId", plan.product.id); put("shape", plan.shape.label); put("placeholder", asset.provenance.placeholder) }
         )
         return asset.id

@@ -14,7 +14,7 @@
  *      picture" and opens that product on Hero pictures
  *   4. creatives nobody reviewed: the tally reads "Not reviewed"; the band sends the person to Review, where it shows the work
  *      and no button; reviewing for real turns the tally into the review screen's own states (To fix, To look at, Ready,
- *      Approved: the same words, order, numbers and colours, a zero for "To fix" shown), and the word "issues" is nowhere
+ *      Approved: the same words, order, numbers and colors, a zero for "To fix" shown), and the word "issues" is nowhere
  *   5. "Create creatives" is one flow (ruling G1): from the band of another screen and from the pane of the brief page it
  *      arrives at the matrix with the production card running, exactly one production exists, the brief page's band shows
  *      no second button where the pane has one, a reload, Back and Forward start nothing, a product with no picture is
@@ -504,7 +504,7 @@ try {
       return c
     })
     check('a stand-in hero: the Assets step reads "1 stand-in"', text === '1 stand-in', text)
-    check('it is amber (the warning colour), not the red of the next step', color === amber, color + ' vs ' + amber)
+    check('it is amber (the warning color), not the red of the next step', color === amber, color + ' vs ' + amber)
     check('it has no tick', (await stage('Assets').locator('.stage-dot svg').count()) === 0)
     const b = await band()
     check(
@@ -572,7 +572,7 @@ try {
       (await tally()) + ' vs ' + wantTally
     )
     check('and the word "issues" is nowhere in it', !/issue/i.test(await tally()), await tally())
-    // the same colours as the state badges of the review screen: a state with creatives in it wears its badge's colour, a zero wears none
+    // the same colors as the state badges of the review screen: a state with creatives in it wears its badge's color, a zero wears none
     const worn = await page.evaluate(() =>
       [...document.querySelectorAll('.top .tally [data-state]')].map((e) => ({
         state: e.getAttribute('data-state'),
@@ -589,14 +589,14 @@ try {
       )
     )
     const plain = await page.evaluate(() => getComputedStyle(document.querySelector('.top .tally')).color)
-    const coloured = worn.filter((w) => w.state !== 'needsReview')
+    const colored = worn.filter((w) => w.state !== 'needsReview')
     check(
-      'and each state wears the colour of its badge on the review screen, and a zero wears none',
-      coloured.length > 0 &&
-        coloured.every((w) =>
+      'and each state wears the color of its badge on the review screen, and a zero wears none',
+      colored.length > 0 &&
+        colored.every((w) =>
           / 0$/.test(w.text) ? w.color === plain : badges[w.state] === undefined || badges[w.state] === w.color
         ),
-      JSON.stringify(coloured) + ' / ' + JSON.stringify(badges) + ' / plain ' + plain
+      JSON.stringify(colored) + ' / ' + JSON.stringify(badges) + ' / plain ' + plain
     )
     await shot('tally-states')
     await shotWide('tally-states')
@@ -694,7 +694,7 @@ try {
       )
       const mv = (await moves()).filter((m) => m.how === 'pushState')
       check(
-        'the request travelled in the router state, not in the address',
+        'the request traveled in the router state, not in the address',
         mv.length === 1 && mv[0].to === '/campaigns/' + id && mv[0].usr?.startProduction === true,
         JSON.stringify(mv)
       )
@@ -1513,7 +1513,7 @@ try {
         )
       })
     check(
-      'and Hero pictures gives the same job the same pill, word and colour',
+      'and Hero pictures gives the same job the same pill, word and color',
       fileJobs.some((f) => heroJobs.some((h) => h.job === f.job)) && same,
       JSON.stringify({ fileJobs, heroJobs })
     )

@@ -62,7 +62,7 @@ internal class FitChoice(
 
 private class Placed(
     val window: HeroWindow,
-    val picture: LabelledFacts,
+    val picture: LabeledFacts,
     val measure: HeroMeasure
 )
 
@@ -94,7 +94,7 @@ private class Trial(
  */
 internal fun bestFit(
     windows: List<HeroWindow>,
-    pictures: List<LabelledFacts>,
+    pictures: List<LabeledFacts>,
     own: Pair<PictureFocus, Int>?,
     floor: Double,
     allowed: (PictureFocus, Int) -> Boolean = { _, _ -> true }
@@ -157,7 +157,7 @@ private fun insideMasks(trial: Trial, clear: Double): Boolean = trial.placed.all
  */
 private fun coversTooMuch(
     windows: List<HeroWindow>,
-    pictures: List<LabelledFacts>,
+    pictures: List<LabeledFacts>,
     focus: PictureFocus,
     zoom: Int
 ): Boolean {
@@ -185,7 +185,7 @@ private fun paddedFacts(facts: PictureFacts): PictureFacts {
  * [scenes] with each located subject padded by [SCENE_BOX_MARGIN], as [sceneFit] and [bestFit] ask whether it is in
  * view.
  */
-private fun paddedScenes(scenes: List<LabelledFacts>): List<LabelledFacts> = scenes.map { LabelledFacts(it.label, it.asset, paddedFacts(it.facts)) }
+private fun paddedScenes(scenes: List<LabeledFacts>): List<LabeledFacts> = scenes.map { LabeledFacts(it.label, it.asset, paddedFacts(it.facts)) }
 
 /**
  * Every focus word, [own] first and then nearest first by the distance between the crops they make, and in the order of
@@ -203,8 +203,8 @@ private fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
  */
 private fun sceneProductShown(
     windows: List<HeroWindow>,
-    scenes: List<LabelledFacts>,
-    padded: List<LabelledFacts>,
+    scenes: List<LabeledFacts>,
+    padded: List<LabeledFacts>,
     focus: PictureFocus,
     zoom: Int
 ): Boolean {
@@ -226,7 +226,7 @@ private fun sceneProductShown(
  */
 internal fun sceneFit(
     windows: List<HeroWindow>,
-    scenes: List<LabelledFacts>,
+    scenes: List<LabeledFacts>,
     own: Pair<PictureFocus, Int>
 ): Pair<PictureFocus, Int>? {
     if (windows.isEmpty() || scenes.isEmpty()) return null
@@ -263,7 +263,7 @@ fun fitPlan(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>
+    pictures: List<LabeledFacts>
 ): FittedPlan {
     val packShots = pictures.filter { it.facts.measured }
     val located = pictures.filter { it.facts.located }
@@ -389,7 +389,7 @@ private fun smallestWindow(
     frame: Frame,
     formats: List<Format>
 ): Pair<Int, Int>? {
-    val picture = listOf(LabelledFacts("the product", "", facts))
+    val picture = listOf(LabeledFacts("the product", "", facts))
     val floor = sizeFloor(shape)
     val windows = (2..GRID).flatMap { cols -> (2..GRID).map { rows -> cols to rows } }
         .sortedWith(compareBy({ it.first * it.second }, { max(it.first, it.second) }, { it.first }))
@@ -430,7 +430,7 @@ fun smallestWindowSentence(facts: PictureFacts, shape: AspectClass, formats: Lis
  * [formats]; the sentence of a campaign with several pack shots begins with the name of the product it is about.
  */
 fun smallestWindowSentences(
-    pictures: List<LabelledFacts>,
+    pictures: List<LabeledFacts>,
     problems: List<String>,
     formats: List<Format> = builtInFormats()
 ): List<String> {

@@ -44,7 +44,7 @@ class BrandCheckTest {
     }
 
     @Test
-    fun `the results come in the order logo, accent colour`() {
+    fun `the results come in the order logo, accent color`() {
         val s = shot()
         assertEquals(listOf("logo_present", "brand_color_used"), brandChecks(s.image, s.logoBox, s.kit).map { it.name })
     }
@@ -75,7 +75,7 @@ class BrandCheckTest {
     }
 
     @Test
-    fun `brand_color_used fails when the accent colour is nowhere in the image`() {
+    fun `brand_color_used fails when the accent color is nowhere in the image`() {
         val s = shot()
         val green = BrandKit(s.kit.brand, s.kit.logo, s.kit.font, s.kit.textColor, Color(10, 200, 10))
         assertFalse(result("brand_color_used", s, green).passed)
@@ -99,7 +99,7 @@ class BrandCheckTest {
         val s = shot()
         val results = brandChecks(s.image, s.logoBox, s.kit)
         assertEquals(
-            listOf("the logo matches the brand kit", "the brand's accent colour is used"),
+            listOf("the logo matches the brand kit", "the brand's accent color is used"),
             results.map { it.detail }
         )
         results.forEach { assertTrue(it.passed && it.measured != null && it.limit != null, it.toString()) }
@@ -119,6 +119,6 @@ class BrandCheckTest {
             assertTrue(it.detail.contains(it.measured!!) && it.detail.contains(it.limit!!), it.toString())
         }
         assertTrue(result("logo_present", s).detail.startsWith("logo differs by "))
-        assertTrue(result("brand_color_used", s, green).detail.startsWith("accent colour covers "))
+        assertTrue(result("brand_color_used", s, green).detail.startsWith("accent color covers "))
     }
 }

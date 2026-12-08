@@ -155,7 +155,7 @@ describe('who designs', () => {
 
   it("words the closed row: the design's name, or who will design while the model has no design of its own", () => {
     expect(designWords('standard', std('diagonal'))).toBe('diagonal')
-    expect(designWords('ai', made('m', { name: 'Harbour', provider: 'gemini' }))).toBe('Harbour')
+    expect(designWords('ai', made('m', { name: 'Harbor', provider: 'gemini' }))).toBe('Harbor')
     expect(designWords('ai', std('diagonal'))).toBe('Gemini will design')
     expect(designWords('ai', undefined)).toBe('Gemini will design')
   })
@@ -258,14 +258,14 @@ describe('what a production did about the design', () => {
           candidates: ['made-a', 'made-b'],
           reason: null,
           message: null,
-          name: 'Harbour',
+          name: 'Harbor',
           templateId: 'made-b'
         })
       })
     ).toEqual({
       outcome: 'made',
       templateId: 'made-b',
-      name: 'Harbour',
+      name: 'Harbor',
       source: 'model',
       candidates: ['made-a', 'made-b'],
       index: 2
@@ -326,7 +326,7 @@ describe('what a production did about the design', () => {
         at: '',
         type: 'stageFinished',
         stage: 'design',
-        message: 'The creatives use Harbour, the one design by Gemini that passed the checks.',
+        message: 'The creatives use Harbor, the one design by Gemini that passed the checks.',
         data
       }
     ]
@@ -335,7 +335,7 @@ describe('what a production did about the design', () => {
         design: block({
           outcome: 'made',
           source: 'model',
-          name: 'Harbour',
+          name: 'Harbor',
           templateId: 'made-b',
           reason: null,
           message: null
@@ -343,9 +343,9 @@ describe('what a production did about the design', () => {
       },
       events: finish({ outcome: 'made', provider: 'gemini', model: 'gemini-3.8-flash' })
     }
-    expect(designLine(madeJob)).toEqual({ kind: 'made', name: 'Harbour', by: 'Gemini' })
-    expect(designLine({ ...madeJob, events: finish({ outcome: 'made' }) })).toEqual({ kind: 'made', name: 'Harbour' })
-    expect(designLine({ ...madeJob, events: [] })).toEqual({ kind: 'made', name: 'Harbour' })
+    expect(designLine(madeJob)).toEqual({ kind: 'made', name: 'Harbor', by: 'Gemini' })
+    expect(designLine({ ...madeJob, events: finish({ outcome: 'made' }) })).toEqual({ kind: 'made', name: 'Harbor' })
+    expect(designLine({ ...madeJob, events: [] })).toEqual({ kind: 'made', name: 'Harbor' })
     expect(designLine({ result: { design: block() }, events: [] })).toEqual({
       kind: 'fallback',
       message: expect.stringContaining('The creatives use the standard design Arch.')

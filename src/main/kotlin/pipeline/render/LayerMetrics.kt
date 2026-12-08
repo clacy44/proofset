@@ -11,7 +11,7 @@ data class Box(
 )
 
 /**
- * What the renderer measured for one layer. Serialised: the browser receives it to place selection handles and the text
+ * What the renderer measured for one layer. Serialized: the browser receives it to place selection handles and the text
  * caret.
  */
 @Serializable

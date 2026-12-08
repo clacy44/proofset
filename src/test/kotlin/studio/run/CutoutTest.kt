@@ -18,15 +18,15 @@ class CutoutTest {
 
     private fun BufferedImage.alphaAt(x: Int, y: Int) = getRGB(x, y) ushr 24
 
-    private fun block(image: BufferedImage, x: Int, y: Int, width: Int, height: Int, colour: Int) {
+    private fun block(image: BufferedImage, x: Int, y: Int, width: Int, height: Int, color: Int) {
         val g = image.createGraphics()
-        g.color = Color(colour)
+        g.color = Color(color)
         g.fillRect(x, y, width, height)
         g.dispose()
     }
 
-    private fun flat(width: Int, height: Int, colour: Int): BufferedImage =
-        BufferedImage(width, height, BufferedImage.TYPE_INT_RGB).also { block(it, 0, 0, width, height, colour) }
+    private fun flat(width: Int, height: Int, color: Int): BufferedImage =
+        BufferedImage(width, height, BufferedImage.TYPE_INT_RGB).also { block(it, 0, 0, width, height, color) }
 
     @Test
     fun `the seeded pack shot is cut out whole, its cream face opaque, its ground and floor shadow gone, and the plate holds no product`() {
@@ -69,7 +69,7 @@ class CutoutTest {
     }
 
     @Test
-    fun `a light product on a key colour keeps its whole edge`() {
+    fun `a light product on a key color keeps its whole edge`() {
         val image = flat(512, 512, 0x00B140)
         block(image, 196, 156, 120, 200, 0xFFFFFF)
         val result = assertIs<CutOut>(cutOut(image))
@@ -108,7 +108,7 @@ class CutoutTest {
         assertTrue(kept.isNotEmpty())
         assertTrue(kept.all { !(red(it) > green(it) && blue(it) > green(it)) }, "a kept pixel still leans to magenta")
         assertTrue(result.pixel(197, 250) ushr 24 in 120..136, "the rim is half key, so it is half transparent")
-        assertEquals(0x285A64, result.pixel(197, 250) and 0xFFFFFF, "and what is left of it has the body's colour")
+        assertEquals(0x285A64, result.pixel(197, 250) and 0xFFFFFF, "and what is left of it has the body's color")
         assertEquals(0x6E6E7F, result.pixel(250, 340) and 0xFFFFFF, "the lower band lost it too")
         assertEquals(0x285A64, result.pixel(230, 200) and 0xFFFFFF, "the body is not the key's hue and is unchanged")
         assertEquals(0xFF8C00, result.pixel(256, 240) and 0xFFFFFF, "an orange is unchanged")
@@ -172,9 +172,9 @@ class CutoutTest {
         val cream = intArrayOf(0xFFC83CA0.toInt(), 0xFFD278AA.toInt())
         limitSpill(cream, 0xF5E6D8)
         assertEquals(listOf(0xFFC83CA0.toInt(), 0xFFD278AA.toInt()), cream.toList(), "a cream ground")
-        val grey = intArrayOf(0xFFC83CA0.toInt())
-        limitSpill(grey, 0x906090)
-        assertEquals(listOf(0xFFC83CA0.toInt()), grey.toList(), "a ground that is not saturated")
+        val gray = intArrayOf(0xFFC83CA0.toInt())
+        limitSpill(gray, 0x906090)
+        assertEquals(listOf(0xFFC83CA0.toInt()), gray.toList(), "a ground that is not saturated")
     }
 
     @Test
@@ -189,7 +189,7 @@ class CutoutTest {
     private val keys = mapOf("magenta" to 0xE6007E, "green" to 0x00B140, "blue" to 0x024DB1)
 
     /**
-     * The key share the ruling defines, worked out here from the pixel's own colour: the smallest of (p_i - p_z) / (k_i
+     * The key share the ruling defines, worked out here from the pixel's own color: the smallest of (p_i - p_z) / (k_i
      * - k_z) over the channels the key leads z by 64 or more, and 0 when it is negative.
      */
     private fun keyShare(p: Int, key: Int): Double {
@@ -218,7 +218,7 @@ class CutoutTest {
             assertEquals(0, result.pixel(337, 221) ushr 24, "$name: the corner of the opening")
             for ((x, y) in listOf(326 to 250, 366 to 250, 346 to 210, 346 to 290, 250 to 250, 330 to 205)) {
                 assertEquals(255, result.pixel(x, y) ushr 24, "$name: the product at $x, $y")
-                assertEquals(0xC87828, result.pixel(x, y) and 0xFFFFFF, "$name: its colour at $x, $y")
+                assertEquals(0xC87828, result.pixel(x, y) and 0xFFFFFF, "$name: its color at $x, $y")
             }
             assertEquals(194, result.facts.x); assertEquals(154, result.facts.y)
             assertEquals(184, result.cutout.width); assertEquals(204, result.cutout.height)
@@ -229,13 +229,13 @@ class CutoutTest {
     fun `clear glass over each key is see-through by its key share and leaves no lean to the key`() {
         for ((name, key) in keys) {
             val whiteGlass = mixed(key, 0xFFFFFF, 0.7)
-            val greyGlass = mixed(key, 0x808080, 0.6)
+            val grayGlass = mixed(key, 0x808080, 0.6)
             val image = flat(512, 512, key)
             block(image, 196, 156, 120, 200, 0xC87828)
             block(image, 206, 190, 100, 40, whiteGlass)
-            block(image, 206, 280, 100, 40, greyGlass)
+            block(image, 206, 280, 100, 40, grayGlass)
             val result = assertIs<CutOut>(cutOut(image))
-            val seen = listOf(whiteGlass, greyGlass).map { glass ->
+            val seen = listOf(whiteGlass, grayGlass).map { glass ->
                 val s = keyShare(glass, key)
                 val expected = 255 * (0.85 - s) / 0.35
                 val at = result.pixel(256, if (glass == whiteGlass) 210 else 300)
@@ -291,7 +291,7 @@ class CutoutTest {
     }
 
     @Test
-    fun `the edge inside a handle opening is mended as the outer edge is, so a half-key rim there is half see-through and the product's colour`() {
+    fun `the edge inside a handle opening is mended as the outer edge is, so a half-key rim there is half see-through and the product's color`() {
         val key = 0x024DB1
         val image = flat(512, 512, key)
         block(image, 196, 156, 120, 200, 0xC87828)
@@ -301,7 +301,7 @@ class CutoutTest {
         val result = assertIs<CutOut>(cutOut(image))
         val at = result.pixel(335, 250)
         assertTrue((at ushr 24) in 120..136, "the rim inside the opening has alpha ${at ushr 24}")
-        assertEquals(0xC87828, at and 0xFFFFFF, "the rim inside the opening has the product's colour")
+        assertEquals(0xC87828, at and 0xFFFFFF, "the rim inside the opening has the product's color")
     }
 
     @Test

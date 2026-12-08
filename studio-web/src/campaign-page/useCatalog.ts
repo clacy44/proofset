@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { listBrands } from '../api/brands'
-import { listFormats, listTemplates } from '../api/catalogues'
+import { listFormats, listTemplates } from '../api/catalogs'
 import type { BrandView, Format, TemplateInfo } from '../api/types'
 import { useLoad } from '../shared/useLoad'
 

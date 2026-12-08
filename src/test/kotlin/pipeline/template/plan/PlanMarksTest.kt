@@ -236,7 +236,7 @@ class PlanMarksTest {
             5 * 90.0,
             evaluateLength(wide.box.y, 1080.0, 1080.0) + evaluateLength(wide.box.h, 1080.0, 1080.0) / 2,
             0.01,
-            "centred on the line between rows 4 and 6"
+            "centered on the line between rows 4 and 6"
         )
         val tall = marksOf(PanelShape.RULE, Area(6, 0, 2, 8)).single()
         assertEquals(line, tall.box.w)
@@ -244,7 +244,7 @@ class PlanMarksTest {
             7 * 90.0,
             evaluateLength(tall.box.x, 1080.0, 1080.0) + evaluateLength(tall.box.w, 1080.0, 1080.0) / 2,
             0.01,
-            "centred on the line between columns 6 and 8"
+            "centered on the line between columns 6 and 8"
         )
         val hair = "0.0025u + 1px"
         assertEquals(hair, marksOf(PanelShape.RULE, Area(6, 4, 6, 2), line = hair).single().box.h)
@@ -312,7 +312,7 @@ class PlanMarksTest {
     }
 
     @Test
-    fun `a mark is drawn in its panel's colour and opacity, over or under the picture as the panel says, and each shape is named after its panel`() {
+    fun `a mark is drawn in its panel's color and opacity, over or under the picture as the panel says, and each shape is named after its panel`() {
         val under = decorShapes(
             3,
             panel(PanelShape.DOTS, Area(6, 0, 6, 6), over = false, opacity = 60, color = Role.SECONDARY),

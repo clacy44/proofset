@@ -61,7 +61,7 @@ class BrandIssuesTest {
     }
 
     @Test
-    fun `a palette colour, a typeface, a format token, an ad copy line and a prohibited word each name their field and key`() {
+    fun `a palette color, a typeface, a format token, an ad copy line and a prohibited word each name their field and key`() {
         val e = load(
             good.copy(
                 colors = BrandColors("#112233", "red", "#FFFFFF", "#000000", "#FFFFFF"),

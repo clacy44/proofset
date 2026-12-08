@@ -57,7 +57,7 @@ fun campaignMeter(
     copy: Map<String, CreativeContent>,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts> = emptyList()
+    pictures: List<LabeledFacts> = emptyList()
 ): WordsMeter = WordsMeter { template, shape ->
     val measured = pictures.filter { it.facts.subject != null }
     val layout = template.layouts[shape]

@@ -3,7 +3,7 @@
  * says and offers, Try designs bringing the layout cards into view, Restore that reports success only when the layer
  * is back), the "This size only" / "Edited here" line with Revert as one undo step and the link to the campaign, the
  * language names, the artboard panel without Format and Safe area, crop controls only on the canvas bar while
- * cropping, word labels and whole pixels on the number fields, and the colour role names.
+ * cropping, word labels and whole pixels on the number fields, and the color role names.
  *
  *   node dev/drive-editor-panels.mjs        (same environment as dev/drive-editor.mjs)
  *
@@ -94,7 +94,7 @@ try {
   {
     const pick = async (id) => {
       const r = await L.rectOf(page, id)
-      await page.mouse.click(L.centre(r).x, L.centre(r).y)
+      await page.mouse.click(L.center(r).x, L.center(r).y)
       await page.waitForTimeout(150)
     }
     await pickRow('Backdrop')
@@ -527,13 +527,13 @@ try {
     )
   }
 
-  mark('before: colour roles')
-  // ---- colour: the roles are named in words
+  mark('before: color roles')
+  // ---- color: the roles are named in words
   {
     await pickRow('Headline')
     const trigger = page.locator('.ed-color-trigger').first()
     check(
-      'the colour of the headline reads by its role (Text), not by a token',
+      'the color of the headline reads by its role (Text), not by a token',
       ((await trigger.locator('.ed-color-name').textContent()) ?? '').trim() === 'Text',
       (await trigger.getAttribute('aria-label')) ?? ''
     )
@@ -550,7 +550,7 @@ try {
       names.join(' | ')
     )
     check(
-      'no token name is on screen in the colour panel',
+      'no token name is on screen in the color panel',
       !/primary|secondary|accent|surface|onPrimary|onAccent|\bink\b/i.test(
         (await page.locator('.ed-color-panel').textContent()) ?? ''
       )
@@ -563,9 +563,9 @@ try {
         /Brand/.test(peek + ((await page.locator('.ed-swatch-btn').nth(0).getAttribute('aria-label')) ?? '')),
       peek
     )
-    await shot('p04-colour')
+    await shot('p04-color')
     await page.keyboard.press('Escape')
-    check('Escape closes the colour panel', (await page.locator('.ed-color-panel').count()) === 0)
+    check('Escape closes the color panel', (await page.locator('.ed-color-panel').count()) === 0)
   }
 
   mark('before: crop')

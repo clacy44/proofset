@@ -71,7 +71,7 @@ val photographExamples: Path by lazy {
     target
 }
 
-/** The catalogues without the renderer: the studio core must work before the font manifest and the templates exist. */
+/** The catalogs without the renderer: the studio core must work before the font manifest and the templates exist. */
 val testCatalog = CatalogSources(
     templates = {
         listOf("diagonal", "orbit", "arch", "fullbleed").map { TemplateInfo(it, it.replaceFirstChar(Char::uppercase), "The $it family.", listOf("retail promotion")) }
@@ -80,7 +80,7 @@ val testCatalog = CatalogSources(
 )
 
 /**
- * Brand tokens without the renderer: the palette from brand.json where it gives one, else the two colours it always
+ * Brand tokens without the renderer: the palette from brand.json where it gives one, else the two colors it always
  * has.
  */
 fun stubTokens(kit: BrandKit, revision: Long): BrandTokens {
@@ -102,7 +102,7 @@ fun stubTokens(kit: BrandKit, revision: Long): BrandTokens {
     )
 }
 
-/** A studio over an empty workspace folder inside [dir], with the stub catalogue and tokens. */
+/** A studio over an empty workspace folder inside [dir], with the stub catalog and tokens. */
 fun testApp(dir: Path, settings: Map<String, String> = emptyMap(), examples: Path = examplesFolder): StudioApp =
     StudioApp(
         StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examples),

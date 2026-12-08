@@ -1,6 +1,6 @@
 /*
  * New layers for the add menu and the tools (contract I.4). Every layer made here is a free copy: no slot, no link,
- * no overrides, so it is never touched by a rebuild. Sizes scale with the artboard (1080 px is the unit), colours and
+ * no overrides, so it is never touched by a rebuild. Sizes scale with the artboard (1080 px is the unit), colors and
  * fonts are brand tokens, and a new layer is placed in the middle of the safe area unless the user pointed at a spot.
  */
 import type {
@@ -63,7 +63,7 @@ export const ADD_PRESETS: readonly AddPreset[] = [
   { id: 'shape:ellipse', group: 'Shape', label: 'Ellipse' },
   { id: 'shape:diagonal', group: 'Shape', label: 'Diagonal panel' },
   { id: 'shape:divider', group: 'Shape', label: 'Divider' },
-  { id: 'background', group: 'Backdrop', label: 'Background colour' },
+  { id: 'background', group: 'Backdrop', label: 'Background color' },
   { id: 'gradient', group: 'Backdrop', label: 'Gradient' }
 ]
 
@@ -75,7 +75,7 @@ export const DIAGONAL_PANEL: readonly Point[] = [
   { x: 0, y: 1 }
 ]
 
-/** The brand colours by token name (the brand kit's tokens), for choosing a readable colour. */
+/** The brand colors by token name (the brand kit's tokens), for choosing a readable color. */
 export type BrandTokens = Readonly<Record<string, string>>
 
 /** Is this point inside the layer: its box, or its corners for a polygon? */
@@ -94,9 +94,9 @@ export function covers(l: Layer, x: number, y: number): boolean {
 }
 
 /**
- * The colour for new type placed in this box: the brand's ink on a light ground, its "on primary" colour on a dark one,
+ * The color for new type placed in this box: the brand's ink on a light ground, its "on primary" color on a dark one,
  * judged by the first layer of the design under the start of the line (a solid or gradient shape). Under a picture, or
- * with no brand colours known, it is the ink.
+ * with no brand colors known, it is the ink.
  */
 export function readableColor(doc: CreativeDocument, box: Rect, tokens: BrandTokens | undefined): string {
   const x = box.x + Math.min(40, box.width / 2)
@@ -113,7 +113,7 @@ export function readableColor(doc: CreativeDocument, box: Rect, tokens: BrandTok
 }
 
 export interface Placement {
-  /** Where the user clicked (the layer is centred there), in artboard px. */
+  /** Where the user clicked (the layer is centered there), in artboard px. */
   at?: Point
   /** A rectangle the user dragged out; it becomes the box. */
   rect?: Rect
@@ -135,7 +135,7 @@ export function safeRect(doc: CreativeDocument): Rect {
   }
 }
 
-/** A box of this size, centred on the click, or in the middle of the safe area, kept inside the artboard. */
+/** A box of this size, centered on the click, or in the middle of the safe area, kept inside the artboard. */
 export function placeBox(doc: CreativeDocument, width: number, height: number, p?: Placement): Rect {
   const safe = safeRect(doc)
   if (p?.rect && p.rect.width >= 2 && p.rect.height >= 2) {
@@ -278,7 +278,7 @@ function cta(doc: CreativeDocument, id: CtaPresetId, p?: Placement): CtaLayer {
     letterSpacing: 0,
     transform: 'none',
     hug: true,
-    anchor: 'center' // the server sets the width from the label on save; the button then stays centred where it was put
+    anchor: 'center' // the server sets the width from the label on save; the button then stays centered where it was put
   }
 }
 
@@ -382,7 +382,7 @@ function shape(doc: CreativeDocument, id: 'rect' | 'ellipse' | 'diagonal' | 'div
   }
 }
 
-/** What the two backdrop entries of the add menu fill with: the paper colour, or a gradient from the brand's first colour to its second. */
+/** What the two backdrop entries of the add menu fill with: the paper color, or a gradient from the brand's first color to its second. */
 export function backdropFill(id: 'background' | 'gradient'): ShapeLayer['fill'] {
   return id === 'background'
     ? { type: 'solid', color: 'brand:surface' }
@@ -401,7 +401,7 @@ export function backdrop(doc: CreativeDocument, id: 'background' | 'gradient'): 
   const fill = backdropFill(id)
   return {
     type: 'shape',
-    ...common(doc, id, id === 'background' ? 'Background colour' : 'Gradient', full),
+    ...common(doc, id, id === 'background' ? 'Background color' : 'Gradient', full),
     shape: 'rect',
     cornerRadius: 0,
     points: [],

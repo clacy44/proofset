@@ -29,7 +29,7 @@ import kotlinx.coroutines.runBlocking
 private val candidates = listOf("brand:accent", "brand:secondary")
 
 /**
- * The colour the words of a template item sit on, read from the colour the compiler gives words on it (a copy of the
+ * The color the words of a template item sit on, read from the color the compiler gives words on it (a copy of the
  * rule of plan/PlanAccent.kt, so that this file stands by itself).
  */
 private fun groundOf(words: String): String = when (words) {
@@ -41,7 +41,7 @@ private fun groundOf(words: String): String = when (words) {
 }
 
 /**
- * [template] with its headline asking for [line]: the brand's accent, then its secondary colour, on [ground] or on what
+ * [template] with its headline asking for [line]: the brand's accent, then its secondary color, on [ground] or on what
  * the words sit on.
  */
 private fun Template.withAccent(line: AccentLine, ground: String? = null): Template = copy(
@@ -73,7 +73,7 @@ class HeadlineAccentTest {
     private val sizes = listOf(formatOf(1080, 1920), formatOf(1080, 1080), formatOf(300, 600))
 
     @Test
-    fun `a headline on the primary colour takes the brand's accent colour, in three sizes, and nothing else in the document changes`() {
+    fun `a headline on the primary color takes the brand's accent color, in three sizes, and nothing else in the document changes`() {
         val plain = builtInTemplate("diagonal")!!
         val accented = plain.withAccent(AccentLine.LAST)
         for (format in sizes) {
@@ -86,7 +86,7 @@ class HeadlineAccentTest {
     }
 
     @Test
-    fun `a headline on the surface colour, where the accent does not stand out, takes the secondary colour in every size, and no geometry moves`() {
+    fun `a headline on the surface color, where the accent does not stand out, takes the secondary color in every size, and no geometry moves`() {
         val plain = builtInTemplate("arch")!!
         val accented = plain.withAccent(AccentLine.FIRST)
         for (brand in listOf(migasol, larkwell)) for (format in builtInFormats()) {
@@ -100,9 +100,9 @@ class HeadlineAccentTest {
     }
 
     @Test
-    fun `where neither the accent nor the secondary colour stands out the headline is drawn in one colour and every size is still built`() {
+    fun `where neither the accent nor the secondary color stands out the headline is drawn in one color and every size is still built`() {
         val plain = builtInTemplate("arch")!!
-        // The words are claimed to sit on the accent colour itself: no colour of the brand stands out against that,
+        // The words are claimed to sit on the accent color itself: no color of the brand stands out against that,
         // whatever the template really draws.
         val accented = plain.withAccent(AccentLine.LAST, ground = "brand:accent")
         for (format in builtInFormats()) {
@@ -127,17 +127,17 @@ class HeadlineAccentTest {
     }
 
     @Test
-    fun `the first of the colours that stands out and is not the colour of the words is the one drawn, and a colour the brand cannot resolve is passed over`() {
+    fun `the first of the colors that stands out and is not the color of the words is the one drawn, and a color the brand cannot resolve is passed over`() {
         val tokens = migasol.tokens
         fun pick(colors: List<String>, on: String, words: String, size: Double = 40.0, weight: Int = 800) =
             headlineAccent(AccentSpec(AccentLine.LAST, colors, on), words, size, weight, tokens)?.color
         assertEquals("brand:accent", pick(candidates, "brand:primary", "brand:onPrimary"))
         assertEquals("brand:secondary", pick(candidates, "brand:surface", "brand:ink"))
         assertNull(pick(candidates, "brand:accent", "brand:onAccent"))
-        // the colour of the words themselves is never the accent, whatever its contrast
+        // the color of the words themselves is never the accent, whatever its contrast
         assertEquals("brand:secondary", pick(listOf("brand:ink", "brand:secondary"), "brand:surface", "brand:ink"))
         assertNull(pick(listOf("brand:ink"), "brand:surface", "brand:ink"))
-        // a ground or a colour that cannot be resolved gives no accent and does not throw
+        // a ground or a color that cannot be resolved gives no accent and does not throw
         assertNull(pick(candidates, "brand:nope", "brand:ink"))
         assertEquals("brand:secondary", pick(listOf("brand:nope", "brand:secondary"), "brand:surface", "brand:ink"))
         assertNull(pick(emptyList(), "brand:surface", "brand:ink"))
@@ -161,7 +161,7 @@ class HeadlineAccentTest {
     }
 
     @Test
-    fun `the last line of the accented diagonal headline is drawn in the accent colour in three sizes and the first line is not`() {
+    fun `the last line of the accented diagonal headline is drawn in the accent color in three sizes and the first line is not`() {
         val accented = builtInTemplate("diagonal")!!.withAccent(AccentLine.LAST)
         val ctx = RenderContext(
             migasol.tokens,

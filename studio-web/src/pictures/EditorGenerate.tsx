@@ -324,7 +324,7 @@ export function SeparateControls({ layer, lead }: { layer: ImageLayer; lead: Rea
 
 /**
  * The sheet of the product alone, opened from the photograph's notice when the photograph cannot be separated (it stands in a scene, not on
- * one plain colour). Its pictures can only be used for every format: the photograph is not replaced in this size alone, as that would
+ * one plain color). Its pictures can only be used for every format: the photograph is not replaced in this size alone, as that would
  * put a product with no backdrop in its place.
  */
 export function ProductAloneSheet({

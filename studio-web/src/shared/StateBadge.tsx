@@ -4,14 +4,14 @@ import './StateBadge.css'
 
 export interface StateBadgeProps {
   state: CreativeStateKey
-  /** A count that belongs with the word ("3 To fix"). The word, the shape and the colour stay the state's own: nothing else can be put in the badge. */
+  /** A count that belongs with the word ("3 To fix"). The word, the shape and the color stay the state's own: nothing else can be put in the badge. */
   count?: number
   /** md is the badge of a list; lg is the badge of a page header. */
   size?: 'md' | 'lg'
   className?: string
 }
 
-/** A creative's state as a small badge: a colour, a shape and the one word every screen uses for it. */
+/** A creative's state as a small badge: a color, a shape and the one word every screen uses for it. */
 export function StateBadge({ state, count, size = 'md', className }: StateBadgeProps) {
   const spec = CREATIVE_STATES[state]
   return (

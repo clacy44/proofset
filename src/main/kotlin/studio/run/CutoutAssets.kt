@@ -16,7 +16,7 @@ import javax.imageio.ImageIO
  * [ImageGate], whose permit bounds the memory of both, so call it on the IO dispatcher.
  */
 fun cutOutOriginal(bytes: ByteArray): CutOutcome {
-    val unreadable = "That picture could not be read; it may be damaged or use a colour mode the studio does not support."
+    val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
     return ImageGate.decoding { ImageIO.read(ByteArrayInputStream(bytes))?.let { cutOut(it) } } ?: throw invalid(unreadable, listOf(unreadable))
 }
 

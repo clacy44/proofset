@@ -128,7 +128,7 @@ class BucketSyncTest {
     }
 
     @Test
-    fun `a working copy is levelled to an empty prefix, so the files that only the folder has are removed and the studio then seeds`() {
+    fun `a working copy is leveled to an empty prefix, so the files that only the folder has are removed and the studio then seeds`() {
         val workspace = openWorkspace(
             dir.resolve("workspace"),
             mapOf("S3_BUCKET" to "my-bucket"),

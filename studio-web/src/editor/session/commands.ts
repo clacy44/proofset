@@ -142,7 +142,7 @@ export function addLayer(
 }
 
 /**
- * `tokens` are the brand's colours: new type is given the one that reads on what it is placed over. "Background colour" and
+ * `tokens` are the brand's colors: new type is given the one that reads on what it is placed over. "Background color" and
  * "Gradient" change the fill of the creative's own background layer (one undo step) and select it; only a creative with no
  * background layer gets a new one.
  */

@@ -350,7 +350,7 @@ try {
   check(
     'a flat picture that cannot be cut out is refused with the studio\'s sentence, under "Not used as the product picture", and nothing changes',
     refused.includes('Not used as the product picture') &&
-      refused.includes('plain colour') &&
+      refused.includes('plain color') &&
       Object.keys((await view()).campaign.media[P1] ?? {}).length === 0 &&
       (await view()).heroes[P1] === 'none',
     refused.slice(0, 160)
@@ -383,7 +383,7 @@ try {
     "the screen now shows the product as two layers, with the studio's plain backdrop named as such",
     (await page.locator(block(P1)).getAttribute('data-set')) === 'layers' &&
       afterUse.includes('Two layers in every creative') &&
-      afterUse.includes("Plain, in the brand's colour"),
+      afterUse.includes("Plain, in the brand's color"),
     afterUse
   )
   await shot('list-layers')
@@ -1100,7 +1100,7 @@ try {
       .first()
       .getAttribute('class')
     check(
-      'the Generate part of a product with a picture shows that picture first, labelled "Current", and never says "No pictures yet"',
+      'the Generate part of a product with a picture shows that picture first, labeled "Current", and never says "No pictures yet"',
       (await text(SHEET + ' .gp-current')).startsWith('Current') &&
         (await page.locator(SHEET + ' .gp-current').getAttribute('data-current')) === cutout1 &&
         firstTile === 'gp-current' &&

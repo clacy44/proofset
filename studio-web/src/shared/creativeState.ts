@@ -16,7 +16,7 @@ import type { BadgeGlyph } from '../ui/StatusBadge'
 
 export type CreativeStateKey = 'toFix' | 'toLookAt' | 'ready' | 'approved' | 'needsReview'
 
-/** The colour family of a state: block (red), warn (amber), ok (green), quiet (ink). */
+/** The color family of a state: block (red), warn (amber), ok (green), quiet (ink). */
 export type CreativeTone = 'block' | 'warn' | 'ok' | 'quiet'
 
 export interface CreativeStateSpec {
@@ -24,7 +24,7 @@ export interface CreativeStateSpec {
   /** The word, in sentence case, as it is shown everywhere. */
   label: string
   tone: CreativeTone
-  /** The shape that tells it apart without colour. */
+  /** The shape that tells it apart without color. */
   icon: BadgeGlyph
   /** One sentence for a tooltip or a legend. */
   meaning: string

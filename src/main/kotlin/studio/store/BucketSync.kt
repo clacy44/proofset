@@ -31,7 +31,7 @@ private val windowsForbidden = Regex("[<>:\"|?*\\\\\u0000-\u001f]")
  * folder has are removed, with the folders they leave empty. A file is the same when its size and its MD5 are those of
  * the object; an object whose ETag is not an MD5 (a multipart upload, or server-side encryption with a key of the
  * account) cannot be compared, so it is fetched again. Nothing is done with no mirror. The folder is a working copy
- * that only S3 mode uses (see [workingCopyOf]), so it is always levelled: an empty bucket gives an empty folder, which
+ * that only S3 mode uses (see [workingCopyOf]), so it is always leveled: an empty bucket gives an empty folder, which
  * is a first start.
  *
  * Refused with a [StorageStartException], and nothing changed, when the bucket holds objects but no workspace.json: a

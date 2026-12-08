@@ -8,14 +8,14 @@ import {
   rejectLayout,
   takeLayout
 } from './layouts'
-import { listCampaignTemplates, listTemplates } from './catalogues'
+import { listCampaignTemplates, listTemplates } from './catalogs'
 import { ApiError } from './http'
 import { json, stubFetch } from './testing'
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('layouts written by a model', () => {
-  it('asks the catalogue with the campaign wherever a campaign is known, and without it where none is', async () => {
+  it('asks the catalog with the campaign wherever a campaign is known, and without it where none is', async () => {
     const calls = stubFetch(() => json(200, []))
     await listCampaignTemplates('migasol-golden-mornings')
     await listTemplates()
@@ -114,7 +114,7 @@ describe('designs of other brands', () => {
   const reusable = {
     id: 'made-k3j9x0ab',
     name: 'Split Window',
-    idea: 'A colour panel carrying the words.',
+    idea: 'A color panel carrying the words.',
     brandName: 'MigaSol',
     createdAt: '2026-12-07T21:00:00Z',
     provider: 'gemini',

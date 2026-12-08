@@ -42,7 +42,7 @@ export interface ConfirmSheetPanelProps {
   className?: string
 }
 
-/** The box of a ConfirmSheet without the modal behaviour: used by ConfirmSheet and by the style guide. */
+/** The box of a ConfirmSheet without the modal behavior: used by ConfirmSheet and by the style guide. */
 export function ConfirmSheetPanel({
   title,
   children,

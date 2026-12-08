@@ -216,7 +216,7 @@ describe('subscribeJob', () => {
     expect(h.delays).toEqual([500])
   })
 
-  it('honours the retry: value the server sent', async () => {
+  it('honors the retry: value the server sent', async () => {
     const h = harness((call) =>
       call === 0 ? stream(['retry: 2500\n\n', frame(1)]) : stream(['event: end\ndata: {}\n\n'])
     )

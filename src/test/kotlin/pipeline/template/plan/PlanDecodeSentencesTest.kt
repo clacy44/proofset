@@ -114,7 +114,7 @@ class PlanDecodeSentencesTest {
             sentence("\"name\":\"Split Window\"", "\"name\":5")
         )
         assertEquals(notLayout("$.name must be text, not null"), sentence("\"name\":\"Split Window\"", "\"name\":null"))
-        assertEquals(notLayout("$.idea must be text, not a list"), sentence("\"idea\":\"A picture window on one side, a colour panel with the words on the other, an accent edge between.\"", "\"idea\":[]"))
+        assertEquals(notLayout("$.idea must be text, not a list"), sentence("\"idea\":\"A picture window on one side, a color panel with the words on the other, an accent edge between.\"", "\"idea\":[]"))
     }
 
     @Test

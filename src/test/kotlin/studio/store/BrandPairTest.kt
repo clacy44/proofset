@@ -44,7 +44,7 @@ class SavePause {
 }
 
 /**
- * A studio with the real catalogue and renderer over a workspace whose file moves go through [pause], seeded from the
+ * A studio with the real catalog and renderer over a workspace whose file moves go through [pause], seeded from the
  * examples.
  */
 fun pausableApp(dir: Path, pause: SavePause): StudioApp =
@@ -56,7 +56,7 @@ fun pausableApp(dir: Path, pause: SavePause): StudioApp =
         .also { runBlocking { io.github.clacy44.creative.studio.store.seedIfNeeded(it) } }
 
 /**
- * The brand as a second save would write it: another name and another accent colour (which is drawn, so the seal moves
+ * The brand as a second save would write it: another name and another accent color (which is drawn, so the seal moves
  * too), and the next revision.
  */
 fun changedKit(brand: Brand, meta: BrandKitMeta): Pair<Brand, BrandKitMeta> =

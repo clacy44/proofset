@@ -35,7 +35,7 @@ class BrandRender(
     val tokens: BrandTokens,
     val fonts: FontRegistry,
     val images: ImageSource,
-    /** The loaded kit (logo picture, font, colours, legal word lists), for the pipeline run and for review. */
+    /** The loaded kit (logo picture, font, colors, legal word lists), for the pipeline run and for review. */
     val kit: BrandKit
 ) {
     /**

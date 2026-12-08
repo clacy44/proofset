@@ -39,8 +39,8 @@ class PlanProofRefusalTest {
         )
     }
 
-    /** Colours that cannot be read: the engine stops with an exception that no layout is to blame for. */
-    private class UnreadableColours : Map<String, Color> by emptyMap() {
+    /** Colors that cannot be read: the engine stops with an exception that no layout is to blame for. */
+    private class UnreadableColors : Map<String, Color> by emptyMap() {
         override fun get(key: String): Color? = throw UnsupportedOperationException("secret detail of the engine")
     }
 
@@ -48,7 +48,7 @@ class PlanProofRefusalTest {
     fun `an engine that throws is a fixed sentence for the person and the exception is kept apart for a log`() = runBlocking {
         val base = proofCampaignOf(migasol)
         val tokens = BrandTokens(
-            UnreadableColours(),
+            UnreadableColors(),
             base.tokens.display,
             base.tokens.text,
             base.tokens.logos,

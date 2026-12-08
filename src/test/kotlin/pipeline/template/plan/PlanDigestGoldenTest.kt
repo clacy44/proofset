@@ -19,17 +19,17 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 class PlanDigestGoldenTest {
     // good-arch-and-sun and owner-run-arch-window-three-rows-tall were re-pinned when the wide and strip shapes took
-    // the plan's landscape colours (PlanBanner.kt): their landscape ground and button colours are not the arch family's
+    // the plan's landscape colors (PlanBanner.kt): their landscape ground and button colors are not the arch family's
     // (surface and accent), so only their wide and strip layouts changed (before the padding below). Every plan here
     // was pinned again when the compiler began to pad the words (PlanInsets.kt, a fifth of a cell: TEXT_PADDING_CELLS):
     // each has a text, legal or button area whose side lies inside the artboard on the line of a panel's or the picture
     // window's edge, so that side of its text column, legal line or button box moved in (a fade counts by its solid
     // edge only, not by where its solid half ends). Measured: with the padding at 0.0 each plan compiles to the bytes
     // it was pinned to before the padding, except the three named next. decor-framed-print-with-offset-shadow-and-bands
-    // is the third plan whose wide and strip shapes took the plan's landscape colours (PlanBanner.kt, with
+    // is the third plan whose wide and strip shapes took the plan's landscape colors (PlanBanner.kt, with
     // good-arch-and-sun and owner-run-arch-window-three-rows-tall above): its landscape ground is accent and its button
     // primary, the diagonal family's own are primary and accent, so its wide and strip layouts are drawn in the plan's
-    // colours. With the padding at 0.0 and the banner colours turned off its bytes are the pin of before (968492fe...).
+    // colors. With the padding at 0.0 and the banner colors turned off its bytes are the pin of before (968492fe...).
     // Every plan here was pinned again when words that touch another area of words were padded (PlanInsets.kt, case
     // (d)): in each plan the text column sits directly above the legal line (or beside the button or the legal line),
     // and the two now move the sides they share in by a fifth of a cell each, so the proof's spacing rule (copy too
@@ -58,30 +58,30 @@ class PlanDigestGoldenTest {
     // virtual frame at once, so each pin is of the merged compiler. Nothing else about a plan changed: the plan files
     // are untouched.
     private val pinned = mapOf(
-        "src/main/resources/layouts/example-plan.json" to ("cb6175b42434cadca41eb3ec123dd1ef0b4aae9a54140a90590c8a70310695b2" to "c815880dbc0ef1951b59d9d7cbc99c056758e9bdef7258134640b21fb3cbd312"),
-        "src/test/resources/layout-plans/good-arch-and-sun.json" to ("7273a382b5e51387f792c3cb3953a67b5870d77c20783db74befe24dfd4019dc" to "f9a23a3ffd5d5d80853663a14ed98ecd686c0c3e1a9ee321965f75eb3e88ac0c"),
-        "src/test/resources/layout-plans/good-edge-to-edge.json" to ("89f6a54be814191170e7e615cf92dd322965dd9e9be2ae52e7938f12afbe6a2b" to "011bbed2ae84bcb3016a1bcf02f4069b017257d004846a0db8eed31f9d159395"),
-        "src/test/resources/layout-plans/owner-run-arch-window-three-rows-tall.json" to ("10b3fddd724260e35a4b8546b04341ce3961b5dfc8fcb7b242b4d5b96800687d" to "29055491b98a51fdb98e2e88d0301f817be57ae8bcec8b7fb3eea2fa0f955d86"),
-        "src/test/resources/layout-plans/owner-run-opaque-panel-over-half-the-product.json" to ("198abe08fdc67a73748275547d114b1cd31feb6f1108914268ca78d11b5cf935" to "7a0df6b0555b3d1d52ac17807d8c96f5f80a8f7c029fc6dcf79d8f4d05467caa"),
-        "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json" to ("1ff1afdb19562ecd24ab21b3dd7590e2ceda5e66ae545a46d015890040a2e85a" to "b3b8ce4610c7f9261237331125efd885dbc09f6191b5e4b548a5e630c3221807"),
+        "src/main/resources/layouts/example-plan.json" to ("083987684943cc5577fd76c9e9dfd0474735865575254e658b993bb7a73c6390" to "3ab3f12652204142e89cf73b87bd701555084a169d5d87a29d51ba3b28ba0821"),
+        "src/test/resources/layout-plans/good-arch-and-sun.json" to ("ac0dc9310fde4423eaf2a703a70d12eee6ca0f1cf397fae7009aadfc920dcb55" to "2ff9a3c3b85218e19ab0b079809d22c7506395233ce39ff5c2c45536ac977eeb"),
+        "src/test/resources/layout-plans/good-edge-to-edge.json" to ("e7e3069d7756d1e1125faea7c9477b47dd4658dbc096f1f7cf28cae2422dddc2" to "a40082458b94e9960d812d451c54d357083412bebf4ef506833205ac0ec2449a"),
+        "src/test/resources/layout-plans/owner-run-arch-window-three-rows-tall.json" to ("3611c61b11c49d8fff238377e49d11a429a0e9fdbe8341568aa4e9c97241d33d" to "a99bb2b078f2e90d3e7ed7964163e7f664bed25cb12822884085438bd71f5233"),
+        "src/test/resources/layout-plans/owner-run-opaque-panel-over-half-the-product.json" to ("21854fafd7aa0581066aa34313b4c40d444c696b0a94c3234c6f73298f81e718" to "6e9af6577f4ceb591833e46523849e6c5f19dc43784cbf51ec41930c39968594"),
+        "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json" to ("bd5ce5b3af021e03611d2e5bde20f62e4c02713d895a88bf44a73b5d8c48f35c" to "6ca29b87e9fb0400d46fe38703696a679229dca18d60efeb60149a45ae28aaf5"),
         // The two built-in plans as they were before they were changed to use the new words; pinned after the new words
         // were added, with the compiler paths of the old words untouched.
         "src/test/resources/layout-plans/built-in-arch-before-the-new-words.json" to ("2b20fa32ff405fff080238b7e7d45016652a2ff9444d0d6671a67bc8a784cd87" to "966ce4d134f531fd67bce0b184c39b68b67e8fc950d0123687a087bcc0b0cfac"),
         "src/test/resources/layout-plans/built-in-orbit-before-the-new-words.json" to ("6905453e43b4af3b651e51f01137cfc85ab0df735647c8fc03cedfca9ff4ba75" to "542c9983a74a6e98c84c3e6f675f01239c32b1dea75736c53678964391b6e7b5"),
-        "src/test/resources/layout-answers/real-2026-12-06-colour-frame.json" to ("d73949accadc9380db81092d5436ffe7b7d48d002077d9eddd61459b2e0ff490" to "fa6aa0d6a7dcf42cb266db4a3ca48a8eab8db970462f9e1394dff602e3d41544"),
-        "src/test/resources/layout-answers/real-2026-12-06-picture-lead.json" to ("a85375bd0132d8a948f5e7609d126560631d9a625e702fa3a4cfe83db7d5d872" to "f828dacb179d307a8f24a980bc503e5b10a526185dfb3cfe918817d9d94ff4c6"),
+        "src/test/resources/layout-answers/real-2026-12-06-color-frame.json" to ("bce4ab825eebf416c51e8b6a808c5dcaeee4018f8cd82167ba552dc471b8a2f4" to "4c9717474ccc0e7efdcae2e4cf8c5ea0cfd60418cb97f42a4b07f1e928ede4f6"),
+        "src/test/resources/layout-answers/real-2026-12-06-picture-lead.json" to ("90c4d13f145cb6b042c22a064a1653fb924003b9a22ffd185b65ed9877ac6215" to "07ea41ce646ab204f78dbbe4d1fde8fcf62970be119d3da5c85d51b46841af8d"),
         // The plans written by hand for the decoration words (PlanDecorTest): pinned when they were written. The
         // outlines plan and the framed print were pinned again when a panel of each that drew its line across the
         // product (the line rule, PlanLineRuleTest) was moved or made smaller in the shapes that the rule refused; no
         // other panel or shape changed.
-        "src/test/resources/layout-plans/decor-diagonal-bands-corners-and-triangle.json" to ("7f42df487fb0608ee942cfcce35938dfa5a2285b5a8f9a695e0c9ec9d982fab7" to "f7a57c258539c2c8cd0abcbef463be49bb22266f010350ad16b810af49219ef9"),
-        "src/test/resources/layout-plans/decor-fade-under-words-over-a-tinted-photograph.json" to ("b963eef12d2ea80b619e261f3667216bcd0a73f160bf84b53ff751b960879529" to "f6877bebff58d76aba182f46491ad8a39fc1318cfa27763c95ba307d9033f9c8"),
+        "src/test/resources/layout-plans/decor-diagonal-bands-corners-and-triangle.json" to ("69d92a58e19da0c74bab5505f69e0a6eb8659e5a2f86e2f77dca46e4862b3965" to "6c348f9f11b59b19f2d34623c0ef6099a00c8b61efd7509ba50101e4f83c16a9"),
+        "src/test/resources/layout-plans/decor-fade-under-words-over-a-tinted-photograph.json" to ("d43eb42b7e0a0b866cc532a4db7e44fb4c0a907f89b83b2ebb52a9ac68fcc0a9" to "d39eb6607f68bdb6e210e762c6d9c5029ac58d8302e62fe17a8b886863a83f8e"),
         "src/test/resources/layout-plans/decor-outlines-and-concentric-arcs-on-a-cream-page.json" to ("f5154de2d8bb99276967e401fa097ca2206a4644c648798612d12ad38d85d69b" to "5c6474cb8263900fec73dcbe499efa19ab7f07cf0402a331fc9aeadc0f84cb62"),
-        "src/test/resources/layout-plans/decor-framed-print-with-offset-shadow-and-bands.json" to ("aff4610e335b0f2485b1629eb0b6096773f46eb7bfc5ae60b1a85145b699d349" to "82e94c15027848ed6c268511c3fccf8562624e116b850f4708e14f8a03494b04"),
+        "src/test/resources/layout-plans/decor-framed-print-with-offset-shadow-and-bands.json" to ("c52ce3790d5fa0cc91aac7913a150f3d538272c9970eae6d5f2e9d1b39866f3e" to "be028c0fda3c51db4ee65d41a5050aa17cb382369c0709b3e74e6cbe4aa80b06"),
         // The plan that uses every texture mark word (leanRight, dots, hatch, ... chevrons; PlanMarksFixtureTest):
         // pinned when it was merged with the padding of words, so that the marks it draws compile to the same bytes
         // from now on.
-        "src/test/resources/layout-plans/marks-every-word.json" to ("0228d77933d5db716355f1a7137cf9a9bc833194c9e8e449da8ad1ebd0ab7009" to "ef5e4a7621367437169504c46347ec5e5572206ff39dcaf2d51b51f7b30ed249"),
+        "src/test/resources/layout-plans/marks-every-word.json" to ("70b2d255486cfcf01c57655978d6dc37f32adbb874f70e2fa0819c4e0c355d7a" to "e29c1c16589a482041d9bd248fc3d005c74d7440251fb979e677272b4a22c137"),
         "src/test/resources/layout-answers/real-2026-12-06-word-lead.json" to ("9be0c1e63386bfaa3fcdfba8f3012e2d7785e4f000afb426cafe83ec645afd12" to "e946ef8ca3d44b076260e393f7f8b66e921d8424fc89ac9874577c31ec710447")
     )
 

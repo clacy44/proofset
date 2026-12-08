@@ -21,7 +21,7 @@ describe('rotation helpers', () => {
     near(p.y, 10)
   })
 
-  it('normalises angles to (-180, 180]', () => {
+  it('normalizes angles to (-180, 180]', () => {
     expect(normalizeAngle(190)).toBe(-170)
     expect(normalizeAngle(-190)).toBe(170)
     expect(normalizeAngle(180)).toBe(180)
@@ -77,14 +77,14 @@ describe('resizeBox', () => {
     near(r.y, 100)
   })
 
-  it('keeps the aspect ratio from an edge, growing about the other axis centre', () => {
+  it('keeps the aspect ratio from an edge, growing about the other axis center', () => {
     const r = resizeBox(box, 'e', { x: 500, y: 150 }, { keepAspect: true })
     near(r.width, 400)
     near(r.height, 200)
     near(r.y + r.height / 2, 150)
   })
 
-  it('resizes about the centre with fromCenter', () => {
+  it('resizes about the center with fromCenter', () => {
     const r = resizeBox(box, 'e', { x: 400, y: 150 }, { fromCenter: true })
     near(r.width, 400)
     near(centerOf(r).x, 200)
@@ -122,7 +122,7 @@ describe('resizeBox', () => {
 
 describe('rotationFromPointer', () => {
   const c = { x: 0, y: 0 }
-  it('is zero straight above the centre', () => {
+  it('is zero straight above the center', () => {
     near(rotationFromPointer(c, { x: 0, y: -100 }), 0)
   })
   it('is 90 degrees to the right', () => {

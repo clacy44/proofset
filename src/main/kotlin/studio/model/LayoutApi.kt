@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Where a made layout stands: a candidate is previewed and not yet usable; an accepted one is on the catalogue; a
+ * Where a made layout stands: a candidate is previewed and not yet usable; an accepted one is on the catalog; a
  * rejected one is kept and hidden.
  */
 @Serializable

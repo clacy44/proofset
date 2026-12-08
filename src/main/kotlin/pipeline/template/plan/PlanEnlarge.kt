@@ -41,7 +41,7 @@ internal class PictureJob(
     val content: CreativeContent,
     val tokens: BrandTokens,
     val fonts: FontRegistry,
-    val pictures: List<LabelledFacts>
+    val pictures: List<LabeledFacts>
 ) {
     /** The sizes of [formats] that fall into [shape]. */
     fun sizesOf(shape: AspectClass): List<Format> = formats.filter { layoutClassOf(it) == shape }
@@ -84,7 +84,7 @@ fun enlargeToSizeFloor(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>
+    pictures: List<LabeledFacts>
 ): EnlargedPlan? {
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)

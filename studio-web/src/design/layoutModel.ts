@@ -1,7 +1,7 @@
 /*
  * Layouts written by a model: what the maker shows, as pure functions (no fetching, no rendering).
  *
- * Everything is read from what the server reported: a job's events and result, a catalogue, an error envelope. Nothing is
+ * Everything is read from what the server reported: a job's events and result, a catalog, an error envelope. Nothing is
  * parsed out of a sentence (a refusal is told by its status and code, a slot by the event types and their data), no rule
  * the server owns is repeated here, and a sentence of the server is shown as it came. The words of the page itself are in
  * LAYOUT_WORDS, in one place.
@@ -67,7 +67,7 @@ export const LAYOUT_WORDS = {
   useForCampaign: 'Use for campaign',
   /** The notice the editor shows after a creative's design was changed (it clears the undo history). */
   layoutChanged: 'Design changed. Undo history cleared.',
-  reviseHint: 'Bigger headline, softer colours',
+  reviseHint: 'Bigger headline, softer colors',
   /** The editor's one section, and its two lists. */
   section: 'Design',
   designs: 'Designs',

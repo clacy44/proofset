@@ -16,7 +16,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.round
 
-/** A shadow with its colour resolved; [color] already carries the shadow's opacity. */
+/** A shadow with its color resolved; [color] already carries the shadow's opacity. */
 internal class ShadowSpec(
     val color: Color,
     val dx: Double,
@@ -70,7 +70,7 @@ internal fun metricsFor(layer: Layer, bounds: Box, shadow: ShadowSpec?, text: Te
 internal fun createGraphics(image: BufferedImage): Graphics2D {
     val g = image.createGraphics()
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-    // greyscale, not LCD
+    // grayscale, not LCD
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
     g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON)
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)

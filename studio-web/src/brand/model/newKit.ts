@@ -63,9 +63,9 @@ export function logoFileProblem(file: { name: string; type: string }): string | 
 }
 
 /**
- * The colours of a kit that has none of its own yet: the product's own ink and paper (theme.css: --ink, --ink-2, --paper), so the
- * kit is neutral until someone chooses colours. The studio can suggest colours from a logo only for a kit that exists, so there is
- * nothing to take from the logo at the moment a kit is made; the Colours group offers "Suggest from logo" afterwards.
+ * The colors of a kit that has none of its own yet: the product's own ink and paper (theme.css: --ink, --ink-2, --paper), so the
+ * kit is neutral until someone chooses colors. The studio can suggest colors from a logo only for a kit that exists, so there is
+ * nothing to take from the logo at the moment a kit is made; the Colors group offers "Suggest from logo" afterwards.
  */
 export const NEUTRAL_INK = '#191613'
 export const NEUTRAL_INK_2 = '#5B554C'
@@ -74,13 +74,13 @@ export const NEUTRAL_PAPER = '#F3EEE4'
 /** The photo style of a new kit (the studio refuses a kit with none, and has no default of its own). */
 export const NEW_KIT_IMAGE_STYLE = 'bright natural light, clean background, premium product photography'
 
-/** The template the studio's own default is: the first of its catalogue (`diagonal` when it lists none, as the studio's brand file does). */
+/** The template the studio's own default is: the first of its catalog (`diagonal` when it lists none, as the studio's brand file does). */
 export const firstTemplateId = (templates: readonly Pick<TemplateInfo, 'id'>[]): string =>
   templates[0]?.id ?? 'diagonal'
 
 /**
  * The request that makes a kit from a name and an uploaded logo. Every other field is the least a person has to undo: the first
- * template of the catalogue, the product's ink and paper for colours, the example photo style, and nothing for languages, words,
+ * template of the catalog, the product's ink and paper for colors, the example photo style, and nothing for languages, words,
  * voice and guidelines. The prompt template and the fonts are left out, which is how the studio gives its own defaults (its prompt
  * template, and the font file every kit starts with).
  */

@@ -166,7 +166,7 @@ class SceneLocationTest {
 
     @Test
     fun `a plan that leaves the located product whole is saved, and the request says where the product is and what to keep clear of it`() = testApplication {
-        val scripted = writing(answerText("real-2026-12-06-colour-frame"))
+        val scripted = writing(answerText("real-2026-12-06-color-frame"))
         val locate = seededLocate()
         val app = locateApp(dir, scripted, locate)
         application { studioModule(app) }
@@ -190,7 +190,7 @@ class SceneLocationTest {
 
     @Test
     fun `a plan that cuts the located product at the answer's own focus is saved with a focus that does not, and the answer's own text is kept`() {
-        val own = (decodePlan(answerText("real-2026-12-06-colour-frame")) as PlanOk).value
+        val own = (decodePlan(answerText("real-2026-12-06-color-frame")) as PlanOk).value
         val cutting = own.withShape(AspectClass.PORTRAIT) { it.copy(picture = checkNotNull(it.picture).copy(focus = PictureFocus.TOP, zoom = 130)) }
         val text = encodePlan(cutting)
         val locate = seededLocate()
@@ -224,7 +224,7 @@ class SceneLocationTest {
 
     @Test
     fun `a stored answer makes no second request, a not found answer is stored too, and the file holds the box, the provider, the model and the date and nothing else`() = testApplication {
-        val scripted = writing(answerText("real-2026-12-06-colour-frame"))
+        val scripted = writing(answerText("real-2026-12-06-color-frame"))
         val locate = seededLocate(bar = locateNotFound())
         val app = locateApp(dir, scripted, locate)
         application { studioModule(app) }
@@ -315,7 +315,7 @@ class SceneLocationTest {
 
     @Test
     fun `with GEMINI_LAYOUT_PICTURE off no photograph is sent and nothing is located`() = testApplication {
-        val scripted = writing(answerText("real-2026-12-06-colour-frame"))
+        val scripted = writing(answerText("real-2026-12-06-color-frame"))
         val locate = seededLocate()
         val app = locateApp(dir, scripted, locate, extra = mapOf("GEMINI_LAYOUT_PICTURE" to " Off "))
         application { studioModule(app) }
@@ -334,7 +334,7 @@ class SceneLocationTest {
 
     @Test
     fun `a not found answer, an unusable one and a call that fails leave the designer exactly as it is with no locator, and only not found is stored`() {
-        val answer = answerText("real-2026-12-06-colour-frame")
+        val answer = answerText("real-2026-12-06-color-frame")
         val withNone = writing(answer)
         val baseline = jobOf(layoutApp(dir.resolve("baseline"), withNone))
         assertEquals(JobStatus.SUCCEEDED, baseline.status, baseline.error)
@@ -382,7 +382,7 @@ class SceneLocationTest {
         )
         for ((name, scriptedLocate) in cases) {
             val (locate, requests) = scriptedLocate
-            val scripted = writing(answerText("real-2026-12-06-colour-frame"))
+            val scripted = writing(answerText("real-2026-12-06-color-frame"))
             val app = locateApp(dir.resolve(name), scripted, locate)
             val job = jobOf(app)
             assertEquals(JobStatus.FAILED, job.status, name)
@@ -590,7 +590,7 @@ class SceneLocationTest {
 
     @Test
     fun `no byte, Base64 text, asset id or path of a photograph is in any event, answer or file the designer keeps`() = testApplication {
-        val scripted = writing(answerText("real-2026-12-06-colour-frame"))
+        val scripted = writing(answerText("real-2026-12-06-color-frame"))
         val locate = seededLocate(
             bar = locateFound(
                 340, 370, 670, 620,

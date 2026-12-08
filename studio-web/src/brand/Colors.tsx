@@ -166,7 +166,7 @@ export function ColorsPanel({
   const shown = withDerivedColors(draft.brand, view.tokens)
   const rows = contrastRows(shown)
   return (
-    <Panel title="Colours">
+    <Panel title="Colors">
       <div className="bk-stack">
         <div className="bk-colors">
           {COLOR_ROLES.map((r) => (

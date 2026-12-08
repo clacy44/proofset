@@ -20,13 +20,13 @@ private const val BOLD_WEIGHT = 700
 internal fun neededContrast(sizePx: Double, weight: Int): Double =
     if (sizePx >= LARGE_TEXT_PX || (sizePx >= LARGE_BOLD_TEXT_PX && weight >= BOLD_WEIGHT)) MIN_LARGE_CONTRAST else MIN_CONTRAST
 
-/** The WCAG contrast ratio of two colours, from 1 (identical) to 21 (black on white). */
+/** The WCAG contrast ratio of two colors, from 1 (identical) to 21 (black on white). */
 internal fun contrastRatio(a: Color, b: Color): Double {
     val (lighter, darker) = listOf(relativeLuminance(a), relativeLuminance(b)).sortedDescending()
     return (lighter + 0.05) / (darker + 0.05)
 }
 
-/** WCAG 2 relative luminance: sRGB channels linearised, then weighted by how bright the eye sees each. */
+/** WCAG 2 relative luminance: sRGB channels linearized, then weighted by how bright the eye sees each. */
 internal fun relativeLuminance(color: Color): Double {
     fun linear(channel: Int): Double {
         val c = channel / 255.0

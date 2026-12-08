@@ -93,7 +93,7 @@ class BuiltInPlanTest {
     }
 
     @Test
-    fun `the compiled layout keeps the built-in's background, picture mask, button colour and radius and badge, and its text alignment, logo corner and separate button`() {
+    fun `the compiled layout keeps the built-in's background, picture mask, button color and radius and badge, and its text alignment, logo corner and separate button`() {
         for (id in planFamilyIds) for (shape in planShapes) {
             val own = shapeOf(shape, family(id))
             val made = shapeOf(shape, made(id))
@@ -125,7 +125,7 @@ class BuiltInPlanTest {
     }
 
     @Test
-    fun `the arch plans keep the primary outline of the picture window in every shape, in the same colour and width`() {
+    fun `the arch plans keep the primary outline of the picture window in every shape, in the same color and width`() {
         for (shape in planShapes) {
             val own = shapeOf(shape, family("arch")).hero!!
             val made = shapeOf(shape, made("arch")).hero!!
@@ -135,7 +135,7 @@ class BuiltInPlanTest {
     }
 
     @Test
-    fun `the arch plans draw the sun and its halo as circles, one inside the other with the same centre, as the built-in does`() {
+    fun `the arch plans draw the sun and its halo as circles, one inside the other with the same center, as the built-in does`() {
         for (shape in planShapes) {
             val format = builtInFormats().first { aspectClassOf(it) == shape }
             val frame = frameOf(format)
@@ -154,20 +154,20 @@ class BuiltInPlanTest {
                 (halo[0] + halo[2]) / 2,
                 (sun[0] + sun[2]) / 2,
                 1e-3,
-                "planned arch ${shape.word} centres, across"
+                "planned arch ${shape.word} centers, across"
             )
             assertEquals(
                 (halo[1] + halo[3]) / 2,
                 (sun[1] + sun[3]) / 2,
                 1e-3,
-                "planned arch ${shape.word} centres, down"
+                "planned arch ${shape.word} centers, down"
             )
             assertTrue(halo[2] - halo[0] > sun[2] - sun[0], "planned arch ${shape.word} halo is the larger")
-            // The same centre as the built-in's, to within a cell and a half either way.
+            // The same center as the built-in's, to within a cell and a half either way.
             for (i in 0..1) {
-                val ownCentre = ((ownEdges[i][0] + ownEdges[i][2]) / 2) to ((ownEdges[i][1] + ownEdges[i][3]) / 2)
-                val madeCentre = ((madeEdges[i][0] + madeEdges[i][2]) / 2) to ((madeEdges[i][1] + madeEdges[i][3]) / 2)
-                assertTrue(abs(ownCentre.first - madeCentre.first) <= HERO_TOLERANCE && abs(ownCentre.second - madeCentre.second) <= HERO_TOLERANCE, "planned arch ${shape.word} ${made[i].slot}: plan $madeCentre, built-in $ownCentre")
+                val ownCenter = ((ownEdges[i][0] + ownEdges[i][2]) / 2) to ((ownEdges[i][1] + ownEdges[i][3]) / 2)
+                val madeCenter = ((madeEdges[i][0] + madeEdges[i][2]) / 2) to ((madeEdges[i][1] + madeEdges[i][3]) / 2)
+                assertTrue(abs(ownCenter.first - madeCenter.first) <= HERO_TOLERANCE && abs(ownCenter.second - madeCenter.second) <= HERO_TOLERANCE, "planned arch ${shape.word} ${made[i].slot}: plan $madeCenter, built-in $ownCenter")
             }
         }
     }
@@ -188,8 +188,8 @@ class BuiltInPlanTest {
             assertEquals(own.hero!!.mask, made.hero!!.mask, "planned orbit ${shape.word} window")
             val window = edges(frame.box(made.hero!!.box), frame.width, frame.height)
             val ring = edges(frame.box(madeRing.box), frame.width, frame.height)
-            assertEquals((window[0] + window[2]) / 2, (ring[0] + ring[2]) / 2, 1e-3, "planned orbit ${shape.word} ring centre, across")
-            assertEquals((window[1] + window[3]) / 2, (ring[1] + ring[3]) / 2, 1e-3, "planned orbit ${shape.word} ring centre, down")
+            assertEquals((window[0] + window[2]) / 2, (ring[0] + ring[2]) / 2, 1e-3, "planned orbit ${shape.word} ring center, across")
+            assertEquals((window[1] + window[3]) / 2, (ring[1] + ring[3]) / 2, 1e-3, "planned orbit ${shape.word} ring center, down")
             assertTrue(ring[2] - ring[0] > window[2] - window[0], "planned orbit ${shape.word} ring is wider than the window")
             assertTrue(abs((ring[2] - ring[0]) - (edges(frame.box(ownRing.box), frame.width, frame.height).let { it[2] - it[0] })) <= HERO_TOLERANCE, "planned orbit ${shape.word} ring width")
         }
@@ -203,13 +203,13 @@ class BuiltInPlanTest {
             assertEquals(own == null, made == null, "orbit ${shape.word} disc")
             if (made != null) {
                 assertEquals(1.0, made.box.aspect, "planned orbit ${shape.word} disc is a true circle")
-                assertEquals(own!!.fill, made.fill, "planned orbit ${shape.word} disc colour")
+                assertEquals(own!!.fill, made.fill, "planned orbit ${shape.word} disc color")
             }
         }
     }
 
     @Test
-    fun `the full-bleed plans lose the gradient fade of the colour panel in every shape`() {
+    fun `the full-bleed plans lose the gradient fade of the color panel in every shape`() {
         for (shape in planShapes) {
             assertTrue(
                 shapeOf(shape, family("fullbleed")).shapes.any { it.fill?.gradient != null },
@@ -237,7 +237,7 @@ class BuiltInPlanTest {
     }
 
     @Test
-    fun `every plan loses the eyebrow colour of its family in every shape, because a plan sets the words' colour from what they sit on`() {
+    fun `every plan loses the eyebrow color of its family in every shape, because a plan sets the words' color from what they sit on`() {
         for (id in planFamilyIds) for (shape in planShapes) {
             val own = slot(shapeOf(shape, family(id)), "eyebrow").style.color
             val made = slot(shapeOf(shape, made(id)), "eyebrow").style.color

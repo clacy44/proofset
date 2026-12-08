@@ -112,7 +112,7 @@ class PlanToneTest {
     }
 
     @Test
-    fun `mono compiles to a mono hero tone and tinted to the layout's background colour at the default amount, in every shape`() {
+    fun `mono compiles to a mono hero tone and tinted to the layout's background color at the default amount, in every shape`() {
         for (shape in planShapes) {
             val picture = checkNotNull(base.layouts[shape]).picture ?: continue
             val background = checkNotNull(base.layouts[shape]).background

@@ -172,7 +172,7 @@ class PlanAccentTest {
                 )
                 val shapeLayout = asked.layouts[shape]
                 if (shapeLayout != null) {
-                    val role = (underArea("x", "text area", shapeLayout, shapeLayout.text.area) as UnderColour).role
+                    val role = (underArea("x", "text area", shapeLayout, shapeLayout.text.area) as UnderColor).role
                     assertEquals(brand(role), expected.on, base.name + " " + shape)
                 }
             }
@@ -181,7 +181,7 @@ class PlanAccentTest {
     }
 
     @Test
-    fun `a plan with none compiles to a template that has no accent key, and the ground of words is read back for the four colours of text`() {
+    fun `a plan with none compiles to a template that has no accent key, and the ground of words is read back for the four colors of text`() {
         val template = compiled(examplePlan)
         assertFalse("\"accent\":" in encodeTemplate(template).replace(" ", "").replace("\"brand:accent\"", ""))
         assertTrue(template.layouts.values.all { layout -> layout.stacks.all { stack -> stack.items.all { it.style.accent == null } } })

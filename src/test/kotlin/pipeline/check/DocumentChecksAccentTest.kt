@@ -55,7 +55,7 @@ class DocumentChecksAccentTest {
         assertEquals(Status.WARNING, found.single().status)
         assertEquals("headline", found.single().layerId)
         assertEquals(
-            "The accent line of \"headline\" has contrast ${one(ratio)} to 1 against what it sits on and needs ${one(needed)}: change the accent colour or remove the accent.",
+            "The accent line of \"headline\" has contrast ${one(ratio)} to 1 against what it sits on and needs ${one(needed)}: change the accent color or remove the accent.",
             found.single().message
         )
     }

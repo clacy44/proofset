@@ -1,6 +1,6 @@
 /*
- * Snapping (contract D.4): while a layer is moved or resized its edges and centre pull to artboard edges and
- * centre lines, the safe-area edges, and the edges and centres of the other layers, within a threshold given in
+ * Snapping (contract D.4): while a layer is moved or resized its edges and center pull to artboard edges and
+ * center lines, the safe-area edges, and the edges and centers of the other layers, within a threshold given in
  * screen pixels (so the caller divides it by the zoom). Pure geometry: no DOM.
  */
 import type { Rect } from './geometry'
@@ -72,7 +72,7 @@ export function collectTargets({ artboard, safeArea, layers }: SnapSources): Sna
   return t
 }
 
-/** Which parts of the moving box take part: its left, centre and right (or top, centre and bottom). */
+/** Which parts of the moving box take part: its left, center and right (or top, center and bottom). */
 export type Anchor = 'start' | 'center' | 'end'
 
 export interface SnapOptions {
@@ -116,7 +116,7 @@ function bestOnAxis(
 }
 
 /**
- * How far to nudge a moving box so that one of its edges or its centre lands on the nearest target within the
+ * How far to nudge a moving box so that one of its edges or its center lands on the nearest target within the
  * threshold, per axis, with the guide lines of every target that now lines up with the box.
  */
 export function snapRect(

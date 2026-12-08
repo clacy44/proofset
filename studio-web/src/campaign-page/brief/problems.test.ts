@@ -97,7 +97,7 @@ describe('a problem in words, one test per kind', () => {
     expect(changedFields(a, { ...a, designMode: 'ai' })).toEqual(['templateId'])
   })
 
-  it("falls back to the server's sentence, capitalised, for a kind it does not know", () => {
+  it("falls back to the server's sentence, capitalized, for a kind it does not know", () => {
     const odd = {
       field: 'message',
       kind: 'locked',

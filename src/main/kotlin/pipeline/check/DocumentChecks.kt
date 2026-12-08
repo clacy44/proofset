@@ -165,7 +165,7 @@ internal fun fontFallback(input: CheckInput): List<CheckOutcome> = input.copyLay
 
 // ---- geometry: overflow and safe area
 
-/** [box] turned by [layer]'s rotation about the centre of the layer's box: the box that holds the turned corners. */
+/** [box] turned by [layer]'s rotation about the center of the layer's box: the box that holds the turned corners. */
 internal fun turnedBounds(box: Box, layer: Layer): Box {
     if (layer.rotation == 0.0) return box
     val cx = layer.x + layer.width / 2
@@ -287,10 +287,10 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
 }
 
 /**
- * Warns when most of a logo cannot be seen on the flat colour under it (a panel or the page): the share of the logo's own opaque pixels that
- * stand out from that colour by at least the contrast ratio the logo ink check names (MIN_INK_CONTRAST in render/LogoReadability.kt) is at most half.
+ * Warns when most of a logo cannot be seen on the flat color under it (a panel or the page): the share of the logo's own opaque pixels that
+ * stand out from that color by at least the contrast ratio the logo ink check names (MIN_INK_CONTRAST in render/LogoReadability.kt) is at most half.
  * A logo with a background of its own is always readable. A logo over a picture or a gradient, one drawn from a file the kit does not describe,
- * and a kit whose logo colours are not known are not measured, and give no outcome: there is no flat ground, or no ink, to measure against.
+ * and a kit whose logo colors are not known are not measured, and give no outcome: there is no flat ground, or no ink, to measure against.
  */
 internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
     val tokens = input.ctx.tokens
@@ -304,7 +304,7 @@ internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
     val unreadable = measured.filter { (_, seen) -> seen < MIN_SEEN_SHARE }.map { (layer, seen) ->
         CheckOutcome(
             "logo_readable", Status.WARNING,
-            "The logo is drawn in nearly the same colour as what it sits on, so most of it cannot be seen: put it on a plate, use a logo version that shows, or change the colour behind it.",
+            "The logo is drawn in nearly the same color as what it sits on, so most of it cannot be seen: put it on a plate, use a logo version that shows, or change the color behind it.",
             layer.id, measured = "${(seen * 100).format(0)} percent of the logo shows", limit = "more than ${(MIN_SEEN_SHARE * 100).format(0)} percent",
         )
     }
@@ -313,7 +313,7 @@ internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
 
 // ---- contrast
 
-/** The mean colour of the opaque pixels of [image] inside [box], or null when none of its pixels are inside the image. */
+/** The mean color of the opaque pixels of [image] inside [box], or null when none of its pixels are inside the image. */
 internal fun meanColor(image: BufferedImage, box: Box): Color? {
     val x0 = max(0, floor(box.x).toInt())
     val y0 = max(0, floor(box.y).toInt())
@@ -336,12 +336,12 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
     return Color((red / count).toInt(), (green / count).toInt(), (blue / count).toInt())
 }
 
-// The colour a button or badge's own fill gives the text to sit on, or null when it has no fill that shows: none at all, or one that
+// The color a button or badge's own fill gives the text to sit on, or null when it has no fill that shows: none at all, or one that
 // is fully transparent. The caller then measures against the picture behind it.
 private fun fillColor(fill: Fill?, input: CheckInput): Color? = when (fill) {
     null -> null
     is SolidFill -> resolveColor(fill.color, input.ctx.tokens).takeIf { it.alpha > 0 }
-    // A gradient has no single colour; its stops averaged give the one the text is judged against.
+    // A gradient has no single color; its stops averaged give the one the text is judged against.
     is LinearFill -> fill.stops.filter { it.opacity > 0.0 }.map { resolveColor(it.color, input.ctx.tokens) }.filter { it.alpha > 0 }
         .takeIf { it.isNotEmpty() }?.let { colors ->
             Color(colors.sumOf { it.red } / colors.size, colors.sumOf { it.green } / colors.size, colors.sumOf { it.blue } / colors.size)
@@ -382,12 +382,12 @@ private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? 
     else CheckOutcome(
         "text_contrast", Status.WARNING,
         "The text of ${label(layer)} has contrast ${ratio.format()} to 1 against what it sits on and needs ${needed.format()}: " +
-            "change its colour or put it on a panel.",
+            "change its color or put it on a panel.",
         layer.id, measured = "${ratio.format()} to 1", limit = "${needed.format()} to 1",
     )
 }
 
-/** The second outcome of a text whose accent line is drawn: the accent colour against what the text sits on, by the rule the text itself is held to. */
+/** The second outcome of a text whose accent line is drawn: the accent color against what the text sits on, by the rule the text itself is held to. */
 private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? {
     val accent = (layer as? TextLayer)?.accent ?: return null
     val m = input.metrics(layer) ?: return null
@@ -399,7 +399,7 @@ private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome
     return if (ratio >= needed) null
     else CheckOutcome(
         "text_contrast", Status.WARNING,
-        "The accent line of ${label(layer)} has contrast ${ratio.format()} to 1 against what it sits on and needs ${needed.format()}: change the accent colour or remove the accent.",
+        "The accent line of ${label(layer)} has contrast ${ratio.format()} to 1 against what it sits on and needs ${needed.format()}: change the accent color or remove the accent.",
         layer.id, measured = "${ratio.format()} to 1", limit = "${needed.format()} to 1",
     )
 }

@@ -104,7 +104,7 @@ class SwitchRebuildTest {
         badge()
     )
 
-    /** Another design: panel-2 over the picture, the headline moved and other colours. */
+    /** Another design: panel-2 over the picture, the headline moved and other colors. */
     private fun over(templateId: String = "design-b") = document(
         templateId,
         shape("background", fill = "#AAAAAA"),
@@ -198,7 +198,7 @@ class SwitchRebuildTest {
     }
 
     @Test
-    fun `a layer of the person goes directly above the slot layer that was below it, or above the background, and keeps its order among its neighbours`() {
+    fun `a layer of the person goes directly above the slot layer that was below it, or above the background, and keeps its order among its neighbors`() {
         val first = own("sticker-1")
         val second = own("sticker-2")
         val third = own("sticker-3")
@@ -485,7 +485,7 @@ class SwitchRebuildTest {
         assertEquals(
             SolidFill("#FF0000"),
             (merged.layer("badge") as BadgeLayer).fill,
-            "the badge colour is the design's once its override is cleared"
+            "the badge color is the design's once its override is cleared"
         )
         assertEquals(listOf("background", "panel-1", "hero", "panel-2", "headline", "badge"), merged.ids())
         assertValid(merged)

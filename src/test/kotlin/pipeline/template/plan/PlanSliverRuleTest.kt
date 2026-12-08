@@ -215,14 +215,14 @@ class PlanSliverRuleTest {
 
     private val tokens = migasol.tokens
 
-    private fun background(colour: String) = shapeLayer(
+    private fun background(color: String) = shapeLayer(
         "background",
         ShapeKind.RECT,
         0.0,
         0.0,
         200.0,
         200.0,
-        fill = solid(colour)
+        fill = solid(color)
     ).copy(slot = "background")
 
     private fun regions(vararg layers: io.github.clacy44.creative.pipeline.document.Layer): List<Region> = regionMap(
@@ -232,19 +232,19 @@ class PlanSliverRuleTest {
     )
 
     @Test
-    fun `two touching fills of one colour that are both opaque are one region, and a fill of another colour, or not fully opaque, is a region of its own`() {
+    fun `two touching fills of one color that are both opaque are one region, and a fill of another color, or not fully opaque, is a region of its own`() {
         val ground = background("#112233")
         val same = shapeLayer("panel-1", ShapeKind.RECT, 0.0, 100.0, 120.0, 100.0, fill = solid("#112233"))
         assertEquals(
             listOf("the background"),
             regions(ground, same).map { it.what },
-            "a panel in the background's colour is part of the background"
+            "a panel in the background's color is part of the background"
         )
         assertEquals(listOf(40_000), regions(ground, same).map { it.points }, "the one region is the whole artboard")
         assertEquals(
             listOf("the background", "panel 1"),
             regions(ground, same.copy(fill = solid("#112234"))).map { it.what }.sortedBy { it != "the background" },
-            "another colour, even by one step, is another region"
+            "another color, even by one step, is another region"
         )
         assertEquals(
             listOf("the background", "panel 1"),
@@ -255,7 +255,7 @@ class PlanSliverRuleTest {
         assertEquals(
             1,
             regions(ground, same, apart).size,
-            "two panels of the background's colour and the background are one region"
+            "two panels of the background's color and the background are one region"
         )
     }
 
@@ -536,7 +536,7 @@ class PlanSliverRuleTest {
 
     /**
      * The plan with, in tall and portrait, the slantUp panels replaced by one [shape] over the photograph's first rows,
-     * [rows] high and as wide as the artboard, in the block's colour.
+     * [rows] high and as wide as the artboard, in the block's color.
      */
     private fun withCornerOverFirstRows(shape: PanelShape, rows: Int): LayoutPlan = listOf(
         AspectClass.TALL,
@@ -580,7 +580,7 @@ class PlanSliverRuleTest {
     }
 
     @Test
-    fun `the same plan with one cornerTopLeft in the block's colour over the photograph's first rows in place of the slantUp panels gives no picture-rule sentence in tall and portrait`() {
+    fun `the same plan with one cornerTopLeft in the block's color over the photograph's first rows in place of the slantUp panels gives no picture-rule sentence in tall and portrait`() {
         val mended = withCornerOverFirstRows(PanelShape.CORNER_TOP_LEFT, 2)
         assertEquals(emptyList(), checkPlan(mended))
         assertEquals(
@@ -658,11 +658,11 @@ class PlanSliverRuleTest {
     // ---- the small shapes of a texture mark ----
 
     /**
-     * A filled rect of [colour] in a document 200 points on a side; [slot] says whether it is a small shape of a mark
+     * A filled rect of [color] in a document 200 points on a side; [slot] says whether it is a small shape of a mark
      * (PlanMarks.kt) or a panel of the plan.
      */
-    private fun block(slot: String, x: Double, y: Double, w: Double, h: Double, colour: String = "#445566") =
-        shapeLayer(slot, ShapeKind.RECT, x, y, w, h, fill = solid(colour)).copy(slot = slot)
+    private fun block(slot: String, x: Double, y: Double, w: Double, h: Double, color: String = "#445566") =
+        shapeLayer(slot, ShapeKind.RECT, x, y, w, h, fill = solid(color)).copy(slot = slot)
 
     /**
      * Two walls 10 points thick with 4 points of the background between them, closed at both ends by a bar: a pocket of

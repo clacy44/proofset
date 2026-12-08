@@ -136,7 +136,7 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
         hero.stroke?.let { checkColor("$where hero", it.color); length("$where hero stroke", it.width) }
         if (hero.tone.amount !in 0..100) add("$where hero: the tone's amount must be 0 to 100")
         if (hero.tone.mode == ToneMode.TINTED && hero.tone.tint == null) add(
-            "$where hero: a tinted tone needs a tint colour"
+            "$where hero: a tinted tone needs a tint color"
         )
         hero.tone.tint?.let { checkColor("$where hero tone", it) }
     }
@@ -169,7 +169,7 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
             checkColor(at, item.style.color)
             item.style.accent?.let { accent ->
                 if (item.slot != "headline") add("$at: only the headline may carry an accent")
-                if (accent.colors.isEmpty()) add("$at accent: at least one colour is needed")
+                if (accent.colors.isEmpty()) add("$at accent: at least one color is needed")
                 accent.colors.forEach { checkColor("$at accent", it) }
                 checkColor("$at accent ground", accent.on)
             }

@@ -94,7 +94,7 @@ class KeyFile(
     path: Path,
     private val move: (from: Path, to: Path) -> Unit = ::replaceFile
 ) {
-    /** The file, as an absolute and normalised path. */
+    /** The file, as an absolute and normalized path. */
     val path: Path = path.toAbsolutePath().normalize()
 
     /** What the file sets, as the start reads it (nothing when it does not exist). */

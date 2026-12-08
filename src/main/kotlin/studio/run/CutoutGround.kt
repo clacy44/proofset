@@ -42,7 +42,7 @@ internal fun flatOnWhite(argb: Int): Int {
     return (over((argb shr 16) and 0xFF) shl 16) or (over((argb shr 8) and 0xFF) shl 8) or over(argb and 0xFF)
 }
 
-/** The largest difference in one colour channel, the measure [measurePicture] uses. */
+/** The largest difference in one color channel, the measure [measurePicture] uses. */
 internal fun distance(a: Int, b: Int): Int =
     max(
         abs(((a shr 16) and 0xFF) - ((b shr 16) and 0xFF)),
@@ -72,7 +72,7 @@ internal fun spreadOfBorder(rgb: IntArray, w: Int, h: Int, ground: Int): Int {
 }
 
 /**
- * Breadth-first search from [queue]'s first [seeded] entries over the four neighbours; a pixel joins [member] from a
+ * Breadth-first search from [queue]'s first [seeded] entries over the four neighbors; a pixel joins [member] from a
  * pixel already in it when [joins] (the pixel, the pixel it joins from) says so. Returns nothing: [member] is the
  * answer.
  */
@@ -104,7 +104,7 @@ internal inline fun flood(
 
 /**
  * The ground: what the outermost pixels reach through pixels within [limit] of [ground], without a step between
- * neighbours of more than [STEP_LIMIT].
+ * neighbors of more than [STEP_LIMIT].
  */
 internal fun groundRegion(rgb: IntArray, w: Int, h: Int, ground: Int, limit: Int): BooleanArray {
     val member = BooleanArray(rgb.size)
@@ -125,7 +125,7 @@ internal fun groundRegion(rgb: IntArray, w: Int, h: Int, ground: Int, limit: Int
 
 /**
  * Adds to [removed] the cast shadow of the product: from the ground outwards, below the row [fromRow] (the middle of
- * the product), pixels that are a darker shade of [ground] and do not step away from their neighbour.
+ * the product), pixels that are a darker shade of [ground] and do not step away from their neighbor.
  */
 internal fun shadowRegion(rgb: IntArray, w: Int, h: Int, ground: Int, removed: BooleanArray, fromRow: Double) {
     val queue = IntArray(rgb.size)
@@ -158,8 +158,8 @@ private class ShadeOf(private val ground: Int) {
 
 /**
  * The alpha of every pixel: 0 for the removed ground and shadow, 1 for what is far from them, and for a pixel within
- * [EDGE_REACH] of them how far its colour is from the removed pixels around it. The mean of those pixels is kept in
- * [under] for each soft pixel, to take it out of the colour. A soft pixel that is brighter than the ground and no
+ * [EDGE_REACH] of them how far its color is from the removed pixels around it. The mean of those pixels is kept in
+ * [under] for each soft pixel, to take it out of the color. A soft pixel that is brighter than the ground and no
  * further from it than [limit] is the light ring of a sharpened photograph and gets 0.
  */
 internal fun softEdge(
@@ -192,7 +192,7 @@ internal fun softEdge(
         }
         val mean = ((r.toDouble() / count).roundToInt() shl 16) or ((g.toDouble() / count).roundToInt() shl 8) or (b.toDouble() / count).roundToInt()
         under[p] = mean
-        // A soft pixel within [limit] of the ground and brighter than it in every colour cannot be a mix of the ground
+        // A soft pixel within [limit] of the ground and brighter than it in every color cannot be a mix of the ground
         // and the product: it is the light ring a sharpened photograph has.
         val ring = distance(rgb[p], mean) <= limit && brighterThan(rgb[p], mean)
         alpha[p] = if (ring) 0f else ((distance(rgb[p], mean) - EDGE_DEAD_ZONE) / EDGE_RAMP).toFloat().coerceIn(0f, 1f)
@@ -223,7 +223,7 @@ internal fun dilated(set: BooleanArray, w: Int, h: Int, reach: Int): BooleanArra
  * Keeps the one thing the picture shows: the 8-connected groups of solid pixels smaller than [SPECKLE_SHARE] of the
  * largest are dropped (with the soft pixels that only they carried). Returns false when the largest group holds less
  * than [MAIN_SHARE] of what remains: the picture shows more than one thing. A picture with no solid pixel at all
- * returns true and is left for the caller's box check. When [solid] is given (a key colour), it says which pixels count
+ * returns true and is left for the caller's box check. When [solid] is given (a key color), it says which pixels count
  * as solid: those solid before the edge mend that are still shown, and see-through glass.
  */
 internal fun keepMainThing(alpha: FloatArray, w: Int, h: Int, solid: BooleanArray? = null): Boolean {

@@ -1,6 +1,6 @@
 /*
  * Crop mode (contract I.4, B.1). Entering it shows the whole picture, dimmed, round the layer's window; dragging moves
- * the focus (the point of the picture that sits at the centre of the window); the slider or the wheel zooms, 1 to 8.
+ * the focus (the point of the picture that sits at the center of the window); the slider or the wheel zooms, 1 to 8.
  * Enter or "Done" keeps the crop as ONE undo step, Esc puts it back.
  *
  * The crop is a drag that stays open: crop mode opens a gesture on the session and every change is a preview of it,
@@ -9,7 +9,7 @@
  * flight, one every 120 ms, a last one on release), so it is already there when crop mode ends.
  *
  * The geometry is the server's (B.1): the picture is scaled to cover the box, then by the zoom; the point
- * (focusX, focusY) of the picture goes to the centre of the box; the offset is then held so that no part of the box
+ * (focusX, focusY) of the picture goes to the center of the box; the offset is then held so that no part of the box
  * is empty. The functions at the top are that geometry, with no screen.
  */
 import { useSyncExternalStore } from 'react'
@@ -84,7 +84,7 @@ export function dragCrop(box: Size, image: Size, start: Crop, dx: number, dy: nu
   })
 }
 
-/** A new zoom that keeps the picture point under an anchor (box pixels; the centre when omitted) where it is. */
+/** A new zoom that keeps the picture point under an anchor (box pixels; the center when omitted) where it is. */
 export function zoomCrop(box: Size, image: Size, crop: Crop, zoom: number, anchor?: { x: number; y: number }): Crop {
   const before = cropGeometry(box, image, crop)
   const next = clampZoom(zoom)
@@ -309,7 +309,7 @@ export class CropController {
     )
   }
 
-  /** The zoom of the slider; the picture point at the centre stays there. */
+  /** The zoom of the slider; the picture point at the center stays there. */
   setZoom(zoom: number, anchor?: { x: number; y: number }): void {
     const layer = this.layer()
     const image = this.state.image
@@ -317,7 +317,7 @@ export class CropController {
     this.write(zoomCrop(layer, image, layer.crop, zoom, anchor))
   }
 
-  /** Back to the whole picture, centred. */
+  /** Back to the whole picture, centered. */
   reset(): void {
     const layer = this.layer()
     if (!layer) return

@@ -212,7 +212,7 @@
 .tally .bad b {
   color: var(--block);
 }
-/* A state of the review screen's segmented control: its word, then its count, in the colour its badge has. A zero has no colour. */
+/* A state of the review screen's segmented control: its word, then its count, in the color its badge has. A zero has no color. */
 .tally .tl-block,
 .tally .tl-block b {
   color: var(--block);

@@ -53,7 +53,7 @@ private fun studioContent(brand: ExampleBrand, product: Product, locale: String,
         CreativeContent(
             productId = product.id, locale = locale, headline = if (spanish) "Dale un toque dorado a tus mañanas" else "Make mornings golden",
             eyebrow = if (spanish) "Nuevo en México" else "New in Mexico",
-            subheadline = if (spanish) "Tus favoritos del desayuno, listos en minutos." else "Breakfast favourites, ready in minutes.",
+            subheadline = if (spanish) "Tus favoritos del desayuno, listos en minutos." else "Breakfast favorites, ready in minutes.",
             cta = adCopy.cta, legal = adCopy.legal, badge = listOf(if (spanish) "Nuevo" else "New")
         )
     }

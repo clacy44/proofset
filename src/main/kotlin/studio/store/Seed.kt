@@ -257,7 +257,7 @@ private fun goldenMorningsSeed(examples: Path): CampaignSeed {
                 copy = mapOf(
                     "en" to CampaignCopy(
                         eyebrow = "New in Mexico",
-                        subheadline = "Breakfast favourites, ready in minutes.",
+                        subheadline = "Breakfast favorites, ready in minutes.",
                         cta = "Find a store",
                         legal = "MigaSol is a fictional brand created for this demonstration.",
                         badge = listOf("New")

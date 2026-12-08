@@ -118,7 +118,7 @@ class PlanProofTest {
     }
 
     @Test
-    fun `every fault is filed under the shape of its size, and the wide and strip sizes under landscape, whose colours their banners take`() = runBlocking {
+    fun `every fault is filed under the shape of its size, and the wide and strip sizes under landscape, whose colors their banners take`() = runBlocking {
         val plan = basePlan.withShape(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.BOTTOM_LEFT, LogoSize.LARGE)) }
         val base = proofCampaignOf(larkwell)
         val required = ProofCampaign(

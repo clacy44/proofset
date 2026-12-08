@@ -2,8 +2,8 @@
  * The design tokens and base styles of the application.
  *
  * Warm paper and ink with one vermilion accent, in a plain component language: hairlines, boxed inputs, small
- * radii, and a soft shadow only under creative previews. Every colour, type size and space used by a component
- * comes from a variable in this file; a component stylesheet never writes a literal colour.
+ * radii, and a soft shadow only under creative previews. Every color, type size and space used by a component
+ * comes from a variable in this file; a component stylesheet never writes a literal color.
  */
 
 /* Self-hosted type, bundled by Vite from the @fontsource packages (no request leaves the machine). */
@@ -45,7 +45,7 @@
   --vm-t: rgb(var(--vm-rgb) / 0.09);
   --on-vm: #ffffff;
 
-  /* ---- status: a colour, an icon and a word. Every text colour is 4.5:1 or better on paper, panel and its tint ---- */
+  /* ---- status: a color, an icon and a word. Every text color is 4.5:1 or better on paper, panel and its tint ---- */
   --ok: #2a7449; /* approved, complete, ready */
   --ok-tint: #e4f0e7;
   --warn: #8f5e06; /* warning */

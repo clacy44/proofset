@@ -94,7 +94,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         shell.children.forEach { it.setBounds(bounds) }
     }
 
-    /** Shows the window with [message] on the page's paper colour, until the page has loaded. */
+    /** Shows the window with [message] on the page's paper color, until the page has loaded. */
     fun showStart(message: String) {
         val screen = Composite(shell, SWT.NONE)
         screen.background = paper

@@ -26,10 +26,10 @@ describe('crop geometry (contract B.1)', () => {
     expect(z.height).toBeCloseTo(1000)
   })
 
-  it('puts the focus at the centre of the box and holds the offset so no part of the box is empty', () => {
-    const centred = cropGeometry(BOX, IMG, DEFAULT_CROP)
-    expect(centred.x).toBeCloseTo(-250)
-    expect(centred.y).toBeCloseTo(0)
+  it('puts the focus at the center of the box and holds the offset so no part of the box is empty', () => {
+    const centered = cropGeometry(BOX, IMG, DEFAULT_CROP)
+    expect(centered.x).toBeCloseTo(-250)
+    expect(centered.y).toBeCloseTo(0)
     // A focus near the left edge cannot pull the picture past the box's left edge.
     expect(cropGeometry(BOX, IMG, { focusX: 0, focusY: 0.5, zoom: 1 }).x).toBe(0)
     expect(cropGeometry(BOX, IMG, { focusX: 1, focusY: 0.5, zoom: 1 }).x).toBeCloseTo(-500)
@@ -82,7 +82,7 @@ describe('moving and zooming the crop', () => {
     expect(next.zoom).toBe(3)
   })
 
-  it('zooms about the centre by default, and never past the limits', () => {
+  it('zooms about the center by default, and never past the limits', () => {
     const start = { focusX: 0.3, focusY: 0.4, zoom: 2 }
     const next = zoomCrop(BOX, IMG, start, 4)
     expect(next.focusX).toBeCloseTo(0.3)

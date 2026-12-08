@@ -1,4 +1,4 @@
-import { listCampaignTemplates } from '../api/catalogues'
+import { listCampaignTemplates } from '../api/catalogs'
 import { listLayouts } from '../api/layouts'
 import type { LayoutList, TemplateInfo } from '../api/types'
 import { useLoad, type Loaded } from '../shared/useLoad'

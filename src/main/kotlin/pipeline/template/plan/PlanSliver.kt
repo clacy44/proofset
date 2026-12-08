@@ -170,8 +170,8 @@ private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: 
     val hero = document.layers.indexOfFirst { it is ImageLayer && it.slot in PICTURE_WINDOW_SLOTS && it.visible }
     return buildList {
         document.artboard.background?.let { ground ->
-            val colour = resolveColor(ground, tokens)
-            add(Surface("the background", if (colour.alpha == 255) colour.rgb else ground, Rectangle2D.Double(whole.x, whole.y, whole.width, whole.height), null, whole, 1.0, false))
+            val color = resolveColor(ground, tokens)
+            add(Surface("the background", if (color.alpha == 255) color.rgb else ground, Rectangle2D.Double(whole.x, whole.y, whole.width, whole.height), null, whole, 1.0, false))
         }
         document.layers.forEachIndexed { index, layer ->
             when {
@@ -180,9 +180,9 @@ private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: 
                 index == hero && window != null ->
                     add(Surface("the photograph", layer, window.mask ?: Rectangle2D.Double(window.window.x, window.window.y, window.window.width, window.window.height), null, window.window, 1.0, false))
                 layer is ShapeLayer && layer.fill != null && layer.opacity > 0.0 -> {
-                    // Two fills of one flat colour that are both opaque are one region, whatever layers they are: a
-                    // slant in the background's colour is part of the background.
-                    val flat = flatColour(layer.fill, tokens)?.takeIf { layer.opacity >= 1.0 }
+                    // Two fills of one flat color that are both opaque are one region, whatever layers they are: a
+                    // slant in the background's color is part of the background.
+                    val flat = flatColor(layer.fill, tokens)?.takeIf { layer.opacity >= 1.0 }
                     val name = if (layer.slot == "background") "the background" else nameOf(layer)
                     add(
                         Surface(
@@ -202,7 +202,7 @@ private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: 
 }
 
 /**
- * The connected regions (four neighbours) of the map of [surfaces] over a [width] by [height] artboard, sampled with a
+ * The connected regions (four neighbors) of the map of [surfaces] over a [width] by [height] artboard, sampled with a
  * short side of [PICTURE_MAP_SIDE] points: each point belongs to the topmost surface that shows there, and two surfaces
  * with one key are one region where they touch. A region's thickness is twice the distance from its deepest point to
  * the nearest point outside it (the artboard's edge counts as outside), less half a point, as a share of the short

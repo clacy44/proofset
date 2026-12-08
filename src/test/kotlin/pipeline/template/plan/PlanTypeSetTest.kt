@@ -156,7 +156,7 @@ class PlanTypeSetTest {
                         now.style.lineHeight,
                         "$where ${was.slot} line height"
                     )
-                    assertEquals(was.style.color, now.style.color, "$where ${was.slot} colour")
+                    assertEquals(was.style.color, now.style.color, "$where ${was.slot} color")
                     assertEquals(was.style.maxLines, now.style.maxLines, "$where ${was.slot} lines")
                     assertEquals(was.cta, now.cta, "$where ${was.slot} button")
                     val by = when (was.slot) { "eyebrow" -> factor.eyebrow; "headline" -> factor.headline; else -> 1.0 }

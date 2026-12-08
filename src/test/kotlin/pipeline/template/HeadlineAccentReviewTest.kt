@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 
 private val accentCandidates = listOf("brand:accent", "brand:secondary")
 
-/** [template] with its headline asking for [line]: the brand's accent, then its secondary colour, on [ground]. */
+/** [template] with its headline asking for [line]: the brand's accent, then its secondary color, on [ground]. */
 private fun Template.withAccentOn(line: AccentLine, ground: String): Template = copy(
     layouts = layouts.mapValues { (_, layout) ->
         layout.copy(stacks = layout.stacks.map { stack ->
@@ -58,21 +58,21 @@ private fun accentLineOutcomes(outcomes: List<CheckOutcome>) = outcomes.filter {
  */
 class HeadlineAccentReviewTest {
     @Test
-    fun `an accent line on the primary colour is the brand's accent colour, and the review has no warning about it`() {
+    fun `an accent line on the primary color is the brand's accent color, and the review has no warning about it`() {
         val document = buildFor(builtInTemplate("diagonal")!!.withAccentOn(AccentLine.LAST, "brand:primary"))
         assertEquals(TextAccent(AccentLine.LAST, "brand:accent"), headlineOfBuilt(document).accent)
         assertTrue(accentLineOutcomes(contrastOutcomes(document)).isEmpty())
     }
 
     @Test
-    fun `an accent line on the surface colour is the brand's secondary colour, and the review has no warning about it`() {
+    fun `an accent line on the surface color is the brand's secondary color, and the review has no warning about it`() {
         val document = buildFor(builtInTemplate("arch")!!.withAccentOn(AccentLine.LAST, "brand:surface"))
         assertEquals(TextAccent(AccentLine.LAST, "brand:secondary"), headlineOfBuilt(document).accent)
         assertTrue(accentLineOutcomes(contrastOutcomes(document)).isEmpty())
     }
 
     @Test
-    fun `where neither colour stands out the headline has no accent, and the review says what it says of the plain build`() {
+    fun `where neither color stands out the headline has no accent, and the review says what it says of the plain build`() {
         val plain = builtInTemplate("arch")!!
         val document = buildFor(plain.withAccentOn(AccentLine.LAST, "brand:accent"))
         assertNull(headlineOfBuilt(document).accent)

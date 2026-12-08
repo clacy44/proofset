@@ -35,8 +35,8 @@ private val grounds = listOf(Role.PRIMARY, Role.ACCENT, Role.SURFACE, Role.INK)
 
 private val buttons = listOf(FillRole.PRIMARY, FillRole.ACCENT)
 
-/** The ground and the button colour each family draws its own wide and strip in. */
-private val ownColours = mapOf(
+/** The ground and the button color each family draws its own wide and strip in. */
+private val ownColors = mapOf(
     "diagonal" to (Role.PRIMARY to FillRole.ACCENT),
     "orbit" to (Role.SURFACE to FillRole.PRIMARY),
     "arch" to (Role.SURFACE to FillRole.ACCENT),
@@ -44,11 +44,11 @@ private val ownColours = mapOf(
 )
 
 /**
- * Every ground and button colour a landscape may pair, with the family's own pair left out: a button in the text column
- * is never the colour it sits on; a button with its own area is covered by the test below.
+ * Every ground and button color a landscape may pair, with the family's own pair left out: a button in the text column
+ * is never the color it sits on; a button with its own area is covered by the test below.
  */
-private fun recolourings(family: String): List<Pair<Role, FillRole>> =
-    grounds.flatMap { ground -> buttons.map { ground to it } }.filter { (ground, button) -> ground != button.toRole() && ground to button != ownColours.getValue(family) }
+private fun recolorings(family: String): List<Pair<Role, FillRole>> =
+    grounds.flatMap { ground -> buttons.map { ground to it } }.filter { (ground, button) -> ground != button.toRole() && ground to button != ownColors.getValue(family) }
 
 private fun FillRole.toRole() = if (this == FillRole.PRIMARY) Role.PRIMARY else Role.ACCENT
 
@@ -59,7 +59,7 @@ private fun textOn(role: Role) = when (role) {
     Role.ACCENT -> "brand:onAccent"
     Role.SURFACE -> "brand:ink"
     Role.INK -> "brand:surface"
-    Role.SECONDARY -> error("no text colour")
+    Role.SECONDARY -> error("no text color")
 }
 
 /**
@@ -83,7 +83,7 @@ private fun familyLayout(family: String, shape: AspectClass): ClassLayout = chec
     .layouts
     .getValue(shape)
 
-private fun ClassLayout.colours(): List<String> = buildList {
+private fun ClassLayout.colors(): List<String> = buildList {
     add(background)
     for (shape in shapes) {
         shape.fill?.color?.let { add(it) }
@@ -95,7 +95,7 @@ private fun ClassLayout.colours(): List<String> = buildList {
 @Tag("slow")
 class PlanBannerTest {
     @Test
-    fun `a landscape on the family's own ground with the family's own button colour gives the family's own layout object, in every built-in plan`() {
+    fun `a landscape on the family's own ground with the family's own button color gives the family's own layout object, in every built-in plan`() {
         for (family in planFamilyIds) for (shape in bannerShapes) {
             val plan = checkNotNull(builtInPlan(family))
             val own = familyLayout(family, shape)
@@ -105,16 +105,16 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `the family's own pair of ground and button colour gives the family's own layout in every wide and strip, and every other pair gives a different one`() {
+    fun `the family's own pair of ground and button color gives the family's own layout in every wide and strip, and every other pair gives a different one`() {
         for (family in planFamilyIds) {
-            val (ground, button) = ownColours.getValue(family)
+            val (ground, button) = ownColors.getValue(family)
             val template = compiled(planOn(family, ground, button))
             for (shape in bannerShapes) assertOwnWithPicture(
                 familyLayout(family, shape),
                 template.layouts.getValue(shape),
                 "$family ${shape.word}"
             )
-            for ((otherGround, otherButton) in recolourings(family)) {
+            for ((otherGround, otherButton) in recolorings(family)) {
                 for (shape in bannerShapes) assertNotEquals(
                     familyLayout(family, shape),
                     compiled(planOn(family, otherGround, otherButton)).layouts.getValue(shape),
@@ -125,7 +125,7 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `a plan with the family's colours compiles its wide and strip layouts to the same text as the family's, whatever else the plan writes`() {
+    fun `a plan with the family's colors compiles its wide and strip layouts to the same text as the family's, whatever else the plan writes`() {
         val plan = checkNotNull(builtInPlan("orbit")).withShape(AspectClass.LANDSCAPE) { it.copy(badge = null, text = it.text.copy(align = TextAlign.CENTER)) }
         val template = compiled(plan)
         for (shape in bannerShapes) assertOwnWithPicture(
@@ -136,8 +136,8 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `the ground behind the landscape's words becomes the background of the wide and strip, and every word on it takes the text colour of that ground`() {
-        for (family in planFamilyIds) for ((ground, button) in recolourings(family)) {
+    fun `the ground behind the landscape's words becomes the background of the wide and strip, and every word on it takes the text color of that ground`() {
+        for (family in planFamilyIds) for ((ground, button) in recolorings(family)) {
             val template = compiled(planOn(family, ground, button))
             for (shape in bannerShapes) {
                 val layout = template.layouts.getValue(shape)
@@ -158,8 +158,8 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `the shapes the family draws on its own ground take the new ground, and the others the button colour, in every family`() {
-        for (family in planFamilyIds) for ((ground, button) in recolourings(family)) {
+    fun `the shapes the family draws on its own ground take the new ground, and the others the button color, in every family`() {
+        for (family in planFamilyIds) for ((ground, button) in recolorings(family)) {
             val template = compiled(planOn(family, ground, button))
             for (shape in bannerShapes) {
                 val own = familyLayout(family, shape)
@@ -168,7 +168,7 @@ class PlanBannerTest {
                 val where = "$family ${shape.word} on ${ground.name.lowercase()} with a ${button.name.lowercase()} button"
                 assertEquals(own.shapes.size, layout.shapes.size, where)
                 own.shapes.zip(layout.shapes).forEach { (before, after) ->
-                    fun expected(colour: String) = if (colour == own2) brandRef(ground) else brandRef(button.toRole())
+                    fun expected(color: String) = if (color == own2) brandRef(ground) else brandRef(button.toRole())
                     assertEquals(before.fill?.color?.let(::expected), after.fill?.color, "$where ${before.slot} fill")
                     assertEquals(
                         before.fill?.gradient?.stops?.map { expected(it.color) },
@@ -192,16 +192,16 @@ class PlanBannerTest {
                     "$where picture outline"
                 )
                 assertTrue(
-                    layout.colours().all { it == brandRef(ground) || it == brandRef(button.toRole()) },
-                    "$where colours ${layout.colours()}"
+                    layout.colors().all { it == brandRef(ground) || it == brandRef(button.toRole()) },
+                    "$where colors ${layout.colors()}"
                 )
             }
         }
     }
 
     @Test
-    fun `the recoloured wide and strip keep every box, size, weight, shape, point and the drop order of the family's layout`() {
-        for (family in planFamilyIds) for ((ground, button) in recolourings(family)) {
+    fun `the recolored wide and strip keep every box, size, weight, shape, point and the drop order of the family's layout`() {
+        for (family in planFamilyIds) for ((ground, button) in recolorings(family)) {
             val template = compiled(planOn(family, ground, button))
             for (shape in bannerShapes) {
                 val own = familyLayout(family, shape)
@@ -226,23 +226,23 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `the badge of a recoloured wide takes the landscape badge's colour, the button's colour when there is none, and the other colour when it is the ground`() {
+    fun `the badge of a recolored wide takes the landscape badge's color, the button's color when there is none, and the other color when it is the ground`() {
         val badge = Badge(Area(9, 0, 3, 3), BadgeStyle.CIRCLE, FillRole.PRIMARY, 0)
-        // The ground is the badge's own colour: it switches to the other one, with that one's text colour.
+        // The ground is the badge's own color: it switches to the other one, with that one's text color.
         val onPrimary = compiled(planOn("diagonal", Role.PRIMARY, FillRole.ACCENT, badge))
             .layouts
             .getValue(AspectClass.WIDE)
             .badge
         assertEquals(brandRef(Role.ACCENT), assertNotNull(onPrimary).fill)
         assertEquals(textOn(Role.ACCENT), onPrimary.textColor)
-        // The badge's colour is not the ground: it keeps it.
+        // The badge's color is not the ground: it keeps it.
         val onSurface = compiled(planOn("diagonal", Role.SURFACE, FillRole.ACCENT, badge))
             .layouts
             .getValue(AspectClass.WIDE)
             .badge
         assertEquals(brandRef(Role.PRIMARY), assertNotNull(onSurface).fill)
         assertEquals(textOn(Role.PRIMARY), onSurface.textColor)
-        // No badge in the landscape: the button's colour, and none where the ground is that colour.
+        // No badge in the landscape: the button's color, and none where the ground is that color.
         val none = checkNotNull(builtInPlan("arch")).withShape(AspectClass.LANDSCAPE) { it.copy(background = Role.INK, badge = null, panels = emptyList(), picture = null, button = it.button.copy(color = FillRole.ACCENT)) }
         val ofButton = compiled(none).layouts.getValue(AspectClass.WIDE).badge
         assertEquals(brandRef(Role.ACCENT), assertNotNull(ofButton).fill)
@@ -256,7 +256,7 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `a landscape whose words sit on the secondary colour, which has no text colour, leaves the family's layout as it is`() {
+    fun `a landscape whose words sit on the secondary color, which has no text color, leaves the family's layout as it is`() {
         for (family in planFamilyIds) for (shape in bannerShapes) {
             val landscape = checkNotNull(builtInPlan(family))
                 .layouts.landscape
@@ -280,11 +280,11 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `every recoloured wide and strip passes the template checks and builds every wide and strip size with the longest copy, in both example brands and both languages, with every word of the colour of what it sits on`() = runBlocking {
+    fun `every recolored wide and strip passes the template checks and builds every wide and strip size with the longest copy, in both example brands and both languages, with every word of the color of what it sits on`() = runBlocking {
         val formats = builtInFormats().filter { aspectClassOf(it) in bannerShapes }
         assertTrue(formats.size >= 4, "the presets have ${formats.size} wide and strip sizes")
         var builds = 0
-        for (family in planFamilyIds) for ((ground, button) in recolourings(family)) {
+        for (family in planFamilyIds) for ((ground, button) in recolorings(family)) {
             val template = compiled(planOn(family, ground, button))
             assertEquals(
                 emptyList(),
@@ -316,7 +316,7 @@ class PlanBannerTest {
                         "$where ${layer.id}"
                     )
                     is ShapeLayer -> assertTrue(
-                        layer.colours().all { it == brandRef(ground) || it == brandRef(button.toRole()) },
+                        layer.colors().all { it == brandRef(ground) || it == brandRef(button.toRole()) },
                         "$where ${layer.id}"
                     )
                     else -> {}
@@ -327,7 +327,7 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `a landscape button with an area of its own in the colour of the words' ground takes the other colour in the wide and strip`() = runBlocking {
+    fun `a landscape button with an area of its own in the color of the words' ground takes the other color in the wide and strip`() = runBlocking {
         val formats = builtInFormats().filter { aspectClassOf(it) in bannerShapes }
         var builds = 0
         for (family in planFamilyIds) for (x in buttons) {
@@ -357,7 +357,7 @@ class PlanBannerTest {
                     assertEquals(textOn(rest), item.style.color, "$at button style")
                 }
                 assertEquals(own.shapes.size, layout.shapes.size, at)
-                fun expected(colour: String) = if (colour == own.background) brandRef(ground) else brandRef(rest)
+                fun expected(color: String) = if (color == own.background) brandRef(ground) else brandRef(rest)
                 own.shapes.zip(layout.shapes).forEach { (before, after) ->
                     assertEquals(before.fill?.color?.let(::expected), after.fill?.color, "$at ${before.slot} fill")
                     assertEquals(
@@ -377,8 +377,8 @@ class PlanBannerTest {
                     "$at picture outline"
                 )
                 assertTrue(
-                    layout.colours().all { it == brandRef(ground) || it == brandRef(rest) },
-                    "$at colours ${layout.colours()}"
+                    layout.colors().all { it == brandRef(ground) || it == brandRef(rest) },
+                    "$at colors ${layout.colors()}"
                 )
             }
             for (brand in listOf(migasol, larkwell)) for (locale in listOf("en", "es-MX")) for (format in formats) {
@@ -394,8 +394,8 @@ class PlanBannerTest {
     }
 
     @Test
-    fun `every recoloured wide and strip passes the proof under both example campaigns`() = runBlocking {
-        for (family in planFamilyIds) for ((ground, button) in recolourings(family)) {
+    fun `every recolored wide and strip passes the proof under both example campaigns`() = runBlocking {
+        for (family in planFamilyIds) for ((ground, button) in recolorings(family)) {
             val template = compiled(planOn(family, ground, button))
             for (brand in listOf(migasol, larkwell)) {
                 assertEquals(
@@ -407,9 +407,9 @@ class PlanBannerTest {
         }
     }
 
-    private fun roleOf(colour: String): Role = Role.entries.first { brandRef(it) == colour }
+    private fun roleOf(color: String): Role = Role.entries.first { brandRef(it) == color }
 
-    private fun ShapeLayer.colours(): List<String> = buildList {
+    private fun ShapeLayer.colors(): List<String> = buildList {
         when (val f = fill) {
             is SolidFill -> add(f.color)
             is LinearFill -> f.stops.forEach { add(it.color) }

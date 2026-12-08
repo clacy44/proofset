@@ -19,13 +19,13 @@ class FontsTest {
     ).jsonObject["fonts"]!!.jsonArray.map { it.jsonObject }
 
     @Test
-    fun `every manifest entry loads, has its licence beside it and is registered`() {
+    fun `every manifest entry loads, has its license beside it and is registered`() {
         assertTrue(manifest.size >= 12)
         val families = testFonts.families().associate { it.family to it.weights }
         for (entry in manifest) {
             val file = entry["file"]!!.jsonPrimitive.content
             FontsTest::class.java.getResourceAsStream("/fonts/$file")!!.use { Font.createFont(Font.TRUETYPE_FONT, it) }
-            assertTrue(FontsTest::class.java.getResource("/fonts/" + entry["licence"]!!.jsonPrimitive.content) != null, "licence for $file")
+            assertTrue(FontsTest::class.java.getResource("/fonts/" + entry["license"]!!.jsonPrimitive.content) != null, "license for $file")
             assertTrue(entry["weight"]!!.jsonPrimitive.content.toInt() in families.getValue(entry["family"]!!.jsonPrimitive.content))
         }
     }

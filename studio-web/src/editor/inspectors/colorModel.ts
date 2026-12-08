@@ -1,6 +1,6 @@
 /*
- * Colours, fills and strokes as the document model has them (contract B.1, B.2), without any screen: what a colour
- * reference is, how a brand token resolves, how a gradient is drawn in CSS, and the small edits the colour, fill and
+ * Colors, fills and strokes as the document model has them (contract B.1, B.2), without any screen: what a color
+ * reference is, how a brand token resolves, how a gradient is drawn in CSS, and the small edits the color, fill and
  * stroke controls make. The controls (ColorField, FillField, StrokeField) are thin shells around this file.
  */
 import type { BrandColorToken, ColorRef, Fill, GradientStop, LinearFill, SolidFill, Stroke } from '../../api/types'
@@ -32,7 +32,7 @@ export function brandRef(token: BrandColorToken): ColorRef {
 }
 
 /**
- * What a person typed as a colour, as "#RRGGBB" (or "#RRGGBBAA"), upper case; null when it is not one. The leading
+ * What a person typed as a color, as "#RRGGBB" (or "#RRGGBBAA"), upper case; null when it is not one. The leading
  * "#" is optional and three digits are expanded ("f80" is "#FF8800").
  */
 export function normalizeHex(text: string): ColorRef | null {
@@ -42,7 +42,7 @@ export function normalizeHex(text: string): ColorRef | null {
   return '#' + t.toUpperCase()
 }
 
-/** The colour as the server will draw it: a brand token through the brand's own colours, a hex as itself. */
+/** The color as the server will draw it: a brand token through the brand's own colors, a hex as itself. */
 export function resolveColor(ref: ColorRef, tokens: Readonly<Record<string, string>> | undefined): string | undefined {
   const token = tokenOf(ref)
   if (token) return tokens?.[token]?.toUpperCase()
@@ -50,9 +50,9 @@ export function resolveColor(ref: ColorRef, tokens: Readonly<Record<string, stri
 }
 
 export interface ColorDescription {
-  /** "Primary" for a brand colour, the hex for a custom one. */
+  /** "Primary" for a brand color, the hex for a custom one. */
   name: string
-  /** The colour it stands for, when known. */
+  /** The color it stands for, when known. */
   hex: string | undefined
   token: BrandColorToken | null
 }
@@ -64,7 +64,7 @@ export function describeColor(ref: ColorRef, tokens: Readonly<Record<string, str
   return { name: ref.toUpperCase(), hex, token: null }
 }
 
-/** "#RRGGBB" plus an extra opacity as a CSS colour. */
+/** "#RRGGBB" plus an extra opacity as a CSS color. */
 export function rgbaOf(hex: string, opacity = 1): string {
   const h = hex.replace('#', '')
   const r = parseInt(h.slice(0, 2), 16)
@@ -75,16 +75,16 @@ export function rgbaOf(hex: string, opacity = 1): string {
   return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a + ')'
 }
 
-/** The six digits a native colour picker understands. */
+/** The six digits a native color picker understands. */
 export function pickerValue(hex: string | undefined): string {
   return hex && HEX.test(hex) ? '#' + hex.slice(1, 7).toLowerCase() : '#000000'
 }
 
-// ---------------------------------------------------------------- recent colours
+// ---------------------------------------------------------------- recent colors
 
 export const RECENT_MAX = 8
 
-/** A colour used lately goes to the front; the list keeps each colour once and at most RECENT_MAX of them. */
+/** A color used lately goes to the front; the list keeps each color once and at most RECENT_MAX of them. */
 export function pushRecent(list: readonly string[], hex: string, max = RECENT_MAX): string[] {
   const h = hex.toUpperCase()
   return [h, ...list.filter((c) => c !== h)].slice(0, max)
@@ -98,7 +98,7 @@ export interface RecentStore {
   subscribe: (fn: () => void) => () => void
 }
 
-/** The recent colours, kept in the browser (any storage with getItem and setItem will do, for the tests). */
+/** The recent colors, kept in the browser (any storage with getItem and setItem will do, for the tests). */
 export function createRecentStore(storage: Pick<Storage, 'getItem' | 'setItem'> | undefined): RecentStore {
   const read = (): string[] => {
     try {
@@ -145,7 +145,7 @@ export function fillMode(f: Fill | undefined): FillMode {
   return f ? f.type : 'none'
 }
 
-/** The colour a fill is mostly made of: the solid colour, or the first stop. */
+/** The color a fill is mostly made of: the solid color, or the first stop. */
 export function leadColor(f: Fill | undefined, fallback: ColorRef): ColorRef {
   if (!f) return fallback
   return f.type === 'solid' ? f.color : (f.stops[0]?.color ?? fallback)
@@ -155,7 +155,7 @@ export function solidFill(color: ColorRef): SolidFill {
   return { type: 'solid', color }
 }
 
-/** A gradient that starts from a colour and fades out downwards: the usual first gradient of a scrim. */
+/** A gradient that starts from a color and fades out downwards: the usual first gradient of a scrim. */
 export function defaultLinear(color: ColorRef): LinearFill {
   return {
     type: 'linear',
@@ -167,7 +167,7 @@ export function defaultLinear(color: ColorRef): LinearFill {
   }
 }
 
-/** Switches a fill to another mode, carrying its colour over. */
+/** Switches a fill to another mode, carrying its color over. */
 export function changeMode(f: Fill | undefined, mode: FillMode, fallback: ColorRef): Fill | undefined {
   if (mode === 'none') return undefined
   if (mode === fillMode(f)) return f
@@ -177,7 +177,7 @@ export function changeMode(f: Fill | undefined, mode: FillMode, fallback: ColorR
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000
 
-/** A new stop in the widest gap, with the colour of the stop before it. */
+/** A new stop in the widest gap, with the color of the stop before it. */
 export function addStop(stops: readonly GradientStop[]): GradientStop[] {
   if (stops.length >= MAX_STOPS) return [...stops]
   let at = 0
@@ -204,7 +204,7 @@ export function removeStop(stops: readonly GradientStop[], index: number): Gradi
   return stops.filter((_, i) => i !== index)
 }
 
-/** Moves a stop, never past its neighbours (the offsets stay ascending, as the server requires). */
+/** Moves a stop, never past its neighbors (the offsets stay ascending, as the server requires). */
 export function moveStop(stops: readonly GradientStop[], index: number, offset: number): GradientStop[] {
   const lo = index > 0 ? (stops[index - 1] as GradientStop).offset : 0
   const hi = index < stops.length - 1 ? (stops[index + 1] as GradientStop).offset : 1
@@ -229,7 +229,7 @@ export function gradientCss(fill: LinearFill, tokens: Readonly<Record<string, st
 
 export const MAX_STROKE = 200
 
-/** A stroke to start from when the outline is switched on: a hairline in a colour the picture already has. */
+/** A stroke to start from when the outline is switched on: a hairline in a color the picture already has. */
 export function defaultStroke(color: ColorRef, artboardMin: number): Stroke {
   return { color, width: Math.max(1, Math.round(artboardMin * 0.004)) }
 }

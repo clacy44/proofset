@@ -60,7 +60,7 @@ class TextLayoutTest {
     }
 
     @Test
-    fun `a forced break and the line limit are honoured`() {
+    fun `a forced break and the line limit are honored`() {
         assertEquals(3, assertNotNull(layoutText("one\ntwo\nthree", font, 40.0, 1000.0)).lines.size)
         assertNull(layoutText("one\ntwo\nthree", font, 40.0, 1000.0, maxLines = 2))
     }

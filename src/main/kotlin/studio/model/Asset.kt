@@ -23,7 +23,7 @@ data class Asset(
 
 /**
  * The asset's file is a trimmed cut-out; [x], [y] are its top-left corner in the canvas it was cut from; [ground] is
- * "#RRGGBB" of the colour removed, or null when the source was already transparent.
+ * "#RRGGBB" of the color removed, or null when the source was already transparent.
  */
 @Serializable
 data class CutoutFacts(

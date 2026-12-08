@@ -6,7 +6,7 @@ import { OtherBrandsList, ReuseRow, type ReuseList, type RowState } from './Othe
 const split: ReusableLayout = {
   id: 'made-k3j9x0ab',
   name: 'Split Window',
-  idea: 'A colour panel carrying the words on the left and a tall window on the right.',
+  idea: 'A color panel carrying the words on the left and a tall window on the right.',
   brandName: 'MigaSol',
   createdAt: '2026-12-07T21:00:00Z',
   provider: 'gemini',
@@ -83,7 +83,7 @@ describe('a row of that list', () => {
     const out = row(split)
     expect(out).toContain('<b class="ob-name">Split Window</b>')
     expect(out).toContain(
-      'class="ob-idea" title="A colour panel carrying the words on the left and a tall window on the right."'
+      'class="ob-idea" title="A color panel carrying the words on the left and a tall window on the right."'
     )
     expect(out).toContain('Made for MigaSol \u00b7 Gemini \u00b7 gemini-3-pro')
     expect(out).toContain('>Use here</button>')

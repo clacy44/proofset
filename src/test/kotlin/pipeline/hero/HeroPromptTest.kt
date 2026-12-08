@@ -70,7 +70,7 @@ class HeroPromptTest {
     private val noText = "No text, lettering, logos or watermarks anywhere in the image."
     private val squareComposition =
         "The product is small in the frame, filling no more than a third of its height. " +
-            "Composition: product centred with clear space on every side, as this image may also be cropped tall or wide."
+            "Composition: product centered with clear space on every side, as this image may also be cropped tall or wide."
 
     @Test
     fun `the default template gives the original prompt word for word`() {
@@ -91,7 +91,7 @@ class HeroPromptTest {
                 "Style: bright natural light, clean background, premium product photography. " +
                 "For Active adults aged 25 to 40 who buy on-the-go drinks and snacks in Mexico. " +
                 "The product is small in the frame, filling no more than a third of its height. " +
-                "Composition: product centred with clear space on every side, as this image may also be cropped tall or wide. " +
+                "Composition: product centered with clear space on every side, as this image may also be cropped tall or wide. " +
                 "No text, lettering, logos or watermarks anywhere in the image.",
             heroPrompt(citrus, citrusBrief, citrusBrand, AspectRatio.SQUARE)
         )
@@ -141,7 +141,7 @@ class HeroPromptTest {
     }
 
     private val referenceIntro = "The attached photograph shows the product. " +
-        "Keep the product exactly as it is in that photograph: the same shape, packaging, colours and lettering."
+        "Keep the product exactly as it is in that photograph: the same shape, packaging, colors and lettering."
     private val referenceNoText = "Add no text, lettering, logos or watermarks beyond what is already on the product."
 
     @Test
@@ -284,11 +284,11 @@ class HeroPromptTest {
     }
 
     private val logoIntro = "The attached image is the brand's logo. " +
-        "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colours and proportions."
+        "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions."
     private val logoNoText = "Add no other text, lettering or watermarks."
-    private val aloneComposition = "Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, " +
-        "on a flat background of one pure colour, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
-        "no shadow, no reflection, no props and no other object. Use that colour nowhere on the product."
+    private val aloneComposition = "Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, " +
+        "on a flat background of one pure color, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
+        "no shadow, no reflection, no props and no other object. Use that color nowhere on the product."
 
     @Test
     fun `with the logo as the reference the square prompt is the logo sentence, the creative part, the composition and the closing sentence`() {

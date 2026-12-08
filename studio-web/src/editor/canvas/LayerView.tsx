@@ -14,7 +14,7 @@ export interface LayerViewProps {
 }
 
 /**
- * One layer: a div of its box size, turned about its centre, holding its server-drawn sprite (contract D.4). The
+ * One layer: a div of its box size, turned about its center, holding its server-drawn sprite (contract D.4). The
  * browser does the hit testing; a hidden layer takes no part and a locked one is transparent to the pointer. While
  * a new sprite is pending the last good one stays, stretched to the new box.
  */

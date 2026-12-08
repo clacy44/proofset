@@ -150,7 +150,7 @@ fun safeDownloadName(name: String): String {
     return cleaned.ifEmpty { "download" }.take(120)
 }
 
-/** The headers of a download: an attachment with a sanitised name, and no content sniffing. */
+/** The headers of a download: an attachment with a sanitized name, and no content sniffing. */
 fun ApplicationCall.attachment(fileName: String) {
     response.header(HttpHeaders.ContentDisposition, ContentDisposition.Attachment.withParameter(ContentDisposition.Parameters.FileName, safeDownloadName(fileName)).toString())
 }

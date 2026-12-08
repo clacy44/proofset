@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Format, FormatGroup } from '../../api/types'
-import { aspectBox, neighbourSize, pixelsOf, sizeGroups, sizeOrder, sizeSpoken } from './sizeModel'
+import { aspectBox, neighborSize, pixelsOf, sizeGroups, sizeOrder, sizeSpoken } from './sizeModel'
 
 const fmt = (id: string, group: FormatGroup, width: number, height: number): Format => ({
   id,
@@ -27,15 +27,15 @@ describe('the order of the sizes', () => {
   })
   it('walks the arrows through the groups in the order of the menu', () => {
     expect(sizeOrder(formats).map((f) => f.id)).toEqual(['sq', 'st', 'lb', 'sk'])
-    expect(neighbourSize(formats, 'sq', 1)?.id).toBe('st')
-    expect(neighbourSize(formats, 'st', 1)?.id).toBe('lb')
-    expect(neighbourSize(formats, 'lb', -1)?.id).toBe('st')
+    expect(neighborSize(formats, 'sq', 1)?.id).toBe('st')
+    expect(neighborSize(formats, 'st', 1)?.id).toBe('lb')
+    expect(neighborSize(formats, 'lb', -1)?.id).toBe('st')
   })
-  it('has no neighbour before the first or after the last size, or for a size that is not in the list', () => {
-    expect(neighbourSize(formats, 'sq', -1)).toBeUndefined()
-    expect(neighbourSize(formats, 'sk', 1)).toBeUndefined()
-    expect(neighbourSize(formats, 'gone', 1)).toBeUndefined()
-    expect(neighbourSize([], 'sq', 1)).toBeUndefined()
+  it('has no neighbor before the first or after the last size, or for a size that is not in the list', () => {
+    expect(neighborSize(formats, 'sq', -1)).toBeUndefined()
+    expect(neighborSize(formats, 'sk', 1)).toBeUndefined()
+    expect(neighborSize(formats, 'gone', 1)).toBeUndefined()
+    expect(neighborSize([], 'sq', 1)).toBeUndefined()
   })
 })
 

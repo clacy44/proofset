@@ -60,7 +60,7 @@ class PlanBrushTest {
     }
 
     @Test
-    fun `a brush is two or three ragged polygons of 3 to 16 points, in the panel's colour and opacity, named after the panel`() {
+    fun `a brush is two or three ragged polygons of 3 to 16 points, in the panel's color and opacity, named after the panel`() {
         for (area in listOf(Area(6, 0, 6, 3), Area(6, 6, 6, 6), Area(7, 2, 5, 8), Area(6, 0, 6, 6))) {
             val strokes = brush(area)
             assertTrue(strokes.size in 2..3, "$area: ${strokes.size} strokes")

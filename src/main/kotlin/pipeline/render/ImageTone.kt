@@ -7,7 +7,7 @@ import java.util.WeakHashMap
 import kotlin.math.pow
 
 /**
- * A tone with its tint colour looked up: what [toned] needs and what the cache of toned pictures is keyed by, with the
+ * A tone with its tint color looked up: what [toned] needs and what the cache of toned pictures is keyed by, with the
  * picture itself.
  */
 internal data class ResolvedTone(
@@ -17,8 +17,8 @@ internal data class ResolvedTone(
 )
 
 /**
- * The tone of [tone] against the brand's colours; null for a picture that keeps its colours. A tinted tone without a
- * tint colour reads as mono.
+ * The tone of [tone] against the brand's colors; null for a picture that keeps its colors. A tinted tone without a
+ * tint color reads as mono.
  */
 internal fun resolveTone(tone: ImageTone, tokens: BrandTokens): ResolvedTone? = when (tone.mode) {
     ToneMode.NONE -> null
@@ -28,19 +28,19 @@ internal fun resolveTone(tone: ImageTone, tokens: BrandTokens): ResolvedTone? = 
 }
 
 /**
- * The gamma that [deepLevels] darkens the greys by, and the contrast it then stretches them by around [DEEP_PIVOT] (a
- * grey of 0 to 1).
+ * The gamma that [deepLevels] darkens the grays by, and the contrast it then stretches them by around [DEEP_PIVOT] (a
+ * gray of 0 to 1).
  */
 private const val DEEP_GAMMA = 2.0
 private const val DEEP_CONTRAST = 1.4
 private const val DEEP_PIVOT = 0.45
 
 /**
- * What each grey of 0 to 255 becomes in a deep tone: the grey raised to [DEEP_GAMMA], then moved away from [DEEP_PIVOT]
+ * What each gray of 0 to 255 becomes in a deep tone: the gray raised to [DEEP_GAMMA], then moved away from [DEEP_PIVOT]
  * by [DEEP_CONTRAST], held between black and white.
  */
-private val deepLevels: IntArray = IntArray(256) { grey ->
-    val dark = (grey / 255.0).pow(DEEP_GAMMA)
+private val deepLevels: IntArray = IntArray(256) { gray ->
+    val dark = (gray / 255.0).pow(DEEP_GAMMA)
     (((dark - DEEP_PIVOT) * DEEP_CONTRAST + DEEP_PIVOT) * 255 + 0.5).toInt().coerceIn(0, 255)
 }
 
@@ -49,8 +49,8 @@ private val deepLevels: IntArray = IntArray(256) { grey ->
 private val tonedCopies = WeakHashMap<BufferedImage, MutableMap<ResolvedTone, BufferedImage>>()
 
 /**
- * [image] in [tone]: every pixel's red, green and blue are its luminance (0.299, 0.587 and 0.114 of them, so a grey
- * stays the same grey), for a deep tone that grey is then darkened and stretched by [deepLevels], and for a tinted tone
+ * [image] in [tone]: every pixel's red, green and blue are its luminance (0.299, 0.587 and 0.114 of them, so a gray
+ * stays the same gray), for a deep tone that gray is then darkened and stretched by [deepLevels], and for a tinted tone
  * each is moved towards the tint's channel by the tone's share. Alpha is kept. The copy is cached by picture and tone;
  * a null tone gives [image] itself.
  */
@@ -68,15 +68,15 @@ private fun tonedCopy(image: BufferedImage, tone: ResolvedTone): BufferedImage {
     val tintBlue = tone.tint and 0xFF
     val share = if (tone.mode == ToneMode.TINTED) tone.amount else 0
     val deep = tone.mode == ToneMode.DEEP
-    fun toward(grey: Int, tint: Int): Int = (grey * (100 - share) + tint * share + 50) / 100
+    fun toward(gray: Int, tint: Int): Int = (gray * (100 - share) + tint * share + 50) / 100
     val row = IntArray(image.width)
     for (y in 0 until image.height) {
         image.getRGB(0, y, image.width, 1, row, 0, image.width)
         for (x in row.indices) {
             val argb = row[x]
             val luminance = ((argb shr 16 and 0xFF) * 299 + (argb shr 8 and 0xFF) * 587 + (argb and 0xFF) * 114 + 500) / 1000
-            val grey = if (deep) deepLevels[luminance] else luminance
-            row[x] = (argb ushr 24 shl 24) or (toward(grey, tintRed) shl 16) or (toward(grey, tintGreen) shl 8) or toward(grey, tintBlue)
+            val gray = if (deep) deepLevels[luminance] else luminance
+            row[x] = (argb ushr 24 shl 24) or (toward(gray, tintRed) shl 16) or (toward(gray, tintGreen) shl 8) or toward(gray, tintBlue)
         }
         out.setRGB(0, y, image.width, 1, row, 0, image.width)
     }

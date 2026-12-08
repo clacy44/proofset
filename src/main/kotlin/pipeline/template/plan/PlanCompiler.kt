@@ -109,11 +109,11 @@ private fun compileShape(
     typeSet: TypeSet
 ): ClassLayout {
     val where = shape.word
-    val textOn = underColour(where, "text area", layout, layout.text.area)
-    val legalOn = underColour(where, "legal area", layout, layout.legal.area)
+    val textOn = underColor(where, "text area", layout, layout.text.area)
+    val legalOn = underColor(where, "legal area", layout, layout.legal.area)
     val buttonArea = layout.button.area
-    val buttonOn = if (buttonArea == null) textOn else underColour(where, "button area", if (layout.button.straddle) layout.onGroundSide() else layout, buttonArea)
-    if (buttonOn.name == layout.button.color.name) throw Refusal("$where button: its colour, ${layout.button.color.name.lowercase()}, is the colour it sits on; use the other colour")
+    val buttonOn = if (buttonArea == null) textOn else underColor(where, "button area", if (layout.button.straddle) layout.onGroundSide() else layout, buttonArea)
+    if (buttonOn.name == layout.button.color.name) throw Refusal("$where button: its color, ${layout.button.color.name.lowercase()}, is the color it sits on; use the other color")
     val main = StackSpec(
         "main",
         paddedBox(layout.text.area, areaInsets(layout, layout.text.area)),
@@ -159,24 +159,24 @@ private fun compileShape(
     )
 }
 
-private fun underColour(where: String, what: String, layout: ShapeLayout, area: Area): Role =
+private fun underColor(where: String, what: String, layout: ShapeLayout, area: Area): Role =
     when (val under = underArea(where, what, layout, area)) {
-        is UnderColour -> under.role
+        is UnderColor -> under.role
         is UnderProblem -> throw Refusal(under.sentence)
     }
 
 internal fun brand(role: Role) = "brand:${role.name.lowercase()}"
 
 /**
- * The colour of text on [role]: the brand's own text colour for its primary and accent, its ink on its surface and the
+ * The color of text on [role]: the brand's own text color for its primary and accent, its ink on its surface and the
  * reverse.
  */
-private fun textColour(role: Role): String = when (role) {
+private fun textColorOn(role: Role): String = when (role) {
     Role.PRIMARY -> "brand:onPrimary"
     Role.ACCENT -> "brand:onAccent"
     Role.SURFACE -> "brand:ink"
     Role.INK -> "brand:surface"
-    Role.SECONDARY -> throw Refusal("compile: text cannot sit on the secondary colour")
+    Role.SECONDARY -> throw Refusal("compile: text cannot sit on the secondary color")
 }
 
 private fun TextAlign.toHAlign() = when (this) {
@@ -222,7 +222,7 @@ private fun baseItem(where: String, base: ClassLayout, slot: String): ItemSpec =
         ?: throw Refusal("$where: the family has no \"$slot\" style in this shape to copy")
 
 private fun textItem(where: String, base: ClassLayout, slot: String, on: Role): ItemSpec =
-    baseItem(where, base, slot).let { it.copy(style = it.style.copy(color = textColour(on))) }
+    baseItem(where, base, slot).let { it.copy(style = it.style.copy(color = textColorOn(on))) }
 
 private fun eyebrowItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(
     where,
@@ -230,7 +230,7 @@ private fun eyebrowItem(where: String, base: ClassLayout, text: TextBlock, on: R
     "eyebrow"
 ).let {
     val transform = if (text.eyebrow == EyebrowCase.UPPER) TextTransform.UPPERCASE else TextTransform.NONE
-    it.copy(style = it.style.copy(color = textColour(on), transform = transform))
+    it.copy(style = it.style.copy(color = textColorOn(on), transform = transform))
 }
 
 private fun headlineItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(
@@ -249,7 +249,7 @@ private fun headlineItem(where: String, base: ClassLayout, text: TextBlock, on: 
     }
     it.copy(
         style = it.style.copy(
-            color = textColour(on),
+            color = textColorOn(on),
             maxSize = scaled(it.style.maxSize, ceiling),
             minSize = scaled(it.style.minSize, factor),
             headroom = ceiling / factor
@@ -261,7 +261,7 @@ private fun buttonItem(where: String, base: ClassLayout, button: Button): ItemSp
     val item = baseItem(where, base, "cta")
     val spec = item.cta ?: throw Refusal("$where: the family's button has no style to copy")
     val fill = if (button.color == FillRole.PRIMARY) Role.PRIMARY else Role.ACCENT
-    val label = textColour(fill)
+    val label = textColorOn(fill)
     val radius = when (button.shape) {
         ButtonShape.PILL -> "pill"
         ButtonShape.ROUNDED -> "0.012u"
@@ -289,7 +289,7 @@ private fun buttonItem(where: String, base: ClassLayout, button: Button): ItemSp
 
 /**
  * The look the plan's [button] gives the button of a banner: [baseCta], the family's own button style there, with the
- * corner radius and the icon of the plan's button for the landscape. The fill, the label colour and the padding stay
+ * corner radius and the icon of the plan's button for the landscape. The fill, the label color and the padding stay
  * the banner's own. The same mapping as [buttonItem] makes for a shape of the plan, written out here so that this does
  * not touch it.
  */
@@ -328,7 +328,7 @@ internal fun panelShape(number: Int, panel: Panel, line: String): ShapeSpec {
         else -> error("a ${panel.shape.word} is compiled by decorShapes")
     }
     val points = slantPoints(panel.shape)
-    // A circle and a ring are true circles: the engine shrinks their box to the largest square in the area, centred
+    // A circle and a ring are true circles: the engine shrinks their box to the largest square in the area, centered
     // (BoxSpec.aspect).
     val round = panel.shape == PanelShape.CIRCLE || panel.shape == PanelShape.RING
     val ring = panel.shape == PanelShape.RING
@@ -342,12 +342,12 @@ internal fun panelShape(number: Int, panel: Panel, line: String): ShapeSpec {
 }
 
 /**
- * The colour of a picture window's outline: the brand's primary, or its accent where the primary would not show against
+ * The color of a picture window's outline: the brand's primary, or its accent where the primary would not show against
  * the [background].
  */
-private fun outlineColour(background: Role): String = brand(if (background == Role.PRIMARY || background == Role.INK) Role.ACCENT else Role.PRIMARY)
+private fun outlineColor(background: Role): String = brand(if (background == Role.PRIMARY || background == Role.INK) Role.ACCENT else Role.PRIMARY)
 
-/** The tone a picture is drawn in: tinted takes the background colour of its shape as its tint. */
+/** The tone a picture is drawn in: tinted takes the background color of its shape as its tint. */
 private fun toneOf(tone: PictureTone, background: Role): ImageTone = when (tone) {
     PictureTone.NONE -> ImageTone()
     PictureTone.MONO -> ImageTone(ToneMode.MONO)
@@ -358,7 +358,7 @@ private fun toneOf(tone: PictureTone, background: Role): ImageTone = when (tone)
 /**
  * This layout with its picture in the tone of the picture of [landscape], the plan's own wide layout, so that the wide
  * and strip sizes, which the family draws, are toned as the plan's other sizes are. The layout itself is returned when
- * the landscape keeps its colours or has no picture, so that a plan without a tone compiles to the bytes it always did.
+ * the landscape keeps its colors or has no picture, so that a plan without a tone compiles to the bytes it always did.
  */
 private fun ClassLayout.inToneOf(landscape: ShapeLayout): ClassLayout {
     val picture = landscape.picture ?: return this
@@ -385,7 +385,7 @@ private fun heroSpec(picture: Picture, background: Role, outline: String): HeroS
     return HeroSpec(
         box(picture.area, if (round) 1.0 else null), mask, focusX, focusY, picture.zoom / 100.0, tone = toneOf(picture.tone, background),
         stroke = when {
-            outlined -> StrokeSpec(outlineColour(background), outline)
+            outlined -> StrokeSpec(outlineColor(background), outline)
             picture.mask == PictureMask.FRAMED -> StrokeSpec(brand(if (background == Role.SURFACE) Role.INK else Role.SURFACE), FRAME_WIDTH)
             else -> null
         }
@@ -404,7 +404,7 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
     }
     val width = parseLength(base.logo.w).terms
     val height = parseLength(scaled(base.logo.h, factor)).terms
-    // Where the box starts so that it ends at an edge, or is centred: the artboard's far edge (or its middle) less the
+    // Where the box starts so that it ends at an edge, or is centered: the artboard's far edge (or its middle) less the
     // box's own length.
     fun far(edge: LengthTerm, length: List<LengthTerm>, share: Double) = lengthOf(
         listOf(edge) + length.map { LengthTerm(-it.value * share, it.unit) }
@@ -443,7 +443,7 @@ private fun badgeSpec(badge: Badge, base: ClassLayout): BadgeSpec {
     val round = badge.shape == BadgeStyle.CIRCLE || badge.shape == BadgeStyle.BURST
     val fill = if (badge.color == FillRole.PRIMARY) Role.PRIMARY else Role.ACCENT
     return BadgeSpec(
-        box = box(badge.area, if (round) 1.0 else null), shape = shape, fill = brand(fill), textColor = textColour(fill),
+        box = box(badge.area, if (round) 1.0 else null), shape = shape, fill = brand(fill), textColor = textColorOn(fill),
         font = "brand:text", weight = 800, maxSize = base.badge?.maxSize ?: "0.045u", rotation = badge.tilt.toDouble(),
         // A pill is as large as its words need, not as large as the area the plan gives it (a one-word badge in a wide
         // area would be a lozenge).

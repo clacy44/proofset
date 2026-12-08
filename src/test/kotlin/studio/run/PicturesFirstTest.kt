@@ -237,7 +237,7 @@ class PicturesFirstTest {
     }
 
     @Test
-    fun `a model that is not set up is told at once, as it always was, before the copy is localised`() {
+    fun `a model that is not set up is told at once, as it always was, before the copy is localized`() {
         val fell = produced(
             dir,
             conceptAnswers(),

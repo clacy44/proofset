@@ -42,7 +42,7 @@ private const val PLATE_CLEARANCE = 2.0
  */
 private const val PLATE_ID = "logo-plate"
 
-/** The brand colours a plate may be, tried in this order; the first the logo is best seen on wins. */
+/** The brand colors a plate may be, tried in this order; the first the logo is best seen on wins. */
 private val plateColors = listOf("brand:surface", "brand:ink")
 
 /**
@@ -211,7 +211,7 @@ private fun LayoutBuilder.readableVariant(spec: BoxSpec, current: LogoPlace): Lo
 
 /**
  * Sets a plate directly under the logo when [logoLayer] found it cannot be read on its ground: the brand's surface or
- * ink colour, whichever the logo is better seen on, with the corners of the template's button. The plate reaches round
+ * ink color, whichever the logo is better seen on, with the corners of the template's button. The plate reaches round
  * the logo by a margin, cut back on any side where the copy or the badge is nearer, so it never changes where the copy
  * goes or whether it fits.
  */
@@ -221,7 +221,7 @@ internal fun LayoutBuilder.addLogoPlate(layout: ClassLayout) {
     val logo = layers.getOrNull(index) as? LogoLayer ?: return
     val ink = tokens.logoInks[logo.variant] ?: return
     val color = plateColors.maxByOrNull { seenShare(ink, resolveColor(it, tokens)) } ?: return
-    val box = plateBox(Box(logo.x, logo.y, logo.width, logo.height), neighboursOfLogo())
+    val box = plateBox(Box(logo.x, logo.y, logo.width, logo.height), neighborsOfLogo())
     layers.add(
         index,
         ShapeLayer(
@@ -240,12 +240,12 @@ internal fun LayoutBuilder.addLogoPlate(layout: ClassLayout) {
 }
 
 /** What the plate must not cover: every text and button box placed, and the badge. */
-private fun LayoutBuilder.neighboursOfLogo(): List<Box> =
+private fun LayoutBuilder.neighborsOfLogo(): List<Box> =
     copyBoxes.filter { it !== logoBox } + layers.filterIsInstance<BadgeLayer>().map { turned(Box(it.x, it.y, it.width, it.height), it.rotation) }
 
 /**
  * The room a plate has round each side of the logo: the margin it wants, cut back to the artboard and to the nearest
- * neighbour on that side.
+ * neighbor on that side.
  */
 private class PlateReach(
     var left: Double,
@@ -256,9 +256,9 @@ private class PlateReach(
 
 /**
  * The box of the plate round [logo]: [PLATE_PAD_X] and [PLATE_PAD_Y] of the logo's height on each side, held inside the
- * artboard and off every one of [neighbours].
+ * artboard and off every one of [neighbors].
  */
-private fun LayoutBuilder.plateBox(logo: Box, neighbours: List<Box>): Box {
+private fun LayoutBuilder.plateBox(logo: Box, neighbors: List<Box>): Box {
     val padX = max(PLATE_MIN_PAD, PLATE_PAD_X * logo.height)
     val padY = max(PLATE_MIN_PAD, PLATE_PAD_Y * logo.height)
     val reach = PlateReach(
@@ -267,7 +267,7 @@ private fun LayoutBuilder.plateBox(logo: Box, neighbours: List<Box>): Box {
         min(padX, frame.width - logo.x - logo.width),
         min(padY, frame.height - logo.y - logo.height)
     )
-    for (other in neighbours) cutBack(reach, logo, other)
+    for (other in neighbors) cutBack(reach, logo, other)
     return Box(
         logo.x - reach.left,
         logo.y - reach.top,
@@ -277,16 +277,16 @@ private fun LayoutBuilder.plateBox(logo: Box, neighbours: List<Box>): Box {
 }
 
 /**
- * Cuts the reach on the one side that clears [neighbour] and [PLATE_CLEARANCE] round it for the least, when the plate
- * as it stands covers that. A side can be cut only when the neighbour lies wholly beyond the logo on that side; a reach
+ * Cuts the reach on the one side that clears [neighbor] and [PLATE_CLEARANCE] round it for the least, when the plate
+ * as it stands covers that. A side can be cut only when the neighbor lies wholly beyond the logo on that side; a reach
  * is never cut below nothing, so the plate is never smaller than the logo.
  */
-private fun cutBack(reach: PlateReach, logo: Box, neighbour: Box) {
+private fun cutBack(reach: PlateReach, logo: Box, neighbor: Box) {
     val other = Box(
-        neighbour.x - PLATE_CLEARANCE,
-        neighbour.y - PLATE_CLEARANCE,
-        neighbour.width + 2 * PLATE_CLEARANCE,
-        neighbour.height + 2 * PLATE_CLEARANCE
+        neighbor.x - PLATE_CLEARANCE,
+        neighbor.y - PLATE_CLEARANCE,
+        neighbor.width + 2 * PLATE_CLEARANCE,
+        neighbor.height + 2 * PLATE_CLEARANCE
     )
     val plate = Box(
         logo.x - reach.left,
@@ -296,12 +296,12 @@ private fun cutBack(reach: PlateReach, logo: Box, neighbour: Box) {
     )
     if (!plate.overlaps(other)) return
     val cuts = listOf(
-        // how far the plate's edge on each side goes past the clearance round the neighbour, whether the neighbour lies
+        // how far the plate's edge on each side goes past the clearance round the neighbor, whether the neighbor lies
         // beyond the logo on that side, and how to set the side back
-        Triple(plate.x + plate.width - other.x, neighbour.x >= logo.x + logo.width) { by: Double -> reach.right = max(0.0, reach.right - by) },
-        Triple(other.x + other.width - plate.x, neighbour.x + neighbour.width <= logo.x) { by: Double -> reach.left = max(0.0, reach.left - by) },
-        Triple(plate.y + plate.height - other.y, neighbour.y >= logo.y + logo.height) { by: Double -> reach.bottom = max(0.0, reach.bottom - by) },
-        Triple(other.y + other.height - plate.y, neighbour.y + neighbour.height <= logo.y) { by: Double -> reach.top = max(0.0, reach.top - by) }
+        Triple(plate.x + plate.width - other.x, neighbor.x >= logo.x + logo.width) { by: Double -> reach.right = max(0.0, reach.right - by) },
+        Triple(other.x + other.width - plate.x, neighbor.x + neighbor.width <= logo.x) { by: Double -> reach.left = max(0.0, reach.left - by) },
+        Triple(plate.y + plate.height - other.y, neighbor.y >= logo.y + logo.height) { by: Double -> reach.bottom = max(0.0, reach.bottom - by) },
+        Triple(other.y + other.height - plate.y, neighbor.y + neighbor.height <= logo.y) { by: Double -> reach.top = max(0.0, reach.top - by) }
     )
     val (by, _, cut) = cuts.filter { it.second }.minByOrNull { it.first } ?: return
     cut(by)

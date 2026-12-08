@@ -1,6 +1,6 @@
 /*
  * The editor: a tool rail, the layers panel, the stage with its bars, and the inspector. Panels are the grouped
- * panels of the design system (sheet fill, 14 px corners, hairline); every colour, size and space is a token from
+ * panels of the design system (sheet fill, 14 px corners, hairline); every color, size and space is a token from
  * theme.css.
  */
 @import './editor-frame.css';

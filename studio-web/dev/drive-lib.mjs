@@ -409,7 +409,7 @@ export async function waitSaved(page, timeout = 8000) {
     timeout
   })
 }
-export const centre = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 })
+export const center = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 })
 export const mid = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 })
 export async function openEditor(page, url = editorUrl) {
   await page.goto(url)

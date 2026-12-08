@@ -15,20 +15,20 @@ import javax.imageio.ImageIO
 // The page's own icon (studio-web/index.html, the data-URL SVG): a red ring and four dark ticks on a 32-unit square. A
 // test reads the page and checks that these are its numbers.
 const val MARK_VIEW_BOX = 32.0
-const val MARK_CENTRE = 16.0
+const val MARK_CENTER = 16.0
 const val MARK_RADIUS = 9.0
 const val MARK_STROKE_WIDTH = 2.4
-const val MARK_RING_COLOUR = 0xe4412b
-const val MARK_TICK_COLOUR = 0x1a1713
+const val MARK_RING_COLOR = 0xe4412b
+const val MARK_TICK_COLOR = 0x1a1713
 
 /** The four ticks as SVG path data: each is "M x y" followed by "v length" or "h length". */
 const val MARK_TICKS = "M16 3v7M16 22v7M3 16h7M22 16h7"
 
 /**
- * The page's paper colour (studio-web/src/app/theme.css, --paper): the mark sits on it so that it reads on a dark
+ * The page's paper color (studio-web/src/app/theme.css, --paper): the mark sits on it so that it reads on a dark
  * taskbar.
  */
-const val MARK_PAPER_COLOUR = 0xf3eee4
+const val MARK_PAPER_COLOR = 0xf3eee4
 private const val PAPER_CORNER_RADIUS = 7.0
 
 /** The sizes the window's icon and the .ico hold. */
@@ -52,7 +52,7 @@ fun markPng(size: Int): ByteArray {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
         g.scale(size / MARK_VIEW_BOX, size / MARK_VIEW_BOX)
-        g.color = Color(MARK_PAPER_COLOUR)
+        g.color = Color(MARK_PAPER_COLOR)
         g.fill(
             RoundRectangle2D.Double(
                 0.0,
@@ -64,10 +64,10 @@ fun markPng(size: Int): ByteArray {
             )
         )
         g.stroke = BasicStroke(MARK_STROKE_WIDTH.toFloat())
-        g.color = Color(MARK_RING_COLOUR)
-        g.draw(Ellipse2D.Double(MARK_CENTRE - MARK_RADIUS, MARK_CENTRE - MARK_RADIUS, MARK_RADIUS * 2, MARK_RADIUS * 2))
+        g.color = Color(MARK_RING_COLOR)
+        g.draw(Ellipse2D.Double(MARK_CENTER - MARK_RADIUS, MARK_CENTER - MARK_RADIUS, MARK_RADIUS * 2, MARK_RADIUS * 2))
         g.stroke = BasicStroke(MARK_STROKE_WIDTH.toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
-        g.color = Color(MARK_TICK_COLOUR)
+        g.color = Color(MARK_TICK_COLOR)
         tickLines().forEach { g.draw(it) }
     } finally {
         g.dispose()
@@ -93,7 +93,7 @@ fun markIco(sizes: List<Int> = markSizes): ByteArray {
     sizes.forEachIndexed { i, size ->
         val dimension = (if (size == 256) 0 else size).toByte() // 0 means 256
         out.put(dimension).put(dimension).put(0).put(0) // width, height, palette size, reserved
-        out.putShort(1).putShort(32) // colour planes, bits per pixel
+        out.putShort(1).putShort(32) // color planes, bits per pixel
         out.putInt(pictures[i].size).putInt(offset)
         offset += pictures[i].size
     }

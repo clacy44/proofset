@@ -46,13 +46,13 @@ export function CtaInspector({ layer, commit }: InspectorProps<CtaLayer>) {
           ))}
         </div>
       </Section>
-      <Section title="Colours">
+      <Section title="Colors">
         <div className="ed-row-field">
           <span className="ed-row-label">Fill</span>
           <FillField label="Fill" value={layer.fill} onChange={(fill, co) => set({ fill }, co && 'fill')} />
         </div>
         <ColorField
-          label="Text colour"
+          label="Text color"
           value={layer.textColor}
           onChange={(textColor, co) => set({ textColor }, co && 'textColor')}
         />
@@ -120,7 +120,7 @@ export function CtaInspector({ layer, commit }: InspectorProps<CtaLayer>) {
               onChange={(anchor) => set({ anchor })}
               options={[
                 { value: 'left', label: 'Left' },
-                { value: 'center', label: 'Centre' },
+                { value: 'center', label: 'Center' },
                 { value: 'right', label: 'Right' }
               ]}
             />

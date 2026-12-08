@@ -19,7 +19,7 @@ export function clampZoom(zoom: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
 }
 
-/** The viewport that shows the whole artboard, centred, with some air round it. */
+/** The viewport that shows the whole artboard, centered, with some air round it. */
 export function fitViewport(
   stage: { width: number; height: number },
   art: { width: number; height: number },
@@ -31,7 +31,7 @@ export function fitViewport(
   return { zoom, panX: (stage.width - art.width * zoom) / 2, panY: (stage.height - art.height * zoom) / 2 }
 }
 
-/** A given zoom with the artboard centred. */
+/** A given zoom with the artboard centered. */
 export function centeredViewport(
   stage: { width: number; height: number },
   art: { width: number; height: number },

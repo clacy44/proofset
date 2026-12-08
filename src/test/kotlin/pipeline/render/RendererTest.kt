@@ -72,7 +72,7 @@ class RendererTest {
         )
         assertTrue(near(left.rgbAt(210, 10), Color.BLUE))
         val zoomed = renderDocument(doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, crop = Crop(focusX = 0.75, zoom = 2.0))), ctx()).image
-        assertTrue(near(zoomed.rgbAt(150, 150), Color.BLUE), "zoom 2 centred on the blue half shows only blue")
+        assertTrue(near(zoomed.rgbAt(150, 150), Color.BLUE), "zoom 2 centered on the blue half shows only blue")
         assertTrue(near(zoomed.rgbAt(5, 150), Color.BLUE))
     }
 
@@ -146,11 +146,11 @@ class RendererTest {
 
 
     @Test
-    fun `a missing image draws a grey hatch`() {
+    fun `a missing image draws a gray hatch`() {
         val image = renderDocument(doc(100, 100, imageLayer("hero", "does-not-exist", 0.0, 0.0, 100.0, 100.0)), ctx()).image
-        val colours = (0 until 100).flatMap { y -> (0 until 100).map { x -> image.argb(x, y) } }.toSet()
-        assertTrue(colours.size in 2..40, "a flat background and diagonal lines: ${colours.size} colours")
-        assertTrue(colours.all { val c = Color(it, true); abs(c.red - c.green) < 3 && abs(c.green - c.blue) < 3 && c.alpha == 255 })
+        val colors = (0 until 100).flatMap { y -> (0 until 100).map { x -> image.argb(x, y) } }.toSet()
+        assertTrue(colors.size in 2..40, "a flat background and diagonal lines: ${colors.size} colors")
+        assertTrue(colors.all { val c = Color(it, true); abs(c.red - c.green) < 3 && abs(c.green - c.blue) < 3 && c.alpha == 255 })
     }
 
 
@@ -163,7 +163,7 @@ class RendererTest {
             doc(100, 100, shapeLayer("r", ShapeKind.RECT, 20.0, 40.0, 60.0, 20.0, solid("#00FF00"), rotation = 90.0)),
             ctx()
         ).image
-        assertEquals(255, rotated.alphaAt(50, 25), "a 60 x 20 box turned a quarter lands tall, centred on (50, 50)")
+        assertEquals(255, rotated.alphaAt(50, 25), "a 60 x 20 box turned a quarter lands tall, centered on (50, 50)")
         assertEquals(0, rotated.alphaAt(25, 50))
         val hidden = renderDocument(doc(100, 100, red), ctx(), hide = setOf("red"))
         assertEquals(0, hidden.image.alphaAt(50, 50))
@@ -225,7 +225,7 @@ class RendererTest {
         )
 
     @Test
-    fun `on a built document the headline's colour is drawn inside its bounds`() {
+    fun `on a built document the headline's color is drawn inside its bounds`() {
         val (document, context) = built(migasol, "arch", "social-square")
         val rendered = renderDocument(document, context, 1.0)
         val b = rendered.metrics.getValue("headline").bounds
@@ -233,7 +233,7 @@ class RendererTest {
         val drawn = (b.x.toInt() until (b.x + b.width).toInt()).any { x ->
             (b.y.toInt() until (b.y + b.height).toInt()).any { y -> near(rendered.image.rgbAt(x, y), ink, 2) }
         }
-        assertTrue(drawn, "no pixel of the headline's own colour inside $b")
+        assertTrue(drawn, "no pixel of the headline's own color inside $b")
     }
 
     @Test

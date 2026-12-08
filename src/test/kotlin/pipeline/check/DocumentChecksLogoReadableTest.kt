@@ -45,17 +45,17 @@ private fun readable(document: CreativeDocument, ctx: RenderContext = coffee.con
     review(document, ctx, coffee.kit).of("logo_readable")
 
 /**
- * The check that warns when a logo cannot be read on the flat colour under it (DocumentChecks.kt, next to the minimum
+ * The check that warns when a logo cannot be read on the flat color under it (DocumentChecks.kt, next to the minimum
  * size).
  */
 class DocumentChecksLogoReadableTest {
     @Test
-    fun `a wordmark on a panel of its own colour warns with a plain sentence, the layer, and what was measured`() {
+    fun `a wordmark on a panel of its own color warns with a plain sentence, the layer, and what was measured`() {
         val warning = readable(on(backdrop(PRIMARY_PANEL), logo())).single()
         assertEquals(Status.WARNING, warning.status)
         assertEquals("logo", warning.layerId)
         assertTrue(
-            warning.message.startsWith("The logo is drawn in nearly the same colour as what it sits on"),
+            warning.message.startsWith("The logo is drawn in nearly the same color as what it sits on"),
             warning.message
         )
         assertEquals("27 percent of the logo shows", warning.measured)
@@ -63,13 +63,13 @@ class DocumentChecksLogoReadableTest {
     }
 
     @Test
-    fun `the same logo on the page colour passes, once`() {
+    fun `the same logo on the page color passes, once`() {
         val result = readable(on(backdrop(SURFACE_PANEL), logo())).single()
         assertEquals(Status.PASS, result.status)
     }
 
     @Test
-    fun `a plate in the page colour under the logo makes it pass`() {
+    fun `a plate in the page color under the logo makes it pass`() {
         val plate = shapeLayer(
             "logo-plate",
             ShapeKind.RECT,
@@ -113,7 +113,7 @@ class DocumentChecksLogoReadableTest {
     }
 
     @Test
-    fun `a kit whose logo colours are not known is not measured`() {
+    fun `a kit whose logo colors are not known is not measured`() {
         val t = coffee.tokens
         val blind = RenderContext(
             BrandTokens(t.colors, t.display, t.text, t.logos, t.logoAspects, t.revision),

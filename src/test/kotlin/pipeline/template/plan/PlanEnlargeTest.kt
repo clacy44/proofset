@@ -29,7 +29,7 @@ private fun Area.holds(other: Area) = x <= other.x && y <= other.y && x + w >= o
  */
 class PlanEnlargeTest {
     private val pictures = listOf(
-        LabelledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile())))
+        LabeledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile())))
     )
     private val copy = proofCampaignOf(migasol).copy.getValue("en")
     private val formats = builtInFormats()

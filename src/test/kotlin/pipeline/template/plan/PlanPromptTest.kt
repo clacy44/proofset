@@ -70,7 +70,7 @@ class PlanPromptTest {
         serializer<T>().descriptor.let { d: SerialDescriptor -> (0 until d.elementsCount).map { d.getElementName(it) } }
 
     @Test
-    fun `the version is 17 until a wording or a limit changes`() = assertEquals(17, PROMPT_VERSION, "version 17: the request gives the words area that lets the headline be large, and the studio measures a small headline")
+    fun `the version is 18 until a wording or a limit changes`() = assertEquals(18, PROMPT_VERSION, "version 18: the instructions are spelled in American English; version 17: the request gives the words area that lets the headline be large, and the studio measures a small headline")
 
     /**
      * The most characters the standing instructions take: the limit of version 10 (20 000) and the room for the three
@@ -154,7 +154,7 @@ class PlanPromptTest {
         for (fact in listOf(
             "$MIN_NAME_LENGTH to $MAX_NAME_LENGTH characters",
             "0 to $ASKED_IDEA_LENGTH characters",
-            "0 to $MAX_PANELS coloured shapes",
+            "0 to $MAX_PANELS colored shapes",
             "from $MIN_OPACITY to $MAX_OPACITY",
             "from $MIN_ZOOM to $MAX_ZOOM",
             "from -$MAX_TILT to $MAX_TILT",
@@ -218,12 +218,12 @@ class PlanPromptTest {
             "A right triangle filling the named corner of the area, its long edge at the design's one angle." in text
         )
         assertTrue("A triangle with its point at the top middle of the area and its base along the bottom." in text)
-        assertTrue("A rectangle of the colour that is solid at the named edge, stays solid to the middle of the area and fades to nothing at the opposite edge; words may sit on its solid half over the picture." in text)
-        assertTrue("framed (a picture mask): The photograph in its rectangle with a thick border, in the surface colour (ink when the shape's background is surface), like a print laid on the ground; put a panel behind it offset by one cell for a shadow." in text)
+        assertTrue("A rectangle of the color that is solid at the named edge, stays solid to the middle of the area and fades to nothing at the opposite edge; words may sit on its solid half over the picture." in text)
+        assertTrue("framed (a picture mask): The photograph in its rectangle with a thick border, in the surface color (ink when the shape's background is surface), like a print laid on the ground; put a panel behind it offset by one cell for a shadow." in text)
         assertTrue("The design's one angle is $DIAGONAL_DEGREES degrees to the horizontal" in text)
         val lines = text.lines().map { it.trim() }
         assertEquals(
-            "slantUp, slantDown: A rectangle whose TOP edge rises or falls from left to right by about a fifth of its height; no other edge slants. It ends a block of colour that lies BELOW the photograph: lay its area inside the photograph's last rows, in the block's colour, with overPicture true; a cornerBottomLeft or cornerBottomRight laid there in the same way does it too, with its slanted edge uppermost. A slantUp or slantDown cannot end a block that lies ABOVE the photograph: there, lay cornerTopLeft or cornerTopRight in the block's colour over the photograph's first rows, with overPicture true; its slanted edge is the lower one. Give such a corner an area at least two rows high: its edge crosses the whole width of the area when the area has at least about seven tenths of the rows the band line below gives for that width, and stops short of the far side in a flatter area.",
+            "slantUp, slantDown: A rectangle whose TOP edge rises or falls from left to right by about a fifth of its height; no other edge slants. It ends a block of color that lies BELOW the photograph: lay its area inside the photograph's last rows, in the block's color, with overPicture true; a cornerBottomLeft or cornerBottomRight laid there in the same way does it too, with its slanted edge uppermost. A slantUp or slantDown cannot end a block that lies ABOVE the photograph: there, lay cornerTopLeft or cornerTopRight in the block's color over the photograph's first rows, with overPicture true; its slanted edge is the lower one. Give such a corner an area at least two rows high: its edge crosses the whole width of the area when the area has at least about seven tenths of the rows the band line below gives for that width, and stops short of the far side in a flatter area.",
             lines.single { it.startsWith("slantUp, slantDown:") }
         )
         assertEquals(
@@ -290,7 +290,7 @@ class PlanPromptTest {
     )
 
     @Test
-    fun `the campaign text gives the brand colours with their hex and whether each is light or dark`() {
+    fun `the campaign text gives the brand colors with their hex and whether each is light or dark`() {
         val text = planUserPrompt(brief())
         assertTrue("name: \"MigaSol\"" in text)
         assertTrue("voice: \"Warm and plain\"" in text)
@@ -345,7 +345,7 @@ class PlanPromptTest {
     }
 
     @Test
-    fun `the brand's guidelines and the campaign's objective are on their own labelled lines, in their own sections, and only when they say something`() {
+    fun `the brand's guidelines and the campaign's objective are on their own labeled lines, in their own sections, and only when they say something`() {
         val text = planUserPrompt(brief(guidelines = "Never show alcohol", objective = "Win back lapsed buyers"))
         val lines = text.lines()
         assertTrue("guidelines: \"Never show alcohol\"" in lines, text)
@@ -408,7 +408,7 @@ class PlanPromptTest {
     }
 
     @Test
-    fun `the concept names the family to write, the colour under the words with its hex, the button, the brief and the other candidates' families`() {
+    fun `the concept names the family to write, the color under the words with its hex, the button, the brief and the other candidates' families`() {
         val lines = planUserPrompt(brief(concept = concepts[1])).lines()
         val at = lines.indexOf("YOUR CONCEPT")
         val primary = migasol.tokens.colors.getValue("primary").let { "#%02X%02X%02X".format(it.red, it.green, it.blue) }
@@ -459,7 +459,7 @@ class PlanPromptTest {
         val text = planUserPrompt(brief(concept = arch))
         assertTrue(compactPlanText(checkNotNull(workedPlan(PlanType.ARCH))) in text)
         assertTrue("A finished arch design of the studio, as a plan: this is the level of finish expected (layers that overlap, a motif repeated at several sizes, a badge on the picture's shoulder). Learn what this family can do; make a new composition. An answer that is this design is refused." in text.lines())
-        assertTrue("It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the colour under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example." in text.lines())
+        assertTrue("It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the color under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example." in text.lines())
         assertFalse(compactPlanText(checkNotNull(builtInPlan("arch"))) in text, "the built-in arch plan is not what a request of the arch family shows")
     }
 
@@ -473,7 +473,7 @@ class PlanPromptTest {
 
     @Test
     fun `a brief in each of the three states of its example prints its own header, and the family states say that it was not made for this campaign`() {
-        val notMade = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the colour under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
+        val notMade = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the color under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
         for (concept in concepts) for (kind in ExampleKind.entries - ExampleKind.SYSTEM_DESIGN) {
             val example = compactPlanText(if (kind == ExampleKind.FORMAT_ONLY) examplePlan else workedPlanFor(concept)!!)
             val lines = planUserPrompt(brief(concept = concept, example = example, exampleKind = kind)).lines()
@@ -596,7 +596,7 @@ class PlanPromptTest {
 
     @Test
     fun `a worked example of the family says that it was not made for this campaign and that the concept, the badge words and rule 9 win over it, and the fallback example does not`() {
-        val sentence = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the colour under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
+        val sentence = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the color under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
         val header = "A finished arch design of the studio, as a plan: this is the level of finish expected (layers that overlap, a motif repeated at several sizes, a badge on the picture's shoulder). Learn what this family can do; make a new composition. An answer that is this design is refused."
         val lines = planUserPrompt(brief(concept = concepts[0])).lines()
         assertEquals(listOf("WORKED EXAMPLE", header, sentence), lines.subList(lines.indexOf("WORKED EXAMPLE"), lines.indexOf("WORKED EXAMPLE") + 3))
@@ -607,7 +607,7 @@ class PlanPromptTest {
     fun `the standing instructions ask for a name and an idea that never say layout or template, say that the type draws the banners, and give the badge rule and the composition guidance`() {
         val text = planSystemPrompt()
         assertTrue("Name the design for what it looks like. Neither the name nor the idea may use the word \"layout\" or the word \"template\"." in text.lines())
-        assertTrue("The type also draws the wide and strip banners as its family does, in the colours your landscape shape gives the words and the button; your plan cannot change their composition." in text)
+        assertTrue("The type also draws the wide and strip banners as its family does, in the colors your landscape shape gives the words and the button; your plan cannot change their composition." in text)
         assertTrue("Its words are the campaign's badge words. When the campaign lists badge words, give every shape except the skyscraper a badge about square on the artboard and at least two cells across the artboard's shorter side (2 by 2 in square and portrait, 2 columns by 1 row in tall, 1 column by 2 rows in landscape), or, for an offer such as \"up to 40% off\", a level pill (tilt 0) at least three times as wide as it is high; when it says \"badge words: none\", write null for every badge." in text)
         assertTrue("accent for one or two small bright things (a shape of your motif, the button, the badge), or for the ground of the words when YOUR CONCEPT puts them on accent; secondary for decoration only." in text)
         assertFalse("GOOD PRACTICE" in text)
@@ -649,7 +649,7 @@ class PlanPromptTest {
         assertTrue("may cover at most 5 percent of it" in rule, rule)
         assertTrue("a gap of at least 3 percent of the window's width or height" in rule, rule)
         assertTrue("at least 28 percent of the artboard's width or height (20 percent in the skyscraper and tall shapes)" in rule, rule)
-        assertTrue("a third of the artboard or more may hold only colour" in rule, rule)
+        assertTrue("a third of the artboard or more may hold only color" in rule, rule)
         assertEquals(0.02, PICTURE_MAX_CUT)
         assertEquals(0.28, PICTURE_MIN_SIZE)
         assertEquals(0.20, PICTURE_MIN_SIZE_NARROW)

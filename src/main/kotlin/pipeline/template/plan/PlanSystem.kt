@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
  * One design system of the studio, read from its plan file (/layouts/systems/<id>.json) and nothing else: a system is
  * data, so a file and its id in [systemPlanIds] are all a new one needs. Its axes are derived from the plan by
  * [systemSpec]: the [family] is the plan's type; the [typeSet] is the plan's; the [tone] is the picture tone that
- * square, portrait and landscape all have (none where they differ); [wordsOn] is the colour under the words in
+ * square, portrait and landscape all have (none where they differ); [wordsOn] is the color under the words in
  * landscape; [devices] are the panel words the plan draws in those three shapes, apart from the plain rectangles and
  * the fades that every design uses; the [motif] is the motif whose words cover most of the devices; the [ground] is the
  * first ground of the family that the plan meets; [needsFreeProduct] is true when the plan puts more over its picture
@@ -64,7 +64,7 @@ internal fun coversPicture(layout: ShapeLayout): Boolean {
 }
 
 /**
- * The system [id] of [plan], with every axis derived from the plan; fails for a plan whose words sit on no colour in
+ * The system [id] of [plan], with every axis derived from the plan; fails for a plan whose words sit on no color in
  * landscape, which no check would accept either.
  */
 fun systemSpec(id: String, plan: LayoutPlan): SystemSpec {
@@ -72,7 +72,7 @@ fun systemSpec(id: String, plan: LayoutPlan): SystemSpec {
     val tones = layouts.map { it.picture?.tone }.distinct()
     val landscape = plan.layouts.landscape
     val under = underArea("landscape", "text area", landscape, landscape.text.area)
-    val wordsOn = (under as? UnderColour)?.role ?: error("the system plan $id has no colour under its words in landscape: ${(under as UnderProblem).sentence}")
+    val wordsOn = (under as? UnderColor)?.role ?: error("the system plan $id has no color under its words in landscape: ${(under as UnderProblem).sentence}")
     val devices = PanelShape.entries.filter { shape -> shape !in plainPanelWords && layouts.any { layout -> layout.panels.any { it.shape == shape } } }
     val words = devices.map { it.word }.toSet()
     val preference = motifPreference.getValue(plan.type)
@@ -104,7 +104,7 @@ val systemSpecs: List<SystemSpec> by lazy {
  * The systems of [specs] that are offered for a campaign whose photograph is [kind] (null: none) and whose offered type
  * sets are [typeSets]: a system whose family is one the campaign's candidates take (the order of its kind of
  * photograph), whose tone is none or whose photograph can be toned (a scene, or a product on its own backdrop: the tone
- * reaches the backdrop only and the product stays in colour; a pack shot's own photograph is never toned), whose type
+ * reaches the backdrop only and the product stays in color; a pack shot's own photograph is never toned), whose type
  * set is offered, and that does not [need the product free][SystemSpec.needsFreeProduct] unless the product is shown as
  * a cut-out over a backdrop ([cutOut]; the picture facts say so: a [PictureKind.PRODUCT], as the studio's Remove
  * background makes it, which is what the argument is when it is not given). Over one uncut photograph the product is

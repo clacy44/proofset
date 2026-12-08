@@ -24,7 +24,7 @@ private const val FLOOR = 16.0
 private val defaultFormats = builtInFormats().filter { it.inDefaultSet }
 
 /**
- * The migasol brand with a logo of the given shape, and a mark variant when asked; it has no logo colours, so only the
+ * The migasol brand with a logo of the given shape, and a mark variant when asked; it has no logo colors, so only the
  * floor is in play.
  */
 private fun tokensWithLogo(aspect: Double, mark: Boolean = false): BrandTokens {

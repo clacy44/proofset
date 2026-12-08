@@ -27,7 +27,7 @@ export interface FillFieldProps {
   onChange: (value: Fill | undefined, coalesce: boolean) => void
   /** False for a layer that must have a fill (a badge): "None" is left out. */
   allowNone?: boolean
-  /** The colour a new fill starts from when there is none to carry over. */
+  /** The color a new fill starts from when there is none to carry over. */
   fallbackColor?: ColorRef
   disabled?: boolean
 }
@@ -38,7 +38,7 @@ const MODES: readonly Choice<FillMode>[] = [
   { value: 'linear', label: 'Gradient' }
 ]
 
-/** A fill: none, a solid colour, or a linear gradient with an angle and two to four stops. */
+/** A fill: none, a solid color, or a linear gradient with an angle and two to four stops. */
 export function FillField({
   label = 'Fill',
   value,
@@ -61,7 +61,7 @@ export function FillField({
       />
       {value?.type === 'solid' ? (
         <ColorField
-          label={label + ' colour'}
+          label={label + ' color'}
           hideLabel
           value={value.color}
           disabled={disabled}
@@ -177,7 +177,7 @@ function GradientEditor({
       <Row label={'Stop ' + (at + 1) + ' of ' + fill.stops.length}>
         <div className="ed-stop-edit">
           <ColorField
-            label={'Stop ' + (at + 1) + ' colour'}
+            label={'Stop ' + (at + 1) + ' color'}
             hideLabel
             value={stop.color}
             disabled={disabled}

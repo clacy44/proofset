@@ -1,7 +1,7 @@
 BRAND
 name: "MigaSol"
 voice: "Warm and plain"
-colour roles you may use, with how each one looks:
+color roles you may use, with how each one looks:
   primary: #49271A, dark
   secondary: #B15219, dark
   accent: #EEA32E, light
@@ -29,10 +29,10 @@ wide (not yours to compose; the family sets it): 970x250, 320x100, 1920x640, 600
 strip (not yours to compose; the family sets it): 728x90, 970x90, 320x50
 
 THE FOUR FAMILIES
-diagonal: a solid colour panel with a slanted edge over the photograph, light words on the panel, an accent button.
+diagonal: a solid color panel with a slanted edge over the photograph, light words on the panel, an accent button.
 orbit: a calm ground, light or dark, the photograph in a circle window, words and a button that read on it.
 arch: a light surface, the photograph in a tall arch window, the decoration of your motif around it, dark words, an accent button.
-fullbleed: the photograph covers the whole creative, a colour panel carries the light words and an accent button.
+fullbleed: the photograph covers the whole creative, a color panel carries the light words and an accent button.
 
 CANDIDATE 2 OF 3
 YOUR CONCEPT
@@ -40,14 +40,14 @@ family: "diagonal": write "type": "diagonal"
 typeSet: write "typeSet": "poster"
 the words sit on: primary (#49271A, dark) in every shape
 button: accent
-A block of colour carries the words and meets the photograph along a slanted edge, drawn over the photograph's edge in the block's colour: a slantUp, a slantDown or a bottom corner (cornerBottomLeft, cornerBottomRight) where the block lies below the photograph, a cornerTopLeft or cornerTopRight where it lies above it, a corner where it lies beside it. A thin accent band runs beside the slanted edge. Picture on the left in square and landscape, below the words in tall and portrait.
+A block of color carries the words and meets the photograph along a slanted edge, drawn over the photograph's edge in the block's color: a slantUp, a slantDown or a bottom corner (cornerBottomLeft, cornerBottomRight) where the block lies below the photograph, a cornerTopLeft or cornerTopRight where it lies above it, a corner where it lies beside it. A thin accent band runs beside the slanted edge. Picture on the left in square and landscape, below the words in tall and portrait.
 The other candidates of this request are an "arch" layout with the words on surface in the "caps" type set and an "orbit" layout with the words on accent in the "kicker" type set; yours must not look like them.
-motif: bands: use at least two of slantUp, slantDown, bandUp, bandDown, cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight, bandUpOutline, bandDownOutline, leanRight, leanLeft, chevrons in each of square, portrait and landscape and at least one in tall and skyscraper, and none of the words of another motif but texture marks. Lay them as ribbons: a wide one and a thin one side by side in two colours, running off the edges of the artboard; leans stand a ribbon up and chevrons add a row of arrow heads.
+motif: bands: use at least two of slantUp, slantDown, bandUp, bandDown, cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight, bandUpOutline, bandDownOutline, leanRight, leanLeft, chevrons in each of square, portrait and landscape and at least one in tall and skyscraper, and none of the words of another motif but texture marks. Lay them as ribbons: a wide one and a thin one side by side in two colors, running off the edges of the artboard; leans stand a ribbon up and chevrons add a row of arrow heads.
 ground: split: the photograph spans the full height or the full width of the artboard and covers 40 to 70 percent of it, and the words sit on the background or on an opaque panel, in square, portrait and landscape.
 
 WORKED EXAMPLE
 A finished diagonal design of the studio, as a plan: this is the level of finish expected (layers that overlap, a motif repeated at several sizes, a badge on the picture's shoulder). Learn what this family can do; make a new composition. An answer that is this design is refused.
-It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the colour under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example.
+It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the color under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example.
 {"name":"Slant Stage","idea":"A slanted cut ends the photo; leaning bars, hatch and outlines repeat its angle around the product.","type":"diagonal","layouts":{
 "skyscraper":{"background":"primary","panels":[{"shape":"leanRight","area":{"x":4,"y":1,"w":7,"h":1},"color":"secondary","opacity":100,"overPicture":false},{"shape":"bandUp","area":{"x":6,"y":1,"w":8,"h":2},"color":"accent","opacity":100,"overPicture":false},{"shape":"bandUpOutline","area":{"x":7,"y":1,"w":5,"h":1},"color":"surface","opacity":100,"overPicture":false},{"shape":"cornerBottomRight","area":{"x":0,"y":4,"w":12,"h":2},"color":"primary","opacity":100,"overPicture":true}],"picture":{"area":{"x":0,"y":2,"w":12,"h":4},"mask":"none","focus":"center","zoom":100},"text":{"area":{"x":0,"y":6,"w":12,"h":5},"align":"left","valign":"top","size":"regular","eyebrow":"upper"},"button":{"area":null,"color":"accent","shape":"square","icon":"arrow"},"legal":{"area":{"x":0,"y":11,"w":12,"h":1}},"logo":{"place":"topLeft","size":"regular"},"badge":null},
 "tall":{"background":"primary","panels":[{"shape":"bandUp","area":{"x":8,"y":0,"w":4,"h":2},"color":"accent","opacity":100,"overPicture":false},{"shape":"leanRight","area":{"x":8,"y":1,"w":4,"h":2},"color":"secondary","opacity":100,"overPicture":false},{"shape":"triangleOutline","area":{"x":9,"y":0,"w":3,"h":2},"color":"surface","opacity":100,"overPicture":false},{"shape":"hatch","area":{"x":10,"y":4,"w":2,"h":5},"color":"secondary","opacity":90,"overPicture":false},{"shape":"cornerBottomRight","area":{"x":0,"y":2,"w":12,"h":2},"color":"primary","opacity":100,"overPicture":true},{"shape":"cornerBottomRight","area":{"x":6,"y":11,"w":6,"h":1},"color":"accent","opacity":100,"overPicture":false}],"picture":{"area":{"x":0,"y":0,"w":9,"h":4},"mask":"none","focus":"center","zoom":100},"text":{"area":{"x":0,"y":4,"w":10,"h":5},"align":"left","valign":"top","size":"regular","eyebrow":"upper"},"button":{"area":null,"color":"accent","shape":"square","icon":"arrow"},"legal":{"area":{"x":0,"y":9,"w":10,"h":1}},"logo":{"place":"topLeft","size":"small"},"badge":{"area":{"x":7,"y":2,"w":2,"h":2},"shape":"burst","color":"accent","tilt":-8}},

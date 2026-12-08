@@ -33,7 +33,7 @@ class ToneEngineTest {
     private val content = migasol.content(migasol.products[0], "en")
 
     @Test
-    fun `the backdrop takes the template's tone and the product beside it keeps its colours`() {
+    fun `the backdrop takes the template's tone and the product beside it keeps its colors`() {
         val document = build(
             template(PictureTone.MONO),
             content.copy(product = cut, backdrop = "backdrop/hot-cake-mix")
@@ -43,7 +43,7 @@ class ToneEngineTest {
     }
 
     @Test
-    fun `a tinted tone reaches the backdrop with the brand's own colour for the tint, and the product still has none`() {
+    fun `a tinted tone reaches the backdrop with the brand's own color for the tint, and the product still has none`() {
         val document = build(
             template(PictureTone.TINTED),
             content.copy(product = cut, backdrop = "backdrop/hot-cake-mix")
@@ -53,7 +53,7 @@ class ToneEngineTest {
     }
 
     @Test
-    fun `a hero picture takes the template's tone, and a template without one leaves the picture in colour`() {
+    fun `a hero picture takes the template's tone, and a template without one leaves the picture in color`() {
         assertEquals(
         ImageTone(ToneMode.MONO),
         build(template(PictureTone.MONO), content).picture("hero").tone

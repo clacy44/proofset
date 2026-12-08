@@ -4,7 +4,7 @@
  * itself is set in. Until a face has arrived, or when it cannot be had, a sample is set in the page's own face.
  */
 import { useCallback, useEffect, useSyncExternalStore, type CSSProperties } from 'react'
-import { fontFileUrl } from '../api/catalogues'
+import { fontFileUrl } from '../api/catalogs'
 import { isBrandFont } from './model/fonts'
 
 export interface FontWant {

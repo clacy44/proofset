@@ -67,7 +67,7 @@ private const val EDGE = 1e-6
 /** The widths, in units, of the twelve bars of a barcode; every gap between two bars is one unit. */
 internal val barcodeBars: List<Int> = listOf(2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2)
 
-/** The angle between the centres of two neighbouring rays, in degrees, and how wide one ray is. */
+/** The angle between the centers of two neighboring rays, in degrees, and how wide one ray is. */
 private const val RAY_STEP = 22.5
 private const val RAY_WIDTH = 11.0
 
@@ -184,7 +184,7 @@ private fun joinLength(terms: List<LengthTerm>): String = terms.withIndex().join
 }
 
 /**
- * [cells] twelfths of the artboard's [unit], moved by [times] widths of the line: 0 starts the line there, -0.5 centres
+ * [cells] twelfths of the artboard's [unit], moved by [times] widths of the line: 0 starts the line there, -0.5 centers
  * it there and -1 ends it there.
  */
 private fun lengthAt(cells: Double, unit: LengthUnit, line: String, times: Double): String {
@@ -206,7 +206,7 @@ private fun polygon(
 private fun bar(frame: MarkFrame, x: Double, y: Double, w: Double, h: Double): MarkPart = frame.place(x, y, w, h).let { MarkPart(ShapeKind.RECT, cellBox(it), it) }
 
 /**
- * A round dot of [d] cell heights across with its centre at [cx], [cy]; the engine draws the largest circle in its box.
+ * A round dot of [d] cell heights across with its center at [cx], [cy]; the engine draws the largest circle in its box.
  */
 private fun dot(frame: MarkFrame, cx: Double, cy: Double, d: Double): MarkPart =
     frame.place(cx - d / 2, cy - d / 2, d, d).let { MarkPart(ShapeKind.ELLIPSE, cellBox(it, aspect = 1.0), it) }
@@ -256,7 +256,7 @@ private fun partsOf(word: PanelShape, frame: MarkFrame): List<MarkPart> = when (
 }
 
 /**
- * A halftone: round dots on a square grid, centred in the area, from 2 to 5 along the long side and from 1 to 3 across
+ * A halftone: round dots on a square grid, centered in the area, from 2 to 5 along the long side and from 1 to 3 across
  * it, that grow along the long side from a small dot to one nearly as wide as the pitch.
  */
 private fun dots(f: MarkFrame): List<MarkPart> {
@@ -397,11 +397,11 @@ private fun chevrons(f: MarkFrame): List<MarkPart> {
     val cell = f.long / 3
     val depth = min(cell * 0.9, 0.62 * f.short)
     return (0 until 3).map { k ->
-        val centre = (k + 0.5) * cell
+        val center = (k + 0.5) * cell
         if (f.wide) {
             polygon(
                 f,
-                centre - depth / 2,
+                center - depth / 2,
                 0.0,
                 depth,
                 f.height,
@@ -414,7 +414,7 @@ private fun chevrons(f: MarkFrame): List<MarkPart> {
             polygon(
                 f,
                 0.0,
-                f.height - centre - depth / 2,
+                f.height - center - depth / 2,
                 f.width,
                 depth,
                 chevronRight.map { (x, y) -> point(y, 1 - x) },
@@ -438,7 +438,7 @@ private fun wobble(seed: Int, i: Int): Double {
 
 /**
  * Two or three ragged strokes, side by side and a little apart, that rise from left to right at the design's angle, as
- * a dry brush leaves them: the bundle is centred in the area and as long as the area and the angle allow, about half
+ * a dry brush leaves them: the bundle is centered in the area and as long as the area and the angle allow, about half
  * the area's short side wide. Each stroke is one polygon in its own box, so that the studio keeps the strokes that keep
  * off the words and leaves out the others; their edges and ends differ by the area's own numbers and by nothing that
  * changes between runs.
@@ -454,12 +454,12 @@ private fun brush(f: MarkFrame): List<MarkPart> {
     val strokes = (0 until BRUSH_STROKES).map { k ->
         val start = length * (brushStarts[k] + 0.015 * (1 + wobble(seed, 900 + k)))
         val long = length * brushLengths[k]
-        val centre = (k - (BRUSH_STROKES - 1) / 2.0) * BRUSH_PITCH * thickness
+        val center = (k - (BRUSH_STROKES - 1) / 2.0) * BRUSH_PITCH * thickness
         brushOutline.mapIndexed { i, (along, across) ->
             val u = (along + BRUSH_JITTER_ALONG * wobble(seed + k, 2 * i)).coerceIn(0.0, 1.0)
             val v = (across + BRUSH_JITTER_ACROSS * wobble(seed + k, 2 * i + 1)).coerceIn(-1.0, 1.0)
             val s = start + u * long
-            val n = centre + v * thickness / 2
+            val n = center + v * thickness / 2
             s * run + n * rise to -s * rise + n * run
         }
     }
@@ -654,7 +654,7 @@ private fun <T> thinned(parts: List<T>, count: Int): List<T> = when {
 
 /**
  * The small shapes of the mark panel [number] in the artboard shape [shape]: [panel]'s area filled with the pattern its
- * word names, in [panel]'s colour and opacity, with the ones that would touch the words, the button, the badge, the
+ * word names, in [panel]'s color and opacity, with the ones that would touch the words, the button, the badge, the
  * logo's corner or the product left out. [line] is the width of a line in the plan's type set; a rule and the arms of
  * cornerMarks are that thick. Every mark of [layout] is worked out together, so that the layout stays at
  * [MAX_LAYOUT_SHAPES] shapes: a mark that would take more than its share is thinned evenly. A [panel] that is not at

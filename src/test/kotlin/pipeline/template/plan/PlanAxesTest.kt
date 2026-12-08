@@ -245,7 +245,7 @@ class PlanAxesTest {
         assertEquals(emptyList(), conceptProblems(plan, arch))
         assertEquals(emptyList(), axisProblems(plan, arch))
         val left = plan.copy(layouts = everywhere(plan) { it.copy(panels = listOf(panel(PanelShape.BAND_UP), panel(PanelShape.BAND_DOWN))) }.layouts)
-        assertEquals(emptyList(), conceptProblems(left, arch), "the family and the colour are still right")
+        assertEquals(emptyList(), conceptProblems(left, arch), "the family and the color are still right")
         val problems = axisProblems(left, arch)
         assertTrue(problems.any { it.startsWith("square motif: ") }, problems.toString())
     }
@@ -328,7 +328,7 @@ class PlanAxesTest {
 
     @Test
     fun `the recorded real full-bleed answer is not refused under a full-bleed concept with the faded, tinted or split ground`() {
-        val plan = answerPlan("real-2026-12-06-colour-frame")
+        val plan = answerPlan("real-2026-12-06-color-frame")
         assertEquals(PlanType.FULLBLEED, plan.type)
         for (ground in listOf(PlanGround.FADED, PlanGround.TINTED, PlanGround.SPLIT)) assertEquals(
             emptyList(),

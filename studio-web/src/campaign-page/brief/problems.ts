@@ -21,7 +21,7 @@ const KINDS: ReadonlySet<string> = new Set<ProblemKind>([
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 const numberWord = (n: number): string => NUMBER_WORDS[n] ?? String(n)
 
-/** The server's own sentence for a kind this page does not word: first letter capitalised, a quoted empty value dropped, a full stop at the end. */
+/** The server's own sentence for a kind this page does not word: first letter capitalized, a quoted empty value dropped, a full stop at the end. */
 export function tidyMessage(message: string): string {
   const text = message
     .replace(/,?\s+but\s+is\s+"\s*"/g, '')

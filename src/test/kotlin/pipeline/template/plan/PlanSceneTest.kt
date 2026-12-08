@@ -27,7 +27,7 @@ class PlanSceneTest {
     private val asPackShot = located.copy(kind = PictureKind.PACK_SHOT, ground = Color.WHITE)
     private val formats = builtInFormats()
 
-    private fun pictures(facts: PictureFacts) = listOf(LabelledFacts("product 1", "hero/citrus-sparkling-water", facts))
+    private fun pictures(facts: PictureFacts) = listOf(LabeledFacts("product 1", "hero/citrus-sparkling-water", facts))
 
     /**
      * The example plan with its tall shape rebuilt: the window [picture] in the upper rows, one panel behind the words
@@ -146,7 +146,7 @@ class PlanSceneTest {
 
     @Test
     fun `two scenes with located products are named product 1 and product 2 as two pack shots are, and one is the product`() {
-        val second = LabelledFacts(
+        val second = LabeledFacts(
             "product 2",
             "hero/sea-salt-dark-chocolate",
             scene.locatedAt(Frac(0.37, 0.34, 0.24, 0.33))
@@ -229,7 +229,7 @@ class PlanSceneTest {
     private val packShot = PictureFacts(CITRUS_FILE_SIZE, CITRUS_FILE_SIZE, PictureKind.PACK_SHOT, can, Color.WHITE)
     private val syrup = Frac(0.05, 0.35, 0.20, 0.55)
 
-    private fun mixed(second: PictureFacts) = pictures(packShot) + LabelledFacts("product 2", "hero/maple-style-syrup", second)
+    private fun mixed(second: PictureFacts) = pictures(packShot) + LabeledFacts("product 2", "hero/maple-style-syrup", second)
 
     private fun mixedProblems(accepted: AcceptedPlan, second: PictureFacts) =
         pictureProblems(accepted.template, formats, copy, larkwell.tokens, exampleFonts, mixed(second)).filter { it.startsWith("tall ") }

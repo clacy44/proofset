@@ -123,7 +123,7 @@ class RenderService(private val app: StudioApp) {
         val result = when {
             current?.origin != null -> app.rebuiltDocument(c, key, current, templateId, allowCandidate = true)
             else -> app.freshDocument(c, key, templateId ?: c.templateId, allowCandidate = true).let { fresh ->
-                if (fresh is Built) Built(normalise(fresh.document, app.renderContexts.forBrand(c.brandId).context(key.locale))) else fresh
+                if (fresh is Built) Built(normalize(fresh.document, app.renderContexts.forBrand(c.brandId).context(key.locale))) else fresh
             }
         }
         when (result) {
@@ -147,7 +147,7 @@ class RenderService(private val app: StudioApp) {
 
     /**
      * D.4: one layer, as the client has it, drawn alone on transparent. A group has no picture (null). The layer is
-     * checked as it would be inside a document, so a bad colour is a 422 and never an exception from the renderer.
+     * checked as it would be inside a document, so a bad color is a 422 and never an exception from the renderer.
      */
     suspend fun sprite(campaignId: String, request: RenderLayerRequest): SpriteAnswer? = app.computing(campaignId) {
         val started = System.nanoTime()

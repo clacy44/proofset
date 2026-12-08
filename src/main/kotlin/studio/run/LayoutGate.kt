@@ -9,7 +9,7 @@ import io.github.clacy44.creative.pipeline.template.plan.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.encodePlan
 
 /**
- * The one door by which text from a provider, or from the import route, comes toward storage, the catalogue or the
+ * The one door by which text from a provider, or from the import route, comes toward storage, the catalog or the
  * engine: it is decoded, checked and compiled by the pipeline's [acceptPlan] under [id] (made by the server, never
  * taken from the text), and then proved by the caller. Text that holds a configured key, or anything shaped like one
  * ([holdsKey]), is refused first: a plan is stored and shown, and a key must not be in it. The plan that is read is

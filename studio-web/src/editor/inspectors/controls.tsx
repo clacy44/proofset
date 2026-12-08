@@ -29,7 +29,7 @@ export function Section({
 }
 
 /**
- * A labelled line of controls. `hint` is for what the person would otherwise run into (a limit, a consequence), in a few
+ * A labeled line of controls. `hint` is for what the person would otherwise run into (a limit, a consequence), in a few
  * words; `info` is for a sentence they may want once, behind a quiet "i" after the label.
  */
 export function Row({

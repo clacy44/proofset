@@ -14,8 +14,8 @@ export function backgroundLayerOf(doc: CreativeDocument): ShapeLayer | undefined
 }
 
 /**
- * "Background colour" and "Gradient" of the add menu. The creative already has a background layer, so a second full-size shape
- * would sit under the picture and the colour panel and show nothing: the fill of the background layer is changed instead (and the
+ * "Background color" and "Gradient" of the add menu. The creative already has a background layer, so a second full-size shape
+ * would sit under the picture and the color panel and show nothing: the fill of the background layer is changed instead (and the
  * layer shown, if it was hidden). Only a creative with no background layer gets a new one. `id` is the layer that was changed or
  * made, `added` says which.
  */

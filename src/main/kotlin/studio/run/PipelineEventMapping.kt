@@ -24,7 +24,7 @@ import kotlinx.serialization.json.put
 fun Stage.wireName(): String = studioJson.encodeToJsonElement(Stage.serializer(), this).toString().trim('"')
 
 private fun Stage.sentence(): String = when (this) {
-    Stage.LOCALIZE -> "Localising the copy."
+    Stage.LOCALIZE -> "Localizing the copy."
     Stage.LEGAL_CHECK -> "Checking the copy for prohibited words."
     Stage.RESOLVE_HEROES -> "Finding or generating the hero pictures."
     Stage.COMPOSE_AND_CHECK -> "Laying out, drawing and checking every creative."
@@ -32,7 +32,7 @@ private fun Stage.sentence(): String = when (this) {
 }
 
 private fun Stage.done(): String = when (this) {
-    Stage.LOCALIZE -> "The copy is localised"
+    Stage.LOCALIZE -> "The copy is localized"
     Stage.LEGAL_CHECK -> "The legal check is done"
     Stage.RESOLVE_HEROES -> "The hero pictures are ready"
     Stage.COMPOSE_AND_CHECK -> "The creatives are drawn and checked"
@@ -126,7 +126,7 @@ private val adCopyWarning = Regex("no call to action or legal line for (\\S+): a
 
 /**
  * A warning of the pipeline's run as the studio says it. The pipeline words its warnings for its own log (it names a flag and a file);
- * it gives them no kind, so each known one is recognised by its wording (pinned by PipelineWarningWordingTest, which
+ * it gives them no kind, so each known one is recognized by its wording (pinned by PipelineWarningWordingTest, which
  * fails when the pipeline rewords one) and said again in terms of the studio's pages. Any other warning is passed on as
  * it is.
  */

@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import type { Format } from '../../api/types'
 import { Icon } from '../../ui'
 import { nextItem, placeMenu, typeaheadBuffer, typeaheadIndex } from '../../ui/menuModel'
-import { aspectBox, neighbourSize, pixelsOf, sizeGroups, sizeSpoken } from './sizeModel'
+import { aspectBox, neighborSize, pixelsOf, sizeGroups, sizeSpoken } from './sizeModel'
 import '../../ui/moremenu.css'
 
 export interface SizeControlProps {
@@ -45,15 +45,15 @@ export function SizeControl({ formats, currentId, exists, onPick }: SizeControlP
   const groups = sizeGroups(formats)
   const order = groups.flatMap((g) => g.formats)
   const current = order.find((f) => f.id === currentId)
-  const before = neighbourSize(formats, currentId, -1)
-  const after = neighbourSize(formats, currentId, 1)
+  const before = neighborSize(formats, currentId, -1)
+  const after = neighborSize(formats, currentId, 1)
 
   const close = (refocus: boolean) => {
     setOpen(null)
     if (refocus) button.current?.focus()
   }
 
-  // Opens in the top layer, centred under the control, and puts the focus on the size that is open.
+  // Opens in the top layer, centered under the control, and puts the focus on the size that is open.
   useLayoutEffect(() => {
     const el = menu.current
     const anchor = group.current
@@ -63,8 +63,8 @@ export function SizeControl({ formats, currentId, exists, onPick }: SizeControlP
     const m = el.getBoundingClientRect()
     const view = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
     const at = placeMenu({ left: t.left, top: t.top, width: t.width, height: t.height }, m, view, 'start')
-    const centred = t.left + t.width / 2 - m.width / 2
-    el.style.left = Math.max(8, Math.min(centred, view.width - m.width - 8)) + 'px'
+    const centered = t.left + t.width / 2 - m.width / 2
+    el.style.left = Math.max(8, Math.min(centered, view.width - m.width - 8)) + 'px'
     el.style.top = at.top + 'px'
     el.style.maxHeight = at.maxHeight !== undefined ? at.maxHeight + 'px' : ''
     anchored.current = { top: t.top, left: t.left }

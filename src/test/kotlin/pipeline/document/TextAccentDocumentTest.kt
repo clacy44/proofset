@@ -39,7 +39,7 @@ class TextAccentDocumentTest {
     }
 
     @Test
-    fun `a layer with an accent writes its line and colour, and reads back equal`() {
+    fun `a layer with an accent writes its line and color, and reads back equal`() {
         val doc = docOf(headline(TextAccent(AccentLine.LAST, "brand:accent")))
         val encoded = encodeDocument(doc)
         assertTrue(
@@ -50,10 +50,10 @@ class TextAccentDocumentTest {
     }
 
     @Test
-    fun `an accent colour that is not a colour is named with the layer, and a good one is not`() {
+    fun `an accent color that is not a color is named with the layer, and a good one is not`() {
         val bad = validateDocument(docOf(headline(TextAccent(AccentLine.FIRST, "red"))))
         assertTrue(
-            bad.any { it == "layer \"headline\" accent: colour \"red\" must be #RRGGBB, #RRGGBBAA or brand:primary, secondary, accent, surface, ink, onPrimary or onAccent" },
+            bad.any { it == "layer \"headline\" accent: color \"red\" must be #RRGGBB, #RRGGBBAA or brand:primary, secondary, accent, surface, ink, onPrimary or onAccent" },
             "problems: " + bad
         )
         assertEquals(emptyList(), validateDocument(docOf(headline(TextAccent(AccentLine.FIRST, "#FFE000")))))

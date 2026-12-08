@@ -85,7 +85,7 @@ internal val migasol: ExampleBrand by lazy {
             "en" to ExampleCopy(
                 "Good mornings start here",
                 "New in Mexico",
-                "Breakfast favourites, ready in minutes.",
+                "Breakfast favorites, ready in minutes.",
                 adCopyOf(kit, "en").cta!!,
                 adCopyOf(kit, "en").legal!!,
                 listOf("New")
@@ -99,7 +99,7 @@ internal val migasol: ExampleBrand by lazy {
 }
 
 /**
- * Larkwell: the colours, template and ad copy of brand.json (the contract's E.3, Outfit as in the addendum). brand.json
+ * Larkwell: the colors, template and ad copy of brand.json (the contract's E.3, Outfit as in the addendum). brand.json
  * has no badge, so the tests add one ("New", "Nuevo") to have it laid out on this brand too.
  */
 internal val larkwell: ExampleBrand by lazy {

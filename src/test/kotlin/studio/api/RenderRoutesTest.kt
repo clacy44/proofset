@@ -118,10 +118,10 @@ class RenderRoutesTest {
         client.builtSquare()
         val (_, bytes) = client.getBytes("$SQUARE_ES_PATH/render.png")
         val image = decodePng(bytes)
-        // The arch window holds the photograph: many distinct colours; a missing image would be a two-colour hatch.
-        val colours = HashSet<Int>()
-        for (y in 300 until 1000 step 7) for (x in 600 until 1000 step 7) colours += image.getRGB(x, y)
-        assertTrue(colours.size > 40, "only ${colours.size} colours in the hero window")
+        // The arch window holds the photograph: many distinct colors; a missing image would be a two-color hatch.
+        val colors = HashSet<Int>()
+        for (y in 300 until 1000 step 7) for (x in 600 until 1000 step 7) colors += image.getRGB(x, y)
+        assertTrue(colors.size > 40, "only ${colors.size} colors in the hero window")
     }
 
     @Test
@@ -297,7 +297,7 @@ class RenderRoutesTest {
         client.postJson("/api/campaigns/$GOLDEN/render/layer", body)
         assertEquals(1, app.renderService.spriteRenders.get())
         assertEquals(1, app.renderService.spriteHits.get())
-        // Another kit with the same id and the same revision number: another instance and another accent colour.
+        // Another kit with the same id and the same revision number: another instance and another accent color.
         val meta = app.brands.readMeta("migasol")!!
         app.brands.write(
             "migasol",

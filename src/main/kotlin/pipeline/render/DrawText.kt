@@ -14,7 +14,7 @@ import kotlin.math.min
 private const val HEIGHT_TOLERANCE = 0.5
 private const val INK_PAD = 0.5
 
-/** The vertical numbers of a font at one size; first baseline follows the contract: centred in the line pitch. */
+/** The vertical numbers of a font at one size; first baseline follows the contract: centered in the line pitch. */
 internal class FontBox(
     val ascent: Double,
     val descent: Double
@@ -116,7 +116,7 @@ internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
     )
     return LayerPlan(metrics, shadow) { g, _ ->
         if (outline != null && outlineColor != null) {
-            // The stroke is centred on the glyph edge and the fill covers its inner half, so twice the width shows
+            // The stroke is centered on the glyph edge and the fill covers its inner half, so twice the width shows
             // [width] outside.
             g.color = outlineColor
             g.stroke = BasicStroke((outline.width * 2).toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
@@ -140,7 +140,7 @@ internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
 
 /**
  * The line [line] names among the lines that have words ([widths] > 0), or null when fewer than two lines have words: a
- * text on one line is drawn in one colour.
+ * text on one line is drawn in one color.
  */
 internal fun accentLineIndex(widths: List<Double>, line: AccentLine): Int? {
     val worded = widths.indices.filter { widths[it] > 0.0 }

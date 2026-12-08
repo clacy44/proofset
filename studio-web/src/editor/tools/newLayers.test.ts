@@ -21,7 +21,7 @@ const base = () =>
     text('h', 100, 500, 400, 100, { slot: 'headline', link: 'headline' })
   ])
 
-describe('the colour of new type', () => {
+describe('the color of new type', () => {
   const tokens = { ink: '#0C3B49', onPrimary: '#FFFFFF', primary: '#0C3B49' }
   const onGround = (fill: string) =>
     readableColor(
@@ -29,12 +29,12 @@ describe('the colour of new type', () => {
       { x: 40, y: 400, width: 300, height: 100 },
       tokens
     )
-  it('is the ink on a light ground and the on-primary colour on a dark one', () => {
+  it('is the ink on a light ground and the on-primary color on a dark one', () => {
     expect(onGround('#F3EFE7')).toBe('brand:ink')
     expect(onGround('brand:primary')).toBe('brand:onPrimary')
     expect(onGround('#0C3B49')).toBe('brand:onPrimary')
   })
-  it('is the ink with nothing under it, under a picture, or with no brand colours', () => {
+  it('is the ink with nothing under it, under a picture, or with no brand colors', () => {
     expect(readableColor(doc([]), { x: 0, y: 0, width: 100, height: 100 }, tokens)).toBe('brand:ink')
     expect(readableColor(base(), { x: 0, y: 0, width: 100, height: 100 }, undefined)).toBe('brand:ink')
     expect(
@@ -100,7 +100,7 @@ describe('new layers', () => {
     }
   })
 
-  it('are centred in the safe area and sized by the artboard', () => {
+  it('are centered in the safe area and sized by the artboard', () => {
     const d = base()
     const safe = safeRect(d)
     const l = buildLayer(d, 'shape:rect')
@@ -119,7 +119,7 @@ describe('new layers', () => {
     expect(dragged).toEqual({ x: 40, y: 60, width: 300, height: 120 })
   })
 
-  it('use brand tokens for colours and fonts, never hex', () => {
+  it('use brand tokens for colors and fonts, never hex', () => {
     const d = base()
     for (const p of ADD_PRESETS) {
       const json = JSON.stringify(buildLayer(d, p.id))
@@ -219,7 +219,7 @@ describe('new layers', () => {
     })
   })
 
-  it('the five button presets differ, and each is recognised again', () => {
+  it('the five button presets differ, and each is recognized again', () => {
     const d = base()
     const seen = new Set<string>()
     for (const id of ['pill', 'pillOutline', 'rounded', 'square', 'ghost'] as const) {

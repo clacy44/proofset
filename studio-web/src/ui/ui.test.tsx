@@ -373,7 +373,7 @@ describe('new controls and layout pieces', () => {
   it('groups rows in a panel and makes a row with an action a button with a chevron', () => {
     const out = html(
       <Panel title="Brand kit" padding="none">
-        <ListRow icon="image" title="MigaSol" detail="3 colours" onClick={() => undefined} />
+        <ListRow icon="image" title="MigaSol" detail="3 colors" onClick={() => undefined} />
         <ListRow title="Plain row" />
       </Panel>
     )

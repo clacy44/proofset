@@ -129,7 +129,7 @@ internal class GalleryBrand(
 }
 
 /**
- * A picture that stands for a product photograph: a diagonal gradient from the brand's secondary to its accent colour.
+ * A picture that stands for a product photograph: a diagonal gradient from the brand's secondary to its accent color.
  */
 private fun standInPicture(tokens: BrandTokens, index: Int): BufferedImage {
     val image = BufferedImage(STAND_IN_SIZE, STAND_IN_SIZE, BufferedImage.TYPE_INT_ARGB)

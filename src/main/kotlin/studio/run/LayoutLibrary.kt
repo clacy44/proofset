@@ -47,7 +47,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonObject
 
 /**
- * The name of the lock that serialises every change to the folder of made layouts; a campaign id cannot hold a colon,
+ * The name of the lock that serializes every change to the folder of made layouts; a campaign id cannot hold a colon,
  * so it names no campaign.
  */
 const val LAYOUTS_LOCK = "layouts:store"
@@ -186,7 +186,7 @@ internal sealed interface AdoptResult {
 }
 
 /**
- * The made layouts: what is kept in layouts/, the catalogue of the accepted ones, and the routes' work (import, accept,
+ * The made layouts: what is kept in layouts/, the catalog of the accepted ones, and the routes' work (import, accept,
  * reject, delete). A layout comes in through [gateLayout] and the proof and nowhere else; it is saved as a candidate,
  * and a person decides. A plan is never edited: a changed layout is a new one.
  */
@@ -386,7 +386,7 @@ class LayoutLibrary(private val app: StudioApp) {
         }.map(::view).sortedWith(compareByDescending<MadeLayoutView> { it.createdAt }.thenBy { it.id })
 
     /**
-     * The accepted layouts made for [brandId] as the catalogue lists them beside the standard designs: a layout belongs
+     * The accepted layouts made for [brandId] as the catalog lists them beside the standard designs: a layout belongs
      * to the brand it was made for.
      */
     fun acceptedTemplates(brandId: String): List<TemplateInfo> = app.layouts.ids().mapNotNull { id ->

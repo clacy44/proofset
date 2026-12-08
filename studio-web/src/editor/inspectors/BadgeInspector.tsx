@@ -19,7 +19,7 @@ const SHAPES: { value: BadgeShape; label: string }[] = [
 
 const MAX_LINES = 3
 
-/** The promotional badge: its shape, one to three lines of words, colours and type. */
+/** The promotional badge: its shape, one to three lines of words, colors and type. */
 export function BadgeInspector({ layer, commit }: InspectorProps<BadgeLayer>) {
   const set = changer(commit)
   const setLine = (i: number, v: string) => set({ lines: layer.lines.map((l, j) => (j === i ? v : l)) }, 'lines')
@@ -66,7 +66,7 @@ export function BadgeInspector({ layer, commit }: InspectorProps<BadgeLayer>) {
         </Row>
         <ReachLine layer={layer} />
       </Section>
-      <Section title="Colours">
+      <Section title="Colors">
         <div className="ed-row-field">
           <span className="ed-row-label">Fill</span>
           <FillField
@@ -77,7 +77,7 @@ export function BadgeInspector({ layer, commit }: InspectorProps<BadgeLayer>) {
           />
         </div>
         <ColorField
-          label="Text colour"
+          label="Text color"
           value={layer.textColor}
           onChange={(textColor, co) => set({ textColor }, co && 'textColor')}
         />

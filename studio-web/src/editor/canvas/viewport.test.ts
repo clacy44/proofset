@@ -13,7 +13,7 @@ import {
 } from './viewport'
 
 describe('viewport', () => {
-  it('fits the artboard with padding and centres it', () => {
+  it('fits the artboard with padding and centers it', () => {
     const vp = fitViewport({ width: 1000, height: 800 }, { width: 1080, height: 1080 }, 40)
     expect(vp.zoom).toBeCloseTo(720 / 1080, 6)
     expect(vp.panX).toBeCloseTo((1000 - 1080 * vp.zoom) / 2, 6)
@@ -30,7 +30,7 @@ describe('viewport', () => {
     expect(after.y).toBeCloseTo(before.y, 6)
   })
 
-  it('leaves the view alone when the box is already in sight, else centres it', () => {
+  it('leaves the view alone when the box is already in sight, else centers it', () => {
     const stage = { width: 800, height: 600 }
     const vp = { zoom: 0.5, panX: 100, panY: 50 }
     expect(revealViewport(vp, stage, { x: 200, y: 200, width: 100, height: 100 })).toBe(vp)
@@ -38,7 +38,7 @@ describe('viewport', () => {
     expect(moved.zoom).toBe(0.5)
     // the middle of the box, 1450 across and 950 down in the document, lands in the middle of the stage
     expect({ x: moved.panX + 1450 * moved.zoom, y: moved.panY + 950 * moved.zoom }).toEqual({ x: 400, y: 300 })
-    // a box touching the stage edge is not "in sight": it gets centred
+    // a box touching the stage edge is not "in sight": it gets centered
     expect(revealViewport(vp, stage, { x: -190, y: 200, width: 100, height: 100 })).not.toBe(vp)
   })
 
@@ -47,7 +47,7 @@ describe('viewport', () => {
     expect(clampZoom(0)).toBe(0.05)
   })
 
-  it('centres at a given zoom', () => {
+  it('centers at a given zoom', () => {
     const vp = centeredViewport({ width: 1000, height: 800 }, { width: 400, height: 400 }, 1)
     expect(vp).toEqual({ zoom: 1, panX: 300, panY: 200 })
   })

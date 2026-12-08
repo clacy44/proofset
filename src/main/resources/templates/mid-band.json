@@ -1,7 +1,7 @@
 {
   "id": "mid-band",
   "name": "Mid Band",
-  "description": "A photograph with an opaque colour band across it that carries every word: accent trim on the band edge, a light tab for the logo, a trail of chevrons pointing at the button and a thin footer rule. On wide shapes the band turns upright.",
+  "description": "A photograph with an opaque color band across it that carries every word: accent trim on the band edge, a light tab for the logo, a trail of chevrons pointing at the button and a thin footer rule. On wide shapes the band turns upright.",
   "categories": [
     "Retail promotion",
     "Single-product hero",
@@ -45,7 +45,7 @@
         },
         {
           "slot": "band",
-          "name": "Colour band",
+          "name": "Color band",
           "shape": "rect",
           "box": {
             "x": "0w",
@@ -659,7 +659,7 @@
         },
         {
           "slot": "band",
-          "name": "Colour band",
+          "name": "Color band",
           "shape": "rect",
           "box": {
             "x": "0w",
@@ -1305,7 +1305,7 @@
         },
         {
           "slot": "band",
-          "name": "Colour band",
+          "name": "Color band",
           "shape": "rect",
           "box": {
             "x": "0w",
@@ -1951,7 +1951,7 @@
         },
         {
           "slot": "band",
-          "name": "Colour band",
+          "name": "Color band",
           "shape": "rect",
           "box": {
             "x": "0w",
@@ -2610,7 +2610,7 @@
         },
         {
           "slot": "band",
-          "name": "Colour band",
+          "name": "Color band",
           "shape": "rect",
           "box": {
             "x": "0w",
@@ -2950,7 +2950,7 @@
         },
         {
           "slot": "band",
-          "name": "Colour band",
+          "name": "Color band",
           "shape": "rect",
           "box": {
             "x": "0w",
@@ -3273,7 +3273,7 @@
       "shapes": [
         {
           "slot": "band",
-          "name": "Colour band",
+          "name": "Color band",
           "shape": "rect",
           "box": {
             "x": "0w",

@@ -348,16 +348,16 @@ class DocumentRoutesTest {
     }
 
     @Test
-    fun `the CTA hug width and the group boxes are normalised on save`() = testApplication {
+    fun `the CTA hug width and the group boxes are normalized on save`() = testApplication {
         application { studioModule(realApp(dir)) }
         val view = client.builtSquare()
         val cta = view.document().layer("cta")
         assertEquals("true", cta.getValue("hug").jsonPrimitive.content)
 
         // A much longer label with the old width: the server sets the width from the label and keeps the anchored edge.
-        val relabelled = view.document().changingLayer("cta") { it.withText("text", "Find a store near you today") }
-        val longer = relabelled.withLayers(
-            relabelled.layers() + listOf(
+        val relabeled = view.document().changingLayer("cta") { it.withText("text", "Find a store near you today") }
+        val longer = relabeled.withLayers(
+            relabeled.layers() + listOf(
                 group("g1"),
                 shape("s1", 10.0, 20.0, 100.0, 50.0).with("groupId" to JsonPrimitive("g1")),
                 shape("s2", 300.0, 400.0, 80.0, 60.0).with("groupId" to JsonPrimitive("g1"))

@@ -25,7 +25,7 @@ class RenderContext(
 /**
  * Draws the document at [scale]; the image is TYPE_INT_ARGB and round(w * scale) by round(h * scale). [hide] names
  * layers left out (the background pass of the contrast check hides every text, CTA and badge layer). Layers draw in
- * list order, rotated about their box centre, at their opacity times their group's; the metrics cover every layer that
+ * list order, rotated about their box center, at their opacity times their group's; the metrics cover every layer that
  * is not in [hide], visible or not.
  */
 fun renderDocument(

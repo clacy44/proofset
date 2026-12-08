@@ -272,7 +272,7 @@ describe('selection and tags', () => {
     expect(followingAsset(shownNow, 'nope')).toBeUndefined()
   })
 
-  it('finds the tags all of them share and normalises edited lists', () => {
+  it('finds the tags all of them share and normalizes edited lists', () => {
     expect(sharedTags([shownNow[0]!, shownNow[1]!])).toEqual(['y'])
     expect(sharedTags(shownNow)).toEqual([])
     expect(sharedTags([])).toEqual([])

@@ -227,7 +227,7 @@ enum class TemplateSource {
 }
 
 /**
- * One entry of the template catalogue. For a made design [provider] and [model] say who wrote it (absent for an
+ * One entry of the template catalog. For a made design [provider] and [model] say who wrote it (absent for an
  * imported file), [family] is the standard design whose wide and strip sizes it uses and [familyName] that design's
  * name; all four are absent for a standard design.
  */

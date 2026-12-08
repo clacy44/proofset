@@ -507,7 +507,7 @@ private suspend fun StudioApp.ask(
 /**
  * No design by the model passed, so the creatives use a standard design, and one that has been proved on this campaign:
  * the campaign's own ([DesignStep.Ask.fallbackId]) when it passes the proof at every size, else the first of the
- * others, in catalogue order, that does, and the message says which and why. When none passes, or when the design to
+ * others, in catalog order, that does, and the message says which and why. When none passes, or when the design to
  * fall back to is a made one (it was proved when it was adopted), the creatives use the campaign's own design as they
  * always did. A creative follows the campaign's stored design, so another standard design that is used becomes the
  * campaign's design, as a standard design that replaces one that cannot be used does.
@@ -527,7 +527,7 @@ private suspend fun StudioApp.provenFallBack(
     val failed = mutableListOf<Pair<String, String>>()
     for (standard in listOf(own) + builtInTemplates().map { it.id }.filter { it != own }) {
         ctx.ensureActive()
-        val tried = checkNotNull(builtInTemplate(standard)) { "a standard design of the catalogue" }
+        val tried = checkNotNull(builtInTemplate(standard)) { "a standard design of the catalog" }
         val proof = try {
             layoutDesign.standardProver(tried, context.proof)
         } catch (e: CancellationException) {

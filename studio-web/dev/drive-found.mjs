@@ -466,9 +466,9 @@ try {
       await (async () => {
         const ids = await head.evaluate((h) => ({
           id: h.id,
-          labelled: h.parentElement.querySelector('[role=region]').getAttribute('aria-labelledby')
+          labeled: h.parentElement.querySelector('[role=region]').getAttribute('aria-labelledby')
         }))
-        return ids.id !== '' && ids.id === ids.labelled
+        return ids.id !== '' && ids.id === ids.labeled
       })()
     )
     check(
@@ -699,7 +699,7 @@ try {
     await addRow.click()
     await page.mouse.click(700, 20)
     check("MenuButton: a press elsewhere closes the row's menu", (await page.locator('[role=menu]').count()) === 0)
-    // the labelled button with a choice
+    // the labeled button with a choice
     const brandBtn = page.getByRole('button', { name: 'Brand: MigaSol' })
     check(
       'MenuButton: a button trigger is a small secondary button with its words and a chevron',

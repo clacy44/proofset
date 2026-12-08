@@ -168,7 +168,7 @@ class PlanFillMeasuredTest {
             listOf("en", "es-MX").associateWith { brand.content(product, it) },
             brand.tokens,
             exampleFonts,
-            listOfNotNull(facts?.let { LabelledFacts("product 1", "hero/${product.id}", it) })
+            listOfNotNull(facts?.let { LabeledFacts("product 1", "hero/${product.id}", it) })
         )
 
     private fun portraitPicture(filled: FilledPlan): Area? = filled.accepted.plan.layouts[AspectClass.PORTRAIT]
@@ -223,8 +223,8 @@ class PlanFillMeasuredTest {
         val product = brand.products.first()
         // A small subject in the lower half of a square photograph (the plan's focus is bottom) stays in view in any
         // window the fill can give it.
-        val centred = PictureFacts(1200, 1200, PictureKind.PACK_SHOT, Frac(0.35, 0.6, 0.3, 0.3), null)
-        val filled = fillPlan(plan, uncutMeter(brand, product, centred))
+        val centered = PictureFacts(1200, 1200, PictureKind.PACK_SHOT, Frac(0.35, 0.6, 0.3, 0.3), null)
+        val filled = fillPlan(plan, uncutMeter(brand, product, centered))
         val bare = fillPlan(plan, uncutMeter(brand, product, null))
         assertTrue(portraitPicture(bare) != written, "positive control: the picture of the portrait can grow")
         assertEquals(

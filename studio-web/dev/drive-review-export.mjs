@@ -197,12 +197,12 @@ try {
     tallyShown && !/issue/i.test(await tallyText()),
     (await tallyText()) + ' vs ' + tallyWords(seg0, needReview0)
   )
-  const fixColour = await page.locator('.top .tally [data-state="toFix"]').evaluate((e) => getComputedStyle(e).color)
-  const plainColour = await page.locator('.top .tally').evaluate((e) => getComputedStyle(e).color)
+  const fixColor = await page.locator('.top .tally [data-state="toFix"]').evaluate((e) => getComputedStyle(e).color)
+  const plainColor = await page.locator('.top .tally').evaluate((e) => getComputedStyle(e).color)
   check(
     '"To fix" is in the tally even at zero, and is red only when something is to fix',
-    counts0.blocking > 0 ? fixColour !== plainColour : /To fix 0/.test(await tallyText()) && fixColour === plainColour,
-    (await tallyText()) + ' ' + fixColour + ' / ' + plainColour
+    counts0.blocking > 0 ? fixColor !== plainColor : /To fix 0/.test(await tallyText()) && fixColor === plainColor,
+    (await tallyText()) + ' ' + fixColor + ' / ' + plainColor
   )
   await shot(page, 'tally')
   const rows0 = await rowKeys()

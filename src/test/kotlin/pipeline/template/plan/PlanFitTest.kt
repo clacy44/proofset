@@ -35,12 +35,12 @@ class PlanFitTest {
     private val photo: PictureFacts by lazy { measurePicture(ImageIO.read(Path.of(SEEDED_PACK_SHOT).toFile())) }
     private val scene: PictureFacts by lazy { measurePicture(ImageIO.read(Path.of(SEEDED_SCENE).toFile())) }
     private val copy get() = proofCampaignOf(migasol).copy.getValue("en")
-    private val packShot get() = listOf(LabelledFacts("product 1", "hero/hot-cake-mix", photo))
+    private val packShot get() = listOf(LabeledFacts("product 1", "hero/hot-cake-mix", photo))
     private val squares get() = builtInFormats().filter { layoutClassOf(it) == AspectClass.SQUARE }
 
     private fun accept(plan: LayoutPlan) = AcceptedPlan(plan, compiled(plan))
 
-    private fun fit(accepted: AcceptedPlan, pictures: List<LabelledFacts> = packShot) = fitPlan(
+    private fun fit(accepted: AcceptedPlan, pictures: List<LabeledFacts> = packShot) = fitPlan(
         accepted,
         builtInFormats(),
         copy,
@@ -97,7 +97,7 @@ class PlanFitTest {
     // ---- the fit, worked out on paper for a plain window ----
 
     /**
-     * What the cover maths gives on paper for [area] of each square size: the pairs that keep the product whole and
+     * What the cover math gives on paper for [area] of each square size: the pairs that keep the product whole and
      * clear, and the least share it is drawn at.
      */
     private fun worked(area: Area, own: Pair<PictureFocus, Int>, margin: Double): Pair<PictureFocus, Int>? {
@@ -135,7 +135,7 @@ class PlanFitTest {
     }
 
     @Test
-    fun `for a plain window the fit picks the pair that the cover maths draws largest with 7 percent clear, and the pair is the one the rules measure as whole and clear`() {
+    fun `for a plain window the fit picks the pair that the cover math draws largest with 7 percent clear, and the pair is the one the rules measure as whole and clear`() {
         val own = PictureFocus.CENTER to MIN_ZOOM
         val accepted = squareWith(Picture(plainWindow, PictureMask.NONE, own.first, own.second))
         val expected = assertNotNull(worked(plainWindow, own, PICTURE_FIT_MARGIN))
@@ -145,7 +145,7 @@ class PlanFitTest {
         assertEquals(expected, picture.focus to picture.zoom)
         // By hand: the window is 450 by 720 pixels in the 1080 square. At zoom 130 the photograph covers it at 0.746 of
         // its own size, so the carton, 396 by 696 pixels of the photograph, is 296 by 520 pixels, which leaves 17
-        // percent of the width clear on each side. With the focus at the centre its foot is 3.2 percent of the window's
+        // percent of the width clear on each side. With the focus at the center its foot is 3.2 percent of the window's
         // height from the window's foot, short of 7; with the focus at the bottom the head is 9.7 and the foot 18.2
         // percent clear. At zoom 135 the head is 6.2.
         assertEquals(PictureFocus.BOTTOM to 130, picture.focus to picture.zoom)
@@ -178,7 +178,7 @@ class PlanFitTest {
         val own = PictureFocus.CENTER to MIN_ZOOM
         val accepted = squareWith(Picture(plainWindow, PictureMask.NONE, own.first, own.second))
         val product = listOf(
-            LabelledFacts("product 1", "hero/hot-cake-mix", photo.copy(kind = PictureKind.PRODUCT, ground = null))
+            LabeledFacts("product 1", "hero/hot-cake-mix", photo.copy(kind = PictureKind.PRODUCT, ground = null))
         )
         val asPackShot = fit(accepted)
         val fitted = fit(accepted, product)
@@ -300,7 +300,7 @@ class PlanFitTest {
     @Test
     fun `a scene is not fitted, and neither is a campaign with no photograph at all, and the plan that comes back is the one that went in`() {
         val accepted = squareWith(Picture(plainWindow, PictureMask.NONE, PictureFocus.CENTER, MIN_ZOOM))
-        val sceneOnly = fit(accepted, listOf(LabelledFacts("product 1", "hero/syrup", scene)))
+        val sceneOnly = fit(accepted, listOf(LabeledFacts("product 1", "hero/syrup", scene)))
         assertEquals(emptyList(), sceneOnly.shapes)
         assertTrue(sceneOnly.accepted === accepted)
         val none = fit(accepted, emptyList())
@@ -372,11 +372,11 @@ class PlanFitTest {
         area: Area,
         panels: List<Panel>,
         own: Pair<PictureFocus, Int>,
-        pictures: List<LabelledFacts>
+        pictures: List<LabeledFacts>
     ): List<Measured> {
         val padded = pictures.map { p ->
             val box = p.facts.subject!!
-            if (!p.facts.located) p else LabelledFacts(p.label, p.asset, p.facts.locatedAt(Frac(maxOf(0.0, box.x - 0.03 * box.w), maxOf(0.0, box.y - 0.03 * box.h),
+            if (!p.facts.located) p else LabeledFacts(p.label, p.asset, p.facts.locatedAt(Frac(maxOf(0.0, box.x - 0.03 * box.w), maxOf(0.0, box.y - 0.03 * box.h),
                 minOf(1.0, box.x + box.w * 1.03) - maxOf(0.0, box.x - 0.03 * box.w), minOf(1.0, box.y + box.h * 1.03) - maxOf(0.0, box.y - 0.03 * box.h))))
         }
         return PictureFocus.entries.flatMap { focus -> (MIN_ZOOM..MAX_ZOOM step 5).map { focus to it } }.plus(own).distinct().map { (focus, zoom) ->
@@ -459,7 +459,7 @@ class PlanFitTest {
     // 0.22 from the left, not 0.2: the story is a square-class size 1080 by 1138 (StoryFrame.kt), whose window is 5
     // percent taller and so shows a narrower slice of the photograph; at 0.2 no pair shows the scene's product whole in
     // all four square sizes.
-    private val leftScene = LabelledFacts(
+    private val leftScene = LabeledFacts(
         "product 2",
         "hero/second",
         PictureFacts(photo.width, photo.height, PictureKind.SCENE, null, null).locatedAt(Frac(0.22, 0.2, 0.2, 0.5))
@@ -515,7 +515,7 @@ class PlanFitTest {
         val own = PictureFocus.CENTER to MIN_ZOOM
         val plan = squareWith(Picture(plainWindow, PictureMask.NONE, own.first, own.second))
         // A scene with no located product is not asked about.
-        val unlocated = LabelledFacts(
+        val unlocated = LabeledFacts(
             "product 2",
             "hero/second",
             PictureFacts(photo.width, photo.height, PictureKind.SCENE, null, null)
@@ -525,7 +525,7 @@ class PlanFitTest {
             pictureOf(fit(plan, packShot + unlocated).accepted).let { it.focus to it.zoom }
         )
         // A scene whose product every pair shows (the whole photograph's middle) leaves the pack shot's pair as it was.
-        val middle = LabelledFacts(
+        val middle = LabeledFacts(
             "product 2",
             "hero/second",
             PictureFacts(photo.width, photo.height, PictureKind.SCENE, null, null).locatedAt(Frac(0.45, 0.4, 0.1, 0.2))
@@ -796,7 +796,7 @@ class PlanFitTest {
         val reasons = listOf(
             "tall picture (Vertical story 1080x1920): the product is drawn at 18.3% of the artboard; it needs at least 20%; make the window larger",
             "portrait panel 2 (Portrait social 1080x1350): it covers 21% of the product",
-            "landscape layout (Widescreen 1920x1080): columns 0 to 3 hold only colour"
+            "landscape layout (Widescreen 1920x1080): columns 0 to 3 hold only color"
         )
         val sentences = smallestWindowSentences(packShot, reasons)
         assertEquals(listOf("tall", "portrait", "landscape"), sentences.map { it.substringBefore(":") })
@@ -804,9 +804,9 @@ class PlanFitTest {
         assertEquals(emptyList(), smallestWindowSentences(packShot, listOf("name: the name has 2 characters")))
         assertEquals(
             emptyList(),
-            smallestWindowSentences(listOf(LabelledFacts("product 1", "hero/syrup", scene)), reasons)
+            smallestWindowSentences(listOf(LabeledFacts("product 1", "hero/syrup", scene)), reasons)
         )
-        val two = smallestWindowSentences(packShot + LabelledFacts("product 2", "hero/second", photo), reasons.take(1))
+        val two = smallestWindowSentences(packShot + LabeledFacts("product 2", "hero/second", photo), reasons.take(1))
         assertEquals(listOf("product 1: ", "product 2: "), two.map { it.substringBefore("tall:") })
     }
 }

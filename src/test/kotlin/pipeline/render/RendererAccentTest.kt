@@ -41,7 +41,7 @@ class RendererAccentTest {
     private fun linesOf(rendered: RenderedDocument, layer: TextLayer) = rendered.metrics.getValue(layer.id).text!!.lines
 
     @Test
-    fun `the last line of a headline on several lines is drawn in the accent colour and every other line in the text colour`() {
+    fun `the last line of a headline on several lines is drawn in the accent color and every other line in the text color`() {
         val layer = layer(300.0, TextAccent(AccentLine.LAST, "#FF0000"))
         val rendered = render(layer)
         val lines = linesOf(rendered, layer)
@@ -75,7 +75,7 @@ class RendererAccentTest {
     }
 
     @Test
-    fun `a headline that fits on one line is drawn in one colour, the same pixels as without an accent`() {
+    fun `a headline that fits on one line is drawn in one color, the same pixels as without an accent`() {
         val withAccent = layer(2000.0, TextAccent(AccentLine.LAST, "#FF0000"))
         val plain = layer(2000.0, null)
         val drawn = render(withAccent)
@@ -106,7 +106,7 @@ class RendererAccentTest {
     }
 
     @Test
-    fun `the outline around the accent line stays in the outline colour`() {
+    fun `the outline around the accent line stays in the outline color`() {
         val layer = layer(300.0, TextAccent(AccentLine.LAST, "#FF0000"), Stroke("#00FF00", 3.0))
         val rendered = render(layer)
         val last = linesOf(rendered, layer) - 1

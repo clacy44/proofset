@@ -1,7 +1,7 @@
 /*
  * The layout maker, under the layout cards of the brief: one line for a direction and one button, the slots while the studio
  * works, then the candidates with three of the server's drawings each. Plain, in the product's own tokens: hairlines, small
- * radii, paper behind the working surface and the panel colour for what can be chosen.
+ * radii, paper behind the working surface and the panel color for what can be chosen.
  */
 .lm {
   display: grid;

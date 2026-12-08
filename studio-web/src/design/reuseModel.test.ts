@@ -16,7 +16,7 @@ const REMOVED = 'The oldest unused made design, Old Ribbon, was removed to make 
 const listed = (over: Partial<ReusableLayout> = {}): ReusableLayout => ({
   id: 'made-k3j9x0ab',
   name: 'Split Window',
-  idea: 'A colour panel carrying the words.',
+  idea: 'A color panel carrying the words.',
   brandName: 'MigaSol',
   createdAt: '2026-12-07T21:00:00Z',
   provider: 'gemini',
@@ -26,7 +26,7 @@ const listed = (over: Partial<ReusableLayout> = {}): ReusableLayout => ({
 const view = (notes: string[] = []): MadeLayoutView => ({
   id: 'made-z5t2c7dn',
   name: 'Split Window',
-  idea: 'A colour panel carrying the words.',
+  idea: 'A color panel carrying the words.',
   status: 'accepted',
   source: 'file',
   provider: 'gemini',

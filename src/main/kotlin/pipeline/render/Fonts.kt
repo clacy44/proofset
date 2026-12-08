@@ -124,7 +124,7 @@ private data class ManifestEntry(
     val weight: Int,
     val italic: Boolean = false,
     val file: String,
-    val licence: String? = null
+    val license: String? = null
 )
 
 private class BundledFont(

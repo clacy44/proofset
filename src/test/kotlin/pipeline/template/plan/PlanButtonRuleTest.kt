@@ -25,11 +25,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
-private const val BUTTON_PHRASE = "which for this brand is the same colour as"
+private const val BUTTON_PHRASE = "which for this brand is the same color as"
 
 /**
- * The rule that a button is not the colour of what lies under it: the plan rules compare the names of colours, and a
- * brand whose primary and ink are one colour (both example brands) makes a primary button on an ink ground a button
+ * The rule that a button is not the color of what lies under it: the plan rules compare the names of colors, and a
+ * brand whose primary and ink are one color (both example brands) makes a primary button on an ink ground a button
  * with no shape.
  */
 @Tag("slow")
@@ -52,18 +52,18 @@ class PlanButtonRuleTest {
         ruleSentences(template, tokens = tokens).inShape("square").filter { BUTTON_PHRASE in it }
 
     @Test
-    fun `a primary button on an ink ground, for a brand whose primary and ink are one colour, is refused with the colour it is and what it lies on`() {
+    fun `a primary button on an ink ground, for a brand whose primary and ink are one color, is refused with the color it is and what it lies on`() {
         assertEquals(
             listOf(
-                "square button (Square social 1080x1080): the button is primary, which for this brand is the same colour as the ground under it; " +
-                    "give the button another colour or move it"
+                "square button (Square social 1080x1080): the button is primary, which for this brand is the same color as the ground under it; " +
+                    "give the button another color or move it"
             ),
             squareButtons(squareOnInk(FillRole.PRIMARY))
         )
     }
 
     @Test
-    fun `the same plan with an accent button is not refused, and nor is the primary button of a brand whose ink is another colour`() {
+    fun `the same plan with an accent button is not refused, and nor is the primary button of a brand whose ink is another color`() {
         assertEquals(emptyList(), squareButtons(squareOnInk(FillRole.ACCENT)))
         val whiteInk = BrandTokens(
             migasol.tokens.colors + ("ink" to Color.WHITE),
@@ -87,14 +87,14 @@ class PlanButtonRuleTest {
         })
         assertEquals(
             listOf(
-                "square button (Square social 1080x1080): the button is primary, which for this brand is the same colour as panel 1 under it; " +
-                    "give the button another colour or move it"
+                "square button (Square social 1080x1080): the button is primary, which for this brand is the same color as panel 1 under it; " +
+                    "give the button another color or move it"
             ),
             squareButtons(onPanel)
         )
     }
 
-    // ---- the measure, on documents drawn by hand: the button's box is 400 to 600 across and 500 to 580 down, its centre (500, 540) ----
+    // ---- the measure, on documents drawn by hand: the button's box is 400 to 600 across and 500 to 580 down, its center (500, 540) ----
 
     private val ink = "#49271A"
 
@@ -113,24 +113,24 @@ class PlanButtonRuleTest {
             stroke = stroke
         ).copy(slot = "cta")
 
-    private fun ground(colour: String = ink) = shapeLayer(
+    private fun ground(color: String = ink) = shapeLayer(
         "background",
         ShapeKind.RECT,
         0.0,
         0.0,
         1080.0,
         1080.0,
-        fill = solid(colour)
+        fill = solid(color)
     ).copy(slot = "background")
 
-    private fun panel(colour: String = ink, x: Double = 300.0, y: Double = 400.0) = shapeLayer(
+    private fun panel(color: String = ink, x: Double = 300.0, y: Double = 400.0) = shapeLayer(
         "panel-2",
         ShapeKind.RECT,
         x,
         y,
         400.0,
         300.0,
-        fill = solid(colour)
+        fill = solid(color)
     )
 
     private fun measures(vararg layers: Layer, background: String? = null): List<ButtonMeasure> {
@@ -142,14 +142,14 @@ class PlanButtonRuleTest {
     }
 
     @Test
-    fun `the button is measured against the topmost layer under its centre that hides what is below it, or against the artboard's own colour`() {
+    fun `the button is measured against the topmost layer under its center that hides what is below it, or against the artboard's own color`() {
         val onGround = measures(ground(), button()).single()
         assertEquals(listOf("primary", "the ground", "button"), listOf(onGround.role, onGround.under, onGround.name))
         assertEquals(1.0, onGround.ratio, 1e-9)
         val onPanel = measures(ground("#FFFFFF"), panel(), button()).single()
         assertEquals(listOf("primary", "panel 2"), listOf(onPanel.role, onPanel.under))
         assertEquals(1.0, onPanel.ratio, 1e-9)
-        // The topmost panel is the one that counts, a hidden one is not under anything, and a panel the button's centre
+        // The topmost panel is the one that counts, a hidden one is not under anything, and a panel the button's center
         // is outside of is not either.
         assertEquals(
             contrastRatio(Color(0x49, 0x27, 0x1A), Color.WHITE),
@@ -158,8 +158,8 @@ class PlanButtonRuleTest {
         )
         assertEquals(1.0, measures(ground(), panel("#FFFFFF").copy(visible = false), button()).single().ratio, 1e-9)
         assertEquals(1.0, measures(ground(), panel("#FFFFFF", x = 600.0), button()).single().ratio, 1e-9)
-        val artboardColour = measures(button(), background = ink).single()
-        assertEquals(listOf("the ground", 1.0), listOf(artboardColour.under, artboardColour.ratio))
+        val artboardColor = measures(button(), background = ink).single()
+        assertEquals(listOf("the ground", 1.0), listOf(artboardColor.under, artboardColor.ratio))
     }
 
     @Test
@@ -170,7 +170,7 @@ class PlanButtonRuleTest {
         assertEquals(emptyList(), measures(ground(), panel(), photograph, button()))
         // The window of an arch picture does not reach the corner of its box, where the ground shows.
         val arch = imageLayer("hero", "hero/test", 400.0, 400.0, 100.0, 300.0).copy(slot = "hero")
-        assertEquals(1, measures(ground(), arch, button()).size, "a picture that does not hold the button's centre")
+        assertEquals(1, measures(ground(), arch, button()).size, "a picture that does not hold the button's center")
         val fade = shapeLayer(
             "panel-2",
             ShapeKind.RECT,
@@ -180,16 +180,16 @@ class PlanButtonRuleTest {
             300.0,
             fill = LinearFill(0.0, listOf(GradientStop(0.0, ink, 1.0), GradientStop(1.0, ink, 0.0)))
         )
-        assertEquals(emptyList(), measures(ground(), fade, button()), "under a fade the colour is not one colour")
+        assertEquals(emptyList(), measures(ground(), fade, button()), "under a fade the color is not one color")
         assertEquals(
             emptyList(),
             measures(ground(), panel().copy(opacity = 0.9), button()),
-            "under a tint the colour is not the panel's"
+            "under a tint the color is not the panel's"
         )
         assertEquals(
             emptyList(),
             measures(ground(), panel().copy(opacity = 0.4), button()),
-            "under a see-through panel the colour is a blend of it and the ground"
+            "under a see-through panel the color is a blend of it and the ground"
         )
         assertEquals(
             1,
@@ -214,18 +214,18 @@ class PlanButtonRuleTest {
         assertEquals(
             emptyList(),
             measures(ground(), button(fill = null)),
-            "a button with no fill has no colour of its own"
+            "a button with no fill has no color of its own"
         )
         assertEquals(
             emptyList(),
             measures(ground(), button().copy(opacity = 0.9)),
-            "a see-through button is not one colour"
+            "a see-through button is not one color"
         )
-        assertNull(measures(button(), background = null).firstOrNull(), "no ground, no colour under it")
+        assertNull(measures(button(), background = null).firstOrNull(), "no ground, no color under it")
     }
 
     @Test
-    fun `the limit on the button's contrast lies between two greys, one just under it and one just over, by the words' contrast ratio`() {
+    fun `the limit on the button's contrast lies between two grays, one just under it and one just over, by the words' contrast ratio`() {
         val ground = Color(128, 128, 128)
         val near = Color(110, 110, 110)
         val apart = Color(108, 108, 108)

@@ -134,7 +134,7 @@ private fun inspect(bytes: ByteArray): InspectedImage {
     )
     val mediaType = sniffMediaType(bytes) ?: throw unsupported()
     val formatName = if (mediaType == "image/png") "png" else "jpeg"
-    val unreadable = "That picture could not be read; it may be damaged or use a colour mode the studio does not support."
+    val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
     ImageIO.createImageInputStream(ByteArrayInputStream(bytes)).use { input ->
         val reader = ImageIO.getImageReaders(input).asSequence().firstOrNull { it.formatName.equals(formatName, ignoreCase = true) }
             ?: throw invalid(unreadable, listOf(unreadable))

@@ -6,14 +6,14 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.sqrt
 
-/** One colour a logo is drawn in and the share of the logo's opaque pixels that carry it. */
+/** One color a logo is drawn in and the share of the logo's opaque pixels that carry it. */
 class InkShare(
     val color: Color,
     val share: Double
 )
 
 /**
- * The colours a logo is made of, largest share first; the shares add up to 1. The layout reads it to see whether the
+ * The colors a logo is made of, largest share first; the shares add up to 1. The layout reads it to see whether the
  * logo can be read on its ground. [carriesGround] is true for a logo with a background of its own (a badge or a box):
  * its edge is opaque, so what it sits on does not change what a person reads in it.
  */
@@ -32,7 +32,7 @@ private const val OPAQUE_ALPHA = 128
 private const val CARRIES_GROUND_RING = 0.6
 
 /**
- * Colours are grouped by their top four bits of each channel, so the soft edge of a letter joins the colour of the
+ * Colors are grouped by their top four bits of each channel, so the soft edge of a letter joins the color of the
  * letter.
  */
 private const val BUCKET_SHIFT = 4
@@ -41,7 +41,7 @@ private const val MAX_INK_COLORS = 8
 /** At most this many pixels are looked at; a larger logo is sampled on a regular grid. */
 private const val MAX_INK_PIXELS = 250_000
 
-/** The ink of [image]: its opaque pixels grouped into at most [MAX_INK_COLORS] colours, or null when it has none. */
+/** The ink of [image]: its opaque pixels grouped into at most [MAX_INK_COLORS] colors, or null when it has none. */
 fun logoInkOf(image: BufferedImage): LogoInk? {
     val step = max(1, ceil(sqrt(image.width.toDouble() * image.height / MAX_INK_PIXELS)).toInt())
     val sums = HashMap<Int, LongArray>() // bucket -> red, green, blue, count
@@ -85,14 +85,14 @@ private fun ringOpacity(image: BufferedImage): Double {
     return opaque.toDouble() / ring
 }
 
-/** The ratio of contrast two colours need at least for the ink to count as seen; see [seenShare]. */
+/** The ratio of contrast two colors need at least for the ink to count as seen; see [seenShare]. */
 internal const val MIN_INK_CONTRAST = 3.0
 
 /** The share of a logo's ink that must be seen for the logo to count as readable. */
 internal const val MIN_SEEN_SHARE = 0.5
 
 /**
- * The share of [ink] whose colour is at least [MIN_INK_CONTRAST] away from [ground]; all of it for a logo that carries
+ * The share of [ink] whose color is at least [MIN_INK_CONTRAST] away from [ground]; all of it for a logo that carries
  * its own ground.
  */
 internal fun seenShare(ink: LogoInk, ground: Color): Double =

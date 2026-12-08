@@ -44,8 +44,8 @@ internal fun bannerShares(picture: BannerPicture, family: Double): List<Double> 
 /**
  * This banner layout with its picture taking [share] of the width, on the right: the window runs from (1 - share) of
  * the width to the edge and from top to bottom, with no mask, aspect or outline (its tone, focus and zoom stay). What
- * the family set against the old edge moves to the new one: the devices a plan added and the family's own coloured
- * decoration move by the same distance, a ground-coloured shape that only covered the old window is left out, and the
+ * the family set against the old edge moves to the new one: the devices a plan added and the family's own colored
+ * decoration move by the same distance, a ground-colored shape that only covered the old window is left out, and the
  * copy is cut back so that it ends [EDGE_AIR] of the width before the picture. On a [AspectClass.STRIP] the button's
  * column ends there, keeping its width, and the headline's column ends [BUTTON_AIR] before the button itself, which
  * [buttonWidth] gives (the column's left edge when null); elsewhere each column that reaches past the picture is cut

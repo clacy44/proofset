@@ -51,7 +51,7 @@ class SystemPromptTest {
     private fun header(id: String) =
         "The studio's \"$id\" system, as a plan: the target look for this candidate. Keep its devices, proportions and type; move the boxes only as far as this campaign's words, pictures and rule 9 need. An answer that is this plan unchanged is refused."
 
-    private val notMade = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the colour under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
+    private val notMade = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the color under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
 
     @Test
     fun `a candidate that carries a toned system is told the system, its devices, its type set and its tone, and is shown the system's plan under the system header`() {

@@ -24,7 +24,7 @@ export interface ShadowFieldProps {
   onChange: (value: Shadow | undefined, coalesce: boolean) => void
 }
 
-/** A drop shadow: off, or a colour, an offset, a blur and an opacity. */
+/** A drop shadow: off, or a color, an offset, a blur and an opacity. */
 export function ShadowField({ value, onChange }: ShadowFieldProps) {
   const { session } = useEditorEnv()
   const art = useSessionState((s) => s.doc.artboard)
@@ -38,7 +38,7 @@ export function ShadowField({ value, onChange }: ShadowFieldProps) {
       {value ? (
         <div className="ed-stroke-body">
           <ColorField
-            label="Shadow colour"
+            label="Shadow color"
             hideLabel
             value={value.color}
             onChange={(color, co) => onChange({ ...value, color }, co)}

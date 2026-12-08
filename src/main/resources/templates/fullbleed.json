@@ -1,7 +1,7 @@
 {
   "id": "fullbleed",
   "name": "Full-bleed",
-  "description": "The photograph covers the whole creative; a colour scrim on the copy side guarantees contrast for light text and an accent button.",
+  "description": "The photograph covers the whole creative; a color scrim on the copy side guarantees contrast for light text and an accent button.",
   "categories": ["Full-bleed photographic", "Lifestyle", "Seasonal promotion"],
   "layouts": {
     "skyscraper": {
@@ -9,7 +9,7 @@
       "shapes": [
         {
           "slot": "scrim",
-          "name": "Colour scrim",
+          "name": "Color scrim",
           "shape": "rect",
           "box": {"x": "0w", "y": "1.38w", "w": "1w", "h": "0.4w"},
           "fill": {
@@ -127,7 +127,7 @@
       "shapes": [
         {
           "slot": "scrim",
-          "name": "Colour scrim",
+          "name": "Color scrim",
           "shape": "rect",
           "box": {"x": "0w", "y": "0.96h - 1.16u", "w": "1w", "h": "0.04h + 1.16u"},
           "fill": {
@@ -249,7 +249,7 @@
       "shapes": [
         {
           "slot": "scrim",
-          "name": "Colour scrim",
+          "name": "Color scrim",
           "shape": "rect",
           "box": {"x": "0w", "y": "0.36h", "w": "1w", "h": "0.64h"},
           "fill": {
@@ -371,7 +371,7 @@
       "shapes": [
         {
           "slot": "scrim",
-          "name": "Colour scrim",
+          "name": "Color scrim",
           "shape": "rect",
           "box": {"x": "0.24w - 4px", "y": "0h", "w": "0.32w + 4px", "h": "1h"},
           "fill": {
@@ -501,7 +501,7 @@
       "shapes": [
         {
           "slot": "scrim",
-          "name": "Colour scrim",
+          "name": "Color scrim",
           "shape": "rect",
           "box": {"x": "0.34w - 4px", "y": "0h", "w": "0.34w + 4px", "h": "1h"},
           "fill": {
@@ -625,7 +625,7 @@
       "shapes": [
         {
           "slot": "scrim",
-          "name": "Colour scrim",
+          "name": "Color scrim",
           "shape": "rect",
           "box": {"x": "0.64w - 4px", "y": "0h", "w": "0.14w + 4px", "h": "1h"},
           "fill": {
@@ -742,7 +742,7 @@
       "shapes": [
         {
           "slot": "scrim",
-          "name": "Colour scrim",
+          "name": "Color scrim",
           "shape": "rect",
           "box": {"x": "0.87w - 3px", "y": "0h", "w": "0.07w + 3px", "h": "1h"},
           "fill": {

@@ -14,7 +14,7 @@ import { pickCoverCells, statusFor, type StatusKind } from './list'
 import { fitWithin, pickScale, renderSrc } from '../campaign-page/creatives/render'
 import { campaignPath } from '../shared/paths'
 
-/** The shared badge each status of the list shows as: a colour, an icon and a word. */
+/** The shared badge each status of the list shows as: a color, an icon and a word. */
 const BADGE: Record<StatusKind, BadgeStatus> = {
   draft: 'draft',
   ready: 'ready',

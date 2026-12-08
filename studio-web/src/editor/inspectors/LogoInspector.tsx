@@ -44,7 +44,7 @@ export function LogoInspector({ layer, commit }: InspectorProps<LogoLayer>) {
           onChange={(align) => set({ align })}
           options={[
             { value: 'left', label: 'Left' },
-            { value: 'center', label: 'Centre' },
+            { value: 'center', label: 'Center' },
             { value: 'right', label: 'Right' }
           ]}
         />

@@ -139,9 +139,9 @@ describe('GroupedList and ListRow', () => {
   })
 
   it('still takes the old detail, icon and thumb props', () => {
-    const out = html(<ListRow icon="image" title="MigaSol" detail="3 colours" />)
+    const out = html(<ListRow icon="image" title="MigaSol" detail="3 colors" />)
     expect(out).toContain('lrow-icon')
-    expect(out).toContain('3 colours')
+    expect(out).toContain('3 colors')
     expect(html(<ListRow thumb={<img alt="" src="x.png" />} title="Photo" />)).toContain('lrow-thumb')
   })
 

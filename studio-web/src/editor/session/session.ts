@@ -405,7 +405,7 @@ export class EditorSession {
       this.lastServer = view.document
       const merged = mergeDocument(this.history.present === snapshot ? snapshot : this.history.present, view.document)
       if (this.history.present === snapshot && this.history.gesture === null) {
-        // Nothing was edited meanwhile: the server's normalised copy is the truth.
+        // Nothing was edited meanwhile: the server's normalized copy is the truth.
         this.history = wasReset && merged !== snapshot ? H.commit(this.history, merged) : H.adopt(this.history, merged)
         this.publish(this.snapshot.interaction, {
           metrics: view.metrics,

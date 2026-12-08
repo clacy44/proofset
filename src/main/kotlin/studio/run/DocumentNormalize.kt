@@ -18,7 +18,7 @@ import kotlin.math.abs
  * What the server keeps true on every save and rebuild (B.1, B.4), after the overrides are recorded and so not counted
  * as them: a hugging button is as wide as its label needs, and a group's box is the union of its members' boxes.
  */
-fun normalise(doc: CreativeDocument, ctx: RenderContext): CreativeDocument = doc.copy(
+fun normalize(doc: CreativeDocument, ctx: RenderContext): CreativeDocument = doc.copy(
     layers = withGroupBoxes(withHugWidths(doc.layers, ctx))
 )
 

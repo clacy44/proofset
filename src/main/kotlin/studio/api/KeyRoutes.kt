@@ -38,7 +38,7 @@ private val safeMethods = setOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Opti
 private fun refusal(status: HttpStatusCode, code: String, message: String) = ApiException(status, code, message)
 
 /**
- * The checks the key routes make on top of [RequestGuard], for defence in depth (the guard alone already refuses
+ * The checks the key routes make on top of [RequestGuard], for defense in depth (the guard alone already refuses
  * another page's request): no answer is kept by a cache, no request has a query string (a key is never in an address),
  * and a request that changes something is refused unless it names exactly the studio's own origin (the Origin header,
  * when there is one, is

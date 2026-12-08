@@ -36,7 +36,7 @@ import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The colour every stand-in box is drawn in: the grey of a box that says "something is here" and no more. */
+/** The color every stand-in box is drawn in: the gray of a box that says "something is here" and no more. */
 internal const val STAND_IN_COLOR = "#9E9E9E"
 
 /**
@@ -103,7 +103,7 @@ internal fun sentWordsOf(brief: PlanBrief): SentWords = SentWords(
 )
 
 /**
- * [doc] with every layer that could show more than the layout request sent drawn as a flat grey box ([STAND_IN_COLOR])
+ * [doc] with every layer that could show more than the layout request sent drawn as a flat gray box ([STAND_IN_COLOR])
  * of the same id, box, rotation, visibility and group, in the same place in the layer list: every logo, every picture
  * that is not the [heroAsset], a text whose words are not a sent word, a button whose label is not one, and a badge any
  * of whose lines is not a sent badge word. What is left to draw is the plan's shapes, the sent words and the hero
@@ -118,10 +118,10 @@ internal fun standIns(doc: CreativeDocument, sent: SentWords, heroAsset: String)
         is BadgeLayer -> !layer.lines.all { sent.sentBadge(it) }
         else -> false
     }
-    if (hidden) greyBox(layer) else layer
+    if (hidden) grayBox(layer) else layer
 })
 
-private fun greyBox(layer: Layer) = ShapeLayer(
+private fun grayBox(layer: Layer) = ShapeLayer(
     id = layer.id,
     name = "stand-in",
     groupId = layer.groupId,
@@ -181,7 +181,7 @@ internal suspend fun lookRendersOf(
     lookFormats().mapIndexed { i, format ->
         val built = (buildDocument(template, format, content.copy(hero = heroAsset), tokens, fonts) as? Built)?.document
             ?: throw IllegalStateException("the design could not be built at ${format.id}")
-        val drawn = standIns(normalise(built, ctx), sent, heroAsset)
+        val drawn = standIns(normalize(built, ctx), sent, heroAsset)
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / max(format.width, format.height)
         val size = "${format.name} ${format.width}x${format.height}"
         LookRender(

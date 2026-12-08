@@ -223,9 +223,9 @@ describe('SpriteStore', () => {
   it('reports a failure for the current key', async () => {
     const { store, calls } = setup()
     store.want(shape('s', 0, 0, 10, 10), ctx)
-    calls[0]!.reject(new Error('bad colour'))
+    calls[0]!.reject(new Error('bad color'))
     await flush()
-    expect(store.slot('s').error).toBe('bad colour')
+    expect(store.slot('s').error).toBe('bad color')
     expect(store.settled(['s'])).toBe(true)
   })
 

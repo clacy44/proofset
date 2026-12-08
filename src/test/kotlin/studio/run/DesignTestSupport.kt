@@ -65,7 +65,7 @@ fun designApp(
 
 /**
  * A provider that answers each candidate of a request with the recorded plan that keeps to the candidate's concept (its
- * family and the colour its words sit on): [goodAnswerFor], which the designer accepts for every candidate it asks,
+ * family and the color its words sit on): [goodAnswerFor], which the designer accepts for every candidate it asks,
  * whatever the number of the candidate.
  */
 fun conceptAnswers() = ScriptedGemini { _, input, _ -> goodAnswerFor(input) }

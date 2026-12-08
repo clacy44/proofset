@@ -87,17 +87,17 @@ private fun requireFitsRole(role: AcceptRole, asset: Asset) {
 private val backdropKinds = setOf(AssetKind.BACKGROUND, AssetKind.HERO, AssetKind.LIFESTYLE, AssetKind.PACKSHOT)
 
 /**
- * A 64 x 64 picture of the brand's surface colour, filed as a background of [product]: what the product stands on until
+ * A 64 x 64 picture of the brand's surface color, filed as a background of [product]: what the product stands on until
  * a person chooses a backdrop.
  */
 private suspend fun plainBackdrop(app: StudioApp, campaign: Campaign, product: Product, cutout: Asset): Asset {
-    val colour = resolveColor("brand:surface", app.renderContexts.forBrandSuspending(campaign.brandId).tokens)
+    val color = resolveColor("brand:surface", app.renderContexts.forBrandSuspending(campaign.brandId).tokens)
     val image = BufferedImage(PLAIN_BACKDROP_SIDE, PLAIN_BACKDROP_SIDE, BufferedImage.TYPE_INT_RGB)
     val g = image.createGraphics()
-    g.color = Color(colour.red, colour.green, colour.blue)
+    g.color = Color(color.red, color.green, color.blue)
     g.fillRect(0, 0, PLAIN_BACKDROP_SIDE, PLAIN_BACKDROP_SIDE)
     g.dispose()
-    val hex = "#%02X%02X%02X".format(colour.red, colour.green, colour.blue)
+    val hex = "#%02X%02X%02X".format(color.red, color.green, color.blue)
     val draft = AssetDraft(
         name = "${product.name} plain backdrop".take(MAX_ASSET_NAME),
         kind = AssetKind.BACKGROUND,

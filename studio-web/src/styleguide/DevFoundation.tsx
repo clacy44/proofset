@@ -118,7 +118,7 @@ function TokenFieldPart() {
           <span className="dev-label">Inside a form: Enter adds, the form does not submit</span>
           <form onSubmit={submit} className="dev-formdemo">
             <Field label="Product name" defaultValue="Hot cake mix" size="small" />
-            <TokenField label="Flavours" values={inForm} onChange={setInForm} placeholder="Add a flavour" />
+            <TokenField label="Flavors" values={inForm} onChange={setInForm} placeholder="Add a flavor" />
             <div className="dev-formfoot">
               <Button type="submit" variant="secondary" size="sm">
                 Submit the form
@@ -187,7 +187,7 @@ function GroupedListPart() {
           <GroupedList header="Kinds of row">
             <ListRow title="Static, with a value" trailing="Outfit" />
             <ListRow
-              leading={<RowSwatch color="#f2b13c" label="Brand colour" />}
+              leading={<RowSwatch color="#f2b13c" label="Brand color" />}
               title="Brand"
               secondary="Used on the button and rules"
               trailing="#F2B13C"
@@ -195,7 +195,7 @@ function GroupedListPart() {
             <ListRow
               icon="image"
               title="MigaSol"
-              secondary="3 colours, 2 logos"
+              secondary="3 colors, 2 logos"
               trailing="Complete"
               onClick={() => undefined}
             />
@@ -256,11 +256,11 @@ function GroupedListPart() {
         <div>
           <div className="dev-narrow" data-narrow>
             <span className="dev-label">At 280 px</span>
-            <GroupedList header="Brand kit" footer="Colours come from the kit.">
+            <GroupedList header="Brand kit" footer="Colors come from the kit.">
               <ListRow
                 icon="image"
                 title="MigaSol"
-                secondary="3 colours, 2 logos"
+                secondary="3 colors, 2 logos"
                 trailing="Complete"
                 onClick={() => undefined}
               />
@@ -399,7 +399,7 @@ function MoreMenuPart() {
     <Part
       id="moremenu"
       title="MoreMenu and MenuButton"
-      note="one menu, three triggers (three dots, a labelled button, a row); arrows, Home, End, a typed word, Escape back to the trigger"
+      note="one menu, three triggers (three dots, a labeled button, a row); arrows, Home, End, a typed word, Escape back to the trigger"
     >
       <div className="dev-cols">
         <div>
@@ -446,7 +446,7 @@ function MoreMenuPart() {
           </GroupedList>
         </div>
         <div>
-          <span className="dev-label">A labelled button, with a choice (one item checked)</span>
+          <span className="dev-label">A labeled button, with a choice (one item checked)</span>
           <MenuButton trigger="button" label={'Brand: ' + brand} items={brands}>
             {brand}
           </MenuButton>

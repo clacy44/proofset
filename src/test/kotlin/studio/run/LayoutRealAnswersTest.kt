@@ -43,7 +43,7 @@ class LayoutRealAnswersTest {
     private val recorded = listOf(
         Pair("real-2026-12-06-picture-lead", "Larkwell Picture Lead"),
         Pair("real-2026-12-06-word-lead", "Larkwell Word Lead"),
-        Pair("real-2026-12-06-colour-frame", "Colour Frame")
+        Pair("real-2026-12-06-color-frame", "Color Frame")
     )
 
     private fun answerText(file: String): String =

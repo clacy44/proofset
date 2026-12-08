@@ -60,7 +60,7 @@ export function CropOverlay({ vp }: { vp: Viewport }) {
   }
   const pic = g ? { left: g.x * z, top: g.y * z, width: g.width * z, height: g.height * z } : undefined
   const mask = maskStyle(layer.mask, layer.width * z, layer.height * z)
-  // A toned picture is shown toned while it is cropped, as the server draws it: greys, and for a tinted one the colour laid over them.
+  // A toned picture is shown toned while it is cropped, as the server draws it: grays, and for a tinted one the color laid over them.
   const filter = toneFilter(layer.tone)
   const tint = toneTint(layer.tone, brand?.tokens)
   return (

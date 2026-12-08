@@ -1,5 +1,5 @@
 /*
- * Drives the colour, fill and stroke controls, the shape, image and artboard inspectors and crop mode in a real
+ * Drives the color, fill and stroke controls, the shape, image and artboard inspectors and crop mode in a real
  * browser against the real studio server (no mock). Every control is changed, the editor waits for "Saved", the page is
  * reloaded, and the stored document is read back from the server; where a change should redraw the layer, the sprite
  * on the canvas must have changed too. Every check prints PASS or FAIL; the exit code is 1 when any failed.
@@ -94,7 +94,7 @@ const segment = (group, name) =>
 try {
   await L.openEditor(page)
 
-  // =========================================================== 1. colour, fill and stroke, on a copy of the stripe
+  // =========================================================== 1. color, fill and stroke, on a copy of the stripe
   await pick('Accent stripe')
   await page.keyboard.press('Control+d')
   await page.waitForFunction(() => /copy/i.test(document.querySelector('.ed-insp-head h2')?.textContent ?? ''), null, {
@@ -118,22 +118,22 @@ try {
   )
   await shot('01-shape-inspector')
 
-  // -- the colour field: brand swatches write the token
+  // -- the color field: brand swatches write the token
   let src = await spriteSrc(id)
-  await trigger('Fill colour').click()
+  await trigger('Fill color').click()
   const brandCount = await page.locator('.ed-color-panel .ed-swatches').first().locator('.ed-swatch-btn').count()
-  check('the colour field lists the seven brand colours first', brandCount === 7, brandCount + ' swatches')
+  check('the color field lists the seven brand colors first', brandCount === 7, brandCount + ' swatches')
   {
-    // the colour the brand kit gives "secondary" (read from the studio, not assumed: the kit is edited in the brand screen)
+    // the color the brand kit gives "secondary" (read from the studio, not assumed: the kit is edited in the brand screen)
     const brandId = (await api('GET', BASE + '/api/campaigns/' + CAMPAIGN)).json.campaign.brandId
     const hex = (await api('GET', BASE + '/api/brands/' + brandId)).json.tokens.secondary
     const rgb = 'rgb(' + [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ') + ')'
     const shown = await swatch('brand:secondary')
       .locator('.ed-swatch')
       .evaluate((e) => getComputedStyle(e).backgroundColor)
-    check('a brand swatch shows the colour it resolves to', shown.startsWith(rgb), shown + " vs the kit's " + hex)
+    check('a brand swatch shows the color it resolves to', shown.startsWith(rgb), shown + " vs the kit's " + hex)
   }
-  await shot('02-colour-field')
+  await shot('02-color-field')
   await swatch('brand:secondary').click()
   await saved()
   check(
@@ -141,11 +141,11 @@ try {
     (await serverLayer(id)).fill?.color === 'brand:secondary',
     JSON.stringify((await serverLayer(id)).fill)
   )
-  check('the sprite is redrawn in the new colour', await spriteChanged(id, src))
+  check('the sprite is redrawn in the new color', await spriteChanged(id, src))
 
-  // -- a custom colour by hex, then it shows under Recent
+  // -- a custom color by hex, then it shows under Recent
   src = await spriteSrc(id)
-  await page.getByLabel('Fill colour: hex colour', { exact: true }).fill('#12ab9c')
+  await page.getByLabel('Fill color: hex color', { exact: true }).fill('#12ab9c')
   await page.keyboard.press('Enter')
   await saved()
   check(
@@ -154,20 +154,17 @@ try {
     JSON.stringify((await serverLayer(id)).fill)
   )
   check('the sprite changed for the hex', await spriteChanged(id, src))
-  check(
-    'the hex joins the recent colours',
-    (await page.locator('.ed-color-panel [data-color="#12AB9C"]').count()) === 1
-  )
-  await page.getByLabel('Fill colour: hex colour', { exact: true }).fill('nonsense')
+  check('the hex joins the recent colors', (await page.locator('.ed-color-panel [data-color="#12AB9C"]').count()) === 1)
+  await page.getByLabel('Fill color: hex color', { exact: true }).fill('nonsense')
   await page.keyboard.press('Enter')
   check(
-    'a hex that is not a colour is refused with a sentence and nothing is saved',
+    'a hex that is not a color is refused with a sentence and nothing is saved',
     (await page.locator('.ed-color-panel .ed-hint-bad').count()) === 1 &&
       (await serverLayer(id)).fill?.color === '#12AB9C'
   )
   await swatch('brand:accent').click()
   await saved()
-  check('a recent colour can be picked again', (await serverLayer(id)).fill?.color === 'brand:accent')
+  check('a recent color can be picked again', (await serverLayer(id)).fill?.color === 'brand:accent')
   await page.locator('.ed-color-panel [data-color="#12AB9C"]').click()
   await saved()
   check('...and writes its hex', (await serverLayer(id)).fill?.color === '#12AB9C')
@@ -177,7 +174,7 @@ try {
   await saved()
   let f = (await serverLayer(id)).fill
   check(
-    'Gradient makes a linear fill of two stops, carrying the colour over',
+    'Gradient makes a linear fill of two stops, carrying the color over',
     f?.type === 'linear' && f.stops.length === 2 && f.stops[0].color === '#12AB9C' && f.stops[1].opacity === 0,
     JSON.stringify(f)
   )
@@ -198,11 +195,11 @@ try {
   await setNum('Stop 2 opacity', 50)
   await saved()
   check('a stop opacity is stored', near((await serverLayer(id)).fill.stops[1].opacity, 0.5, 0.001))
-  await trigger('Stop 2 colour').click()
+  await trigger('Stop 2 color').click()
   await swatch('brand:primary').click()
   await saved()
   check(
-    'a stop colour picked from the swatches is a token',
+    'a stop color picked from the swatches is a token',
     (await serverLayer(id)).fill.stops[1].color === 'brand:primary'
   )
   const bar = await page.locator('.ed-gradient-bar').boundingBox()
@@ -232,7 +229,7 @@ try {
   await page.getByRole('button', { name: 'Solid', exact: true }).click()
   await saved()
   check(
-    'Solid goes back to one colour',
+    'Solid goes back to one color',
     (await serverLayer(id)).fill?.type === 'solid' && (await serverLayer(id)).fill.color === '#12AB9C'
   )
   src = await spriteSrc(id)
@@ -247,11 +244,11 @@ try {
   await page.getByRole('switch', { name: 'Outline', exact: true }).click()
   await saved()
   let st = (await serverLayer(id)).stroke
-  check('switching the outline on stores a colour and a width', !!st && st.width > 0 && !!st.color, JSON.stringify(st))
-  await trigger('Outline colour').click()
+  check('switching the outline on stores a color and a width', !!st && st.width > 0 && !!st.color, JSON.stringify(st))
+  await trigger('Outline color').click()
   await swatch('brand:ink').click()
   await saved()
-  check('the outline colour is a token', (await serverLayer(id)).stroke.color === 'brand:ink')
+  check('the outline color is a token', (await serverLayer(id)).stroke.color === 'brand:ink')
   src = await spriteSrc(id)
   await setNum('Outline width', 12)
   await saved()
@@ -593,7 +590,7 @@ try {
   await page.getByRole('switch', { name: 'Outline', exact: true }).click()
   await saved()
   check('an outline on the picture is stored', !!(await serverLayer('backdrop')).stroke)
-  await trigger('Outline colour').click()
+  await trigger('Outline color').click()
   await swatch('brand:accent').click()
   await saved()
   check('...with a brand token', (await serverLayer('backdrop')).stroke.color === 'brand:accent')

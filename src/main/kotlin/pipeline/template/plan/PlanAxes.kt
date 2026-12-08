@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.format.AspectClass
 
 /**
- * The two axes on which the candidates of one request are made to differ besides their family and the colour under
+ * The two axes on which the candidates of one request are made to differ besides their family and the color under
  * their words. The motif is the decoration the design repeats; the ground is how the photograph lies on the page. The
  * words of each are the sets of the contract of the decoration words: a plan is checked against the motif and the
  * ground of the concept it answers by [axisProblems]. The first five motifs are made of shapes; screen, ticket, rays
@@ -129,7 +129,7 @@ internal val groundPreference = mapOf(
 
 /**
  * The grounds a family can be asked for without contradicting itself: the arch is a window, so its photograph is never
- * most of the page; the orbit is a round window; the diagonal's block of colour needs room beside the photograph; the
+ * most of the page; the orbit is a round window; the diagonal's block of color needs room beside the photograph; the
  * full-bleed's photograph covers most of the page, so it is never a flat or windowed ground. A concept takes its ground
  * from the family's preference list restricted to these, so that the direction the studio checks ([directionProblems])
  * can be met together with the family.
@@ -218,8 +218,8 @@ internal fun motifSentence(motif: PlanMotif): String = when (motif) {
  * out and not only present.
  */
 private val motifIdea = mapOf(
-    PlanMotif.BANDS to "Lay them as ribbons: a wide one and a thin one side by side in two colours, running off the edges of the artboard; leans stand a ribbon up and chevrons add a row of arrow heads.",
-    PlanMotif.TRIANGLES to "Put triangles of colour in opposite corners of the artboard and one or two thin triangle outlines behind the edge of the picture.",
+    PlanMotif.BANDS to "Lay them as ribbons: a wide one and a thin one side by side in two colors, running off the edges of the artboard; leans stand a ribbon up and chevrons add a row of arrow heads.",
+    PlanMotif.TRIANGLES to "Put triangles of color in opposite corners of the artboard and one or two thin triangle outlines behind the edge of the picture.",
     PlanMotif.ROUNDS to "Repeat circles at three sizes: a ring or arcs running off a corner of the artboard, and small dots that echo the picture's window.",
     PlanMotif.FRAMES to "Offset a thin outline from the picture's window by one cell, or frame the picture like a print with a panel behind it for a shadow.",
     PlanMotif.SCREEN to "Lay a halftone of dots in one corner of the ground and hatch along one edge, behind the picture, for example $SCREEN_EXAMPLE.",
@@ -373,7 +373,7 @@ private fun groundExtras(shape: AspectClass, layout: ShapeLayout, ground: PlanGr
     when (ground) {
         PlanGround.FLAT -> {}
         PlanGround.TINTED -> {
-            // The photograph itself may be toned in the background colour ("tone": "tinted"): no panel then lies over
+            // The photograph itself may be toned in the background color ("tone": "tinted"): no panel then lies over
             // it, so none can cover the product.
             val tint = picture != null && (picture.tone == PictureTone.TINTED ||
                 layout.panels.any { it.shape == PanelShape.RECT && it.overPicture && it.opacity in MIN_OPACITY until MIN_COVER_OPACITY && it.area.sharedCells(picture.area) * 2 >= cells })
@@ -387,11 +387,11 @@ private fun groundExtras(shape: AspectClass, layout: ShapeLayout, ground: PlanGr
             if (cells * 100 < 40 * ARTBOARD_CELLS || cells * 100 > 70 * ARTBOARD_CELLS) add(
                 "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and 40 to 70 percent are needed"
             )
-            if (under !is UnderColour) add(
+            if (under !is UnderColor) add(
                 "$where: $own; the words must sit on the background or on an opaque panel and not on the photograph"
             )
         }
-        PlanGround.WINDOWED -> if (under !is UnderColour || under.role != layout.background) add(
+        PlanGround.WINDOWED -> if (under !is UnderColor || under.role != layout.background) add(
             "$where: $own; the words must sit on the background"
         )
     }

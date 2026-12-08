@@ -4,7 +4,7 @@ import { applyBackdrop, backgroundLayerOf, coveredShare, isMostlyCovered } from 
 import { doc, shape, text } from '../testing'
 import type { Layer } from '../../api/types'
 
-describe('Background colour and Gradient', () => {
+describe('Background color and Gradient', () => {
   const withBg = () =>
     doc([
       shape('background', 0, 0, 1000, 1000, { slot: 'background', fill: { type: 'solid', color: 'brand:primary' } }),
@@ -33,7 +33,7 @@ describe('Background colour and Gradient', () => {
     expect(r.doc.layers[1]).toBe(d.layers[1]) // the others are untouched
   })
 
-  it('makes the gradient of the brand colours the background fill', () => {
+  it('makes the gradient of the brand colors the background fill', () => {
     const r = applyBackdrop(withBg(), 'gradient')
     expect(r.id).toBe('background')
     expect((r.doc.layers[0] as { fill: { type: string } }).fill.type).toBe('linear')

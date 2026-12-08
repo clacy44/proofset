@@ -88,7 +88,7 @@ internal fun drawPicture(
     g.drawImage(source, at, null)
 }
 
-/** The grey 45 degree hatch a missing picture draws, clipped to [box]. */
+/** The gray 45 degree hatch a missing picture draws, clipped to [box]. */
 internal fun drawHatch(g: Graphics2D, box: Box) {
     val saved = g.clip
     val savedStroke = g.stroke

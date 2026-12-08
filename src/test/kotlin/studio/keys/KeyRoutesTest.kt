@@ -342,7 +342,7 @@ class KeyRoutesTest {
     }
 
     /**
-     * A studio with no key store over the stub catalogue, whose provider factories refuse to build a client: no test on
+     * A studio with no key store over the stub catalog, whose provider factories refuse to build a client: no test on
      * it can reach a provider.
      */
     private fun appWithoutStore(settings: Map<String, String>): StudioApp = StudioApp(
@@ -356,7 +356,7 @@ class KeyRoutesTest {
 
     /**
      * A studio whose settings file is [settingsFile], with the web folder [web] and the examples folder [examples],
-     * over the stub catalogue and provider factories that refuse to build a client.
+     * over the stub catalog and provider factories that refuse to build a client.
      */
     private fun studioWith(settingsFile: Path, web: Path, examples: Path): KeyedStudio {
         val store = KeyStore(KeyFile(settingsFile), emptyMap(), null)

@@ -42,7 +42,7 @@ function actionsOf({
 }
 
 /**
- * The box of a confirmation, without the modal behaviour: used by Dialog and by the style guide.
+ * The box of a confirmation, without the modal behavior: used by Dialog and by the style guide.
  *
  * @deprecated Use ConfirmSheetPanel: the same box with a safe action, a danger action and an optional third action.
  * This stays as a thin wrapper over it, with the same props, until the screens that use it move.

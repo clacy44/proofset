@@ -86,7 +86,7 @@ class DocumentChecksTest {
     }
 
     @Test
-    fun `text_contrast fails when the text colour is close to its background, and names the layer, the ratio and the limit`() {
+    fun `text_contrast fails when the text color is close to its background, and names the layer, the ratio and the limit`() {
         val result = checks(on("#222222", headline(color = "#282828", size = 20.0), logo()))
             .of("text_contrast")
             .single()
@@ -250,7 +250,7 @@ class DocumentChecksTest {
     @Test
     fun `safe_area uses the rotated bounds`() {
         val safe = Insets(5.0, 5.0, 5.0, 5.0)
-        // Upright, a 40 x 200 pill at x 430..470 is inside the safe area; turned a quarter about its centre it spans x
+        // Upright, a 40 x 200 pill at x 430..470 is inside the safe area; turned a quarter about its center it spans x
         // 350..550.
         fun pill(rotation: Double) = badgeLayer(
             "badge",

@@ -31,7 +31,7 @@ class ScriptTypeSetTest {
     private fun missing(text: String): String = text.filter { face.font.canDisplayUpTo(it.toString()) != -1 }
 
     @Test
-    fun `the face is bundled with its licence, one weight, and is named in the manifest and in the readme`() {
+    fun `the face is bundled with its license, one weight, and is named in the manifest and in the readme`() {
         assertFalse(face.fallback, "the family is registered")
         val family = exampleFonts.families().single { it.family == SCRIPT_FACE }
         assertEquals(listOf(400), family.weights)

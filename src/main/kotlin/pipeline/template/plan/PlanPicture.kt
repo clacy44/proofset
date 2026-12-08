@@ -73,7 +73,7 @@ const val PICTURE_BORDER_SHARE = 0.03
 const val PICTURE_BORDER_MIN = 2
 
 /**
- * A pixel is foreground when its largest difference in one colour channel from the ground is more than this (of 255).
+ * A pixel is foreground when its largest difference in one color channel from the ground is more than this (of 255).
  */
 const val PICTURE_FOREGROUND_DISTANCE = 28
 
@@ -138,7 +138,7 @@ const val PICTURE_MIN_SIZE_NARROW = 0.20
 
 /**
  * A band of whole rows (columns in the square and landscape shapes) this share of the artboard or more that holds only
- * colour is a problem.
+ * color is a problem.
  */
 const val PICTURE_MAX_EMPTY_BAND = 1.0 / 3
 
@@ -150,8 +150,8 @@ const val PICTURE_MAX_EMPTY_BAND = 1.0 / 3
 const val PICTURE_LINE_INSET = 0.02
 
 /**
- * A button whose colour has less contrast than this (the ratio of the words' rule, from 1 to 21) with the flat colour
- * under its centre has lost its shape.
+ * A button whose color has less contrast than this (the ratio of the words' rule, from 1 to 21) with the flat color
+ * under its center has lost its shape.
  */
 const val PICTURE_MIN_BUTTON_CONTRAST = 1.3
 
@@ -192,7 +192,7 @@ data class Frac(
 /**
  * What the studio knows of a photograph: its size, whether it shows one product on a plain ground
  * ([PictureKind.PACK_SHOT]) or anything else ([PictureKind.SCENE]), where the product is ([subject], with no padding)
- * and the [ground] colour (only for a pack shot). A pack shot's subject is measured from its pixels; a scene has none
+ * and the [ground] color (only for a pack shot). A pack shot's subject is measured from its pixels; a scene has none
  * unless the model located the product in it (SubjectLocator), when it keeps its kind and carries the located box as
  * its subject ([located]).
  */
@@ -221,14 +221,14 @@ fun PictureFacts.locatedAt(box: Frac): PictureFacts = if (kind == PictureKind.SC
 /**
  * A photograph's facts with the name the request gives it ([label], such as "product 1") and the asset that holds it.
  */
-class LabelledFacts(
+class LabeledFacts(
     val label: String,
     val asset: String,
     val facts: PictureFacts
 )
 
 /**
- * Measures a photograph: a copy of at most [PICTURE_SCAN_SIDE] pixels is scanned; the ground is the median colour of
+ * Measures a photograph: a copy of at most [PICTURE_SCAN_SIDE] pixels is scanned; the ground is the median color of
  * the border band; a pixel far from it is foreground; the subject is the first to the last occupied row and column,
  * found in two passes (a loose one over the whole copy, then a strict one inside the box it found,
  * [PICTURE_BODY_SHARE], which sheds a cast shadow). A pack shot has a plain ground and one subject that is neither
@@ -241,13 +241,13 @@ fun measurePicture(image: BufferedImage): PictureFacts {
     val h = scan.height
     val pixels = IntArray(w * h)
     scan.getRGB(0, 0, w, h, pixels, 0, w)
-    val colours = Array(w * h) { whiteBlended(pixels[it]) }
+    val colors = Array(w * h) { whiteBlended(pixels[it]) }
     val bandCols = max(PICTURE_BORDER_MIN, ceil(PICTURE_BORDER_SHARE * w).toInt())
     val bandRows = max(PICTURE_BORDER_MIN, ceil(PICTURE_BORDER_SHARE * h).toInt())
     val inBand = { x: Int, y: Int -> x < bandCols || x >= w - bandCols || y < bandRows || y >= h - bandRows }
-    val band = (0 until h).flatMap { y -> (0 until w).filter { x -> inBand(x, y) }.map { x -> colours[y * w + x] } }
+    val band = (0 until h).flatMap { y -> (0 until w).filter { x -> inBand(x, y) }.map { x -> colors[y * w + x] } }
     val ground = Color(median(band.map { it[0] }), median(band.map { it[1] }), median(band.map { it[2] }))
-    val far = BooleanArray(w * h) { distance(colours[it], ground) > PICTURE_FOREGROUND_DISTANCE }
+    val far = BooleanArray(w * h) { distance(colors[it], ground) > PICTURE_FOREGROUND_DISTANCE }
     val plain = band.count { distance(it, ground) <= PICTURE_FOREGROUND_DISTANCE } >= PICTURE_PLAIN_SHARE * band.size
     val scene = PictureFacts(image.width, image.height, PictureKind.SCENE, null, null)
     if (!plain) return scene
@@ -310,8 +310,8 @@ private fun whiteBlended(argb: Int): IntArray {
 
 private fun median(values: List<Int>): Int = values.sorted()[values.size / 2]
 
-private fun distance(colour: IntArray, ground: Color): Int =
-    maxOf(abs(colour[0] - ground.red), abs(colour[1] - ground.green), abs(colour[2] - ground.blue))
+private fun distance(color: IntArray, ground: Color): Int =
+    maxOf(abs(color[0] - ground.red), abs(color[1] - ground.green), abs(color[2] - ground.blue))
 
 private fun luminance(color: Color): Double {
     fun channel(value: Int): Double = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(
@@ -401,7 +401,7 @@ private fun rangeSentence(shape: AspectClass, range: ClosedFloatingPointRange<Do
  * with the name of the product it is about.
  */
 fun windowRangeSentences(
-    pictures: List<LabelledFacts>,
+    pictures: List<LabeledFacts>,
     problems: List<String>,
     formats: List<Format> = builtInFormats()
 ): List<String> {
@@ -484,9 +484,9 @@ internal class BandMeasure(
 }
 
 /**
- * One size's button and what lies under its centre, when both are one flat colour: the button's colour role ([role]),
+ * One size's button and what lies under its center, when both are one flat color: the button's color role ([role]),
  * what it lies on as a sentence names it ([under]: "the ground" or the name of the panel) and the contrast ratio of the
- * two colours.
+ * two colors.
  */
 internal class ButtonMeasure(
     val shape: AspectClass,
@@ -521,8 +521,8 @@ internal class Measured(
  * [PICTURE_MAX_EMPTY_BAND] or more that meets no picture window, words, button, logo, badge or shape that is not a
  * rectangle. A line drawn after the picture (an outline, a ring or arcs: a stroke and no fill) that crosses the
  * product's visible box is found, for a pack shot and for a located scene ([PICTURE_LINE_INSET]). For every picture
- * kind, and with no picture at all, a button whose flat colour is within [PICTURE_MIN_BUTTON_CONTRAST] of the flat
- * colour under its centre ([buttonMeasures]) is found too, and so is a line drawn after a panel the words sit on that
+ * kind, and with no picture at all, a button whose flat color is within [PICTURE_MIN_BUTTON_CONTRAST] of the flat
+ * color under its center ([buttonMeasures]) is found too, and so is a line drawn after a panel the words sit on that
  * runs across it ([wordsLineMeasures], [PICTURE_MAX_WORDS_LINE]). A filled decoration with straight sides with less
  * than [PICTURE_MIN_ON_ARTBOARD] of itself on the artboard is found too, for every picture kind and with no picture
  * ([cutMeasures]). One sentence per shape and kind (and picture), naming the first size that fails and what to change;
@@ -536,7 +536,7 @@ fun pictureProblems(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>
+    pictures: List<LabeledFacts>
 ): List<String> = firstOfEachShape(
     pictureFindings(template, formats, content, tokens, fonts, pictures),
     { f -> f.shape },
@@ -554,7 +554,7 @@ internal fun pictureFindings(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>
+    pictures: List<LabeledFacts>
 ): List<Finding> {
     val measured = measurePictureRules(template, formats, content, tokens, fonts, pictures)
     val found = buildList {
@@ -607,7 +607,7 @@ internal fun measurePictureRules(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>
+    pictures: List<LabeledFacts>
 ): Measured {
     val hero = heroAssetOf(content, pictures)
     // A pack shot's measured subject, and a scene's located one, are judged; the findings that apply to a scene are
@@ -722,7 +722,7 @@ internal fun heroWindowsOf(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>
+    pictures: List<LabeledFacts>
 ): List<HeroWindow> {
     val hero = heroAssetOf(content, pictures)
     return formats.filter { layoutClassOf(template, it) == shape }.mapNotNull { format ->
@@ -736,9 +736,9 @@ private fun maskOutline(picture: ImageLayer): Shape? = picture.mask?.let { shape
 /** Whether a layer draws a line and no surface: no fill, and a stroke that shows. */
 private fun isLine(layer: ShapeLayer): Boolean = layer.fill == null && (layer.stroke?.width ?: 0.0) > 0.0 && layer.opacity > 0.0
 
-private fun heroAssetOf(content: CreativeContent, pictures: List<LabelledFacts>): String = pictures.firstOrNull()?.asset ?: content.hero ?: PROOF_HERO
+private fun heroAssetOf(content: CreativeContent, pictures: List<LabeledFacts>): String = pictures.firstOrNull()?.asset ?: content.hero ?: PROOF_HERO
 
-private fun heroMeasures(window: HeroWindow?, packShots: List<LabelledFacts>): List<HeroMeasure> {
+private fun heroMeasures(window: HeroWindow?, packShots: List<LabeledFacts>): List<HeroMeasure> {
     if (window == null) return emptyList()
     return packShots.map { measureHero(window, it, window.crop, packShots.size == 1, lines = true) }
 }
@@ -753,7 +753,7 @@ private fun heroMeasures(window: HeroWindow?, packShots: List<LabelledFacts>): L
  */
 internal fun measureHero(
     w: HeroWindow,
-    picture: LabelledFacts,
+    picture: LabeledFacts,
     crop: Crop,
     alone: Boolean,
     sampled: Boolean = true,
@@ -885,7 +885,7 @@ private fun covers(layer: Layer): Boolean = when (layer) {
     else -> false
 }
 
-/** The outline of what a layer draws, turned about its centre as the renderer turns it. */
+/** The outline of what a layer draws, turned about its center as the renderer turns it. */
 internal fun outlineOf(layer: Layer): Shape {
     val box = boxOf(layer)
     val shape: Shape = when (layer) {
@@ -905,7 +905,7 @@ internal fun outlineOf(layer: Layer): Shape {
 }
 
 /**
- * How opaque [fill] is at the point, from 0 to 1: a flat colour is opaque; a gradient has the opacity of its stops
+ * How opaque [fill] is at the point, from 0 to 1: a flat color is opaque; a gradient has the opacity of its stops
  * along its line, laid as the renderer lays it.
  */
 internal fun opacityAt(fill: Fill, box: Box, point: Point2D): Double = when (fill) {
@@ -1061,24 +1061,24 @@ private fun bandFinding(m: BandMeasure): Finding? {
     if (m.share < PICTURE_MAX_EMPTY_BAND - 1e-9) return null
     return Finding(
         Kind.BAND, m.shape, null,
-        "${m.shape.word} layout (${m.where}): ${if (m.byRows) "rows" else "columns"} ${cellsOf(m.from, m.to, m.length)} hold only colour, " +
+        "${m.shape.word} layout (${m.where}): ${if (m.byRows) "rows" else "columns"} ${cellsOf(m.from, m.to, m.length)} hold only color, " +
             "${percent(m.share)}% of the ${if (m.byRows) "height" else "width"}; put the picture, the words or a shape in them, or make what is next to them larger"
     )
 }
 
 /**
- * The colour of [fill] when it is one flat colour that shows as it is: a solid fill that is not see-through. Null for
- * no fill, a gradient and a see-through colour.
+ * The color of [fill] when it is one flat color that shows as it is: a solid fill that is not see-through. Null for
+ * no fill, a gradient and a see-through color.
  */
-internal fun flatColour(fill: Fill?, tokens: BrandTokens): Color? = (fill as? SolidFill)
+internal fun flatColor(fill: Fill?, tokens: BrandTokens): Color? = (fill as? SolidFill)
     ?.let { resolveColor(it.color, tokens) }
     ?.takeIf { it.alpha == 255 }
 
 /**
  * What lies under [point] among the [before] layers (drawn before it, bottom first) and the artboard's [background]:
  * the topmost visible layer that holds the point and hides what is below it, as the cover rule counts one ([covers] and
- * [hides]), or the ground. The sentence's name of it and its flat colour; null when it is a picture, words, a badge, a
- * logo or a shape that is not one flat opaque colour at that point (a fade, a gradient, a tint), because no one colour
+ * [hides]), or the ground. The sentence's name of it and its flat color; null when it is a picture, words, a badge, a
+ * logo or a shape that is not one flat opaque color at that point (a fade, a gradient, a tint), because no one color
  * is under the point.
  */
 private fun groundUnder(
@@ -1094,22 +1094,22 @@ private fun groundUnder(
             continue
         }
         if (!covers(layer) || !hides(layer, point)) {
-            // A tint or a fade that does not hide what is below it still shows over it: the colour under the point is
-            // then a blend, and no one colour is.
+            // A tint or a fade that does not hide what is below it still shows over it: the color under the point is
+            // then a blend, and no one color is.
             if (layer is ShapeLayer && layer.fill != null && outlineOf(layer).contains(point) && opacityAt(layer.fill, boxOf(layer), point) * layer.opacity > 0.0) return null
             continue
         }
         val panel = layer as? ShapeLayer ?: return null
-        val colour = flatColour(panel.fill, tokens)?.takeIf { panel.opacity >= 1.0 } ?: return null
-        return (if (panel.slot == "background") "the ground" else objectOf(nameOf(panel))) to colour
+        val color = flatColor(panel.fill, tokens)?.takeIf { panel.opacity >= 1.0 } ?: return null
+        return (if (panel.slot == "background") "the ground" else objectOf(nameOf(panel))) to color
     }
-    val colour = background?.let { resolveColor(it, tokens) }?.takeIf { it.alpha == 255 } ?: return null
-    return "the ground" to colour
+    val color = background?.let { resolveColor(it, tokens) }?.takeIf { it.alpha == 255 } ?: return null
+    return "the ground" to color
 }
 
 /**
- * For each visible button of [document] that is one flat colour with no stroke that shows, the contrast ratio of that
- * colour and the flat colour under the button's centre ([groundUnder]); a button on the photograph, or on a fade or a
+ * For each visible button of [document] that is one flat color with no stroke that shows, the contrast ratio of that
+ * color and the flat color under the button's center ([groundUnder]); a button on the photograph, or on a fade or a
  * gradient, or with a stroke, has no measure. The button's box is what is drawn: the renderer fills its box.
  */
 internal fun buttonMeasures(
@@ -1123,32 +1123,32 @@ internal fun buttonMeasures(
         val stroke = layer.stroke
         if (stroke != null && stroke.width > 0.0 && resolveColor(stroke.color, tokens).alpha > 0) return@mapNotNull null
         val role = (layer.fill as? SolidFill)?.color?.removePrefix("brand:") ?: return@mapNotNull null
-        val colour = flatColour(layer.fill, tokens) ?: return@mapNotNull null
+        val color = flatColor(layer.fill, tokens) ?: return@mapNotNull null
         val before = document.layers.subList(0, index)
-        val centre = Point2D.Double(layer.x + layer.width / 2, layer.y + layer.height / 2)
-        val (under, ground) = groundUnder(before, centre, document.artboard.background, tokens) ?: groundSideOf(layer, before, centre, document.artboard.background, tokens) ?: return@mapNotNull null
-        ButtonMeasure(shape, where, nameOf(layer), role, under, contrastRatio(colour, ground))
+        val center = Point2D.Double(layer.x + layer.width / 2, layer.y + layer.height / 2)
+        val (under, ground) = groundUnder(before, center, document.artboard.background, tokens) ?: groundSideOf(layer, before, center, document.artboard.background, tokens) ?: return@mapNotNull null
+        ButtonMeasure(shape, where, nameOf(layer), role, under, contrastRatio(color, ground))
     }
 
 /**
- * What a button that straddles the picture lies on, on its ground side: where the centre of [button] is on a picture,
+ * What a button that straddles the picture lies on, on its ground side: where the center of [button] is on a picture,
  * the ground under the first of the four middles of its sides (a fifth of its shorter side in from the edge) that is
- * not on one; null where there is none, or where the centre is not on a picture (the button has no measure there, as
+ * not on one; null where there is none, or where the center is not on a picture (the button has no measure there, as
  * before).
  */
 private fun groundSideOf(
     button: CtaLayer,
     before: List<Layer>,
-    centre: Point2D,
+    center: Point2D,
     background: ColorRef?,
     tokens: BrandTokens
 ): Pair<String, Color>? {
-    val onPicture = before.any { it is ImageLayer && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(centre) }
+    val onPicture = before.any { it is ImageLayer && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(center) }
     if (!onPicture) return null
     val inset = min(button.width, button.height) / 5
     val sides = listOf(
-        Point2D.Double(button.x + inset, centre.y), Point2D.Double(button.x + button.width - inset, centre.y),
-        Point2D.Double(centre.x, button.y + inset), Point2D.Double(centre.x, button.y + button.height - inset)
+        Point2D.Double(button.x + inset, center.y), Point2D.Double(button.x + button.width - inset, center.y),
+        Point2D.Double(center.x, button.y + inset), Point2D.Double(center.x, button.y + button.height - inset)
     )
     return sides.firstNotNullOfOrNull { groundUnder(before, it, background, tokens) }
 }
@@ -1157,7 +1157,7 @@ private fun buttonFinding(m: ButtonMeasure): Finding? {
     if (m.ratio >= PICTURE_MIN_BUTTON_CONTRAST) return null
     return Finding(
         Kind.BUTTON, m.shape, null,
-        "${m.shape.word} ${m.name} (${m.where}): the button is ${m.role}, which for this brand is the same colour as ${m.under} under it; give the button another colour or move it"
+        "${m.shape.word} ${m.name} (${m.where}): the button is ${m.role}, which for this brand is the same color as ${m.under} under it; give the button another color or move it"
     )
 }
 
@@ -1218,8 +1218,8 @@ private fun strokeInside(line: ShapeLayer, panel: Shape, artboard: Rectangle2D):
 /**
  * For each line of [document] drawn after a panel the words sit on, the length of it that passes beyond that panel's
  * edge into the panel (more than 0 only; a line lying on the edge counts for nothing). A panel the words sit on is a
- * visible shape that is not the background, is one flat colour that shows as it is and is not see-through (as
- * [flatColour] and the button rule count one), and whose outline holds the centre
+ * visible shape that is not the background, is one flat color that shows as it is and is not see-through (as
+ * [flatColor] and the button rule count one), and whose outline holds the center
  * of every visible eyebrow, headline and subheadline; there may be none (the words lie on the ground or on the picture) or several (nested panels count each). A line is a [isLine] layer;
  * its stroke is what the renderer draws of it ([strokeInside]), as far as it lies on the artboard (a line drawn before
  * the panel passes behind it and is not measured). The layers a plan line compiles to are one line ([nameOf] gives them
@@ -1238,7 +1238,7 @@ internal fun wordsLineMeasures(
     val bounds = Rectangle2D.Double(artboard.x, artboard.y, artboard.width, artboard.height)
     val cell = min(artboard.width, artboard.height) / GRID
     return layers.withIndex().flatMap { (index, panel) ->
-        if (panel !is ShapeLayer || !panel.visible || panel.slot == "background" || flatColour(panel.fill, tokens) == null || panel.opacity < 1.0) return@flatMap emptyList()
+        if (panel !is ShapeLayer || !panel.visible || panel.slot == "background" || flatColor(panel.fill, tokens) == null || panel.opacity < 1.0) return@flatMap emptyList()
         val outline = outlineOf(panel)
         if (outline.contains(bounds)) return@flatMap emptyList()
         if (!words.all { outline.contains(it.x + it.width / 2, it.y + it.height / 2) }) return@flatMap emptyList()
@@ -1258,7 +1258,7 @@ private fun wordsLineFinding(m: WordsLineMeasure): Finding? {
 
 /**
  * Whether a layer is something to look at: the picture window, words, a button, the logo, a badge or a shape that is
- * not a rectangle. The background and plain rectangles are colour only.
+ * not a rectangle. The background and plain rectangles are color only.
  */
 private fun holdsMore(layer: Layer): Boolean = when (layer) {
     is ImageLayer, is TextLayer, is CtaLayer, is LogoLayer, is BadgeLayer -> true

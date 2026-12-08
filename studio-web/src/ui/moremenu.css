@@ -29,7 +29,7 @@
   opacity: 0.4;
 }
 
-/* The labelled button: a secondary button; its chevron turns over while the menu is open, as a disclosure's does. */
+/* The labeled button: a secondary button; its chevron turns over while the menu is open, as a disclosure's does. */
 .mm-btn[aria-expanded='true'] {
   border-color: rgb(var(--ink-rgb) / 0.3);
   background: rgb(var(--ink-rgb) / 0.045);

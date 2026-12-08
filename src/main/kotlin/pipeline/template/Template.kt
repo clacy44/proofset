@@ -120,7 +120,7 @@ data class HeroSpec(
     // Not in the contract's C.2: the Arch window carries a primary outline (addendum section 2), and the image layer
     // has a stroke.
     val stroke: StrokeSpec? = null,
-    // The tone of the photograph (the backdrop, when the content has one); the cut-out product keeps its colours. NEVER
+    // The tone of the photograph (the backdrop, when the content has one); the cut-out product keeps its colors. NEVER
     // keeps the bytes of every template without one (PlanDigestGoldenTest).
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val tone: ImageTone = ImageTone()
@@ -147,9 +147,9 @@ data class ItemSpec(
 )
 
 /**
- * One line of a headline in another colour, as the plan compiler writes it: [line], drawn in the first of [colors] that
- * stands out against [on], the colour the words sit on, and that is not the colour of the words themselves
- * (HeadlineAccent.kt). The compiler lists the brand's accent, then its secondary colour.
+ * One line of a headline in another color, as the plan compiler writes it: [line], drawn in the first of [colors] that
+ * stands out against [on], the color the words sit on, and that is not the color of the words themselves
+ * (HeadlineAccent.kt). The compiler lists the brand's accent, then its secondary color.
  */
 @Serializable
 data class AccentSpec(

@@ -74,7 +74,7 @@ class TextAccentProductionTest {
         app.documentService.readDocument(GOLDEN, key)!!.layers.filterIsInstance<TextLayer>().single { it.slot == "headline" }
 
     @Test
-    fun `a plan that asks for the last line is kept with its word, and every creative made with it draws the line in the colour its ground allows`() = testApplication {
+    fun `a plan that asks for the last line is kept with its word, and every creative made with it draws the line in the color its ground allows`() = testApplication {
         val app = layoutApp(dir, noCalls)
         application { studioModule(app) }
         val plan = JsonObject(recordedPlan("good-arch-and-sun") + ("name" to JsonPrimitive("Accent Last")) + ("headlineAccent" to JsonPrimitive("lastLine")))
@@ -88,9 +88,9 @@ class TextAccentProductionTest {
             assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(key.toString()), "missing").status)
             val headline = headlineOf(app, key)
             val expected = when (headline.color) {
-                "brand:ink" -> "brand:secondary" // the accent is too pale on the surface; the secondary colour is not
+                "brand:ink" -> "brand:secondary" // the accent is too pale on the surface; the secondary color is not
                 "brand:onPrimary" -> "brand:accent"
-                else -> error("a headline colour this test does not know: " + headline.color)
+                else -> error("a headline color this test does not know: " + headline.color)
             }
             assertEquals(TextAccent(AccentLine.LAST, expected), headline.accent, shape.name)
         }

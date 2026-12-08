@@ -49,7 +49,7 @@ class PlanCompilerTest {
         for ((file, plan) in plans) {
             val base = assertNotNull(builtInTemplate(plan.type.name.lowercase()))
             val template = compiled(plan)
-            // The family's own layout, drawn in the plan's landscape colours when they are not the family's
+            // The family's own layout, drawn in the plan's landscape colors when they are not the family's
             // (PlanBannerTest); the family's object itself otherwise. Both carry the picture share the compiler writes
             // (BannerShare.kt) and nothing else is different.
             assertOwnWithPicture(
@@ -179,7 +179,7 @@ class PlanCompilerTest {
     }
 
     @Test
-    fun `the text colour follows what the words sit on and the button colour follows the plan`() {
+    fun `the text color follows what the words sit on and the button color follows the plan`() {
         val onPrimary = compiled(basePlan).layouts.getValue(AspectClass.SQUARE)
         assertEquals(
             setOf("brand:onPrimary"),
@@ -292,7 +292,7 @@ class PlanCompilerTest {
             )
         )
         val refused = assertIs<PlanRefused>(compilePlan(onSecondary, "made-test"))
-        assertEquals("square text area: the background behind it is secondary, which has no text colour; use primary, accent, surface or ink", refused.problems.first())
+        assertEquals("square text area: the background behind it is secondary, which has no text color; use primary, accent, surface or ink", refused.problems.first())
         val badId = assertIs<PlanRefused>(compilePlan(basePlan, "Not An Id"))
         assertEquals(listOf("compile: template id \"Not An Id\" must be lowercase letters and digits joined by single hyphens"), badId.problems)
         val outOfRange = basePlan.withShape(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = Area(Int.MAX_VALUE, Int.MIN_VALUE, Int.MAX_VALUE, Int.MIN_VALUE))) }
@@ -324,7 +324,7 @@ class PlanCompilerTest {
     }
 
     @Test
-    fun `a ring panel is an outline in the panel's colour with no fill, in a square box`() {
+    fun `a ring panel is an outline in the panel's color with no fill, in a square box`() {
         val ring = squareShapes(withPanel(Panel(PanelShape.RING, Area(7, 1, 4, 3), Role.PRIMARY, 80, false)))
             .shapes
             .last()
@@ -361,7 +361,7 @@ class PlanCompilerTest {
     }
 
     @Test
-    fun `an outlined window is outlined in the accent colour where the background is primary or ink, and in the primary colour elsewhere`() {
+    fun `an outlined window is outlined in the accent color where the background is primary or ink, and in the primary color elsewhere`() {
         for (mask in listOf(PictureMask.ARCH_OUTLINED, PictureMask.CIRCLE_OUTLINED)) {
             for (background in listOf(Role.PRIMARY, Role.INK)) assertEquals(
                 "brand:accent",

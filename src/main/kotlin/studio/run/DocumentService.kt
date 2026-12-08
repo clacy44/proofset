@@ -226,7 +226,7 @@ class DocumentService(private val app: StudioApp) {
             // Words that changed in this save are the words the columns must be laid out for; boxes the person changed
             // in it stay theirs.
             if (next.origin != null && wordsOf(next) != wordsOf(current)) next = app.restackedDocument(c, key, next)
-            next = normalise(next, brand.context(key.locale))
+            next = normalize(next, brand.context(key.locale))
             val saved = documents.write(campaignId, key, next, request.baseRevision)
             viewOf(c, key, saved)
         }

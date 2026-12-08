@@ -55,7 +55,7 @@ class SystemPicturesTest {
                 val facts = seededFacts(product)
                 if (systemsOffered(facts.kind, TypeSet.entries).none { it.id == id }) continue
                 for (locale in proofCampaignOf(brand).copy.keys) {
-                    val pictures = listOf(LabelledFacts("product 1", "hero/${product.id}", facts))
+                    val pictures = listOf(LabeledFacts("product 1", "hero/${product.id}", facts))
                     val fitted = fittedFor(design, brand, pictures, locale)
                     ruleSentences(fitted, brand, pictures = pictures, locale = locale).forEach { found += "$id ${brand.id} ${product.id} $locale: $it" }
                     checked++
@@ -106,7 +106,7 @@ class SystemPicturesTest {
                     systemsOffered(facts.kind, TypeSet.entries, cutOut = true).any { it.id == id },
                     "$id is offered for a product shown as a cut-out"
                 )
-                val pictures = listOf(LabelledFacts("product 1", "hero/${example.product.id}", facts))
+                val pictures = listOf(LabeledFacts("product 1", "hero/${example.product.id}", facts))
                 for (locale in proofCampaignOf(example.brand).copy.keys) {
                     // The content is the example's own, holding the product alone over its backdrop: the engine places
                     // the product, and the rules judge it where it is placed.

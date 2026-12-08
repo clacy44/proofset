@@ -68,7 +68,7 @@ private fun Panel.kind() = Triple(shape, color, opacity)
  */
 class PlanMendTest {
     private val pictures = listOf(
-        LabelledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile())))
+        LabeledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile())))
     )
     private val copy = proofCampaignOf(migasol).copy.getValue("en")
     private val formats = builtInFormats()
@@ -240,22 +240,22 @@ class PlanMendTest {
     // The button.
 
     @Test
-    fun `a button drawn in the colour it sits on is drawn in the other colour`() {
+    fun `a button drawn in the color it sits on is drawn in the other color`() {
         val layout = basePlan.layouts.square.copy(background = Role.PRIMARY, panels = emptyList(), picture = null)
         val sits = layout.copy(button = layout.button.copy(color = FillRole.PRIMARY))
         val plan = basePlan.withShape(AspectClass.SQUARE) { sits }
         assertEquals(
-            listOf("square button: its colour, primary, is the colour it sits on; use the other colour"),
+            listOf("square button: its color, primary, is the color it sits on; use the other color"),
             problemsOf(plan, AspectClass.SQUARE).filter { "button" in it }
         )
         val (mended, mends) = mendPlan(plan)
         assertEquals(FillRole.ACCENT, mended.layouts.square.button.color)
         assertEquals(emptyList(), problemsOf(mended, AspectClass.SQUARE).filter { "button" in it })
-        assertEquals(listOf(MendKind.BUTTON_COLOUR to AspectClass.SQUARE), mends.map { it.kind to it.shape })
+        assertEquals(listOf(MendKind.BUTTON_COLOR to AspectClass.SQUARE), mends.map { it.kind to it.shape })
         assertEquals(
             plan.layouts.square.copy(button = sits.button.copy(color = FillRole.ACCENT)),
             mended.layouts.square,
-            "only the button's colour changed"
+            "only the button's color changed"
         )
         // The same on an accent ground gives primary.
         val onAccent = layout.copy(background = Role.ACCENT, button = layout.button.copy(color = FillRole.ACCENT))
@@ -266,7 +266,7 @@ class PlanMendTest {
     }
 
     @Test
-    fun `a button that does not sit on its own colour is left as it is`() {
+    fun `a button that does not sit on its own color is left as it is`() {
         val layout = basePlan.layouts.square.copy(background = Role.SURFACE, panels = emptyList(), picture = null)
         val plan = basePlan.withShape(AspectClass.SQUARE) { layout }
         assertSame(plan, mendPlan(plan).first)
@@ -578,7 +578,7 @@ class PlanMendTest {
     }
 
     @Test
-    fun `a button too near the colour under it is drawn in the other colour, in the shapes where the picture rules find it`() {
+    fun `a button too near the color under it is drawn in the other color, in the shapes where the picture rules find it`() {
         val brand = galleryBrands.first { it.id == "strideon" }
         val content = brand.content(brand.productIds.first(), "en")
         val plan = answerPlan("mend-picture-button-near-ground")
@@ -592,7 +592,7 @@ class PlanMendTest {
         val made = assertNotNull(mendPictures(accepted, formats, content, brand.tokens, exampleFonts, emptyList()))
         val after = pictureFindings(made.accepted.template, formats, content, brand.tokens, exampleFonts, emptyList())
         assertEquals(emptyList(), after.filter { it.kind == Kind.BUTTON }.map { it.sentence })
-        assertTrue(made.mends.isNotEmpty() && made.mends.all { it.kind == MendKind.BUTTON_COLOUR })
+        assertTrue(made.mends.isNotEmpty() && made.mends.all { it.kind == MendKind.BUTTON_COLOR })
         for (mend in made.mends) {
             val shape = checkNotNull(mend.shape)
             val was = checkNotNull(plan.layouts[shape]).button.color
@@ -604,7 +604,7 @@ class PlanMendTest {
                     )
                 ),
                 made.accepted.plan.layouts[shape].let { l -> l!!.copy(picture = plan.layouts[shape]!!.picture) },
-                "${shape.word}: only the button's colour changed"
+                "${shape.word}: only the button's color changed"
             )
         }
     }

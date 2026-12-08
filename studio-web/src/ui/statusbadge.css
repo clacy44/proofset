@@ -1,4 +1,4 @@
-/* Status badges: a colour, an icon and a word. Text colours are the status tokens, 4.5:1 or better on their tint. */
+/* Status badges: a color, an icon and a word. Text colors are the status tokens, 4.5:1 or better on their tint. */
 .sbadge {
   display: inline-flex;
   align-items: center;

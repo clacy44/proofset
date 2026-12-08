@@ -561,8 +561,8 @@ internal class LayoutBuilder(
      * The box of a pill that hugs its words, in [area]: as high as the area gives (the height the words' size is set
      * to), but at most [HUG_HEIGHT] times the height of its words; as wide as its widest line plus the pill's padding
      * ([HUG_PADDING] of its height beyond the inner width the renderer leaves its words); and set against the side of
-     * the area that is nearest the picture, or centred along an axis on which the area meets the picture (a badge that
-     * lies on the photograph is centred in its area).
+     * the area that is nearest the picture, or centered along an axis on which the area meets the picture (a badge that
+     * lies on the photograph is centered in its area).
      */
     private fun hugBox(spec: BadgeSpec, area: Box, lines: List<String>): Box {
         val trial = BadgeLayer(

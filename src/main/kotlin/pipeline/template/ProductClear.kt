@@ -34,7 +34,7 @@ private const val ROOM_GRID = 48
 private const val MIN_SHARE_OF_WINDOW = 0.40
 
 /**
- * The room [productRoom] leaves is kept to this share about its centre, so that a product as wide as its room still
+ * The room [productRoom] leaves is kept to this share about its center, so that a product as wide as its room still
  * lies more than the picture rules' margin from the window's edge.
  */
 private const val CLEAR_ROOM_SHARE = 0.96
@@ -53,7 +53,7 @@ private const val OBSTACLE_OPACITY = 0.25
  * shape drawn over the picture at [OBSTACLE_OPACITY] or more, a line drawn over it, the box of each text and button,
  * the logo with its plate and the badge. On a [ROOM_GRID] by [ROOM_GRID] grid of the room the largest clear rectangle
  * is found (of those that hold the product at the largest height, the one of the most area) and the product, at the
- * largest whole height, is centred in it. When that is under [MIN_SHARE_OF_WINDOW] of the window's shorter side, or
+ * largest whole height, is centered in it. When that is under [MIN_SHARE_OF_WINDOW] of the window's shorter side, or
  * under the size floor of the picture rules, the product stays where [placeProduct] put it. The devices a plan adds to
  * a banner are not obstacles: [LayoutBuilder.dropBannerDevices] takes out the ones that meet the product; and in a
  * banner of a made design the product keeps to the outer part of its window and the badge is not an obstacle but goes
@@ -104,10 +104,10 @@ private fun LayoutBuilder.clearBox(
     keepOffBadge: Boolean
 ): Box? {
     val allowed = productRoom(window, backdrop.mask, room)?.let { wide ->
-        val centre = wide.bounds2D
-        wide.createTransformedArea(AffineTransform.getTranslateInstance(centre.centerX, centre.centerY).apply {
+        val center = wide.bounds2D
+        wide.createTransformedArea(AffineTransform.getTranslateInstance(center.centerX, center.centerY).apply {
             scale(CLEAR_ROOM_SHARE, CLEAR_ROOM_SHARE)
-            translate(-centre.centerX, -centre.centerY)
+            translate(-center.centerX, -center.centerY)
         })
     } ?: return null
     val bounds = allowed.bounds2D
@@ -134,7 +134,7 @@ private fun LayoutBuilder.clearBox(
         val width = (column1 - column0 + 1) * cellWidth
         val height = (row1 - row0 + 1) * cellHeight
         val fits = min(width / aspect, height)
-        // Of the rectangles that hold the product at the same height the largest wins, so that the product is centred
+        // Of the rectangles that hold the product at the same height the largest wins, so that the product is centered
         // in the whole clear part and not set against its first corner.
         if (fits > bestHeight + EPSILON || (fits > bestHeight - EPSILON && width * height > bestArea + EPSILON)) {
             bestHeight = max(bestHeight, fits)
@@ -198,7 +198,7 @@ private fun grown(outline: Shape, width: Double, filled: Boolean): OutlineArea {
     return if (filled) OutlineArea(outline).apply { add(band) } else band
 }
 
-/** The outline of [layer] as it is drawn, turned about its centre. */
+/** The outline of [layer] as it is drawn, turned about its center. */
 private fun outlineOf(layer: ShapeLayer): Shape {
     val box = Box(layer.x, layer.y, layer.width, layer.height)
     val shape = shapePath(layer.shape, box, layer.cornerRadius, layer.points)

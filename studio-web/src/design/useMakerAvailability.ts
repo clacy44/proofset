@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { listProviders } from '../api/catalogues'
+import { listProviders } from '../api/catalogs'
 import { useKeysVersion } from '../shared/keysVersion'
 import { useLoad } from '../shared/useLoad'
 import type { Writer } from './designModel'

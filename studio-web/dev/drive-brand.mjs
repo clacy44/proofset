@@ -169,8 +169,8 @@ try {
       !/outdates reviews|out of date/i.test(first)
   )
   check(
-    'the groups are Name and logos, Colours, Fonts, Voice and photography, Languages; no Packaging photos, no Voice and messaging, no Words that must not be used',
-    ['Name and logos', 'Colours', 'Fonts', 'Voice and photography', 'Languages'].every((h) => first.includes(h)) &&
+    'the groups are Name and logos, Colors, Fonts, Voice and photography, Languages; no Packaging photos, no Voice and messaging, no Words that must not be used',
+    ['Name and logos', 'Colors', 'Fonts', 'Voice and photography', 'Languages'].every((h) => first.includes(h)) &&
       !/Packaging|Voice and messaging|Words that must not be used|Default button text and legal line/.test(first)
   )
   check(
@@ -180,15 +180,15 @@ try {
   )
   const colorLabels = await page.locator('.bk-color-t b').allInnerTexts()
   check(
-    'the colour rows say Brand, Second, Background, Text, Button, Button text, Text on brand',
+    'the color rows say Brand, Second, Background, Text, Button, Button text, Text on brand',
     JSON.stringify(colorLabels) ===
       JSON.stringify(['Brand', 'Second', 'Background', 'Text', 'Button', 'Button text', 'Text on brand']),
     colorLabels.join(',')
   )
   check(
-    'the lone information button above the colours is gone',
+    'the lone information button above the colors is gone',
     (await page
-      .locator('.bk .panel-group', { hasText: 'Colours' })
+      .locator('.bk .panel-group', { hasText: 'Colors' })
       .locator('.infotip, [aria-label^="About"], button[aria-haspopup="dialog"]')
       .count()) === 0
   )
@@ -1867,7 +1867,7 @@ try {
     createdLines.join(', ')
   )
   check(
-    'the kit is made with that logo as its primary logo and with the first template of the catalogue',
+    'the kit is made with that logo as its primary logo and with the first template of the catalog',
     request.id === KIT &&
       request.meta.logoAssets.primary === logoAsset?.id &&
       logoAsset.kind === 'logo' &&
@@ -1913,7 +1913,7 @@ try {
       .first()
       .evaluate((i) => i.complete && i.naturalWidth > 0)
       .catch(() => false),
-    colour: await page.locator('.bk-color input[data-role="surface"]').inputValue(),
+    color: await page.locator('.bk-color input[data-role="surface"]').inputValue(),
     fonts: await page
       .locator('.bk .lrow-i')
       .filter({ hasText: /^(Headlines|Body text)/ })
@@ -1922,8 +1922,8 @@ try {
     red: await page.locator('.bk .hint-error, .bk [aria-invalid="true"]').count()
   }
   check(
-    "the new kit's page is whole: its logo shows, its colours are filled, its two fonts are listed, nothing is unsaved and nothing is red",
-    fresh12.logo && fresh12.colour === '#F3EEE4' && fresh12.fonts === 2 && fresh12.bar === 0 && fresh12.red === 0,
+    "the new kit's page is whole: its logo shows, its colors are filled, its two fonts are listed, nothing is unsaved and nothing is red",
+    fresh12.logo && fresh12.color === '#F3EEE4' && fresh12.fonts === 2 && fresh12.bar === 0 && fresh12.red === 0,
     JSON.stringify(fresh12)
   )
   await fxShot('new-kit-1440')
@@ -2022,7 +2022,7 @@ try {
   const confirmText = (await confirm.innerText()).replace(/\s+/g, ' ')
   check(
     'a kit nothing uses: the sheet states the consequences in plain words (the kit goes, its logos and pictures are no longer shown) and offers Keep it and Delete brand kit',
-    /Colours, fonts, languages, voice\s*removed/.test(confirmText) &&
+    /Colors, fonts, languages, voice\s*removed/.test(confirmText) &&
       /Its logos and pictures\s*no longer shown/.test(confirmText) &&
       /cannot be undone/.test(confirmText) &&
       JSON.stringify(await confirm.getByRole('button').allInnerTexts()) ===

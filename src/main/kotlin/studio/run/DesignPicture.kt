@@ -11,7 +11,7 @@ import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.template.ProductCut
 import io.github.clacy44.creative.pipeline.template.plan.Frac
-import io.github.clacy44.creative.pipeline.template.plan.LabelledFacts
+import io.github.clacy44.creative.pipeline.template.plan.LabeledFacts
 import io.github.clacy44.creative.pipeline.template.plan.MAX_PROMPT_PICTURES
 import io.github.clacy44.creative.pipeline.template.plan.PictureFacts
 import io.github.clacy44.creative.pipeline.template.plan.PictureKind
@@ -68,7 +68,7 @@ class DesignPicture(
     }
 
     /** The facts as the picture rules take them: named for the product, and for the asset that holds the photograph. */
-    val labelled: LabelledFacts get() = LabelledFacts("product $number", assetId, facts)
+    val labeled: LabeledFacts get() = LabeledFacts("product $number", assetId, facts)
 }
 
 /**
@@ -80,7 +80,7 @@ class DesignLook(
     val notes: List<PlanPictureNote>
 ) {
     /** The photographs as the picture rules take them. */
-    val labelled: List<LabelledFacts> get() = pictures.map { it.labelled }
+    val labeled: List<LabeledFacts> get() = pictures.map { it.labeled }
 
     /** The pictures that go with each request, in order. */
     val prompt: List<PromptPicture> get() = pictures.mapNotNull { it.prompt }
@@ -128,7 +128,7 @@ class LoadedOnce<T : Any> {
  * The photographs of [context]'s campaign for the designer: for each of the first [MAX_PROMPT_PICTURES] products that
  * has a chosen photograph that is not a stand-in, or else the one the production generated or found for it
  * ([LayoutContext.photographs]), or that is shown as a product and a backdrop (then the picture is the two together,
- * labelled with the cut-out's asset, with the product's place known and never looked up), the decoded picture (the
+ * labeled with the cut-out's asset, with the product's place known and never looked up), the decoded picture (the
  * renderer's own cache, so the pixels are the ones a creative is drawn from), its measurement, and a PNG copy of at
  * most [MAX_PROMPT_PICTURE_SIDE] pixels on the longest side; and, for every product, the note the request holds. With
  * [send] false no copy is made and none goes with the request (the setting GEMINI_LAYOUT_PICTURE), but the facts are
@@ -199,8 +199,8 @@ private fun subjectOf(cut: ProductCut) = Frac(
 
 /**
  * What a creative of a product shown as a product and a backdrop shows, as one picture: a canvas of the size [cut] was
- * cut from, the backdrop drawn to cover it (centred) and the cut-out drawn where it stood. Null when either picture
- * cannot be read. The colour that was keyed out of the cut-out is not used: the ground of this picture is the
+ * cut from, the backdrop drawn to cover it (centered) and the cut-out drawn where it stood. Null when either picture
+ * cannot be read. The color that was keyed out of the cut-out is not used: the ground of this picture is the
  * backdrop's.
  */
 internal fun splitCanvas(images: ImageSource, cut: ProductCut, backdropId: String): BufferedImage? {

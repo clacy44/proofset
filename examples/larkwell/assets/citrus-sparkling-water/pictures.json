@@ -2,7 +2,7 @@
   "cutout": {
     "provider": "gemini",
     "model": "gemini-nano-banana-2.1",
-    "prompt": "The attached photograph shows the product. Keep the product exactly as it is in that photograph: the same shape, packaging, colours and lettering. Citrus Sparkling Water. Lightly sparkling water with lemon and lime, in a slim can. Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, on a flat background of one pure colour, magenta (#E6007E), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. Use that colour nowhere on the product. Add no text, lettering, logos or watermarks beyond what is already on the product.",
+    "prompt": "The attached photograph shows the product. Keep the product exactly as it is in that photograph: the same shape, packaging, colors and lettering. Citrus Sparkling Water. Lightly sparkling water with lemon and lime, in a slim can. Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, on a flat background of one pure color, magenta (#E6007E), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. Use that color nowhere on the product. Add no text, lettering, logos or watermarks beyond what is already on the product.",
     "creativePrompt": "Citrus Sparkling Water. Lightly sparkling water with lemon and lime, in a slim can.",
     "shape": "1:1"
   },

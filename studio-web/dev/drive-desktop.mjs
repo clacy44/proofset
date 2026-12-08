@@ -10,7 +10,7 @@
  * inside the window's page with the placeholder provider named, and followed on the matrix in that page.
  *
  * THIS OPENS ONE REAL TAB in the person's default browser (step 7: the application hands an outside address to it). Nothing else leaves
- * the machine. The application's window is shown while it runs (a hidden or minimised start does not keep it off the screen: see "start()"); the script never
+ * the machine. The application's window is shown while it runs (a hidden or minimized start does not keep it off the screen: see "start()"); the script never
  * moves the pointer, types or brings a window to the front. It never touches %LOCALAPPDATA%\Proofset: the data folder is always a new one.
  *
  * Steps (each prints PASS or FAIL; the last line is "DESKTOP <n> passed, <m> failed", and the exit code is 0 only when none failed):
@@ -215,8 +215,8 @@ async function start({ label = 'run' } = {}) {
   const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + cdp }
   delete env.GEMINI_API_KEY
   delete env.OPENAI_API_KEY
-  // Measured on this machine: neither Node's windowsHide nor a minimised start (Start-Process -WindowStyle Minimized) keeps the window off the
-  // screen (the shell was visible and not minimised in both runs; presumably SWT's own ShowWindow call overrides the start style). So it is started plainly.
+  // Measured on this machine: neither Node's windowsHide nor a minimized start (Start-Process -WindowStyle Minimized) keeps the window off the
+  // screen (the shell was visible and not minimized in both runs; presumably SWT's own ShowWindow call overrides the start style). So it is started plainly.
   const child = spawn(exe, ['--data', dataFolder], { env, stdio: 'ignore', windowsHide: true })
   const pid = child.pid
   const run = { label, child, cdp, pid, started: Date.now(), exited: false, code: undefined, endedAt: 0 }

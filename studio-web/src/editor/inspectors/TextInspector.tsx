@@ -20,7 +20,7 @@ function startFit(l: TextLayer, lines: number) {
   }
 }
 
-/** The text of a text layer and how it is set: font, size and fit, spacing, alignment, case, colour, effects. */
+/** The text of a text layer and how it is set: font, size and fit, spacing, alignment, case, color, effects. */
 export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
   const { session } = useEditorEnv()
   const metrics = useSessionState((s) => s.metrics[layer.id])
@@ -136,7 +136,7 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
           onChange={(align) => set({ align })}
           options={[
             { value: 'left', label: 'Left' },
-            { value: 'center', label: 'Centre' },
+            { value: 'center', label: 'Center' },
             { value: 'right', label: 'Right' }
           ]}
         />
@@ -156,14 +156,14 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
           onChange={(on) => set({ transform: on ? 'uppercase' : 'none' })}
         />
       </Section>
-      <Section title="Colour">
+      <Section title="Color">
         <ColorField
-          label="Text colour"
+          label="Text color"
           hideLabel
           value={layer.color}
           onChange={(color, co) => set({ color }, co && 'color')}
         />
-        <Row label="Accent line" hint="Follows the line breaks of each size; a text on one line shows in one colour.">
+        <Row label="Accent line" hint="Follows the line breaks of each size; a text on one line shows in one color.">
           <Segmented
             label="Accent line"
             value={accentChoice(layer)}
@@ -177,7 +177,7 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
         </Row>
         {layer.accent ? (
           <ColorField
-            label="Accent colour"
+            label="Accent color"
             value={layer.accent.color}
             onChange={(color, co) => set({ accent: { line: layer.accent?.line ?? 'last', color } }, co && 'accent')}
           />

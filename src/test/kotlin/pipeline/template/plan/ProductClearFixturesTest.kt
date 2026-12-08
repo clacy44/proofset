@@ -26,9 +26,9 @@ import kotlin.test.assertTrue
 
 /**
  * Two plans written to prove the product's place in the clear part of its window (ProductClear.kt), kept under
- * src/test/resources/product-clear: the tall and square shapes of Red Geometric with a ground-coloured corner cutting
+ * src/test/resources/product-clear: the tall and square shapes of Red Geometric with a ground-colored corner cutting
  * the photograph at the design angle and lean bands riding the cut (the owner's reference 5), and the tall shape of
- * Calm Round with the photograph across the top, a ground-coloured oval cutting its lower edge into a curve and the
+ * Calm Round with the photograph across the top, a ground-colored oval cutting its lower edge into a curve and the
  * round button straddling the curve (reference 4). Each is built with the product alone over its backdrop, as the
  * seeded campaigns show it, for both example brands.
  */
@@ -65,7 +65,7 @@ class ProductClearFixturesTest {
                     ),
                     null
                 )
-                val pictures = listOf(LabelledFacts("product 1", cut.asset, facts))
+                val pictures = listOf(LabeledFacts("product 1", cut.asset, facts))
                 val fitted = fitPlan(accepted, builtInFormats(), content, example.brand.tokens, exampleFonts, pictures).accepted.template
                 assertEquals(
                     emptyList(),

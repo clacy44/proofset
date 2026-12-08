@@ -34,7 +34,7 @@ export const savedImpactSentence = (i: ApprovalImpact): string =>
 export interface FormProblems {
   /** Keyed 'name', 'imageStyle', 'color:<role>', 'font:display', 'font:text', 'cta:<locale>', 'legal:<locale>', 'words:<locale|all>', 'logos'. */
   byKey: Record<string, string>
-  /** What belongs to no field of this page: the server's own sentence, first letter capitalised. */
+  /** What belongs to no field of this page: the server's own sentence, first letter capitalized. */
   other: string[]
 }
 
@@ -119,7 +119,7 @@ export function formProblems(issues: readonly InputProblem[]): FormProblems {
   return { byKey, other }
 }
 
-/** The language a problem key belongs to ('all' for the words every language avoids), or undefined for a field that is no language's (name, colours, fonts, logos). */
+/** The language a problem key belongs to ('all' for the words every language avoids), or undefined for a field that is no language's (name, colors, fonts, logos). */
 export function problemPage(key: string): string | undefined {
   const [kind, id] = key.split(':')
   return (kind === 'cta' || kind === 'legal' || kind === 'words') && id ? id : undefined

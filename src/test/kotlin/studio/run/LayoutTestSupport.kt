@@ -241,7 +241,7 @@ fun candidateOf(input: String): Int = Regex("CANDIDATE (\\d+) OF").find(input)?.
 fun conceptOf(input: String): String = Regex("family: \"(\\w+)\": write").find(input)?.groupValues?.get(1) ?: error("no concept in the request")
 
 /**
- * The recorded answer that fits the concept of a request: a plan of the family it names, with the words on the colour
+ * The recorded answer that fits the concept of a request: a plan of the family it names, with the words on the color
  * that family is given for the seeded campaign (src/test/resources/layout-answers/good-<family>-golden.json; each is
  * proved by LayoutGoldenAnswersTest).
  */

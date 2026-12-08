@@ -47,7 +47,7 @@ import './dev.css'
 /*
  * /dev/ui: every piece of the design system in its states, with realistic content, so a reviewer can
  * check it against section 11 of the build contract addendum. It is not in the navigation. The sample ads below are drawn in CSS with a
- * sample brand's colours (dev.css); they stand in for the renders the server will produce.
+ * sample brand's colors (dev.css); they stand in for the renders the server will produce.
  */
 
 /** A sample ad: cream surface, an accent disc, a headline, a button. Fills its parent. */
@@ -188,7 +188,7 @@ export function DevUi() {
         }
       />
 
-      <Part id="tokens" title="Colours, type and spacing" note="app/theme.css">
+      <Part id="tokens" title="Colors, type and spacing" note="app/theme.css">
         <div className="dev-swatches">
           {SWATCHES.map((s) => (
             <div key={s.token} className="dev-sw">
@@ -403,7 +403,7 @@ export function DevUi() {
               label="Subheadline"
               maxLength={80}
               rows={2}
-              defaultValue="Breakfast favourites, ready in minutes, for every table."
+              defaultValue="Breakfast favorites, ready in minutes, for every table."
               help="One supporting sentence."
             />
           </div>
@@ -428,11 +428,11 @@ export function DevUi() {
 
       <Part id="panels" title="Panels and rows" note="grouped, inset, one hairline">
         <div className="dev-cols">
-          <Panel title="Brand kit" padding="none" footnote="Colours and logos come from the kit.">
+          <Panel title="Brand kit" padding="none" footnote="Colors and logos come from the kit.">
             <ListRow
               icon="image"
               title="MigaSol"
-              detail="3 colours · 2 logos"
+              detail="3 colors · 2 logos"
               trailing={<StatusBadge status="approved" label="Complete" />}
               onClick={() => undefined}
             />
@@ -479,7 +479,7 @@ export function DevUi() {
         </div>
       </Part>
 
-      <Part id="status" title="Status badges" note="a colour, an icon and a word">
+      <Part id="status" title="Status badges" note="a color, an icon and a word">
         <Row label="Every status">
           {BADGE_STATUSES.map((s) => (
             <StatusBadge key={s} status={s} />
@@ -833,7 +833,7 @@ export function DevUi() {
             <p className="dev-gap" />
             <Notice
               icon="spark"
-              title="Suggested from your logo: three colours"
+              title="Suggested from your logo: three colors"
               action={
                 <Button variant="secondary" size="sm">
                   Accept

@@ -98,7 +98,7 @@ export const wellOpen = (well: Well, media: ProductMedia | undefined): boolean =
   well === 'product' || !!media?.productAssetId
 
 /**
- * The plain picture in the brand's colour that the studio makes behind a product picture when there is no backdrop. The studio names it
+ * The plain picture in the brand's color that the studio makes behind a product picture when there is no backdrop. The studio names it
  * plain-backdrop.png (AssetRoutes.kt, plainBackdrop) and derives it from the first cut-out; it stays the backdrop when the product picture changes
  * later, so it is known by what the studio stamped on it and not by the product picture now in use.
  */
@@ -126,9 +126,9 @@ export function pictureOrigin(asset: Pick<Asset, 'kind' | 'provenance' | 'cutout
   }
 }
 
-/** The words after a filled well's name: how the picture came to be, or that it is the plain ground the studio makes in the brand's colour. */
+/** The words after a filled well's name: how the picture came to be, or that it is the plain ground the studio makes in the brand's color. */
 export const wellFacts = (asset: Pick<Asset, 'kind' | 'provenance' | 'cutout'>, plain: boolean): string | undefined =>
-  plain ? "Plain, in the brand's colour" : pictureOrigin(asset)
+  plain ? "Plain, in the brand's color" : pictureOrigin(asset)
 
 /** What a creative of a product with both pictures says about its layers; nothing when the product does not have both. */
 export const layersLine = (media: ProductMedia | undefined): string | undefined =>

@@ -242,7 +242,7 @@
   white-space: nowrap;
 }
 
-/* A narrower stage: the middle is no longer centred on the row but between the sides, the pixels go, and then the save words. */
+/* A narrower stage: the middle is no longer centered on the row but between the sides, the pixels go, and then the save words. */
 @container (max-width: 959px) {
   /* The left side keeps room for the longest of the usual save words, so the size does not move as they change, and is never wider than a failure's words. */
   .ed-stagerow {

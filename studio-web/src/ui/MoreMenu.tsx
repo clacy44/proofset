@@ -39,7 +39,7 @@ export interface MenuItem {
 /** The old name of MenuItem. */
 export type MoreMenuItem = MenuItem
 
-/** What the button looks like: three dots, a small labelled button with a chevron, or a full row of a GroupedList. */
+/** What the button looks like: three dots, a small labeled button with a chevron, or a full row of a GroupedList. */
 export type MenuTrigger = 'more' | 'button' | 'row'
 
 export interface MenuButtonProps {
@@ -73,7 +73,7 @@ export const MoreMenu = (p: MoreMenuProps) => <MenuButton {...p} trigger="more" 
 
 /**
  * A button that opens a menu of actions, the one menu of the product. The trigger is three dots ("more"), a small
- * labelled button ("button") or a row of a GroupedList ("row"); the menu is the same for each. Arrow keys, Home, End and
+ * labeled button ("button") or a row of a GroupedList ("row"); the menu is the same for each. Arrow keys, Home, End and
  * typing a word move through it; Enter or Space chooses; Escape closes and the focus goes back to the button. The menu
  * opens in the top layer, so no row or panel round the button can clip it. Items with `checked` are a choice.
  */

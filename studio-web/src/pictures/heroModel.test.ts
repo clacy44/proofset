@@ -226,7 +226,7 @@ describe('how a picture came to be', () => {
     expect(pictureOrigin({ kind: 'lifestyle', provenance: provenance('derived') })).toBeUndefined()
   })
 
-  it('recognises the plain backdrop the studio made, also after the product picture changed', () => {
+  it('recognizes the plain backdrop the studio made, also after the product picture changed', () => {
     const picture = (kind: Asset['kind'], origin: string, name: string, derivedFrom: string[] = []) =>
       ({ kind, provenance: provenance(origin, { derivedFrom }), file: { name } }) as unknown as Pick<
         Asset,
@@ -243,7 +243,7 @@ describe('how a picture came to be', () => {
 
   it('says the plain ground instead of an origin for it', () => {
     expect(wellFacts({ kind: 'background', provenance: provenance('derived'), cutout: undefined }, true)).toBe(
-      "Plain, in the brand's colour"
+      "Plain, in the brand's color"
     )
     expect(wellFacts({ kind: 'packshot', provenance: provenance('uploaded'), cutout: undefined }, false)).toBe(
       'Uploaded'

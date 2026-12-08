@@ -1,6 +1,6 @@
 {
   "name": "Full-bleed",
-  "idea": "The picture to the edges, a colour panel with light words, half-tone steps where they meet.",
+  "idea": "The picture to the edges, a color panel with light words, half-tone steps where they meet.",
   "type": "fullbleed",
   "layouts": {
     "skyscraper": {

@@ -251,7 +251,7 @@ class StackFitTest {
         FitItem(slot, gap, 10.0, 10.0) { ItemFits(100.0, height, above, below) }
 
     @Test
-    fun `a gap is widened so neighbouring inks keep the clearance, and never narrowed`() {
+    fun `a gap is widened so neighboring inks keep the clearance, and never narrowed`() {
         fun ys(clearance: Double, gap: Double = 2.0) =
             fitted(
                 fitStack(

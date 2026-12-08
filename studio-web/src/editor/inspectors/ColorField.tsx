@@ -15,7 +15,7 @@ import {
 
 let recent: RecentStore | undefined
 
-/** The colours picked by hand lately, shared by every colour field and kept in the browser. */
+/** The colors picked by hand lately, shared by every color field and kept in the browser. */
 export function recentColors(): RecentStore {
   if (!recent) {
     let storage: Storage | undefined
@@ -30,12 +30,12 @@ export function recentColors(): RecentStore {
 }
 
 export interface ColorFieldProps {
-  /** What the colour is for ("Colour", "Fill", "Text colour"): shown above the field and read out by assistive technology. */
+  /** What the color is for ("Color", "Fill", "Text color"): shown above the field and read out by assistive technology. */
   label: string
   /** "#RRGGBB", "#RRGGBBAA" or "brand:<token>" (contract B.2). */
   value: ColorRef
   /**
-   * Called with the new colour. coalesce is true for the many small changes of dragging in the native picker (the
+   * Called with the new color. coalesce is true for the many small changes of dragging in the native picker (the
    * caller makes them one undo entry) and false for a choice: a swatch, a typed hex.
    */
   onChange: (value: ColorRef, coalesce: boolean) => void
@@ -47,9 +47,9 @@ export interface ColorFieldProps {
 }
 
 /**
- * A colour: a swatch with its name, and under it, when opened, the brand swatches first (choosing one writes the
- * token, so the colour follows the brand kit), then the colours picked lately, then a custom colour by hex or with
- * the browser's own picker. A brand colour shows the colour it resolves to now.
+ * A color: a swatch with its name, and under it, when opened, the brand swatches first (choosing one writes the
+ * token, so the color follows the brand kit), then the colors picked lately, then a custom color by hex or with
+ * the browser's own picker. A brand color shows the color it resolves to now.
  */
 export function ColorField({ label, value, onChange, hideLabel, disabled, defaultOpen, className }: ColorFieldProps) {
   const { brand, session } = useEditorEnv()
@@ -117,7 +117,7 @@ export function ColorField({ label, value, onChange, hideLabel, disabled, defaul
           }}
         >
           <span className="ed-color-cap ed-color-cap-row">
-            <span>Brand colours</span>
+            <span>Brand colors</span>
             <span className="ed-color-peek" aria-hidden="true">
               {peek ?? (desc.token ? desc.name : '')}
             </span>
@@ -157,7 +157,7 @@ export function ColorField({ label, value, onChange, hideLabel, disabled, defaul
                     className="ed-swatch-btn"
                     data-color={hex}
                     aria-pressed={value.toUpperCase() === hex}
-                    aria-label={'Recent colour ' + hex}
+                    aria-label={'Recent color ' + hex}
                     title={hex}
                     onClick={() => choose(hex)}
                   >
@@ -167,12 +167,12 @@ export function ColorField({ label, value, onChange, hideLabel, disabled, defaul
               </div>
             </>
           ) : null}
-          <span className="ed-color-cap">Custom colour</span>
+          <span className="ed-color-cap">Custom color</span>
           <div className="ed-color-custom">
             <input
               type="color"
               className="ed-color-native"
-              aria-label={label + ': pick a colour'}
+              aria-label={label + ': pick a color'}
               value={pickerValue(hexNow)}
               onChange={(e) => onChange(e.target.value.toUpperCase(), true)}
               onBlur={() => {
@@ -183,7 +183,7 @@ export function ColorField({ label, value, onChange, hideLabel, disabled, defaul
             <input
               type="text"
               className={cx('in sm mono', bad && 'is-bad')}
-              aria-label={label + ': hex colour'}
+              aria-label={label + ': hex color'}
               aria-invalid={bad || undefined}
               placeholder="#RRGGBB"
               spellCheck={false}
@@ -207,7 +207,7 @@ export function ColorField({ label, value, onChange, hideLabel, disabled, defaul
               }}
             />
           </div>
-          {bad ? <p className="ed-hint ed-hint-bad">A colour is six hex digits, such as #FF7A1A.</p> : null}
+          {bad ? <p className="ed-hint ed-hint-bad">A color is six hex digits, such as #FF7A1A.</p> : null}
         </div>
       ) : null}
     </div>

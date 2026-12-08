@@ -83,7 +83,7 @@ export function DeleteBrandKit({ id, name, onDeleted }: { id: string; name: stri
         consequences={
           sheet?.kind === 'confirm'
             ? [
-                { label: 'Colours, fonts, languages, voice', detail: 'removed' },
+                { label: 'Colors, fonts, languages, voice', detail: 'removed' },
                 { label: 'Its logos and pictures', detail: 'no longer shown' }
               ]
             : undefined

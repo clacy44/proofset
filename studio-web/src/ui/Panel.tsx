@@ -3,7 +3,7 @@ import { cx } from './cx'
 import './panel.css'
 
 export interface PanelProps {
-  /** A section header above the panel: 13 px, semibold, in the secondary colour. */
+  /** A section header above the panel: 13 px, semibold, in the secondary color. */
   title?: string
   /** A control at the right of the header. */
   action?: ReactNode

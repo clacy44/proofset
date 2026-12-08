@@ -25,8 +25,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Stroke corners are mitred, so a stroked corner reaches half the width times this far from the edge. */
-private const val MITRE_REACH = 1.42
+/** Stroke corners are mitered, so a stroked corner reaches half the width times this far from the edge. */
+private const val MITER_REACH = 1.42
 
 /**
  * The outline of [kind] in the box. ARCH is the box with its top edge replaced by a semicircle whose diameter is the
@@ -64,7 +64,7 @@ private fun archPath(box: Box): Shape {
 }
 
 /**
- * The paint for [fill] over [box]: a flat colour, or a linear gradient laid across the box at the fill's angle (0 =
+ * The paint for [fill] over [box]: a flat color, or a linear gradient laid across the box at the fill's angle (0 =
  * left to right, 90 = top to bottom).
  */
 internal fun paintOf(fill: Fill, box: Box, ctx: RenderContext): Paint = when (fill) {
@@ -74,7 +74,7 @@ internal fun paintOf(fill: Fill, box: Box, ctx: RenderContext): Paint = when (fi
         val dx = cos(angle)
         val dy = sin(angle)
         // CSS rule: the gradient line is as long as the box is deep along the direction, so the corners get the end
-        // colours.
+        // colors.
         val length = abs(box.width * dx) + abs(box.height * dy)
         val cx = box.x + box.width / 2
         val cy = box.y + box.height / 2
@@ -110,7 +110,7 @@ internal fun strokeOf(stroke: Stroke) = BasicStroke(
     10f
 )
 
-/** Strokes [path] with [stroke] (centred on the edge). */
+/** Strokes [path] with [stroke] (centered on the edge). */
 internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, ctx: RenderContext) {
     if (stroke.width <= 0.0) return
     g.color = resolveColor(stroke.color, ctx.tokens)
@@ -118,7 +118,7 @@ internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, ctx: RenderC
     g.draw(path)
 }
 
-internal fun strokeReach(stroke: Stroke?): Double = if (stroke == null || stroke.width <= 0.0) 0.0 else stroke.width / 2 * MITRE_REACH
+internal fun strokeReach(stroke: Stroke?): Double = if (stroke == null || stroke.width <= 0.0) 0.0 else stroke.width / 2 * MITER_REACH
 
 internal fun planShape(layer: ShapeLayer, ctx: RenderContext): LayerPlan {
     val box = layerBox(layer)

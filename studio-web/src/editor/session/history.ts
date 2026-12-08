@@ -72,7 +72,7 @@ export function redo<T>(history: History<T>): History<T> {
   return { past: pushPast(h.past, h.present), present: next, future: h.future.slice(1), gesture: null }
 }
 
-/** Replaces the present state without touching the entries (the server's normalised copy after a save). */
+/** Replaces the present state without touching the entries (the server's normalized copy after a save). */
 export function adopt<T>(h: History<T>, next: T): History<T> {
   return next === h.present ? h : { ...h, present: next }
 }

@@ -96,7 +96,7 @@ private fun standingPlace(window: Box, crop: Crop, cut: ProductCut): Box {
     )
 }
 
-/** A picture of one flat colour, or with a rectangle of another inside a transparent frame. */
+/** A picture of one flat color, or with a rectangle of another inside a transparent frame. */
 private fun flat(width: Int, height: Int, color: Color) = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB).also { image ->
     image.createGraphics().apply { this.color = color; fillRect(0, 0, width, height); dispose() }
 }
@@ -322,11 +322,11 @@ class ProductSplitTest {
             onlyPictures
         ).image
         val drawn = contained(2.0, recut.box(), HAlign.CENTER)
-        val centre = Color(
+        val center = Color(
             rendered.getRGB((drawn.x + drawn.width / 2).toInt(), (drawn.y + drawn.height / 2).toInt()),
             true
         )
-        assertEquals(Color.RED, centre)
+        assertEquals(Color.RED, center)
         val above = Color(
             rendered.getRGB((recut.x + recut.width / 2).toInt(), (recut.y + (drawn.y - recut.y) / 2).toInt()),
             true
@@ -397,8 +397,8 @@ class ProductSplitTest {
             with.getRGB(rim.first, rim.second),
             "the backdrop shows through the transparent rim"
         )
-        val centre = with.getRGB((product.x + product.width / 2).toInt(), (product.y + product.height / 2).toInt())
-        assertEquals(Color.RED.rgb, centre, "the block of the cut-out is drawn over the backdrop")
+        val center = with.getRGB((product.x + product.width / 2).toInt(), (product.y + product.height / 2).toInt())
+        assertEquals(Color.RED.rgb, center, "the block of the cut-out is drawn over the backdrop")
         // Whole: the block spans the middle three fifths of the box on each axis, so its edges are where the box's
         // edges, shrunk by a fifth, put them.
         val atX = { share: Double -> with.getRGB((product.x + product.width * share).toInt(), (product.y + product.height * 0.5).toInt()) }

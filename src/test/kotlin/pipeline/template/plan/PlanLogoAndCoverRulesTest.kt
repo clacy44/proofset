@@ -75,7 +75,7 @@ class PlanLogoAndCoverRulesTest {
             logoCells(PlanType.ORBIT, AspectClass.SKYSCRAPER, PlanLogo(LogoCorner.TOP_LEFT, LogoSize.REGULAR))!!.w
         )
         val top = logoCells(PlanType.ORBIT, AspectClass.SQUARE, PlanLogo(LogoCorner.TOP, LogoSize.REGULAR))!!
-        assertEquals(GRID - top.x - top.w, top.x, "the logo against the top edge is centred")
+        assertEquals(GRID - top.x - top.w, top.x, "the logo against the top edge is centered")
         assertTrue(planShapes.all { shape -> LogoSize.entries.all { logoCells(PlanType.FULLBLEED, shape, PlanLogo(LogoCorner.BOTTOM_RIGHT, it)) != null } })
     }
 

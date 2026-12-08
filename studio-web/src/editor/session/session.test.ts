@@ -135,8 +135,8 @@ describe('EditorSession', () => {
       save: async (_r, body) => {
         saves.push(body)
         await gate
-        const normalised = patchLayers(body.document, ['s'], () => ({ width: 120 }))
-        return view({ ...normalised, revision: body.baseRevision + 1 })
+        const normalized = patchLayers(body.document, ['s'], () => ({ width: 120 }))
+        return view({ ...normalized, revision: body.baseRevision + 1 })
       }
     }
     const s = new EditorSession(ref, view(start()), api)
@@ -151,7 +151,7 @@ describe('EditorSession', () => {
     expect(s.getState().save.status).toBe('unsaved')
   })
 
-  it('adopts the server normalisation when nothing was edited meanwhile', async () => {
+  it('adopts the server normalization when nothing was edited meanwhile', async () => {
     const api: SessionApi = {
       get: async () => view(start()),
       rebuild: async () => view(start()),

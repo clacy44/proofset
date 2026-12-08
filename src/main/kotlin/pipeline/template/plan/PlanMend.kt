@@ -12,7 +12,7 @@ import io.github.clacy44.creative.pipeline.template.CreativeContent
 // (a crossing three cells deep, a panel that cannot keep off the words) is left to the model.
 
 /** What kind of fault a correction mended. */
-enum class MendKind { NAME, BUTTON_COLOUR, DECOR_CROSSES_WORDS, DECOR_OVER_PICTURE, WINDOW_SIZE, WINDOW_CUT, WINDOW_MARGIN, FILL }
+enum class MendKind { NAME, BUTTON_COLOR, DECOR_CROSSES_WORDS, DECOR_OVER_PICTURE, WINDOW_SIZE, WINDOW_CUT, WINDOW_MARGIN, FILL }
 
 /**
  * One correction: the [shape] it was made in (null for the name), what [kind] of fault it mended and a [sentence] that
@@ -44,7 +44,7 @@ internal const val MAX_MEND_CELLS = 2
  * idea that is too long is cut at a word; a panel that crosses a word area is listed behind the plain panel that
  * already holds the area, or trimmed (or, when that breaks its band rule, moved) by at most [MAX_MEND_CELLS] cells;
  * panels over the picture that share no cell with the words are put behind it when the ones over it cover more than
- * half of it; a button drawn in the colour it sits on is drawn in the other colour. The same plan and no corrections
+ * half of it; a button drawn in the color it sits on is drawn in the other color. The same plan and no corrections
  * when it has no such fault. The caller runs every check again on the plan returned.
  */
 fun mendPlan(plan: LayoutPlan): Pair<LayoutPlan, List<Mend>> {
@@ -64,7 +64,7 @@ fun mendPlan(plan: LayoutPlan): Pair<LayoutPlan, List<Mend>> {
  * or shares a cell with them, is never moved), and the shape is kept only when the fault is gone; a window that draws
  * the product under the size floor, cuts it or leaves it too near an edge grows into the room the plan leaves free, on
  * the sides the fault names (every free side for the size floor), and the shape is kept only when the fault is gone and
- * no other kind has come in. a button whose colour is the colour under it is drawn in the other colour, and the shape
+ * no other kind has come in. a button whose color is the color under it is drawn in the other color, and the shape
  * is kept only when the fault is gone. A shape that cannot be mended is left as it was. The caller runs every check
  * again on the plan returned.
  */
@@ -74,7 +74,7 @@ fun mendPictures(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>
+    pictures: List<LabeledFacts>
 ): MendedPlan? {
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)
@@ -122,7 +122,7 @@ private class ShapeMend(
 )
 
 /**
- * One shape of [plan] with its crossings, its cover of the picture and its button colour mended, in that order, so that
+ * One shape of [plan] with its crossings, its cover of the picture and its button color mended, in that order, so that
  * each is judged on what the one before left.
  */
 private fun mendShape(plan: LayoutPlan, shape: AspectClass): ShapeMend {
@@ -130,8 +130,8 @@ private fun mendShape(plan: LayoutPlan, shape: AspectClass): ShapeMend {
     val start = checkNotNull(plan.layouts[shape])
     val crossed = mendCrossings(shape, start, mends)
     val covered = mendCover(plan, shape, crossed, mends)
-    val coloured = mendButton(shape, covered, mends)
-    return ShapeMend(coloured, mends)
+    val colored = mendButton(shape, covered, mends)
+    return ShapeMend(colored, mends)
 }
 
 /**
@@ -173,8 +173,8 @@ private val Area.bottom: Int get() = y + h
 private fun Area.holds(other: Area) = x <= other.x && y <= other.y && right >= other.right && bottom >= other.bottom
 
 /**
- * True when the panel is a plain opaque block of a colour that has text on it: a rect or a rounded panel at full
- * opacity that is not the secondary colour.
+ * True when the panel is a plain opaque block of a color that has text on it: a rect or a rounded panel at full
+ * opacity that is not the secondary color.
  */
 private fun Panel.isPlain(): Boolean = (shape == PanelShape.RECT || shape == PanelShape.ROUNDED) && opacity == MAX_OPACITY && color != Role.SECONDARY
 
@@ -409,13 +409,13 @@ private fun coveredCells(panel: Panel, picture: Area): Int =
 
 // The button.
 
-/** [layout] with its button drawn in the other colour when it is drawn in the colour it sits on. */
+/** [layout] with its button drawn in the other color when it is drawn in the color it sits on. */
 private fun mendButton(shape: AspectClass, layout: ShapeLayout, mends: MutableList<Mend>): ShapeLayout {
-    val under = underArea(shape.word, "button area", layout, layout.button.area ?: layout.text.area) as? UnderColour ?: return layout
-    val colour = layout.button.color
-    if (under.role.name != colour.name) return layout
-    val other = if (colour == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
-    mends += Mend(shape, MendKind.BUTTON_COLOUR, "${shape.word}: the button was ${colour.name.lowercase()}, the colour it sits on; it is now ${other.name.lowercase()}.")
+    val under = underArea(shape.word, "button area", layout, layout.button.area ?: layout.text.area) as? UnderColor ?: return layout
+    val color = layout.button.color
+    if (under.role.name != color.name) return layout
+    val other = if (color == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
+    mends += Mend(shape, MendKind.BUTTON_COLOR, "${shape.word}: the button was ${color.name.lowercase()}, the color it sits on; it is now ${other.name.lowercase()}.")
     return layout.copy(button = layout.button.copy(color = other))
 }
 
@@ -472,8 +472,8 @@ private fun mendLayering(
 }
 
 /**
- * [current] with the button of [shape] drawn in the other colour, when the picture rules find it the colour of what
- * lies under it (its contrast with that is too low, which can be so for a brand whose two button colours are near to
+ * [current] with the button of [shape] drawn in the other color, when the picture rules find it the color of what
+ * lies under it (its contrast with that is too low, which can be so for a brand whose two button colors are near to
  * its ground). Kept only when the shape then has no such fault and no kind of fault it did not have before; null
  * otherwise.
  */
@@ -485,16 +485,16 @@ private fun mendPictureButton(
 ): PictureMend? {
     val layout = current.plan.layouts[shape]
     if (findings.none { it.kind == Kind.BUTTON } || layout == null) return null
-    val colour = layout.button.color
-    val other = if (colour == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
+    val color = layout.button.color
+    val other = if (color == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
     val accepted = acceptedOrNull(current.plan.with(shape, layout.copy(button = layout.button.copy(color = other))), current) ?: return null
     val sizes = job.sizesOf(shape)
     val fitted = job.fitted(accepted, sizes)
     val kinds = findings.map { it.kind }.toSet()
     val after = job.findings(fitted.template, sizes)
     if (after.any { it.kind == Kind.BUTTON || it.kind !in kinds }) return null
-    val sentence = "${shape.word}: the button was ${colour.name.lowercase()}, too near the colour under it to be seen as a button; it is now ${other.name.lowercase()}."
-    return PictureMend(fitted, listOf(Mend(shape, MendKind.BUTTON_COLOUR, sentence)))
+    val sentence = "${shape.word}: the button was ${color.name.lowercase()}, too near the color under it to be seen as a button; it is now ${other.name.lowercase()}."
+    return PictureMend(fitted, listOf(Mend(shape, MendKind.BUTTON_COLOR, sentence)))
 }
 
 /**

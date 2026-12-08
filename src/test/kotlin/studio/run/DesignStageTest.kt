@@ -472,7 +472,7 @@ class DesignStageTest {
 
     private fun proofOf(vararg problems: String) = PlanProof(problems.toList(), emptyList(), 68, 17, 2, 0, 0)
 
-    private val catalogue = builtInTemplates().map { it.id }
+    private val catalog = builtInTemplates().map { it.id }
 
     private fun nameOf(id: String) = checkNotNull(builtInTemplate(id)).name
 
@@ -493,13 +493,13 @@ class DesignStageTest {
     }
 
     @Test
-    fun `when no design passes and the campaign's own standard design fails the proof, the others are proved in catalogue order and the first that passes is used, and the job says which and why`() = testApplication {
+    fun `when no design passes and the campaign's own standard design fails the proof, the others are proved in catalog order and the first that passes is used, and the job says which and why`() = testApplication {
         val app = designApp(dir, ScriptedGemini { _, _, _ -> okRecorded("not-json") })
         val tried = CopyOnWriteArrayList<String>()
-        val others = catalogue - "arch"
+        val others = catalog - "arch"
         val usedId = others[1]
         // The own design and the first of the others fail, the second of the others passes: the order is the campaign's
-        // own, then the catalogue's.
+        // own, then the catalog's.
         app.layoutDesign.standardProver = { template, _ ->
             tried += template.id
             when (template.id) {
@@ -536,20 +536,20 @@ class DesignStageTest {
         val job = app.awaitJob(client.startedProduction(GOLDEN))
         val block = fellBack(app, job, "nonePassed")
         assertEquals(
-            listOf("arch") + (catalogue - "arch"),
+            listOf("arch") + (catalog - "arch"),
             tried,
-            "the campaign's own first, then the others in catalogue order"
+            "the campaign's own first, then the others in catalog order"
         )
         val message = block.str("message")
         assertTrue(message.startsWith("None of the model's designs passed the checks. The creatives use the standard design $archName. No standard design passes the checks at every size for this campaign, so the studio kept the campaign's own ("), message)
-        assertTrue(catalogue.all { "${nameOf(it)}: the layout engine stopped" in message }, message)
+        assertTrue(catalog.all { "${nameOf(it)}: the layout engine stopped" in message }, message)
         assertEquals("arch", app.campaigns.require(GOLDEN).templateId)
     }
 
     @Test
     fun `a standard design whose proof throws is no design that passes, and the next is proved`() = testApplication {
         val app = designApp(dir, ScriptedGemini { _, _, _ -> okRecorded("not-json") })
-        val usedId = (catalogue - "arch").first()
+        val usedId = (catalog - "arch").first()
         app.layoutDesign.standardProver = { template, _ -> if (template.id == "arch") error("the proof stopped") else proofOf() }
         application { studioModule(app) }
         app.asAi(GOLDEN)

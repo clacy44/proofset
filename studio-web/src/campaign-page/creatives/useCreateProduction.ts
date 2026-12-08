@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { listProviders } from '../../api/catalogues'
+import { listProviders } from '../../api/catalogs'
 import type { CampaignView, ProviderInfo } from '../../api/types'
 import { saveOutcome, type SaveResult } from '../../app/leaveGuard'
 import { onArrival, startRequested } from '../../jobs/createFlow'

@@ -1,6 +1,6 @@
 /*
  * The rules of a token field as pure functions: what typing, pasting and keys do, and what is announced. The
- * component only wires them to the page, so the behaviour is tested here without a browser.
+ * component only wires them to the page, so the behavior is tested here without a browser.
  */
 
 export interface TokenLimits {
