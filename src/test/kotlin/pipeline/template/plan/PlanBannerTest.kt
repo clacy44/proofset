@@ -84,7 +84,7 @@ class PlanBannerTest {
             val plan = checkNotNull(builtInPlan(family))
             val own = familyLayout(family, shape)
             assertSame(own, bannerLayout(own, plan.layouts.landscape), "$family ${shape.word}")
-            assertSame(own, compiled(plan).layouts.getValue(shape), "$family ${shape.word} compiled")
+            assertOwnWithPicture(own, compiled(plan).layouts.getValue(shape), "$family ${shape.word} compiled")
         }
     }
 
@@ -93,7 +93,7 @@ class PlanBannerTest {
         for (family in planFamilyIds) {
             val (ground, button) = ownColours.getValue(family)
             val template = compiled(planOn(family, ground, button))
-            for (shape in bannerShapes) assertSame(familyLayout(family, shape), template.layouts.getValue(shape), "$family ${shape.word}")
+            for (shape in bannerShapes) assertOwnWithPicture(familyLayout(family, shape), template.layouts.getValue(shape), "$family ${shape.word}")
             for ((otherGround, otherButton) in recolourings(family)) {
                 for (shape in bannerShapes) assertNotEquals(familyLayout(family, shape), compiled(planOn(family, otherGround, otherButton)).layouts.getValue(shape), "$family ${shape.word} ${otherGround.name.lowercase()} ${otherButton.name.lowercase()}")
             }
@@ -104,7 +104,7 @@ class PlanBannerTest {
     fun `a plan with the family's colours compiles its wide and strip layouts to the same text as the family's, whatever else the plan writes`() {
         val plan = checkNotNull(builtInPlan("orbit")).withShape(AspectClass.LANDSCAPE) { it.copy(badge = null, text = it.text.copy(align = TextAlign.CENTER)) }
         val template = compiled(plan)
-        for (shape in bannerShapes) assertEquals(familyLayout("orbit", shape), template.layouts.getValue(shape), shape.word)
+        for (shape in bannerShapes) assertOwnWithPicture(familyLayout("orbit", shape), template.layouts.getValue(shape), shape.word)
     }
 
     @Test

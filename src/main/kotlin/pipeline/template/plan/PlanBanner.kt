@@ -1,8 +1,11 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
+import io.github.clacy44.creative.pipeline.document.BadgeShape
 import io.github.clacy44.creative.pipeline.document.GradientStop
 import io.github.clacy44.creative.pipeline.document.LinearFill
+import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.BadgeSpec
+import io.github.clacy44.creative.pipeline.template.BoxSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.FillSpec
 import io.github.clacy44.creative.pipeline.template.ItemSpec
@@ -16,8 +19,22 @@ import io.github.clacy44.creative.pipeline.template.StrokeSpec
  * colour of its button, or the other of primary and accent when that colour is the ground. Everything the family draws on its own ground takes [T];
  * every other shape and outline, the button and the picture's outline take [K]; all words take the text colour of what they sit on. Nothing here moves a box or changes a size, so a layout that fits today still fits.
  * When [T] and [K] are the family's own ground and button colour, [base] itself is returned and the compiled bytes do not change.
+ * [devices], when the plan has them for this banner [shape], are added on top of that (see [withDevices]); without them the result is exactly what it always was.
  */
-internal fun bannerLayout(base: ClassLayout, landscape: ShapeLayout): ClassLayout {
+internal fun bannerLayout(base: ClassLayout, landscape: ShapeLayout, devices: BannerDevices? = null, shape: AspectClass = AspectClass.WIDE, line: String = RING_WIDTH): ClassLayout {
+    val drawn = familyBanner(base, landscape)
+    return if (devices == null) drawn else withDevices(drawn, base, landscape, devices, shape, line)
+}
+
+/** The devices of the banner shape [shape], or null when the plan has none for it. */
+internal fun PlanBanners?.devicesOf(shape: AspectClass): BannerDevices? = when (shape) {
+    AspectClass.WIDE -> this?.wide
+    AspectClass.STRIP -> this?.strip
+    else -> null
+}
+
+/** The family's own banner in the plan's colours: what [bannerLayout] draws when the plan adds no devices. */
+private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout {
     val ground = (underArea("landscape", "text area", landscape, landscape.text.area) as? UnderColour)?.role ?: return base
     // A button with an area of its own is checked only against what lies under that area (PlanRules.kt:242-246), so its colour may be the ground of the words.
     val button = offGround(landscape.button.color.toRole(), ground)
@@ -38,6 +55,40 @@ internal fun bannerLayout(base: ClassLayout, landscape: ShapeLayout): ClassLayou
         badge = base.badge?.let { badge -> badge.recoloured(offGround(landscape.badge?.color?.toRole() ?: button, ground)) },
     )
 }
+
+/**
+ * [drawn], the family's banner in the plan's colours, with the plan's [devices] for the banner of [shape]: the family's own accent decoration (a stripe, a sun and its halo; the
+ * shapes of the family's [base] that are not in its ground's colour) taken out when familyDecor is drop, the devices added after what is left, the look of the plan's button
+ * for the landscape ([planCtaLook]) and the badge the devices ask for. No box of the words, the picture or the logo moves. The engine leaves out a device that would meet the
+ * copy, the logo, the badge or the product when it builds the banner (LayoutEngine.kt).
+ */
+private fun withDevices(drawn: ClassLayout, base: ClassLayout, landscape: ShapeLayout, devices: BannerDevices, shape: AspectClass, line: String): ClassLayout {
+    val groundColour = base.background
+    val kept = if (devices.familyDecor == FamilyDecor.DROP) {
+        val dropped = base.shapes.withIndex().filter { (_, spec) -> (spec.fill?.color ?: spec.stroke?.color)?.let { it != groundColour } == true }.map { it.index }.toSet()
+        drawn.shapes.filterIndexed { i, _ -> i !in dropped }
+    } else {
+        drawn.shapes
+    }
+    val plain = devices.panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
+    val counts = devices.panels.filter { it.shape.isMark }.map { bannerMarkCount(it, shape, line) }
+    val shares = shareOut(counts, (MAX_LAYOUT_SHAPES - kept.size - plain).coerceAtLeast(0)).iterator()
+    val added = devices.panels.flatMapIndexed { i, panel ->
+        bannerDecorShapes(i + 1, panel, shape, line, if (panel.shape.isMark) shares.next() else 0)
+    }
+    return drawn.copy(
+        shapes = kept + added,
+        stacks = if (devices.button == BannerButton.PLAN) drawn.stacks.map { stack -> stack.copy(items = stack.items.map { it.withButtonOf(landscape.button) }) } else drawn.stacks,
+        badge = when (devices.badge) {
+            BannerBadge.FAMILY -> drawn.badge
+            BannerBadge.NONE -> null
+            BannerBadge.PILL -> drawn.badge?.copy(box = BoxSpec("0.745w - 0.9h", "0.66h", "0.9h", "0.3h"), shape = BadgeShape.PILL, maxSize = "0.11h", rotation = 0.0, hug = true)
+        },
+    )
+}
+
+/** This item with the look of [button] (corners and icon) on its button; every other item is returned as it is. */
+private fun ItemSpec.withButtonOf(button: Button): ItemSpec = cta?.let { copy(cta = planCtaLook(it, button)) } ?: this
 
 /** [wanted], or the other of primary and accent when [wanted] is the ground the words sit on. */
 private fun offGround(wanted: Role, ground: Role): Role = when {
