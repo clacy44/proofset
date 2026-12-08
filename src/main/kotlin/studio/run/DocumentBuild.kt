@@ -94,7 +94,7 @@ fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeDocument)
     val origin = doc.origin ?: return doc
     val fresh = try {
         freshDocument(c, key, origin.templateId, allowCandidate = true, words = doc)
-    } catch (e: ApiException) {
+    } catch (_: ApiException) {
         return doc
     }
     if (fresh !is Built) return doc

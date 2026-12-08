@@ -264,7 +264,11 @@ private fun behindHolder(shape: AspectClass, layout: ShapeLayout, number: Int, w
     val layer = if (moved.overPicture == panel.overPicture) "" else ", drawn ${if (moved.overPicture) "over" else "behind"} the picture as that panel is,"
     val holding = holder.index + 1
     return Made(
-        layout.copy(panels = rest.take(at) + moved + rest.drop(at)),
+        layout.copy(panels = buildList {
+            addAll(rest.take(at))
+            add(moved)
+            addAll(rest.drop(at))
+        }),
         "${shape.word}: panel $number crossed the ${word.what}, which panel $holding already holds; it is now listed just before panel $holding$layer so that it passes behind it.",
         moved
     )

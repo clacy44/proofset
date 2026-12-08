@@ -17,7 +17,7 @@ private val ownHostNames = setOf("127.0.0.1", "localhost", "[::1]")
 
 private val safeMethods = setOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
 
-private val hostPattern = Regex("(\\[[0-9a-f:.]+\\]|[a-z0-9.-]+)(:[0-9]{1,5})?")
+private val hostPattern = Regex("(\\[[0-9a-f:.]+]|[a-z0-9.-]+)(:[0-9]{1,5})?")
 
 /**
  * The host name of a Host header value, lower case and without the port; null when the value is not a host name with an

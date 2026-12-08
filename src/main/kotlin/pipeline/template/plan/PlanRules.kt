@@ -255,14 +255,14 @@ internal fun underArea(where: String, what: String, layout: ShapeLayout, area: A
     val at = "$where $what"
     val over = layout.panels.withIndex().filter { it.value.overPicture }.reversed()
     val below = layout.panels.withIndex().filter { !it.value.overPicture }.reversed()
-    for (entry in over) panelUnder(at, entry.index + 1, entry.value, area)?.let { return it }
+    for ((index, value) in over) panelUnder(at, index + 1, value, area)?.let { return it }
     layout.picture?.let {
         // A tinted photograph is laid under the layout's background colour, so words on it sit on that colour, as on
         // the background itself (PlanTint.kt holds them to a contrast that survives any photograph).
         if (it.area.shares(area) && it.tone == PictureTone.TINTED && layout.background != Role.SECONDARY) return UnderColour(layout.background)
         if (it.area.shares(area)) return UnderProblem("$at: it sits on the picture; move it, or put an opaque panel over the picture behind it")
     }
-    for (entry in below) panelUnder(at, entry.index + 1, entry.value, area)?.let { return it }
+    for ((index, value) in below) panelUnder(at, index + 1, value, area)?.let { return it }
     if (layout.background == Role.SECONDARY) {
         return UnderProblem(
             "$at: the background behind it is secondary, which has no text colour; use primary, accent, surface or ink"

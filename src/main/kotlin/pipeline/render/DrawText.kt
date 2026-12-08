@@ -98,7 +98,7 @@ internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
     val ink = inkBounds(laid, placement, spread)
     val shadow = shadowSpec(layer.shadow, ctx)
     val fill = resolveColor(layer.color, ctx.tokens)
-    val accentAt = layer.accent?.let { accentLineIndex(laid.lines.map { it.width }, it.line) }
+    val accentAt = layer.accent?.let { accent -> accentLineIndex(laid.lines.map { line -> line.width }, accent.line) }
     val accentFill = layer.accent?.takeIf { accentAt != null }?.let { resolveColor(it.color, ctx.tokens) }
     val outlineColor = outline?.let { resolveColor(it.color, ctx.tokens) }
     val metrics = metricsFor(
@@ -156,8 +156,7 @@ private fun chooseLayout(
     allowed: Int?,
     locale: Locale
 ): LaidOutText {
-    val fit = layer.fit
-    if (fit == null) return breakLines(text, font, layer.fontSize, box.width, layer.letterSpacing, locale)
+    val fit = layer.fit ?: return breakLines(text, font, layer.fontSize, box.width, layer.letterSpacing, locale)
     val minSize = min(fit.minSize, fit.maxSize)
     return fitText(
         text,

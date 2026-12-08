@@ -102,7 +102,13 @@ private fun wordsOf(words: TranslateWords): Map<CopyField, List<String>> = build
  */
 private fun requireFit(app: StudioApp, request: TranslateRequest) {
     val words = request.source
-    val texts = listOf(words.headline, words.eyebrow, words.subheadline, words.cta, words.legal) + words.badge + request.region + request.audience + request.productNames
+    val texts = buildList {
+        addAll(listOf(words.headline, words.eyebrow, words.subheadline, words.cta, words.legal))
+        addAll(words.badge)
+        add(request.region)
+        add(request.audience)
+        addAll(request.productNames)
+    }
     texts.maxOf { it.length }.takeIf { it > MAX_TEXT }?.let { throw badRequest("Each text may have at most $MAX_TEXT characters; the longest has $it.") }
     if (words.badge.size > CopyField.BADGE.lines) throw badRequest("A badge may have at most ${CopyField.BADGE.lines} lines; this one has ${words.badge.size}.")
     if (request.productNames.size > MAX_NAMES) throw badRequest("A translation request may name at most $MAX_NAMES products; this one names ${request.productNames.size}.")

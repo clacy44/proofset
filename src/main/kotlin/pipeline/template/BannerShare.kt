@@ -75,7 +75,7 @@ internal fun ClassLayout.withBannerShare(
         val box = frame.box(stack.box)
         val placed = when {
             stack === button -> buttonBox
-            buttonBox != null && buttonWas != null && buttonWas.x > box.x && stack.items.any { it.slot == "headline" } ->
+            buttonBox != null && buttonWas.x > box.x && stack.items.any { it.slot == "headline" } ->
                 box.copy(width = min(box.width, buttonLeft - BUTTON_AIR * frame.width - box.x))
             box.x + box.width > edge -> box.copy(width = edge - box.x)
             else -> box

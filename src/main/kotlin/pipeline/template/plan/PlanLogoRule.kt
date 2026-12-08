@@ -2,7 +2,6 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat

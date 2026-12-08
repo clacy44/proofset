@@ -4,7 +4,6 @@ import io.github.clacy44.creative.pipeline.document.Crop
 import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -107,7 +106,7 @@ internal fun bestFit(
         Trial(focus, zoom, (focus to zoom) == own, windows.flatMap { w -> pictures.map { p -> Placed(w, p, measureHero(w, p, crop, alone = true, sampled = false)) } })
     }.filter { trial -> trial.placed.all { it.measure.cut <= EPSILON } }.filter { allowed(it.focus, it.zoom) }
     fun winner(margin: Double, accepts: (Trial) -> Boolean): Trial? = trials.filter { trial -> trial.placed.all { (it.measure.margin ?: 1.0) >= margin - EPSILON } }
-        .sortedWith(compareBy<Trial>({ -(it.size * 1e9).roundToLong() }, { if (it.own) 0 else 1 }, { it.zoom }, { it.focus.ordinal }))
+        .sortedWith(compareBy({ -(it.size * 1e9).roundToLong() }, { if (it.own) 0 else 1 }, { it.zoom }, { it.focus.ordinal }))
         .firstOrNull { insideMasks(it, clear = margin) && accepts(it) }
     fun choice(accepts: (Trial) -> Boolean): Trial? {
         val clear = winner(PICTURE_FIT_MARGIN, accepts)
@@ -195,7 +194,7 @@ private fun paddedScenes(scenes: List<LabelledFacts>): List<LabelledFacts> = sce
 private fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
     val at = cropOf(own, MIN_ZOOM)
     fun distance(focus: PictureFocus) = cropOf(focus, MIN_ZOOM).let { hypot(it.focusX - at.focusX, it.focusY - at.focusY) }
-    return PictureFocus.entries.sortedWith(compareBy<PictureFocus>({ distance(it) }, { it.ordinal }))
+    return PictureFocus.entries.sortedWith(compareBy({ distance(it) }, { it.ordinal }))
 }
 
 /**

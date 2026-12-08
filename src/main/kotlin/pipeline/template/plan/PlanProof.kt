@@ -216,7 +216,7 @@ private fun buildAndMeasure(
             val ctx = RenderContext(
                 campaign.tokens,
                 campaign.fonts,
-                ImageSource { null },
+                { null },
                 Locale.forLanguageTag(locale)
             )
             val problems = mutableListOf<String>()

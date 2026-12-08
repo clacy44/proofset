@@ -10,7 +10,6 @@ import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.FillSpec
 import io.github.clacy44.creative.pipeline.template.ItemSpec
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
-import io.github.clacy44.creative.pipeline.template.StackSpec
 import io.github.clacy44.creative.pipeline.template.StrokeSpec
 
 /**
@@ -126,7 +125,7 @@ private fun offGround(wanted: Role, ground: Role): Role = when {
 }
 
 private fun ShapeSpec.recoloured(colour: (String) -> String) = copy(
-    fill = fill?.let { FillSpec(color = it.color?.let(colour), gradient = it.gradient?.let { gradient -> gradient.recoloured(colour) }) },
+    fill = fill?.let { FillSpec(color = it.color?.let(colour), gradient = it.gradient?.recoloured(colour)) },
     stroke = stroke?.let { StrokeSpec(colour(it.color), it.width) }
 )
 

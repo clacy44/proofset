@@ -20,7 +20,6 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.createRouteScopedPlugin
-import io.ktor.server.application.install
 import io.ktor.server.request.contentType
 import io.ktor.server.request.httpMethod
 import io.ktor.server.response.header
@@ -101,7 +100,7 @@ private suspend fun ApplicationCall.typedKey(): String {
     val text = receiveLimitedText()
     val body = try {
         studioJson.decodeFromString(SaveKeyRequest.serializer(), text)
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         throw badRequest("The request body must be {\"key\": \"…\"} with the key as text.")
     }
     keyProblem(body.key)?.let { throw badRequest(it) }

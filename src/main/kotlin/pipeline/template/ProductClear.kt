@@ -165,11 +165,15 @@ private const val EPSILON = 1e-9
  */
 private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List<OutlineArea> {
     val grow = CLEARANCE * frame.u
-    val boxes = copyBoxes + layers.filter { it is TextLayer || it is CtaLayer }.map { Box(it.x, it.y, it.width, it.height) } + layers.mapNotNull { layer ->
-        when (layer) {
-            is BadgeLayer -> if (withBadge) turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation) else null
-            is LogoLayer -> Box(layer.x, layer.y, layer.width, layer.height)
-            else -> null
+    val boxes = buildList {
+        addAll(this@obstacles.copyBoxes)
+        this@obstacles.layers.filter { it is TextLayer || it is CtaLayer }.mapTo(this) { Box(it.x, it.y, it.width, it.height) }
+        this@obstacles.layers.mapNotNullTo(this) { layer ->
+            when (layer) {
+                is BadgeLayer -> if (withBadge) turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation) else null
+                is LogoLayer -> Box(layer.x, layer.y, layer.width, layer.height)
+                else -> null
+            }
         }
     }
     val areas = boxes

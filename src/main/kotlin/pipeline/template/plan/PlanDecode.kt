@@ -37,7 +37,7 @@ fun decodePlan(text: String): PlanResult<LayoutPlan> {
     strictProblem(body)?.let { return PlanRefused(listOf(it)) }
     return try {
         PlanOk(planJson.decodeFromString(LayoutPlan.serializer(), body))
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         // The strict pass has refused every fault it knows; this is for a fault of the text that it has no sentence
         // for.
         PlanRefused(listOf(notLayoutData("the text does not fit the layout format")))

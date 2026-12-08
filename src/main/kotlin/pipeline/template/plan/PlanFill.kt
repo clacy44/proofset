@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import kotlin.math.roundToInt
 
 // The fill rail. A plan the model wrote leaves cells of the grid in no area at all, and the engine compiles the
 // twelfths as written, so a short text box means a small headline and a small window means a small picture. This mends
@@ -105,7 +106,7 @@ fun airyProblems(plan: LayoutPlan): List<String> = planShapes.mapNotNull { shape
     val layout = plan.layouts[shape] ?: return@mapNotNull null
     val free = freeCells(layout)
     if (free.size <= AIRY_CELLS) return@mapNotNull null
-    val percent = Math.round(free.size * 100.0 / (GRID * GRID)).toInt()
+    val percent = (free.size * 100.0 / (GRID * GRID)).roundToInt()
     val rows = longestRun((0 until GRID).filter { row -> free.count { it.second == row } == GRID })
     val columns = longestRun((0 until GRID).filter { col -> free.count { it.first == col } == GRID })
     val where = when {

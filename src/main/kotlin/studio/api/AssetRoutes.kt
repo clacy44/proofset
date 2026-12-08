@@ -56,7 +56,6 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 /** The most characters of an asset's name, on every route that makes or names one. */
 internal const val MAX_ASSET_NAME = 120
@@ -146,7 +145,7 @@ internal suspend fun readLimited(channel: ByteReadChannel, limit: Long): ByteArr
 
 private inline fun <reified E : Enum<E>> parseEnum(name: String, raw: String): E = try {
     studioJson.decodeFromString<E>(JsonPrimitive(raw).toString())
-} catch (e: Exception) {
+} catch (_: Exception) {
     throw badRequest("The \"$name\" parameter is not valid: \"${raw.take(40)}\".")
 }
 
@@ -164,12 +163,13 @@ private suspend fun ApplicationCall.receiveUpload(): Triple<ByteArray, String?, 
     try {
         receiveMultipart(formFieldLimit = PART_LIMIT).forEachPart { part ->
             try {
-                when {
-                    part is PartData.FileItem && part.name == "file" && bytes == null -> {
+                when (part) {
+                    is PartData.FileItem if part.name == "file" && bytes == null -> {
                         fileName = part.originalFileName
                         bytes = readLimited(part.provider(), MAX_UPLOAD_BYTES)
                     }
-                    part is PartData.FormItem && part.name == "meta" -> meta = part.value
+
+                    is PartData.FormItem if part.name == "meta" -> meta = part.value
                     else -> {}
                 }
             } finally {
@@ -314,7 +314,7 @@ fun Route.assetRoutes(app: StudioApp) {
                 if ((role == null) != (named == null)) throw badRequest(
                     "\"useAs\" and \"forProduct\" go together: say what the picture is and which product it is for."
                 )
-                if (role == null || named == null) {
+                if (role == null) {
                     call.respond(app.assets.modify(id) { it.copy(status = AssetStatus.ACTIVE) })
                     return@post
                 }

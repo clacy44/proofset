@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.document.ImageTone
 import io.github.clacy44.creative.pipeline.document.ToneMode
 import java.awt.image.BufferedImage
 import java.util.WeakHashMap
+import kotlin.math.pow
 
 /**
  * A tone with its tint colour looked up: what [toned] needs and what the cache of toned pictures is keyed by, with the
@@ -19,10 +20,10 @@ internal data class ResolvedTone(
  * The tone of [tone] against the brand's colours; null for a picture that keeps its colours. A tinted tone without a
  * tint colour reads as mono.
  */
-internal fun resolveTone(tone: ImageTone, tokens: BrandTokens): ResolvedTone? = when {
-    tone.mode == ToneMode.NONE -> null
-    tone.mode == ToneMode.TINTED && tone.tint != null -> ResolvedTone(ToneMode.TINTED, resolveColor(tone.tint, tokens).rgb and 0xFFFFFF, tone.amount.coerceIn(0, 100))
-    tone.mode == ToneMode.DEEP -> ResolvedTone(ToneMode.DEEP, 0, 0)
+internal fun resolveTone(tone: ImageTone, tokens: BrandTokens): ResolvedTone? = when (tone.mode) {
+    ToneMode.NONE -> null
+    ToneMode.TINTED if tone.tint != null -> ResolvedTone(ToneMode.TINTED, resolveColor(tone.tint, tokens).rgb and 0xFFFFFF, tone.amount.coerceIn(0, 100))
+    ToneMode.DEEP -> ResolvedTone(ToneMode.DEEP, 0, 0)
     else -> ResolvedTone(ToneMode.MONO, 0, 0)
 }
 
@@ -39,7 +40,7 @@ private const val DEEP_PIVOT = 0.45
  * by [DEEP_CONTRAST], held between black and white.
  */
 private val deepLevels: IntArray = IntArray(256) { grey ->
-    val dark = Math.pow(grey / 255.0, DEEP_GAMMA)
+    val dark = (grey / 255.0).pow(DEEP_GAMMA)
     (((dark - DEEP_PIVOT) * DEEP_CONTRAST + DEEP_PIVOT) * 255 + 0.5).toInt().coerceIn(0, 255)
 }
 

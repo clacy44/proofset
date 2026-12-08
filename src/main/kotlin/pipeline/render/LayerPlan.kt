@@ -14,6 +14,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.round
 
 /** A shadow with its colour resolved; [color] already carries the shadow's opacity. */
 internal class ShadowSpec(
@@ -133,5 +134,5 @@ private fun isPixelAligned(t: AffineTransform, originX: Double, originY: Double,
     if (abs(t.shearX) > 1e-9 || abs(t.shearY) > 1e-9) return false
     if (abs(t.scaleX - scale) > 1e-9 || abs(t.scaleY - scale) > 1e-9) return false
     val device = t.transform(Point2D.Double(originX, originY), null)
-    return abs(device.x - Math.rint(device.x)) < 1e-6 && abs(device.y - Math.rint(device.y)) < 1e-6
+    return abs(device.x - round(device.x)) < 1e-6 && abs(device.y - round(device.y)) < 1e-6
 }

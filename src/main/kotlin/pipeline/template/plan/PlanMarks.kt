@@ -341,18 +341,24 @@ private fun angleOf(x: Double, y: Double, width: Double, height: Double): Double
  * Eight narrow wedges that fan up from the middle of the bottom edge, 22.5 degrees apart, each as wide as 11 degrees;
  * each is drawn in its own box.
  */
-private fun rays(f: MarkFrame): List<MarkPart> = (0 until 8).mapNotNull { k ->
-    val low = -RAY_STEP * 3.5 + RAY_STEP * k - RAY_WIDTH / 2
-    val high = low + RAY_WIDTH
-    // A top corner of the box that lies between the two edges of the wedge is a corner of the wedge too.
-    val corners = listOf(0.0 to 0.0, f.width to 0.0).filter { (x, y) -> angleOf(x, y, f.width, f.height) in low..high }.sortedBy { (x, y) -> angleOf(x, y, f.width, f.height) }
-    val outline = listOf(f.width / 2 to f.height, rayEnd(low, f.width, f.height)) + corners + listOf(rayEnd(high, f.width, f.height))
-    val left = outline.minOf { it.first }
-    val top = outline.minOf { it.second }
-    val across = outline.maxOf { it.first } - left
-    val down = outline.maxOf { it.second } - top
-    if (across < 1e-6 || down < 1e-6) return@mapNotNull null
-    polygon(f, left, top, across, down, outline.map { (x, y) -> point((x - left) / across, (y - top) / down) })
+private fun rays(f: MarkFrame): List<MarkPart> = buildList {
+    (0 until 8).mapNotNullTo(this) { k ->
+        val low = -RAY_STEP * 3.5 + RAY_STEP * k - RAY_WIDTH / 2
+        val high = low + RAY_WIDTH
+        // A top corner of the box that lies between the two edges of the wedge is a corner of the wedge too.
+        val corners = listOf(0.0 to 0.0, f.width to 0.0).filter { (x, y) -> angleOf(x, y, f.width, f.height) in low..high }.sortedBy { (x, y) -> angleOf(x, y, f.width, f.height) }
+        val outline = buildList buildList@{
+            addAll(listOf(f.width / 2 to f.height, rayEnd(low, f.width, f.height)))
+            addAll(corners)
+            addAll(listOf(rayEnd(high, f.width, f.height)))
+        }
+        val left = outline.minOf { it.first }
+        val top = outline.minOf { it.second }
+        val across = outline.maxOf { it.first } - left
+        val down = outline.maxOf { it.second } - top
+        if (across < 1e-6 || down < 1e-6) return@mapNotNullTo null
+        polygon(f, left, top, across, down, outline.map { (x, y) -> point((x - left) / across, (y - top) / down) })
+    }
 }
 
 /** One hairline right across the middle of the area's long side. */

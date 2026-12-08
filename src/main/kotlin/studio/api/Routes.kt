@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.StudioApp
-import io.ktor.server.application.install
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get

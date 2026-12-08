@@ -123,7 +123,7 @@ private class KeyColour(
     val word: String,
     val hex: String
 ) {
-    val rgb = Color.decode(hex)
+    val rgb: Color = Color.decode(hex)
 
     /** The distance in RGB to the colour [hexOther]. */
     fun distanceTo(hexOther: String): Double {
@@ -158,7 +158,7 @@ private class GenerationPlan(
     val creativePrompt: String,
     val prompt: String,
     val reference: Pair<String, ReferenceImage>?,
-    val logo: ReferenceImage?,
+    logo: ReferenceImage?,
     val request: GenerateHeroRequest,
     val purpose: Purpose
 ) {
@@ -201,7 +201,7 @@ class HeroGeneration(private val app: StudioApp) {
         val name = provider?.let { parseProvider(it) }
         val takesReference = name != null && try {
             app.generatorFor(name).usesReference
-        } catch (e: ApiException) {
+        } catch (_: ApiException) {
             false
         }
         val logo = if (!withReference && takesReference) kitLogo(c.brandId, kind) else null
@@ -291,7 +291,7 @@ class HeroGeneration(private val app: StudioApp) {
         val asset = app.brands.readMeta(brandId)?.logoAssets?.get(LogoVariant.PRIMARY)?.let { app.assets.get(it) } ?: return null
         return try {
             ReferenceImage(app.assets.readOriginal(asset), asset.file.mediaType)
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             null
         }
     }

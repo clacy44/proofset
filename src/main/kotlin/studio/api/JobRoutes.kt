@@ -36,7 +36,7 @@ fun Route.jobRoutes(app: StudioApp) {
     }
 
     route("/jobs/{jobId}") {
-        get { call.respond(runner.find(call.parameters.let { requireJobId(it["jobId"]) }) ?: throw notFound("There is no such job.")) }
+        get { call.respond(runner.find(requireJobId(call.parameters["jobId"])) ?: throw notFound("There is no such job.")) }
 
         post("/cancel") { call.respond(runner.cancel(requireJobId(call.parameters["jobId"]))) }
 

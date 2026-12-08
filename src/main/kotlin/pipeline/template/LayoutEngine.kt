@@ -29,7 +29,6 @@ import io.github.clacy44.creative.pipeline.format.defaultSafeArea
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
-import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.brandedWeight
 import io.github.clacy44.creative.pipeline.render.measureLayer
@@ -195,7 +194,7 @@ private fun buildWithRetries(
         lowStripFloor = true,
         bannerShare = bannerShare
     ).run()
-    return if (lowBeside is Built) lowBeside else first
+    return lowBeside as? Built ?: first
 }
 
 sealed interface BuildResult
@@ -244,7 +243,7 @@ internal class LayoutBuilder(
     val bannerShare: Double? = null
 ) {
     val frame = frameOf(format)
-    val ctx = RenderContext(tokens, fonts, ImageSource { null }, Locale.forLanguageTag(content.locale))
+    val ctx = RenderContext(tokens, fonts, { null }, Locale.forLanguageTag(content.locale))
     val layers = mutableListOf<Layer>()
     val dropped = mutableListOf<DroppedSlot>()
     val squeezed = mutableListOf<SqueezedSlot>()
@@ -288,7 +287,7 @@ internal class LayoutBuilder(
             Failed(e.failure)
         } catch (e: LengthException) {
             Failed(failure("template", e.message ?: "a length in the template is not valid"))
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             Failed(failure("template", "a box in the layout cannot be placed at this size"))
         }
     }
@@ -343,12 +342,16 @@ internal class LayoutBuilder(
         val room = CLEARANCE * frame.u
         // With a larger picture the copy is also held to its ink, which a brush script reaches past its line box with.
         val ink = if (bannerShare == null) emptyList() else layers.filter { it is TextLayer || it is CtaLayer }.map { measureLayer(it, ctx).bounds }
-        val others = copyBoxes + ink + layers.mapNotNull { layer ->
-            when {
-                layer is BadgeLayer -> turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation)
-                layer is ImageLayer && layer.slot == "product" -> Box(layer.x, layer.y, layer.width, layer.height)
-                layer is ShapeLayer && layer.slot == "logo-plate" -> Box(layer.x, layer.y, layer.width, layer.height)
-                else -> null
+        val others = buildList {
+            addAll(this@LayoutBuilder.copyBoxes)
+            addAll(ink)
+            this@LayoutBuilder.layers.mapNotNullTo(this) { layer ->
+                when (layer) {
+                    is BadgeLayer -> turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation)
+                    is ImageLayer if layer.slot == "product" -> Box(layer.x, layer.y, layer.width, layer.height)
+                    is ShapeLayer if layer.slot == "logo-plate" -> Box(layer.x, layer.y, layer.width, layer.height)
+                    else -> null
+                }
             }
         }
         val grown = others.map { Box(it.x - room, it.y - room, it.width + 2 * room, it.height + 2 * room) }

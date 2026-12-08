@@ -68,7 +68,7 @@ class S3ObjectStore(
     override fun get(key: String): ByteArray? =
         try {
             inBucket { s3.getObjectAsBytes { it.bucket(bucket).key(key) }.asByteArray() }
-        } catch (e: MissingObject) {
+        } catch (_: MissingObject) {
             null
         }
 
@@ -92,7 +92,7 @@ class S3ObjectStore(
         try {
             inBucket { s3.headObject { it.bucket(bucket).key(key) } }
             true
-        } catch (e: MissingObject) {
+        } catch (_: MissingObject) {
             false
         }
 
@@ -106,7 +106,7 @@ class S3ObjectStore(
     private fun <T> inBucket(bucketLevel: Boolean = false, action: () -> T): T =
         try {
             action()
-        } catch (e: NoSuchKeyException) {
+        } catch (_: NoSuchKeyException) {
             throw MissingObject()
         } catch (e: SdkException) {
             throw storeFailure(e, bucket, bucketLevel)

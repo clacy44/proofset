@@ -32,7 +32,6 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.put
@@ -45,7 +44,7 @@ private fun defaultFormatIds(app: StudioApp, brand: Brand): List<String> {
     val all = app.formats.all()
     val chosen = try {
         selectFormats(null, brand, all).map { it.id }.filter { id -> all.any { it.id == id } }
-    } catch (e: InvalidInputException) {
+    } catch (_: InvalidInputException) {
         emptyList()
     }
     return chosen.ifEmpty { all.filter(Format::inDefaultSet).map { it.id } }

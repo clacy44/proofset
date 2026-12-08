@@ -36,7 +36,7 @@ fun formatProblems(format: Format): List<String> = buildList {
 
 /** The format a `<W>x<H>` token such as 600x300 stands for: group CUSTOM, id custom-600x300. */
 fun customFormat(width: Int, height: Int): Format =
-    Format("custom-${width}x${height}", "Custom ${width} x ${height}", FormatGroup.CUSTOM, width, height, inDefaultSet = false)
+    Format("custom-${width}x${height}", "Custom $width x $height", FormatGroup.CUSTOM, width, height, inDefaultSet = false)
 
 /**
  * Reads the user's own formats (the studio's workspace/formats.json: a JSON list of [Format]). A file that does not exist
@@ -46,7 +46,7 @@ fun customFormat(width: Int, height: Int): Format =
 fun loadCustomFormats(path: Path): List<Format> {
     val text = try {
         Files.readString(path)
-    } catch (e: NoSuchFileException) {
+    } catch (_: NoSuchFileException) {
         return emptyList()
     }
     val formats = try {

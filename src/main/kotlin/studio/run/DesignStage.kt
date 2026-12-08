@@ -189,7 +189,7 @@ private fun StudioApp.unusableDesign(c: Campaign): String? {
     try {
         templateChosenFor(c, c.templateId)
         return null
-    } catch (e: ApiException) {
+    } catch (_: ApiException) {
         return when (val found = layouts.lookup(c.templateId)) {
             LayoutLookup.Missing -> "The campaign's design is no longer there."
             is LayoutLookup.Unreadable -> "The campaign's design" + (found.name?.let { " \"$it\"" } ?: "") + " cannot be read: ${found.problem}."
@@ -332,9 +332,9 @@ private fun StudioApp.lastProductionDesign(campaignId: String): LastProductionDe
                 job.finishedAt,
                 studioJson.decodeFromJsonElement(ProductionDesign.serializer(), block)
             )
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             null
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             null
         }
     }
@@ -628,7 +628,7 @@ private suspend fun StudioApp.changed(
 ): DesignRun {
     val own = try {
         templateChosenFor(current, current.templateId)
-    } catch (e: ApiException) {
+    } catch (_: ApiException) {
         null
     }
     return if (own != null) fallBack(ctx, c, current.templateId, own, reason, null, null, candidates) else fallBack(ctx, c, fallbackId, template, reason, null, null, candidates)

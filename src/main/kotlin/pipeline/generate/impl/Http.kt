@@ -82,7 +82,7 @@ suspend fun postJson(
             .apply { headers.forEach { (name, value) -> header(name, value) } }
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build()
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         throw keyRefused(provider)
     }
     return try {
@@ -119,7 +119,7 @@ suspend fun getJson(
             .apply { headers.forEach { (name, value) -> header(name, value) } }
             .GET()
             .build()
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         throw keyRefused(provider)
     }
     return try {
@@ -210,7 +210,7 @@ internal suspend fun requestImage(
     val data = parseReply(provider, sendWithRetries(retryWait, send), imageData)
     return try {
         Base64.getDecoder().decode(data)
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         throw providerError(
             "$provider sent image data that is not valid Base64",
             "$provider sent image data that is not valid Base64"
@@ -271,7 +271,7 @@ internal fun failureMessage(provider: String, reply: HttpReply): String {
 internal fun errorMessageIn(body: String): String? {
     val root = try {
         Json.parseToJsonElement(body)
-    } catch (e: SerializationException) {
+    } catch (_: SerializationException) {
         return null
     }
     val errorReply = if (root is JsonArray) root.firstOrNull() else root

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** The one Json instance for creative documents: the studio's files, its API and the pipeline's saved documents all use it. */
+/** The one JSON instance for creative documents: the studio's files, its API and the pipeline's saved documents all use it. */
 val documentJson = Json {
     classDiscriminator = "type" // Layer and Fill subtypes
     encodeDefaults = true // the browser always receives every field

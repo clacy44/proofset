@@ -142,7 +142,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         page.addProgressListener(object : ProgressAdapter() {
             override fun completed(event: ProgressEvent) = removeCover()
         })
-        cover?.let { it.moveAbove(null) }
+        cover?.moveAbove(null)
         fillShell()
         display.timerExec(COVER_LIMIT_MS) { removeCover() }
         page.url = "http://${origin.host}:${origin.port}/"

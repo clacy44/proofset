@@ -105,7 +105,9 @@ suspend fun resolveHeroes(
     val heroes = outcomes.filterIsInstance<Resolved>().associate { (it.product.id to it.shape) to it.hero }
     val failures = outcomes.filterIsInstance<Failed>().map { it.failure }
     // One warning per product, however many shapes it has.
-    val warnings = outcomes.filterIsInstance<Resolved>().filter { it.referenceUnused }.map { it.product.id }.distinct()
-        .map { "product $it: the reference photo was not used, as the ${generator.id} generator cannot take one" }
+    val warnings =
+        outcomes.asSequence().filterIsInstance<Resolved>().filter { it.referenceUnused }.map { it.product.id }.distinct()
+            .map { "product $it: the reference photo was not used, as the ${generator.id} generator cannot take one" }
+            .toList()
     return HeroResults(heroes, failures, warnings)
 }

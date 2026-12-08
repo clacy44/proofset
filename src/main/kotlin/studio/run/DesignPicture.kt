@@ -30,6 +30,7 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.math.roundToInt
 
 /**
  * The longest side, in pixels, of a photograph as the model is sent it; the photograph itself is measured at its own
@@ -62,7 +63,11 @@ class DesignPicture(
      * for a pack shot two for each shape in which a window can show the product whole (the window shapes that do, and the smallest window that draws it at the
      * size floor), and one that says the studio fits zoom and focus itself.
      */
-    val sentences: List<String> get() = listOf(pictureFactSentence(facts)) + windowGuides(facts, formats) + listOfNotNull(fitSentence(facts))
+    val sentences: List<String> get() = buildList {
+        addAll(listOf(pictureFactSentence(this@DesignPicture.facts)))
+        addAll(windowGuides(this@DesignPicture.facts, this@DesignPicture.formats))
+        addAll(listOfNotNull(fitSentence(this@DesignPicture.facts)))
+    }
 
     /** The facts as the picture rules take them: named for the product, and for the asset that holds the photograph. */
     val labelled: LabelledFacts get() = LabelledFacts("product $number", assetId, facts)
@@ -268,7 +273,7 @@ private suspend fun StudioApp.askLocator(
         locator.locate(bytes, product.name, product.description)
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         // The locator is meant to answer with a value whatever goes wrong; one that throws is a failed call all the
         // same.
         SubjectFailed("${locator.id.replaceFirstChar { it.uppercase() }} could not be asked where the product is.")
@@ -286,8 +291,8 @@ internal fun scaledForPrompt(image: BufferedImage): BufferedImage {
     val longest = maxOf(image.width, image.height)
     if (longest <= MAX_PROMPT_PICTURE_SIDE) return image
     val factor = MAX_PROMPT_PICTURE_SIDE.toDouble() / longest
-    val width = maxOf(1, Math.round(image.width * factor).toInt())
-    val height = maxOf(1, Math.round(image.height * factor).toInt())
+    val width = maxOf(1, (image.width * factor).roundToInt())
+    val height = maxOf(1, (image.height * factor).roundToInt())
     val scaled = BufferedImage(width, height, if (image.colorModel.hasAlpha()) BufferedImage.TYPE_INT_ARGB else BufferedImage.TYPE_INT_RGB)
     val g = scaled.createGraphics()
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)

@@ -5,7 +5,6 @@ import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
@@ -326,8 +325,8 @@ internal fun smallHeadlineSentence(reach: HeadlineReach): String {
  */
 internal fun logoHeadlineSentence(reach: HeadlineReach, rows: Int): String {
     val noun = if (rows == 1) "row" else "rows"
-    return "${reach.shape.word}: ${headlineFigures(reach)}; the logo takes the top ${rows} ${noun} of the words area, which leaves the headline no room under it: " +
-        "start the words below the logo, or give the area ${rows} more ${noun}."
+    return "${reach.shape.word}: ${headlineFigures(reach)}; the logo takes the top $rows $noun of the words area, which leaves the headline no room under it: " +
+        "start the words below the logo, or give the area $rows more ${noun}."
 }
 
 private fun headlineFigures(reach: HeadlineReach): String {

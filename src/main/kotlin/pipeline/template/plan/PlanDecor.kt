@@ -11,6 +11,7 @@ import io.github.clacy44.creative.pipeline.template.ShapeSpec
 import io.github.clacy44.creative.pipeline.template.StrokeSpec
 import kotlin.math.ceil
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.tan
 
 // The decoration words of the plan language: shapes that a motif is made of (diagonal bands and corners at one angle, a
@@ -52,7 +53,14 @@ private val outlineWords = setOf(
 private val lineWords = setOf(PanelShape.RING, PanelShape.ARCS) + outlineWords
 
 /** The words that [decorShapes] compiles; every other word is compiled by the compiler itself. */
-private val decorWords = bandWords + cornerWords + fadeWords + outlineWords + MARK_WORDS + setOf(PanelShape.TRIANGLE, PanelShape.ARCS)
+private val decorWords = buildSet {
+    addAll(bandWords)
+    addAll(cornerWords)
+    addAll(fadeWords)
+    addAll(outlineWords)
+    addAll(MARK_WORDS)
+    addAll(setOf(PanelShape.TRIANGLE, PanelShape.ARCS))
+}
 
 /** True for a word that [decorShapes] compiles. */
 internal val PanelShape.isDecor: Boolean get() = this in decorWords
@@ -131,7 +139,7 @@ internal val decorPromptLines: List<String> = listOf(
 private fun rise(area: Area, shape: AspectClass): Double = area.w * nominalAspect(shape) * tanDiagonal / area.h
 
 /** Four decimals, as every point of a decoration shape is written. */
-internal fun round4(value: Double): Double = Math.round(value * 10_000) / 10_000.0
+internal fun round4(value: Double): Double = (value * 10_000).roundToInt() / 10_000.0
 
 /** A point of a decoration shape, relative to its box, to four decimals. */
 internal fun point(x: Double, y: Double) = Point(round4(x), round4(y))

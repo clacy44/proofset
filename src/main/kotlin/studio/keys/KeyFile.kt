@@ -147,7 +147,7 @@ class KeyFile(
             .onUnmappableCharacter(CodingErrorAction.REPORT)
         val text = try {
             decoder.decode(ByteBuffer.wrap(bytes)).toString()
-        } catch (e: CharacterCodingException) {
+        } catch (_: CharacterCodingException) {
             throw KeyFileException(true, "NotUtf8")
         }
         if (text.contains('\u0000')) throw KeyFileException(true, "NulCharacter")

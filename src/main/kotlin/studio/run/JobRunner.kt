@@ -32,6 +32,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A job failure whose message was written for the person reading it: it is shown as it is. Any other exception ends a
@@ -315,9 +316,9 @@ class JobRunner(
             // A job cancelled before its block ever ran never reaches the code in run(); this settles it.
             coroutine.invokeOnCompletion { cause ->
                 try {
-                    when {
-                        cause == null -> job.finish(JobStatus.SUCCEEDED)
-                        cause is CancellationException -> job.finish(JobStatus.CANCELLED)
+                    when (cause) {
+                        null -> job.finish(JobStatus.SUCCEEDED)
+                        is CancellationException -> job.finish(JobStatus.CANCELLED)
                         else -> job.finish(JobStatus.FAILED, error = clientMessage(cause))
                     }
                 } catch (e: Exception) {
@@ -404,7 +405,7 @@ class JobRunner(
         )
         job.cancelRequested = true
         job.coroutine?.cancel()
-        withTimeoutOrNull(2_000) { job.coroutine?.join() }
+        withTimeoutOrNull(2_000.milliseconds) { job.coroutine?.join() }
         return job.snapshot()
     }
 
@@ -438,7 +439,7 @@ class JobRunner(
                 out(StreamItem.End(status))
                 return true
             }
-            if (withTimeoutOrNull(keepAliveMs) { job.version.first { it != version } } == null) out(
+            if (withTimeoutOrNull(keepAliveMs.milliseconds) { job.version.first { it != version } } == null) out(
                 StreamItem.KeepAlive
             )
         }

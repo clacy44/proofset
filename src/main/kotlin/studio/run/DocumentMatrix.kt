@@ -21,8 +21,8 @@ fun StudioApp.matrixOf(c: Campaign): Matrix {
     val cells = campaignViews.expectedKeys(c).map { key ->
         val text = key.toString()
         // A draft brief can name a product or locale that cannot be a folder name; such a creative has no document.
-        val now = try { creativeState(documents, c.id, key, brandStamp) } catch (e: UnsafePathException) { null }
-        val revision = try { documents.revision(c.id, key) } catch (e: UnsafePathException) { null }
+        val now = try { creativeState(documents, c.id, key, brandStamp) } catch (_: UnsafePathException) { null }
+        val revision = try { documents.revision(c.id, key) } catch (_: UnsafePathException) { null }
         val review = if (revision == null) null else reviews.readReview(c.id, key)?.takeIf { it.countsFor(now) }
         val approval = approvals[text]
         MatrixCell(

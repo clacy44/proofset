@@ -33,9 +33,9 @@ internal fun withoutItemBounds(schema: JsonObject): JsonObject = dropBounds(sche
 private fun dropBounds(element: JsonElement): JsonElement = when (element) {
     is JsonObject -> buildJsonObject {
         for ((key, value) in element) {
-            when {
-                key == "minItems" || key == "maxItems" -> {}
-                key == "properties" && value is JsonObject -> put(key, JsonObject(value.mapValues { dropBounds(it.value) }))
+            when (key) {
+                "minItems", "maxItems" -> {}
+                "properties" if value is JsonObject -> put(key, JsonObject(value.mapValues { dropBounds(it.value) }))
                 else -> put(key, dropBounds(value))
             }
         }
@@ -54,12 +54,12 @@ private fun convertObject(schema: JsonObject): JsonObject {
     val nullable = (schema["nullable"] as? JsonPrimitive)?.content == "true"
     return buildJsonObject {
         for ((key, value) in schema) {
-            when {
-                key == "nullable" -> {}
+            when (key) {
+                "nullable" -> {}
                 // "properties" maps field names to schemas, so a field that is itself called "type" or "nullable" is
                 // converted, not mistaken for a keyword.
-                key == "properties" && value is JsonObject -> put(key, JsonObject(value.mapValues { convert(it.value) }))
-                key == "type" && nullable && value is JsonPrimitive -> put(key, JsonArray(listOf(value, JsonPrimitive("null"))))
+                "properties" if value is JsonObject -> put(key, JsonObject(value.mapValues { convert(it.value) }))
+                "type" if nullable && value is JsonPrimitive -> put(key, JsonArray(listOf(value, JsonPrimitive("null"))))
                 else -> put(key, convert(value))
             }
         }

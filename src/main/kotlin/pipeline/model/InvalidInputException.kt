@@ -39,7 +39,7 @@ internal fun jsonIssue(e: SerializationException): InputProblem = InputProblem("
 internal fun readInputFile(source: String, file: Path): String =
     try {
         Files.readString(file)
-    } catch (e: NoSuchFileException) {
+    } catch (_: NoSuchFileException) {
         throw InvalidInputException(source, listOf("file not found: $file"))
     } catch (e: IOException) {
         throw InvalidInputException(source, listOf("cannot read $file: ${e.message}"))

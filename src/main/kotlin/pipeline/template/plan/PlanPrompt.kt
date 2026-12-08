@@ -9,6 +9,8 @@ import java.awt.Color
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.serializer
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * The version of the instructions below; a made layout records the one it was asked with. A change to any wording or
@@ -236,7 +238,7 @@ fun planSystemPrompt(): String = buildString {
 }
 
 /** A share as a whole number of percent. */
-private fun pct(share: Double): Int = Math.round(share * 100).toInt()
+private fun pct(share: Double): Int = (share * 100).roundToInt()
 
 private fun logoSizes(size: LogoSize) = planShapes.joinToString(", ") { it.word + " " + largestLogoCells(it, size).toString() }
 
@@ -265,7 +267,7 @@ private inline fun <reified T : Enum<T>> words(): String =
     serializer<T>().descriptor.let { d -> (0 until d.elementsCount).joinToString { "\"" + d.getElementName(it) + "\"" } }
 
 private fun luminance(color: Color): Double {
-    fun channel(value: Int): Double = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+    fun channel(value: Int): Double = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
     return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
 }
 

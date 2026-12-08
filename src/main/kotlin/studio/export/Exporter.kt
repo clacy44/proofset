@@ -223,7 +223,7 @@ class Exporter(private val app: StudioApp) {
         // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
         // uses this same
         // object, so a brand kit saved after this point (it takes a different lock) cannot make a picture that the approval does not cover.
-        val brand = try { app.renderContexts.forBrand(c.brandId) } catch (e: ApiException) { return Snapshot(stamped.first, null, null, null, null) }
+        val brand = try { app.renderContexts.forBrand(c.brandId) } catch (_: ApiException) { return Snapshot(stamped.first, null, null, null, null) }
         val state = CreativeState(stamped.first.revision, stamped.second.sha256, brand.stamp)
         return Snapshot(
             stamped.first,

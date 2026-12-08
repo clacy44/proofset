@@ -80,9 +80,9 @@ private suspend fun verdictOf(probe: KeyProbe, key: ProviderKey, value: String):
     }
 } catch (e: CancellationException) {
     throw e
-} catch (e: HttpTimeoutException) {
+} catch (_: HttpTimeoutException) {
     timedOut(key)
-} catch (e: ImageGenerationException) {
+} catch (_: ImageGenerationException) {
     unreadable(key)
 } catch (e: Exception) {
     serverLog.warn("Checking the {} key failed with {}.", key.label, e.javaClass.simpleName)
@@ -154,7 +154,7 @@ private fun listsModels(key: ProviderKey, body: String): Boolean {
 /** [body] read as JSON, or null when it is not JSON. */
 private fun parsed(body: String): JsonElement? = try {
     Json.parseToJsonElement(body)
-} catch (e: IllegalArgumentException) {
+} catch (_: IllegalArgumentException) {
     null
 }
 

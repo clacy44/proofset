@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.SerialKind
@@ -179,17 +178,16 @@ private fun shown(text: String): String {
 
 private fun where(path: String): String = if (path == "$") "the top level" else path
 
-private fun JsonElement.described(): String = when {
-    this is JsonNull -> "null"
-    this is JsonObject -> "an object"
-    this is JsonArray -> "a list"
-    this is JsonPrimitive && isString -> "text"
-    this is JsonPrimitive && content in listOf("true", "false") -> "true or false"
+private fun JsonElement.described(): String = when (this) {
+    is JsonNull -> "null"
+    is JsonObject -> "an object"
+    is JsonArray -> "a list"
+    is JsonPrimitive if isString -> "text"
+    is JsonPrimitive if content in listOf("true", "false") -> "true or false"
     else -> "a number"
 }
 
 /** What a value of [descriptor] is called in a sentence. */
-@OptIn(ExperimentalSerializationApi::class)
 private fun SerialDescriptor.called(): String = when (kind) {
     StructureKind.CLASS -> "an object"
     StructureKind.LIST -> "a list"
@@ -200,11 +198,9 @@ private fun SerialDescriptor.called(): String = when (kind) {
     else -> "a value of another kind"
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 private fun SerialDescriptor.words(): String = (0 until elementsCount).joinToString(", ") { getElementName(it) }
 
 /** The first way [element] does not fit [descriptor], as a clause that names [path]; null when it fits. */
-@OptIn(ExperimentalSerializationApi::class)
 private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: String): String? {
     val wrong = "${where(path)} must be ${descriptor.called()}, not ${element.described()}"
     if (element is JsonNull) return if (descriptor.isNullable) null else wrong
@@ -232,7 +228,6 @@ private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: Str
     }
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 private fun objectMisfit(element: JsonObject, descriptor: SerialDescriptor, path: String): String? {
     val names = (0 until descriptor.elementsCount).map { descriptor.getElementName(it) }
     element.keys.firstOrNull { it !in names }?.let { return "${where(path)} has the key ${shown(it)}, which is not one of: ${descriptor.words()}" }

@@ -122,9 +122,9 @@ internal fun LayoutBuilder.accountForSlotsWithoutPlace(layout: ClassLayout) {
     )
     for (slot in listOf("eyebrow", "subheadline", "cta", "legal")) {
         if (slot in placed || contentFor(slot) == null) continue
-        when {
-            slot == "legal" && content.legalRequired -> abort("legal", "the layout has no place for the legal line, which the brief marks required")
-            slot == "cta" -> abort("cta", "the layout has no place for the button label")
+        when (slot) {
+            "legal" if content.legalRequired -> abort("legal", "the layout has no place for the legal line, which the brief marks required")
+            "cta" -> abort("cta", "the layout has no place for the button label")
             else -> dropped += DroppedSlot(
                 slot,
                 "this layout has no place for ${slotSentenceName(slot)}",

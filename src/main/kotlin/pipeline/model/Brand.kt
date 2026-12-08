@@ -30,7 +30,7 @@ const val DEFAULT_PROMPT_TEMPLATE =
 val promptPlaceholders = setOf("product", "description", "style", "audience", "region")
 
 /** Finds each {name} in a prompt template; shared so that checking and filling a template agree on what a name is. */
-internal val promptPlaceholderPattern = Regex("\\{(\\w+)\\}")
+internal val promptPlaceholderPattern = Regex("\\{(\\w+)}")
 
 /**
  * The brand kit file exactly as written: paths and colours are still text.
@@ -123,19 +123,19 @@ private fun loadBrandKit(brandText: String, folder: Path, what: String): BrandKi
     val brand = parseBrandText(brandText, what)
     val logo = try {
         ImageIO.read(folder.resolve(brand.logo).toFile())
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         null
-    } catch (e: InvalidPathException) {
+    } catch (_: InvalidPathException) {
         null
     }
     val font = try {
         // From a stream, not the file: createFont(File) keeps the file open, which blocks deleting it on Windows.
         Files.newInputStream(folder.resolve(brand.font)).use { Font.createFont(Font.TRUETYPE_FONT, it) }
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         null
-    } catch (e: FontFormatException) {
+    } catch (_: FontFormatException) {
         null
-    } catch (e: InvalidPathException) {
+    } catch (_: InvalidPathException) {
         null
     }
     val textColor = parseHexColor(brand.textColor)
@@ -298,9 +298,9 @@ private fun loadLogoVariants(brand: Brand, folder: Path): Pair<Map<LogoVariant, 
         }
         val image = try {
             ImageIO.read(folder.resolve(file).toFile())
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             null
-        } catch (e: InvalidPathException) {
+        } catch (_: InvalidPathException) {
             null
         }
         if (image == null) {

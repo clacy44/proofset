@@ -73,8 +73,21 @@ internal class CheckInput(
 
 /** The checks of D.5 that read the document and its pixels; Review.kt adds the legal, brand-pixel and generated-image ones. */
 internal fun documentChecks(input: CheckInput): List<CheckOutcome> =
-    requiredContent(input) + missingImages(input) + missingGlyphs(input) + textOverflow(input) + copySpacing(input) + safeArea(input) +
-        textContrast(input) + logoMinSize(input) + logoReadable(input) + fontFallback(input) + imageResolution(input) + layoutDropped(input) + textSqueezed(input)
+    buildList {
+        addAll(requiredContent(input))
+        addAll(missingImages(input))
+        addAll(missingGlyphs(input))
+        addAll(textOverflow(input))
+        addAll(copySpacing(input))
+        addAll(safeArea(input))
+        addAll(textContrast(input))
+        addAll(logoMinSize(input))
+        addAll(logoReadable(input))
+        addAll(fontFallback(input))
+        addAll(imageResolution(input))
+        addAll(layoutDropped(input))
+        addAll(textSqueezed(input))
+    }
 
 private fun pass(check: String, message: String) = CheckOutcome(check, Status.PASS, message)
 

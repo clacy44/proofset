@@ -14,7 +14,6 @@ import io.github.clacy44.creative.pipeline.document.VAlign
 import io.github.clacy44.creative.pipeline.document.BadgeShape
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -30,7 +29,6 @@ data class Template(
      * frame that remains once its covered top and bottom bands are cut off, and the result is placed in the real frame
      * (StoryFrame.kt). NEVER keeps the bytes of every template without it.
      */
-    @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val virtualFrame: Boolean = false
 )
@@ -46,7 +44,6 @@ data class ClassLayout(
     val dropOrder: List<String>, // optional slots, dropped first to last when space runs out
     // A wide or strip layout of a made design that asks the engine for a larger picture on the right (BannerShare.kt);
     // NEVER keeps the bytes of every family template, which never set it.
-    @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val bannerPicture: BannerPicture? = null
 )
@@ -125,7 +122,6 @@ data class HeroSpec(
     val stroke: StrokeSpec? = null,
     // The tone of the photograph (the backdrop, when the content has one); the cut-out product keeps its colours. NEVER
     // keeps the bytes of every template without one (PlanDigestGoldenTest).
-    @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val tone: ImageTone = ImageTone()
 )
@@ -173,7 +169,6 @@ data class TextStyleSpec(
     val letterSpacing: Double = 0.0,
     val color: ColorRef,
     val transform: TextTransform = TextTransform.NONE,
-    @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     // headline only; NEVER keeps the bytes of every template without one (PlanDigestGoldenTest)
     val accent: AccentSpec? = null,
@@ -181,7 +176,6 @@ data class TextStyleSpec(
      * How far above [maxSize] / [headroom] the item may be set: 1.0 for every built-in family; the plan compiler gives
      * the headline the step its size word adds (StackFit.kt, FitItem.headroom).
      */
-    @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val headroom: Double = 1.0
 )
@@ -210,7 +204,6 @@ data class BadgeSpec(
     // A pill that is no larger than its words need, set against the side of its box that is nearest the picture
     // (LayoutEngine.kt, [hugBox]); never written when false, so a template that does not ask for it, as every family
     // template, keeps its bytes.
-    @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val hug: Boolean = false
 )

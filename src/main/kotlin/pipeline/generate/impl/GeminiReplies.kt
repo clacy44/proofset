@@ -182,10 +182,9 @@ internal fun readGeminiReply(reply: HttpReply): GeminiOutcome {
     } catch (e: SerializationException) {
         return GeminiOutcome.Failed(200, unreadableReply(GEMINI, e))
     }
-    val status = decoded.statusWord
-    return when {
-        status in cutOffStatuses -> GeminiOutcome.CutOff(decoded.text, decoded.facts)
-        status == null || status == "completed" -> GeminiOutcome.Answer(decoded.text, decoded.facts)
+    return when (val status = decoded.statusWord) {
+        in cutOffStatuses -> GeminiOutcome.CutOff(decoded.text, decoded.facts)
+        null, "completed" -> GeminiOutcome.Answer(decoded.text, decoded.facts)
         else -> {
             val sentence = "$GEMINI returned status ${wordOf(status)}"
             GeminiOutcome.Failed(200, providerError(sentence, sentence), decoded.facts)
@@ -239,7 +238,7 @@ internal fun <T> readShortAnswer(text: String, unusable: (sentence: String) -> T
     if (text.length > MAX_SHORT_ANSWER || jsonNestingExceeds(text, MAX_SHORT_NESTING) || scanProblem(text) != null) return unusable(NOT_EXPECTED_FORM)
     val root = try {
         Json.parseToJsonElement(text.trim())
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         return unusable("The answer was not JSON.")
     }
     return read(root)

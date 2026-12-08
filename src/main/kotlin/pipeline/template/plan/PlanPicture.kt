@@ -54,6 +54,7 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -274,7 +275,7 @@ fun measurePicture(image: BufferedImage): PictureFacts {
         rows.last() >= h - bandRows
     ).count { it }
     val area = subject.w * subject.h
-    if (area < PICTURE_MIN_AREA || area > PICTURE_MAX_AREA || touched > PICTURE_MAX_TOUCHED) return scene
+    if (area !in PICTURE_MIN_AREA..PICTURE_MAX_AREA || touched > PICTURE_MAX_TOUCHED) return scene
     return PictureFacts(image.width, image.height, PictureKind.PACK_SHOT, subject, ground)
 }
 
@@ -315,7 +316,10 @@ private fun distance(colour: IntArray, ground: Color): Int =
     maxOf(abs(colour[0] - ground.red), abs(colour[1] - ground.green), abs(colour[2] - ground.blue))
 
 private fun luminance(color: Color): Double {
-    fun channel(value: Int): Double = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+    fun channel(value: Int): Double = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(
+        2.4
+    )
+    }
     return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
 }
 
@@ -555,9 +559,14 @@ internal fun pictureFindings(
     pictures: List<LabelledFacts>
 ): List<Finding> {
     val measured = measurePictureRules(template, formats, content, tokens, fonts, pictures)
-    val found = measured.heroes.flatMap { heroFindings(it) } + measured.bands.mapNotNull { bandFinding(it) } + measured.buttons.mapNotNull { buttonFinding(it) } +
-        cutFindings(measured.cuts) + sliverFindings(measured.slivers) +
-        measured.wordsLines.groupBy { it.shape }.values.mapNotNull { wordsLineFinding(it.maxBy { m -> m.cells }) }
+    val found = buildList {
+        measured.heroes.flatMapTo(this) { heroFindings(it) }
+        measured.bands.mapNotNullTo(this) { bandFinding(it) }
+        measured.buttons.mapNotNullTo(this) { buttonFinding(it) }
+        addAll(cutFindings(measured.cuts))
+        addAll(sliverFindings(measured.slivers))
+        measured.wordsLines.groupBy { it.shape }.values.mapNotNullTo(this) { wordsLineFinding(it.maxBy { m -> m.cells }) }
+    }
     val seen = mutableSetOf<Triple<AspectClass, Kind, String?>>()
     return found
         .filter { seen.add(Triple(it.shape, it.kind, it.label)) }
@@ -881,13 +890,14 @@ private fun covers(layer: Layer): Boolean = when (layer) {
 /** The outline of what a layer draws, turned about its centre as the renderer turns it. */
 internal fun outlineOf(layer: Layer): Shape {
     val box = boxOf(layer)
-    val shape: Shape = when {
-        layer is ShapeLayer -> shapePath(layer.shape, box, layer.cornerRadius, layer.points)
+    val shape: Shape = when (layer) {
+        is ShapeLayer -> shapePath(layer.shape, box, layer.cornerRadius, layer.points)
         // A circle badge shows only its inscribed circle; every other badge fills its box.
-        layer is BadgeLayer && layer.shape == BadgeShape.CIRCLE -> {
+        is BadgeLayer if layer.shape == BadgeShape.CIRCLE -> {
             val side = min(box.width, box.height)
             Ellipse2D.Double(box.x + (box.width - side) / 2, box.y + (box.height - side) / 2, side, side)
         }
+
         else -> Rectangle2D.Double(box.x, box.y, box.width, box.height)
     }
     if (layer.rotation == 0.0) return shape
@@ -1031,7 +1041,7 @@ private fun heroFindings(m: HeroMeasure): List<Finding> = buildList {
     }
 }
 
-private fun bandMeasure(document: CreativeDocument, shape: AspectClass, where: String): BandMeasure? {
+private fun bandMeasure(document: CreativeDocument, shape: AspectClass, where: String): BandMeasure {
     val artboard = artboardOf(document)
     val byRows = shape == AspectClass.TALL || shape == AspectClass.PORTRAIT || shape == AspectClass.SKYSCRAPER
     val length = if (byRows) artboard.height else artboard.width
@@ -1234,9 +1244,9 @@ internal fun wordsLineMeasures(
         val outline = outlineOf(panel)
         if (outline.contains(bounds)) return@flatMap emptyList()
         if (!words.all { outline.contains(it.x + it.width / 2, it.y + it.height / 2) }) return@flatMap emptyList()
-        layers.drop(index + 1).filterIsInstance<ShapeLayer>().filter { it.visible && isLine(it) }.groupBy { nameOf(it) }.mapNotNull { (name, parts) ->
+        layers.asSequence().drop(index + 1).filterIsInstance<ShapeLayer>().filter { it.visible && isLine(it) }.groupBy { nameOf(it) }.mapNotNull { (name, parts) ->
             parts.sumOf { strokeInside(it, outline, bounds) }.takeIf { it > 0.0 }?.let { WordsLineMeasure(shape, where, name, nameOf(panel), it / cell) }
-        }
+        }.toList()
     }
 }
 

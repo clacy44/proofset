@@ -2,7 +2,6 @@ package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.Artboard
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.GroupLayer
 import io.github.clacy44.creative.pipeline.document.ImageLayer
@@ -111,11 +110,11 @@ private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double
     val onBottom = layer.y + layer.height >= virtualHeight - EDGE_TOLERANCE
     val y0 = if (onTop) 0.0 else moved.y
     val y1 = if (onBottom) frame else moved.y + moved.height
-    return when {
-        moved is ImageLayer && moved.slot == "backdrop" && moved.mask == null -> listOf(moved.copy(y = y0, height = y1 - y0))
-        moved is ShapeLayer && moved.shape == ShapeKind.RECT && moved.fill is SolidFill && moved.stroke == null -> listOf(moved.copy(y = y0, height = y1 - y0))
-        moved is ShapeLayer && moved.shape == ShapeKind.RECT && moved.fill is LinearFill && moved.stroke == null -> listOf(moved) + fadeTails(moved, onTop, onBottom, frame)
-        moved is ShapeLayer && moved.shape == ShapeKind.POLYGON && moved.fill is SolidFill && moved.points.isNotEmpty() -> polygonBleeds(moved, onTop, onBottom, frame) + moved
+    return when (moved) {
+        is ImageLayer if moved.slot == "backdrop" && moved.mask == null -> listOf(moved.copy(y = y0, height = y1 - y0))
+        is ShapeLayer if moved.shape == ShapeKind.RECT && moved.fill is SolidFill && moved.stroke == null -> listOf(moved.copy(y = y0, height = y1 - y0))
+        is ShapeLayer if moved.shape == ShapeKind.RECT && moved.fill is LinearFill && moved.stroke == null -> listOf(moved) + fadeTails(moved, onTop, onBottom, frame)
+        is ShapeLayer if moved.shape == ShapeKind.POLYGON && moved.fill is SolidFill && moved.points.isNotEmpty() -> polygonBleeds(moved, onTop, onBottom, frame) + moved
         else -> listOf(moved)
     }
 }

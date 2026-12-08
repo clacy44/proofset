@@ -138,7 +138,7 @@ private val CutMeasure.percentOn: Int get() = basisPoints(share) / 100
 internal fun CutMeasure.isStub(): Boolean = share < PICTURE_MIN_ON_ARTBOARD && edges == 1 && visible
 
 private class Component(
-    val surfaces: Int,
+    surfaces: Int,
     val group: Int
 ) {
     var points = 0
@@ -261,8 +261,8 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
     return components.withIndex().filter { (_, part) -> part.group != NO_REGION }.map { (id, part) ->
         val deepest = deepestPoint(label, cols, id, part)
         val own = part.owned.indices.maxByOrNull { part.owned[it] }!!
-        val next = part.touching.indices.filter { part.touching[it] > 0 }.sortedByDescending { part.touching[it] }
-            .distinctBy { surfaces[it].name }.take(2).sorted()
+        val next = part.touching.indices.asSequence().filter { part.touching[it] > 0 }.sortedByDescending { part.touching[it] }
+            .distinctBy { surfaces[it].name }.take(2).sorted().toList()
         Region(
             surfaces[own].name,
             part.points,

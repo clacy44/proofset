@@ -71,13 +71,13 @@ private class Desktop(
     private fun onStarted(opened: StudioApp, started: DesktopServer) {
         app = opened
         server = started
-        if (closing) return finish(0)
+        if (closing) finish(0)
         phase = Phase.RUNNING
         if (!window.showPage(started.port)) phase = Phase.FAILED
     }
 
     private fun onFailed(reason: String) {
-        if (closing) return finish(EXIT_FAILED)
+        if (closing) finish(EXIT_FAILED)
         phase = Phase.FAILED
         window.showError("Proofset could not start.\n\n$reason\n\nThe log is in ${home.logFile}.")
     }

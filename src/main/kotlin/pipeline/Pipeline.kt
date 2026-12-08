@@ -133,7 +133,7 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
     }
     val flags = stage(events, Stage.LEGAL_CHECK) {
         contents.values.flatten().flatMap { content -> copyStrings(content).flatMap { legalCheck(mapOf(content.locale to it), config.brand.brand) } }
-            .distinct().also { found -> found.forEach { events(LegalFlagged(it)) } }
+            .distinct().onEach { events(LegalFlagged(it)) }
     }
     if (flags.isEmpty()) warnings += missingCopyWarnings(contents.values.flatten())
 
@@ -222,8 +222,19 @@ private suspend fun <T> stage(events: (PipelineEvent) -> Unit, stage: Stage, blo
 
 /** [this] with [template] as its template and every other field as it is. */
 private fun PipelineConfig.withTemplate(template: Template): PipelineConfig = PipelineConfig(
-    brand = brand, assets = assets, output = output, generator = generator, heroMode = heroMode, template = template, formats = formats,
-    content = content, fonts = fonts, tokens = tokens, images = images, heroRef = heroRef, events = events,
+    brand = brand,
+    assets = assets,
+    output = output,
+    generator = generator,
+    heroMode = heroMode,
+    template = template,
+    formats = formats,
+    content = content,
+    fonts = fonts,
+    tokens = tokens,
+    images = images,
+    heroRef = heroRef,
+    events = events,
 )
 
 /** Every string a creative will carry, for the legal check: all of its copy, one badge line at a time. */
@@ -238,7 +249,7 @@ private fun missingCopyWarnings(contents: List<CreativeContent>): List<String> =
 // The run's own pictures first, so a studio config cannot shadow a hero it has just made; then the brand's logos; then the caller's.
 private fun runImages(config: PipelineConfig, heroes: Map<Pair<String, AspectRatio>, Hero>): ImageSource {
     val heroImages = heroes.entries.associate { (key, hero) -> "hero/${key.first}/${key.second.folder}" to hero.image }
-    val logos = buildMap<String, BufferedImage> {
+    val logos = buildMap {
         put("logo/${LogoVariant.PRIMARY.name.lowercase()}", config.brand.logo)
         config.brand.logos.forEach { (variant, image) -> put("logo/${variant.name.lowercase()}", image) }
     }

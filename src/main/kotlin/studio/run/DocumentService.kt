@@ -57,20 +57,20 @@ class DocumentService(private val app: StudioApp) {
         read()
     } catch (e: SerializationException) {
         throw invalid(
-            "The saved creative ${key} cannot be read.",
+            "The saved creative $key cannot be read.",
             listOf(e.message?.lineSequence()?.first() ?: "unreadable JSON")
         )
     } catch (e: UnsafePathException) {
         throw e // a name that cannot be a file name is a bad request (400), not a damaged file
     } catch (e: IllegalArgumentException) {
         throw invalid(
-            "The saved creative ${key} cannot be read.",
+            "The saved creative $key cannot be read.",
             listOf(e.message?.lineSequence()?.first() ?: "unreadable JSON")
         )
     }
 
     fun requireDocument(campaignId: String, key: DocKey): CreativeDocument =
-        readDocument(campaignId, key) ?: throw notFound("There is no creative ${key} in campaign $campaignId; build it first.")
+        readDocument(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
 
     /** The document, with the renderer's metrics for every layer. */
     suspend fun view(campaignId: String, key: DocKey): DocumentView = app.computing(campaignId) {
@@ -85,7 +85,7 @@ class DocumentService(private val app: StudioApp) {
         restored: List<RestoreOutcome>? = null
     ): DocumentView {
         val problems = validateDocument(doc)
-        if (problems.isNotEmpty()) throw invalid("The saved creative ${key} has problems.", problems)
+        if (problems.isNotEmpty()) throw invalid("The saved creative $key has problems.", problems)
         val brand = app.renderContexts.forBrand(c.brandId)
         val ctx = brand.context(key.locale)
         return DocumentView(
@@ -133,11 +133,11 @@ class DocumentService(private val app: StudioApp) {
             issues
         )
         val expected = app.campaignViews.expectedKeys(c)
-        val keys = if (requested == null) expected else requested.map { text ->
+        val keys = requested?.map { text ->
             val asked = DocKey.parse(text) ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
             val key = app.canonicalKey(c, asked)
-            expected.firstOrNull { it == key } ?: throw badRequest("The creative ${key} is not part of this campaign.")
-        }
+            expected.firstOrNull { it == key } ?: throw badRequest("The creative $key is not part of this campaign.")
+        } ?: expected
         return app.computing(campaignId) {
             app.workspace.withCampaignLock(campaignId) { buildKeys(c, keys, mode == BuildMode.REBUILD) }
         }

@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.document
 
 import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -107,7 +106,6 @@ data class ImageLayer(
     val mask: Mask? = null, // clip shape inside the box
     val stroke: Stroke? = null, // drawn along the mask edge (or the box edge)
     val shadow: Shadow? = null, // drawn under the picture, following what is drawn: the picture's own transparency for a CONTAIN picture with alpha, else the mask or the box
-    @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val tone: ImageTone = ImageTone(), // applied to the picture's pixels before they are drawn; NEVER keeps the bytes of every document without one
 ) : Layer()

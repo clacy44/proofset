@@ -27,14 +27,24 @@ private fun decodeLayer(obj: JsonObject): Layer = documentJson.decodeFromJsonEle
 fun trackOverrides(old: CreativeDocument, new: CreativeDocument): CreativeDocument {
     val before = old.layers.filter { it.slot != null }.associateBy { it.slot }
     val kept = new.layers.mapNotNull { it.slot }.toSet()
-    val layers = new.layers.map { layer ->
-        val previous = layer.slot?.let { before[it] } ?: return@map layer
-        val changed = changedProperties(previous, layer)
-        val overrides = previous.overrides + layer.overrides + changed
-        if (overrides == layer.overrides) layer else withOverrides(layer, overrides)
+    val layers = buildList {
+        new.layers.mapTo(this) { layer ->
+            val previous = layer.slot?.let { before[it] } ?: return@mapTo layer
+            val changed = changedProperties(previous, layer)
+            val overrides = buildSet {
+                addAll(previous.overrides)
+                addAll(layer.overrides)
+                addAll(changed)
+            }
+            if (overrides == layer.overrides) layer else withOverrides(layer, overrides)
+        }
     }
     val removed = before.keys.filterNotNull().filter { it !in kept }
-    return new.copy(layers = layers, removedSlots = old.removedSlots + new.removedSlots + removed)
+    return new.copy(layers = layers, removedSlots = buildSet {
+        addAll(old.removedSlots)
+        addAll(new.removedSlots)
+        addAll(removed)
+    })
 }
 
 private fun changedProperties(old: Layer, new: Layer): Set<String> {
@@ -73,10 +83,9 @@ fun mergeRebuild(fresh: CreativeDocument, current: CreativeDocument, keepAll: Bo
     val currentBySlot = current.layers.filter { it.slot != null }.associateBy { it.slot }
     val result = mutableListOf<Layer>()
     for (layer in current.layers) {
-        val slot = layer.slot
-        when {
-            slot == null -> result += layer
-            slot in freshBySlot -> freshBySlot.getValue(slot).takeIf { slot !in current.removedSlots }?.let { result += carryOver(it, layer) }
+        when (val slot = layer.slot) {
+            null -> result += layer
+            in freshBySlot -> freshBySlot.getValue(slot).takeIf { slot !in current.removedSlots }?.let { result += carryOver(it, layer) }
             else -> standInSlots(slot).mapNotNull { freshBySlot[it] }
                 .filter { it.slot !in currentBySlot && !isRemoved(it.slot, current.removedSlots) }
                 .forEach { result += if (layer.groupId == null) it else withProperties(it, "groupId" to JsonPrimitive(layer.groupId)) }
@@ -187,10 +196,10 @@ private fun withProperties(layer: Layer, vararg changes: Pair<String, JsonElemen
 private const val BACKGROUND_SLOT = "background"
 
 /** The slot of the fresh document that a layer of the person stays above when the slot layer it lay above is [slot]: that slot, or the layer that stands in for it ([standInSlots]), or null when there is none. */
-private fun standInAnchor(slot: String, slots: Set<String>): String? = when {
-    slot in slots -> slot
-    slot == HERO_SLOT -> splitPictureSlots.lastOrNull { it in slots }
-    slot in splitPictureSlots -> HERO_SLOT.takeIf { it in slots }
+private fun standInAnchor(slot: String, slots: Set<String>): String? = when (slot) {
+    in slots -> slot
+    HERO_SLOT -> splitPictureSlots.lastOrNull { it in slots }
+    in splitPictureSlots -> HERO_SLOT.takeIf { it in slots }
     else -> null
 }
 

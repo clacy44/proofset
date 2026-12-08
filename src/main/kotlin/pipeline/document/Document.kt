@@ -77,7 +77,7 @@ data class DroppedSlot(
 )
 
 /**
- * The kind of a drop recorded without one, from the layout's own sentence. Only documents saved before [DroppedSlot.kind] existed need
+ * The kind of drop recorded without one, from the layout's own sentence. Only documents saved before [DroppedSlot.kind] existed need
  * this; every producer now writes its kind where it writes the sentence, and a test pins this mapping to what the producers write.
  * Anything it does not know is "noRoom".
  */

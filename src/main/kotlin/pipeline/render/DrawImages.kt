@@ -16,6 +16,7 @@ import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.round
 
 private const val MAX_SIDE = 4096
 
@@ -66,7 +67,7 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
         fun decode(bytes: ByteArray): BufferedImage? =
             try {
                 ImageIO.read(ByteArrayInputStream(bytes))?.let { limitSize(it) }
-            } catch (e: IOException) {
+            } catch (_: IOException) {
                 null
             }
 
@@ -81,7 +82,7 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
 }
 
 private fun isIntegral(box: Box, scale: Double): Boolean =
-    listOf(box.x, box.y, box.x + box.width, box.y + box.height).all { abs(it * scale - Math.rint(it * scale)) < 1e-6 }
+    listOf(box.x, box.y, box.x + box.width, box.y + box.height).all { abs(it * scale - round(it * scale)) < 1e-6 }
 
 internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
     val box = layerBox(layer)

@@ -25,6 +25,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlin.time.Duration.Companion.milliseconds
 
 /** G.3: JSON request bodies are at most 2 MB. */
 const val MAX_JSON_BODY_BYTES = 2L * 1024 * 1024
@@ -73,10 +74,10 @@ private const val DRAIN_TIMEOUT_MS = 30_000L
  */
 suspend fun ApplicationCall.drainRequestBody() {
     try {
-        withTimeoutOrNull(DRAIN_TIMEOUT_MS) { receiveChannel().discard(DRAIN_LIMIT_BYTES) }
+        withTimeoutOrNull(DRAIN_TIMEOUT_MS.milliseconds) { receiveChannel().discard(DRAIN_LIMIT_BYTES) }
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         // The body was already consumed, or the client went away: nothing is left to take in.
     }
 }
@@ -114,8 +115,8 @@ fun bodyProblem(e: Exception): String {
     val inField = where?.let { " in \"$it\"" }.orEmpty()
     return when {
         Regex("Field '([^']+)' is required").find(first) != null -> "The field \"${named(Regex("Field '([^']+)'").find(first)!!.groupValues[1])}\" is missing."
-        Regex("Fields \\[(.*?)\\] are required").find(first) != null ->
-            "These fields are missing: " + Regex("Fields \\[(.*?)\\]").find(first)!!.groupValues[1].split(",").joinToString(", ") { "\"" + named(it.trim()) + "\"" } + "."
+        Regex("Fields \\[(.*?)] are required").find(first) != null ->
+            "These fields are missing: " + Regex("Fields \\[(.*?)]").find(first)!!.groupValues[1].split(",").joinToString(", ") { "\"" + named(it.trim()) + "\"" } + "."
         Regex("unknown key '([^']+)'").find(first) != null -> "The field \"${named(Regex("unknown key '([^']+)'").find(first)!!.groupValues[1])}\" is not one this endpoint accepts."
         Regex("does not contain element with name '([^']*)'").find(first) != null ->
             "The value \"${Regex("name '([^']*)'").find(first)!!.groupValues[1].take(40)}\" is not one of the choices" + (where?.let { " for \"$it\"" }.orEmpty()) + "."

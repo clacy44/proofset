@@ -331,10 +331,10 @@ private sealed interface Outcome {
         val dropped: Int,
         val squeezed: Int
     ) : Outcome
-    class Refused : Outcome
+    data object Refused : Outcome
     class CallFailed(val sentence: String) : Outcome
-    class Unsaved : Outcome
-    class Stopped : Outcome
+    data object Unsaved : Outcome
+    data object Stopped : Outcome
 }
 
 /**
@@ -807,7 +807,7 @@ class LayoutDesign(private val app: StudioApp) {
                     put("problems", JsonArray(result.problems.take(MAX_REASONS).map { JsonPrimitive(it) }))
                 }
             )
-            if (!repair) return Outcome.Refused()
+            if (!repair) return Outcome.Refused
             ctx.emit(
                 "warning",
                 "Layout $index: asking again with the reasons.",
@@ -817,7 +817,7 @@ class LayoutDesign(private val app: StudioApp) {
             previous = result.corrected?.takeIf { result.kept.isNotEmpty() }?.let { Kept(it, result.kept) }
             prompt = repairRequest(plan, first, reply, result, look)
         }
-        return Outcome.Refused()
+        return Outcome.Refused
     }
 
     /**
@@ -927,7 +927,7 @@ class LayoutDesign(private val app: StudioApp) {
         val saved = app.layoutLibrary.saveCandidate(id, chosen.accepted, chosen.proof, LayoutSource.MODEL, provenance)
         if (saved == null) {
             ctx.emit("warning", "Layout $index passed, but the most made layouts are stored and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read.", "ask", buildJsonObject { put("index", index) })
-            return Outcome.Unsaved()
+            return Outcome.Unsaved
         }
         saved.removed.forEach { removed ->
             ctx.emit(
@@ -1290,7 +1290,7 @@ class LayoutDesign(private val app: StudioApp) {
                 ms?.let { put("ms", it) }
             }
         )
-        return Outcome.Stopped()
+        return Outcome.Stopped
     }
 
     /** A candidate that is not made: the warning with the provider's sentence, and the outcome that ends it. */
@@ -1525,7 +1525,7 @@ class LayoutDesign(private val app: StudioApp) {
         corrections.plan(plan)
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         plan to emptyList()
     }
 
@@ -1588,12 +1588,15 @@ class LayoutDesign(private val app: StudioApp) {
             compilePlan(corrected, id)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
         val accepted = (compiled as? PlanOk)?.let { AcceptedPlan(corrected, it.value) }
-        val ruleFaults = rules + faultsOf((compiled as? PlanRefused)?.problems.orEmpty()).filter { fault -> rules.none { it.sentence == fault.sentence } } +
-            listOfNotNull(Fault(null, "The plan could not be turned into a template.").takeIf { compiled == null })
+        val ruleFaults = buildList {
+            addAll(rules)
+            faultsOf((compiled as? PlanRefused)?.problems.orEmpty()).filterTo(this) { fault -> rules.none { it.sentence == fault.sentence } }
+            addAll(listOfNotNull(Fault(null, "The plan could not be turned into a template.").takeIf { compiled == null }))
+        }
         if (accepted != null && ruleFaults.isEmpty()) sameAsKnown(plan, concept, accepted)?.let { return it.copy(mends = mends, corrected = corrected) }
         // The concept is the candidate's own family, the colour its words sit on, its motif and its ground: an answer
         // that leaves it makes three candidates one design.
@@ -1643,7 +1646,7 @@ class LayoutDesign(private val app: StudioApp) {
                 if (again.faults.all { it.sentence in known }) return again
             }
         }
-        if (faults.isEmpty() && proving != null && proof != null && picturesRan) {
+        if (faults.isEmpty() && proving != null && picturesRan) {
             return Judged(
                 "proof",
                 "accepted",
@@ -1672,7 +1675,7 @@ class LayoutDesign(private val app: StudioApp) {
             mends = allMends,
             corrected = corrected,
             faults = faults,
-            kept = keptShapes(faults, compiled = proving != null && proof != null && picturesRan)
+            kept = keptShapes(faults, compiled = proving != null && picturesRan)
         )
     }
 
@@ -1727,7 +1730,7 @@ class LayoutDesign(private val app: StudioApp) {
         }
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         null
     }
 
@@ -1773,7 +1776,7 @@ class LayoutDesign(private val app: StudioApp) {
         )
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         null
     }
 
@@ -1805,7 +1808,7 @@ class LayoutDesign(private val app: StudioApp) {
         judgePictures(plan, accepted, look)
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         null
     }
 

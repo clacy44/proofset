@@ -33,6 +33,6 @@ internal fun headlineAccent(
 private fun resolveOrNull(ref: ColorRef, tokens: BrandTokens): Color? =
     try {
         resolveColor(ref, tokens)
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         null
     }
