@@ -1,0 +1,143 @@
+package io.github.clacy44.creative.pipeline.generate.impl
+
+import com.sun.net.httpserver.HttpServer
+import io.github.clacy44.creative.pipeline.generate.PromptPicture
+import io.github.clacy44.creative.pipeline.generate.ReferenceImage
+import io.github.clacy44.creative.pipeline.generate.SubjectNotFound
+import io.github.clacy44.creative.pipeline.generate.SubjectUnusable
+import io.github.clacy44.creative.pipeline.model.AspectRatio
+import java.net.InetSocketAddress
+import java.security.MessageDigest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.time.Duration
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/**
+ * The bytes of every request body the providers are sent, and the one path of the locator that no other test reaches: the body of a call is
+ * written here as the provider receives it, so that a change of how a body is built cannot change a byte without this test saying so.
+ */
+class ProviderWireTest {
+    private val photograph = byteArrayOf(1, 2, 3)
+    private val photographBlock = """{"type":"image","mime_type":"image/png","data":"AQID"}"""
+
+    @Test
+    fun `a layout request with two pictures and a schema is these bytes`() {
+        val pictures = listOf(PromptPicture(byteArrayOf(1, 2, 3), "image/png", "a"), PromptPicture(byteArrayOf(4, 5, 6), "image/jpeg", "b"))
+        val body = geminiLayoutRequestBody("m", "S", "P", schema = buildJsonObject { put("type", "object") }, pictures = pictures, thinking = "high")
+        assertEquals(
+            """{"model":"m","system_instruction":"S","input":[{"type":"text","text":"P"},$photographBlock,{"type":"image","mime_type":"image/jpeg","data":"BAUG"}],""" +
+                """"store":false,"generation_config":{"thinking_level":"high","max_output_tokens":65536},""" +
+                """"response_format":{"type":"text","mime_type":"application/json","schema":{"type":"object"}}}""",
+            body,
+        )
+    }
+
+    @Test
+    fun `a layout request with no pictures and no schema is these bytes`() {
+        assertEquals(
+            """{"model":"m","system_instruction":"S","input":"P","store":false,"generation_config":{"thinking_level":"medium","max_output_tokens":65536},""" +
+                """"response_format":{"type":"text","mime_type":"application/json"}}""",
+            geminiLayoutRequestBody("m", "S", "P", schema = null),
+        )
+    }
+
+    @Test
+    fun `a locate request is these bytes`() {
+        assertEquals(
+            """{"model":"m","system_instruction":"You locate one product in one photograph for a layout program. Answer only JSON.",""" +
+                """"input":[{"type":"text","text":"P"},$photographBlock],"store":false,""" +
+                """"generation_config":{"thinking_level":"low","max_output_tokens":4096},"response_format":{"type":"text","mime_type":"application/json"}}""",
+            geminiLocateRequestBody("m", "P", photograph),
+        )
+    }
+
+    @Test
+    fun `a look request is these bytes`() {
+        assertEquals(
+            """{"model":"m","system_instruction":"You check finished advertising creatives for four visible faults. Answer only JSON.",""" +
+                """"input":[{"type":"text","text":"P"},$photographBlock],"store":false,""" +
+                """"generation_config":{"thinking_level":"low","max_output_tokens":8192},"response_format":{"type":"text","mime_type":"application/json"}}""",
+            geminiLookRequestBody("m", "P", listOf(PromptPicture(photograph, "image/png", "a"))),
+        )
+    }
+
+    @Test
+    fun `an image request with a reference photograph is these bytes`() {
+        assertEquals(
+            """{"model":"m","input":[{"type":"text","text":"P"},{"type":"image","mime_type":"image/jpeg","data":"AQID"}],""" +
+                """"response_format":{"type":"image","mime_type":"image/jpeg","aspect_ratio":"1:1","image_size":"2K"}}""",
+            geminiImageRequestBody("m", "P", AspectRatio.SQUARE, ReferenceImage(photograph, "image/jpeg")),
+        )
+    }
+
+    @Test
+    fun `an image request with no reference photograph is these bytes`() {
+        assertEquals(
+            """{"model":"m","input":"P","response_format":{"type":"image","mime_type":"image/jpeg","aspect_ratio":"1:1","image_size":"2K"}}""",
+            geminiImageRequestBody("m", "P", AspectRatio.SQUARE),
+        )
+    }
+
+    @Test
+    fun `an OpenAI request is these bytes`() {
+        assertEquals("""{"model":"m","prompt":"P","size":"2048x2048","output_format":"jpeg"}""", openAiRequestBody("m", "P", AspectRatio.SQUARE))
+    }
+
+    @Test
+    fun `a prompt with quotes, a backslash, a line break, a tab and characters outside ASCII is written as these bytes`() {
+        val prompt = "q\"b\\n\nt\t\u00e9\uD83D\uDE00\u2028"
+        assertEquals(
+            """{"model":"m","system_instruction":"S","input":"q\"b\\n\nt\t${"\u00e9\uD83D\uDE00\u2028"}","store":false,""" +
+                """"generation_config":{"thinking_level":"medium","max_output_tokens":65536},"response_format":{"type":"text","mime_type":"application/json"}}""",
+            geminiLayoutRequestBody("m", "S", prompt, schema = null),
+        )
+    }
+
+    // The schema grew by two things on 2026-12-07 and nothing else: the plan's optional "typeSet" key (classic, poster, editorial, kicker, caps), and ten more panel shape words
+    // (leanRight, leanLeft, dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons). The previous pin, 9b6c63fc..., is the digest of this very body with exactly those
+    // two additions taken out again (checked by removing them from the text of the merged body and hashing it), so every other byte is as it was.
+    @Test
+    fun `a layout request with the plan's schema is the bytes it has always been, with the type set and the new panel words`() {
+        val body = geminiLayoutRequestBody("m", "S", "P", geminiPlanSchema())
+        val digest = MessageDigest.getInstance("SHA-256").digest(body.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        assertEquals("5226a0da7e9bfe6e92801531376f4fedb876ba5de98cc481030749b4b6d10b08", digest)
+    }
+
+    @Test
+    fun `a reply of more than the cap that a scripted send returns is unusable for the locator, after one send`() {
+        var sends = 0
+        val locator = GeminiSubjectLocator("m", { false }, retryWait = Duration.ZERO) { sends++; HttpReply(200, " ".repeat(MAX_LAYOUT_REPLY_BYTES + 1)) }
+        val result = runBlocking { locator.locate(photograph, "Can", "A can.") }
+        assertEquals("Gemini sent a reply that was too large.", assertIs<SubjectUnusable>(result).sentence)
+        assertEquals(1, sends)
+    }
+
+    @Test
+    fun `the locator on the real transport sends the key in a header and not in the body, and reads a recorded answer`() {
+        val key = "a-key-of-this-test-only"
+        val seen = mutableListOf<Pair<String?, String>>()
+        val answer = """{"status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"{\"found\":false}"}]}]}"""
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            seen += exchange.requestHeaders.getFirst("x-goog-api-key") to String(exchange.requestBody.readAllBytes(), Charsets.UTF_8)
+            val bytes = answer.toByteArray()
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        try {
+            val found = runBlocking { geminiSubjectLocator(key, "m", { false }, url = "http://127.0.0.1:${server.address.port}/").locate(photograph, "Can", "A can.") }
+            assertIs<SubjectNotFound>(found)
+        } finally {
+            server.stop(0)
+        }
+        assertEquals(1, seen.size)
+        assertEquals(key, seen.single().first, "the key is in the header")
+        assertFalse(key in seen.single().second, "and not in the body")
+    }
+}

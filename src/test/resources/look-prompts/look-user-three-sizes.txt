@@ -1,0 +1,12 @@
+The pictures are one advertisement drawn by a layout program in 3 sizes: picture 1 is Vertical story 1080x1920, picture 2 is Portrait social 1080x1350 and picture 3 is Square social 1080x1080. You are not asked whether you like it. Plain grey boxes stand in for the logo and for some of the words: treat each grey box as words or a logo that are there, and never as a fault.
+
+Look at each picture for these four faults, and only these:
+overProduct: a panel, band, triangle, line, outline, ring, badge or logo is drawn over the product itself (the pack, bottle, can, jar or object that is sold), so that part of the product is hidden or crossed. A shape over the photograph's background, beside the product, is not this fault.
+pictureNotched: a small panel or triangle cuts into one edge of the photograph and leaves a notch or a step in it, where the edge would otherwise be one straight or smoothly curved line. A shape that runs along the whole of the edge, a slanted or curved edge, and a badge that overlaps the edge are not this fault.
+sliver: a thin strip or wedge of a colour shape, much narrower than the shapes beside it, shows between a panel and the photograph, between two panels, or at the edge of the picture, as if it were left over.
+emptyEnd: at the top or the bottom of the picture (in the square picture also at its left or right side), a quarter or more of the picture holds nothing but the background colour, or the background and thin lines or small ornaments.
+
+These are not faults: shapes that run off the edge of the picture; a badge that overlaps the edge of the photograph but not the product; a slanted, curved, arched or round window; a tinted photograph; the colours; the typeface; the words; the grey boxes; anything that is a matter of taste.
+
+Most designs have none of these faults. Name a fault only when you can see it plainly in that picture; when you are unsure, leave it out.
+Answer {"faults": []} when there is none. Otherwise answer one entry for each fault you see, naming the picture by its number, for example {"faults": [{"picture": 1, "fault": "emptyEnd"}]}. Use only the four fault words above, at most 8 entries, and nothing else.

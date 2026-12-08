@@ -1,0 +1,522 @@
+package io.github.clacy44.creative.pipeline.generate.impl
+
+import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
+import io.github.clacy44.creative.pipeline.generate.LayoutCallFacts
+import io.github.clacy44.creative.pipeline.generate.LayoutCutOff
+import io.github.clacy44.creative.pipeline.generate.LayoutNone
+import io.github.clacy44.creative.pipeline.generate.LayoutReply
+import io.github.clacy44.creative.pipeline.generate.LayoutText
+import io.github.clacy44.creative.pipeline.generate.PromptPicture
+import io.github.clacy44.creative.pipeline.generate.ProviderFailure
+import io.github.clacy44.creative.pipeline.generate.SchemaDroppedFailure
+import io.github.clacy44.creative.pipeline.generate.providerFailure
+import io.github.clacy44.creative.pipeline.template.plan.planSchema
+import java.util.Base64
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/** The writer of layout plans on the shared Gemini transport, over scripted replies: no network is touched. */
+class GeminiLayoutWriterTest {
+    private fun resource(name: String): String =
+        (javaClass.getResourceAsStream("/layout-answers/$name.json") ?: error("no recorded answer $name")).use { String(it.readAllBytes(), Charsets.UTF_8) }
+
+    private fun reply(text: String, status: String = "completed") = HttpReply(200, buildJsonObject {
+        put("status", status)
+        put("steps", buildJsonArray {
+            add(buildJsonObject {
+                put("type", "model_output")
+                put("content", buildJsonArray { add(buildJsonObject { put("type", "text"); put("text", text) }) })
+            })
+        })
+    }.toString())
+
+    private class Script(private vararg val replies: HttpReply) {
+        val bodies = mutableListOf<String>()
+        suspend fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
+    }
+
+    private fun write(script: Script, timeout: Duration = LAYOUT_CALL_TIMEOUT): LayoutReply = runBlocking {
+        GeminiLayoutWriter("some-model", retryWait = Duration.ZERO, timeout = timeout) { script.send(it) }.write("the rules", "the request")
+    }
+
+    private fun fail(script: Script, timeout: Duration = LAYOUT_CALL_TIMEOUT): ImageGenerationException = assertFailsWith { write(script, timeout) }
+
+    // Coroutine stack recovery (on in tests) may hand back a copy of the exception whose cause is the original, so the chain is searched.
+    private fun failureOf(e: Throwable): ProviderFailure = assertNotNull(e.providerFailure)
+
+    private fun summaryOf(e: ImageGenerationException): String = failureOf(e).summary
+
+    // The request.
+
+    @Test
+    fun `the request names the model, holds the instructions and the prompt apart, asks for JSON with the schema and keeps nothing on the provider's side`() {
+        val script = Script(reply("{}"))
+        write(script)
+        val body = Json.parseToJsonElement(script.bodies.single()).jsonObject
+        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
+        assertEquals("some-model", body.getValue("model").jsonPrimitive.content)
+        assertEquals("the rules", body.getValue("system_instruction").jsonPrimitive.content)
+        assertEquals("the request", body.getValue("input").jsonPrimitive.content)
+        assertEquals("false", body.getValue("store").jsonPrimitive.content)
+        val generation = body.getValue("generation_config").jsonObject
+        assertEquals(setOf("thinking_level", "max_output_tokens"), generation.keys)
+        assertEquals("medium", generation.getValue("thinking_level").jsonPrimitive.content, "medium is the default: at high the first live batch took 86 to 149 s a request and two answers were cut off")
+        assertEquals(65536, generation.getValue("max_output_tokens").jsonPrimitive.content.toInt(), "the model's documented maximum output, the 64K class")
+        val format = body.getValue("response_format").jsonObject
+        assertEquals("text", format.getValue("type").jsonPrimitive.content)
+        assertEquals("application/json", format.getValue("mime_type").jsonPrimitive.content)
+        assertEquals(geminiPlanSchema(), format.getValue("schema").jsonObject)
+    }
+
+    private fun writerOf(script: Script, thinking: String = DEFAULT_LAYOUT_THINKING) =
+        GeminiLayoutWriter("some-model", retryWait = Duration.ZERO, thinking = thinking) { script.send(it) }
+
+    @Test
+    fun `a request with no pictures holds its input as one string, whatever the thinking level, and one with pictures holds the text and then each picture in order`() {
+        val one = byteArrayOf(1, 2, 3, 4)
+        val two = ByteArray(300) { (it * 7).toByte() }
+        val plain = Script(reply("{}"))
+        runBlocking { writerOf(plain).write("the rules", "the request") }
+        assertEquals("the request", Json.parseToJsonElement(plain.bodies.single()).jsonObject.getValue("input").jsonPrimitive.content)
+
+        val withPictures = Script(reply("{}"))
+        runBlocking {
+            writerOf(withPictures).write(
+                "the rules", "the request", listOf(PromptPicture(one, "image/png", "picture 1: product 1"), PromptPicture(two, "image/png", "picture 2: product 2")),
+            )
+        }
+        val body = Json.parseToJsonElement(withPictures.bodies.single()).jsonObject
+        val input = body.getValue("input").jsonArray.map { it.jsonObject }
+        assertEquals(3, input.size)
+        assertEquals("text", input[0].getValue("type").jsonPrimitive.content)
+        assertEquals("the request", input[0].getValue("text").jsonPrimitive.content)
+        assertEquals(listOf("image", "image"), input.drop(1).map { it.getValue("type").jsonPrimitive.content })
+        assertEquals(listOf("image/png", "image/png"), input.drop(1).map { it.getValue("mime_type").jsonPrimitive.content })
+        assertContentEquals(one, Base64.getDecoder().decode(input[1].getValue("data").jsonPrimitive.content))
+        assertContentEquals(two, Base64.getDecoder().decode(input[2].getValue("data").jsonPrimitive.content))
+        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys, "the rest of the body is as it is without pictures")
+    }
+
+    @Test
+    fun `a request with pictures is sent again with them, and without the schema, when the provider refuses the schema`() {
+        val picture = PromptPicture(byteArrayOf(9, 8, 7), "image/png", "picture 1: product 1")
+        val script = Script(HttpReply(400, "{\"error\":{\"message\":\"the schema is too complex\"}}"), reply("{}"))
+        runBlocking { writerOf(script).write("the rules", "the request", listOf(picture)) }
+        assertEquals(2, script.bodies.size)
+        for (body in script.bodies) assertEquals(2, Json.parseToJsonElement(body).jsonObject.getValue("input").jsonArray.size, "each request holds the text and the picture")
+        assertFalse("schema" in Json.parseToJsonElement(script.bodies[1]).jsonObject.getValue("response_format").jsonObject.keys)
+    }
+
+    @Test
+    fun `the thinking level of the writer is the level of the request, each of the four is taken, and a word that is not a level is refused`() {
+        for (level in LAYOUT_THINKING_LEVELS) {
+            val script = Script(reply("{}"))
+            val writer = writerOf(script, level)
+            assertEquals(level, writer.thinkingLevel)
+            runBlocking { writer.write("the rules", "the request") }
+            assertEquals(level, Json.parseToJsonElement(script.bodies.single()).jsonObject.getValue("generation_config").jsonObject.getValue("thinking_level").jsonPrimitive.content)
+        }
+        assertEquals(listOf("low", "medium", "high", "xhigh"), LAYOUT_THINKING_LEVELS)
+        assertEquals("medium", DEFAULT_LAYOUT_THINKING)
+        assertFailsWith<IllegalArgumentException> { writerOf(Script(reply("{}")), "minimal") }
+    }
+
+    @Test
+    fun `a request with no pictures is the request of before pictures were added, in its bytes, apart from the thinking level and the output limit`() {
+        // The two strings are the output of the earlier function (thinking_level "low", max_output_tokens 16384) for these arguments, with those two values as they are now (medium, 65536).
+        assertEquals(
+            "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536}," +
+                "\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\"}}",
+            geminiLayoutRequestBody("m", "S", "P", schema = null),
+        )
+        val schema = buildJsonObject { put("type", "OBJECT"); put("required", buildJsonObject { put("name", "STRING") }) }
+        assertEquals(
+            "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536}," +
+                "\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\",\"schema\":{\"type\":\"OBJECT\",\"required\":{\"name\":\"STRING\"}}}}",
+            geminiLayoutRequestBody("m", "S", "P", schema = schema),
+        )
+    }
+
+    @Test
+    fun `one call can ask at another thinking level than the writer's own, which is the level of that request only, and a word that is not a level is refused`() {
+        val script = Script(reply("{}"))
+        val writer = writerOf(script, "high")
+        runBlocking { writer.write("the rules", "the request", thinking = "low"); writer.write("the rules", "the request") }
+        val levels = script.bodies.map { Json.parseToJsonElement(it).jsonObject.getValue("generation_config").jsonObject.getValue("thinking_level").jsonPrimitive.content }
+        assertEquals(listOf("low", "high"), levels)
+        assertEquals("high", writer.thinkingLevel, "the writer's own level is not changed by a call")
+        assertFailsWith<IllegalArgumentException> { runBlocking { writer.write("the rules", "the request", thinking = "minimal") } }
+        assertEquals(2, script.bodies.size, "no request was sent for the refused word")
+    }
+
+    @Test
+    fun `the level below each thinking level is the next of the list, and the lowest stays where it is`() {
+        assertEquals(listOf("high", "medium", "low", "low"), listOf("xhigh", "high", "medium", "low").map { lowerLayoutThinking(it) })
+        assertEquals("minimal", lowerLayoutThinking("minimal"), "a word that is not a level is not changed")
+    }
+
+    @Test
+    fun `a call the provider answers with 429 fails as rate limited at once, with the provider's own sentence, and any other status does not`() {
+        val limited = fail(Script(HttpReply(429, "{\"error\":{\"message\":\"Resource has been exhausted\"}}")))
+        val rate = assertIs<RateLimitedFailure>(limited)
+        assertEquals("Gemini returned HTTP 429", summaryOf(rate))
+        assertEquals("Resource has been exhausted", failureOf(rate).reason)
+        for (status in listOf(400, 403, 500, 503)) assertFalse(fail(Script(HttpReply(status, "{}"))) is RateLimitedFailure, "status $status")
+        val once = Script(HttpReply(429, "{}"), reply("{}"))
+        assertIs<RateLimitedFailure>(fail(once))
+        assertEquals(1, once.bodies.size, "a 429 is not tried again, though an answer would have followed it")
+        val unavailable = Script(HttpReply(503, "{}"), reply("{}"))
+        assertIs<LayoutText>(write(unavailable))
+        assertEquals(2, unavailable.bodies.size, "a server error is tried again, and an answer after it is read")
+    }
+
+    @Test
+    fun `no key is in the body of a request, and the key travels in the header only`() {
+        val key = "AIzaSyFAKE0123456789abcdefghijklmnop"
+        val headers = geminiHeaders(key)
+        assertTrue(headers.values.contains(key))
+        assertEquals(GEMINI_API_REVISION, headers.entries.single { it.value == GEMINI_API_REVISION }.value)
+        val body = geminiLayoutRequestBody("some-model", "the rules", "the request", geminiSchema(planSchema))
+        assertFalse(key in body)
+    }
+
+    @Test
+    fun `the endpoint and the revision are the ones the image generator uses`() {
+        assertEquals("https://generativelanguage.googleapis.com/v1beta/interactions", GEMINI_URL)
+        assertEquals("2026-05-20", GEMINI_API_REVISION)
+    }
+
+    @Test
+    fun `the default model and a model setting are names that can go into a request`() {
+        assertTrue(isModelId(DEFAULT_GEMINI_LAYOUT_MODEL), DEFAULT_GEMINI_LAYOUT_MODEL)
+        for (good in listOf("gemini-3.8-flash", "gemini-4-hydrogen", "a", "m1.2-x")) assertTrue(isModelId(good), good)
+        for (bad in listOf("", "-x", ".x", "Gemini", "a b", "a/b", "a\"b", "a".repeat(65), "gemini-3.8-flash\n")) assertFalse(isModelId(bad), bad)
+    }
+
+    // The reply.
+
+    @Test
+    fun `a recorded good answer is its plan`() {
+        val answer = assertIs<LayoutText>(write(Script(HttpReply(200, resource("good-split-window")))))
+        assertTrue(answer.text.startsWith("{\"name\":\"Split Window\""), answer.text.take(40))
+        assertFalse(answer.schemaDropped)
+    }
+
+    @Test
+    fun `the answer is read from the model_output steps only, and a thought is not part of it`() {
+        val answer = assertIs<LayoutText>(write(Script(HttpReply(200, resource("thought-then-answer")))))
+        assertTrue(answer.text.startsWith("{\"name\":\"Split Window\""), answer.text.take(40))
+        assertFalse("Not the answer" in answer.text)
+    }
+
+    @Test
+    fun `an answer that stopped before its end is cut off, with what there is of it`() {
+        val answer = assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("cut-off")))))
+        assertTrue(answer.text.startsWith("{\"name\""))
+    }
+
+    @Test
+    fun `a status other than completed or cut off is a failed call told in one word, and no text of the reply is passed on`() {
+        val failed = Script(HttpReply(200, resource("status-failed")))
+        assertEquals("Gemini returned status failed", summaryOf(fail(failed)))
+        assertEquals(1, failed.bodies.size, "a failed call is not asked again")
+        assertEquals("Gemini returned status cancelled", summaryOf(fail(Script(reply("{}", status = "cancelled")))))
+        assertEquals("Gemini returned status blockedscriptbecause", summaryOf(fail(Script(reply("{}", status = "blocked <script>: because")))))
+    }
+
+    @Test
+    fun `an answer that requires continuation is cut off, with what there is of it, and the case of a status does not matter`() {
+        val answer = assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("requires-continuation")))))
+        assertTrue(answer.text.startsWith("{\"name\""))
+        assertIs<LayoutCutOff>(write(Script(reply("{", status = "REQUIRES_CONTINUATION"))))
+        assertIs<LayoutCutOff>(write(Script(reply("{", status = "Incomplete"))))
+        assertIs<LayoutText>(write(Script(reply("{}", status = "COMPLETED"))))
+        assertEquals("Gemini returned status failed", summaryOf(fail(Script(reply("{}", status = "Failed")))))
+    }
+
+    @Test
+    fun `a reply that is still in progress is a failed call told in one word, not a decline, and is not asked again`() {
+        val script = Script(HttpReply(200, resource("in-progress")))
+        assertEquals("Gemini returned status in_progress", summaryOf(fail(script)))
+        assertEquals(1, script.bodies.size)
+        assertEquals("Gemini returned status requires_action", summaryOf(fail(Script(reply("", status = "requires_action")))))
+    }
+
+    @Test
+    fun `a reply with no text, or with nothing but thoughts, is no layout`() {
+        assertIs<LayoutNone>(write(Script(HttpReply(200, resource("no-text")))))
+        assertIs<LayoutNone>(write(Script(HttpReply(200, """{"status":"completed","steps":[]}"""))))
+        assertIs<LayoutNone>(write(Script(reply("   "))))
+    }
+
+    @Test
+    fun `a reply with no status field is read as completed, so its text is the layout and no text is no layout`() {
+        // Kept as it is until the provider's real replies have been seen. What it lets through is judged by the gate and the proof, as any answer is.
+        fun noStatus(text: String) = HttpReply(200, buildJsonObject {
+            put("steps", buildJsonArray {
+                add(buildJsonObject {
+                    put("type", "model_output")
+                    put("content", buildJsonArray { add(buildJsonObject { put("type", "text"); put("text", text) }) })
+                })
+            })
+        }.toString())
+        assertEquals("{\"name\":\"x\"}", assertIs<LayoutText>(write(Script(noStatus("{\"name\":\"x\"}")))).text)
+        assertIs<LayoutNone>(write(Script(noStatus("  "))))
+        assertIs<LayoutNone>(write(Script(HttpReply(200, """{"steps":[]}"""))))
+        assertIs<LayoutNone>(write(Script(HttpReply(200, "{}"))))
+        // The control: the same reply with a status that is not completed is no layout at all.
+        assertEquals("Gemini returned status failed", summaryOf(fail(Script(reply("{}", status = "failed")))))
+    }
+
+    // Failures.
+
+    @Test
+    fun `a 429 is sent once and then told as a status line with the service's reason`() {
+        val script = Script(HttpReply(429, resource("http-429-resource-exhausted")))
+        val e = fail(script)
+        assertEquals(1, script.bodies.size)
+        assertEquals("Gemini returned HTTP 429", summaryOf(e))
+        assertEquals("Resource has been exhausted.", failureOf(e).reason)
+    }
+
+    @Test
+    fun `a server error that clears on the second try is an answer`() {
+        val script = Script(HttpReply(503, "unavailable"), reply("{}"))
+        assertIs<LayoutText>(write(script))
+        assertEquals(2, script.bodies.size)
+    }
+
+    @Test
+    fun `a 400 that is not about the schema is told and not tried again`() {
+        val script = Script(HttpReply(400, """{"error":{"code":400,"message":"The model is not available."}}"""))
+        val e = fail(script)
+        assertEquals(1, script.bodies.size)
+        assertEquals("Gemini returned HTTP 400", summaryOf(e))
+        assertEquals("The model is not available.", failureOf(e).reason)
+    }
+
+    @Test
+    fun `a body that is not JSON is a reply that could not be read, and no reply at all is told so`() {
+        assertEquals("Gemini sent a reply that could not be read", summaryOf(fail(Script(HttpReply(200, "<html>oops</html>")))))
+        assertEquals("Gemini did not reply", summaryOf(fail(Script(HttpReply(0, "Connection refused")))))
+    }
+
+    @Test
+    fun `a reply of more than 512 KB is not read, and one under it is`() {
+        assertEquals("Gemini sent a reply that was too large", summaryOf(fail(Script(reply("x".repeat(MAX_LAYOUT_REPLY_BYTES))))))
+        assertIs<LayoutText>(write(Script(reply("x".repeat(MAX_LAYOUT_REPLY_BYTES - 1000)))))
+    }
+
+    @Test
+    fun `a call that takes longer than the timeout is told as no answer in time`() {
+        val slow = GeminiLayoutWriter("some-model", retryWait = Duration.ZERO, timeout = 150.milliseconds) { delay(5_000); reply("{}") }
+        val e = assertFailsWith<ImageGenerationException> { runBlocking { slow.write("the rules", "the request") } }
+        assertEquals("Gemini did not answer in time", summaryOf(e))
+    }
+
+    @Test
+    fun `the timeout covers the retries too`() {
+        val tries = AtomicInteger()
+        val slow = GeminiLayoutWriter("some-model", retryWait = 100.milliseconds, timeout = 250.milliseconds) { tries.incrementAndGet(); HttpReply(503, "busy") }
+        val e = assertFailsWith<ImageGenerationException> { runBlocking { slow.write("the rules", "the request") } }
+        assertEquals("Gemini did not answer in time", summaryOf(e))
+        assertTrue(tries.get() in 2..3, tries.get().toString())
+    }
+
+    @Test
+    fun `the timeout is 240 seconds and the reply limit 512 KB`() {
+        assertEquals(240, LAYOUT_CALL_TIMEOUT.inWholeSeconds)
+        assertEquals(512 * 1024, MAX_LAYOUT_REPLY_BYTES)
+    }
+
+    // The schema.
+
+    @Test
+    fun `a 400 that names the schema is asked again once without it, and the answer says so`() {
+        val script = Script(HttpReply(400, resource("http-400-schema-too-complex")), reply("{}"))
+        val answer = assertIs<LayoutText>(write(script))
+        assertTrue(answer.schemaDropped)
+        assertEquals(2, script.bodies.size)
+        val first = Json.parseToJsonElement(script.bodies[0]).jsonObject.getValue("response_format").jsonObject
+        val second = Json.parseToJsonElement(script.bodies[1]).jsonObject.getValue("response_format").jsonObject
+        assertTrue("schema" in first)
+        assertEquals(setOf("type", "mime_type"), second.keys)
+        assertEquals("application/json", second.getValue("mime_type").jsonPrimitive.content)
+    }
+
+    @Test
+    fun `when the second ask fails too, that failure is told and there is no third ask`() {
+        val script = Script(HttpReply(400, resource("http-400-schema-too-complex")))
+        val e = fail(script)
+        assertEquals(2, script.bodies.size)
+        assertEquals("Gemini returned HTTP 400", summaryOf(e))
+    }
+
+    @Test
+    fun `a call that fails after the schema was dropped says so, and a call that fails without that does not`() {
+        val dropped = fail(Script(HttpReply(400, resource("http-400-schema-too-complex")), HttpReply(500, "down")))
+        assertIs<SchemaDroppedFailure>(dropped)
+        assertEquals("Gemini returned HTTP 500", summaryOf(dropped))
+        assertIs<ImageGenerationException>(dropped.original)
+        assertFalse(fail(Script(HttpReply(429, resource("http-429-resource-exhausted")))) is SchemaDroppedFailure)
+        // A time-out after the schema was dropped says so too.
+        val replies = AtomicInteger()
+        val slow = GeminiLayoutWriter("some-model", retryWait = Duration.ZERO, timeout = 200.milliseconds) {
+            if (replies.incrementAndGet() == 1) HttpReply(400, resource("http-400-schema-too-complex")) else { delay(5_000); reply("{}") }
+        }
+        val e = assertFailsWith<ImageGenerationException> { runBlocking { slow.write("the rules", "the request") } }
+        assertIs<SchemaDroppedFailure>(e)
+        assertEquals("Gemini did not answer in time", summaryOf(e))
+    }
+
+    // The provider's own words, the schema asked for once for the writer, and the reply's status and usage.
+
+    private fun refusalBody(message: String) = HttpReply(400, buildJsonObject { put("error", buildJsonObject { put("code", 400); put("message", message) }) }.toString())
+
+    private fun refusalOf(refused: HttpReply): String? = assertIs<LayoutText>(write(Script(refused, reply("{}")))).facts.schemaRefusal
+
+    @Test
+    fun `the provider's message that refused the schema is kept as one line of at most 300 characters with no link in it`() {
+        val expected = "The response schema was refused. Field 'layouts.square.panels' is rejected for key {{key}}: too many states in the constraint graph. " +
+            "See [link removed] and [link removed] for the documented limits. Reduce the nesting depth, the number of properties or the size of the enums, and send the request agai"
+        val refused = HttpReply(400, resource("http-400-schema-refused-multiline-with-link-and-key"))
+        assertEquals(expected, refusalOf(refused))
+        assertEquals("Bad schema, see ref_[link removed] now.", refusalOf(refusalBody("Bad schema, see ref_https://x.example/a now.")))
+        // The same message reaches the failure of a call whose second ask fails, and is not asked again.
+        val e = fail(Script(refused, HttpReply(500, "down")))
+        assertEquals(expected, assertIs<SchemaDroppedFailure>(e).schemaRefusal)
+        // A short message is kept whole; the control for the cut above.
+        assertEquals("Bad schema.", refusalOf(refusalBody("Bad schema.")))
+        // Control characters and Unicode line breaks are white space, and a cut never leaves half of a character that is two code units.
+        assertEquals("The schema is wrong .", refusalOf(refusalBody("  The schema\u2028is\u0007wrong\u0085.\n")))
+        assertEquals("schema" + "a".repeat(293), refusalOf(refusalBody("schema" + "a".repeat(293) + "\uD83D\uDE00 more")))
+    }
+
+    @Test
+    fun `a reply to a request that was sent with the schema has no schema refusal`() {
+        assertNull(assertIs<LayoutText>(write(Script(reply("{}")))).facts.schemaRefusal)
+    }
+
+    @Test
+    fun `a writer whose schema was refused once sends no schema in its later calls, and another writer asks with it again`() {
+        val script = Script(HttpReply(400, resource("http-400-schema-too-complex")), reply("{}"), reply("{}"), HttpReply(500, "down"))
+        val writer = GeminiLayoutWriter("some-model", retryWait = Duration.ZERO) { script.send(it) }
+        val first = runBlocking { writer.write("the rules", "the request") }
+        val second = runBlocking { writer.write("the rules", "the request") }
+        assertEquals(3, script.bodies.size, "the refused ask, its resend, and one request for the second call")
+        val formats = script.bodies.map { Json.parseToJsonElement(it).jsonObject.getValue("response_format").jsonObject }
+        assertTrue("schema" in formats[0])
+        assertEquals(setOf("type", "mime_type"), formats[1].keys)
+        assertEquals(setOf("type", "mime_type"), formats[2].keys)
+        assertTrue(first.schemaDropped && second.schemaDropped)
+        assertEquals("The response schema is too complex: it has too many states.", first.facts.schemaRefusal)
+        assertNull(second.facts.schemaRefusal, "this call did not have its schema refused")
+        // A call that then fails is still told as one whose schema was dropped, with no refusal of its own.
+        val failed = assertFailsWith<ImageGenerationException> { runBlocking { writer.write("the rules", "the request") } }
+        assertNull(assertIs<SchemaDroppedFailure>(failed).schemaRefusal)
+        assertEquals(6, script.bodies.size, "a failed resend is tried three times, and no schema is sent among them")
+        assertTrue(script.bodies.drop(3).none { "schema" in Json.parseToJsonElement(it).jsonObject.getValue("response_format").jsonObject })
+        // Another writer has not had the schema refused.
+        val other = Script(reply("{}"))
+        write(other)
+        assertTrue("schema" in Json.parseToJsonElement(other.bodies.single()).jsonObject.getValue("response_format").jsonObject)
+    }
+
+    private fun withUsage(usage: String, status: String = "completed") =
+        HttpReply(200, """{"status":"$status","usage":$usage,"steps":[{"type":"model_output","content":[{"type":"text","text":"{}"}]}]}""")
+
+    @Test
+    fun `the reply's status word and its usage numbers are kept exactly as sent, and only a non-negative whole number is a number`() {
+        val sent = withUsage("""{"total_input_tokens":2310,"total_output_tokens":412,"total_thought_tokens":15972,"total_tokens":18694,"total_cached_tokens":5}""")
+        assertEquals(LayoutCallFacts(status = "completed", inputTokens = 2310, outputTokens = 412, thoughtTokens = 15972, totalTokens = 18694), write(Script(sent)).facts)
+        // Nothing is summed or filled in: a zero is a number, and a count that was not sent is not there.
+        assertEquals(LayoutCallFacts(status = "completed", outputTokens = 0), write(Script(withUsage("""{"total_output_tokens":0}"""))).facts)
+        // The ones that are not whole numbers, or not numbers, or less than zero, are left out one by one; the good one stays.
+        val mixed = """{"total_input_tokens":10,"total_output_tokens":"12","total_thought_tokens":-1,"total_tokens":12.5}"""
+        assertEquals(LayoutCallFacts(status = "completed", inputTokens = 10), write(Script(withUsage(mixed))).facts)
+        val others = """{"total_input_tokens":true,"total_output_tokens":null,"total_thought_tokens":[1],"total_tokens":9223372036854775808}"""
+        assertEquals(LayoutCallFacts(status = "completed"), write(Script(withUsage(others))).facts)
+        // A usage that is not an object, or is not there, leaves the reply readable.
+        for (usage in listOf("\"n/a\"", "5", "[1,2]", "null", "{}")) assertEquals(LayoutCallFacts(status = "completed"), write(Script(withUsage(usage))).facts, usage)
+        assertEquals(LayoutCallFacts(status = "completed"), write(Script(reply("{}"))).facts)
+    }
+
+    @Test
+    fun `the status word of a cut-off reply is kept as one word in lower case, and a reply with no status has none`() {
+        assertEquals(LayoutCallFacts(status = "incomplete"), assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("cut-off"))))).facts)
+        assertEquals("requires_continuation", assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("requires-continuation"))))).facts.status)
+        assertEquals("requires_continuation", write(Script(reply("{", status = "REQUIRES_CONTINUATION"))).facts.status)
+        assertEquals(LayoutCallFacts(), write(Script(HttpReply(200, """{"steps":[{"type":"model_output","content":[{"type":"text","text":"{}"}]}]}"""))).facts)
+        assertEquals(LayoutCallFacts(), assertIs<LayoutNone>(write(Script(HttpReply(200, "{}")))).facts)
+        val thinking = assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("cut-off-by-thinking-with-usage")))))
+        assertEquals(LayoutCallFacts(status = "incomplete", inputTokens = 2310, outputTokens = 412, thoughtTokens = 15972, totalTokens = 18694), thinking.facts)
+        assertEquals(LayoutCallFacts(status = "completed"), write(Script(HttpReply(200, resource("usage-with-wrong-types")))).facts)
+        assertEquals(LayoutCallFacts(status = "completed"), write(Script(HttpReply(200, resource("usage-not-an-object")))).facts)
+    }
+
+    private fun walk(element: JsonElement, visit: (JsonObject) -> Unit) {
+        when (element) {
+            is JsonObject -> { visit(element); element.values.forEach { walk(it, visit) } }
+            is JsonArray -> element.forEach { walk(it, visit) }
+            else -> {}
+        }
+    }
+
+    @Test
+    fun `the schema is spelled as the provider spells it, with a type array where a value may be null`() {
+        // The plan's own schema does say nullable somewhere: the control for the claim that none is left.
+        assertTrue("nullable" in planSchema.toString())
+        val schema = geminiSchema(planSchema)
+        assertFalse("nullable" in schema.toString())
+        var arrays = 0
+        walk(schema) { node ->
+            val type = node["type"]
+            if (type is JsonArray) {
+                arrays++
+                assertEquals("null", type.last().jsonPrimitive.content)
+                assertEquals(2, type.size)
+            }
+        }
+        assertTrue(arrays > 0)
+        var nullableBefore = 0
+        walk(planSchema) { if (it["nullable"] != null) nullableBefore++ }
+        assertEquals(nullableBefore, arrays)
+        assertFalse(Regex("\"type\":\"[A-Z]").containsMatchIn(schema.toString()))
+    }
+
+    @Test
+    fun `the transform leaves everything but nullable alone, and a field called type or nullable is not mistaken for the keyword`() {
+        val schema = Json.parseToJsonElement(
+            """{"type":"object","properties":{"nullable":{"type":"string"},"type":{"type":"integer","nullable":true},"list":{"type":"array","items":{"type":"string","enum":["a","b"]},"minItems":0,"maxItems":4}},"required":["nullable","type","list"]}""",
+        ).jsonObject
+        val converted = geminiSchema(schema)
+        val properties = converted.getValue("properties").jsonObject
+        assertEquals("string", properties.getValue("nullable").jsonObject.getValue("type").jsonPrimitive.content)
+        assertEquals(listOf("integer", "null"), properties.getValue("type").jsonObject.getValue("type").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(schema.getValue("properties").jsonObject.getValue("list"), properties.getValue("list"))
+        assertEquals(schema.getValue("required"), converted.getValue("required"))
+        assertEquals("object", converted.getValue("type").jsonPrimitive.content)
+    }
+}
