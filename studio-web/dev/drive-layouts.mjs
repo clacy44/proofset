@@ -192,7 +192,7 @@ try {
   const refusedPlan = await A('POST', '/api/campaigns/' + COPY + '/layouts', { plan: OUT_OF_RANGE.layouts ? OUT_OF_RANGE : {} })
   check('a plan with a value out of range is refused with the studio\'s sentence', refusedPlan.status === 422 && refusedPlan.json.error.code === 'layout_refused' && refusedPlan.json.error.details.problems[0] === 'square picture zoom: 999 is too large; use a whole number from 100 to 180', JSON.stringify(refusedPlan.json).slice(0, 220))
   const refusedKey = await A('POST', '/api/campaigns/' + COPY + '/layouts', { plan: UNEXPECTED_KEY })
-  check('a plan with a key the format does not know is refused with the studio\'s sentence', refusedKey.status === 422 && refusedKey.json.error.details.problems[0] === 'Not valid layout data: the top level has the key "layout", which is not one of: name, idea, type, layouts, headlineAccent, typeSet.', JSON.stringify(refusedKey.json).slice(0, 220))
+  check('a plan with a key the format does not know is refused with the studio\'s sentence', refusedKey.status === 422 && refusedKey.json.error.details.problems[0] === 'Not valid layout data: the top level has the key "layout", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners.', JSON.stringify(refusedKey.json).slice(0, 220))
   check('a refused plan leaves no layout and no change in the catalogue', (await layoutsOf()).length === 0 && JSON.stringify(await templateIds('?campaignId=' + COPY)) === JSON.stringify(before.seededTemplates) && JSON.stringify(await templateIds()) === JSON.stringify(before.plainTemplates))
 
   // ---------------------------------------------------------------- 3. the maker, with the provider list as it would be with a key (stubbed)

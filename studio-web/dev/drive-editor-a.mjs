@@ -189,7 +189,8 @@ try {
       if (p === 'Square') return l.cornerRadius === 0 && l.fill
       if (p === 'Ghost') return !l.fill && l.stroke && l.cornerRadius < l.height / 2 - 0.5
       return l.fill && l.cornerRadius >= l.height / 2 - 0.5
-    }, true)
+      // Pill is the look a button starts with; when its corner radius is exactly half its height the sprite of that first look is used again.
+    }, p === 'Pill' ? 'cached' : true)
     check('the ' + p + ' preset shows as chosen', (await page.getByRole('group', { name: 'Look', exact: true }).getByRole('button', { name: p, exact: true }).getAttribute('aria-pressed')) === 'true')
   }
   await shot('a-cta-presets')

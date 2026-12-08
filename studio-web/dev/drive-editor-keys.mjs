@@ -266,6 +266,10 @@ try {
   const addBtn = page.getByRole('button', { name: 'Add', exact: true })
   const focusedItem = () => page.evaluate(() => (document.activeElement?.getAttribute('role') === 'menuitem' ? document.activeElement.textContent.replace(/\s+/g, ' ').trim() : 'not an item: ' + document.activeElement?.tagName))
   const menuOpen = async () => (await page.getByRole('menu').count()) === 1
+  // Words typed into the field above are saved a moment after it loses the focus, and the studio then lays the column out again for them, which moves
+  // the headline: wait for that before reading where the layer is, so that the checks below measure the arrow keys alone.
+  await page.waitForTimeout(800)
+  await waitSaved()
   const y0 = await num('From top')
   await addBtn.focus()
   await key('Enter')

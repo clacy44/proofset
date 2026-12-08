@@ -326,6 +326,8 @@ async function main() {
         if (!last || last.phase !== now.phase || last.name !== now.name || last.states.join(',') !== now.states.join(',')) snaps.push(now)
         return ['succeeded', 'failed', 'cancelled'].includes(now.phase) ? now.phase : null
       }, 240000, 120)
+      // The card reads the campaign again before it words the result, so its heading changes a moment after its phase does.
+      await run.locator('.jp-outs').waitFor({ timeout: 20000 }).catch(() => {})
       const endName = await run.getAttribute('aria-label', { timeout: 5000 }).catch(() => null)
       const followed = await run.getAttribute('data-job', { timeout: 5000 }).catch(() => null)
       const stages = await run.locator('.jp-stage').evaluateAll((els) => els.map((e) => e.getAttribute('data-state')))
@@ -422,7 +424,9 @@ async function main() {
     const held = lockState(join(dataFolder, 'proofset.lock'))
     check('step 8: the instance lock is held while the application runs', held === 'HELD', held)
     const second = await start({ label: 'second start' })
-    const box = await until(() => windowsOf(second.pid).find((w) => w.cls === '#32770'), 60000, 300)
+    // The box is there before its text is: wait for the box that holds the sentence, and fall back to any box so that it is reported and closed.
+    const boxOf = () => windowsOf(second.pid).find((w) => w.cls === '#32770')
+    const box = (await until(() => { const w = boxOf(); return w && /already running/.test(w.kids) ? w : null }, 60000, 300)) ?? boxOf()
     check('step 8: a second start on the same data folder shows its box', !!box && /already running/.test(box.kids), box ? '"' + box.title + '": ' + box.kids : 'no box; exit code ' + second.code)
     if (box) closeWindow(box.hwnd)
     await until(() => second.exited, 20000)

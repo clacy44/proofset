@@ -187,7 +187,8 @@ try {
     await field.fill('Free mornings, golden')
     await page.waitForTimeout(400)
     const h0 = await rectOf(page, 'headline')
-    await drag(page, centre(h0), { x: centre(h0).x + 50, y: centre(h0).y + 30 }, 8)
+    // Sideways only: moved down, the headline would lie over the sub-line, and the review blocks copy that overlaps (copy_spacing).
+    await drag(page, centre(h0), { x: centre(h0).x + 50, y: centre(h0).y }, 8)
     const h1 = await rectOf(page, 'headline')
     check('step 7: the headline words changed and the headline moved', (await field.inputValue()) === 'Free mornings, golden' && Math.abs(h1.x - h0.x) > 20, Math.round(h1.x - h0.x) + ' px, field "' + (await field.inputValue()) + '"')
     await page.locator('.ed-row', { hasText: 'Button' }).first().click()
