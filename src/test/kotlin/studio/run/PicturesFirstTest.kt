@@ -80,10 +80,20 @@ class PicturesFirstTest {
             liveBatchAnswers(),
             recordedGenerator(PACK_SHOT_FILE),
             folder = "control",
-            prepare = { it.unsplit() }
+            prepare = { app ->
+                app.unsplit()
+                app.layoutDesign.productionTimer = timerNeverFires
+            }
         )
         val generator = recordedGenerator(PACK_SHOT_FILE)
-        val test = produced(dir, liveBatchAnswers(), generator, removed = listOf(PACK_SHOT_PRODUCT), folder = "test")
+        val test = produced(
+            dir,
+            liveBatchAnswers(),
+            generator,
+            removed = listOf(PACK_SHOT_PRODUCT),
+            folder = "test",
+            prepare = { it.layoutDesign.productionTimer = timerNeverFires }
+        )
         assertEquals(JobStatus.SUCCEEDED, control.job.status, control.job.error)
         assertEquals(JobStatus.SUCCEEDED, test.job.status, test.job.error)
         assertEquals(0, control.generator.calls.get(), "the control has its photograph and generates none")

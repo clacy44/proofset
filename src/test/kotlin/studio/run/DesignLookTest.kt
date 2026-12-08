@@ -590,22 +590,23 @@ class DesignLookTest {
 
     @Test
     fun `a 429 to a look stops the looks that have not begun, and every design that passed is saved as it passed`() {
-        // Candidate 3's answer is held until the first look has been sent, so its own look is due only after the 429
-        // has come back: the rule, not the timing, keeps it from being sent.
-        val firstLook = CompletableDeferred<Unit>()
+        // The answers of layouts 2 and 3 are held until the job has told the look of layout 1 (its 429), so their own
+        // looks are due only after the job knows of the 429: the rule, not the timing, keeps them from being sent.
+        lateinit var studio: StudioApp
         val script = LookScript(
-            looks = { _, _ -> firstLook.complete(Unit); HttpReply(429, "{}") },
+            looks = { _, _ -> HttpReply(429, "{}") },
             layout = { _, input, _ ->
-                if (candidateOf(input) == 3) withTimeout(30.seconds) { firstLook.await() }
+                if (candidateOf(input) != 1) withTimeout(60.seconds) {
+                    while (studio.jobRunner.forCampaign(GOLDEN).none { job ->
+                            job.events("providerCall").any { it.data?.str("kind") == "look" }
+                        }) delay(10.milliseconds)
+                }
                 goodAnswerFor(input)
             }
         )
-        val r = run(script, count = 3)
+        val r = run(script, count = 3, prepare = { studio = it })
         assertEquals(JobStatus.SUCCEEDED, r.job.status, r.job.error)
-        assertTrue(
-            script.lookCalls.get() in 1..2,
-            "only the looks of layouts 1 and 2 could begin before the first 429 returned: ${script.lookCalls.get()}"
-        )
+        assertEquals(1, script.lookCalls.get(), "only the look of layout 1 was sent: the 429 stopped the others")
         assertTrue(r.calls("look").none { it.number("layout") == 3 }, "no look was sent for layout 3")
         assertEquals(script.lookCalls.get(), r.calls("look").size, "one request for each look")
         assertEquals(3, script.layoutCalls.get())
@@ -645,7 +646,12 @@ class DesignLookTest {
             layout = { _, input, _ -> if (candidateOf(input) == 1) goodAnswerFor(input) else awaitCancellation() }
         )
         val app = lookApp(dir, script.gemini, "on")
-        app.layoutDesign.designBudget = 5.seconds
+        // The budget is over when the look of layout 1 has begun, however long the judging before it took.
+        app.layoutDesign.productionTimer = { due ->
+            looking.await()
+            due.stopAsking.complete(Unit)
+            due.outOfTime.complete(Unit)
+        }
         application { studioModule(app) }
         app.asAi(GOLDEN)
         val job = app.awaitJob(client.startedProduction(GOLDEN))

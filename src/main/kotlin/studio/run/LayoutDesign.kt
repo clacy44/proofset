@@ -120,10 +120,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonArray
@@ -427,6 +425,9 @@ class LayoutDesign(private val app: StudioApp) {
     /** How much longer a production asks once a design is saved; a test may shorten it. */
     internal var designGrace: Duration = FIRST_DESIGN_GRACE
 
+    /** What stops a production's candidates by the clock; a test may put its own in its place. */
+    internal var productionTimer: suspend (DesignDue) -> Unit = { dueByClock(designBudget, designGrace, it) }
+
     /** The studio's corrections of an answer before and during its judging; a test may put its own in their place. */
     internal var corrections: Corrections = Corrections()
 
@@ -546,7 +547,7 @@ class LayoutDesign(private val app: StudioApp) {
 
     /**
      * Reports that the provider is being asked and runs every candidate at once; every outcome is returned, whether it
-     * came to a layout or not. A [timed] ask (a production's) stops asking when [stopWhenDue] says so.
+     * came to a layout or not. A [timed] ask (a production's) stops asking when [productionTimer] says so.
      */
     private suspend fun ask(ctx: JobContext, plan: DesignPlan, timed: Boolean = false): List<Outcome> {
         val writer = plan.writer
@@ -562,28 +563,14 @@ class LayoutDesign(private val app: StudioApp) {
             plan.base?.let { plan.typeSets = fittingSets(it, plan) }
         }
         return coroutineScope {
-            val timer = if (timed) launch { stopWhenDue(plan) } else null
+            val due = DesignDue(plan.firstSaved, plan.stopAsking, plan.outOfTime)
+            val timer = if (timed) launch { productionTimer(due) } else null
             val outcomes = (1..plan.count)
                 .map { index -> async(Dispatchers.Default) { limit.withPermit { candidate(ctx, plan, index) } } }
                 .awaitAll()
             timer?.cancel()
             outcomes
         }
-    }
-
-    /**
-     * Tells a production's candidates to stop: those that have not passed the checks [designGrace] after the first
-     * design is saved (or at the end of the budget when none is), and the looks too at the end of [designBudget],
-     * counted from the start of this function.
-     */
-    private suspend fun stopWhenDue(plan: DesignPlan) {
-        val started = TimeSource.Monotonic.markNow()
-        if (withTimeoutOrNull(designBudget) { plan.firstSaved.await() } != null) delay(
-            minOf(designGrace, designBudget - started.elapsedNow())
-        )
-        plan.stopAsking.complete(Unit)
-        delay(designBudget - started.elapsedNow())
-        plan.outOfTime.complete(Unit)
     }
 
     /**

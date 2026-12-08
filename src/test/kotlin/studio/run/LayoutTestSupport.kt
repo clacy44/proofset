@@ -35,6 +35,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -83,6 +84,9 @@ fun madeLayoutFile(
         "\"provenance\":{\"promptVersion\":1,\"campaignId\":\"migasol-golden-mornings\",\"brandId\":\"migasol\",\"attempts\":0,\"createdAt\":\"2026-12-05T00:00:00Z\"}," +
         "\"proof\":{\"sizes\":17,\"locales\":1,\"builds\":68,\"dropped\":0,\"squeezed\":0" +
         (templateDigest?.let { ",\"templateDigest\":\"$it\"" } ?: "") + "}}"
+
+/** A production's timer that never stops a candidate, for a test where the clock is not the subject. */
+internal val timerNeverFires: suspend (DesignDue) -> Unit = { awaitCancellation() }
 
 /** A recorded answer's plan as the import route takes it. */
 fun recordedPlan(name: String): JsonObject = Json.parseToJsonElement(recordedText(name)).jsonObject

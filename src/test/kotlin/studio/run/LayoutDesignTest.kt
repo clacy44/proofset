@@ -265,8 +265,11 @@ class LayoutDesignTest {
 
     @Test
     fun `three candidates are asked for at once, each asked for its own family and ground, and all are saved`() = testApplication {
-        val scripted = ScriptedGemini { _, input, _ ->
-            delay(250.milliseconds)
+        // No call is answered before all three have begun, so that all three are in flight together.
+        val allBegan = CompletableDeferred<Unit>()
+        val scripted = ScriptedGemini { call, input, _ ->
+            if (call == 3) allBegan.complete(Unit)
+            withTimeout(30.seconds) { allBegan.await() }
             goodAnswerFor(input)
         }
         val app = layoutApp(dir, scripted)
@@ -874,8 +877,11 @@ class LayoutDesignTest {
     @Test
     fun `after the provider has answered 429 the job sends no further request, and the candidates that had not finished end as not made with the provider's sentence`() = testApplication {
         val sentence = "Gemini returned HTTP 429: Resource has been exhausted."
-        val scripted = ScriptedGemini { _, _, _ ->
-            delay(300.milliseconds) // so that the calls that run at once have begun before the first 429 is returned
+        // No call is answered before all three have begun: a 429 stops every candidate that has not sent its request.
+        val allBegan = CompletableDeferred<Unit>()
+        val scripted = ScriptedGemini { call, _, _ ->
+            if (call == 3) allBegan.complete(Unit)
+            withTimeout(30.seconds) { allBegan.await() }
             HttpReply(429, recordedAnswer("http-429-resource-exhausted"))
         }
         val app = layoutApp(dir, scripted)
@@ -909,16 +915,26 @@ class LayoutDesignTest {
     @Test
     fun `a candidate whose answer was refused is not asked again once another candidate has met a 429, and ends as not made with the provider's sentence`() = testApplication {
         val sentence = "Gemini returned HTTP 429: Resource has been exhausted."
+        // Layout 2's 429 is returned once layout 1's request has begun, and layout 1's answer only after the job has
+        // told that layout 2 was not made, which it does once it knows of the 429.
+        val firstBegan = CompletableDeferred<Unit>()
+        lateinit var studio: StudioApp
         val scripted = ScriptedGemini { _, input, _ ->
             if (candidateOf(input) == 2) {
-                delay(100.milliseconds) // so that the other candidate's request has begun before this 429 is returned
+                withTimeout(30.seconds) { firstBegan.await() }
                 HttpReply(429, recordedAnswer("http-429-resource-exhausted"))
             } else {
-                delay(400.milliseconds) // longer than the other candidate needs to meet its 429
+                firstBegan.complete(Unit)
+                withTimeout(60.seconds) {
+                    while (studio.jobRunner.forCampaign(GOLDEN).none { job ->
+                            job.events("warning").any { it.message == "Layout 2 was not made: $sentence" }
+                        }) delay(10.milliseconds)
+                }
                 okRecorded("not-json")
             }
         }
         val app = layoutApp(dir, scripted)
+        studio = app
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":2}"))
         assertEquals(JobStatus.FAILED, job.status)

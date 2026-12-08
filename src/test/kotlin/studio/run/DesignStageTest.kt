@@ -676,14 +676,21 @@ class DesignStageTest {
         val scripted = conceptAnswers()
         // The seeded campaign's second product is a scene, so one locating call is made before any candidate is asked;
         // it answers after the whole budget has passed.
-        val locate = ScriptedGemini { _, _, _ -> delay(1_500.milliseconds); locateNotFound() }
+        val located = AtomicBoolean()
+        val locate = ScriptedGemini { _, _, _ -> located.set(true); locateNotFound() }
         val app = picturesApp(dir, scripted, FakeGenerator(), locate = locate)
-        app.layoutDesign.designBudget = 1.seconds
+        // The timer is the budget's clock: it never fires, and tells whether the locating was over when it began.
+        val startedAfterLocating = CompletableDeferred<Boolean>()
+        app.layoutDesign.productionTimer = {
+            startedAfterLocating.complete(located.get())
+            awaitCancellation()
+        }
         application { studioModule(app) }
         app.asAi(GOLDEN)
         val job = app.awaitJob(client.startedProduction(GOLDEN))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(1, locate.calls.get(), "the scene was located")
+        assertEquals(true, startedAfterLocating.getCompleted(), "the budget's clock started after the locating")
         assertTrue(scripted.calls.get() >= 1, "the model was asked after the locating")
         assertEquals("made", job.designBlock().str("outcome"))
         assertEquals(

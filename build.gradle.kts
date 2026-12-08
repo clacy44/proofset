@@ -30,6 +30,7 @@ dependencies {
     // The one SLF4J binding. Ktor and the AWS SDK log through SLF4J; logback prints those lines for the studio.
     implementation("ch.qos.logback:logback-classic:1.5.38")
     testImplementation(kotlin("test"))
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
 }
 
