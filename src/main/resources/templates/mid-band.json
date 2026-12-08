@@ -1,0 +1,3426 @@
+{
+  "id": "mid-band",
+  "name": "Mid Band",
+  "description": "A photograph with an opaque colour band across it that carries every word: accent trim on the band edge, a light tab for the logo, a trail of chevrons pointing at the button and a thin footer rule. On wide shapes the band turns upright.",
+  "categories": [
+    "Retail promotion",
+    "Single-product hero",
+    "Social media ad",
+    "Horizontal display banner",
+    "Vertical display banner"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "band-trim-back",
+          "name": "Band trim back",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.22h + 0.9w + 2px",
+            "w": "1w",
+            "h": "5px"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim",
+          "name": "Band trim",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.22h + 0.9w + 7px",
+            "w": "1w",
+            "h": "3px"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band",
+          "name": "Colour band",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.22h + 0.9w + 10px",
+            "w": "1w",
+            "h": "0.735h - 0.9w - 10px"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Footer rule",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.955h",
+            "w": "1w",
+            "h": "0.045h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot-slash-1",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.320w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-2",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.390w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-3",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.460w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-4",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.530w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-5",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.600w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-6",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.670w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-7",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.740w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-8",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.810w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-9",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.880w",
+            "y": "0.955h",
+            "w": "0.045w",
+            "h": "0.045h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "chevron-1",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.48w",
+            "y": "0.22h + 0.9w - 14px",
+            "w": "0.12w",
+            "h": "14px"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-2",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.62w",
+            "y": "0.22h + 0.9w - 14px",
+            "w": "0.12w",
+            "h": "14px"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "chevron-3",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.76w",
+            "y": "0.22h + 0.9w - 14px",
+            "w": "0.12w",
+            "h": "14px"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.3
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0.10h",
+          "w": "1w",
+          "h": "0.9w + 0.12h + 8px"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0w",
+        "y": "0.012h",
+        "w": "1w",
+        "h": "0.075h",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0w",
+            "y": "0.22h + 0.9w + 16px",
+            "w": "1w",
+            "h": "0.725h - 0.9w - 24px"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.06u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.01,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.2u",
+                "minSize": "0.12u",
+                "maxLines": 5,
+                "lineHeight": 0.98,
+                "letterSpacing": 0.005,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.085u",
+                "minSize": "0.07u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.11u",
+                "minSize": "0.08u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.1u",
+                "padY": "0.05u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.06u",
+                "minSize": "0.055u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "band-trim-back",
+          "name": "Band trim back",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.456h",
+            "w": "1w",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim",
+          "name": "Band trim",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.47h",
+            "w": "1w",
+            "h": "0.01h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band",
+          "name": "Colour band",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.48h",
+            "w": "1w",
+            "h": "0.48h - 0.03w"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Footer rule",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.96h - 0.03w",
+            "w": "1w",
+            "h": "0.04h + 0.03w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot-slash-1",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.62w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-2",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.657w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-3",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.694w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-4",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.731w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-5",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.768w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-6",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.805w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-7",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.842w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-8",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.879w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-9",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.916w",
+            "y": "0.96h - 0.03w",
+            "w": "0.03w",
+            "h": "0.04h + 0.03w"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "tab",
+          "name": "Logo tab",
+          "shape": "rect",
+          "box": {
+            "x": "0.05w",
+            "y": "0.48h - 0.15w",
+            "w": "0.25w",
+            "h": "0.15w"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-1",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.72w",
+            "y": "0.48h - 0.11w",
+            "w": "0.05w",
+            "h": "0.09w"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-2",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.775w",
+            "y": "0.48h - 0.11w",
+            "w": "0.05w",
+            "h": "0.09w"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "chevron-3",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.83w",
+            "y": "0.48h - 0.11w",
+            "w": "0.05w",
+            "h": "0.09w"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.3
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "-0.025w",
+          "y": "0h",
+          "w": "1.05w",
+          "h": "1.05w"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.065w",
+        "y": "0.48h - 0.14w",
+        "w": "0.22w",
+        "h": "0.11w",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06w",
+            "y": "0.48h + 0.03w",
+            "w": "0.88w",
+            "h": "0.48h - 0.09w"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.02,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.125u",
+                "minSize": "0.06u",
+                "maxLines": 4,
+                "lineHeight": 0.98,
+                "letterSpacing": 0.005,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.046u",
+                "minSize": "0.03u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.05u",
+                "minSize": "0.034u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.06u",
+                "padY": "0.028u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.022u",
+                "minSize": "0.014u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.76w",
+          "y": "0.04h",
+          "w": "0.20w",
+          "h": "0.20w",
+          "aspect": 1,
+          "anchor": "topRight"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "band-trim-back",
+          "name": "Band trim back",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.586h",
+            "w": "1w",
+            "h": "0.022h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim",
+          "name": "Band trim",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.608h",
+            "w": "1w",
+            "h": "0.012h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band",
+          "name": "Colour band",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.62h",
+            "w": "1w",
+            "h": "0.325h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Footer rule",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.945h",
+            "w": "1w",
+            "h": "0.055h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot-slash-1",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.68w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-2",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.7130000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-3",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.746w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-4",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.779w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-5",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.812w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-6",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.8450000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-7",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.8780000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-8",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.911w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-9",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.9440000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "tab",
+          "name": "Logo tab",
+          "shape": "rect",
+          "box": {
+            "x": "0.05w",
+            "y": "0.495h",
+            "w": "0.27w",
+            "h": "0.125h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-1",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.72w",
+            "y": "0.532h",
+            "w": "0.045w",
+            "h": "0.065h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-2",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.775w",
+            "y": "0.532h",
+            "w": "0.045w",
+            "h": "0.065h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "chevron-3",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.83w",
+            "y": "0.532h",
+            "w": "0.045w",
+            "h": "0.065h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.3
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "-0.06h",
+          "w": "1w",
+          "h": "0.68h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.065w",
+        "y": "0.505h",
+        "w": "0.24w",
+        "h": "0.105h",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06w",
+            "y": "0.65h",
+            "w": "0.88w",
+            "h": "0.29h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.02,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.09u",
+                "minSize": "0.045u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": 0.005,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.016u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.045u",
+                "padY": "0.022u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.017u",
+                "minSize": "0.012u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.76w",
+          "y": "0.04h",
+          "w": "0.20w",
+          "h": "0.20w",
+          "aspect": 1,
+          "anchor": "topRight"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "band-trim-back",
+          "name": "Band trim back",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "1.442h - 0.816w",
+            "w": "1w",
+            "h": "0.022h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim",
+          "name": "Band trim",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "1.464h - 0.816w",
+            "w": "1w",
+            "h": "0.012h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band",
+          "name": "Colour band",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "1.476h - 0.816w",
+            "w": "1w",
+            "h": "-0.531h + 0.816w"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Footer rule",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.945h",
+            "w": "1w",
+            "h": "0.055h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot-slash-1",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.68w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-2",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.7130000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-3",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.746w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-4",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.779w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-5",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.812w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-6",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.8450000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-7",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.8780000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-8",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.911w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "foot-slash-9",
+          "name": "Footer slash",
+          "shape": "polygon",
+          "box": {
+            "x": "0.9440000000000001w",
+            "y": "0.945h",
+            "w": "0.03w",
+            "h": "0.055h"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "tab",
+          "name": "Logo tab",
+          "shape": "rect",
+          "box": {
+            "x": "0.05w",
+            "y": "1.306h - 0.816w",
+            "w": "0.27w",
+            "h": "0.17h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-1",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "1.2w - 0.48h",
+            "y": "1.361h - 0.816w",
+            "w": "0.05h",
+            "h": "0.09h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-2",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "1.255w - 0.48h",
+            "y": "1.361h - 0.816w",
+            "w": "0.05h",
+            "h": "0.09h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "chevron-3",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "1.31w - 0.48h",
+            "y": "1.361h - 0.816w",
+            "w": "0.05h",
+            "h": "0.09h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.3
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "2.2w - 2.2h",
+          "y": "-0.504h + 0.264w",
+          "w": "2.2h - 1.2w",
+          "h": "2.2h - 1.2w"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.065w",
+        "y": "1.318h - 0.816w",
+        "w": "0.24w",
+        "h": "0.12h",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06w",
+            "y": "1.496h - 0.816w",
+            "w": "0.46w",
+            "h": "-0.586h + 0.816w"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.02,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.028u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.088u",
+                "minSize": "0.042u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": 0.005,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.016u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.032u",
+                "minSize": "0.022u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "side",
+          "box": {
+            "x": "0.56w",
+            "y": "1.476h - 0.816w",
+            "w": "0.38w",
+            "h": "-0.531h + 0.816w"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.038u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.045u",
+                "padY": "0.022u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.04w",
+          "y": "0.04h",
+          "w": "0.20w",
+          "h": "0.20w",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "band-trim-back",
+          "name": "Band trim back",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w + 0.012u",
+            "y": "0h",
+            "w": "0.02u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim",
+          "name": "Band trim",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w",
+            "y": "0h",
+            "w": "0.012u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band",
+          "name": "Colour band",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0h",
+            "w": "0.5w",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Footer rule",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.97h",
+            "w": "0.5w",
+            "h": "0.03h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "tab",
+          "name": "Logo tab",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0h",
+            "w": "0.31w",
+            "h": "0.19h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-1",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.53w",
+            "y": "0.64h",
+            "w": "0.06h",
+            "h": "0.12h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-2",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.565w",
+            "y": "0.64h",
+            "w": "0.06h",
+            "h": "0.12h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "chevron-3",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.60w",
+            "y": "0.64h",
+            "w": "0.06h",
+            "h": "0.12h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.3
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.40w",
+          "y": "0h",
+          "w": "0.60w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.035w",
+        "y": "0.02h",
+        "w": "0.25w",
+        "h": "0.14h",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06w",
+            "y": "0.22h",
+            "w": "0.40w",
+            "h": "0.68h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.02,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.1u",
+                "minSize": "0.05u",
+                "maxLines": 4,
+                "lineHeight": 0.98,
+                "letterSpacing": 0.005,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.036u",
+                "minSize": "0.024u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.80w",
+          "y": "0.05h",
+          "w": "0.15w",
+          "h": "0.15w",
+          "aspect": 1,
+          "anchor": "topRight"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.1u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "band-trim-back",
+          "name": "Band trim back",
+          "shape": "rect",
+          "box": {
+            "x": "0.70w + 0.01u",
+            "y": "0h",
+            "w": "0.016u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim",
+          "name": "Band trim",
+          "shape": "rect",
+          "box": {
+            "x": "0.70w",
+            "y": "0h",
+            "w": "0.01u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band",
+          "name": "Colour band",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0h",
+            "w": "0.70w",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Footer rule",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.96h",
+            "w": "0.70w",
+            "h": "0.04h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "tab",
+          "name": "Logo tab",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0h",
+            "w": "0.3w + 0.1667u",
+            "h": "0.33h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-1",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.70w - 0.36h",
+            "y": "0.09h",
+            "w": "0.09h",
+            "h": "0.17h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "chevron-2",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.70w - 0.26h",
+            "y": "0.09h",
+            "w": "0.09h",
+            "h": "0.17h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "chevron-3",
+          "name": "Chevron",
+          "shape": "polygon",
+          "box": {
+            "x": "0.70w - 0.16h",
+            "y": "0.09h",
+            "w": "0.09h",
+            "h": "0.17h"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.58,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.3
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.64w",
+          "y": "0h",
+          "w": "0.36w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.62,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.04h",
+        "w": "0.28w + 0.1222u",
+        "h": "0.22h",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "kicker",
+          "box": {
+            "x": "0.32w + 0.2u",
+            "y": "0.04h",
+            "w": "0.38w - 0.38h - 0.2u",
+            "h": "0.28h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.05u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.01,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main",
+          "box": {
+            "x": "0.04w",
+            "y": "0.33h",
+            "w": "0.66w - 0.04u",
+            "h": "0.67h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.17u",
+                "minSize": "0.1u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": 0.005,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.055u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.085u",
+                "minSize": "0.06u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.1u",
+                "padY": "0.045u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.02u",
+              "yields": true,
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.036u",
+                "minSize": "0.032u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.985w - 0.24h",
+          "y": "0.03h",
+          "w": "0.24h",
+          "h": "0.24h",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "band",
+          "name": "Colour band",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0h",
+            "w": "0.76w - 1.4667u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim-back",
+          "name": "Band trim back",
+          "shape": "rect",
+          "box": {
+            "x": "0.76w - 1.4607u + 1px",
+            "y": "0h",
+            "w": "0.012u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "band-trim",
+          "name": "Band trim",
+          "shape": "rect",
+          "box": {
+            "x": "0.76w - 1.4667u",
+            "y": "0h",
+            "w": "0.006u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "cap",
+          "name": "Logo and button cap",
+          "shape": "rect",
+          "box": {
+            "x": "0.76w - 1.432u",
+            "y": "0h",
+            "w": "0.2w + 0.9653u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.96w - 0.4667u",
+          "y": "0h",
+          "w": "0.04w + 0.4667u",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.62,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.76w - 1.3487u",
+        "y": "0h",
+        "w": "0.2w + 0.8153u",
+        "h": "0.4h",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.02w + 6px",
+            "y": "0.08h",
+            "w": "0.73w - 1.5467u",
+            "h": "0.84h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.34u",
+                "minSize": "0.2u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": 0.005,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.76w - 1.3487u",
+            "y": "0.52h",
+            "w": "0.2w + 0.8153u",
+            "h": "0.48h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.24u",
+                "minSize": "0.17u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.2u",
+                "padY": "0.07u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

@@ -1,0 +1,2146 @@
+{
+  "id": "quarter-disc",
+  "name": "Quarter Disc",
+  "description": "A light page with a giant dark quarter disc rising from a bottom corner, carrying every word; concentric accent ring and secondary halo echo its edge, two accent beads sit on the ring, and the photograph stands upper right clear of the disc. On tall shapes the disc becomes a dome, on wide shapes a half disc off the left edge.",
+  "categories": [
+    "Product feature highlight",
+    "Minimal premium product",
+    "Brand awareness",
+    "Social media ad",
+    "Vertical display banner"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "dome-halo",
+          "name": "Dome halo band",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.6275w",
+            "y": "0.105h + 0.8825w",
+            "w": "2.255w",
+            "h": "1.79h - 1.765w"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.055w"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "dome-ring",
+          "name": "Dome ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.622w",
+            "y": "0.105h + 0.888w",
+            "w": "2.244w",
+            "h": "1.79h - 1.776w"
+          },
+          "stroke": {
+            "color": "brand:accent",
+            "width": "1.5px + 0.004w"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "dome",
+          "name": "Dome",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.6w",
+            "y": "0.105h + 0.91w",
+            "w": "2.2w",
+            "h": "1.79h - 1.82w"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0.085h",
+          "w": "1w",
+          "h": "1w"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0w",
+        "y": "0.012h",
+        "w": "1w",
+        "h": "0.065h",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0w",
+            "y": "0.44h",
+            "w": "1w",
+            "h": "0.51h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.07u",
+                "minSize": "0.06u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.08,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.2u",
+                "minSize": "0.12u",
+                "maxLines": 5,
+                "lineHeight": 1,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:surface"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.085u",
+                "minSize": "0.07u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.11u",
+                "minSize": "0.08u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.1u",
+                "padY": "0.05u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.06u",
+                "minSize": "0.055u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "dome-halo",
+          "name": "Dome halo band",
+          "shape": "ellipse",
+          "box": {
+            "x": "-1.0275w",
+            "y": "0.5h - 0.0275w",
+            "w": "3.055w",
+            "h": "1h + 0.055w"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.055w"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "dome-ring",
+          "name": "Dome ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "-1.022w",
+            "y": "0.5h - 0.022w",
+            "w": "3.044w",
+            "h": "1h + 0.044w"
+          },
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.006w + 1px"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "dome",
+          "name": "Dome",
+          "shape": "ellipse",
+          "box": {
+            "x": "-1w",
+            "y": "0.5h",
+            "w": "3w",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bead-1",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.128w",
+            "y": "0.514h - 0.0433w",
+            "w": "0.044w",
+            "h": "0.044w"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bead-2",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.784w",
+            "y": "0.51h - 0.036w",
+            "w": "0.032w",
+            "h": "0.032w"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "orbit-bead-1",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0930w",
+            "y": "0.5h + 0.0181h - 0.0970w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-2",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2530w",
+            "y": "0.5h + 0.0064h - 0.0970w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-3",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.4130w",
+            "y": "0.5h + 0.0007h - 0.0970w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-4",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5730w",
+            "y": "0.5h + 0.0007h - 0.0970w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-5",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.7330w",
+            "y": "0.5h + 0.0064h - 0.0970w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-6",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.8930w",
+            "y": "0.5h + 0.0181h - 0.0970w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "echo-halo",
+          "name": "Corner echo halo",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.585w",
+            "y": "1h - 0.415w",
+            "w": "0.83w",
+            "h": "0.83w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.35
+        },
+        {
+          "slot": "echo",
+          "name": "Corner echo",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.62w",
+            "y": "1h - 0.38w",
+            "w": "0.76w",
+            "h": "0.76w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "1w",
+          "h": "0.54h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06w",
+        "y": "0.06w",
+        "w": "0.28w",
+        "h": "0.11w",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06w",
+            "y": "0.535h",
+            "w": "0.88w",
+            "h": "0.405h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.16u",
+                "minSize": "0.07u",
+                "maxLines": 3,
+                "lineHeight": 1,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:surface"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.046u",
+                "minSize": "0.03u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.05u",
+                "minSize": "0.034u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.06u",
+                "padY": "0.028u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.022u",
+                "minSize": "0.014u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.76w",
+          "y": "0.04h",
+          "w": "0.20w",
+          "h": "0.20w",
+          "aspect": 1,
+          "anchor": "topRight"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "disc-halo",
+          "name": "Disc halo band",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.8275w",
+            "y": "1h - 0.8275w",
+            "w": "1.655w",
+            "h": "1.655w"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.055w"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc-ring",
+          "name": "Disc ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.818w",
+            "y": "1h - 0.818w",
+            "w": "1.636w",
+            "h": "1.636w"
+          },
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.006w + 1px"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc",
+          "name": "Quarter disc",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.8w",
+            "y": "1h - 0.8w",
+            "w": "1.6w",
+            "h": "1.6w"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "orbit-bead-1",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.8929w",
+            "y": "1h - 0.1983w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-2",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.8623w",
+            "y": "1h - 0.3082w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-3",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.8183w",
+            "y": "1h - 0.4135w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-4",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.7616w",
+            "y": "1h - 0.5125w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-5",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.6932w",
+            "y": "1h - 0.6038w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-6",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.6139w",
+            "y": "1h - 0.6859w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-7",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5251w",
+            "y": "1h - 0.7575w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-8",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.4281w",
+            "y": "1h - 0.8176w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-9",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.3244w",
+            "y": "1h - 0.8653w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-10",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2156w",
+            "y": "1h - 0.8997w",
+            "w": "0.014w",
+            "h": "0.014w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "bead-1",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.6864w",
+            "y": "1h - 0.431w",
+            "w": "0.044w",
+            "h": "0.044w"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bead-2",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2368w",
+            "y": "1h - 0.794w",
+            "w": "0.032w",
+            "h": "0.032w"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "echo",
+          "name": "Corner echo",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.8w",
+            "y": "1h - 0.2w",
+            "w": "0.4w",
+            "h": "0.4w"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "echo-ring",
+          "name": "Corner echo ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.765w",
+            "y": "1h - 0.235w",
+            "w": "0.47w",
+            "h": "0.47w"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.004w + 1px"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.33w",
+          "y": "0.28h - 0.4544w",
+          "w": "0.78w",
+          "h": "0.78w"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06w",
+        "y": "0.06w",
+        "w": "0.28w",
+        "h": "0.11w",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06w",
+            "y": "1h - 0.6w",
+            "w": "0.468w",
+            "h": "0.4w"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.11u",
+                "minSize": "0.05u",
+                "maxLines": 4,
+                "lineHeight": 1,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:surface"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "box": {
+            "x": "0.06w",
+            "y": "1h - 0.2w",
+            "w": "0.62w",
+            "h": "0.17w"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.36w",
+          "y": "0.30h",
+          "w": "0.15w",
+          "h": "0.15w",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "disc-halo",
+          "name": "Disc halo band",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0325h - 0.8w",
+            "y": "1.0325h - 0.8w",
+            "w": "-0.065h + 1.6w",
+            "h": "-0.065h + 1.6w"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.055h"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc-ring",
+          "name": "Disc ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.038h - 0.8w",
+            "y": "1.038h - 0.8w",
+            "w": "-0.076h + 1.6w",
+            "h": "-0.076h + 1.6w"
+          },
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.006h + 1px"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc",
+          "name": "Quarter disc",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.06h - 0.8w",
+            "y": "1.06h - 0.8w",
+            "w": "-0.12h + 1.6w",
+            "h": "-0.12h + 1.6w"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "orbit-bead-1",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0468h + 0.7825w",
+            "y": "0.9816h - 0.1663w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-2",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.045h + 0.7559w",
+            "y": "0.975h - 0.2619w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-3",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0423h + 0.7177w",
+            "y": "0.9687h - 0.3535w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-4",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.039h + 0.6684w",
+            "y": "0.9628h - 0.4396w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-5",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0349h + 0.6088w",
+            "y": "0.9573h - 0.519w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-6",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0301h + 0.5399w",
+            "y": "0.9524h - 0.5903w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-7",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0248h + 0.4627w",
+            "y": "0.9481h - 0.6526w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-8",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.019h + 0.3783w",
+            "y": "0.9445h - 0.7049w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-9",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0128h + 0.2881w",
+            "y": "0.9417h - 0.7463w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-10",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0063h + 0.1935w",
+            "y": "0.9396h - 0.7762w",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "bead-1",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.0539h + 0.6709w",
+            "y": "0.9987h - 0.4357w",
+            "w": "0.044h",
+            "h": "0.044h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bead-2",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.0252h + 0.1935w",
+            "y": "1.0209h - 0.7762w",
+            "w": "0.032h",
+            "h": "0.032h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "echo",
+          "name": "Corner echo",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.2h + 1w",
+            "y": "0.8h",
+            "w": "0.4h",
+            "h": "0.4h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "echo-ring",
+          "name": "Corner echo ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.235h + 1w",
+            "y": "0.765h",
+            "w": "0.47h",
+            "h": "0.47h"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.004h + 1px"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "-0.48h + 0.91w",
+          "y": "0.2408h - 0.3486w",
+          "w": "0.96h - 0.26w",
+          "h": "0.96h - 0.26w"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06h",
+        "y": "0.06h",
+        "w": "0.28w",
+        "h": "0.11h",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06h",
+            "y": "1.042h - 0.56w",
+            "w": "-0.0996h + 0.528w",
+            "h": "-0.102h + 0.56w"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.11u",
+                "minSize": "0.05u",
+                "maxLines": 4,
+                "lineHeight": 1,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:surface"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.355w + 0.04u",
+          "y": "1.14h - 0.835w",
+          "w": "0.11w + 22px",
+          "h": "0.11w + 22px",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "disc-halo",
+          "name": "Disc halo band",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.975h",
+            "y": "-0.475h",
+            "w": "1.95h",
+            "h": "1.95h"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.055h"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc-ring",
+          "name": "Disc ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.97h",
+            "y": "-0.47h",
+            "w": "1.94h",
+            "h": "1.94h"
+          },
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.006h + 1px"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc",
+          "name": "Half disc",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.95h",
+            "y": "-0.45h",
+            "w": "1.9h",
+            "h": "1.9h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "orbit-bead-1",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.6936h",
+            "y": "1.328h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-2",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.828h",
+            "y": "1.1936h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-3",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.937h",
+            "y": "1.038h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-4",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "1.0173h",
+            "y": "0.8658h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-5",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "1.0664h",
+            "y": "0.6823h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-6",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "1.083h",
+            "y": "0.493h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-7",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "1.0664h",
+            "y": "0.3037h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-8",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "1.0173h",
+            "y": "0.1202h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-9",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.937h",
+            "y": "-0.052h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-10",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.828h",
+            "y": "-0.2076h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "orbit-bead-11",
+          "name": "Orbit bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.6936h",
+            "y": "-0.342h",
+            "w": "0.014h",
+            "h": "0.014h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "bead-1",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.8293h",
+            "y": "0.943h",
+            "w": "0.044h",
+            "h": "0.044h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bead-2",
+          "name": "Accent bead",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.587h",
+            "y": "-0.2758h",
+            "w": "0.032h",
+            "h": "0.032h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "logo-chip",
+          "name": "Logo chip",
+          "shape": "rect",
+          "box": {
+            "x": "0.03h",
+            "y": "0.03h",
+            "w": "0.28w",
+            "h": "0.15h"
+          },
+          "cornerRadius": "0.02h",
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.42w",
+          "y": "0h",
+          "w": "0.58w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.045h",
+        "y": "0.045h",
+        "w": "0.26w",
+        "h": "0.12h",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06h",
+            "y": "0.22h",
+            "w": "0.74h",
+            "h": "0.70h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.1u",
+                "minSize": "0.05u",
+                "maxLines": 4,
+                "lineHeight": 1,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:surface"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.82w",
+          "y": "0.05h",
+          "w": "0.14w",
+          "h": "0.14w",
+          "aspect": 1,
+          "anchor": "topRight"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.1u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "disc-halo",
+          "name": "Disc halo band",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.0275h - 0.64w",
+            "y": "-0.3075h",
+            "w": "0.055h + 1.28w",
+            "h": "1.615h"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.055h"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc-ring",
+          "name": "Disc ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.022h - 0.64w",
+            "y": "-0.302h",
+            "w": "0.044h + 1.28w",
+            "h": "1.604h"
+          },
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.012h + 1px"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "disc",
+          "name": "Half disc",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.64w",
+            "y": "-0.28h",
+            "w": "1.28w",
+            "h": "1.56h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "logo-chip",
+          "name": "Logo chip",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0h",
+            "w": "0.26w + 26px",
+            "h": "0.24h + 6px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.66w",
+          "y": "0h",
+          "w": "0.34w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.62,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.03h",
+        "w": "0.26w + 14px",
+        "h": "0.2h",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.04w",
+            "y": "0.26h + 5px",
+            "w": "0.54w",
+            "h": "0.72h - 5px"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.06u",
+                "minSize": "0.045u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.08,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.15u",
+                "minSize": "0.09u",
+                "maxLines": 3,
+                "lineHeight": 1,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:surface"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.06u",
+                "minSize": "0.05u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.075u",
+                "minSize": "0.055u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.1u",
+                "padY": "0.04u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.032u",
+                "minSize": "0.028u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              },
+              "yields": true
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.985w - 0.24h",
+          "y": "0.03h",
+          "w": "0.24h",
+          "h": "0.24h",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "end-ring",
+          "name": "Surface end ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.2w - 0.06h",
+            "y": "-0.46h",
+            "w": "0.2w + 1.5u + 56px + 0.12h",
+            "h": "1.92h"
+          },
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.02h + 1px"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "end",
+          "name": "Surface end",
+          "shape": "ellipse",
+          "box": {
+            "x": "-0.2w",
+            "y": "-0.4h",
+            "w": "0.2w + 1.5u + 56px",
+            "h": "1.8h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.88w - 2px",
+          "y": "0h",
+          "w": "0.12w + 2px",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.62,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "8px",
+        "y": "0.08h",
+        "w": "1.5u + 38px",
+        "h": "0.4h",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "1.5u + 64px",
+            "y": "0.1h",
+            "w": "0.86w - 1.5u - 70px",
+            "h": "0.8h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.34u",
+                "minSize": "0.2u",
+                "maxLines": 3,
+                "lineHeight": 0.95,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:surface"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "8px",
+            "y": "0.52h",
+            "w": "1.5u + 38px",
+            "h": "0.4h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.24u",
+                "minSize": "0.17u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.01,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.2u",
+                "padY": "0.07u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

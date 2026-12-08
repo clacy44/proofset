@@ -1,0 +1,839 @@
+{
+  "id": "arch",
+  "name": "Arch",
+  "description": "A light surface with the photograph in a tall arch window standing on the bottom edge, an accent sun rising behind it, dark text, an accent button and a round badge on the arch shoulder.",
+  "categories": ["Retail promotion","Discount and sale announcement","Minimal premium product"],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "sun-halo",
+          "name": "Sun halo",
+          "shape": "ellipse",
+          "box": {"x":"-0.184w","y":"-0.084w + 0.5h","w":"1.368w","h":"1.368w"},
+          "fill": {"color":"brand:accent"},
+          "opacity": 0.3
+        },
+        {
+          "slot": "sun",
+          "name": "Sun disc",
+          "shape": "ellipse",
+          "box": {"x":"-0.1w","y":"0.5h","w":"1.2w","h":"1.2w"},
+          "fill": {"color":"brand:accent"}
+        }
+      ],
+      "hero": {
+        "box": {"x":"0.08w","y":"0.58h","w":"0.84w","h":"0.42h"},
+        "mask": {"shape":"arch"},
+        "stroke": {"color":"brand:primary","width":"0.006u"},
+        "focusX": 0.5,
+        "focusY": 0.54,
+        "zoom": 1.0
+      },
+      "logo": {"x":"0w","y":"0h","w":"0.80w","h":"0.30u","anchor":"topLeft"},
+      "stacks": [
+        {
+          "id": "main",
+          "box": {"x":"0w","y":"0.10h","w":"1w","h":"0.44h"},
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.07u",
+                "minSize": "0.06u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:secondary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.2u",
+                "minSize": "0.12u",
+                "maxLines": 5,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.09u",
+                "minSize": "0.075u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.1u",
+                "minSize": "0.085u",
+                "maxLines": 1,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.1u",
+                "padY": "0.06u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.06u",
+                "maxLines": 5,
+                "lineHeight": 1.25,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": ["badge","subheadline","eyebrow","legal"]
+    },
+    "tall": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "sun-halo",
+          "name": "Sun halo",
+          "shape": "ellipse",
+          "box": {"x":"0.101w","y":"-0.049w + 0.56h","w":"0.798w","h":"0.798w"},
+          "fill": {"color":"brand:accent"},
+          "opacity": 0.3
+        },
+        {
+          "slot": "sun",
+          "name": "Sun disc",
+          "shape": "ellipse",
+          "box": {"x":"0.15w","y":"0.56h","w":"0.7w","h":"0.7w"},
+          "fill": {"color":"brand:accent"}
+        }
+      ],
+      "hero": {
+        "box": {"x":"0.22w","y":"0.56h","w":"0.56w","h":"0.44h"},
+        "mask": {"shape":"arch"},
+        "stroke": {"color":"brand:primary","width":"0.006u"},
+        "focusX": 0.5,
+        "focusY": 0.6,
+        "zoom": 1.3
+      },
+      "logo": {"x":"0w","y":"0.02h","w":"0.28w","h":"0.10u","anchor":"topLeft"},
+      "stacks": [
+        {
+          "id": "main",
+          "box": {"x":"0w","y":"0.05h","w":"1w","h":"0.495h"},
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.036u",
+                "minSize": "0.024u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:secondary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.15u",
+                "minSize": "0.07u",
+                "maxLines": 4,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.046u",
+                "minSize": "0.03u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.05u",
+                "minSize": "0.034u",
+                "maxLines": 1,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.06u",
+                "padY": "0.03u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.02u",
+                "minSize": "0.016u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {"x":"0.70w","y":"0.52h","w":"0.18w","h":"0.18w","aspect":1},
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": ["badge","subheadline","eyebrow","legal"]
+    },
+    "portrait": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "sun-halo",
+          "name": "Sun halo",
+          "shape": "ellipse",
+          "box": {"x":"0.3538w","y":"-0.0462w + 0.5h","w":"0.7524w","h":"0.7524w"},
+          "fill": {"color":"brand:accent"},
+          "opacity": 0.3
+        },
+        {
+          "slot": "sun",
+          "name": "Sun disc",
+          "shape": "ellipse",
+          "box": {"x":"0.4w","y":"0.5h","w":"0.66w","h":"0.66w"},
+          "fill": {"color":"brand:accent"}
+        }
+      ],
+      "hero": {
+        "box": {"x":"0.50w","y":"0.52h","w":"0.44w","h":"0.48h"},
+        "mask": {"shape":"arch"},
+        "stroke": {"color":"brand:primary","width":"0.006u"},
+        "focusX": 0.44,
+        "focusY": 0.54,
+        "zoom": 1.3
+      },
+      "logo": {"x":"0w","y":"0h","w":"0.24w","h":"0.11u","anchor":"topLeft"},
+      "stacks": [
+        {
+          "id": "main",
+          "box": {"x":"0w","y":"0.14h","w":"1w","h":"0.34h"},
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:secondary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.12u",
+                "minSize": "0.06u",
+                "maxLines": 4,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.038u",
+                "minSize": "0.026u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.042u",
+                "minSize": "0.03u",
+                "maxLines": 1,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {"x":"0w","y":"0.92h","w":"0.46w","h":"0.08h"},
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.017u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {"x":"0.78w","y":"0.46h","w":"0.16w","h":"0.16w","aspect":1},
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": ["badge","subheadline","eyebrow","legal"]
+    },
+    "square": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "sun-halo",
+          "name": "Sun halo",
+          "shape": "ellipse",
+          "box": {"x":"0.3552w","y":"-0.0448w + 0.16h","w":"0.7296w","h":"0.7296w"},
+          "fill": {"color":"brand:accent"},
+          "opacity": 0.3
+        },
+        {
+          "slot": "sun",
+          "name": "Sun disc",
+          "shape": "ellipse",
+          "box": {"x":"0.4w","y":"0.16h","w":"0.64w","h":"0.64w"},
+          "fill": {"color":"brand:accent"}
+        }
+      ],
+      "hero": {
+        "box": {"x":"0.52w","y":"0.26h","w":"0.40w","h":"0.74h"},
+        "mask": {"shape":"arch"},
+        "stroke": {"color":"brand:primary","width":"0.006u"},
+        "focusX": 0.5,
+        "focusY": 0.52,
+        "zoom": 1.45
+      },
+      "logo": {"x":"0w","y":"0h","w":"0.24w","h":"0.12u","anchor":"topLeft"},
+      "stacks": [
+        {
+          "id": "main",
+          "box": {"x":"0w","y":"0.22h","w":"0.42w","h":"0.63h"},
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.028u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:secondary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.105u",
+                "minSize": "0.05u",
+                "maxLines": 4,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {"x":"0w","y":"0.84h","w":"0.46w","h":"0.10h"},
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {"x":"0.78w","y":"0.16h","w":"0.15w","h":"0.15w","aspect":1},
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": ["badge","subheadline","eyebrow","legal"]
+    },
+    "landscape": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "sun-halo",
+          "name": "Sun halo",
+          "shape": "ellipse",
+          "box": {"x":"0.465w","y":"-0.035w + 0.06h","w":"0.57w","h":"0.57w"},
+          "fill": {"color":"brand:accent"},
+          "opacity": 0.3
+        },
+        {
+          "slot": "sun",
+          "name": "Sun disc",
+          "shape": "ellipse",
+          "box": {"x":"0.5w","y":"0.06h","w":"0.5w","h":"0.5w"},
+          "fill": {"color":"brand:accent"}
+        }
+      ],
+      "hero": {
+        "box": {"x":"0.62w","y":"0.14h","w":"0.28w","h":"0.86h"},
+        "mask": {"shape":"arch"},
+        "stroke": {"color":"brand:primary","width":"0.006u"},
+        "focusX": 0.5,
+        "focusY": 0.54,
+        "zoom": 1.45
+      },
+      "logo": {"x":"0w","y":"0h","w":"0.16w","h":"0.12u","anchor":"topLeft"},
+      "stacks": [
+        {
+          "id": "main",
+          "box": {"x":"0w","y":"0.16h","w":"0.46w","h":"0.68h"},
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:secondary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.13u",
+                "minSize": "0.05u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.04u",
+                "minSize": "0.024u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.042u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {"x":"0w","y":"0.88h","w":"0.46w","h":"0.12h"},
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {"x":"0.56w","y":"0.10h","w":"0.10w","h":"0.10w","aspect":1},
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.1u",
+        "rotation": -8
+      },
+      "dropOrder": ["badge","subheadline","eyebrow","legal"]
+    },
+    "wide": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "sun-halo",
+          "name": "Sun halo",
+          "shape": "ellipse",
+          "box": {"x":"0.7632w","y":"-0.0168w - 0.1h","w":"0.2736w","h":"0.2736w"},
+          "fill": {"color":"brand:accent"},
+          "opacity": 0.3
+        },
+        {
+          "slot": "sun",
+          "name": "Sun disc",
+          "shape": "ellipse",
+          "box": {"x":"0.78w","y":"-0.1h","w":"0.24w","h":"0.24w"},
+          "fill": {"color":"brand:accent"}
+        }
+      ],
+      "hero": {
+        "box": {"x":"0.82w","y":"0.08h","w":"0.16w","h":"0.92h"},
+        "mask": {"shape":"arch"},
+        "stroke": {"color":"brand:primary","width":"0.006u"},
+        "focusX": 0.5,
+        "focusY": 0.52,
+        "zoom": 1.45
+      },
+      "logo": {"x":"0w","y":"0h","w":"0.26u + 32px","h":"1h","anchor":"left"},
+      "stacks": [
+        {
+          "id": "main",
+          "box": {"x":"0.34u + 32px + 0.015w","y":"0h","w":"0.735w - 32px - 0.34u","h":"1h"},
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.07u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.12,
+                "color": "brand:secondary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.2u",
+                "minSize": "0.12u",
+                "maxLines": 4,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.085u",
+                "minSize": "0.065u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "color": "brand:ink"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.1u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.12u",
+                "padY": "0.06u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "yields": true,
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.032u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {"x": "0.985w - 0.24h", "y": "0.03h", "w": "0.24h", "h": "0.24h", "aspect": 1},
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": -8
+      },
+      "dropOrder": ["badge","subheadline","eyebrow","legal"]
+    },
+    "strip": {
+      "background": "brand:surface",
+      "shapes": [],
+      "hero": {
+        "box": {"x":"0.88w","y":"0.06h","w":"0.12w","h":"0.94h"},
+        "mask": {"shape":"arch"},
+        "stroke": {"color":"brand:primary","width":"0.006u"},
+        "focusX": 0.5,
+        "focusY": 0.56,
+        "zoom": 1
+      },
+      "logo": {"x":"0w","y":"0h","w":"0.06w + 38px","h":"1h","anchor":"left"},
+      "stacks": [
+        {
+          "id": "main",
+          "box": {"x":"0.07w + 41px + 0.04u","y":"0h","w":"0.585w - 84px - 0.04u","h":"1h"},
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.36u",
+                "minSize": "0.22u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {"x":"0.655w - 40px","y":"0h","w":"0.21w + 40px","h":"1h"},
+          "align": "right",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.24u",
+                "minSize": "0.17u",
+                "maxLines": 1,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.22u",
+                "padY": "0.1u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": ["badge","subheadline","eyebrow","legal"]
+    }
+  }
+}

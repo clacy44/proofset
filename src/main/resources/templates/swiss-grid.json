@@ -1,0 +1,2149 @@
+{
+  "id": "swiss-grid",
+  "name": "Swiss Grid",
+  "description": "The page is cut into flat tiles with hairline gutters in the surface colour: the photograph in the largest tile, the words on a primary tile under a surface tile that carries the logo, and an accent tile that holds the badge inside a hairline ring; nothing slanted. A heavy uppercase headline, a small tracked eyebrow and a square button.",
+  "categories": [
+    "Product feature highlight",
+    "Brand awareness",
+    "Retail promotion"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "label-tile",
+          "name": "Logo tile",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.32h",
+            "w": "1w",
+            "h": "0.42u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "accent-tile",
+          "name": "Accent tile",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "1h - 0.75u",
+            "w": "1w",
+            "h": "0.75u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-1",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.32h - 0.002u - 0.5px",
+            "w": "1w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-2",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.32h + 0.42u - 0.002u - 0.5px",
+            "w": "1w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-3",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "1h - 0.75u - 0.002u - 0.5px",
+            "w": "1w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "1w",
+          "h": "0.32h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.52,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.32h + 0.07u",
+        "w": "0.88w",
+        "h": "0.28u",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0w",
+            "y": "0.32h + 0.42u + 0.08u",
+            "w": "1w",
+            "h": "1h - 0.75u - 0.32h - 0.42u - 0.16u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.075u",
+                "minSize": "0.06u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.16,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.18u",
+                "minSize": "0.12u",
+                "maxLines": 5,
+                "lineHeight": 0.92,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.085u",
+                "minSize": "0.085u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.068u",
+                "minSize": "0.068u",
+                "maxLines": 5,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0w",
+            "y": "1h - 0.75u",
+            "w": "1w",
+            "h": "0.75u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.09u",
+                "minSize": "0.07u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.035u",
+                "padY": "0.06u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "eyebrow",
+        "subheadline",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "label-tile",
+          "name": "Logo tile",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.36h",
+            "w": "0.62w",
+            "h": "0.16u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "second-tile",
+          "name": "Secondary tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.92w",
+            "y": "0.36h + 0.16u",
+            "w": "0.08w",
+            "h": "0.86h - 0.36h - 0.16u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "base-tile",
+          "name": "Base tile",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.86h",
+            "w": "1w",
+            "h": "0.14h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "accent-tile",
+          "name": "Accent tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.62w",
+            "y": "0.36h - 0.16u",
+            "w": "0.38w",
+            "h": "0.32u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "target-ring",
+          "name": "Target ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.81w - 0.125u",
+            "y": "0.36h - 0.125u",
+            "w": "0.25u",
+            "h": "0.25u"
+          },
+          "stroke": {
+            "color": "brand:onAccent",
+            "width": "0.0022u + 0.8px"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "gutter-1",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.62w - 0.002u - 0.5px",
+            "y": "0.36h - 0.16u",
+            "w": "0.004u + 1px",
+            "h": "0.32u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-2",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.36h - 0.002u - 0.5px",
+            "w": "0.62w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-3",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.36h + 0.16u - 0.002u - 0.5px",
+            "w": "1w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-4",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.62w",
+            "y": "0.36h - 0.16u - 0.002u - 0.5px",
+            "w": "0.38w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-5",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.92w - 0.002u - 0.5px",
+            "y": "0.36h + 0.16u",
+            "w": "0.004u + 1px",
+            "h": "0.86h - 0.36h - 0.16u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-6",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.86h - 0.002u - 0.5px",
+            "w": "1w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.62w - 0.03u",
+            "y": "0.36h + 0.16u - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.62w - 0.002u - 0.5px",
+            "y": "0.36h + 0.16u - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.92w - 0.03u",
+            "y": "0.36h + 0.16u - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.92w - 0.002u - 0.5px",
+            "y": "0.36h + 0.16u - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-3-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.92w - 0.03u",
+            "y": "0.86h - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-3-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.92w - 0.002u - 0.5px",
+            "y": "0.86h - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "1w",
+          "h": "0.36h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.62,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.36h + 0.03u",
+        "w": "0.62w - 0.11u",
+        "h": "0.1u",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06u",
+            "y": "0.36h + 0.16u + 0.06u",
+            "w": "0.82w",
+            "h": "0.5h - 0.26u + 12px"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.03u",
+                "minSize": "0.022u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.1u",
+                "minSize": "0.06u",
+                "maxLines": 5,
+                "lineHeight": 0.92,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.038u",
+                "minSize": "0.03u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.045u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.038u",
+                "minSize": "0.03u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.03,
+                "color": "brand:ink",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.05u",
+                "padY": "0.03u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.02u",
+                "minSize": "0.016u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.81w - 0.09u",
+          "y": "0.36h - 0.09u",
+          "w": "0.18u",
+          "h": "0.18u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "label-tile",
+          "name": "Logo tile",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.52h",
+            "w": "0.6667w",
+            "h": "0.11u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "accent-tile",
+          "name": "Accent tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w",
+            "y": "0.52h",
+            "w": "0.3333w",
+            "h": "0.3h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "second-tile",
+          "name": "Secondary tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w",
+            "y": "0.82h",
+            "w": "0.3333w",
+            "h": "0.18h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "target-ring",
+          "name": "Target ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.8333w - 0.095u",
+            "y": "0.67h - 0.095u",
+            "w": "0.19u",
+            "h": "0.19u"
+          },
+          "stroke": {
+            "color": "brand:onAccent",
+            "width": "0.0022u + 0.8px"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "gutter-1",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.52h - 0.002u - 0.5px",
+            "w": "1w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-2",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w - 0.002u - 0.5px",
+            "y": "0.52h",
+            "w": "0.004u + 1px",
+            "h": "0.48h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-3",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.52h + 0.11u - 0.002u - 0.5px",
+            "w": "0.6667w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-4",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w",
+            "y": "0.82h - 0.002u - 0.5px",
+            "w": "0.3333w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w - 0.03u",
+            "y": "0.52h + 0.11u - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w - 0.002u - 0.5px",
+            "y": "0.52h + 0.11u - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w - 0.03u",
+            "y": "0.82h - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.6667w - 0.002u - 0.5px",
+            "y": "0.82h - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "legal-rule",
+          "name": "Legal rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.87h",
+            "w": "0.6667w - 0.105u",
+            "h": "0.0025u + 1px"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "1w",
+          "h": "0.52h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.62,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.52h + 0.022u",
+        "w": "0.6667w - 0.11u",
+        "h": "0.066u",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06u",
+            "y": "0.52h + 0.11u + 0.045u",
+            "w": "0.6667w - 0.105u + 14px",
+            "h": "0.345h - 0.155u + 24px"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.022u",
+                "minSize": "0.016u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.018u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.072u",
+                "minSize": "0.04u",
+                "maxLines": 4,
+                "lineHeight": 0.92,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.027u",
+                "minSize": "0.02u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.026u",
+                "minSize": "0.019u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.03,
+                "color": "brand:ink",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.035u",
+                "padY": "0.022u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.06u",
+            "y": "0.882h",
+            "w": "0.6667w - 0.105u",
+            "h": "0.058h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.015u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.8333w - 0.065u",
+          "y": "0.67h - 0.065u",
+          "w": "0.13u",
+          "h": "0.13u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.042u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "label-tile",
+          "name": "Logo tile",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0h",
+            "w": "0.37w + 0.0556u",
+            "h": "0.13h + 0.04u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "second-tile",
+          "name": "Secondary tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.37w + 0.0556u",
+            "y": "0.5833h",
+            "w": "0.2133w - 0.0556u",
+            "h": "0.4167h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "accent-tile",
+          "name": "Accent tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.5833w",
+            "y": "0.5833h",
+            "w": "0.4167w",
+            "h": "0.4167h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "target-ring",
+          "name": "Target ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.7917w - 0.14u",
+            "y": "0.7917h - 0.14u",
+            "w": "0.28u",
+            "h": "0.28u"
+          },
+          "stroke": {
+            "color": "brand:onAccent",
+            "width": "0.0022u + 0.8px"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "gutter-1",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.37w + 0.0536u - 0.5px",
+            "y": "0h",
+            "w": "0.004u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-2",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.37w + 0.0556u",
+            "y": "0.5833h - 0.002u - 0.5px",
+            "w": "0.63w - 0.0556u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-3",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.5833w - 0.002u - 0.5px",
+            "y": "0.5833h",
+            "w": "0.004u + 1px",
+            "h": "0.4167h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-4",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0w",
+            "y": "0.13h + 0.04u - 0.002u - 0.5px",
+            "w": "0.37w + 0.0556u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.37w + 0.0256u",
+            "y": "0.5833h - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.37w + 0.0536u - 0.5px",
+            "y": "0.5833h - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.5833w - 0.03u",
+            "y": "0.5833h - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.5833w - 0.002u - 0.5px",
+            "y": "0.5833h - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "legal-rule",
+          "name": "Legal rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.805h",
+            "w": "0.37w - 0.0494u",
+            "h": "0.0025u + 1px"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.37w + 0.0556u",
+          "y": "0h",
+          "w": "0.63w - 0.0556u",
+          "h": "0.5833h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.05u",
+        "y": "0.05u",
+        "w": "0.37w - 0.0444u",
+        "h": "0.13h + 0.04u - 0.1u + 6px",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06u",
+            "y": "0.13h + 0.04u + 0.06u",
+            "w": "0.37w - 0.0444u + 8px",
+            "h": "0.55h - 0.1u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.022u",
+                "minSize": "0.015u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.07u",
+                "minSize": "0.034u",
+                "maxLines": 5,
+                "lineHeight": 0.92,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.028u",
+                "minSize": "0.02u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "box": {
+            "x": "0.06u",
+            "y": "0.68h - 10px",
+            "w": "0.37w - 0.0444u + 12px",
+            "h": "0.115h + 10px"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.026u",
+                "minSize": "0.019u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.03,
+                "color": "brand:ink",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.03u",
+                "padY": "0.022u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.06u",
+            "y": "0.82h",
+            "w": "0.37w - 0.0444u",
+            "h": "0.18h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.015u",
+                "minSize": "0.012u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.7917w - 0.095u",
+          "y": "0.7917h - 0.095u",
+          "w": "0.19u",
+          "h": "0.19u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "label-tile",
+          "name": "Logo tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w",
+            "y": "0h",
+            "w": "0.36w",
+            "h": "0.22h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "second-tile",
+          "name": "Secondary tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w",
+            "y": "0h",
+            "w": "0.14w",
+            "h": "0.22h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "accent-tile",
+          "name": "Accent tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.8w",
+            "y": "0.6h",
+            "w": "0.2w",
+            "h": "0.4h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "target-ring",
+          "name": "Target ring",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.9w - 0.14u",
+            "y": "0.8h - 0.14u",
+            "w": "0.28u",
+            "h": "0.28u"
+          },
+          "stroke": {
+            "color": "brand:onAccent",
+            "width": "0.0022u + 0.8px"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "gutter-1",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.002u - 0.5px",
+            "y": "0h",
+            "w": "0.004u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-2",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w",
+            "y": "0.22h - 0.002u - 0.5px",
+            "w": "0.5w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-3",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.002u - 0.5px",
+            "y": "0h",
+            "w": "0.004u + 1px",
+            "h": "0.22h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-4",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.8w - 0.002u - 0.5px",
+            "y": "0.6h",
+            "w": "0.004u + 1px",
+            "h": "0.4h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-5",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.8w",
+            "y": "0.6h - 0.002u - 0.5px",
+            "w": "0.2w",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.8w - 0.03u",
+            "y": "0.6h - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.8w - 0.002u - 0.5px",
+            "y": "0.6h - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.03u",
+            "y": "0.22h - 0.002u - 0.5px",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-2-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.002u - 0.5px",
+            "y": "0.22h - 0.03u",
+            "w": "0.004u + 1px",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "0.5w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.5w + 0.06u",
+        "y": "0.05u",
+        "w": "0.36w - 0.1u",
+        "h": "0.22h - 0.1u",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.5w + 0.06u",
+            "y": "0.22h + 0.06u",
+            "w": "0.44w - 0.06u",
+            "h": "0.36h - 0.06u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.026u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.085u",
+                "minSize": "0.045u",
+                "maxLines": 3,
+                "lineHeight": 0.92,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.032u",
+                "minSize": "0.022u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "box": {
+            "x": "0.5w + 0.06u",
+            "y": "0.62h",
+            "w": "0.3w - 0.1u + 30px",
+            "h": "0.32h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.03u",
+                "minSize": "0.022u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.03,
+                "color": "brand:ink",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.04u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.017u",
+                "minSize": "0.013u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.9w - 0.1u",
+          "y": "0.8h - 0.1u",
+          "w": "0.2u",
+          "h": "0.2u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.05u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "label-tile",
+          "name": "Logo tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.4889u",
+            "y": "0h",
+            "w": "0.14w + 0.4889u",
+            "h": "0.5h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "accent-tile",
+          "name": "Accent tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.4889u",
+            "y": "0.5h",
+            "w": "0.14w + 0.4889u",
+            "h": "0.5h"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-1",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.22w - 0.102u - 0.5px",
+            "y": "0h",
+            "w": "0.004u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-2",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.4909u - 0.5px",
+            "y": "0h",
+            "w": "0.004u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-3",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.4889u",
+            "y": "0.5h - 0.002u - 0.5px",
+            "w": "0.14w + 0.4889u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-h",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.5689u",
+            "y": "0.5h - 0.002u - 0.5px",
+            "w": "0.16u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "mark-1-v",
+          "name": "Register mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.86w - 0.4909u - 0.5px",
+            "y": "0.5h - 0.08u",
+            "w": "0.004u + 1px",
+            "h": "0.16u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "0.22w - 0.1u",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.86w - 0.4089u",
+        "y": "0h",
+        "w": "0.14w + 0.3489u",
+        "h": "0.5h - 0.04u",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.22w - 0.04u",
+            "y": "0h",
+            "w": "0.64w - 0.5089u - 24px",
+            "h": "1h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.05u",
+                "minSize": "0.045u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.17u",
+                "minSize": "0.09u",
+                "maxLines": 4,
+                "lineHeight": 0.92,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.06u",
+                "minSize": "0.05u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.028u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.86w - 0.4889u - 24px",
+            "y": "0.5h + 0.03u",
+            "w": "0.14w + 0.4889u + 24px",
+            "h": "0.5h - 0.03u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.075u",
+                "minSize": "0.03u + 4px",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.03,
+                "color": "brand:ink",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.05u",
+                "padY": "0.045u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.04u",
+          "y": "0.06u",
+          "w": "0.3u",
+          "h": "0.3u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.06u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "label-tile",
+          "name": "Logo tile",
+          "shape": "rect",
+          "box": {
+            "x": "0.9w - 1.6667u",
+            "y": "0h",
+            "w": "0.1w + 1.6667u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-1",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.2w - 0.502u - 0.5px",
+            "y": "0h",
+            "w": "0.004u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        },
+        {
+          "slot": "gutter-2",
+          "name": "Gutter",
+          "shape": "rect",
+          "box": {
+            "x": "0.9w - 1.6687u - 0.5px",
+            "y": "0h",
+            "w": "0.004u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true,
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "0.2w - 0.5u",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.9w - 1.5667u",
+        "y": "0h",
+        "w": "0.1w + 1.5667u",
+        "h": "0.5h - 4px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.2w - 0.36u",
+            "y": "0h",
+            "w": "0.7w - 1.4267u",
+            "h": "1h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.36u",
+                "minSize": "0.28u",
+                "maxLines": 3,
+                "lineHeight": 0.92,
+                "letterSpacing": -0.015,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.9w - 1.5667u",
+            "y": "0.5h",
+            "w": "0.1w + 1.5667u",
+            "h": "0.5h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.24u",
+                "minSize": "0.11u + 4.5px",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.03,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0px",
+                "padX": "0.14u",
+                "padY": "0.04u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

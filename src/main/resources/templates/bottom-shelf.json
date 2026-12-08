@@ -1,0 +1,4491 @@
+{
+  "id": "bottom-shelf",
+  "name": "Bottom Shelf",
+  "description": "A surface page inside a thin primary frame. The product stands in a chamfered window on an accent shelf across the bottom, with light rays behind it. A centred heavy headline sits above it, its last line in the accent, and the button stands on the shelf.",
+  "categories": [
+    "Single-product hero",
+    "Split image and text",
+    "Retail promotion",
+    "Horizontal display banner",
+    "Vertical display banner",
+    "Social media ad"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "ray-1",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.8h - 0.3021u",
+            "w": "0.4925u",
+            "h": "0.3021u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1766
+            },
+            {
+              "x": 0.0625,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-2",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.8h - 0.5761u",
+            "w": "0.4925u",
+            "h": "0.5761u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0896
+            },
+            {
+              "x": 0.1249,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-3",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.8h - 1.1968u",
+            "w": "0.4925u",
+            "h": "1.1968u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0399
+            },
+            {
+              "x": 0.2663,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-4",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.8h - 1.1968u",
+            "w": "0.4925u",
+            "h": "1.1968u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.7337,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0399
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-5",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.8h - 0.5761u",
+            "w": "0.4925u",
+            "h": "0.5761u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.8751,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0896
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-6",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.8h - 0.3021u",
+            "w": "0.4925u",
+            "h": "0.3021u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9375,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1766
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "frame",
+          "name": "Page frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.04u",
+            "y": "0.04u",
+            "w": "1w - 0.08u",
+            "h": "1h - 0.08u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.008u"
+          }
+        },
+        {
+          "slot": "corner-a",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.02u",
+            "y": "0.02u",
+            "w": "0.04u",
+            "h": "0.04u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "corner-b",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.06u",
+            "y": "0.02u",
+            "w": "0.04u",
+            "h": "0.04u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "window-outline",
+          "name": "Window outline",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.395u",
+            "y": "0.53h - 0.025u",
+            "w": "0.79u",
+            "h": "0.27h + 0.025u"
+          },
+          "points": [
+            {
+              "x": 0.16,
+              "y": 0
+            },
+            {
+              "x": 0.84,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0877
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0877
+            }
+          ],
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.008u"
+          }
+        },
+        {
+          "slot": "shelf-face",
+          "name": "Shelf top",
+          "shape": "polygon",
+          "box": {
+            "x": "0.04u",
+            "y": "0.8h",
+            "w": "1w - 0.08u",
+            "h": "0.1h"
+          },
+          "points": [
+            {
+              "x": 0.045,
+              "y": 0
+            },
+            {
+              "x": 0.955,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "shelf-lip",
+          "name": "Shelf lip",
+          "shape": "rect",
+          "box": {
+            "x": "0.04u",
+            "y": "0.9h",
+            "w": "1w - 0.08u",
+            "h": "0.1h - 0.04u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "window-shadow",
+          "name": "Contact shadow",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.333u",
+            "y": "0.8h - 0.02u",
+            "w": "0.666u",
+            "h": "0.05u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true,
+          "opacity": 0.28
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.37u",
+          "y": "0.53h",
+          "w": "0.74u",
+          "h": "0.27h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.56,
+        "zoom": 1.1,
+        "mask": {
+          "shape": "polygon",
+          "points": [
+            {
+              "x": 0.16,
+              "y": 0
+            },
+            {
+              "x": 0.84,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0877
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0877
+            }
+          ]
+        },
+        "stroke": {
+          "color": "brand:primary",
+          "width": "0.02u"
+        }
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.06u",
+        "w": "1w - 0.12u",
+        "h": "0.3u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.11u",
+            "y": "0.11h",
+            "w": "1w - 0.22u",
+            "h": "0.4h"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.075u",
+                "minSize": "0.06u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.26,
+                "color": "brand:primary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.014u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.2u",
+                "minSize": "0.12u",
+                "maxLines": 6,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.015,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.09u",
+                "minSize": "0.07u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.06u",
+            "y": "0.8h + 0.01u",
+            "w": "1w - 0.12u",
+            "h": "0.1h - 0.02u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.1u",
+                "minSize": "0.07u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onPrimary"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:onPrimary",
+                "radius": "pill",
+                "padX": "0.03u",
+                "padY": "0.05u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.05u",
+            "y": "0.9h + 0.004u",
+            "w": "1w - 0.1u",
+            "h": "0.1h - 0.052u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.065u",
+                "minSize": "0.06u",
+                "maxLines": 3,
+                "lineHeight": 1.2,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "ray-1",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.645h - 0.1661u",
+            "w": "0.4925u",
+            "h": "0.1661u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.3263
+            },
+            {
+              "x": 0.0316,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-2",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.645h - 0.324u",
+            "w": "0.4925u",
+            "h": "0.324u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1642
+            },
+            {
+              "x": 0.0675,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-3",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.645h - 0.5409u",
+            "w": "0.4925u",
+            "h": "0.5409u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0959
+            },
+            {
+              "x": 0.1169,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-4",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4325u",
+            "y": "0.645h - 0.8173u",
+            "w": "0.4325u",
+            "h": "0.8173u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0531
+            },
+            {
+              "x": 0.2057,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-5",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.645h - 0.8173u",
+            "w": "0.4325u",
+            "h": "0.8173u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.7943,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0531
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-6",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.645h - 0.5409u",
+            "w": "0.4925u",
+            "h": "0.5409u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.8831,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0959
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-7",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.645h - 0.324u",
+            "w": "0.4925u",
+            "h": "0.324u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9325,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1642
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-8",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.645h - 0.1661u",
+            "w": "0.4925u",
+            "h": "0.1661u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9684,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.3263
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "frame",
+          "name": "Page frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.045u",
+            "w": "1w - 0.09u",
+            "h": "1h - 0.09u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.0045u"
+          }
+        },
+        {
+          "slot": "corner-a",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.034u",
+            "y": "0.034u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "corner-b",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.056u",
+            "y": "0.034u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "window-outline",
+          "name": "Window outline",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.326u",
+            "y": "0.4h - 0.016u",
+            "w": "0.652u",
+            "h": "0.245h + 0.016u"
+          },
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.161
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.161
+            }
+          ],
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.005u"
+          }
+        },
+        {
+          "slot": "dot-1",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.4u",
+            "y": "0.5h + 0.02u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "dot-2",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.43u",
+            "y": "0.5h + 0.14u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-3",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w + 0.38u",
+            "y": "0.5h + 0.2u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-4",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w + 0.41u",
+            "y": "0.5h + 0.08u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "shelf-face",
+          "name": "Shelf top",
+          "shape": "polygon",
+          "box": {
+            "x": "0.045u",
+            "y": "0.645h",
+            "w": "1w - 0.09u",
+            "h": "0.09h"
+          },
+          "points": [
+            {
+              "x": 0.045,
+              "y": 0
+            },
+            {
+              "x": 0.955,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "shelf-lip",
+          "name": "Shelf lip",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.735h",
+            "w": "1w - 0.09u",
+            "h": "0.14h"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "window-shadow",
+          "name": "Contact shadow",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.279u",
+            "y": "0.645h - 0.012u",
+            "w": "0.558u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true,
+          "opacity": 0.28
+        },
+        {
+          "slot": "base",
+          "name": "Base",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.87h",
+            "w": "1w - 0.09u",
+            "h": "0.13h - 0.045u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "base-stripe-1",
+          "name": "Base stripe",
+          "shape": "polygon",
+          "box": {
+            "x": "0.13w + 0.0023u",
+            "y": "0.8h",
+            "w": "0.06w - 0.0045u",
+            "h": "0.15h - 0.045u"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "base-stripe-2",
+          "name": "Base stripe",
+          "shape": "polygon",
+          "box": {
+            "x": "0.3w + 0.0023u",
+            "y": "0.8h",
+            "w": "0.06w - 0.0045u",
+            "h": "0.15h - 0.045u"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "base-stripe-3",
+          "name": "Base stripe",
+          "shape": "polygon",
+          "box": {
+            "x": "0.47w + 0.0023u",
+            "y": "0.8h",
+            "w": "0.06w - 0.0045u",
+            "h": "0.15h - 0.045u"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "base-stripe-4",
+          "name": "Base stripe",
+          "shape": "polygon",
+          "box": {
+            "x": "0.64w + 0.0023u",
+            "y": "0.8h",
+            "w": "0.06w - 0.0045u",
+            "h": "0.15h - 0.045u"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "base-stripe-5",
+          "name": "Base stripe",
+          "shape": "polygon",
+          "box": {
+            "x": "0.81w + 0.0023u",
+            "y": "0.8h",
+            "w": "0.06w - 0.0045u",
+            "h": "0.15h - 0.045u"
+          },
+          "points": [
+            {
+              "x": 0.4,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.6,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.31u",
+          "y": "0.4h",
+          "w": "0.62u",
+          "h": "0.245h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.59,
+        "zoom": 1.3,
+        "mask": {
+          "shape": "polygon",
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.161
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.161
+            }
+          ]
+        },
+        "stroke": {
+          "color": "brand:primary",
+          "width": "0.012u"
+        }
+      },
+      "logo": {
+        "x": "0.5w - 0.3u",
+        "y": "0.065u",
+        "w": "0.6u",
+        "h": "0.08u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.095u",
+            "y": "0.11h",
+            "w": "1w - 0.19u",
+            "h": "0.29h - 0.02u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.026u",
+                "minSize": "0.016u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.26,
+                "color": "brand:primary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.014u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.115u",
+                "minSize": "0.05u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.015,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.021u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.5w - 0.34u",
+            "y": "0.645h + 0.012u",
+            "w": "0.68u",
+            "h": "0.09h - 0.024u + 5px"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.025u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onPrimary"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:onPrimary",
+                "radius": "pill",
+                "padX": "0.045u",
+                "padY": "0.026u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.5w - 0.4u",
+            "y": "0.735h + 0.002u",
+            "w": "0.8u",
+            "h": "0.045h - 0.004u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.011u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.5w + 0.18u",
+          "y": "0.4h + 0.02u",
+          "w": "0.16u",
+          "h": "0.16u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "ray-1",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.765h - 0.1661u",
+            "w": "0.4925u",
+            "h": "0.1661u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.3263
+            },
+            {
+              "x": 0.0316,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-2",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.765h - 0.324u",
+            "w": "0.4925u",
+            "h": "0.324u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1642
+            },
+            {
+              "x": 0.0675,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-3",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.765h - 0.5409u",
+            "w": "0.4925u",
+            "h": "0.5409u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0959
+            },
+            {
+              "x": 0.1169,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-4",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4325u",
+            "y": "0.765h - 0.8173u",
+            "w": "0.4325u",
+            "h": "0.8173u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0531
+            },
+            {
+              "x": 0.2057,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-5",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.765h - 0.8173u",
+            "w": "0.4325u",
+            "h": "0.8173u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.7943,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0531
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-6",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.765h - 0.5409u",
+            "w": "0.4925u",
+            "h": "0.5409u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.8831,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0959
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-7",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.765h - 0.324u",
+            "w": "0.4925u",
+            "h": "0.324u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9325,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1642
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-8",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.765h - 0.1661u",
+            "w": "0.4925u",
+            "h": "0.1661u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9684,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.3263
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "frame",
+          "name": "Page frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.045u",
+            "w": "1w - 0.09u",
+            "h": "1h - 0.09u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.0045u"
+          }
+        },
+        {
+          "slot": "corner-a",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.034u",
+            "y": "0.034u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "corner-b",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.056u",
+            "y": "0.034u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "window-outline",
+          "name": "Window outline",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.266u",
+            "y": "0.375h - 0.016u",
+            "w": "0.532u",
+            "h": "0.39h + 0.016u"
+          },
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1436
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1436
+            }
+          ],
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.005u"
+          }
+        },
+        {
+          "slot": "dot-1",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.4u",
+            "y": "0.45h + 0.02u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "dot-2",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.43u",
+            "y": "0.45h + 0.14u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-3",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w + 0.38u",
+            "y": "0.45h + 0.2u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-4",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w + 0.41u",
+            "y": "0.45h + 0.08u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "shelf-face",
+          "name": "Shelf top",
+          "shape": "polygon",
+          "box": {
+            "x": "0.045u",
+            "y": "0.765h",
+            "w": "1w - 0.09u",
+            "h": "0.135h"
+          },
+          "points": [
+            {
+              "x": 0.045,
+              "y": 0
+            },
+            {
+              "x": 0.955,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "shelf-lip",
+          "name": "Shelf lip",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.9h",
+            "w": "1w - 0.09u",
+            "h": "0.1h - 0.045u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "window-shadow",
+          "name": "Contact shadow",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.225u",
+            "y": "0.765h - 0.012u",
+            "w": "0.45u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true,
+          "opacity": 0.28
+        },
+        {
+          "slot": "tick-l1",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.0417w + 0.0454u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l2",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.125w - 0.0137u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l3",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.2083w - 0.0729u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l4",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.2917w - 0.1321u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l5",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.375w - 0.1912u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l6",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.4583w - 0.2504u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r1",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5417w + 0.2504u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r2",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.625w + 0.1913u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r3",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.7083w + 0.1321u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r4",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.7917w + 0.0729u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r5",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.875w + 0.0138u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r6",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.9583w - 0.0454u",
+            "y": "0.9h + 0.012u",
+            "w": "0.003u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.25u",
+          "y": "0.375h",
+          "w": "0.5u",
+          "h": "0.39h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.56,
+        "zoom": 1.35,
+        "mask": {
+          "shape": "polygon",
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1436
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1436
+            }
+          ]
+        },
+        "stroke": {
+          "color": "brand:primary",
+          "width": "0.012u"
+        }
+      },
+      "logo": {
+        "x": "0.5w - 0.3u",
+        "y": "0.065u",
+        "w": "0.6u",
+        "h": "0.07u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.095u",
+            "y": "0.115h",
+            "w": "1w - 0.19u",
+            "h": "0.245h"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.022u",
+                "minSize": "0.015u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.26,
+                "color": "brand:primary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.014u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.088u",
+                "minSize": "0.05u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.015,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.5w - 0.3u",
+            "y": "0.765h + 0.018u",
+            "w": "0.6u",
+            "h": "0.135h - 0.036u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.036u",
+                "minSize": "0.023u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onPrimary"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:onPrimary",
+                "radius": "pill",
+                "padX": "0.042u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.5w - 0.27u",
+            "y": "0.9h + 0.004u",
+            "w": "0.54u",
+            "h": "0.1h - 0.053u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.015u",
+                "minSize": "0.011u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.5w + 0.27u",
+          "y": "0.39h",
+          "w": "0.16u",
+          "h": "0.16u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "ray-1",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.5939u",
+            "w": "0.4925u",
+            "h": "0.1661u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.3263
+            },
+            {
+              "x": 0.0316,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-2",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.436u",
+            "w": "0.4925u",
+            "h": "0.324u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1642
+            },
+            {
+              "x": 0.0675,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-3",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.4925u",
+            "y": "0.2191u",
+            "w": "0.4925u",
+            "h": "0.5409u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0959
+            },
+            {
+              "x": 0.1169,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-4",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.417u",
+            "y": "-0.028u",
+            "w": "0.417u",
+            "h": "0.788u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0531
+            },
+            {
+              "x": 0.2057,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-5",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "-0.028u",
+            "w": "0.417u",
+            "h": "0.788u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.7943,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0531
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-6",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.2191u",
+            "w": "0.4925u",
+            "h": "0.5409u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.8831,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0959
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-7",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.436u",
+            "w": "0.4925u",
+            "h": "0.324u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9325,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1642
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-8",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w",
+            "y": "0.5939u",
+            "w": "0.4925u",
+            "h": "0.1661u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9684,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.3263
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "frame",
+          "name": "Page frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.045u",
+            "w": "1w - 0.09u",
+            "h": "1h - 0.09u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.0045u"
+          }
+        },
+        {
+          "slot": "corner-a",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.034u",
+            "y": "0.034u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "corner-b",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.056u",
+            "y": "0.034u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "window-outline",
+          "name": "Window outline",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.251u",
+            "y": "0.378u",
+            "w": "0.502u",
+            "h": "0.382u"
+          },
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1645
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1645
+            }
+          ],
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.005u"
+          }
+        },
+        {
+          "slot": "dot-1",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.4u",
+            "y": "0.52u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "dot-2",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.43u",
+            "y": "0.64u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-3",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w + 0.38u",
+            "y": "0.7u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-4",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w + 0.41u",
+            "y": "0.58u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "shelf-face",
+          "name": "Shelf top",
+          "shape": "polygon",
+          "box": {
+            "x": "0.045u",
+            "y": "0.76u",
+            "w": "1w - 0.09u",
+            "h": "0.1u"
+          },
+          "points": [
+            {
+              "x": 0.045,
+              "y": 0
+            },
+            {
+              "x": 0.955,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "shelf-lip",
+          "name": "Shelf lip",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.86u",
+            "w": "1w - 0.09u",
+            "h": "1h - 0.905u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "window-shadow",
+          "name": "Contact shadow",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.2115u",
+            "y": "0.748u",
+            "w": "0.423u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true,
+          "opacity": 0.28
+        },
+        {
+          "slot": "tick-l1",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.4u",
+            "y": "0.895u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l2",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.42u",
+            "y": "0.895u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l3",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.44u",
+            "y": "0.895u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r1",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w + 0.4u",
+            "y": "0.895u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r2",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w + 0.42u",
+            "y": "0.895u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r3",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w + 0.44u",
+            "y": "0.895u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.235u",
+          "y": "0.394u",
+          "w": "0.47u",
+          "h": "0.366u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.56,
+        "zoom": 1.1,
+        "mask": {
+          "shape": "polygon",
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1645
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1645
+            }
+          ]
+        },
+        "stroke": {
+          "color": "brand:primary",
+          "width": "0.012u"
+        }
+      },
+      "logo": {
+        "x": "0.5w - 0.3u",
+        "y": "0.065u",
+        "w": "0.6u",
+        "h": "0.085u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.095u",
+            "y": "0.155u",
+            "w": "1w - 0.19u",
+            "h": "0.2u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.02u",
+                "minSize": "0.014u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.26,
+                "color": "brand:primary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.014u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.078u",
+                "minSize": "0.045u",
+                "maxLines": 2,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.015,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.028u",
+                "minSize": "0.019u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.5w - 0.3u",
+            "y": "0.765u",
+            "w": "0.6u",
+            "h": "0.09u + 4px"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onPrimary"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:onPrimary",
+                "radius": "pill",
+                "padX": "0.04u",
+                "padY": "0.014u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.5w - 0.36u",
+            "y": "0.862u",
+            "w": "0.72u",
+            "h": "0.078u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.014u",
+                "minSize": "0.011u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.5w + 0.255u",
+          "y": "0.414u",
+          "w": "0.15u",
+          "h": "0.15u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "ray-1",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w - 0.464u",
+            "y": "0.6533u",
+            "w": "0.464u",
+            "h": "0.1067u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.4815
+            },
+            {
+              "x": 0.0195,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-2",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w - 0.464u",
+            "y": "0.4952u",
+            "w": "0.464u",
+            "h": "0.2648u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1903
+            },
+            {
+              "x": 0.0577,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-3",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w - 0.464u",
+            "y": "0.2812u",
+            "w": "0.464u",
+            "h": "0.4788u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1024
+            },
+            {
+              "x": 0.1095,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-4",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w - 0.3962u",
+            "y": "0.0114u",
+            "w": "0.3962u",
+            "h": "0.7486u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.0531
+            },
+            {
+              "x": 0.2057,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-5",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w",
+            "y": "0.0114u",
+            "w": "0.3962u",
+            "h": "0.7486u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.7943,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.0531
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-6",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w",
+            "y": "0.0114u",
+            "w": "0.7256u",
+            "h": "0.7486u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.8905,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1024
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "ray-7",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w",
+            "y": "0.0967u",
+            "w": "1.1624u",
+            "h": "0.6633u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9423,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1903
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.15
+        },
+        {
+          "slot": "ray-8",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w",
+            "y": "0.4676u",
+            "w": "1.2715u",
+            "h": "0.2924u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9805,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.4815
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "frame",
+          "name": "Page frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.05u",
+            "y": "0.05u",
+            "w": "1w - 0.1u",
+            "h": "1h - 0.1u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.0045u"
+          }
+        },
+        {
+          "slot": "corner-a",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.039u",
+            "y": "0.039u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "corner-b",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.061u",
+            "y": "0.039u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "window-outline",
+          "name": "Window outline",
+          "shape": "polygon",
+          "box": {
+            "x": "0.265w - 0.296u",
+            "y": "0.124u",
+            "w": "0.592u",
+            "h": "0.636u"
+          },
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1265
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1265
+            }
+          ],
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.005u"
+          }
+        },
+        {
+          "slot": "dot-1",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.265w - 0.4u",
+            "y": "0.52u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "dot-2",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.265w - 0.43u",
+            "y": "0.64u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-3",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.265w + 0.36u",
+            "y": "0.8u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "dot-4",
+          "name": "Dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.265w + 0.4u",
+            "y": "0.68u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "shelf-face",
+          "name": "Shelf top",
+          "shape": "polygon",
+          "box": {
+            "x": "0.05u",
+            "y": "0.76u",
+            "w": "1w - 0.1u",
+            "h": "0.1u"
+          },
+          "points": [
+            {
+              "x": 0.045,
+              "y": 0
+            },
+            {
+              "x": 0.955,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "shelf-lip",
+          "name": "Shelf lip",
+          "shape": "rect",
+          "box": {
+            "x": "0.05u",
+            "y": "0.86u",
+            "w": "1w - 0.1u",
+            "h": "1h - 0.91u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "window-shadow",
+          "name": "Contact shadow",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.265w - 0.252u",
+            "y": "0.748u",
+            "w": "0.504u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true,
+          "opacity": 0.28
+        },
+        {
+          "slot": "tick-l1",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.0417w + 0.0438u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l2",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.125w - 0.0188u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l3",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.2083w - 0.0813u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l4",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.2917w - 0.1438u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l5",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.375w - 0.2063u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-l6",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.4583w - 0.2688u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r1",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.5417w + 0.2688u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r2",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.625w + 0.2063u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r3",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.7083w + 0.1438u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r4",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.7917w + 0.0812u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r5",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.875w + 0.0187u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        },
+        {
+          "slot": "tick-r6",
+          "name": "Lip tick",
+          "shape": "rect",
+          "box": {
+            "x": "0.9583w - 0.0438u",
+            "y": "0.872u",
+            "w": "0.003u",
+            "h": "0.026u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true,
+          "opacity": 0.9
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.265w - 0.28u",
+          "y": "0.14u",
+          "w": "0.56u",
+          "h": "0.62u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.56,
+        "zoom": 1.35,
+        "mask": {
+          "shape": "polygon",
+          "points": [
+            {
+              "x": 0.14,
+              "y": 0
+            },
+            {
+              "x": 0.86,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1265
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1265
+            }
+          ]
+        },
+        "stroke": {
+          "color": "brand:primary",
+          "width": "0.012u"
+        }
+      },
+      "logo": {
+        "x": "0.53w",
+        "y": "0.065u",
+        "w": "0.43w",
+        "h": "0.085u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.53w",
+            "y": "0.19u",
+            "w": "0.43w",
+            "h": "0.5u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.026u",
+                "minSize": "0.016u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.26,
+                "color": "brand:primary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.014u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.1u",
+                "minSize": "0.05u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.015,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.021u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.53w",
+            "y": "0.76u",
+            "w": "0.43w",
+            "h": "0.1u + 5px"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.025u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onPrimary"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:onPrimary",
+                "radius": "pill",
+                "padX": "0.044u",
+                "padY": "0.026u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.5w - 0.28u",
+            "y": "0.864u",
+            "w": "0.56u",
+            "h": "0.082u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.011u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.265w + 0.3u",
+          "y": "0.16u",
+          "w": "0.16u",
+          "h": "0.16u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "ray-1",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.0053u",
+            "y": "0.5349u",
+            "w": "0.3497u",
+            "h": "0.0851u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5679
+            },
+            {
+              "x": 0.0244,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "ray-2",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.0053u",
+            "y": "0.4024u",
+            "w": "0.3497u",
+            "h": "0.2176u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.2161
+            },
+            {
+              "x": 0.0776,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.055
+        },
+        {
+          "slot": "ray-3",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.0053u",
+            "y": "0.2128u",
+            "w": "0.3497u",
+            "h": "0.4072u"
+          },
+          "points": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1108
+            },
+            {
+              "x": 0.1538,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "ray-4",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.355u",
+            "y": "0.0093u",
+            "w": "0.5244u",
+            "h": "0.6107u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.8462,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1108
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.055
+        },
+        {
+          "slot": "ray-5",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.355u",
+            "y": "0.0692u",
+            "w": "0.8853u",
+            "h": "0.5508u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9224,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.2161
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "ray-6",
+          "name": "Light ray",
+          "shape": "polygon",
+          "box": {
+            "x": "0.355u",
+            "y": "0.3817u",
+            "w": "0.9796u",
+            "h": "0.2383u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0.9756,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5679
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.055
+        },
+        {
+          "slot": "frame",
+          "name": "Page frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.045u",
+            "w": "1w - 0.09u",
+            "h": "1h - 0.09u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.008u"
+          }
+        },
+        {
+          "slot": "corner-a",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "0.03u",
+            "y": "0.03u",
+            "w": "0.03u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "corner-b",
+          "name": "Corner mark",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.06u",
+            "y": "0.03u",
+            "w": "0.03u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "window-outline",
+          "name": "Window outline",
+          "shape": "polygon",
+          "box": {
+            "x": "0.1u",
+            "y": "0.11u",
+            "w": "0.58u",
+            "h": "0.54u"
+          },
+          "points": [
+            {
+              "x": 0.15,
+              "y": 0
+            },
+            {
+              "x": 0.85,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1558
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1558
+            }
+          ],
+          "stroke": {
+            "color": "brand:accent",
+            "width": "0.008u"
+          }
+        },
+        {
+          "slot": "shelf-face",
+          "name": "Shelf top",
+          "shape": "polygon",
+          "box": {
+            "x": "0.045u",
+            "y": "0.62u",
+            "w": "1w - 0.09u",
+            "h": "0.24u"
+          },
+          "points": [
+            {
+              "x": 0.045,
+              "y": 0
+            },
+            {
+              "x": 0.955,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "shelf-lip",
+          "name": "Shelf lip",
+          "shape": "rect",
+          "box": {
+            "x": "0.045u",
+            "y": "0.86u",
+            "w": "1w - 0.09u",
+            "h": "1h - 0.905u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "window-shadow",
+          "name": "Contact shadow",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.147u",
+            "y": "0.604u",
+            "w": "0.486u",
+            "h": "0.04u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true,
+          "opacity": 0.28
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.12u",
+          "y": "0.13u",
+          "w": "0.54u",
+          "h": "0.49u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.56,
+        "zoom": 1.2,
+        "mask": {
+          "shape": "polygon",
+          "points": [
+            {
+              "x": 0.15,
+              "y": 0
+            },
+            {
+              "x": 0.85,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1558
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1558
+            }
+          ]
+        },
+        "stroke": {
+          "color": "brand:primary",
+          "width": "0.018u"
+        }
+      },
+      "logo": {
+        "x": "0.9w - 0.4861u",
+        "y": "0.1u",
+        "w": "0.1w + 0.4111u",
+        "h": "0.3u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.695u",
+            "y": "0.1u",
+            "w": "0.9w - 1.2211u",
+            "h": "0.46u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.07u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.26,
+                "color": "brand:primary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.014u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.2u",
+                "minSize": "0.1u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.015,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.075u",
+                "minSize": "0.055u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.9w - 0.975u",
+            "y": "0.6u",
+            "w": "0.1w + 0.9u",
+            "h": "0.16u + 5.5px"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.09u",
+                "minSize": "0.045u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onPrimary"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:onPrimary",
+                "radius": "pill",
+                "padX": "0.07u",
+                "padY": "0.04u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.1w",
+            "y": "0.83u",
+            "w": "0.8w",
+            "h": "1h - 0.88u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.04u",
+                "minSize": "0.032u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.12u + 0.54u - 0.19u - 3px",
+          "y": "0.1u",
+          "w": "0.17u + 7px",
+          "h": "0.17u + 7px",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.05u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "frame",
+          "name": "Page frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.07u",
+            "y": "0.07u",
+            "w": "1w - 0.14u",
+            "h": "1h - 0.14u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.02u"
+          }
+        },
+        {
+          "slot": "shelf-face",
+          "name": "Shelf top",
+          "shape": "polygon",
+          "box": {
+            "x": "0.07u",
+            "y": "0.73u",
+            "w": "1w - 0.14u",
+            "h": "1h - 0.8u"
+          },
+          "points": [
+            {
+              "x": 0.02,
+              "y": 0
+            },
+            {
+              "x": 0.98,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "window-shadow",
+          "name": "Contact shadow",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.1575u",
+            "y": "0.7u",
+            "w": "0.495u",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:primary"
+          },
+          "aboveHero": true,
+          "opacity": 0.28
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.13u",
+          "y": "0.15u",
+          "w": "0.55u",
+          "h": "0.58u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.56,
+        "zoom": 1.3,
+        "mask": {
+          "shape": "polygon",
+          "points": [
+            {
+              "x": 0.15,
+              "y": 0
+            },
+            {
+              "x": 0.85,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.1422
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.1422
+            }
+          ]
+        },
+        "stroke": {
+          "color": "brand:primary",
+          "width": "0.03u"
+        }
+      },
+      "logo": {
+        "x": "1w - 1u - 66px",
+        "y": "0.06u",
+        "w": "0.9u + 66px",
+        "h": "0.4u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.75u",
+            "y": "0.08u",
+            "w": "1w - 1.8u - 66px",
+            "h": "0.62u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0.014u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.28u",
+                "minSize": "0.2u",
+                "maxLines": 4,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.015,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "1w - 1u - 66px",
+            "y": "0.48u",
+            "w": "0.88u + 66px",
+            "h": "0.38u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.24u",
+                "minSize": "0.11u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onPrimary"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:onPrimary",
+                "radius": "pill",
+                "padX": "0.2u",
+                "padY": "0.06u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

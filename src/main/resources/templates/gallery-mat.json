@@ -1,0 +1,2404 @@
+{
+  "id": "gallery-mat",
+  "name": "Gallery Mat",
+  "description": "A deep primary wall under a soft light, with the photograph hung in a broad surface mat inside a hairline frame with diamond corners; one accent hairline below it, a centred uppercase headline in light, widely tracked capitals, a ghost button and an accent dot badge on the mat corner.",
+  "categories": [
+    "Minimal premium product",
+    "New product launch",
+    "Seasonal campaign"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "wall-wash",
+          "name": "Wall light",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.22u + 4px",
+            "w": "1w",
+            "h": "1h - 0.22u + 4px"
+          },
+          "fill": {
+            "gradient": {
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "brand:surface",
+                  "opacity": 0.1
+                },
+                {
+                  "offset": 0.55,
+                  "color": "brand:surface",
+                  "opacity": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": "frame",
+          "name": "Frame line",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.475u",
+            "y": "0.105h - 0.1u",
+            "w": "0.95u",
+            "h": "0.4h + 0.2u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 1px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "mat",
+          "name": "Mat",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.435u",
+            "y": "0.105h - 0.06u",
+            "w": "0.87u",
+            "h": "0.4h + 0.12u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "accent-rule",
+          "name": "Accent hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.15u",
+            "y": "0.505h + 0.2u",
+            "w": "0.3u",
+            "h": "0.003u + 1px"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "bevel",
+          "name": "Mat bevel",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.375u",
+            "y": "0.105h",
+            "w": "0.75u",
+            "h": "0.4h"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.002u + 0.5px"
+          },
+          "aboveHero": true,
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.375u",
+          "y": "0.105h",
+          "w": "0.75u",
+          "h": "0.4h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "1w",
+        "h": "0.2u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.505h + 0.32u",
+            "w": "1w",
+            "h": "0.495h - 0.32u"
+          },
+          "align": "center",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.075u",
+                "minSize": "0.075u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.32,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:display",
+                "weight": 400,
+                "maxSize": "0.15u",
+                "minSize": "0.12u",
+                "maxLines": 5,
+                "lineHeight": 1.12,
+                "letterSpacing": 0.08,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.09u",
+                "minSize": "0.085u",
+                "maxLines": 6,
+                "lineHeight": 1.4,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.08u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.1u",
+                "minSize": "0.085u",
+                "maxLines": 1,
+                "letterSpacing": 0,
+                "color": "brand:surface"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:surface",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "1px"
+                },
+                "radius": "0px",
+                "padX": "0.08u",
+                "padY": "0.05u",
+                "icon": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.08u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.065u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "wall-wash",
+          "name": "Wall light",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.37u",
+            "w": "1w",
+            "h": "1h - 0.37u"
+          },
+          "fill": {
+            "gradient": {
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "brand:surface",
+                  "opacity": 0.1
+                },
+                {
+                  "offset": 0.55,
+                  "color": "brand:surface",
+                  "opacity": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": "wall-panel",
+          "name": "Wall panel",
+          "shape": "rect",
+          "box": {
+            "x": "0.03u",
+            "y": "0.03u",
+            "w": "1w - 0.06u",
+            "h": "1h - 0.06u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 0.5px"
+          },
+          "opacity": 0.3
+        },
+        {
+          "slot": "floor",
+          "name": "Gallery floor",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.9h - 0.02u",
+            "w": "1w",
+            "h": "0.1h + 0.02u"
+          },
+          "fill": {
+            "gradient": {
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "brand:ink",
+                  "opacity": 0
+                },
+                {
+                  "offset": 1,
+                  "color": "brand:ink",
+                  "opacity": 0.4
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": "dado",
+          "name": "Dado rail",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.9h - 0.02u",
+            "w": "1w",
+            "h": "0.002u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.35
+        },
+        {
+          "slot": "skirting",
+          "name": "Skirting",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.9h - 0.006u",
+            "w": "1w",
+            "h": "0.001u + 0.5px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.2
+        },
+        {
+          "slot": "light-cone",
+          "name": "Light cone",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.297u",
+            "y": "0.367u",
+            "w": "0.594u",
+            "h": "0.16h"
+          },
+          "points": [
+            {
+              "x": 0.29,
+              "y": 0
+            },
+            {
+              "x": 0.71,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.07
+        },
+        {
+          "slot": "light-arm",
+          "name": "Light arm",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.002u",
+            "y": "0.367u",
+            "w": "0.004u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.7
+        },
+        {
+          "slot": "light",
+          "name": "Picture light",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.1247u",
+            "y": "0.355u",
+            "w": "0.2495u",
+            "h": "0.012u"
+          },
+          "cornerRadius": "0.006u",
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame",
+          "name": "Frame line",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.385u",
+            "y": "0.4u",
+            "w": "0.77u",
+            "h": "0.51h - 0.42u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 1px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "frame-corner-tl",
+          "name": "Frame corner tl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.394u",
+            "y": "0.391u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-tr",
+          "name": "Frame corner tr",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w + 0.376u",
+            "y": "0.391u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-bl",
+          "name": "Frame corner bl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.394u",
+            "y": "0.51h - 0.029u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-br",
+          "name": "Frame corner br",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w + 0.376u",
+            "y": "0.51h - 0.029u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "mat",
+          "name": "Mat",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.365u",
+            "y": "0.42u",
+            "w": "0.73u",
+            "h": "0.51h - 0.46u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "accent-rule",
+          "name": "Accent hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.05u",
+            "y": "0.51h + 0.0025u",
+            "w": "0.1u",
+            "h": "0.003u + 1px"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "bevel",
+          "name": "Mat bevel",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.33u",
+            "y": "0.455u",
+            "w": "0.66u",
+            "h": "0.51h - 0.53u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.002u + 0.5px"
+          },
+          "aboveHero": true,
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.33u",
+          "y": "0.455u",
+          "w": "0.66u",
+          "h": "0.51h - 0.53u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.4w",
+        "h": "0.05u + 8px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.52h + 0.03u",
+            "w": "1w",
+            "h": "0.48h - 0.03u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.022u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.32,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.016u",
+              "style": {
+                "font": "brand:display",
+                "weight": 400,
+                "maxSize": "0.08u",
+                "minSize": "0.042u",
+                "maxLines": 3,
+                "lineHeight": 1.12,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.024u",
+                "maxLines": 3,
+                "lineHeight": 1.4,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.032u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.03u",
+                "minSize": "0.024u",
+                "maxLines": 1,
+                "letterSpacing": 0.04,
+                "color": "brand:surface"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:surface",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.0015u + 1px"
+                },
+                "radius": "0px",
+                "padX": "0.05u",
+                "padY": "0.02u",
+                "icon": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.017u",
+                "minSize": "0.014u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.5w + 0.305u",
+          "y": "0.07h + 0.03u",
+          "w": "0.12u",
+          "h": "0.12u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 700,
+        "maxSize": "0.0288u",
+        "rotation": -6
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "wall-wash",
+          "name": "Wall light",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.22u + 12px",
+            "w": "1w",
+            "h": "1h - 0.22u + 12px"
+          },
+          "fill": {
+            "gradient": {
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "brand:surface",
+                  "opacity": 0.1
+                },
+                {
+                  "offset": 0.55,
+                  "color": "brand:surface",
+                  "opacity": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": "wall-panel",
+          "name": "Wall panel",
+          "shape": "rect",
+          "box": {
+            "x": "0.03u",
+            "y": "0.03u",
+            "w": "1w - 0.06u",
+            "h": "1h - 0.06u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 0.5px"
+          },
+          "opacity": 0.3
+        },
+        {
+          "slot": "light-cone",
+          "name": "Light cone",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.297u",
+            "y": "0.17h - 0.058u",
+            "w": "0.594u",
+            "h": "0.35u"
+          },
+          "points": [
+            {
+              "x": 0.29,
+              "y": 0
+            },
+            {
+              "x": 0.71,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.07
+        },
+        {
+          "slot": "light-arm",
+          "name": "Light arm",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.002u",
+            "y": "0.17h - 0.058u",
+            "w": "0.004u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.7
+        },
+        {
+          "slot": "light",
+          "name": "Picture light",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.1247u",
+            "y": "0.17h - 0.07u",
+            "w": "0.2495u",
+            "h": "0.012u"
+          },
+          "cornerRadius": "0.006u",
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame",
+          "name": "Frame line",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.385u",
+            "y": "0.17h - 0.025u",
+            "w": "0.77u",
+            "h": "0.61u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 1px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "frame-corner-tl",
+          "name": "Frame corner tl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.394u",
+            "y": "0.17h - 0.034u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-tr",
+          "name": "Frame corner tr",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w + 0.376u",
+            "y": "0.17h - 0.034u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-bl",
+          "name": "Frame corner bl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.394u",
+            "y": "0.17h + 0.576u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-br",
+          "name": "Frame corner br",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w + 0.376u",
+            "y": "0.17h + 0.576u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "mat",
+          "name": "Mat",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.365u",
+            "y": "0.17h - 0.005u",
+            "w": "0.73u",
+            "h": "0.57u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "accent-rule",
+          "name": "Accent hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.05u",
+            "y": "0.17h + 0.612u",
+            "w": "0.1u",
+            "h": "0.003u + 1px"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "bevel",
+          "name": "Mat bevel",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.33u",
+            "y": "0.17h + 0.03u",
+            "w": "0.66u",
+            "h": "0.5u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.002u + 0.5px"
+          },
+          "aboveHero": true,
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.33u",
+          "y": "0.17h + 0.03u",
+          "w": "0.66u",
+          "h": "0.5u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.4w",
+        "h": "0.05u + 8px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.17h + 0.645u",
+            "w": "1w",
+            "h": "0.83h - 0.645u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.021u",
+                "minSize": "0.017u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.32,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.016u",
+              "style": {
+                "font": "brand:display",
+                "weight": 400,
+                "maxSize": "0.085u",
+                "minSize": "0.04u",
+                "maxLines": 3,
+                "lineHeight": 1.12,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.022u",
+                "maxLines": 2,
+                "lineHeight": 1.4,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.032u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.028u",
+                "minSize": "0.022u",
+                "maxLines": 1,
+                "letterSpacing": 0.04,
+                "color": "brand:surface"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:surface",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.0015u + 1px"
+                },
+                "radius": "0px",
+                "padX": "0.045u",
+                "padY": "0.017u",
+                "icon": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.013u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.5w + 0.31u",
+          "y": "0.17h - 0.06u",
+          "w": "0.11u",
+          "h": "0.11u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 700,
+        "maxSize": "0.0264u",
+        "rotation": -6
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "wall-wash",
+          "name": "Wall light",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.22u + 12px",
+            "w": "1w",
+            "h": "1h - 0.22u + 12px"
+          },
+          "fill": {
+            "gradient": {
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "brand:surface",
+                  "opacity": 0.1
+                },
+                {
+                  "offset": 0.55,
+                  "color": "brand:surface",
+                  "opacity": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": "wall-panel",
+          "name": "Wall panel",
+          "shape": "rect",
+          "box": {
+            "x": "0.03u",
+            "y": "0.03u",
+            "w": "1w - 0.06u",
+            "h": "1h - 0.06u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 0.5px"
+          },
+          "opacity": 0.3
+        },
+        {
+          "slot": "light-cone",
+          "name": "Light cone",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.252u",
+            "y": "0.13h - 0.038u",
+            "w": "0.504u",
+            "h": "0.245u"
+          },
+          "points": [
+            {
+              "x": 0.29,
+              "y": 0
+            },
+            {
+              "x": 0.71,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.07
+        },
+        {
+          "slot": "light-arm",
+          "name": "Light arm",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.002u",
+            "y": "0.13h - 0.038u",
+            "w": "0.004u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.7
+        },
+        {
+          "slot": "light",
+          "name": "Picture light",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.1058u",
+            "y": "0.13h - 0.05u",
+            "w": "0.2117u",
+            "h": "0.012u"
+          },
+          "cornerRadius": "0.006u",
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame",
+          "name": "Frame line",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.335u",
+            "y": "0.13h - 0.005u",
+            "w": "0.67u",
+            "h": "0.42u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 1px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "frame-corner-tl",
+          "name": "Frame corner tl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.344u",
+            "y": "0.13h - 0.014u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-tr",
+          "name": "Frame corner tr",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w + 0.326u",
+            "y": "0.13h - 0.014u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-bl",
+          "name": "Frame corner bl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w - 0.344u",
+            "y": "0.13h + 0.406u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-br",
+          "name": "Frame corner br",
+          "shape": "polygon",
+          "box": {
+            "x": "0.5w + 0.326u",
+            "y": "0.13h + 0.406u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "mat",
+          "name": "Mat",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.315u",
+            "y": "0.13h + 0.015u",
+            "w": "0.63u",
+            "h": "0.38u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "accent-rule",
+          "name": "Accent hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.05u",
+            "y": "0.13h + 0.4375u",
+            "w": "0.1u",
+            "h": "0.003u + 1px"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "bevel",
+          "name": "Mat bevel",
+          "shape": "rect",
+          "box": {
+            "x": "0.5w - 0.28u",
+            "y": "0.13h + 0.05u",
+            "w": "0.56u",
+            "h": "0.31u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.002u + 0.5px"
+          },
+          "aboveHero": true,
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.5w - 0.28u",
+          "y": "0.13h + 0.05u",
+          "w": "0.56u",
+          "h": "0.31u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.4w",
+        "h": "0.05u + 8px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.13h + 0.465u",
+            "w": "1w",
+            "h": "0.87h - 0.465u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.019u",
+                "minSize": "0.016u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.32,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.016u",
+              "style": {
+                "font": "brand:display",
+                "weight": 400,
+                "maxSize": "0.08u",
+                "minSize": "0.036u",
+                "maxLines": 3,
+                "lineHeight": 1.12,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.025u",
+                "minSize": "0.02u",
+                "maxLines": 2,
+                "lineHeight": 1.4,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.032u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.024u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "letterSpacing": 0.04,
+                "color": "brand:surface"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:surface",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.0015u + 1px"
+                },
+                "radius": "0px",
+                "padX": "0.04u",
+                "padY": "0.015u",
+                "icon": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.015u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.5w + 0.26u",
+          "y": "0.13h - 0.04u",
+          "w": "0.11u",
+          "h": "0.11u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 700,
+        "maxSize": "0.0264u",
+        "rotation": -6
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "wall-wash",
+          "name": "Wall light",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.22u + 12px",
+            "w": "1w",
+            "h": "1h - 0.22u + 12px"
+          },
+          "fill": {
+            "gradient": {
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "brand:surface",
+                  "opacity": 0.1
+                },
+                {
+                  "offset": 0.55,
+                  "color": "brand:surface",
+                  "opacity": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": "wall-panel",
+          "name": "Wall panel",
+          "shape": "rect",
+          "box": {
+            "x": "0.03u",
+            "y": "0.03u",
+            "w": "1w - 0.06u",
+            "h": "1h - 0.06u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 0.5px"
+          },
+          "opacity": 0.3
+        },
+        {
+          "slot": "light-cone",
+          "name": "Light cone",
+          "shape": "polygon",
+          "box": {
+            "x": "0.28w - 0.279u",
+            "y": "0.5h - 0.388u",
+            "w": "0.558u",
+            "h": "0.45u"
+          },
+          "points": [
+            {
+              "x": 0.29,
+              "y": 0
+            },
+            {
+              "x": 0.71,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.07
+        },
+        {
+          "slot": "light-arm",
+          "name": "Light arm",
+          "shape": "rect",
+          "box": {
+            "x": "0.28w - 0.002u",
+            "y": "0.5h - 0.388u",
+            "w": "0.004u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.7
+        },
+        {
+          "slot": "light",
+          "name": "Picture light",
+          "shape": "rect",
+          "box": {
+            "x": "0.28w - 0.1172u",
+            "y": "0.5h - 0.4u",
+            "w": "0.2344u",
+            "h": "0.012u"
+          },
+          "cornerRadius": "0.006u",
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame",
+          "name": "Frame line",
+          "shape": "rect",
+          "box": {
+            "x": "0.28w - 0.365u",
+            "y": "0.5h - 0.355u",
+            "w": "0.73u",
+            "h": "0.73u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 1px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "frame-corner-tl",
+          "name": "Frame corner tl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.28w - 0.374u",
+            "y": "0.5h - 0.364u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-tr",
+          "name": "Frame corner tr",
+          "shape": "polygon",
+          "box": {
+            "x": "0.28w + 0.356u",
+            "y": "0.5h - 0.364u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-bl",
+          "name": "Frame corner bl",
+          "shape": "polygon",
+          "box": {
+            "x": "0.28w - 0.374u",
+            "y": "0.5h + 0.336u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "frame-corner-br",
+          "name": "Frame corner br",
+          "shape": "polygon",
+          "box": {
+            "x": "0.28w + 0.356u",
+            "y": "0.5h + 0.336u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "points": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "mat",
+          "name": "Mat",
+          "shape": "rect",
+          "box": {
+            "x": "0.28w - 0.345u",
+            "y": "0.5h - 0.335u",
+            "w": "0.69u",
+            "h": "0.69u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "accent-rule",
+          "name": "Accent hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.28w - 0.05u",
+            "y": "0.5h + 0.38u",
+            "w": "0.1u",
+            "h": "0.003u + 1px"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "bevel",
+          "name": "Mat bevel",
+          "shape": "rect",
+          "box": {
+            "x": "0.28w - 0.31u",
+            "y": "0.5h - 0.3u",
+            "w": "0.62u",
+            "h": "0.62u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.002u + 0.5px"
+          },
+          "aboveHero": true,
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.28w - 0.31u",
+          "y": "0.5h - 0.3u",
+          "w": "0.62u",
+          "h": "0.62u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.53w",
+        "y": "0px",
+        "w": "0.47w",
+        "h": "0.08u",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.53w",
+            "y": "0.16u",
+            "w": "0.47w",
+            "h": "1h - 0.16u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.022u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.32,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.016u",
+              "style": {
+                "font": "brand:display",
+                "weight": 400,
+                "maxSize": "0.09u",
+                "minSize": "0.042u",
+                "maxLines": 3,
+                "lineHeight": 1.12,
+                "letterSpacing": 0.12,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.024u",
+                "maxLines": 3,
+                "lineHeight": 1.4,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.028u",
+                "minSize": "0.024u",
+                "maxLines": 1,
+                "letterSpacing": 0.04,
+                "color": "brand:surface"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:surface",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.0015u + 1px"
+                },
+                "radius": "0px",
+                "padX": "0.045u",
+                "padY": "0.018u",
+                "icon": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.017u",
+                "minSize": "0.014u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.28w + 0.285u",
+          "y": "0.5h - 0.395u",
+          "w": "0.12u",
+          "h": "0.12u",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 700,
+        "maxSize": "0.029u",
+        "rotation": -6
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "wall-wash",
+          "name": "Wall light",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.14u + 12px",
+            "w": "1w",
+            "h": "1h - 0.14u + 12px"
+          },
+          "fill": {
+            "gradient": {
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "brand:surface",
+                  "opacity": 0.1
+                },
+                {
+                  "offset": 0.55,
+                  "color": "brand:surface",
+                  "opacity": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slot": "frame",
+          "name": "Frame line",
+          "shape": "rect",
+          "box": {
+            "x": "0.145u",
+            "y": "0.5h - 0.365u",
+            "w": "0.73u",
+            "h": "0.73u"
+          },
+          "stroke": {
+            "color": "brand:surface",
+            "width": "0.0015u + 1px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "mat",
+          "name": "Mat",
+          "shape": "rect",
+          "box": {
+            "x": "0.165u",
+            "y": "0.5h - 0.345u",
+            "w": "0.69u",
+            "h": "0.69u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "accent-rule",
+          "name": "Accent hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.925u",
+            "y": "0.5h - 0.15u",
+            "w": "0.004u + 1px",
+            "h": "0.3u"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "bevel",
+          "name": "Mat bevel",
+          "shape": "rect",
+          "box": {
+            "x": "0.2u",
+            "y": "0.5h - 0.31u",
+            "w": "0.62u",
+            "h": "0.62u"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "0.002u + 0.5px"
+          },
+          "aboveHero": true,
+          "opacity": 0.45
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.2u",
+          "y": "0.5h - 0.31u",
+          "w": "0.62u",
+          "h": "0.62u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.975u",
+        "y": "0px",
+        "w": "1w - 1.035u",
+        "h": "0.12u + 8px",
+        "anchor": "top"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.975u",
+            "y": "0.22u + 5px",
+            "w": "1w - 1.035u",
+            "h": "1h - 0.22u - 5px"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.06u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.32,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:display",
+                "weight": 400,
+                "maxSize": "0.13u",
+                "minSize": "0.1u",
+                "maxLines": 3,
+                "lineHeight": 1.12,
+                "letterSpacing": 0.08,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.065u",
+                "minSize": "0.05u",
+                "maxLines": 2,
+                "lineHeight": 1.4,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.075u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "letterSpacing": -0.02,
+                "color": "brand:surface"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:surface",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "1px"
+                },
+                "radius": "0px",
+                "padX": "0.08u",
+                "padY": "0.03u",
+                "icon": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "yields": true,
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.032u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.785u",
+          "y": "0.5h - 0.385u",
+          "w": "0.14u + 10px",
+          "h": "0.14u + 10px",
+          "aspect": 1
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 700,
+        "maxSize": "0.045u",
+        "rotation": -6
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "mat",
+          "name": "Mat",
+          "shape": "rect",
+          "box": {
+            "x": "0.01w",
+            "y": "0.06h",
+            "w": "0.19w - 0.85u",
+            "h": "0.88h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          }
+        },
+        {
+          "slot": "bevel",
+          "name": "Mat bevel",
+          "shape": "rect",
+          "box": {
+            "x": "0.01w + 0.03u",
+            "y": "0.14h",
+            "w": "0.19w - 0.91u",
+            "h": "0.72h"
+          },
+          "stroke": {
+            "color": "brand:primary",
+            "width": "1px"
+          },
+          "aboveHero": true,
+          "opacity": 0.45
+        },
+        {
+          "slot": "accent-rule",
+          "name": "Accent hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.0575w - 0.2125u",
+            "y": "0.89h",
+            "w": "0.095w - 0.425u",
+            "h": "1.5px"
+          },
+          "fill": {
+            "color": "brand:accent"
+          }
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.01w + 0.03u",
+          "y": "0.14h",
+          "w": "0.19w - 0.91u",
+          "h": "0.72h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.2w - 0.8u",
+        "y": "0px",
+        "w": "0.02w + 1.55u",
+        "h": "1h",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.22w + 0.79u",
+            "y": "0px",
+            "w": "0.31w - 0.03u",
+            "h": "1h"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:display",
+                "weight": 400,
+                "maxSize": "0.3u",
+                "minSize": "0.2u",
+                "maxLines": 3,
+                "lineHeight": 0.97,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.53w + 0.8u",
+            "y": "0px",
+            "w": "0.46w - 0.8u",
+            "h": "1h"
+          },
+          "align": "right",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.22u",
+                "minSize": "0.17u",
+                "maxLines": 1,
+                "letterSpacing": -0.04,
+                "color": "brand:surface"
+              },
+              "cta": {
+                "fill": "brand:primary",
+                "textColor": "brand:surface",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "1px"
+                },
+                "radius": "0px",
+                "padX": "0.16u",
+                "padY": "0.08u",
+                "icon": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

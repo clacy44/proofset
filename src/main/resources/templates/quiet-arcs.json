@@ -1,0 +1,1747 @@
+{
+  "id": "quiet-arcs",
+  "name": "Quiet Arcs",
+  "description": "A light page; the photograph runs off one edge as a plain rectangle, hairline arcs in the secondary colour ripple out from a point on its inner edge, and an accent pill button with a surface ring sits across that edge at the arcs' centre. A heavy uppercase headline with its last line in the accent, a tiny tracked eyebrow.",
+  "categories": [
+    "Minimal premium product",
+    "Retail promotion",
+    "Product feature highlight"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "arc-band-1",
+          "name": "Soft arc band 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.44u",
+            "y": "0.34h - 0.44u",
+            "w": "0.88u",
+            "h": "0.88u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.16u"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "arc-band-2",
+          "name": "Soft arc band 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.92u",
+            "y": "0.34h - 0.92u",
+            "w": "1.84u",
+            "h": "1.84u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.12u"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "arc-1",
+          "name": "Hairline arc 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.32u",
+            "y": "0.34h - 0.32u",
+            "w": "0.64u",
+            "h": "0.64u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.008u + 0.6px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-2",
+          "name": "Hairline arc 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.56u",
+            "y": "0.34h - 0.56u",
+            "w": "1.12u",
+            "h": "1.12u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.008u + 0.6px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-3",
+          "name": "Hairline arc 3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.8u",
+            "y": "0.34h - 0.8u",
+            "w": "1.6u",
+            "h": "1.6u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.008u + 0.6px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-4",
+          "name": "Hairline arc 4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 1.04u",
+            "y": "0.34h - 1.04u",
+            "w": "2.08u",
+            "h": "2.08u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.008u + 0.6px"
+          },
+          "opacity": 0.55
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "1w",
+          "h": "0.34h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0w",
+        "y": "0.34h + 0.1u",
+        "w": "1w",
+        "h": "0.22u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0w",
+            "y": "0.34h + 0.36u",
+            "w": "1w",
+            "h": "0.42h - 0.36u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.075u",
+                "minSize": "0.06u",
+                "maxLines": 2,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.18,
+                "color": "brand:ink",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.19u",
+                "minSize": "0.12u",
+                "maxLines": 5,
+                "lineHeight": 0.94,
+                "letterSpacing": -0.01,
+                "color": "brand:ink",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.085u",
+                "minSize": "0.085u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "box": {
+            "x": "0w",
+            "y": "0.78h",
+            "w": "1w",
+            "h": "0.22h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.09u",
+                "minSize": "0.07u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.02,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.06u",
+                "padY": "0.055u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.068u",
+                "minSize": "0.068u",
+                "maxLines": 5,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "eyebrow",
+        "subheadline",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "arc-band-1",
+          "name": "Soft arc band 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.74w - 0.3u",
+            "y": "0.42h - 0.3u",
+            "w": "0.6u",
+            "h": "0.6u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.08u"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "arc-band-2",
+          "name": "Soft arc band 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.74w - 0.66u",
+            "y": "0.42h - 0.66u",
+            "w": "1.32u",
+            "h": "1.32u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.06u"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "arc-1",
+          "name": "Hairline arc 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.74w - 0.2u",
+            "y": "0.42h - 0.2u",
+            "w": "0.4u",
+            "h": "0.4u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-2",
+          "name": "Hairline arc 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.74w - 0.4u",
+            "y": "0.42h - 0.4u",
+            "w": "0.8u",
+            "h": "0.8u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-3",
+          "name": "Hairline arc 3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.74w - 0.6u",
+            "y": "0.42h - 0.6u",
+            "w": "1.2u",
+            "h": "1.2u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-4",
+          "name": "Hairline arc 4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.74w - 0.8u",
+            "y": "0.42h - 0.8u",
+            "w": "1.6u",
+            "h": "1.6u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "tick",
+          "name": "Tick rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.42h + 0.15u",
+            "w": "0.06u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:ink"
+          },
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "1w",
+          "h": "0.42h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.42h + 0.045u + 2px",
+        "w": "0.36w",
+        "h": "0.05u + 8px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06u",
+            "y": "0.42h + 0.18u",
+            "w": "0.86w",
+            "h": "0.55h - 0.18u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.034u",
+                "minSize": "0.024u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.28,
+                "color": "brand:ink",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.135u",
+                "minSize": "0.07u",
+                "maxLines": 4,
+                "lineHeight": 0.94,
+                "letterSpacing": -0.01,
+                "color": "brand:ink",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.048u",
+                "minSize": "0.032u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.022u",
+                "minSize": "0.017u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.063u",
+            "y": "0.42h - 0.125u - 4px",
+            "w": "0.88w - 0.016u",
+            "h": "0.16u + 6px"
+          },
+          "align": "right",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.044u",
+                "minSize": "0.03u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.02,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.006u"
+                },
+                "radius": "pill",
+                "padX": "0.06u",
+                "padY": "0.034u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.06u",
+          "y": "0.2h",
+          "w": "0.18w",
+          "h": "0.18w",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.045u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "arc-band-1",
+          "name": "Soft arc band 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.78w - 0.18u",
+            "y": "0.54h - 0.18u",
+            "w": "0.36u",
+            "h": "0.36u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.07u"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "arc-band-2",
+          "name": "Soft arc band 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.78w - 0.38u",
+            "y": "0.54h - 0.38u",
+            "w": "0.76u",
+            "h": "0.76u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.05u"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "arc-1",
+          "name": "Hairline arc 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.78w - 0.13u",
+            "y": "0.54h - 0.13u",
+            "w": "0.26u",
+            "h": "0.26u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-2",
+          "name": "Hairline arc 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.78w - 0.23u",
+            "y": "0.54h - 0.23u",
+            "w": "0.46u",
+            "h": "0.46u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-3",
+          "name": "Hairline arc 3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.78w - 0.33u",
+            "y": "0.54h - 0.33u",
+            "w": "0.66u",
+            "h": "0.66u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-4",
+          "name": "Hairline arc 4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.78w - 0.43u",
+            "y": "0.54h - 0.43u",
+            "w": "0.86u",
+            "h": "0.86u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "tick",
+          "name": "Tick rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.54h + 0.14u",
+            "w": "0.05u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:ink"
+          },
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "1w",
+          "h": "0.54h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.54h + 0.045u + 2px",
+        "w": "0.3w",
+        "h": "0.07u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.06u",
+            "y": "0.54h + 0.165u",
+            "w": "0.84w",
+            "h": "0.34h - 0.165u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.024u",
+                "minSize": "0.017u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.28,
+                "color": "brand:ink",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.024u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.1u",
+                "minSize": "0.05u",
+                "maxLines": 4,
+                "lineHeight": 0.94,
+                "letterSpacing": -0.01,
+                "color": "brand:ink",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.023u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.063u",
+            "y": "0.54h - 0.1u - 4px",
+            "w": "0.88w - 0.016u",
+            "h": "0.14u + 6px"
+          },
+          "align": "right",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.034u",
+                "minSize": "0.024u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.02,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.006u"
+                },
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.028u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.06u",
+            "y": "0.89h",
+            "w": "0.84w",
+            "h": "0.05h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.06u",
+          "y": "0.06u",
+          "w": "0.15u",
+          "h": "0.15u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "arc-band-1",
+          "name": "Soft arc band 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.175u",
+            "y": "0.78h - 0.175u",
+            "w": "0.35u",
+            "h": "0.35u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.07u"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "arc-band-2",
+          "name": "Soft arc band 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.355u",
+            "y": "0.78h - 0.355u",
+            "w": "0.71u",
+            "h": "0.71u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.035u"
+          },
+          "opacity": 0.05
+        },
+        {
+          "slot": "arc-1",
+          "name": "Hairline arc 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.13u",
+            "y": "0.78h - 0.13u",
+            "w": "0.26u",
+            "h": "0.26u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-2",
+          "name": "Hairline arc 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.22u",
+            "y": "0.78h - 0.22u",
+            "w": "0.44u",
+            "h": "0.44u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-3",
+          "name": "Hairline arc 3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.31u",
+            "y": "0.78h - 0.31u",
+            "w": "0.62u",
+            "h": "0.62u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-4",
+          "name": "Hairline arc 4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5w - 0.4u",
+            "y": "0.78h - 0.4u",
+            "w": "0.8u",
+            "h": "0.8u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "tick",
+          "name": "Tick rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.56w",
+            "y": "0.215h",
+            "w": "0.05u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:ink"
+          },
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "0.5w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.56w",
+        "y": "0h",
+        "w": "0.32w",
+        "h": "0.07u + 4px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.56w",
+            "y": "0.24h",
+            "w": "0.4w",
+            "h": "0.46h"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.022u",
+                "minSize": "0.016u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.28,
+                "color": "brand:ink",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.024u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.088u",
+                "minSize": "0.046u",
+                "maxLines": 4,
+                "lineHeight": 0.94,
+                "letterSpacing": -0.01,
+                "color": "brand:ink",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.021u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.4w",
+            "y": "0.78h - 0.06u - 4px",
+            "w": "0.54w + 24px",
+            "h": "0.12u + 8px"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.03u",
+                "minSize": "0.021u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.02,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.006u"
+                },
+                "radius": "pill",
+                "padX": "0.045u",
+                "padY": "0.026u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.56w",
+            "y": "0.86h",
+            "w": "0.38w",
+            "h": "0.08h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.06u",
+          "y": "0.06u",
+          "w": "0.16u",
+          "h": "0.16u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "arc-band-1",
+          "name": "Soft arc band 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.185u",
+            "y": "0.78h - 0.185u",
+            "w": "0.37u",
+            "h": "0.37u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.065u"
+          },
+          "opacity": 0.1
+        },
+        {
+          "slot": "arc-band-2",
+          "name": "Soft arc band 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.365u",
+            "y": "0.78h - 0.365u",
+            "w": "0.73u",
+            "h": "0.73u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.045u"
+          },
+          "opacity": 0.08
+        },
+        {
+          "slot": "arc-1",
+          "name": "Hairline arc 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.14u",
+            "y": "0.78h - 0.14u",
+            "w": "0.28u",
+            "h": "0.28u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-2",
+          "name": "Hairline arc 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.23u",
+            "y": "0.78h - 0.23u",
+            "w": "0.46u",
+            "h": "0.46u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-3",
+          "name": "Hairline arc 3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.32u",
+            "y": "0.78h - 0.32u",
+            "w": "0.64u",
+            "h": "0.64u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "arc-4",
+          "name": "Hairline arc 4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.41u",
+            "y": "0.78h - 0.41u",
+            "w": "0.82u",
+            "h": "0.82u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "tick",
+          "name": "Tick rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.51w",
+            "y": "0.2h",
+            "w": "0.05u",
+            "h": "0.004u + 1px"
+          },
+          "fill": {
+            "color": "brand:ink"
+          },
+          "opacity": 1
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "0.45w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.52,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.51w",
+        "y": "0h",
+        "w": "0.26w",
+        "h": "0.09u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.51w",
+            "y": "0.235h",
+            "w": "0.43w",
+            "h": "0.45h"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.026u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.28,
+                "color": "brand:ink",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.026u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.095u",
+                "minSize": "0.05u",
+                "maxLines": 3,
+                "lineHeight": 0.94,
+                "letterSpacing": -0.01,
+                "color": "brand:ink",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.024u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.024u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.39w",
+            "y": "0.78h - 0.08u",
+            "w": "0.55w",
+            "h": "0.16u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.034u",
+                "minSize": "0.024u",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.02,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "stroke": {
+                  "color": "brand:surface",
+                  "width": "0.006u"
+                },
+                "radius": "pill",
+                "padX": "0.045u",
+                "padY": "0.026u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.51w",
+            "y": "0.88h",
+            "w": "0.43w",
+            "h": "0.06h"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.017u",
+                "minSize": "0.013u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.06u",
+          "y": "0.06u",
+          "w": "0.17u",
+          "h": "0.17u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "arc-1",
+          "name": "Hairline arc 1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2w - 0.28u",
+            "y": "0.5h - 0.28u",
+            "w": "0.56u",
+            "h": "0.56u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.45
+        },
+        {
+          "slot": "arc-2",
+          "name": "Hairline arc 2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2w - 0.46u",
+            "y": "0.5h - 0.46u",
+            "w": "0.92u",
+            "h": "0.92u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.45
+        },
+        {
+          "slot": "arc-3",
+          "name": "Hairline arc 3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2w - 0.64u",
+            "y": "0.5h - 0.64u",
+            "w": "1.28u",
+            "h": "1.28u"
+          },
+          "stroke": {
+            "color": "brand:secondary",
+            "width": "0.0022u + 0.8px"
+          },
+          "opacity": 0.45
+        },
+        {
+          "slot": "seam",
+          "name": "Seam rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.76w",
+            "y": "0.2h",
+            "w": "0.003u + 1px",
+            "h": "0.6h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.6
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "0.2w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.52,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.78w",
+        "y": "0h",
+        "w": "0.22w",
+        "h": "0.42h",
+        "anchor": "topRight"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.2w + 0.1u",
+            "y": "0.05u",
+            "w": "0.56w - 0.2u",
+            "h": "1h - 0.1u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.05u",
+                "minSize": "0.045u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.28,
+                "color": "brand:ink",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.17u",
+                "minSize": "0.09u",
+                "maxLines": 5,
+                "lineHeight": 0.94,
+                "letterSpacing": -0.01,
+                "color": "brand:ink",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.06u",
+                "minSize": "0.05u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.09u",
+                "minSize": "0.03u + 4px",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.02,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.05u",
+                "padY": "0.05u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.028u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:ink",
+                "transform": "none"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.04u",
+          "y": "0.06u",
+          "w": "0.32u",
+          "h": "0.32u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:primary",
+        "textColor": "brand:onPrimary",
+        "font": "brand:display",
+        "weight": 800,
+        "maxSize": "0.06u",
+        "rotation": 0
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "seam",
+          "name": "Seam rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.78w - 0.85u",
+            "y": "0.22h",
+            "w": "0.003u + 1px",
+            "h": "0.56h"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.6
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0w",
+          "y": "0h",
+          "w": "0.06w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.5,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0.06w + 0.03u",
+        "y": "0h",
+        "w": "0.14w + 0.36u",
+        "h": "1h",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.2w + 0.49u",
+            "y": "0h",
+            "w": "0.58w - 1.35u",
+            "h": "1h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.36u",
+                "minSize": "0.22u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.01,
+                "color": "brand:ink",
+                "accent": {
+                  "line": "last",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:surface"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.78w - 0.8u",
+            "y": "0h",
+            "w": "0.22w + 0.8u",
+            "h": "1h"
+          },
+          "align": "right",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.24u",
+                "minSize": "0.11u + 4.5px",
+                "maxLines": 1,
+                "lineHeight": 1.15,
+                "letterSpacing": 0.02,
+                "color": "brand:onAccent",
+                "transform": "none"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "pill",
+                "padX": "0.16u",
+                "padY": "0.04u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

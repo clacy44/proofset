@@ -1,0 +1,4534 @@
+{
+  "id": "ticket-stub",
+  "name": "Ticket Stub",
+  "description": "A surface page with a primary ticket card: a rounded photograph window on one side, a perforation of small holes with a notch at each end, and a stub that carries a light kicker, a heavy uppercase headline and an accent button, over two tilted cards behind it.",
+  "categories": [
+    "Single-product hero",
+    "Split image and text",
+    "Retail promotion",
+    "Horizontal display banner",
+    "Vertical display banner",
+    "Social media ad"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "back-b",
+          "name": "Stack card back-b",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0356w + 0.0643u",
+            "y": "-0.0011h + 0.5006u",
+            "w": "1.0712w - 0.1285u",
+            "h": "1.0021h - 0.5612u"
+          },
+          "points": [
+            {
+              "x": 0.8587,
+              "y": 0
+            },
+            {
+              "x": 0.9111,
+              "y": 0.0042
+            },
+            {
+              "x": 0.9335,
+              "y": 0.0148
+            },
+            {
+              "x": 1,
+              "y": 0.9826
+            },
+            {
+              "x": 0.9791,
+              "y": 0.9932
+            },
+            {
+              "x": 0.9273,
+              "y": 0.9978
+            },
+            {
+              "x": 0.1413,
+              "y": 1
+            },
+            {
+              "x": 0.0889,
+              "y": 0.9958
+            },
+            {
+              "x": 0.0665,
+              "y": 0.9852
+            },
+            {
+              "x": 0,
+              "y": 0.0174
+            },
+            {
+              "x": 0.0209,
+              "y": 0.0068
+            },
+            {
+              "x": 0.0727,
+              "y": 0.0022
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "back-a",
+          "name": "Stack card back-a",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.04w + 0.0648u",
+            "y": "-0.0012h + 0.5007u",
+            "w": "1.0801w - 0.1296u",
+            "h": "1.0024h - 0.5613u"
+          },
+          "points": [
+            {
+              "x": 0.9281,
+              "y": 0.0025
+            },
+            {
+              "x": 0.9794,
+              "y": 0.0071
+            },
+            {
+              "x": 1,
+              "y": 0.0177
+            },
+            {
+              "x": 0.9258,
+              "y": 0.9853
+            },
+            {
+              "x": 0.9035,
+              "y": 0.9958
+            },
+            {
+              "x": 0.8515,
+              "y": 1
+            },
+            {
+              "x": 0.0719,
+              "y": 0.9975
+            },
+            {
+              "x": 0.0206,
+              "y": 0.9929
+            },
+            {
+              "x": 0,
+              "y": 0.9823
+            },
+            {
+              "x": 0.0742,
+              "y": 0.0147
+            },
+            {
+              "x": 0.0965,
+              "y": 0.0042
+            },
+            {
+              "x": 0.1485,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "card",
+          "name": "Ticket card",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.5u",
+            "w": "1w - 0.12u",
+            "h": "1h - 0.56u"
+          },
+          "cornerRadius": "0.06u",
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "stub-frame",
+          "name": "Stub frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.075u",
+            "y": "0.4h + 0.336u",
+            "w": "1w - 0.15u",
+            "h": "0.6h - 0.431u"
+          },
+          "cornerRadius": "0.03u",
+          "stroke": {
+            "color": "brand:onPrimary",
+            "width": "0.003u"
+          },
+          "aboveHero": true,
+          "opacity": 1,
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "notch-a",
+          "name": "Notch left",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.015u",
+            "y": "0.4h + 0.231u",
+            "w": "0.09u",
+            "h": "0.09u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "notch-b",
+          "name": "Notch right",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.105u",
+            "y": "0.4h + 0.231u",
+            "w": "0.09u",
+            "h": "0.09u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-1",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0833w + 0.1335u",
+            "y": "0.4h + 0.262u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-2",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.25w + 0.0745u",
+            "y": "0.4h + 0.262u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-3",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.4167w + 0.0155u",
+            "y": "0.4h + 0.262u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-4",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5833w - 0.0435u",
+            "y": "0.4h + 0.262u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-5",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.75w - 0.1025u",
+            "y": "0.4h + 0.262u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-6",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.9167w - 0.1615u",
+            "y": "0.4h + 0.262u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bars-1",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.16u",
+            "y": "1h - 0.2u",
+            "w": "0.015u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-2",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.186u",
+            "y": "1h - 0.2u",
+            "w": "0.0075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-3",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.2045u",
+            "y": "1h - 0.2u",
+            "w": "0.0225u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-4",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.238u",
+            "y": "1h - 0.2u",
+            "w": "0.0075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-5",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.2565u",
+            "y": "1h - 0.2u",
+            "w": "0.0075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-6",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.275u",
+            "y": "1h - 0.2u",
+            "w": "0.015u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-7",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.301u",
+            "y": "1h - 0.2u",
+            "w": "0.0075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-8",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.3195u",
+            "y": "1h - 0.2u",
+            "w": "0.0225u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-9",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.353u",
+            "y": "1h - 0.2u",
+            "w": "0.015u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-10",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.379u",
+            "y": "1h - 0.2u",
+            "w": "0.0075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-11",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.3975u",
+            "y": "1h - 0.2u",
+            "w": "0.0075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-12",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.416u",
+            "y": "1h - 0.2u",
+            "w": "0.015u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.09u",
+          "y": "0.53u",
+          "w": "1w - 0.18u",
+          "h": "0.4h - 0.315u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1,
+        "mask": {
+          "shape": "rect",
+          "cornerRadius": 10
+        }
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.06u",
+        "w": "1w - 0.12u",
+        "h": "0.3u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.1u",
+            "y": "0.4h + 0.376u",
+            "w": "1w - 0.2u",
+            "h": "0.6h - 1.186u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 500,
+                "maxSize": "0.07u",
+                "minSize": "0.06u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.16,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.2u",
+                "minSize": "0.12u",
+                "maxLines": 6,
+                "lineHeight": 0.96,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.085u",
+                "minSize": "0.07u",
+                "maxLines": 5,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.07u",
+            "y": "1h - 0.8u",
+            "w": "1w - 0.14u",
+            "h": "0.2u"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.1u",
+                "minSize": "0.07u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0.014u",
+                "padX": "0.09u",
+                "padY": "0.055u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.1u",
+            "y": "1h - 0.56u",
+            "w": "1w - 0.2u",
+            "h": "0.35u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.065u",
+                "minSize": "0.06u",
+                "maxLines": 4,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "back-b",
+          "name": "Stack card back-b",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0147w + 0.0618u",
+            "y": "-0.0034h + 0.1704u",
+            "w": "1.0294w - 0.1235u",
+            "h": "1.0068h - 0.2308u"
+          },
+          "points": [
+            {
+              "x": 0.9121,
+              "y": 0
+            },
+            {
+              "x": 0.9536,
+              "y": 0.0084
+            },
+            {
+              "x": 0.9713,
+              "y": 0.0293
+            },
+            {
+              "x": 1,
+              "y": 0.9629
+            },
+            {
+              "x": 0.9836,
+              "y": 0.9841
+            },
+            {
+              "x": 0.9426,
+              "y": 0.9931
+            },
+            {
+              "x": 0.0879,
+              "y": 1
+            },
+            {
+              "x": 0.0464,
+              "y": 0.9916
+            },
+            {
+              "x": 0.0287,
+              "y": 0.9707
+            },
+            {
+              "x": 0,
+              "y": 0.0371
+            },
+            {
+              "x": 0.0164,
+              "y": 0.0159
+            },
+            {
+              "x": 0.0574,
+              "y": 0.0069
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "back-a",
+          "name": "Stack card back-a",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0163w + 0.062u",
+            "y": "-0.0038h + 0.1705u",
+            "w": "1.0327w - 0.1239u",
+            "h": "1.0075h - 0.2309u"
+          },
+          "points": [
+            {
+              "x": 0.9429,
+              "y": 0.0076
+            },
+            {
+              "x": 0.9837,
+              "y": 0.0167
+            },
+            {
+              "x": 1,
+              "y": 0.0379
+            },
+            {
+              "x": 0.9682,
+              "y": 0.9707
+            },
+            {
+              "x": 0.9505,
+              "y": 0.9916
+            },
+            {
+              "x": 0.9091,
+              "y": 1
+            },
+            {
+              "x": 0.0571,
+              "y": 0.9924
+            },
+            {
+              "x": 0.0163,
+              "y": 0.9833
+            },
+            {
+              "x": 0,
+              "y": 0.9621
+            },
+            {
+              "x": 0.0318,
+              "y": 0.0293
+            },
+            {
+              "x": 0.0495,
+              "y": 0.0084
+            },
+            {
+              "x": 0.0909,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "card",
+          "name": "Ticket card",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.17u",
+            "w": "1w - 0.12u",
+            "h": "1h - 0.23u"
+          },
+          "cornerRadius": "0.04u",
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "stub-frame",
+          "name": "Stub frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.086u",
+            "y": "0.38h + 0.0552u",
+            "w": "1w - 0.172u",
+            "h": "0.62h - 0.1412u"
+          },
+          "cornerRadius": "0.022u",
+          "stroke": {
+            "color": "brand:onPrimary",
+            "width": "0.003u"
+          },
+          "aboveHero": true,
+          "opacity": 1,
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "notch-a",
+          "name": "Notch left",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.028u",
+            "y": "0.38h - 0.0248u",
+            "w": "0.064u",
+            "h": "0.064u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "notch-b",
+          "name": "Notch right",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.38h - 0.0248u",
+            "w": "0.064u",
+            "h": "0.064u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-1",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0417w + 0.1223u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-2",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.125w + 0.0984u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-3",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2083w + 0.0745u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-4",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2917w + 0.0507u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-5",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.375w + 0.0268u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-6",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.4583w + 0.0029u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-7",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5417w - 0.0209u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-8",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.625w - 0.0448u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-9",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.7083w - 0.0687u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-10",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.7917w - 0.0925u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-11",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.875w - 0.1164u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-12",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.9583w - 0.1403u",
+            "y": "0.38h - 0.0018u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "wedge",
+          "name": "Stub wedge",
+          "shape": "polygon",
+          "box": {
+            "x": "0.086u",
+            "y": "1h - 0.266u",
+            "w": "1w - 0.172u",
+            "h": "0.18u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0.45
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "aboveHero": true,
+          "opacity": 0.6
+        },
+        {
+          "slot": "wedge-line",
+          "name": "Stub wedge line",
+          "shape": "polygon",
+          "box": {
+            "x": "0.086u",
+            "y": "1h - 0.266u",
+            "w": "1w - 0.172u",
+            "h": "0.18u"
+          },
+          "points": [
+            {
+              "x": 0,
+              "y": 0.45
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0.05
+            },
+            {
+              "x": 0,
+              "y": 0.5
+            }
+          ],
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.5
+        },
+        {
+          "slot": "bars-1",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.135u",
+            "y": "1h - 0.19u",
+            "w": "0.0072u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-2",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.148u",
+            "y": "1h - 0.19u",
+            "w": "0.0036u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-3",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.1574u",
+            "y": "1h - 0.19u",
+            "w": "0.0108u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-4",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.174u",
+            "y": "1h - 0.19u",
+            "w": "0.0036u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-5",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.1834u",
+            "y": "1h - 0.19u",
+            "w": "0.0036u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-6",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.1928u",
+            "y": "1h - 0.19u",
+            "w": "0.0072u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-7",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.2058u",
+            "y": "1h - 0.19u",
+            "w": "0.0036u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-8",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.2152u",
+            "y": "1h - 0.19u",
+            "w": "0.0108u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-9",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.2318u",
+            "y": "1h - 0.19u",
+            "w": "0.0072u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-10",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.2448u",
+            "y": "1h - 0.19u",
+            "w": "0.0036u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-11",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.2542u",
+            "y": "1h - 0.19u",
+            "w": "0.0036u",
+            "h": "0.055u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.08u",
+          "y": "0.19u",
+          "w": "1w - 0.16u",
+          "h": "0.38h - 0.2308u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.58,
+        "zoom": 1,
+        "mask": {
+          "shape": "rect",
+          "cornerRadius": 22
+        }
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.045u",
+        "w": "0.5w",
+        "h": "0.09u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.135u",
+            "y": "0.38h + 0.0772u",
+            "w": "1w - 0.27u",
+            "h": "0.62h - 0.3472u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 500,
+                "maxSize": "0.028u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.24,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.13u",
+                "minSize": "0.055u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 3,
+                "lineHeight": 1.28,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.04,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0.014u",
+                "padX": "0.04u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.018u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.08u + 1w - 0.16u - 0.17u - 0.016u",
+          "y": "0.19u + 0.016u",
+          "w": "0.17u",
+          "h": "0.17u",
+          "aspect": 1,
+          "anchor": "topRight"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "lean-1",
+          "name": "Lean mark 1",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.26u",
+            "y": "0.068u",
+            "w": "0.2u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.35,
+              "y": 0
+            },
+            {
+              "x": 0.57,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "lean-2",
+          "name": "Lean mark 2",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.26u",
+            "y": "0.068u",
+            "w": "0.2u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.565,
+              "y": 0
+            },
+            {
+              "x": 0.785,
+              "y": 0
+            },
+            {
+              "x": 0.435,
+              "y": 1
+            },
+            {
+              "x": 0.215,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "lean-3",
+          "name": "Lean mark 3",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.26u",
+            "y": "0.068u",
+            "w": "0.2u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.65,
+              "y": 1
+            },
+            {
+              "x": 0.43,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "back-b",
+          "name": "Stack card back-b",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0122w + 0.0615u",
+            "y": "-0.0097h + 0.1772u",
+            "w": "1.0244w - 0.1229u",
+            "h": "1.0195h - 0.2294u"
+          },
+          "points": [
+            {
+              "x": 0.9259,
+              "y": 0
+            },
+            {
+              "x": 0.9608,
+              "y": 0.0122
+            },
+            {
+              "x": 0.9759,
+              "y": 0.043
+            },
+            {
+              "x": 1,
+              "y": 0.9354
+            },
+            {
+              "x": 0.9866,
+              "y": 0.9669
+            },
+            {
+              "x": 0.9524,
+              "y": 0.9806
+            },
+            {
+              "x": 0.0741,
+              "y": 1
+            },
+            {
+              "x": 0.0392,
+              "y": 0.9878
+            },
+            {
+              "x": 0.0241,
+              "y": 0.957
+            },
+            {
+              "x": 0,
+              "y": 0.0646
+            },
+            {
+              "x": 0.0134,
+              "y": 0.0331
+            },
+            {
+              "x": 0.0476,
+              "y": 0.0194
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "back-a",
+          "name": "Stack card back-a",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0139w + 0.0617u",
+            "y": "-0.0111h + 0.1775u",
+            "w": "1.0278w - 0.1233u",
+            "h": "1.0222h - 0.23u"
+          },
+          "points": [
+            {
+              "x": 0.9527,
+              "y": 0.0221
+            },
+            {
+              "x": 0.9867,
+              "y": 0.0359
+            },
+            {
+              "x": 1,
+              "y": 0.0674
+            },
+            {
+              "x": 0.9725,
+              "y": 0.9572
+            },
+            {
+              "x": 0.9573,
+              "y": 0.988
+            },
+            {
+              "x": 0.9225,
+              "y": 1
+            },
+            {
+              "x": 0.0473,
+              "y": 0.9779
+            },
+            {
+              "x": 0.0133,
+              "y": 0.9641
+            },
+            {
+              "x": 0,
+              "y": 0.9326
+            },
+            {
+              "x": 0.0275,
+              "y": 0.0428
+            },
+            {
+              "x": 0.0427,
+              "y": 0.012
+            },
+            {
+              "x": 0.0775,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "card",
+          "name": "Ticket card",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.175u",
+            "w": "1w - 0.12u",
+            "h": "1h - 0.225u"
+          },
+          "cornerRadius": "0.04u",
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "stub-frame",
+          "name": "Stub frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.086u",
+            "y": "0.42h + 0.1555u",
+            "w": "1w - 0.172u",
+            "h": "0.58h - 0.2315u"
+          },
+          "cornerRadius": "0.022u",
+          "stroke": {
+            "color": "brand:onPrimary",
+            "width": "0.003u"
+          },
+          "aboveHero": true,
+          "opacity": 1,
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "notch-a",
+          "name": "Notch left",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.028u",
+            "y": "0.42h + 0.0905u",
+            "w": "0.064u",
+            "h": "0.064u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "notch-b",
+          "name": "Notch right",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.42h + 0.0905u",
+            "w": "0.064u",
+            "h": "0.064u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-1",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.0417w + 0.1223u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-2",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.125w + 0.0984u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-3",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2083w + 0.0745u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-4",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.2917w + 0.0507u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-5",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.375w + 0.0268u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-6",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.4583w + 0.0029u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-7",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.5417w - 0.0209u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-8",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.625w - 0.0448u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-9",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.7083w - 0.0687u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-10",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.7917w - 0.0925u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-11",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.875w - 0.1164u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-12",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.9583w - 0.1403u",
+            "y": "0.42h + 0.1135u",
+            "w": "0.018u",
+            "h": "0.018u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bars-1",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h - 0.0729u",
+            "w": "0.07u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-2",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h - 0.0599u",
+            "w": "0.07u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-3",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h - 0.0505u",
+            "w": "0.07u",
+            "h": "0.0108u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-4",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h - 0.0339u",
+            "w": "0.07u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-5",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h - 0.0245u",
+            "w": "0.07u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-6",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h - 0.0151u",
+            "w": "0.07u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-7",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h - 0.0021u",
+            "w": "0.07u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-8",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h + 0.0073u",
+            "w": "0.07u",
+            "h": "0.0108u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-9",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h + 0.024u",
+            "w": "0.07u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-10",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h + 0.0369u",
+            "w": "0.07u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-11",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.195u",
+            "y": "0.75h + 0.0464u",
+            "w": "0.07u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.08u",
+          "y": "0.195u",
+          "w": "1w - 0.16u",
+          "h": "0.42h - 0.1205u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.585,
+        "zoom": 1,
+        "mask": {
+          "shape": "rect",
+          "cornerRadius": 22
+        }
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.06u",
+        "w": "0.4w",
+        "h": "0.08u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.135u",
+            "y": "0.42h + 0.1775u",
+            "w": "1w - 0.375u",
+            "h": "0.58h - 0.3375u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 500,
+                "maxSize": "0.024u",
+                "minSize": "0.016u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.24,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.115u",
+                "minSize": "0.045u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.019u",
+                "maxLines": 4,
+                "lineHeight": 1.28,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.034u",
+                "minSize": "0.023u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.04,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0.014u",
+                "padX": "0.034u",
+                "padY": "0.02u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.135u",
+            "y": "1h - 0.155u",
+            "w": "1w - 0.375u",
+            "h": "0.05u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.096u",
+          "y": "0.211u",
+          "w": "0.16u",
+          "h": "0.16u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "lean-1",
+          "name": "Lean mark 1",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.26u",
+            "y": "0.072u",
+            "w": "0.2u",
+            "h": "0.062u"
+          },
+          "points": [
+            {
+              "x": 0.35,
+              "y": 0
+            },
+            {
+              "x": 0.57,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "lean-2",
+          "name": "Lean mark 2",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.26u",
+            "y": "0.072u",
+            "w": "0.2u",
+            "h": "0.062u"
+          },
+          "points": [
+            {
+              "x": 0.565,
+              "y": 0
+            },
+            {
+              "x": 0.785,
+              "y": 0
+            },
+            {
+              "x": 0.435,
+              "y": 1
+            },
+            {
+              "x": 0.215,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "lean-3",
+          "name": "Lean mark 3",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.26u",
+            "y": "0.072u",
+            "w": "0.2u",
+            "h": "0.062u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.65,
+              "y": 1
+            },
+            {
+              "x": 0.43,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "back-b",
+          "name": "Stack card back-b",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0107w + 0.0613u",
+            "y": "-0.0145h + 0.1638u",
+            "w": "1.0215w - 0.1226u",
+            "h": "1.0289h - 0.2275u"
+          },
+          "points": [
+            {
+              "x": 0.9349,
+              "y": 0
+            },
+            {
+              "x": 0.9653,
+              "y": 0.0133
+            },
+            {
+              "x": 0.9786,
+              "y": 0.0472
+            },
+            {
+              "x": 1,
+              "y": 0.9216
+            },
+            {
+              "x": 0.9884,
+              "y": 0.9563
+            },
+            {
+              "x": 0.9586,
+              "y": 0.9715
+            },
+            {
+              "x": 0.0651,
+              "y": 1
+            },
+            {
+              "x": 0.0347,
+              "y": 0.9867
+            },
+            {
+              "x": 0.0214,
+              "y": 0.9528
+            },
+            {
+              "x": 0,
+              "y": 0.0784
+            },
+            {
+              "x": 0.0116,
+              "y": 0.0437
+            },
+            {
+              "x": 0.0414,
+              "y": 0.0285
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "back-a",
+          "name": "Stack card back-a",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.012w + 0.0614u",
+            "y": "-0.0162h + 0.1642u",
+            "w": "1.0241w - 0.1229u",
+            "h": "1.0325h - 0.2284u"
+          },
+          "points": [
+            {
+              "x": 0.9589,
+              "y": 0.0319
+            },
+            {
+              "x": 0.9885,
+              "y": 0.0472
+            },
+            {
+              "x": 1,
+              "y": 0.0819
+            },
+            {
+              "x": 0.976,
+              "y": 0.9531
+            },
+            {
+              "x": 0.9626,
+              "y": 0.9869
+            },
+            {
+              "x": 0.9322,
+              "y": 1
+            },
+            {
+              "x": 0.0411,
+              "y": 0.9681
+            },
+            {
+              "x": 0.0115,
+              "y": 0.9528
+            },
+            {
+              "x": 0,
+              "y": 0.9181
+            },
+            {
+              "x": 0.024,
+              "y": 0.0469
+            },
+            {
+              "x": 0.0374,
+              "y": 0.0131
+            },
+            {
+              "x": 0.0678,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "card",
+          "name": "Ticket card",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.16u",
+            "w": "1w - 0.12u",
+            "h": "1h - 0.22u"
+          },
+          "cornerRadius": "0.04u",
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "stub-frame",
+          "name": "Stub frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.45w + 0.0604u",
+            "y": "0.186u",
+            "w": "0.55w - 0.1464u",
+            "h": "1h - 0.272u"
+          },
+          "cornerRadius": "0.022u",
+          "stroke": {
+            "color": "brand:onPrimary",
+            "width": "0.003u"
+          },
+          "aboveHero": true,
+          "opacity": 1,
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "notch-a",
+          "name": "Notch top",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.0196u",
+            "y": "0.126u",
+            "w": "0.068u",
+            "h": "0.068u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "notch-b",
+          "name": "Notch bottom",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w - 0.0196u",
+            "y": "1h - 0.094u",
+            "w": "0.068u",
+            "h": "0.068u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-1",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w + 0.0049u",
+            "y": "0.0714h + 0.2106u",
+            "w": "0.019u",
+            "h": "0.019u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-2",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w + 0.0049u",
+            "y": "0.2143h + 0.1539u",
+            "w": "0.019u",
+            "h": "0.019u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-3",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w + 0.0049u",
+            "y": "0.3571h + 0.0972u",
+            "w": "0.019u",
+            "h": "0.019u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-4",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w + 0.0049u",
+            "y": "0.5h + 0.0405u",
+            "w": "0.019u",
+            "h": "0.019u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-5",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w + 0.0049u",
+            "y": "0.6429h - 0.0162u",
+            "w": "0.019u",
+            "h": "0.019u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-6",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w + 0.0049u",
+            "y": "0.7857h - 0.0729u",
+            "w": "0.019u",
+            "h": "0.019u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-7",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.45w + 0.0049u",
+            "y": "0.9286h - 0.1296u",
+            "w": "0.019u",
+            "h": "0.019u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bars-1",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h - 0.0091u",
+            "w": "0.03u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-2",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0039u",
+            "w": "0.03u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-3",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0133u",
+            "w": "0.03u",
+            "h": "0.0108u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-4",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0299u",
+            "w": "0.03u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-5",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0393u",
+            "w": "0.03u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-6",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0487u",
+            "w": "0.03u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-7",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0617u",
+            "w": "0.03u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-8",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0711u",
+            "w": "0.03u",
+            "h": "0.0108u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-9",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.0877u",
+            "w": "0.03u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-10",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.1007u",
+            "w": "0.03u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-11",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.1101u",
+            "w": "0.03u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-12",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.1195u",
+            "w": "0.03u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-13",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.1325u",
+            "w": "0.03u",
+            "h": "0.0072u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-14",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.5h + 0.1455u",
+            "w": "0.03u",
+            "h": "0.0036u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.082u",
+          "y": "0.182u",
+          "w": "0.45w - 0.1176u",
+          "h": "1h - 0.264u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1.15,
+        "mask": {
+          "shape": "rect",
+          "cornerRadius": 22
+        }
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.06u",
+        "w": "0.34w",
+        "h": "0.09u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.45w + 0.0844u",
+            "y": "0.22u",
+            "w": "0.55w - 0.2194u",
+            "h": "1h - 0.47u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0u",
+              "style": {
+                "font": "brand:text",
+                "weight": 500,
+                "maxSize": "0.022u",
+                "minSize": "0.015u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.24,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.1u",
+                "minSize": "0.046u",
+                "maxLines": 5,
+                "lineHeight": 0.96,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 4,
+                "lineHeight": 1.28,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.04,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0.014u",
+                "padX": "0.02u",
+                "padY": "0.02u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.45w + 0.0844u",
+            "y": "1h - 0.245u",
+            "w": "0.55w - 0.1944u",
+            "h": "0.13u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.098u",
+          "y": "0.192u",
+          "w": "0.13u",
+          "h": "0.13u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "lean-1",
+          "name": "Lean mark 1",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.28u",
+            "y": "0.072u",
+            "w": "0.22u",
+            "h": "0.068u"
+          },
+          "points": [
+            {
+              "x": 0.35,
+              "y": 0
+            },
+            {
+              "x": 0.57,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:accent"
+          }
+        },
+        {
+          "slot": "lean-2",
+          "name": "Lean mark 2",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.28u",
+            "y": "0.072u",
+            "w": "0.22u",
+            "h": "0.068u"
+          },
+          "points": [
+            {
+              "x": 0.565,
+              "y": 0
+            },
+            {
+              "x": 0.785,
+              "y": 0
+            },
+            {
+              "x": 0.435,
+              "y": 1
+            },
+            {
+              "x": 0.215,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "lean-3",
+          "name": "Lean mark 3",
+          "shape": "polygon",
+          "box": {
+            "x": "1w - 0.28u",
+            "y": "0.072u",
+            "w": "0.22u",
+            "h": "0.068u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.65,
+              "y": 1
+            },
+            {
+              "x": 0.43,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "back-b",
+          "name": "Stack card back-b",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0036w + 0.0604u",
+            "y": "-0.0236h + 0.2061u",
+            "w": "1.0073w - 0.1209u",
+            "h": "1.0471h - 0.2722u"
+          },
+          "points": [
+            {
+              "x": 0.963,
+              "y": 0
+            },
+            {
+              "x": 0.9836,
+              "y": 0.0186
+            },
+            {
+              "x": 0.9925,
+              "y": 0.0654
+            },
+            {
+              "x": 1,
+              "y": 0.8866
+            },
+            {
+              "x": 0.9919,
+              "y": 0.9342
+            },
+            {
+              "x": 0.9717,
+              "y": 0.9548
+            },
+            {
+              "x": 0.037,
+              "y": 1
+            },
+            {
+              "x": 0.0164,
+              "y": 0.9814
+            },
+            {
+              "x": 0.0075,
+              "y": 0.9346
+            },
+            {
+              "x": 0,
+              "y": 0.1134
+            },
+            {
+              "x": 0.0081,
+              "y": 0.0658
+            },
+            {
+              "x": 0.0283,
+              "y": 0.0452
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 1
+        },
+        {
+          "slot": "back-a",
+          "name": "Stack card back-a",
+          "shape": "polygon",
+          "box": {
+            "x": "-0.0042w + 0.0605u",
+            "y": "-0.0275h + 0.2071u",
+            "w": "1.0085w - 0.121u",
+            "h": "1.0549h - 0.2743u"
+          },
+          "points": [
+            {
+              "x": 0.9718,
+              "y": 0.0523
+            },
+            {
+              "x": 0.992,
+              "y": 0.0729
+            },
+            {
+              "x": 1,
+              "y": 0.1203
+            },
+            {
+              "x": 0.9913,
+              "y": 0.9353
+            },
+            {
+              "x": 0.9824,
+              "y": 0.9817
+            },
+            {
+              "x": 0.9617,
+              "y": 1
+            },
+            {
+              "x": 0.0282,
+              "y": 0.9477
+            },
+            {
+              "x": 0.008,
+              "y": 0.9271
+            },
+            {
+              "x": 0,
+              "y": 0.8797
+            },
+            {
+              "x": 0.0087,
+              "y": 0.0647
+            },
+            {
+              "x": 0.0176,
+              "y": 0.0183
+            },
+            {
+              "x": 0.0383,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "card",
+          "name": "Ticket card",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.2u",
+            "w": "1w - 0.12u",
+            "h": "1h - 0.26u"
+          },
+          "cornerRadius": "0.045u",
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "stub-frame",
+          "name": "Stub frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.38w + 0.056u",
+            "y": "0.228u",
+            "w": "0.62w - 0.144u",
+            "h": "1h - 0.316u"
+          },
+          "cornerRadius": "0.024u",
+          "stroke": {
+            "color": "brand:onPrimary",
+            "width": "0.003u"
+          },
+          "aboveHero": true,
+          "opacity": 1,
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "notch-a",
+          "name": "Notch top",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.03u",
+            "y": "0.164u",
+            "w": "0.072u",
+            "h": "0.072u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "notch-b",
+          "name": "Notch bottom",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.03u",
+            "y": "1h - 0.096u",
+            "w": "0.072u",
+            "h": "0.072u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-1",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.0556h + 0.2588u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-2",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.1667h + 0.2091u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-3",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.2778h + 0.1594u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-4",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.3889h + 0.1097u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-5",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.5h + 0.06u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-6",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.6111h + 0.0103u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-7",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.7222h - 0.0394u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-8",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.8333h - 0.0891u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-9",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.38w - 0.004u",
+            "y": "0.9444h - 0.1388u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bars-1",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h - 0.0127u",
+            "w": "0.05u",
+            "h": "0.0076u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-2",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0009u",
+            "w": "0.05u",
+            "h": "0.0038u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-3",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0107u",
+            "w": "0.05u",
+            "h": "0.0114u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-4",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0281u",
+            "w": "0.05u",
+            "h": "0.0038u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-5",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0379u",
+            "w": "0.05u",
+            "h": "0.0038u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-6",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0477u",
+            "w": "0.05u",
+            "h": "0.0076u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-7",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0613u",
+            "w": "0.05u",
+            "h": "0.0038u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-8",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0711u",
+            "w": "0.05u",
+            "h": "0.0114u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-9",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.0885u",
+            "w": "0.05u",
+            "h": "0.0076u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-10",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.1021u",
+            "w": "0.05u",
+            "h": "0.0038u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-11",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.1119u",
+            "w": "0.05u",
+            "h": "0.0038u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-12",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.1217u",
+            "w": "0.05u",
+            "h": "0.0076u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-13",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.1353u",
+            "w": "0.05u",
+            "h": "0.0076u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-14",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.17u",
+            "y": "0.5h + 0.1489u",
+            "w": "0.05u",
+            "h": "0.0038u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.082u",
+          "y": "0.222u",
+          "w": "0.38w - 0.128u",
+          "h": "1h - 0.304u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1.15,
+        "mask": {
+          "shape": "rect",
+          "cornerRadius": 24
+        }
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.06u",
+        "w": "0.3w",
+        "h": "0.095u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.38w + 0.101u",
+            "y": "0.265u",
+            "w": "0.62w - 0.291u",
+            "h": "1h - 0.49u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 500,
+                "maxSize": "0.03u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.24,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.112u",
+                "minSize": "0.06u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.022u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.036u",
+                "minSize": "0.024u",
+                "maxLines": 3,
+                "lineHeight": 1.28,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.034u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.04u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.04,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0.014u",
+                "padX": "0.04u",
+                "padY": "0.024u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0.38w + 0.101u",
+            "y": "1h - 0.2u",
+            "w": "0.62w - 0.19u",
+            "h": "0.08u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.018u",
+                "minSize": "0.012u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.082u + 0.016u",
+          "y": "0.222u + 0.016u",
+          "w": "0.16u",
+          "h": "0.16u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.04u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "back-a",
+          "name": "Stack card back-a",
+          "shape": "polygon",
+          "box": {
+            "x": "0.199w + 0.3461u",
+            "y": "-0.0167h + 0.062u",
+            "w": "0.8019w - 0.4066u",
+            "h": "1.0335h - 0.124u"
+          },
+          "points": [
+            {
+              "x": 0.971,
+              "y": 0.0324
+            },
+            {
+              "x": 0.9916,
+              "y": 0.0615
+            },
+            {
+              "x": 1,
+              "y": 0.1302
+            },
+            {
+              "x": 0.9975,
+              "y": 0.9043
+            },
+            {
+              "x": 0.9887,
+              "y": 0.9724
+            },
+            {
+              "x": 0.9679,
+              "y": 1
+            },
+            {
+              "x": 0.029,
+              "y": 0.9676
+            },
+            {
+              "x": 0.0084,
+              "y": 0.9385
+            },
+            {
+              "x": 0,
+              "y": 0.8698
+            },
+            {
+              "x": 0.0025,
+              "y": 0.0957
+            },
+            {
+              "x": 0.0113,
+              "y": 0.0276
+            },
+            {
+              "x": 0.0321,
+              "y": 0
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          },
+          "opacity": 0.55
+        },
+        {
+          "slot": "card",
+          "name": "Ticket card",
+          "shape": "rect",
+          "box": {
+            "x": "0.2w + 0.3456u",
+            "y": "0.06u",
+            "w": "0.8w - 0.4056u",
+            "h": "1h - 0.12u"
+          },
+          "cornerRadius": "0.07u",
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "stub-frame",
+          "name": "Stub frame",
+          "shape": "rect",
+          "box": {
+            "x": "0.416w + 0.3061u",
+            "y": "0.11u",
+            "w": "0.584w - 0.4061u",
+            "h": "1h - 0.22u"
+          },
+          "cornerRadius": "0.04u",
+          "stroke": {
+            "color": "brand:onPrimary",
+            "width": "0.003u"
+          },
+          "aboveHero": true,
+          "opacity": 1,
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "notch-a",
+          "name": "Notch top",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.1761u",
+            "y": "0px",
+            "w": "0.12u",
+            "h": "0.12u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "notch-b",
+          "name": "Notch bottom",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.1761u",
+            "y": "1h - 0.12u",
+            "w": "0.12u",
+            "h": "0.12u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-1",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.2191u",
+            "y": "0.0833h + 0.163u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-2",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.2191u",
+            "y": "0.25h + 0.091u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-3",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.2191u",
+            "y": "0.4167h + 0.019u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-4",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.2191u",
+            "y": "0.5833h - 0.053u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-5",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.2191u",
+            "y": "0.75h - 0.125u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-6",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.416w + 0.2191u",
+            "y": "0.9167h - 0.197u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "bars-1",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h - 0.1308u",
+            "w": "0.07u",
+            "h": "0.017u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-2",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h - 0.1008u",
+            "w": "0.07u",
+            "h": "0.0085u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-3",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h - 0.0793u",
+            "w": "0.07u",
+            "h": "0.0255u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-4",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h - 0.0408u",
+            "w": "0.07u",
+            "h": "0.0085u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-5",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h - 0.0193u",
+            "w": "0.07u",
+            "h": "0.0085u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-6",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h + 0.0022u",
+            "w": "0.07u",
+            "h": "0.017u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-7",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h + 0.0322u",
+            "w": "0.07u",
+            "h": "0.0085u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-8",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h + 0.0537u",
+            "w": "0.07u",
+            "h": "0.0255u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-9",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h + 0.0922u",
+            "w": "0.07u",
+            "h": "0.017u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        },
+        {
+          "slot": "bars-10",
+          "name": "Barcode bar",
+          "shape": "rect",
+          "box": {
+            "x": "1w - 0.175u",
+            "y": "0.5h + 0.1223u",
+            "w": "0.07u",
+            "h": "0.0085u"
+          },
+          "fill": {
+            "color": "brand:onPrimary"
+          },
+          "aboveHero": true,
+          "opacity": 0.7
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.2w + 0.3806u",
+          "y": "0.095u",
+          "w": "0.216w - 0.2205u",
+          "h": "1h - 0.19u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1.15,
+        "mask": {
+          "shape": "rect",
+          "cornerRadius": 12
+        }
+      },
+      "logo": {
+        "x": "0.06u",
+        "y": "0.25u",
+        "w": "0.2w + 0.2556u",
+        "h": "0.5u",
+        "anchor": "left"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.416w + 0.3411u",
+            "y": "0.15u",
+            "w": "0.584w - 0.5511u",
+            "h": "1h - 0.27u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 500,
+                "maxSize": "0.07u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.2,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.036u",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.2u",
+                "minSize": "0.1u",
+                "maxLines": 3,
+                "lineHeight": 0.96,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.055u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.032u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.085u",
+                "minSize": "0.06u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.04,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0.014u",
+                "padX": "0.05u",
+                "padY": "0.032u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "gapBefore": "0.02u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.032u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "letterSpacing": 0,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "0.2w + 0.3966u",
+          "y": "0.111u",
+          "w": "0.26u",
+          "h": "0.26u",
+          "aspect": 1,
+          "anchor": "topLeft"
+        },
+        "shape": "circle",
+        "fill": "brand:accent",
+        "textColor": "brand:onAccent",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.05u",
+        "rotation": -8
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:surface",
+      "shapes": [
+        {
+          "slot": "card",
+          "name": "Ticket card",
+          "shape": "rect",
+          "box": {
+            "x": "0.08u",
+            "y": "0.1u",
+            "w": "1w - 1.11u - 66px",
+            "h": "1h - 0.2u"
+          },
+          "cornerRadius": "0.1u",
+          "fill": {
+            "color": "brand:primary"
+          }
+        },
+        {
+          "slot": "notch-a",
+          "name": "Notch top",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.18w - 0.15u",
+            "y": "0.025u",
+            "w": "0.15u",
+            "h": "0.15u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "notch-b",
+          "name": "Notch bottom",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.18w - 0.15u",
+            "y": "1h - 0.175u",
+            "w": "0.15u",
+            "h": "0.15u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-1",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.18w - 0.097u",
+            "y": "0.125h + 0.1993u",
+            "w": "0.044u",
+            "h": "0.044u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-2",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.18w - 0.097u",
+            "y": "0.375h + 0.0518u",
+            "w": "0.044u",
+            "h": "0.044u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-3",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.18w - 0.097u",
+            "y": "0.625h - 0.0957u",
+            "w": "0.044u",
+            "h": "0.044u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "perf-4",
+          "name": "Perforation dot",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.18w - 0.097u",
+            "y": "0.875h - 0.2433u",
+            "w": "0.044u",
+            "h": "0.044u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.13u",
+          "y": "0.15u",
+          "w": "0.18w - 0.3u",
+          "h": "1h - 0.3u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1.3,
+        "mask": {
+          "shape": "rect",
+          "cornerRadius": 5
+        }
+      },
+      "logo": {
+        "x": "1w - 0.98u - 66px",
+        "y": "0.04u",
+        "w": "0.9u + 66px",
+        "h": "0.4u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.18w + 0.025u",
+            "y": "0.1u",
+            "w": "0.82w - 1.155u - 66px",
+            "h": "1h - 0.2u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.32u",
+                "minSize": "0.2u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": -0.01,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "1w - 0.98u - 66px",
+            "y": "0.52u",
+            "w": "0.9u + 66px",
+            "h": "0.4u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.24u",
+                "minSize": "0.11u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.03,
+                "color": "brand:onAccent"
+              },
+              "cta": {
+                "fill": "brand:accent",
+                "textColor": "brand:onAccent",
+                "radius": "0.014u",
+                "padX": "0.2u",
+                "padY": "0.06u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

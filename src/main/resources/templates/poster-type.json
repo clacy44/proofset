@@ -1,0 +1,3970 @@
+{
+  "id": "poster-type",
+  "name": "Poster Type",
+  "description": "A deep primary page led by a huge uppercase headline under a masthead rule and a halftone screen, its first line in the accent; a hairline seam with a solid bar divides the words from the photograph, which runs to the edge below or beside them, and a square surface button and a burst badge finish it.",
+  "categories": [
+    "Retail promotion",
+    "Discount and sale announcement",
+    "Seasonal campaign"
+  ],
+  "layouts": {
+    "skyscraper": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "screen-1-1",
+          "name": "Halftone dot 1.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.4125u",
+            "y": "0.53h - 0.595u",
+            "w": "0.03u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-2",
+          "name": "Halftone dot 1.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.32u",
+            "y": "0.53h - 0.6025u",
+            "w": "0.045u",
+            "h": "0.045u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-3",
+          "name": "Halftone dot 1.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.2275u",
+            "y": "0.53h - 0.61u",
+            "w": "0.06u",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-4",
+          "name": "Halftone dot 1.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.53h - 0.6175u",
+            "w": "0.075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-1",
+          "name": "Halftone dot 2.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.4125u",
+            "y": "0.53h - 0.495u",
+            "w": "0.03u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-2",
+          "name": "Halftone dot 2.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.32u",
+            "y": "0.53h - 0.5025u",
+            "w": "0.045u",
+            "h": "0.045u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-3",
+          "name": "Halftone dot 2.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.2275u",
+            "y": "0.53h - 0.51u",
+            "w": "0.06u",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-4",
+          "name": "Halftone dot 2.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.53h - 0.5175u",
+            "w": "0.075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-1",
+          "name": "Halftone dot 3.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.4125u",
+            "y": "0.53h - 0.395u",
+            "w": "0.03u",
+            "h": "0.03u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-2",
+          "name": "Halftone dot 3.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.32u",
+            "y": "0.53h - 0.4025u",
+            "w": "0.045u",
+            "h": "0.045u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-3",
+          "name": "Halftone dot 3.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.2275u",
+            "y": "0.53h - 0.41u",
+            "w": "0.06u",
+            "h": "0.06u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-4",
+          "name": "Halftone dot 3.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.135u",
+            "y": "0.53h - 0.4175u",
+            "w": "0.075u",
+            "h": "0.075u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "masthead",
+          "name": "Masthead rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.1h",
+            "w": "1w - 0.12u",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.85
+        },
+        {
+          "slot": "seam",
+          "name": "Seam hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.53h",
+            "w": "1w",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "seam-bar",
+          "name": "Seam bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.53h - 0.02u",
+            "w": "0.3u",
+            "h": "0.04u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Foot hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.89h",
+            "w": "1w",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0px",
+          "y": "0.53h",
+          "w": "1w",
+          "h": "0.36h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.57,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "1w",
+        "h": "0.22u + 8px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.11h",
+            "w": "1w",
+            "h": "0.35h"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.08u",
+                "minSize": "0.075u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.08u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.24u",
+                "minSize": "0.14u",
+                "maxLines": 5,
+                "lineHeight": 0.96,
+                "letterSpacing": -0.01,
+                "color": "brand:onPrimary",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "first",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.06u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.095u",
+                "minSize": "0.085u",
+                "maxLines": 6,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0px",
+            "y": "0.53h - 0.36u",
+            "w": "1w",
+            "h": "0.32u"
+          },
+          "align": "center",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.1u",
+                "minSize": "0.085u",
+                "maxLines": 1,
+                "color": "brand:ink"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.08u",
+                "padY": "0.06u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0px",
+            "y": "0.89h",
+            "w": "1w",
+            "h": "0.11h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.065u",
+                "maxLines": 5,
+                "lineHeight": 1.25,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "tall": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "screen-1-1",
+          "name": "Halftone dot 1.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.0393u + 0.05h",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-2",
+          "name": "Halftone dot 1.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.0373u + 0.05h",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-3",
+          "name": "Halftone dot 1.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.0353u + 0.05h",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-4",
+          "name": "Halftone dot 1.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.0333u + 0.05h",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-5",
+          "name": "Halftone dot 1.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.0313u + 0.05h",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-1",
+          "name": "Halftone dot 2.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.0693u + 0.05h",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-2",
+          "name": "Halftone dot 2.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.0673u + 0.05h",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-3",
+          "name": "Halftone dot 2.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.0653u + 0.05h",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-4",
+          "name": "Halftone dot 2.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.0633u + 0.05h",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-5",
+          "name": "Halftone dot 2.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.0613u + 0.05h",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-1",
+          "name": "Halftone dot 3.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.0993u + 0.05h",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-2",
+          "name": "Halftone dot 3.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.0973u + 0.05h",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-3",
+          "name": "Halftone dot 3.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.0953u + 0.05h",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-4",
+          "name": "Halftone dot 3.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.0933u + 0.05h",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-5",
+          "name": "Halftone dot 3.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.0913u + 0.05h",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "masthead",
+          "name": "Masthead rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.14u + 0.05h",
+            "w": "1w - 0.12u",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.85
+        },
+        {
+          "slot": "seam",
+          "name": "Seam hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.6h",
+            "w": "1w",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "seam-bar",
+          "name": "Seam bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.6h - 0.008u",
+            "w": "0.14u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot",
+          "name": "Foot hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.96h - 0.14u",
+            "w": "1w",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "foot-hatch-1",
+          "name": "Foot hatch stripe 1",
+          "shape": "polygon",
+          "box": {
+            "x": "0.004w",
+            "y": "0.9668h - 0.1162u",
+            "w": "0.124w",
+            "h": "0.0228h + 0.0798u"
+          },
+          "points": [
+            {
+              "x": 0.58,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "foot-hatch-2",
+          "name": "Foot hatch stripe 2",
+          "shape": "polygon",
+          "box": {
+            "x": "0.1538w",
+            "y": "0.9668h - 0.1162u",
+            "w": "0.124w",
+            "h": "0.0228h + 0.0798u"
+          },
+          "points": [
+            {
+              "x": 0.58,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "foot-hatch-3",
+          "name": "Foot hatch stripe 3",
+          "shape": "polygon",
+          "box": {
+            "x": "0.3036w",
+            "y": "0.9668h - 0.1162u",
+            "w": "0.124w",
+            "h": "0.0228h + 0.0798u"
+          },
+          "points": [
+            {
+              "x": 0.58,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "foot-hatch-4",
+          "name": "Foot hatch stripe 4",
+          "shape": "polygon",
+          "box": {
+            "x": "0.4534w",
+            "y": "0.9668h - 0.1162u",
+            "w": "0.124w",
+            "h": "0.0228h + 0.0798u"
+          },
+          "points": [
+            {
+              "x": 0.58,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "foot-hatch-5",
+          "name": "Foot hatch stripe 5",
+          "shape": "polygon",
+          "box": {
+            "x": "0.6032w",
+            "y": "0.9668h - 0.1162u",
+            "w": "0.124w",
+            "h": "0.0228h + 0.0798u"
+          },
+          "points": [
+            {
+              "x": 0.58,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "foot-hatch-6",
+          "name": "Foot hatch stripe 6",
+          "shape": "polygon",
+          "box": {
+            "x": "0.753w",
+            "y": "0.9668h - 0.1162u",
+            "w": "0.124w",
+            "h": "0.0228h + 0.0798u"
+          },
+          "points": [
+            {
+              "x": 0.58,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "foot-hatch-7",
+          "name": "Foot hatch stripe 7",
+          "shape": "polygon",
+          "box": {
+            "x": "0.9028w",
+            "y": "0.9668h - 0.1162u",
+            "w": "0.124w",
+            "h": "0.0228h + 0.0798u"
+          },
+          "points": [
+            {
+              "x": 0.58,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.42,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "deck-hatch-1",
+          "name": "Deck hatch stripe 1",
+          "shape": "polygon",
+          "box": {
+            "x": "0.06u",
+            "y": "0.67h + 0.03u",
+            "w": "0.05u",
+            "h": "0.035h"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "deck-hatch-2",
+          "name": "Deck hatch stripe 2",
+          "shape": "polygon",
+          "box": {
+            "x": "0.086u",
+            "y": "0.67h + 0.03u",
+            "w": "0.05u",
+            "h": "0.035h"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "deck-hatch-3",
+          "name": "Deck hatch stripe 3",
+          "shape": "polygon",
+          "box": {
+            "x": "0.112u",
+            "y": "0.67h + 0.03u",
+            "w": "0.05u",
+            "h": "0.035h"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "deck-hatch-4",
+          "name": "Deck hatch stripe 4",
+          "shape": "polygon",
+          "box": {
+            "x": "0.138u",
+            "y": "0.67h + 0.03u",
+            "w": "0.05u",
+            "h": "0.035h"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "deck-hatch-5",
+          "name": "Deck hatch stripe 5",
+          "shape": "polygon",
+          "box": {
+            "x": "0.164u",
+            "y": "0.67h + 0.03u",
+            "w": "0.05u",
+            "h": "0.035h"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "deck-hatch-6",
+          "name": "Deck hatch stripe 6",
+          "shape": "polygon",
+          "box": {
+            "x": "0.19u",
+            "y": "0.67h + 0.03u",
+            "w": "0.05u",
+            "h": "0.035h"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.4w",
+          "y": "0.6h",
+          "w": "0.6w",
+          "h": "0.36h - 0.14u"
+        },
+        "focusX": 0.5,
+        "focusY": 0.57,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.45w",
+        "h": "0.09u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.1618u + 0.05h",
+            "w": "1w",
+            "h": "0.55h - 0.1618u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.026u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.15u",
+                "minSize": "0.07u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": -0.01,
+                "color": "brand:onPrimary",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "first",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.028u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "color": "brand:ink"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.03u",
+                "padY": "0.018u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "deck",
+          "box": {
+            "x": "0px",
+            "y": "0.6h + 0.05u",
+            "w": "0.36w",
+            "h": "0.07h - 0.032u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "subheadline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.022u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0px",
+            "y": "0.705h + 0.05u",
+            "w": "0.35w",
+            "h": "0.1h"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.018u",
+                "minSize": "0.014u",
+                "maxLines": 5,
+                "lineHeight": 1.25,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "1w - 0.23u",
+          "y": "0.6h + 0.04u",
+          "w": "0.17u",
+          "h": "0.17u",
+          "aspect": 1
+        },
+        "shape": "burst",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.032u",
+        "rotation": -10
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "portrait": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "screen-1-1",
+          "name": "Halftone dot 1.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.071u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-2",
+          "name": "Halftone dot 1.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.069u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-3",
+          "name": "Halftone dot 1.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.067u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-4",
+          "name": "Halftone dot 1.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.065u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-5",
+          "name": "Halftone dot 1.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.063u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-1",
+          "name": "Halftone dot 2.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.101u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-2",
+          "name": "Halftone dot 2.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.099u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-3",
+          "name": "Halftone dot 2.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.097u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-4",
+          "name": "Halftone dot 2.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.095u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-5",
+          "name": "Halftone dot 2.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.093u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-1",
+          "name": "Halftone dot 3.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.131u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-2",
+          "name": "Halftone dot 3.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.129u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-3",
+          "name": "Halftone dot 3.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.127u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-4",
+          "name": "Halftone dot 3.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.125u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-5",
+          "name": "Halftone dot 3.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.123u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "masthead",
+          "name": "Masthead rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.18u",
+            "w": "1w - 0.12u",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.85
+        },
+        {
+          "slot": "hatch-1",
+          "name": "Hatch stripe 1",
+          "shape": "polygon",
+          "box": {
+            "x": "0.06u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-2",
+          "name": "Hatch stripe 2",
+          "shape": "polygon",
+          "box": {
+            "x": "0.086u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-3",
+          "name": "Hatch stripe 3",
+          "shape": "polygon",
+          "box": {
+            "x": "0.112u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-4",
+          "name": "Hatch stripe 4",
+          "shape": "polygon",
+          "box": {
+            "x": "0.138u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-5",
+          "name": "Hatch stripe 5",
+          "shape": "polygon",
+          "box": {
+            "x": "0.164u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-6",
+          "name": "Hatch stripe 6",
+          "shape": "polygon",
+          "box": {
+            "x": "0.19u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-7",
+          "name": "Hatch stripe 7",
+          "shape": "polygon",
+          "box": {
+            "x": "0.216u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-8",
+          "name": "Hatch stripe 8",
+          "shape": "polygon",
+          "box": {
+            "x": "0.242u",
+            "y": "0.70h + 0.015u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "seam",
+          "name": "Seam hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.48h",
+            "w": "1w",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "seam-bar",
+          "name": "Seam bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.48h - 0.008u",
+            "w": "0.14u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.32w + 0.0556u",
+          "y": "0.48h",
+          "w": "0.68w - 0.0556u",
+          "h": "0.52h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.57,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.42w",
+        "h": "0.09u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.205u",
+            "w": "1w",
+            "h": "0.48h - 0.24u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.024u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.16u",
+                "minSize": "0.06u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": -0.01,
+                "color": "brand:onPrimary",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "first",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.028u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "color": "brand:ink"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.03u",
+                "padY": "0.018u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "deck",
+          "box": {
+            "x": "0px",
+            "y": "0.48h + 0.05u",
+            "w": "0.32w + 0.0056u",
+            "h": "0.24h - 0.05u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "subheadline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.022u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0px",
+            "y": "0.70h + 0.09u",
+            "w": "0.32w + 0.0056u",
+            "h": "0.30h - 0.09u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "1w - 0.21u",
+          "y": "0.48h + 0.04u",
+          "w": "0.15u",
+          "h": "0.15u",
+          "aspect": 1
+        },
+        "shape": "burst",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.03u",
+        "rotation": -10
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "square": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "screen-1-1",
+          "name": "Halftone dot 1.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.071u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-2",
+          "name": "Halftone dot 1.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.069u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-3",
+          "name": "Halftone dot 1.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.067u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-4",
+          "name": "Halftone dot 1.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.065u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-5",
+          "name": "Halftone dot 1.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.063u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-1",
+          "name": "Halftone dot 2.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.101u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-2",
+          "name": "Halftone dot 2.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.099u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-3",
+          "name": "Halftone dot 2.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.097u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-4",
+          "name": "Halftone dot 2.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.095u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-5",
+          "name": "Halftone dot 2.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.093u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-1",
+          "name": "Halftone dot 3.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.244u",
+            "y": "0.131u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-2",
+          "name": "Halftone dot 3.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.206u",
+            "y": "0.129u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-3",
+          "name": "Halftone dot 3.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.168u",
+            "y": "0.127u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-4",
+          "name": "Halftone dot 3.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.13u",
+            "y": "0.125u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-5",
+          "name": "Halftone dot 3.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "1w - 0.092u",
+            "y": "0.123u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "masthead",
+          "name": "Masthead rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.18u",
+            "w": "1w - 0.12u",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.85
+        },
+        {
+          "slot": "hatch-1",
+          "name": "Hatch stripe 1",
+          "shape": "polygon",
+          "box": {
+            "x": "0.06u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-2",
+          "name": "Hatch stripe 2",
+          "shape": "polygon",
+          "box": {
+            "x": "0.086u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-3",
+          "name": "Hatch stripe 3",
+          "shape": "polygon",
+          "box": {
+            "x": "0.112u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-4",
+          "name": "Hatch stripe 4",
+          "shape": "polygon",
+          "box": {
+            "x": "0.138u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-5",
+          "name": "Hatch stripe 5",
+          "shape": "polygon",
+          "box": {
+            "x": "0.164u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-6",
+          "name": "Hatch stripe 6",
+          "shape": "polygon",
+          "box": {
+            "x": "0.19u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-7",
+          "name": "Hatch stripe 7",
+          "shape": "polygon",
+          "box": {
+            "x": "0.216u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-8",
+          "name": "Hatch stripe 8",
+          "shape": "polygon",
+          "box": {
+            "x": "0.242u",
+            "y": "0.74h + 0.015u",
+            "w": "0.05u",
+            "h": "0.04u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "seam",
+          "name": "Seam hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0px",
+            "y": "0.6h",
+            "w": "1w",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "seam-bar",
+          "name": "Seam bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.6h - 0.008u",
+            "w": "0.14u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.32w + 0.1333u",
+          "y": "0.6h",
+          "w": "0.68w - 0.1333u",
+          "h": "0.4h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.57,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.42w",
+        "h": "0.09u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.205u",
+            "w": "1w",
+            "h": "0.6h - 0.24u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.024u",
+                "minSize": "0.018u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.15u",
+                "minSize": "0.06u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": -0.01,
+                "color": "brand:onPrimary",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "first",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.028u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "color": "brand:ink"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.03u",
+                "padY": "0.018u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "deck",
+          "box": {
+            "x": "0px",
+            "y": "0.6h + 0.05u",
+            "w": "0.32w + 0.0833u",
+            "h": "0.14h - 0.05u"
+          },
+          "align": "left",
+          "valign": "top",
+          "items": [
+            {
+              "slot": "subheadline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.03u",
+                "minSize": "0.022u",
+                "maxLines": 4,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0px",
+            "y": "0.74h + 0.06u",
+            "w": "0.32w + 0.0833u",
+            "h": "0.26h - 0.06u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.016u",
+                "minSize": "0.012u",
+                "maxLines": 3,
+                "lineHeight": 1.25,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "1w - 0.21u",
+          "y": "0.6h + 0.04u",
+          "w": "0.15u",
+          "h": "0.15u",
+          "aspect": 1
+        },
+        "shape": "burst",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.03u",
+        "rotation": -10
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "landscape": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "screen-1-1",
+          "name": "Halftone dot 1.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.244u",
+            "y": "0.071u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-2",
+          "name": "Halftone dot 1.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.206u",
+            "y": "0.069u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-1",
+          "name": "Hatch stripe 1",
+          "shape": "polygon",
+          "box": {
+            "x": "0.56w - 0.292u",
+            "y": "1h - 0.12u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-2",
+          "name": "Hatch stripe 2",
+          "shape": "polygon",
+          "box": {
+            "x": "0.56w - 0.266u",
+            "y": "1h - 0.12u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-3",
+          "name": "Hatch stripe 3",
+          "shape": "polygon",
+          "box": {
+            "x": "0.56w - 0.24u",
+            "y": "1h - 0.12u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-4",
+          "name": "Hatch stripe 4",
+          "shape": "polygon",
+          "box": {
+            "x": "0.56w - 0.214u",
+            "y": "1h - 0.12u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-5",
+          "name": "Hatch stripe 5",
+          "shape": "polygon",
+          "box": {
+            "x": "0.56w - 0.188u",
+            "y": "1h - 0.12u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-6",
+          "name": "Hatch stripe 6",
+          "shape": "polygon",
+          "box": {
+            "x": "0.56w - 0.162u",
+            "y": "1h - 0.12u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-7",
+          "name": "Hatch stripe 7",
+          "shape": "polygon",
+          "box": {
+            "x": "0.56w - 0.136u",
+            "y": "1h - 0.12u",
+            "w": "0.05u",
+            "h": "0.06u"
+          },
+          "points": [
+            {
+              "x": 0.78,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.22,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-3",
+          "name": "Halftone dot 1.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.168u",
+            "y": "0.067u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-4",
+          "name": "Halftone dot 1.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.13u",
+            "y": "0.065u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-5",
+          "name": "Halftone dot 1.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.092u",
+            "y": "0.063u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-1",
+          "name": "Halftone dot 2.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.244u",
+            "y": "0.101u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-2",
+          "name": "Halftone dot 2.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.206u",
+            "y": "0.099u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-3",
+          "name": "Halftone dot 2.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.168u",
+            "y": "0.097u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-4",
+          "name": "Halftone dot 2.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.13u",
+            "y": "0.095u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-5",
+          "name": "Halftone dot 2.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.092u",
+            "y": "0.093u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-1",
+          "name": "Halftone dot 3.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.244u",
+            "y": "0.131u",
+            "w": "0.008u",
+            "h": "0.008u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-2",
+          "name": "Halftone dot 3.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.206u",
+            "y": "0.129u",
+            "w": "0.012u",
+            "h": "0.012u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-3",
+          "name": "Halftone dot 3.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.168u",
+            "y": "0.127u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-4",
+          "name": "Halftone dot 3.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.13u",
+            "y": "0.125u",
+            "w": "0.02u",
+            "h": "0.02u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-5",
+          "name": "Halftone dot 3.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.56w - 0.092u",
+            "y": "0.123u",
+            "w": "0.024u",
+            "h": "0.024u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "masthead",
+          "name": "Masthead rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.19u",
+            "w": "0.56w - 0.12u",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.85
+        },
+        {
+          "slot": "seam",
+          "name": "Seam hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.56w",
+            "y": "0px",
+            "w": "0.0015u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "seam-bar",
+          "name": "Seam bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.56w - 0.006u",
+            "y": "0px",
+            "w": "0.012u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.56w",
+          "y": "0px",
+          "w": "0.44w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.3w",
+        "h": "0.1u",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.22u",
+            "w": "0.56w - 0.05u",
+            "h": "1h - 0.38u"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.026u",
+                "minSize": "0.02u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.035u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.13u",
+                "minSize": "0.06u",
+                "maxLines": 4,
+                "lineHeight": 0.96,
+                "letterSpacing": -0.01,
+                "color": "brand:onPrimary",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "first",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.026u",
+                "maxLines": 3,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.032u",
+                "minSize": "0.026u",
+                "maxLines": 1,
+                "color": "brand:ink"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.04u",
+                "padY": "0.022u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        },
+        {
+          "id": "legal",
+          "box": {
+            "x": "0px",
+            "y": "1h - 0.15u",
+            "w": "0.56w - 0.342u",
+            "h": "0.15u"
+          },
+          "align": "left",
+          "valign": "bottom",
+          "items": [
+            {
+              "slot": "legal",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.018u",
+                "minSize": "0.014u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "1w - 0.22u",
+          "y": "0.06u",
+          "w": "0.16u",
+          "h": "0.16u",
+          "aspect": 1
+        },
+        "shape": "burst",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.032u",
+        "rotation": -10
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "wide": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "screen-1-1",
+          "name": "Halftone dot 1.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.245u",
+            "y": "0.075u",
+            "w": "0.01u",
+            "h": "0.01u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-2",
+          "name": "Halftone dot 1.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.208u",
+            "y": "0.072u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-1",
+          "name": "Hatch stripe 1",
+          "shape": "polygon",
+          "box": {
+            "x": "0.66w - 0.38u",
+            "y": "1h - 0.18u",
+            "w": "0.08u",
+            "h": "0.12u"
+          },
+          "points": [
+            {
+              "x": 0.8,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.2,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-2",
+          "name": "Hatch stripe 2",
+          "shape": "polygon",
+          "box": {
+            "x": "0.66w - 0.34u",
+            "y": "1h - 0.18u",
+            "w": "0.08u",
+            "h": "0.12u"
+          },
+          "points": [
+            {
+              "x": 0.8,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.2,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-3",
+          "name": "Hatch stripe 3",
+          "shape": "polygon",
+          "box": {
+            "x": "0.66w - 0.3u",
+            "y": "1h - 0.18u",
+            "w": "0.08u",
+            "h": "0.12u"
+          },
+          "points": [
+            {
+              "x": 0.8,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.2,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-4",
+          "name": "Hatch stripe 4",
+          "shape": "polygon",
+          "box": {
+            "x": "0.66w - 0.26u",
+            "y": "1h - 0.18u",
+            "w": "0.08u",
+            "h": "0.12u"
+          },
+          "points": [
+            {
+              "x": 0.8,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.2,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-5",
+          "name": "Hatch stripe 5",
+          "shape": "polygon",
+          "box": {
+            "x": "0.66w - 0.22u",
+            "y": "1h - 0.18u",
+            "w": "0.08u",
+            "h": "0.12u"
+          },
+          "points": [
+            {
+              "x": 0.8,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.2,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "hatch-6",
+          "name": "Hatch stripe 6",
+          "shape": "polygon",
+          "box": {
+            "x": "0.66w - 0.18u",
+            "y": "1h - 0.18u",
+            "w": "0.08u",
+            "h": "0.12u"
+          },
+          "points": [
+            {
+              "x": 0.8,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 0.2,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-3",
+          "name": "Halftone dot 1.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.171u",
+            "y": "0.069u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-4",
+          "name": "Halftone dot 1.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.134u",
+            "y": "0.066u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-1-5",
+          "name": "Halftone dot 1.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.097u",
+            "y": "0.063u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-1",
+          "name": "Halftone dot 2.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.245u",
+            "y": "0.115u",
+            "w": "0.01u",
+            "h": "0.01u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-2",
+          "name": "Halftone dot 2.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.208u",
+            "y": "0.112u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-3",
+          "name": "Halftone dot 2.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.171u",
+            "y": "0.109u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-4",
+          "name": "Halftone dot 2.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.134u",
+            "y": "0.106u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-2-5",
+          "name": "Halftone dot 2.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.097u",
+            "y": "0.103u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-1",
+          "name": "Halftone dot 3.1",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.245u",
+            "y": "0.155u",
+            "w": "0.01u",
+            "h": "0.01u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-2",
+          "name": "Halftone dot 3.2",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.208u",
+            "y": "0.152u",
+            "w": "0.016u",
+            "h": "0.016u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-3",
+          "name": "Halftone dot 3.3",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.171u",
+            "y": "0.149u",
+            "w": "0.022u",
+            "h": "0.022u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-4",
+          "name": "Halftone dot 3.4",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.134u",
+            "y": "0.146u",
+            "w": "0.028u",
+            "h": "0.028u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "screen-3-5",
+          "name": "Halftone dot 3.5",
+          "shape": "ellipse",
+          "box": {
+            "x": "0.66w - 0.097u",
+            "y": "0.143u",
+            "w": "0.034u",
+            "h": "0.034u"
+          },
+          "fill": {
+            "color": "brand:secondary"
+          }
+        },
+        {
+          "slot": "masthead",
+          "name": "Masthead rule",
+          "shape": "rect",
+          "box": {
+            "x": "0.06u",
+            "y": "0.2556u",
+            "w": "0.66w - 0.12u",
+            "h": "0.0015u + 1px"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.85
+        },
+        {
+          "slot": "seam",
+          "name": "Seam hairline",
+          "shape": "rect",
+          "box": {
+            "x": "0.66w",
+            "y": "0px",
+            "w": "0.0015u + 1px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        },
+        {
+          "slot": "seam-bar",
+          "name": "Seam bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.66w - 0.012u",
+            "y": "0px",
+            "w": "0.024u",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.66w",
+          "y": "0px",
+          "w": "0.34w",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.1w + 0.4444u",
+        "h": "0.12u + 8px",
+        "anchor": "topLeft"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0px",
+            "y": "0.2867u + 2px",
+            "w": "0.66w - 0.06u",
+            "h": "1h - 0.3267u - 2px"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "eyebrow",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.06u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "lineHeight": 1.2,
+                "letterSpacing": 0.22,
+                "color": "brand:surface",
+                "transform": "uppercase"
+              }
+            },
+            {
+              "slot": "headline",
+              "gapBefore": "0.05u",
+              "style": {
+                "font": "brand:display",
+                "weight": 900,
+                "maxSize": "0.2u",
+                "minSize": "0.11u",
+                "maxLines": 2,
+                "lineHeight": 0.96,
+                "letterSpacing": -0.01,
+                "color": "brand:onPrimary",
+                "transform": "uppercase",
+                "accent": {
+                  "line": "first",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            },
+            {
+              "slot": "subheadline",
+              "gapBefore": "0.03u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.07u",
+                "minSize": "0.05u",
+                "maxLines": 2,
+                "lineHeight": 1.3,
+                "color": "brand:onPrimary"
+              }
+            },
+            {
+              "slot": "cta",
+              "gapBefore": "0.04u",
+              "style": {
+                "font": "brand:text",
+                "weight": 700,
+                "maxSize": "0.075u",
+                "minSize": "0.05u",
+                "maxLines": 1,
+                "color": "brand:ink"
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.08u",
+                "padY": "0.035u",
+                "icon": "arrow"
+              }
+            },
+            {
+              "slot": "legal",
+              "yields": false,
+              "gapBefore": "0.025u",
+              "style": {
+                "font": "brand:text",
+                "weight": 400,
+                "maxSize": "0.034u",
+                "minSize": "0.032u",
+                "maxLines": 2,
+                "lineHeight": 1.25,
+                "color": "brand:onPrimary"
+              }
+            }
+          ]
+        }
+      ],
+      "badge": {
+        "box": {
+          "x": "1w - 0.36u",
+          "y": "0.06u",
+          "w": "0.3u",
+          "h": "0.3u",
+          "aspect": 1
+        },
+        "shape": "burst",
+        "fill": "brand:surface",
+        "textColor": "brand:ink",
+        "font": "brand:text",
+        "weight": 800,
+        "maxSize": "0.07u",
+        "rotation": -10
+      },
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    },
+    "strip": {
+      "background": "brand:primary",
+      "shapes": [
+        {
+          "slot": "divider",
+          "name": "Logo divider",
+          "shape": "rect",
+          "box": {
+            "x": "0.03w + 1.735u",
+            "y": "0.2h",
+            "w": "1px",
+            "h": "0.6h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "opacity": 0.85
+        },
+        {
+          "slot": "seam-bar",
+          "name": "Seam bar",
+          "shape": "rect",
+          "box": {
+            "x": "0.88w + 0.55u",
+            "y": "0px",
+            "w": "6px",
+            "h": "1h"
+          },
+          "fill": {
+            "color": "brand:surface"
+          },
+          "aboveHero": true
+        }
+      ],
+      "hero": {
+        "box": {
+          "x": "0.88w + 0.55u",
+          "y": "0px",
+          "w": "0.12w - 0.55u",
+          "h": "1h"
+        },
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "zoom": 1
+      },
+      "logo": {
+        "x": "0px",
+        "y": "0px",
+        "w": "0.03w + 1.6333u",
+        "h": "1h",
+        "anchor": "center"
+      },
+      "stacks": [
+        {
+          "id": "main",
+          "box": {
+            "x": "0.03w + 1.7767u",
+            "y": "0h",
+            "w": "0.39w - 0.5367u",
+            "h": "1h"
+          },
+          "align": "left",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "headline",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:display",
+                "weight": 800,
+                "maxSize": "0.36u",
+                "minSize": "0.22u",
+                "maxLines": 3,
+                "lineHeight": 0.98,
+                "letterSpacing": -0.02,
+                "color": "brand:onPrimary",
+                "accent": {
+                  "line": "first",
+                  "colors": [
+                    "brand:accent",
+                    "brand:secondary"
+                  ],
+                  "on": "brand:primary"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "box": {
+            "x": "0.42w + 1.28u",
+            "y": "0px",
+            "w": "0.46w - 0.8u",
+            "h": "1h"
+          },
+          "align": "center",
+          "valign": "middle",
+          "items": [
+            {
+              "slot": "cta",
+              "gapBefore": "0px",
+              "style": {
+                "font": "brand:text",
+                "weight": 600,
+                "maxSize": "0.24u",
+                "minSize": "0.17u",
+                "maxLines": 1,
+                "color": "brand:ink",
+                "letterSpacing": -0.04
+              },
+              "cta": {
+                "fill": "brand:surface",
+                "textColor": "brand:ink",
+                "radius": "0px",
+                "padX": "0.2u",
+                "padY": "0.1u",
+                "icon": "arrow"
+              }
+            }
+          ]
+        }
+      ],
+      "dropOrder": [
+        "badge",
+        "subheadline",
+        "eyebrow",
+        "legal"
+      ]
+    }
+  }
+}

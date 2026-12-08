@@ -1,0 +1,823 @@
+{
+ "note": "Invented brands only. Fonts are the four the studio bundles (GET /api/fonts).",
+ "brands": [
+  {
+   "id": "ember-hill-coffee",
+   "name": "Ember Hill Coffee",
+   "mood": "speciality coffee roaster: warm, editorial",
+   "colors": {
+    "primary": "#3B2417",
+    "secondary": "#8A5A3B",
+    "surface": "#F4EBDD",
+    "ink": "#2A1A10",
+    "onAccent": "#2A1A10"
+   },
+   "textColor": "#F8F1E4",
+   "accentColor": "#D9822B",
+   "display": [
+    "Playfair Display",
+    700
+   ],
+   "text": [
+    "Inter",
+    500
+   ],
+   "imageStyle": "warm window light, wooden table, editorial still life, shallow depth of field, earthy tones",
+   "voice": "Calm, knowing and a little literary. Speaks like a good barista who has time for you.",
+   "tone": "Warm, unhurried, sensory",
+   "guidelines": "Generous margins. Serif headlines. Never use exclamation marks. Photograph coffee as a ritual, not as an energy product.",
+   "approvedMessaging": [
+    "Small-batch roasted",
+    "Roasted every Tuesday"
+   ],
+   "prohibited": [
+    "miracle",
+    "guaranteed"
+   ],
+   "prohibitedBy": {
+    "fr-FR": [
+     "miracle",
+     "garanti"
+    ]
+   },
+   "cta": {
+    "en": "Shop the roast",
+    "fr-FR": "Découvrir la torréfaction"
+   },
+   "legal": {
+    "en": "Ember Hill is a fictional brand.",
+    "fr-FR": "Ember Hill est une marque fictive."
+   },
+   "logo": {
+    "text": "Ember Hill",
+    "sub": "COFFEE ROASTERS",
+    "font": [
+     "Playfair Display",
+     700
+    ],
+    "color": "#3B2417",
+    "mark": "circle",
+    "markColor": "#D9822B"
+   },
+   "camp": {
+    "name": "Slow Mornings",
+    "market": {
+     "region": "France",
+     "locale": "fr-FR"
+    },
+    "audience": "City dwellers aged 28 to 45 who treat the morning cup as a ritual and read the label on the bag",
+    "message": "Slow mornings start here",
+    "translations": {
+     "fr-FR": "Les matins lents commencent ici"
+    },
+    "objective": "Introduce the autumn single-origin and the espresso blend to speciality coffee buyers.",
+    "direction": "Editorial and calm: a large serif headline, plenty of empty space, warm earth tones, the product treated like a still life.",
+    "products": [
+     {
+      "name": "Ember Light Roast Ethiopia Guji",
+      "description": "Single-origin whole beans in a matte kraft paper bag with a charcoal band, tasting notes of jasmine and peach"
+     },
+     {
+      "name": "Midnight Espresso Blend",
+      "description": "Dark roast espresso beans in a black matte tin with a copper lid, tasting notes of cocoa and toasted hazelnut"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "Small-batch roasted",
+      "subheadline": "Single-origin beans, roasted every Tuesday and shipped within 48 hours.",
+      "cta": "Shop the roast",
+      "legal": "Ember Hill is a fictional brand.",
+      "badge": [
+       "Roasted this week"
+      ]
+     },
+     "fr-FR": {
+      "eyebrow": "Torréfié en petites séries",
+      "subheadline": "Des grains de petite exploitation, torréfiés chaque mardi et expédiés sous 48 heures.",
+      "cta": "Découvrir la torréfaction",
+      "legal": "Ember Hill est une marque fictive.",
+      "badge": [
+       "Torréfié cette semaine"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "strideon",
+   "name": "Strideon",
+   "mood": "trail-running shoes: energetic, bold",
+   "colors": {
+    "primary": "#0B0B0F",
+    "secondary": "#3A3F4A",
+    "surface": "#F4F4F0",
+    "ink": "#0B0B0F",
+    "onAccent": "#0B0B0F"
+   },
+   "textColor": "#FFFFFF",
+   "accentColor": "#D7FF1F",
+   "display": [
+    "Oswald",
+    700
+   ],
+   "text": [
+    "Inter",
+    600
+   ],
+   "imageStyle": "dynamic low-angle shot on a mountain trail, high contrast, motion blur in the background, saturated colour",
+   "voice": "Short, punchy, direct. Talks like a training partner at the foot of a climb.",
+   "tone": "Energetic, bold, confident",
+   "guidelines": "Big uppercase headlines. Diagonal energy. Lime accent only for the call to action and one key word.",
+   "approvedMessaging": [
+    "Own the climb",
+    "Grip that holds"
+   ],
+   "prohibited": [
+    "guaranteed",
+    "injury-proof"
+   ],
+   "prohibitedBy": {
+    "de-DE": [
+     "garantiert",
+     "verletzungsfrei"
+    ]
+   },
+   "cta": {
+    "en": "Find your pair",
+    "de-DE": "Dein Paar finden"
+   },
+   "legal": {
+    "en": "Strideon is a fictional brand.",
+    "de-DE": "Strideon ist eine fiktive Marke."
+   },
+   "logo": {
+    "text": "STRIDEON",
+    "font": [
+     "Oswald",
+     700
+    ],
+    "color": "#0B0B0F",
+    "mark": "slash",
+    "markColor": "#D7FF1F"
+   },
+   "camp": {
+    "name": "Own the Climb",
+    "market": {
+     "region": "Germany",
+     "locale": "de-DE"
+    },
+    "audience": "Trail runners aged 20 to 40 who train on mountain paths before work",
+    "message": "Own the climb",
+    "translations": {
+     "de-DE": "Erobere den Anstieg"
+    },
+    "objective": "Launch the new season trail shoes to committed runners.",
+    "direction": "Loud and fast: huge condensed uppercase headline at an angle, high contrast, the shoe breaking out of the frame.",
+    "products": [
+     {
+      "name": "Ridgeline Trail Shoe",
+      "description": "Lightweight trail running shoe in neon lime and black with an aggressive lugged rubber sole"
+     },
+     {
+      "name": "Summit Pro High Trail Shoe",
+      "description": "Waterproof high-cut trail shoe in burnt orange and charcoal with a visible carbon plate in the midsole"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "New season",
+      "subheadline": "Grip that holds on wet rock and a ride built for the last kilometre.",
+      "cta": "Find your pair",
+      "legal": "Strideon is a fictional brand.",
+      "badge": [
+       "New 2027"
+      ]
+     },
+     "de-DE": {
+      "eyebrow": "Neue Saison",
+      "subheadline": "Halt auf nassem Fels und ein Laufgefühl für den letzten Kilometer.",
+      "cta": "Dein Paar finden",
+      "legal": "Strideon ist eine fiktive Marke.",
+      "badge": [
+       "Neu 2027"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "veil-lab",
+   "name": "Veil Lab",
+   "mood": "skincare serum: clean, clinical, pale",
+   "colors": {
+    "primary": "#2C4A5A",
+    "secondary": "#7FA3B5",
+    "surface": "#F5F8FA",
+    "ink": "#1D2B33",
+    "onAccent": "#0F2530"
+   },
+   "textColor": "#FFFFFF",
+   "accentColor": "#8CC6E0",
+   "display": [
+    "Inter",
+    600
+   ],
+   "text": [
+    "Inter",
+    400
+   ],
+   "imageStyle": "clinical white studio, soft diffused light, pale blue shadows, minimal, glass and water droplets",
+   "voice": "Precise, quiet and reassuring. Says what is in the bottle and nothing more.",
+   "tone": "Clean, clinical, calm",
+   "guidelines": "White space first. One sentence of copy per size. No claims about curing or treating. Light weights, wide tracking on small text.",
+   "approvedMessaging": [
+    "Dermatologist tested",
+    "Fragrance free"
+   ],
+   "prohibited": [
+    "cure",
+    "miracle",
+    "guaranteed"
+   ],
+   "prohibitedBy": {
+    "es-ES": [
+     "cura",
+     "milagro",
+     "garantizado"
+    ]
+   },
+   "cta": {
+    "en": "Discover the serum",
+    "es-ES": "Descubre el sérum"
+   },
+   "legal": {
+    "en": "Veil Lab is a fictional brand. Results vary.",
+    "es-ES": "Veil Lab es una marca ficticia. Los resultados pueden variar."
+   },
+   "logo": {
+    "text": "veil lab",
+    "font": [
+     "Inter",
+     600
+    ],
+    "color": "#2C4A5A",
+    "mark": "ring",
+    "markColor": "#8CC6E0"
+   },
+   "camp": {
+    "name": "Skin Simplified",
+    "market": {
+     "region": "Spain",
+     "locale": "es-ES"
+    },
+    "audience": "Adults aged 25 to 50 with sensitive skin who want a short, honest routine",
+    "message": "Skin, simplified",
+    "translations": {
+     "es-ES": "La piel, simplificada"
+    },
+    "objective": "Introduce two single-active serums to buyers who distrust long ingredient lists.",
+    "direction": "Pale, clinical and airy: tiny quiet headline, lots of white, thin lines, the bottle lit like a lab specimen.",
+    "products": [
+     {
+      "name": "Hyaluronic Barrier Serum",
+      "description": "30 ml frosted glass dropper bottle with a white cap, holding a clear water-like serum"
+     },
+     {
+      "name": "Vitamin C Brightening Serum",
+      "description": "30 ml amber-tinted glass dropper bottle with a white pipette, holding a pale yellow serum"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "Dermatologist tested",
+      "subheadline": "One active, one purpose, nothing you do not need.",
+      "cta": "Discover the serum",
+      "legal": "Veil Lab is a fictional brand. Results vary.",
+      "badge": [
+       "Fragrance free"
+      ]
+     },
+     "es-ES": {
+      "eyebrow": "Probado dermatológicamente",
+      "subheadline": "Un activo, un propósito y nada que no necesites.",
+      "cta": "Descubre el sérum",
+      "legal": "Veil Lab es una marca ficticia. Los resultados pueden variar.",
+      "badge": [
+       "Sin perfume"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "scorchline",
+   "name": "Scorchline",
+   "mood": "craft hot sauce: loud, dense",
+   "colors": {
+    "primary": "#B3001B",
+    "secondary": "#FFC400",
+    "surface": "#FFF1C9",
+    "ink": "#1A0A0A",
+    "onAccent": "#1A0A0A"
+   },
+   "textColor": "#FFFFFF",
+   "accentColor": "#FFC400",
+   "display": [
+    "Oswald",
+    700
+   ],
+   "text": [
+    "Inter",
+    800
+   ],
+   "imageStyle": "bold flat-lay, saturated red and yellow, dense pile of fresh chillies, hard flash light, comic energy",
+   "voice": "Loud, funny and a bit cocky. Every line sounds like it is shouted over a grill.",
+   "tone": "Loud, dense, playful",
+   "guidelines": "Fill the frame. Stacked headlines, flame shapes and stickers are welcome. Yellow on red, never pastel.",
+   "approvedMessaging": [
+    "Small batch, big heat",
+    "Fermented 30 days"
+   ],
+   "prohibited": [
+    "safe",
+    "harmless"
+   ],
+   "prohibitedBy": {
+    "pt-BR": [
+     "seguro",
+     "inofensivo"
+    ]
+   },
+   "cta": {
+    "en": "Grab a bottle",
+    "pt-BR": "Pegue sua garrafa"
+   },
+   "legal": {
+    "en": "Scorchline is a fictional brand. Handle with respect.",
+    "pt-BR": "A Scorchline é uma marca fictícia. Use com moderação."
+   },
+   "logo": {
+    "text": "SCORCHLINE",
+    "font": [
+     "Oswald",
+     700
+    ],
+    "color": "#B3001B",
+    "mark": "flame",
+    "markColor": "#FFC400"
+   },
+   "camp": {
+    "name": "Turn It Up",
+    "market": {
+     "region": "Brazil",
+     "locale": "pt-BR"
+    },
+    "audience": "Food lovers aged 22 to 45 who put hot sauce on everything and collect bottles",
+    "message": "Turn it up",
+    "translations": {
+     "pt-BR": "Aumente o fogo"
+    },
+    "objective": "Get two new small-batch sauces onto grill tables for the summer season.",
+    "direction": "Maximum noise: stacked uppercase headline, sticker badges, flame shapes, every inch of the frame busy.",
+    "products": [
+     {
+      "name": "Red Reaper Habanero",
+      "description": "5 oz glass bottle with a bright red label and a flame graphic, filled with thick red habanero sauce"
+     },
+     {
+      "name": "Smoky Chipotle Gold",
+      "description": "5 oz glass bottle with a yellow label and a black stripe, filled with smoky amber chipotle sauce"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "Small batch, big heat",
+      "subheadline": "Fermented chillies and nothing else to hide behind.",
+      "cta": "Grab a bottle",
+      "legal": "Scorchline is a fictional brand. Handle with respect.",
+      "badge": [
+       "Fermented 30 days"
+      ]
+     },
+     "pt-BR": {
+      "eyebrow": "Pequenos lotes, muito calor",
+      "subheadline": "Pimentas fermentadas e nada para esconder o sabor.",
+      "cta": "Pegue sua garrafa",
+      "legal": "A Scorchline é uma marca fictícia. Use com moderação.",
+      "badge": [
+       "Fermentado por 30 dias"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "happy-haystack",
+   "name": "Happy Haystack",
+   "mood": "oat drink: playful",
+   "colors": {
+    "primary": "#2E5BFF",
+    "secondary": "#FFB400",
+    "surface": "#FFF8E7",
+    "ink": "#1B2A6B",
+    "onAccent": "#1B2A6B"
+   },
+   "textColor": "#FFFFFF",
+   "accentColor": "#FF9EC4",
+   "display": [
+    "Outfit",
+    800
+   ],
+   "text": [
+    "Outfit",
+    500
+   ],
+   "imageStyle": "playful pastel set, paper cut-outs and hand-drawn doodles, bright daylight, cheerful shadows",
+   "voice": "Cheeky and kind. Jokes about oats, never about people.",
+   "tone": "Playful, friendly, lightly silly",
+   "guidelines": "Rounded shapes, hand-drawn squiggles, big friendly headlines. One joke per ad, not two.",
+   "approvedMessaging": [
+    "Plant powered",
+    "Dairy free"
+   ],
+   "prohibited": [
+    "milk alternative substitute",
+    "healthier than"
+   ],
+   "prohibitedBy": {
+    "nl-NL": [
+     "gezonder dan"
+    ]
+   },
+   "cta": {
+    "en": "Pour some",
+    "nl-NL": "Schenk maar in"
+   },
+   "legal": {
+    "en": "Happy Haystack is a fictional brand.",
+    "nl-NL": "Happy Haystack is een fictief merk."
+   },
+   "logo": {
+    "text": "happy haystack",
+    "font": [
+     "Outfit",
+     800
+    ],
+    "color": "#2E5BFF",
+    "mark": "sun",
+    "markColor": "#FFB400"
+   },
+   "camp": {
+    "name": "Oats But Fun",
+    "market": {
+     "region": "Netherlands",
+     "locale": "nl-NL"
+    },
+    "audience": "Young families and students aged 18 to 40 who drink oat drinks in coffee and cereal",
+    "message": "Oats, but make it fun",
+    "translations": {
+     "nl-NL": "Haver, maar dan leuk"
+    },
+    "objective": "Make the oat drink range feel like the friendly choice on a crowded dairy shelf.",
+    "direction": "Playful and round: bouncy rounded headline, paper cut-out shapes, hand-drawn squiggles, bright pastels.",
+    "products": [
+     {
+      "name": "Original Oat Drink",
+      "description": "1 litre carton in cream with blue hand-drawn oat stalks and a smiling sun"
+     },
+     {
+      "name": "Chocolate Oat Drink",
+      "description": "1 litre carton in chocolate brown with pink swirls and a cartoon oat character"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "Plant powered",
+      "subheadline": "Creamy, a little cheeky and good in everything from coffee to cereal.",
+      "cta": "Pour some",
+      "legal": "Happy Haystack is a fictional brand.",
+      "badge": [
+       "Dairy free"
+      ]
+     },
+     "nl-NL": {
+      "eyebrow": "Plantaardig",
+      "subheadline": "Romig, een beetje brutaal en lekker in alles, van koffie tot ontbijtgranen.",
+      "cta": "Schenk maar in",
+      "legal": "Happy Haystack is een fictief merk.",
+      "badge": [
+       "Zuivelvrij"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "arcvelo",
+   "name": "Arcvelo",
+   "mood": "electric bicycle: technical, dark",
+   "colors": {
+    "primary": "#0E1116",
+    "secondary": "#3A4552",
+    "surface": "#E7EAEE",
+    "ink": "#0E1116",
+    "onAccent": "#04141A"
+   },
+   "textColor": "#FFFFFF",
+   "accentColor": "#00D1FF",
+   "display": [
+    "Oswald",
+    600
+   ],
+   "text": [
+    "Inter",
+    500
+   ],
+   "imageStyle": "moody dusk city street, rim light on matte black metal, dark background with cyan reflections, cinematic",
+   "voice": "Engineer-precise and understated. Numbers over adjectives.",
+   "tone": "Technical, dark, assured",
+   "guidelines": "Dark grounds, cyan only for data and the call to action. Show specs as small tabular lines. No lifestyle clichés.",
+   "approvedMessaging": [
+    "120 km range",
+    "Belt drive"
+   ],
+   "prohibited": [
+    "unlimited range",
+    "maintenance free"
+   ],
+   "prohibitedBy": {
+    "sv-SE": [
+     "obegränsad räckvidd",
+     "underhållsfri"
+    ]
+   },
+   "cta": {
+    "en": "Book a test ride",
+    "sv-SE": "Boka provtur"
+   },
+   "legal": {
+    "en": "Arcvelo is a fictional brand. Range depends on rider and terrain.",
+    "sv-SE": "Arcvelo är ett fiktivt varumärke. Räckvidden beror på cyklist och terräng."
+   },
+   "logo": {
+    "text": "ARCVELO",
+    "font": [
+     "Oswald",
+     600
+    ],
+    "color": "#0E1116",
+    "mark": "arc",
+    "markColor": "#00D1FF"
+   },
+   "camp": {
+    "name": "Quiet Power",
+    "market": {
+     "region": "Sweden",
+     "locale": "sv-SE"
+    },
+    "audience": "Urban commuters aged 28 to 55 who ride all year and care about components",
+    "message": "Go further, make no noise",
+    "translations": {
+     "sv-SE": "Åk längre utan ett ljud"
+    },
+    "objective": "Drive test rides of two electric bikes in the spring.",
+    "direction": "Dark and technical: near-black ground, a thin cyan accent line, spec callouts in small type, the bike lit from the rim.",
+    "products": [
+     {
+      "name": "Arcvelo A7 Commuter",
+      "description": "Matte black electric commuter bicycle with a battery hidden in the frame and a carbon belt drive"
+     },
+     {
+      "name": "Arcvelo X9 Gravel",
+      "description": "Dark graphite electric gravel bike with wide tyres, a suspension fork and an integrated front light"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "Electric, engineered",
+      "subheadline": "Torque-sensing motor, 120 km range and a frame that hides the battery.",
+      "cta": "Book a test ride",
+      "legal": "Arcvelo is a fictional brand. Range depends on rider and terrain.",
+      "badge": [
+       "120 km range"
+      ]
+     },
+     "sv-SE": {
+      "eyebrow": "Eldrivet, konstruerat",
+      "subheadline": "Momentkännande motor, 120 km räckvidd och en ram som döljer batteriet.",
+      "cta": "Boka provtur",
+      "legal": "Arcvelo är ett fiktivt varumärke. Räckvidden beror på cyklist och terräng.",
+      "badge": [
+       "120 km räckvidd"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "maison-orvane",
+   "name": "Maison Orvane",
+   "mood": "perfume: luxury, serif",
+   "colors": {
+    "primary": "#1A1424",
+    "secondary": "#6B5B7A",
+    "surface": "#F2EBE0",
+    "ink": "#1A1424",
+    "onAccent": "#1A1424"
+   },
+   "textColor": "#F7F1E6",
+   "accentColor": "#C9A24B",
+   "display": [
+    "Playfair Display",
+    400
+   ],
+   "text": [
+    "Inter",
+    400
+   ],
+   "imageStyle": "black glass reflections, gold highlights, dramatic single spotlight, luxury still life, deep shadows",
+   "voice": "Hushed and certain. Speaks in short, elegant sentences.",
+   "tone": "Luxurious, restrained, sensual",
+   "guidelines": "Centred layouts. Light serif headlines, small spaced capitals for the rest. Gold only as a thin detail. Never more than six words of headline.",
+   "approvedMessaging": [
+    "Composed in Grasse",
+    "Eau de Parfum"
+   ],
+   "prohibited": [
+    "cheap",
+    "discount"
+   ],
+   "prohibitedBy": {
+    "it-IT": [
+     "economico",
+     "sconto"
+    ]
+   },
+   "cta": {
+    "en": "Discover the fragrance",
+    "it-IT": "Scopri la fragranza"
+   },
+   "legal": {
+    "en": "Maison Orvane is a fictional house.",
+    "it-IT": "Maison Orvane è una maison fittizia."
+   },
+   "logo": {
+    "text": "MAISON ORVANE",
+    "font": [
+     "Playfair Display",
+     400
+    ],
+    "color": "#1A1424",
+    "mark": "diamond",
+    "markColor": "#C9A24B"
+   },
+   "camp": {
+    "name": "Wear the Evening",
+    "market": {
+     "region": "Italy",
+     "locale": "it-IT"
+    },
+    "audience": "Fragrance lovers aged 30 to 60 who buy gifts and signature scents in department stores",
+    "message": "Wear the evening",
+    "translations": {
+     "it-IT": "Indossa la sera"
+    },
+    "objective": "Present the two evening fragrances for the gifting season.",
+    "direction": "Luxurious and still: centred composition, a light serif headline in small capitals, deep dark ground, one thin gold line.",
+    "products": [
+     {
+      "name": "Nuit Orvane Eau de Parfum",
+      "description": "50 ml faceted glass perfume bottle with a gold cap and deep violet liquid, beside a black gift box"
+     },
+     {
+      "name": "Aube Orvane Eau de Parfum",
+      "description": "50 ml clear rectangular glass perfume bottle with a pale gold cap, beside a pearl-white gift box"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "Eau de Parfum",
+      "subheadline": "Bergamot, iris and warm amber, composed in Grasse.",
+      "cta": "Discover the fragrance",
+      "legal": "Maison Orvane is a fictional house.",
+      "badge": [
+       "Limited edition"
+      ]
+     },
+     "it-IT": {
+      "eyebrow": "Eau de Parfum",
+      "subheadline": "Bergamotto, iris e ambra calda, composto a Grasse.",
+      "cta": "Scopri la fragranza",
+      "legal": "Maison Orvane è una maison fittizia.",
+      "badge": [
+       "Edizione limitata"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "zoomy-loops",
+   "name": "Zoomy Loops",
+   "mood": "children's cereal: bright",
+   "colors": {
+    "primary": "#E0245E",
+    "secondary": "#FFD23F",
+    "surface": "#FFF4D6",
+    "ink": "#3A1D6E",
+    "onAccent": "#3A1D6E"
+   },
+   "textColor": "#FFFFFF",
+   "accentColor": "#3DD6A5",
+   "display": [
+    "Outfit",
+    800
+   ],
+   "text": [
+    "Outfit",
+    700
+   ],
+   "imageStyle": "bright candy colours, splashes of milk, flying confetti, high key lighting, toy-like look",
+   "voice": "Excited and simple, written for parents to read aloud. Short words, lots of fun.",
+   "tone": "Bright, silly, upbeat",
+   "guidelines": "Big round letters, tilted headlines, stars and confetti. Always show the cereal as colourful and crunchy. Mention whole grain once.",
+   "approvedMessaging": [
+    "Whole grain",
+    "Crunchy in milk"
+   ],
+   "prohibited": [
+    "healthy",
+    "diet"
+   ],
+   "prohibitedBy": {
+    "pt-PT": [
+     "saudável",
+     "dieta"
+    ]
+   },
+   "cta": {
+    "en": "Blast off",
+    "pt-PT": "Experimenta já"
+   },
+   "legal": {
+    "en": "Zoomy Loops is a fictional brand. Part of a balanced breakfast.",
+    "pt-PT": "A Zoomy Loops é uma marca fictícia. Parte de um pequeno-almoço equilibrado."
+   },
+   "logo": {
+    "text": "Zoomy Loops",
+    "font": [
+     "Outfit",
+     800
+    ],
+    "color": "#E0245E",
+    "mark": "star",
+    "markColor": "#FFD23F"
+   },
+   "camp": {
+    "name": "Breakfast Blast-Off",
+    "market": {
+     "region": "Portugal",
+     "locale": "pt-PT"
+    },
+    "audience": "Parents of children aged 4 to 10 who choose the cereal together on a weekday shopping trip",
+    "message": "Breakfast blast-off!",
+    "translations": {
+     "pt-PT": "Pequeno-almoço em órbita!"
+    },
+    "objective": "Win the kids cereal shelf with two new flavours.",
+    "direction": "Bright and bouncy: huge tilted rounded headline, confetti and stars, saturated candy colours, the box big in the frame.",
+    "products": [
+     {
+      "name": "Zoomy Loops Fruity",
+      "description": "500 g cereal box with a rainbow ring graphic and a smiling comet mascot, showing colourful fruit loops"
+     },
+     {
+      "name": "Choco Comets",
+      "description": "450 g purple cereal box with chocolate star cereal pieces and a cartoon rocket"
+     }
+    ],
+    "copy": {
+     "en": {
+      "eyebrow": "Now with more crunch",
+      "subheadline": "Whole grain loops in fruity colours that stay crunchy in milk.",
+      "cta": "Blast off",
+      "legal": "Zoomy Loops is a fictional brand. Part of a balanced breakfast.",
+      "badge": [
+       "Whole grain"
+      ]
+     },
+     "pt-PT": {
+      "eyebrow": "Agora ainda mais estaladiço",
+      "subheadline": "Anéis de cereais integrais com sabores de fruta que ficam estaladiços no leite.",
+      "cta": "Experimenta já",
+      "legal": "A Zoomy Loops é uma marca fictícia. Parte de um pequeno-almoço equilibrado.",
+      "badge": [
+       "Cereais integrais"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
