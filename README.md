@@ -2,7 +2,7 @@
 
 A Windows desktop app that turns a creative brief and a brand kit into checked, localized ad creatives. A language model designs them; the program proves each design fits and reads at every size.
 
-Run it on Windows with JDK 21 or newer and Node 20.19 or newer: build the page with npm, then `.\gradlew.bat proofset` (see [Run it](#run-it)).
+The quickest way to run it: download the Windows build from the [Releases page](https://github.com/clacy44/proofset/releases), unzip it and start `Proofset.exe`. To build it yourself you need Windows with JDK 21 or newer and Node 20.19 or newer: build the page with npm, then `.\gradlew.bat proofset` (see [Run it](#run-it)).
 
 ## What it is
 
@@ -51,6 +51,10 @@ The assignment, and where each part is:
 | Bonus: logging or reporting | A review for every creative, a job history in the **Campaign file** tab, `manifest.json` in every export, and the server log: `src/main/kotlin/studio/ServerLog.kt` |
 
 ## Run it
+
+### Download
+
+A built app is attached to each release on the [Releases page](https://github.com/clacy44/proofset/releases), as `Proofset-<version>-windows-x64.zip`. Unzip it anywhere and start `Proofset.exe`. It needs 64-bit Windows with the WebView2 Runtime (Windows 11 includes it) and nothing else: the app carries its own Java runtime, and no Node is needed. The app is not signed, so Windows may show "Windows protected your PC" at the first start; choose **More info**, then **Run anyway**. The rest of this section is about building the app from the source.
 
 ### What must be on the machine
 
