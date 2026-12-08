@@ -11,6 +11,7 @@ Every family is licensed under the SIL Open Font License 1.1; the licence text o
 | Outfit | 500, 700, 800 | https://github.com/Outfitio/Outfit-Fonts/tree/main/fonts/ttf (`Outfit-{Medium,Bold,ExtraBold}.ttf`), licence https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt |
 | Oswald | 500, 600, 700 | https://github.com/googlefonts/OswaldFont/tree/main/fonts/ttf (`Oswald-{Medium,SemiBold,Bold}.ttf`), licence https://github.com/googlefonts/OswaldFont/blob/main/OFL.txt |
 | Playfair Display | 400, 700, 900 | instanced from the Google Fonts variable file https://github.com/google/fonts/blob/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf, licence https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt |
+| Kaushan Script | 400 | https://github.com/google/fonts/tree/main/ofl/kaushanscript (`KaushanScript-Regular.ttf`, a static file), licence `OFL.txt` of that folder; the face of the headline of the script type set (`PlanTypeSet.kt`) |
 
 ## How Playfair Display was instanced
 

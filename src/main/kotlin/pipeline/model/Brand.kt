@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.document.FontRef
 import io.github.clacy44.creative.pipeline.document.LogoVariant
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.format.formatProblems
+import io.github.clacy44.creative.pipeline.render.brandFamilies
 import io.github.clacy44.creative.pipeline.render.bundledFonts
 import java.awt.Color
 import java.awt.Font
@@ -174,7 +175,7 @@ private fun paletteProblems(colors: BrandColors?): List<InputProblem> {
  */
 private fun typographyProblems(typography: Typography?): List<InputProblem> {
     typography ?: return emptyList()
-    val families = bundledFonts().families()
+    val families = bundledFonts().brandFamilies()
     return listOf("display" to typography.display, "text" to typography.text).mapNotNull { (role, face) ->
         val family = families.firstOrNull { it.family.equals(face.family, ignoreCase = true) }
         val message = when {

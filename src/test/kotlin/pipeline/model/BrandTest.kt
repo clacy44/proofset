@@ -263,6 +263,13 @@ class BrandTest {
     }
 
     @Test
+    fun `the bundled script face is not a face a brand may name, and the message lists the four that it may`() {
+        val brand = goodBrand.copy(typography = Typography(FontRef("Kaushan Script", 400), FontRef("Outfit", 500)))
+        val problem = problemsOf(writeKit(brand)).single()
+        assertEquals("typography.display family \"Kaushan Script\" is not a bundled font; use one of Inter, Outfit, Oswald, Playfair Display", problem)
+    }
+
+    @Test
     fun `a typography weight the family does not have is rejected, listing the weights`() {
         val brand = goodBrand.copy(typography = Typography(FontRef("Outfit", 800), FontRef("Outfit", 450)))
         val problem = problemsOf(writeKit(brand)).single()

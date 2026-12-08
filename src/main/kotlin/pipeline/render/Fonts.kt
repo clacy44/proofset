@@ -12,6 +12,12 @@ internal const val FALLBACK_FAMILY = "Inter"
 /** The family a brand.json without typography registers its own font file under. */
 const val BRAND_FAMILY = "brand"
 
+/** The bundled brush-script face that only the headline of the script type set (PlanTypeSet.kt) is set in; a brand's typography never names it. */
+internal const val SCRIPT_FAMILY = "Kaushan Script"
+
+/** The bundled families a brand's typography may name: every family but the script face, whose letters and metrics fit a headline and not the body of a layout. */
+fun FontRegistry.brandFamilies(): List<FontFamilyInfo> = families().filter { it.family != SCRIPT_FAMILY }
+
 /** The registered fonts: bundled families plus, in the studio, a brand's own file as family "brand". */
 class FontRegistry {
     private class Entry(val weight: Int, val italic: Boolean, val font: Font)
