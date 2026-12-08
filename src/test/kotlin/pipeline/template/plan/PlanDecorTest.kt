@@ -5,6 +5,8 @@ import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
+import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
@@ -173,9 +175,11 @@ class PlanDecorTest {
             // A band 6 cells wide whose area is high enough for the angle in this shape.
             val rows = bandRows(6, shape).coerceAtLeast(2)
             val plan = basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.BAND_UP, Area(6, 0, 6, rows), Role.ACCENT, 100, true))) }
-            val formats = builtInFormats().filter { aspectClassOf(it) == shape }
-            val nominal = angleOf(plan, formats.first(), 0, 1)
-            assertEquals(18.0, nominal, 0.5, "${shape.word} nominal format ${formats.first().name}")
+            val formats = builtInFormats().filter { layoutClassOf(it) == shape }
+            // The design's angle is the one of the nominal artboard (nominalAspect: the width over the height of the shape's first preset), built as a size of its own with no safe area.
+            val first = builtInFormats().first { aspectClassOf(it) == shape }
+            val nominal = angleOf(plan, customFormat(first.width, first.height), 0, 1)
+            assertEquals(18.0, nominal, 0.5, "${shape.word} nominal format ${first.name}")
             val spread = formats.map { it.name to angleOf(plan, it, 0, 1) }
             println("ANGLE SPREAD ${shape.word} (area 6 by $rows): " + spread.joinToString { "${it.first} ${"%.2f".format(it.second)}" })
         }
@@ -186,7 +190,8 @@ class PlanDecorTest {
         for (shape in planShapes) {
             val rows = 2
             val plan = basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.CORNER_TOP_LEFT, Area(6, 0, 3, rows), Role.ACCENT, 100, true))) }
-            val nominal = builtInFormats().first { aspectClassOf(it) == shape }
+            val first = builtInFormats().first { aspectClassOf(it) == shape }
+            val nominal = customFormat(first.width, first.height)
             val r = 3 * nominalAspect(shape) * Math.tan(Math.toRadians(18.0)) / rows
             // The long edge runs from the point on the top edge to the point on the left edge; every area here is wide enough for the angle (r is at most 1).
             assertTrue(r <= 1.0, "${shape.word}: r=$r")
@@ -519,7 +524,7 @@ class PlanDecorTest {
     fun `on a built document the three arcs share a centre within half a pixel and their widths are in the ratio 100 to 72 to 44, in every size of every shape`() {
         for (shape in planShapes) {
             val plan = basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.ARCS, Area(6, 0, 6, 2), Role.ACCENT, 100, true))) }
-            for (format in builtInFormats().filter { aspectClassOf(it) == shape }) {
+            for (format in builtInFormats().filter { layoutClassOf(it) == shape }) {
                 val built = assertIs<Built>(buildDocument(compiled(plan), format, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
                 val layers = built.document.layers.filterIsInstance<ShapeLayer>().filter { it.slot?.startsWith("panel-1") == true }
                 assertEquals(3, layers.size, "${shape.word} ${format.name}")

@@ -4,6 +4,8 @@ import io.github.clacy44.creative.pipeline.document.Crop
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
+import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.ImageSource
@@ -214,7 +216,8 @@ class PlanPictureTest {
     @Test
     fun `the window guide of each shape equals a brute-force sweep of every window from 2 to 12 cells each way, worked out from the cover maths on paper`() {
         for (shape in planShapes) {
-            val artboards = builtInFormats().filter { aspectClassOf(it) == shape }.map { it.width.toDouble() / it.height }
+            // A size with a safe area of its own is laid out at its virtual frame (StoryFrame.kt), so its cells are those of that frame.
+            val artboards = builtInFormats().filter { layoutClassOf(it) == shape }.map { layoutFormatOf(it).let { f -> f.width.toDouble() / f.height } }
             val subject = assertNotNull(packShot.subject)
             val keeps = mutableListOf<Double>()
             for (w in 2..GRID) for (h in 2..GRID) {
@@ -290,9 +293,9 @@ class PlanPictureTest {
         assertEquals(
             listOf(
                 "product 1: skyscraper: $rule 1.40 and 4.50.",
-                "product 1: tall: $rule 0.56 and 2.25.",
+                "product 1: tall: $rule 0.56 and 2.50.",
                 "product 2: skyscraper: $rule 2.67 and 4.50.",
-                "product 2: tall: $rule 1.10 and 2.25.",
+                "product 2: tall: $rule 1.10 and 2.50.",
             ),
             sentences,
         )
@@ -404,13 +407,13 @@ class PlanPictureTest {
             logo = BoxSpec("0.05w", "0.01h", "0.4w", "0.05h", anchor = io.github.clacy44.creative.pipeline.template.Anchor.TOP_LEFT),
             stacks = tall.stacks.map { it.copy(box = BoxSpec("0.05w", "0.22h", "0.9w", "0.38h")) },
         )))
-        val formats = builtInFormats().filter { aspectClassOf(it) == AspectClass.TALL }
+        val formats = builtInFormats().filter { layoutClassOf(it) == AspectClass.TALL }
         val measured = measurePictureRules(crowded, formats, migasolCopy, migasol.tokens, exampleFonts, emptyList())
         assertEquals(formats.size, measured.bands.size, "the crowded layout builds in every tall size")
         assertTrue(measured.bands.all { it.share >= PICTURE_MAX_EMPTY_BAND }, measured.bands.map { it.share }.toString())
         for (pictures in listOf(emptyList(), packPictures(), listOf(LabelledFacts("product 1", "hero/syrup", measurePicture(read(SCENE_FILE)))))) {
             val sentence = problems(crowded, pictures, formats).single { "hold only colour" in it }
-            assertTrue(sentence.startsWith("tall layout (Vertical story 1080x1920): rows "), sentence)
+            assertTrue(sentence.startsWith("tall layout (Half-page 300x600): rows "), sentence)
             assertTrue("hold only colour, " in sentence && "% of the height; put the picture, the words or a shape in them, or make what is next to them larger" in sentence, sentence)
         }
     }
@@ -456,7 +459,7 @@ class PlanPictureTest {
         assertEquals(emptyList(), checkPlan(readPlan(PROBLEM_FILES[1])), "the checks that ran this morning let it through")
         val found = planProblems(PROBLEM_FILES[1])
         assertEquals(
-            "tall picture (Vertical story 1080x1920): the product is cut at the bottom (25% of its height is out of view); make the window taller",
+            "tall picture (Half-page 300x600): the product is cut at the bottom (20% of its height is out of view); make the window taller",
             found.single { it.startsWith("tall picture") },
         )
         assertTrue(found.any { it.startsWith("portrait picture") && "is cut at the bottom" in it }, found.toString())
@@ -466,10 +469,10 @@ class PlanPictureTest {
     fun `the arch layout with a three-row picture is refused as cut and as drawn too small in the tall shape, and its emptiest band is a quarter of the artboard, below the third that is refused`() {
         assertEquals(emptyList(), checkPlan(readPlan(PROBLEM_FILES[2])), "the checks that ran this morning let it through")
         val found = planProblems(PROBLEM_FILES[2])
-        assertTrue(found.any { it.startsWith("tall picture") && "is cut at the bottom (10% of its height" in it }, found.toString())
+        assertTrue(found.any { it.startsWith("tall picture") && "is cut at the bottom (3% of its height" in it }, found.toString())
         // The window draws the carton at 23.2 percent of the artboard: below the old floor of 25 for the tall shape and above the floor of 20 that stands now.
         val tallDrawn = measurePictureRules(compiled(readPlan(PROBLEM_FILES[2])), builtInFormats(), migasolCopy, migasol.tokens, exampleFonts, packPictures()).heroes
-            .single { it.shape == AspectClass.TALL && "1080x1920" in it.where }.size
+            .single { it.shape == AspectClass.TALL && "300x600" in it.where }.size
         assertEquals(0.232, tallDrawn, 0.001)
         assertTrue(found.none { "is drawn at" in it }, found.toString())
         val bands = measurePictureRules(compiled(readPlan(PROBLEM_FILES[2])), builtInFormats(), migasolCopy, migasol.tokens, exampleFonts, packPictures()).bands

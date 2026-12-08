@@ -5,6 +5,8 @@ import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
+import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.BrandTokens
@@ -240,11 +242,15 @@ private enum class Frame(val phrase: String, val mask: PictureMask) {
  * [frame]: the cells are twelfths of each size's own width and height, so a narrow size of the shape gets a narrow window, as the compiler lays it.
  */
 private fun cellWindows(formats: List<Format>, shape: AspectClass, cols: Int, rows: Int, frame: Frame): List<HeroWindow> =
-    formats.filter { aspectClassOf(it) == shape }.map { format ->
-        val width = format.width.toDouble()
-        val height = format.height.toDouble()
-        val artboard = Box(0.0, 0.0, width, height)
-        val area = Box((GRID - cols) / 2.0 * width / GRID, (GRID - rows) / 2.0 * height / GRID, cols * width / GRID, rows * height / GRID)
+    formats.filter { layoutClassOf(it) == shape }.map { format ->
+        // The cells are twelfths of the size the layout is built at: the whole size, or the virtual frame of one with a safe area of its own, set below the band the apps cover.
+        val built = layoutFormatOf(format)
+        val width = built.width.toDouble()
+        val height = built.height.toDouble()
+        // The measures read the window against the part of the artboard the layout is built for, which is the virtual frame for a size with a safe area of its own.
+        val shiftY = (format.safeArea?.top ?: 0.0).takeIf { built !== format } ?: 0.0
+        val artboard = Box(0.0, shiftY, width, height)
+        val area = Box((GRID - cols) / 2.0 * width / GRID, shiftY + (GRID - rows) / 2.0 * height / GRID, cols * width / GRID, rows * height / GRID)
         // A circle window is the largest square that fits in its area, in the middle of it, as the compiler lays it (PlanCompiler.kt).
         val side = min(area.width, area.height)
         val window = if (frame == Frame.CIRCLE) Box(area.x + (area.width - side) / 2, area.y + (area.height - side) / 2, side, side) else area

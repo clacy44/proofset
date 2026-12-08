@@ -95,15 +95,19 @@ class PlanAccentTest {
     }
 
     @Test
-    fun `the only keys anywhere in a plan that may be left out are the headline accent and the type set, and the digest of the example plan is the one it had before`() {
-        assertEquals(listOf("$.headlineAccent", "$.typeSet"), optionalPaths(LayoutPlan.serializer().descriptor, "$"))
+    fun `the only keys anywhere in a plan that may be left out are the tone of each picture, the straddle of each button, the headline accent, the type set and the banners with their three choices, and the digest of the example plan is the one it had before`() {
+        assertEquals(
+            planShapes.flatMap { listOf("$.layouts." + it.word + ".picture.tone", "$.layouts." + it.word + ".button.straddle") } + listOf("$.headlineAccent", "$.typeSet", "$.banners") +
+                listOf("wide", "strip").flatMap { shape -> listOf("$.banners.$shape") + listOf("familyDecor", "button", "badge").map { "$.banners.$shape.$it" } },
+            optionalPaths(LayoutPlan.serializer().descriptor, "$"),
+        )
         assertEquals("de0bbdb62830e1a2f543c1432bf9b84b84847b520fd59ff8d35531bd2fe43769", planDigest(examplePlan))
     }
 
     @Test
     fun `the schema lists the headline accent as a property that is not required, with its three words, and so does the schema the provider is sent`() {
         val schema = planSchema
-        assertEquals(listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet"), schema.getValue("properties").jsonObject.keys.toList())
+        assertEquals(listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"), schema.getValue("properties").jsonObject.keys.toList())
         assertEquals(listOf("name", "idea", "type", "layouts"), schema.getValue("required").jsonArray.map { it.jsonPrimitive.content })
         val accent = schema.getValue("properties").jsonObject.getValue("headlineAccent").jsonObject
         assertEquals(listOf("none", "firstLine", "lastLine"), accent.getValue("enum").jsonArray.map { it.jsonPrimitive.content })

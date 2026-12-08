@@ -3,10 +3,12 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.frameOf
+import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.template.moveInside
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -26,7 +28,7 @@ private val shapeEnds: Map<AspectClass, List<Pair<Int, Int>>> = mapOf(
 )
 
 internal fun sizesOf(shape: AspectClass): List<Format> =
-    builtInFormats().filter { aspectClassOf(it) == shape } + shapeEnds.getValue(shape).map { (w, h) -> customFormat(w, h) }
+    builtInFormats().filter { layoutClassOf(it) == shape } + shapeEnds.getValue(shape).map { (w, h) -> customFormat(w, h) }
 
 /** The cells a logo of every family, shape, corner and size takes; see [logoCells]. */
 private val logoRegions: Map<Triple<PlanType, AspectClass, PlanLogo>, Area> by lazy {
@@ -42,7 +44,7 @@ private val logoRegions: Map<Triple<PlanType, AspectClass, PlanLogo>, Area> by l
                 var y0 = GRID
                 var y1 = 0
                 for (format in sizes) {
-                    val frame = frameOf(format)
+                    val frame = frameOf(layoutFormatOf(format))
                     // The engine shrinks the box to the logo's own shape inside it, at the side of its corner, so the box holds every logo.
                     val box = moveInside(frame.box(spec, aspect = null), frame.safe, null, spec.anchor)
                     x0 = min(x0, floor(box.x / frame.width * GRID + CELL_TOLERANCE).toInt())

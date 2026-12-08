@@ -50,8 +50,9 @@ class PlanCompilerTest {
             val base = assertNotNull(builtInTemplate(plan.type.name.lowercase()))
             val template = compiled(plan)
             // The family's own layout, drawn in the plan's landscape colours when they are not the family's (PlanBannerTest); the family's object itself otherwise.
-            assertEquals(bannerLayout(base.layouts.getValue(AspectClass.WIDE), plan.layouts.landscape), template.layouts.getValue(AspectClass.WIDE), file)
-            assertEquals(bannerLayout(base.layouts.getValue(AspectClass.STRIP), plan.layouts.landscape), template.layouts.getValue(AspectClass.STRIP), file)
+            // Both carry the picture share the compiler writes (BannerShare.kt) and nothing else is different.
+            assertOwnWithPicture(bannerLayout(base.layouts.getValue(AspectClass.WIDE), plan.layouts.landscape), template.layouts.getValue(AspectClass.WIDE), file)
+            assertOwnWithPicture(bannerLayout(base.layouts.getValue(AspectClass.STRIP), plan.layouts.landscape), template.layouts.getValue(AspectClass.STRIP), file)
             assertEquals(base.categories, template.categories)
         }
     }
@@ -190,13 +191,13 @@ class PlanCompilerTest {
         fun headline(size: HeadlineSize, eyebrow: EyebrowCase) = compiled(basePlan.withShape(AspectClass.SQUARE) { it.copy(text = it.text.copy(size = size, eyebrow = eyebrow)) })
             .layouts.getValue(AspectClass.SQUARE).stacks.first().items
         val regular = headline(HeadlineSize.REGULAR, EyebrowCase.UPPER)
-        assertEquals("0.105u", regular.first { it.slot == "headline" }.style.maxSize)
+        assertEquals("0.12075u", regular.first { it.slot == "headline" }.style.maxSize)
         assertEquals(TextTransform.UPPERCASE, regular.first { it.slot == "eyebrow" }.style.transform)
         val small = headline(HeadlineSize.SMALL, EyebrowCase.AS_WRITTEN)
-        assertEquals("0.08925u", small.first { it.slot == "headline" }.style.maxSize)
+        assertEquals("0.105u", small.first { it.slot == "headline" }.style.maxSize)
         assertEquals("0.0425u", small.first { it.slot == "headline" }.style.minSize)
         assertEquals(TextTransform.NONE, small.first { it.slot == "eyebrow" }.style.transform)
-        assertEquals("0.12075u", headline(HeadlineSize.LARGE, EyebrowCase.UPPER).first { it.slot == "headline" }.style.maxSize)
+        assertEquals("0.1365u", headline(HeadlineSize.LARGE, EyebrowCase.UPPER).first { it.slot == "headline" }.style.maxSize)
     }
 
     @Test

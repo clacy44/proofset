@@ -20,6 +20,9 @@ import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
+import io.github.clacy44.creative.pipeline.template.layoutArtboardOf
+import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.BrandTokens
@@ -269,7 +272,7 @@ internal fun nominalAspect(shape: AspectClass): Double = builtInFormats().first 
 fun windowGuide(facts: PictureFacts, shape: AspectClass, formats: List<Format> = builtInFormats()): ClosedFloatingPointRange<Double>? {
     if (!facts.measured) return null
     val subject = facts.subject ?: return null
-    val aspects = formats.filter { aspectClassOf(it) == shape }.map { it.width.toDouble() / it.height }.ifEmpty { listOf(nominalAspect(shape)) }
+    val aspects = formats.filter { layoutClassOf(it) == shape }.map { layoutFormatOf(it).let { f -> f.width.toDouble() / f.height } }.ifEmpty { listOf(nominalAspect(shape)) }
     val keeps = (2..GRID).flatMap { w -> (2..GRID).map { h -> w to h } }.filter { (w, h) ->
         aspects.all { aspect ->
             val window = Box(0.0, 0.0, w * aspect, h.toDouble())
@@ -378,6 +381,8 @@ internal class Measured(
  * under its centre ([buttonMeasures]) is found too, and so is a line drawn after a panel the words sit on that runs across it ([wordsLineMeasures], [PICTURE_MAX_WORDS_LINE]).
  * A filled decoration with straight sides with less than [PICTURE_MIN_ON_ARTBOARD] of itself on the artboard is found too, for every picture kind and with no picture ([cutMeasures]).
  * One sentence per shape and kind (and picture), naming the first size that fails and what to change; at most [MAX_PICTURE_PROBLEMS].
+ * When [content] holds the product alone over a backdrop the document has a Product layer, and the product is measured where the engine draws it ([HeroWindow.product]), not
+ * where it stood in its photograph; for one photograph the product is where the photograph and the crop put it.
  */
 fun pictureProblems(
     template: Template, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
@@ -432,10 +437,10 @@ internal fun measurePictureRules(
     val cuts = mutableListOf<CutMeasure>()
     val slivers = mutableListOf<SliverMeasure>()
     val wordsLines = mutableListOf<WordsLineMeasure>()
-    for (shape in planShapes) for (format in formats.filter { aspectClassOf(it) == shape }) {
+    for (shape in planShapes) for (format in formats.filter { layoutClassOf(template, it) == shape }) {
         val document = builtFor(template, format, content.copy(hero = hero), tokens, fonts) ?: continue
         val where = "${format.name} ${format.width}x${format.height}"
-        val window = heroWindowOf(document, shape, where)
+        val window = heroWindowOf(document, shape, where, layoutArtboardOf(template, format))
         heroes += heroMeasures(window, packShots)
         bandMeasure(document, shape, where)?.let { bands += it }
         buttons += buttonMeasures(document, shape, where, tokens)
@@ -467,19 +472,25 @@ internal class HeroWindow(
     val shape: AspectClass, val where: String, val window: Box, val artboard: Box, val mask: Shape?, val maskWord: String?, val crop: Crop, val over: List<Layer>,
     /** The lines drawn after the picture: shapes with a stroke and no fill, which [over] does not hold because they hide nothing. */
     val lines: List<ShapeLayer> = emptyList(),
+    /**
+     * The box of the Product layer when the document holds the picture as a backdrop and the product alone: the engine places the product in the clear part of its window
+     * (ProductClear.kt), so that is where the rules judge it, whatever the crop. Null for one photograph, whose product is where the photograph and the crop put it.
+     */
+    val product: Box? = null,
 ) {
     /** The part of the window that lies on the artboard; null when none does. */
     val view: Box? = intersection(window, artboard)
 }
 
-private fun heroWindowOf(document: CreativeDocument, shape: AspectClass, where: String): HeroWindow? {
+internal fun heroWindowOf(document: CreativeDocument, shape: AspectClass, where: String, artboard: Box = artboardOf(document)): HeroWindow? {
     val hero = document.layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot in PICTURE_WINDOW_SLOTS && it.visible } ?: return null
     val window = boxOf(hero)
     val mask: Shape? = maskOutline(hero)
     val after = document.layers.drop(document.layers.indexOf(hero) + 1).filter { it.visible }
     return HeroWindow(
-        shape, where, window, artboardOf(document), mask, hero.mask?.let { maskWord(it.shape) }, hero.crop, after.filter { covers(it) },
+        shape, where, window, artboard, mask, hero.mask?.let { maskWord(it.shape) }, hero.crop, after.filter { covers(it) },
         after.filterIsInstance<ShapeLayer>().filter { isLine(it) },
+        after.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "product" }?.let { boxOf(it) },
     )
 }
 
@@ -488,8 +499,8 @@ internal fun heroWindowsOf(
     template: Template, shape: AspectClass, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
 ): List<HeroWindow> {
     val hero = heroAssetOf(content, pictures)
-    return formats.filter { aspectClassOf(it) == shape }.mapNotNull { format ->
-        builtFor(template, format, content.copy(hero = hero), tokens, fonts)?.let { heroWindowOf(it, shape, "${format.name} ${format.width}x${format.height}") }
+    return formats.filter { layoutClassOf(template, it) == shape }.mapNotNull { format ->
+        builtFor(template, format, content.copy(hero = hero), tokens, fonts)?.let { heroWindowOf(it, shape, "${format.name} ${format.width}x${format.height}", layoutArtboardOf(template, format)) }
     }
 }
 
@@ -517,7 +528,7 @@ internal fun measureHero(w: HeroWindow, picture: LabelledFacts, crop: Crop, alon
     val window = w.window
     val view = w.view
     val artboard = w.artboard
-    val edges = edgesOf(picture.facts, subject, window, view, crop)
+    val edges = edgesOf(picture.facts, subject, window, view, crop, w.product)
     val drawn = edges.drawn
     val (left, right, top, bottom) = edges.cuts
     val points = if (sampled) samplePoints(drawn) else emptyList()
@@ -564,9 +575,8 @@ private class Edges(val drawn: Box, val cuts: List<Double>) {
     val reportedCut: Boolean = max(cutWide, cutHigh) > PICTURE_MAX_CUT
 }
 
-private fun edgesOf(facts: PictureFacts, subject: Frac, window: Box, view: Box?, crop: Crop): Edges {
-    val source = coverSource(facts.width.toDouble(), facts.height.toDouble(), window, crop)
-    val drawn = drawnSubject(facts, subject, window, source)
+private fun edgesOf(facts: PictureFacts, subject: Frac, window: Box, view: Box?, crop: Crop, product: Box?): Edges {
+    val drawn = product ?: drawnSubject(facts, subject, window, coverSource(facts.width.toDouble(), facts.height.toDouble(), window, crop))
     val left = if (view == null) 1.0 else ((view.x - drawn.x) / drawn.width).coerceIn(0.0, 1.0)
     val right = if (view == null) 0.0 else ((drawn.x + drawn.width - (view.x + view.width)) / drawn.width).coerceIn(0.0, 1.0)
     val top = if (view == null) 1.0 else ((view.y - drawn.y) / drawn.height).coerceIn(0.0, 1.0)
@@ -578,8 +588,8 @@ private fun edgesOf(facts: PictureFacts, subject: Frac, window: Box, view: Box?,
 private fun gapsOf(drawn: Box, window: Box, artboard: Box): List<Triple<String, Double, Boolean>> = listOf(
     Triple("left", (drawn.x - window.x) / window.width, window.x > EDGE_TOLERANCE),
     Triple("right", (window.x + window.width - drawn.x - drawn.width) / window.width, window.x + window.width < artboard.width - EDGE_TOLERANCE),
-    Triple("top", (drawn.y - window.y) / window.height, window.y > EDGE_TOLERANCE),
-    Triple("bottom", (window.y + window.height - drawn.y - drawn.height) / window.height, window.y + window.height < artboard.height - EDGE_TOLERANCE),
+    Triple("top", (drawn.y - window.y) / window.height, window.y > artboard.y + EDGE_TOLERANCE),
+    Triple("bottom", (window.y + window.height - drawn.y - drawn.height) / window.height, window.y + window.height < artboard.y + artboard.height - EDGE_TOLERANCE),
 ).filter { it.third }
 
 private fun maskWord(kind: ShapeKind): String = when (kind) {
@@ -679,7 +689,7 @@ private fun cellsOf(from: Double, to: Double, length: Double): String {
 /** Where the product lies as a sentence says it: "which lies in columns 7 to 10 and rows 3 to 10 (counted from 0)". */
 private fun liesIn(m: HeroMeasure): String =
     "which lies in columns ${cellsOf(m.drawn.x, m.drawn.x + m.drawn.width, m.artboard.width)} and rows " +
-        "${cellsOf(m.drawn.y, m.drawn.y + m.drawn.height, m.artboard.height)} (counted from 0)"
+        "${cellsOf(m.drawn.y - m.artboard.y, m.drawn.y - m.artboard.y + m.drawn.height, m.artboard.height)} (counted from 0)"
 
 /**
  * The findings of one measured window. A pack shot's product is judged for all five: the cut, the mask, the cover, the margin and the size. A scene's
@@ -812,10 +822,26 @@ internal fun buttonMeasures(document: CreativeDocument, shape: AspectClass, wher
         if (stroke != null && stroke.width > 0.0 && resolveColor(stroke.color, tokens).alpha > 0) return@mapNotNull null
         val role = (layer.fill as? SolidFill)?.color?.removePrefix("brand:") ?: return@mapNotNull null
         val colour = flatColour(layer.fill, tokens) ?: return@mapNotNull null
+        val before = document.layers.subList(0, index)
         val centre = Point2D.Double(layer.x + layer.width / 2, layer.y + layer.height / 2)
-        val (under, ground) = groundUnder(document.layers.subList(0, index), centre, document.artboard.background, tokens) ?: return@mapNotNull null
+        val (under, ground) = groundUnder(before, centre, document.artboard.background, tokens) ?: groundSideOf(layer, before, centre, document.artboard.background, tokens) ?: return@mapNotNull null
         ButtonMeasure(shape, where, nameOf(layer), role, under, contrastRatio(colour, ground))
     }
+
+/**
+ * What a button that straddles the picture lies on, on its ground side: where the centre of [button] is on a picture, the ground under the first of the four middles of its sides (a fifth of its
+ * shorter side in from the edge) that is not on one; null where there is none, or where the centre is not on a picture (the button has no measure there, as before).
+ */
+private fun groundSideOf(button: CtaLayer, before: List<Layer>, centre: Point2D, background: ColorRef?, tokens: BrandTokens): Pair<String, Color>? {
+    val onPicture = before.any { it is ImageLayer && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(centre) }
+    if (!onPicture) return null
+    val inset = min(button.width, button.height) / 5
+    val sides = listOf(
+        Point2D.Double(button.x + inset, centre.y), Point2D.Double(button.x + button.width - inset, centre.y),
+        Point2D.Double(centre.x, button.y + inset), Point2D.Double(centre.x, button.y + button.height - inset),
+    )
+    return sides.firstNotNullOfOrNull { groundUnder(before, it, background, tokens) }
+}
 
 private fun buttonFinding(m: ButtonMeasure): Finding? {
     if (m.ratio >= PICTURE_MIN_BUTTON_CONTRAST) return null

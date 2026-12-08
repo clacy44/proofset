@@ -82,7 +82,7 @@ class PlanRulesTest {
     @Test
     fun `a text, legal or button area below the smallest for its shape is refused`() {
         assertOne(
-            "tall text area: it is 9 wide and 5 high; use at least 10 wide and 5 high",
+            "tall text area: it is 9 wide and 5 high; use at least 10 wide and 4 high",
             problems(AspectClass.TALL) { it.copy(text = it.text.copy(area = it.text.area.copy(w = 9))) },
         )
         assertOne(

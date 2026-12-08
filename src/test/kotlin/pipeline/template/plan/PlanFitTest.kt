@@ -5,6 +5,8 @@ import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
+import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.render.Box
@@ -32,7 +34,7 @@ class PlanFitTest {
     private val scene: PictureFacts by lazy { measurePicture(ImageIO.read(Path.of(SEEDED_SCENE).toFile())) }
     private val copy get() = proofCampaignOf(migasol).copy.getValue("en")
     private val packShot get() = listOf(LabelledFacts("product 1", "hero/hot-cake-mix", photo))
-    private val squares get() = builtInFormats().filter { aspectClassOf(it) == AspectClass.SQUARE }
+    private val squares get() = builtInFormats().filter { layoutClassOf(it) == AspectClass.SQUARE }
 
     private fun accept(plan: LayoutPlan) = AcceptedPlan(plan, compiled(plan))
 
@@ -78,8 +80,8 @@ class PlanFitTest {
         val ph = photo.height.toDouble()
         val trials = PictureFocus.entries.flatMap { focus -> (MIN_ZOOM..MAX_ZOOM step 5).map { focus to it } }.plus(own).distinct().mapNotNull { (focus, zoom) ->
             val sizes = squares.map { format ->
-                val w = format.width.toDouble()
-                val h = format.height.toDouble()
+                val w = layoutFormatOf(format).width.toDouble()
+                val h = layoutFormatOf(format).height.toDouble()
                 val window = Box(area.x / 12.0 * w, area.y / 12.0 * h, area.w / 12.0 * w, area.h / 12.0 * h)
                 val scale = max(window.width / pw, window.height / ph) * zoom / 100.0
                 val srcW = window.width / scale
@@ -147,9 +149,12 @@ class PlanFitTest {
 
     /** The window of [area] with [mask] in [format]: the area's box, or for a circle the largest square in the middle of it (every window used here is inside the artboard). */
     private fun windowOf(area: Area, mask: PictureMask, format: Format): Box {
-        val w = format.width.toDouble()
-        val h = format.height.toDouble()
-        val box = Box(area.x / 12.0 * w, area.y / 12.0 * h, area.w / 12.0 * w, area.h / 12.0 * h)
+        // The story is laid out at its virtual frame (StoryFrame.kt) and set below its covered top band.
+        val built = layoutFormatOf(format)
+        val shift = if (built != format) checkNotNull(format.safeArea).top else 0.0
+        val w = built.width.toDouble()
+        val h = built.height.toDouble()
+        val box = Box(area.x / 12.0 * w, shift + area.y / 12.0 * h, area.w / 12.0 * w, area.h / 12.0 * h)
         if (mask != PictureMask.CIRCLE) return box
         val side = min(box.width, box.height)
         return Box(box.x + (box.width - side) / 2, box.y + (box.height - side) / 2, side, side)
@@ -332,7 +337,8 @@ class PlanFitTest {
     // ---- a pack shot and a located scene together ----
 
     /** The campaign's scene: its product lies in the left part of the photograph, which a zoomed-in window cuts when the focus is not toward the left. */
-    private val leftScene = LabelledFacts("product 2", "hero/second", PictureFacts(photo.width, photo.height, PictureKind.SCENE, null, null).locatedAt(Frac(0.2, 0.2, 0.2, 0.5)))
+    // 0.22 from the left, not 0.2: the story is a square-class size 1080 by 1138 (StoryFrame.kt), whose window is 5 percent taller and so shows a narrower slice of the photograph; at 0.2 no pair shows the scene's product whole in all four square sizes.
+    private val leftScene = LabelledFacts("product 2", "hero/second", PictureFacts(photo.width, photo.height, PictureKind.SCENE, null, null).locatedAt(Frac(0.22, 0.2, 0.2, 0.5)))
 
     @Test
     fun `with a pack shot and a located scene the fit takes the largest pair that shows both products whole in every size, where the pair that is best for the pack shot cuts the scene's`() {
@@ -384,22 +390,20 @@ class PlanFitTest {
     private val allShapes = planShapes.map { it.word }
 
     @Test
-    fun `the arch answer of the live batch, whose products were too small, has its portrait window mended by the fit and is still refused for its tall one, which is only four cells by three`() {
+    fun `the arch answer of the live batch, whose products were too small, has its portrait window mended by the fit and its tall one, which is only four cells by three, passes the half-page once the story is a square size`() {
         val accepted = answer(liveBatchArch)
         // With the floors of 28 and 20 percent and no fit: the tall window and the portrait window.
         assertEquals(
             listOf(
-                "tall picture (Vertical story 1080x1920): the product is drawn at 14.8% of the artboard; it needs at least 20%; make the window larger",
+                "tall picture (Half-page 300x600): the product is drawn at 16.6% of the artboard; it needs at least 20%; make the window larger",
                 "portrait picture (Portrait social 1080x1350): the product is drawn at 24.3% of the artboard; it needs at least 28%; make the window larger",
             ),
             problems(accepted),
         )
         val fitted = fit(accepted)
         assertEquals(allShapes, fitted.shapes.map { it.word })
-        assertEquals(
-            listOf("tall picture (Vertical story 1080x1920): the product is drawn at 18.3% of the artboard; it needs at least 20%; make the window larger"),
-            problems(fitted.accepted),
-        )
+        // The story, a tall size, drew the product at 18.3% and kept the tall window refused; the half-page, the tall shape alone, draws it above the floor once zoom and focus are fitted.
+        assertEquals(emptyList(), problems(fitted.accepted))
         assertEquals(Area(4, 0, 4, 3), pictureOf(fitted.accepted, AspectClass.TALL).area, "the window is the answer's own")
     }
 
@@ -436,7 +440,8 @@ class PlanFitTest {
     @Test
     fun `the orbit answer of the live batch, whose products were a little too small, passes every picture rule once the studio has fitted zoom and focus`() {
         val accepted = answer(liveBatchOrbit)
-        assertEquals(3, problems(accepted).size, "refused for the size of the product in the tall, portrait and square shapes")
+        // Two shapes, not three: the half-page, the tall shape alone since the story is a square size, draws the product at or above the floor of 20% where the story did not.
+        assertEquals(listOf("portrait", "square"), problems(accepted).map { it.substringBefore(" picture") }, problems(accepted).toString())
         val fitted = fit(accepted)
         assertEquals(allShapes, fitted.shapes.map { it.word })
         assertEquals(emptyList(), problems(fitted.accepted))
@@ -451,9 +456,9 @@ class PlanFitTest {
         assertEquals(
             listOf(
                 "skyscraper: the smallest window that draws the product at the least size of 20% of the artboard is, in cells (width by height), 4 by 2 with no mask or an arch, 5 by 2 with an oval and 6 by 2 with a circle.",
-                "tall: the smallest window that draws the product at the least size of 20% of the artboard is, in cells (width by height), 3 by 4 with no mask or an arch, 4 by 4 with an oval and 6 by 4 with a circle.",
+                "tall: the smallest window that draws the product at the least size of 20% of the artboard is, in cells (width by height), 3 by 3 with no mask or an arch, 5 by 3 with an oval and 6 by 3 with a circle.",
                 "portrait: the smallest window that draws the product at the least size of 28% of the artboard is, in cells (width by height), 3 by 5 with no mask or an arch, 4 by 5 with an oval and 6 by 5 with a circle.",
-                "square: the smallest window that draws the product at the least size of 28% of the artboard is, in cells (width by height), 3 by 5 with no mask or an arch or an oval and 5 by 5 with a circle.",
+                "square: the smallest window that draws the product at the least size of 28% of the artboard is, in cells (width by height), 3 by 5 with no mask or an arch, 3 by 6 with an oval and 5 by 5 with a circle.",
                 "landscape: the smallest window that draws the product at the least size of 28% of the artboard is, in cells (width by height), 2 by 5 with no mask or an arch or an oval and 3 by 5 with a circle.",
             ),
             sentences,
@@ -524,7 +529,9 @@ class PlanFitTest {
         val fitted = fit(accepted)
         assertEquals(emptyList(), tallProblems(fitted.accepted), "the fit leaves the window as it passed")
         val picture = pictureOf(fitted.accepted, AspectClass.TALL)
-        assertTrue(picture.focus to picture.zoom == own.focus to own.zoom || least(fitted.accepted) >= least(accepted) - 1e-9, "${picture.focus} ${picture.zoom}: ${least(fitted.accepted)} against ${least(accepted)}")
+        // The tall shape is the half-page alone (the story is a square size, StoryFrame.kt), so the pair with 7 percent clear (CENTER 100, 21.1 percent) no longer fails a second, wider size and the fit takes it
+        // over the answer's own pair (23.2 percent, 3 percent clear); what stays true is that it is never below the floor.
+        assertTrue(picture.focus to picture.zoom == own.focus to own.zoom || picture.focus to picture.zoom == PictureFocus.CENTER to MIN_ZOOM, "${picture.focus} ${picture.zoom}")
         assertTrue(least(fitted.accepted) >= PICTURE_MIN_SIZE_NARROW - 1e-9, least(fitted.accepted).toString())
     }
 

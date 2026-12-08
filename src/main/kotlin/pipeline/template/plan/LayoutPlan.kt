@@ -17,11 +17,55 @@ data class LayoutPlan(
     val layouts: PlanLayouts,
     val headlineAccent: HeadlineAccent = HeadlineAccent.NONE, // may be left out: reads as none (PlanStrict.kt)
     val typeSet: TypeSet = TypeSet.CLASSIC, // may be left out: reads as classic, and classic is never written, so a stored plan keeps its digest
+    val banners: PlanBanners? = null, // may be left out: the family's own wide and strip layouts, and null is never written
 )
 
 /**
+ * The devices a plan adds to the two banner shapes, which the family lays out itself (PlanBanner.kt). The family keeps its words, picture and logo boxes; a plan adds up to
+ * [MAX_BANNER_PANELS] decoration panels per shape, in twelfths of the banner artboard, the look of its button and a choice of badge. The studio leaves out any device that would meet the words,
+ * the button, the logo, the badge or the product, so a device never decides whether a plan passes. A shape left out keeps the family's own banner.
+ */
+@Serializable
+data class PlanBanners(val wide: BannerDevices? = null, val strip: BannerDevices? = null)
+
+/** The family's own decoration in a banner: keep leaves it as it is; drop takes out the shapes in the colour of the family's button (a stripe, a sun), keeping those that make the ground. */
+@Serializable
+enum class FamilyDecor {
+    @SerialName("keep") KEEP,
+    @SerialName("drop") DROP,
+}
+
+/** The button of a banner: the family's own, or the corners and icon of the plan's button for the landscape shape. */
+@Serializable
+enum class BannerButton {
+    @SerialName("family") FAMILY,
+    @SerialName("plan") PLAN,
+}
+
+/** The badge of a banner: the family's own, none, or a level pill at the right edge of a wide banner (never on a strip). */
+@Serializable
+enum class BannerBadge {
+    @SerialName("family") FAMILY,
+    @SerialName("none") NONE,
+    @SerialName("pill") PILL,
+}
+
+/** The devices of one banner shape; [panels] are drawn in this order, over the family's own shapes. */
+@Serializable
+data class BannerDevices(
+    val panels: List<Panel>,
+    val familyDecor: FamilyDecor = FamilyDecor.KEEP,
+    val button: BannerButton = BannerButton.FAMILY,
+    val badge: BannerBadge = BannerBadge.FAMILY,
+)
+
+/** The most decoration panels a banner shape may hold. */
+const val MAX_BANNER_PANELS = 4
+
+/**
  * The look of the type of a whole plan, in every size and language: the weights, the case and the lines of the headline, the eyebrow and the button (PlanTypeSet.kt). classic is
- * the family's own type; the other four restyle it. A plan that does not name one reads as classic.
+ * the family's own type; the others restyle it. script sets the headline in the bundled brush-script face, as written, and leaves every other line in the family's own type.
+ * A plan that does not name one reads as classic.
  */
 @Serializable
 enum class TypeSet {
@@ -30,6 +74,7 @@ enum class TypeSet {
     @SerialName("editorial") EDITORIAL,
     @SerialName("kicker") KICKER,
     @SerialName("caps") CAPS,
+    @SerialName("script") SCRIPT,
 }
 
 /** One line of the headline in a second brand colour: the first or the last of the lines the studio sets it in, in every size and language. */
@@ -107,8 +152,8 @@ enum class Role {
  * opposite edge; words may lie on its solid half, over the picture, and nowhere else on it.
  * rectOutline, roundedOutline, triangleOutline, bandUpOutline and bandDownOutline are the thin outline of the shape of the same name with nothing inside it,
  * and arcs are three thin concentric circles centred in the area; like a ring they are lines, never cover the picture and may not lie under the words.
- * leanRight and leanLeft are parallelograms that follow the band rules. dots, hatch, perforation, barcode, rays, rule, cornerMarks and chevrons are texture marks: the area
- * holds many small shapes (PlanMarks.kt), the studio draws only the ones that keep off the words, the button, the badge, the logo's corner and the product, and a mark is
+ * leanRight and leanLeft are parallelograms that follow the band rules. dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush are texture marks: the area
+ * holds many small shapes (a brush is two or three ragged strokes side by side, leaning at the design's angle) (PlanMarks.kt), the studio draws only the ones that keep off the words, the button, the badge, the logo's corner and the product, and a mark is
  * never a reason to refuse a plan.
  */
 @Serializable
@@ -148,6 +193,7 @@ enum class PanelShape {
     @SerialName("rule") RULE,
     @SerialName("cornerMarks") CORNER_MARKS,
     @SerialName("chevrons") CHEVRONS,
+    @SerialName("brush") BRUSH,
 }
 
 /** A coloured shape. [opacity] is a percentage; [overPicture] draws it after the picture instead of before. */
@@ -183,9 +229,21 @@ enum class PictureFocus {
     @SerialName("right") RIGHT,
 }
 
-/** The picture window; [zoom] is a percentage. */
+/**
+ * The tone of the photograph. none keeps its colours; mono draws it in greys; tinted draws it in greys with the layout's background colour laid over it, a little
+ * short of solid; deep draws it in greys that are darker and stronger in contrast than mono's. The product's own cut-out, where a request has one, always keeps its colours.
+ */
 @Serializable
-data class Picture(val area: Area, val mask: PictureMask, val focus: PictureFocus, val zoom: Int)
+enum class PictureTone {
+    @SerialName("none") NONE,
+    @SerialName("mono") MONO,
+    @SerialName("tinted") TINTED,
+    @SerialName("deep") DEEP,
+}
+
+/** The picture window; [zoom] is a percentage. A [tone] of none may be left out and is never written, so a stored plan keeps its digest (PlanStrict.kt). */
+@Serializable
+data class Picture(val area: Area, val mask: PictureMask, val focus: PictureFocus, val zoom: Int, val tone: PictureTone = PictureTone.NONE)
 
 @Serializable
 enum class TextAlign {
@@ -230,6 +288,7 @@ enum class ButtonShape {
     @SerialName("pill") PILL,
     @SerialName("rounded") ROUNDED,
     @SerialName("square") SQUARE,
+    @SerialName("circle") CIRCLE,
 }
 
 @Serializable
@@ -239,9 +298,13 @@ enum class ButtonIcon {
     @SerialName("none") NONE,
 }
 
-/** The button; a null [area] puts it at the end of the text column. */
+/**
+ * The button; a null [area] puts it at the end of the text column. A circle is as wide as it is high: the diameter is what the label needs, within the area's shorter side, and it is
+ * centred in the area across the column. A [straddle] button sits half on the picture and half on the ground: its area shares cells with the picture and does not lie wholly inside it,
+ * and the colour rules measure it on its ground side (PlanRules.kt). It is false, and not written, for every button that does not.
+ */
 @Serializable
-data class Button(val area: Area?, val color: FillRole, val shape: ButtonShape, val icon: ButtonIcon)
+data class Button(val area: Area?, val color: FillRole, val shape: ButtonShape, val icon: ButtonIcon, val straddle: Boolean = false)
 
 @Serializable
 data class LegalBlock(val area: Area)

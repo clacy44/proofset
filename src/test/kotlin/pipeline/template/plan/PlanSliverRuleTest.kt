@@ -56,7 +56,7 @@ class PlanSliverRuleTest {
         val sentences = cutSentences(compiled(liveRunPlan(NEEDLE_PLAN)))
         println("MEASURED live run needle and cut band: $sentences")
         assertEquals(
-            listOf("tall panel 1 (Vertical story 1080x1920): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"),
+            listOf("tall panel 1 (Half-page 300x600): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"),
             sentences,
         )
     }
@@ -162,7 +162,7 @@ class PlanSliverRuleTest {
     /** The needle of the live run, [NEEDLE_PLAN] in the tall shape at 1080 by 1920: the document, and the regions of its map. */
     private fun needleRegions(): List<Region> {
         val template = compiled(liveRunPlan(NEEDLE_PLAN))
-        val format = builtInFormats().first { it.name == "Vertical story" }
+        val format = builtInFormats().first { it.name == "Half-page" }
         val content = proofCampaignOf(migasol).copy.getValue("en")
         val pictures = rulePictures()
         val document: CreativeDocument = assertIs<Built>(buildDocument(template, format, content.copy(hero = pictures.first().asset), tokens, exampleFonts)).document
@@ -178,9 +178,9 @@ class PlanSliverRuleTest {
         assertEquals("the photograph", needle.what)
         assertEquals(listOf("the background", "panel 2"), needle.between)
         assertEquals(7..7, needle.rows)
-        assertEquals(3..9, needle.columns)
+        assertEquals(3..10, needle.columns)
         assertEquals(20.0, needle.thickness * 1080, 3.0, "about 20 px on the 1080 px artboard")
-        assertEquals(6.4, needle.length, 0.1, "seven cells of the grid by the sample points it covers")
+        assertEquals(7.0, needle.length, 0.1, "eight cells of the grid by the sample points it covers")
         assertTrue(needle.share < 0.005, "a few tenths of a percent of the artboard: ${needle.share}")
     }
 
@@ -191,7 +191,7 @@ class PlanSliverRuleTest {
         assertEquals(
             listOf(
                 "skyscraper (Wide skyscraper 160x600): a strip of the photograph 6 px thin shows between the background and panel 1 in row 7, columns 2 to 11; close the gap or widen it to at least 8 px$slantHint",
-                "tall (Vertical story 1080x1920): a strip of the photograph 21 px thin shows between the background and panel 2 in row 7, columns 3 to 9; close the gap or widen it to at least 49 px$slantHint",
+                "tall (Half-page 300x600): a strip of the photograph 6 px thin shows between the background and panel 2 in row 7, columns 3 to 10; close the gap or widen it to at least 14 px$slantHint",
                 "portrait (Portrait social 1080x1350): a strip of the photograph 21 px thin shows between the background and panel 2 in row 4, columns 6 to 11; close the gap or widen it to at least 49 px$slantHint",
             ),
             sentences,
@@ -321,7 +321,7 @@ class PlanSliverRuleTest {
         println("MEASURED recorded answer: $sentences")
         assertEquals(
             listOf(
-                "tall (Vertical story 1080x1920): a strip of the photograph 28 px thin shows between the background and panel 4 in row 8, columns 0 to 8; close the gap or widen it to at least 49 px$slantHint",
+                "tall (Half-page 300x600): a strip of the photograph 8 px thin shows between the background and panel 4 in row 8, columns 0 to 8; close the gap or widen it to at least 14 px$slantHint",
                 "portrait (Portrait social 1080x1350): a strip of the photograph 21 px thin shows between the background and panel 3 in row 7, columns 0 to 7; close the gap or widen it to at least 49 px$slantHint",
             ),
             sentences,
@@ -359,7 +359,7 @@ class PlanSliverRuleTest {
         println("MEASURED one-row slant: ${sentences.filter { it.startsWith("tall ") || it.startsWith("portrait ") }}")
         assertEquals(
             listOf(
-                "tall (Vertical story 1080x1920): a strip of the photograph 21 px thin shows between the background and panel 2 in row 6, columns 0 to 9; close the gap or widen it to at least 49 px$slantHint",
+                "tall (Half-page 300x600): a strip of the photograph 8 px thin shows between the background and panel 2 in row 6, columns 0 to 9; close the gap or widen it to at least 14 px$slantHint",
                 "portrait (Portrait social 1080x1350): a strip of the photograph 13 px thin shows between the background and panel 2 in row 5, columns 0 to 8; close the gap or widen it to at least 49 px$slantHint",
             ),
             sentences.filter { it.startsWith("tall ") || it.startsWith("portrait ") },

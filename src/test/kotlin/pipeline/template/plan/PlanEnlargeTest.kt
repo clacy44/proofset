@@ -37,7 +37,10 @@ class PlanEnlargeTest {
 
     private fun enlarged(plan: LayoutPlan): EnlargedPlan? = enlargeToSizeFloor(fitted(plan), formats, copy, migasol.tokens, exampleFonts, pictures)
 
-    /** The studio's worked arch plan with the window of its tall layout drawn one cell in on every side, which leaves the product under the floor and the room around the window free. */
+    /**
+     * The studio's worked arch plan with the window of its tall layout drawn one cell in on every side, which leaves the product under the floor and the room around the window free. Applied twice to the
+     * tall layout (see [roomy]): the half-page, the tall shape alone since the story is laid out as a square (StoryFrame.kt), still draws the product above the floor after one cell.
+     */
     private fun shrunk(plan: LayoutPlan, shape: AspectClass): LayoutPlan = plan.withShape(shape) { layout ->
         val picture = checkNotNull(layout.picture)
         layout.copy(picture = picture.copy(area = picture.area.let { Area(it.x + 1, it.y + 1, it.w - 2, it.h - 2) }))
@@ -45,11 +48,17 @@ class PlanEnlargeTest {
 
     private val worked: LayoutPlan by lazy { readPlan(WORKED_ARCH) }
 
-    private val roomy: LayoutPlan by lazy { shrunk(worked, AspectClass.TALL) }
+    private val roomy: LayoutPlan by lazy { shrunk(shrunk(worked, AspectClass.TALL), AspectClass.TALL) }
+
+    /** The worked plan with the window of its portrait layout drawn one cell in and that of its tall layout (the half-page) at 3 by 2 cells: both draw the product under the floor, and the plan still passes the written rules. */
+    private val twoShapes: LayoutPlan by lazy {
+        shrunk(worked, AspectClass.PORTRAIT).withShape(AspectClass.TALL) { layout -> layout.copy(picture = checkNotNull(layout.picture).copy(area = Area(5, 9, 3, 2))) }
+    }
 
     @Test
-    fun `the arch answer of the live batch is refused for the size floor in the tall shape alone`() {
-        assertEquals(listOf(Kind.SIZE to AspectClass.TALL), findings(fitted(readPlan(LIVE_ARCH))).map { it.kind to it.shape }.distinct())
+    fun `the arch answer of the live batch is no longer refused for the size floor in the tall shape, which is the half-page alone since the story is laid out as a square`() {
+        // It was refused there when the story was a tall size (the product drawn at 14.8% of the artboard at 1080 by 1920); the half-page draws it above the floor of 20.
+        assertEquals(emptyList(), findings(fitted(readPlan(LIVE_ARCH))).map { it.kind to it.shape }.distinct())
     }
 
     @Test
@@ -75,25 +84,24 @@ class PlanEnlargeTest {
     }
 
     @Test
-    fun `the window grows one step at a time and is taken at the first size that meets the floor, here one cell on the three sides that are free`() {
+    fun `the window grows one step at a time and is taken at the first size that meets the floor, here one cell on every side`() {
         val made = assertNotNull(enlarged(roomy))
-        assertEquals(Area(5, 8, 4, 3), made.growth.single().before)
-        assertEquals(Area(4, 8, 6, 4), made.growth.single().after)
-        assertEquals(12, made.growth.single().cellsBefore)
-        assertEquals(24, made.growth.single().cellsAfter)
+        assertEquals(Area(6, 9, 2, 1), made.growth.single().before)
+        assertEquals(Area(5, 8, 4, 3), made.growth.single().after)
+        assertEquals(2, made.growth.single().cellsBefore)
+        assertEquals(12, made.growth.single().cellsAfter)
     }
 
     @Test
     fun `two shapes that are both under the floor are both enlarged, each as its own room allows`() {
-        val two = shrunk(roomy, AspectClass.PORTRAIT)
-        val made = assertNotNull(enlarged(two))
+        val made = assertNotNull(enlarged(twoShapes))
         assertEquals(listOf(AspectClass.TALL, AspectClass.PORTRAIT), made.growth.map { it.shape })
         assertEquals(emptyList(), findings(made.accepted))
     }
 
     @Test
     fun `every window grows only into the room the plan gives it, never over the words, the legal line, the button or the badge, and always holds the window it had`() {
-        for ((name, plan) in listOf("one shape" to roomy, "two shapes" to shrunk(roomy, AspectClass.PORTRAIT))) {
+        for ((name, plan) in listOf("one shape" to roomy, "two shapes" to twoShapes)) {
             val made = assertNotNull(enlarged(plan), name)
             assertTrue(made.growth.isNotEmpty(), name)
             for (g in made.growth) {

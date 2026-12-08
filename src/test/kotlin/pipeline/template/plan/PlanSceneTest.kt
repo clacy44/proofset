@@ -83,7 +83,7 @@ class PlanSceneTest {
     fun `a window that cuts the located product is told as the pack shot's cut sentence, which names the window only, and the fit mends it at focus center`() {
         val own = window(Area(2, 2, 8, 6), PictureFocus.TOP, 160)
         assertEquals(
-            listOf("tall picture (Vertical story 1080x1920): the product is cut at the bottom (30% of its height is out of view); make the window taller"),
+            listOf("tall picture (Half-page 300x600): the product is cut at the bottom (30% of its height is out of view); make the window taller"),
             problems(own),
         )
         // The sentence names the window only: the studio sets zoom and focus, so it is the fit, not the model, that goes to focus center.
@@ -105,7 +105,7 @@ class PlanSceneTest {
         // The example plan's tall panels: the second lies over the picture, in the third row of the window.
         val accepted = AcceptedPlan(basePlan, compiled(basePlan))
         val told = problems(accepted)
-        assertTrue(told.any { it.startsWith("tall panel 2 (Vertical story 1080x1920): it covers 33% of the product, which lies in columns 4 to 7 and rows 0 to 3 (counted from 0); move panel 2 off the product") }, told.toString())
+        assertTrue(told.any { it.startsWith("tall panel 2 (Half-page 300x600): it covers 38% of the product, which lies in columns 4 to 7 and rows 0 to 3 (counted from 0); move panel 2 off the product") }, told.toString())
         assertEquals(told.filter { " it covers " in it }, problems(fit(accepted).accepted).filter { " it covers " in it }, "the fit leaves the panel where the model put it")
     }
 
@@ -114,7 +114,7 @@ class PlanSceneTest {
         val small = window(Area(3, 3, 6, 4), PictureFocus.CENTER, 100)
         assertEquals(emptyList(), problems(small))
         assertEquals(
-            listOf("tall picture (Vertical story 1080x1920): the product is drawn at 14.5% of the artboard; it needs at least 20%; make the window larger"),
+            listOf("tall picture (Half-page 300x600): the product is drawn at 14.5% of the artboard; it needs at least 20%; make the window larger"),
             problems(small, asPackShot),
         )
         val everySize = pictureProblems(small.template, formats, copy, larkwell.tokens, exampleFonts, pictures(located))
@@ -144,14 +144,14 @@ class PlanSceneTest {
     @Test
     fun `a located product that the answer's zoom cuts is fitted to the first lower zoom, in steps of 5, that shows the box with 3 percent added on every side`() {
         val own = window(Area(0, 2, 12, 4), PictureFocus.CENTER, 150)
-        assertEquals(listOf("tall picture (Vertical story 1080x1920): the product is cut at the bottom (13% of its height is out of view); make the window taller"), problems(own))
+        assertEquals(listOf("tall picture (Half-page 300x600): the product is cut at the bottom (8% of its height is out of view); make the window taller"), problems(own))
         val fitted = fit(own)
-        assertEquals(110, tallPicture(fitted.accepted).zoom)
+        assertEquals(120, tallPicture(fitted.accepted).zoom)
         assertEquals(PictureFocus.CENTER, tallPicture(fitted.accepted).focus)
         assertEquals(emptyList(), problems(fitted.accepted))
-        // The rules alone (the box as it is) would let zoom 115 pass; the fit asks for the room that an approximate box needs, and so stops at 110.
-        assertEquals(emptyList(), problems(window(Area(0, 2, 12, 4), PictureFocus.CENTER, 115)))
-        assertEquals(emptyList(), problems(window(Area(0, 2, 12, 4), PictureFocus.CENTER, 110)))
+        // The rules alone (the box as it is) would let zoom 125 pass; the fit asks for the room that an approximate box needs, and so stops at 120 (the half-page, the tall shape alone since the story is laid out as a square).
+        assertEquals(emptyList(), problems(window(Area(0, 2, 12, 4), PictureFocus.CENTER, 125)))
+        assertEquals(emptyList(), problems(window(Area(0, 2, 12, 4), PictureFocus.CENTER, 120)))
     }
 
     @Test
@@ -172,7 +172,7 @@ class PlanSceneTest {
         val fitted = fit(own)
         assertEquals(emptyList(), fitted.shapes.filter { it == AspectClass.TALL })
         assertEquals(PictureFocus.CENTER to 120, tallPicture(fitted.accepted).let { it.focus to it.zoom })
-        assertEquals(listOf("tall picture (Vertical story 1080x1920): the product is cut at the bottom (16% of its height is out of view); make the window taller"), problems(fitted.accepted))
+        assertEquals(listOf("tall picture (Half-page 300x600): the product is cut at the bottom (11% of its height is out of view); make the window taller"), problems(fitted.accepted))
     }
 
     // ---- a pack shot and a located scene in one campaign ----

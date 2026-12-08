@@ -11,7 +11,7 @@ import io.github.clacy44.creative.pipeline.template.CreativeContent
 // small move (a crossing three cells deep, a panel that cannot keep off the words) is left to the model.
 
 /** What kind of fault a correction mended. */
-enum class MendKind { NAME, BUTTON_COLOUR, DECOR_CROSSES_WORDS, DECOR_OVER_PICTURE, WINDOW_SIZE, WINDOW_CUT, WINDOW_MARGIN }
+enum class MendKind { NAME, BUTTON_COLOUR, DECOR_CROSSES_WORDS, DECOR_OVER_PICTURE, WINDOW_SIZE, WINDOW_CUT, WINDOW_MARGIN, FILL }
 
 /** One correction: the [shape] it was made in (null for the name), what [kind] of fault it mended and a [sentence] that says what was changed. */
 data class Mend(val shape: AspectClass?, val kind: MendKind, val sentence: String)

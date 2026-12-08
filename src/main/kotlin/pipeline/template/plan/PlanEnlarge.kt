@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
@@ -29,7 +30,7 @@ internal class PictureJob(
     val formats: List<Format>, val content: CreativeContent, val tokens: BrandTokens, val fonts: FontRegistry, val pictures: List<LabelledFacts>,
 ) {
     /** The sizes of [formats] that fall into [shape]. */
-    fun sizesOf(shape: AspectClass): List<Format> = formats.filter { aspectClassOf(it) == shape }
+    fun sizesOf(shape: AspectClass): List<Format> = formats.filter { layoutClassOf(it) == shape }
 
     /** The faults the picture rules find in [template] in [sizes] (every size of the job when none is given). */
     fun findings(template: Template, sizes: List<Format> = formats): List<Finding> = pictureFindings(template, sizes, content, tokens, fonts, pictures)
@@ -87,7 +88,7 @@ internal fun acceptedOrNull(plan: LayoutPlan, like: AcceptedPlan): AcceptedPlan?
  * This area with one more cell on each of [sides] that has one to give: a side that lies inside the artboard and whose new row or column shares no cell with [room]. Null when
  * no side can grow. The sides are tried in the order left, right, top, bottom, each on the area as the sides before it left it, so that a corner is counted too.
  */
-private fun Area.grownInto(room: List<Area>, sides: Set<Side>): Area? {
+internal fun Area.grownInto(room: List<Area>, sides: Set<Side>): Area? {
     var next = this
     fun grow(side: Side, strip: Area, change: (Area) -> Area) {
         if (side in sides && room.none { it.shares(strip) }) next = change(next)

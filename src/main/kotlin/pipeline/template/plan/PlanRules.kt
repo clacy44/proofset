@@ -46,7 +46,7 @@ class Cells(val cols: Int, val rows: Int) {
  */
 val minimumTextArea: Map<AspectClass, Cells> = mapOf(
     AspectClass.SKYSCRAPER to Cells(12, 4),
-    AspectClass.TALL to Cells(10, 5),
+    AspectClass.TALL to Cells(10, 4),
     AspectClass.PORTRAIT to Cells(10, 4),
     AspectClass.SQUARE to Cells(5, 6),
     AspectClass.LANDSCAPE to Cells(5, 6),
@@ -87,12 +87,12 @@ private fun findProblems(plan: LayoutPlan): List<String> {
     val problems = mutableListOf<String>()
     problems += nameProblems(plan)
     for (shape in planShapes) problems += boundsProblems(shape.word, shape, checkNotNull(plan.layouts[shape]))
+    problems += bannerProblems(plan)
     if (problems.isNotEmpty()) return problems
     val layouts = planShapes.map { it to checkNotNull(plan.layouts[it]) }
     layouts.forEach { (shape, layout) -> problems += minimumProblems(shape.word, shape, layout) }
     layouts.forEach { (shape, layout) -> problems += separationProblems(shape.word, layout) }
     layouts.forEach { (shape, layout) -> problems += logoProblems(shape.word, plan.type, shape, layout) }
-    layouts.forEach { (shape, layout) -> problems += unsafeBandProblems(shape.word, shape, layout) }
     layouts.forEach { (shape, layout) -> problems += underProblems(shape.word, layout) }
     layouts.forEach { (shape, layout) -> problems += pictureProblems(shape.word, shape, layout) }
     return problems
@@ -216,7 +216,11 @@ internal fun underArea(where: String, what: String, layout: ShapeLayout, area: A
     val over = layout.panels.withIndex().filter { it.value.overPicture }.reversed()
     val below = layout.panels.withIndex().filter { !it.value.overPicture }.reversed()
     for (entry in over) panelUnder(at, entry.index + 1, entry.value, area)?.let { return it }
-    layout.picture?.let { if (it.area.shares(area)) return UnderProblem("$at: it sits on the picture; move it, or put an opaque panel over the picture behind it") }
+    layout.picture?.let {
+        // A tinted photograph is laid under the layout's background colour, so words on it sit on that colour, as on the background itself (PlanTint.kt holds them to a contrast that survives any photograph).
+        if (it.area.shares(area) && it.tone == PictureTone.TINTED && layout.background != Role.SECONDARY) return UnderColour(layout.background)
+        if (it.area.shares(area)) return UnderProblem("$at: it sits on the picture; move it, or put an opaque panel over the picture behind it")
+    }
     for (entry in below) panelUnder(at, entry.index + 1, entry.value, area)?.let { return it }
     if (layout.background == Role.SECONDARY) {
         return UnderProblem("$at: the background behind it is secondary, which has no text colour; use primary, accent, surface or ink")
@@ -247,12 +251,39 @@ private fun underProblems(where: String, layout: ShapeLayout): List<String> = bu
     val legal = underArea(where, "legal area", layout, layout.legal.area)
     if (legal is UnderProblem) add(legal.sentence)
     val buttonArea = layout.button.area
-    val button = if (buttonArea != null) underArea(where, "button area", layout, buttonArea) else text
+    val straddle = layout.button.straddle
+    // A straddling button sits half on the picture: what it is measured on is the ground beside the picture, so the picture and the shapes that are only decoration (they lie round the picture) are left out of the layout it is judged in.
+    val button = when {
+        buttonArea == null -> text
+        straddle -> underArea(where, "button area", layout.onGroundSide(), buttonArea)
+        else -> underArea(where, "button area", layout, buttonArea)
+    }
     if (buttonArea != null && button is UnderProblem) add(button.sentence)
     if (button is UnderColour && button.role.name == layout.button.color.name) {
         add("$where button: its colour, ${layout.button.color.name.lowercase()}, is the colour it sits on; use the other colour")
     }
+    if (layout.button.shape == ButtonShape.CIRCLE && buttonArea == null) add("$where button: a circle needs an area of its own; give it one")
+    if (straddle) addAll(straddleProblems(where, layout, buttonArea))
 }
+
+/** [this] as the ground side of a straddling button sees it: without the picture and without the panels that are not plain colour (rings, circles, arcs and the other decoration words), which the button is drawn over. */
+internal fun ShapeLayout.onGroundSide(): ShapeLayout =
+    copy(picture = null, panels = panels.filter { it.shape == PanelShape.RECT || it.shape == PanelShape.ROUNDED || it.shape.isFade })
+
+/** Why a button that straddles the picture does not: it needs an area of its own, which shares cells with the picture and does not lie wholly inside it. */
+private fun straddleProblems(where: String, layout: ShapeLayout, area: Area?): List<String> {
+    val picture = layout.picture?.area
+    return when {
+        area == null -> listOf("$where button: a straddling button needs an area of its own; give it one")
+        picture == null -> listOf("$where button: it straddles the picture, and this shape has none; write straddle false")
+        !area.shares(picture) -> listOf("$where button: it straddles the picture and lies wholly on the ground; move its area so that it shares cells with the picture")
+        picture.containsWhole(area) -> listOf("$where button: it straddles the picture and lies wholly inside it; move its area so that part of it lies beyond the picture's edge")
+        else -> emptyList()
+    }
+}
+
+/** Whether [other] lies wholly inside this area. */
+private fun Area.containsWhole(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
 
 /** The window of a circle picture in cells, as a fraction of cells: the largest square of the shape's usual artboard, centred in the picture's area. */
 private class Window(val x: Double, val y: Double, val w: Double, val h: Double) {

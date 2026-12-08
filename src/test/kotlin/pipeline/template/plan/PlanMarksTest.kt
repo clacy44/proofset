@@ -37,7 +37,7 @@ private val shapeEnds: Map<AspectClass, List<Pair<Int, Int>>> = mapOf(
     AspectClass.LANDSCAPE to listOf(1300 to 1000, 2199 to 1000),
 )
 
-private val allWords = listOf(PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS)
+private val allWords = listOf(PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS, PanelShape.BRUSH)
 
 private fun sizesOf(shape: AspectClass): List<Format> = builtInFormats().filter { aspectClassOf(it) == shape } + shapeEnds.getValue(shape).map { (w, h) -> customFormat(w, h) }
 
@@ -458,7 +458,7 @@ class PlanMarksTest {
     @Test
     fun `the mark words are marks, the lean words and every other word are not, and a lean is a band to the band rules`() {
         assertEquals(allWords.toSet(), MARK_WORDS)
-        assertEquals(PanelShape.entries.size - 8, PanelShape.entries.count { !it.isMark })
+        assertEquals(PanelShape.entries.size - 9, PanelShape.entries.count { !it.isMark })
         assertFalse(PanelShape.LEAN_RIGHT.isMark || PanelShape.LEAN_LEFT.isMark)
         assertTrue(PanelShape.LEAN_RIGHT.isBand && PanelShape.LEAN_LEFT.isBand && PanelShape.LEAN_RIGHT.isDecor)
         assertFalse(PanelShape.LEAN_RIGHT.isLine)

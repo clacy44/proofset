@@ -10,6 +10,7 @@ import io.github.clacy44.creative.pipeline.template.LengthTerm
 import io.github.clacy44.creative.pipeline.template.LengthUnit
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
 import io.github.clacy44.creative.pipeline.template.frameOf
+import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.template.moveInside
 import io.github.clacy44.creative.pipeline.template.parseLength
 import io.github.clacy44.creative.pipeline.template.turned
@@ -25,9 +26,10 @@ import kotlin.math.sin
 // The texture marks of the plan language: a panel of one of these words stands for many small shapes (dots, hatch lines, rays, chevrons) and not for one. The studio draws only
 // the marks that keep off the words, the button, the badge, the logo's corner and the product, and a mark is never a reason to refuse a plan (PlanRules.kt).
 
-/** The eight texture marks: dots, hatch, perforation, barcode, rays, rule, cornerMarks and chevrons. */
+/** The nine texture marks: dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush. */
 internal val MARK_WORDS: Set<PanelShape> = setOf(
     PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS,
+    PanelShape.BRUSH,
 )
 
 /** True for a texture mark: it draws many small shapes, none of which may lie on the words or the product, and it never counts as covering the picture. */
@@ -54,6 +56,31 @@ private const val RAY_WIDTH = 11.0
 
 /** The share of its own depth that the arm of a chevron is thick. */
 private const val CHEVRON_ARM = 0.55
+
+/** The strokes of a brush, and how far one stroke lies from the next as a multiple of a stroke's thickness (a little more than 1: the strokes do not touch). */
+private const val BRUSH_STROKES = 3
+private const val BRUSH_PITCH = 1.12
+
+/** Where each stroke of a brush starts along the bundle and how long it is, as shares of the bundle's length: the first is the longest, the others stand back from it. */
+private val brushStarts = listOf(0.0, 0.06, 0.02)
+private val brushLengths = listOf(0.96, 0.88, 0.76)
+
+/** How much of the area's short side the width of the whole bundle of strokes takes. */
+private const val BRUSH_BUNDLE = 0.6
+
+/**
+ * One stroke's outline in its own frame, along the stroke from 0 to 1 and across it from -1 to 1 (the stroke's edge when the brush is full): the upper edge from the start to
+ * the end, a notch where the bristles part, and the lower edge back to the start. Fifteen points, one under the limit of a polygon (16).
+ */
+private val brushOutline: List<Pair<Double, Double>> = listOf(
+    0.0 to -0.55, 0.12 to -0.95, 0.3 to -1.0, 0.5 to -0.9, 0.7 to -1.0, 0.88 to -0.8, 1.0 to -0.35,
+    0.92 to -0.05, 1.0 to 0.25,
+    0.86 to 0.8, 0.66 to 1.0, 0.46 to 0.85, 0.26 to 1.0, 0.1 to 0.8, 0.0 to 0.5,
+)
+
+/** How far the points of a stroke move from [brushOutline], along it and across it, at most, as shares of the stroke's length and of its half thickness. */
+private const val BRUSH_JITTER_ALONG = 0.025
+private const val BRUSH_JITTER_ACROSS = 0.14
 
 /** How solid each of the three chevrons is, as a share of the panel's opacity: the first is the faintest. */
 private val chevronOpacities = listOf(0.4, 0.7, 1.0)
@@ -142,6 +169,7 @@ private fun partsOf(word: PanelShape, frame: MarkFrame): List<MarkPart> = when (
     PanelShape.RULE -> rule(frame)
     PanelShape.CORNER_MARKS -> cornerMarks(frame)
     PanelShape.CHEVRONS -> chevrons(frame)
+    PanelShape.BRUSH -> brush(frame)
     else -> error("a ${word.word} is not a texture mark")
 }
 
@@ -259,10 +287,82 @@ private fun chevrons(f: MarkFrame): List<MarkPart> {
     }
 }
 
+/** A number from -1 to 1 that depends only on [seed] and [i]: the same ones every time, so that a brush is the same wherever and whenever it is drawn. */
+private fun wobble(seed: Int, i: Int): Double {
+    var h = seed * 1_000_003 + i * 7919
+    h = h xor (h ushr 13)
+    h *= 1_274_126_177
+    h = h xor (h ushr 16)
+    return (h and 0xFFFF) / 65535.0 * 2 - 1
+}
+
+/**
+ * Two or three ragged strokes, side by side and a little apart, that rise from left to right at the design's angle, as a dry brush leaves them: the bundle is centred in the area
+ * and as long as the area and the angle allow, about half the area's short side wide. Each stroke is one polygon in its own box, so that the studio keeps the strokes that keep off
+ * the words and leaves out the others; their edges and ends differ by the area's own numbers and by nothing that changes between runs.
+ */
+private fun brush(f: MarkFrame): List<MarkPart> {
+    val angle = Math.toRadians(DIAGONAL_DEGREES.toDouble())
+    val run = cos(angle)
+    val rise = sin(angle)
+    val bundle = f.short * BRUSH_BUNDLE
+    val length = min((f.width - bundle * rise) / run, (f.height - bundle * run) / rise).coerceAtLeast(0.2)
+    val thickness = bundle / (1 + (BRUSH_STROKES - 1) * BRUSH_PITCH)
+    val seed = f.area.x * 131 + f.area.y * 31 + f.area.w * 7 + f.area.h
+    val strokes = (0 until BRUSH_STROKES).map { k ->
+        val start = length * (brushStarts[k] + 0.015 * (1 + wobble(seed, 900 + k)))
+        val long = length * brushLengths[k]
+        val centre = (k - (BRUSH_STROKES - 1) / 2.0) * BRUSH_PITCH * thickness
+        brushOutline.mapIndexed { i, (along, across) ->
+            val u = (along + BRUSH_JITTER_ALONG * wobble(seed + k, 2 * i)).coerceIn(0.0, 1.0)
+            val v = (across + BRUSH_JITTER_ACROSS * wobble(seed + k, 2 * i + 1)).coerceIn(-1.0, 1.0)
+            val s = start + u * long
+            val n = centre + v * thickness / 2
+            s * run + n * rise to -s * rise + n * run
+        }
+    }
+    val all = strokes.flatten()
+    val left = all.minOf { it.first }
+    val top = all.minOf { it.second }
+    val wide = all.maxOf { it.first } - left
+    val high = all.maxOf { it.second } - top
+    // The edges jitter a little past the nominal bundle: one scale for every point keeps the angle and the bundle inside the area.
+    val fit = min(1.0, min(f.width / wide, f.height / high))
+    val dx = (f.width - wide * fit) / 2
+    val dy = (f.height - high * fit) / 2
+    return strokes.map { outline ->
+        val points = outline.map { (x, y) -> (x - left) * fit + dx to (y - top) * fit + dy }
+        val x0 = points.minOf { it.first }
+        val y0 = points.minOf { it.second }
+        val across = points.maxOf { it.first } - x0
+        val down = points.maxOf { it.second } - y0
+        polygon(f, x0, y0, across, down, points.map { (x, y) -> point((x - x0) / across, (y - y0) / down) })
+    }
+}
+
+/** How many small shapes the mark [panel] of a banner of [shape] is made of before the engine leaves out those that meet the copy; [line] is the width of a line. */
+internal fun bannerMarkCount(panel: Panel, shape: AspectClass, line: String): Int = bannerParts(panel, shape, line).size
+
+private fun bannerParts(panel: Panel, shape: AspectClass, line: String): List<MarkPart> =
+    partsOf(panel.shape, MarkFrame(panel.area, nominalAspect(shape), line)).filter { it.reach.onArtboard() }
+
+/**
+ * The small shapes of the mark panel [number] of a banner of [shape]: what [markShapes] starts from, with nothing kept off the words, the button, the badge, the logo or the
+ * product, because a banner is not a layout the plan wrote: the engine leaves out each shape that meets them when it builds the banner (LayoutEngine.kt). Slots are
+ * "banner-[number]-m1" and on. At most [count] shapes are kept, thinned evenly, so that the banner stays within the layout's cap of shapes.
+ */
+internal fun bannerMarkShapes(number: Int, panel: Panel, shape: AspectClass, line: String, count: Int = MAX_LAYOUT_SHAPES): List<ShapeSpec> =
+    thinned(bannerParts(panel, shape, line), count).mapIndexed { i, part ->
+        ShapeSpec(
+            slot = "banner-$number-m${i + 1}", name = "Banner panel $number mark ${i + 1}", shape = part.kind, box = part.box, points = part.points,
+            fill = FillSpec(color = brand(panel.color)), aboveHero = panel.overPicture, opacity = round4(panel.opacity / 100.0 * part.opacity),
+        )
+    }
+
 /** The fewest parts of each word that still read as its motif; a mark left with fewer after keep-out is not drawn. */
 private val minimumParts: Map<PanelShape, Int> = mapOf(
     PanelShape.DOTS to 3, PanelShape.HATCH to 3, PanelShape.PERFORATION to 4, PanelShape.BARCODE to 8, PanelShape.RAYS to 4, PanelShape.RULE to 1,
-    PanelShape.CORNER_MARKS to 4, PanelShape.CHEVRONS to 2,
+    PanelShape.CORNER_MARKS to 4, PanelShape.CHEVRONS to 2, PanelShape.BRUSH to 2,
 )
 
 /** The cells of the grid that [reach] touches by more than an edge. */
@@ -288,7 +388,7 @@ internal fun badgeCells(badge: Badge, shape: AspectClass): Area {
     var y0 = GRID
     var y1 = 0
     for (format in sizesOf(shape)) {
-        val frame = frameOf(format)
+        val frame = frameOf(layoutFormatOf(format))
         val raw = frame.box(spec)
         val turnedRaw = turned(raw, degrees)
         val inside = moveInside(turnedRaw, frame.safe)

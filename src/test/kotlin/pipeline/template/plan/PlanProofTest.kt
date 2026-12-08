@@ -84,7 +84,8 @@ class PlanProofTest {
         )
         // The proof ran every size to the end: the later sizes' faults are told, and each fault of a size is one sentence, not one for each language and copy case.
         assertEquals(sizes * 2 * 2, proof.builds)
-        assertEquals(6, proof.problems.size, proof.problems.toString())
+        // Seven since the story is laid out as a square size (StoryFrame.kt): the square's four sizes (1080 by 1080, the story, 300 by 250, 336 by 280) and the three strips.
+        assertEquals(7, proof.problems.size, proof.problems.toString())
         assertEquals(proof.problems.distinct(), proof.problems)
         assertTrue(proof.problems.any { it.startsWith("Mobile banner 320\u00D750 (strip, en and es-MX, campaign and limit copy): legal:") }, proof.problems.toString())
         // The same layout is fine when the legal line is not required: the line is left out and the proof says so as a note, not a failure.

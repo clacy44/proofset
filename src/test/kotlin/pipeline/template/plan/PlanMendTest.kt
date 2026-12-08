@@ -400,7 +400,8 @@ class PlanMendTest {
 
     @Test
     fun `a window under the size floor grows as enlargeToSizeFloor grows it, and the call that stays gives the same window`() {
-        val roomy = worked.withShape(AspectClass.TALL) { layout -> layout.copy(picture = checkNotNull(layout.picture).let { it.copy(area = Area(it.area.x + 1, it.area.y + 1, it.area.w - 2, it.area.h - 2)) }) }
+        // Two cells in: the half-page, the tall shape alone since the story is laid out as a square (StoryFrame.kt), draws the product above the floor with one.
+        val roomy = worked.withShape(AspectClass.TALL) { layout -> layout.copy(picture = checkNotNull(layout.picture).let { it.copy(area = Area(it.area.x + 2, it.area.y + 2, it.area.w - 4, it.area.h - 4)) }) }
         val accepted = fitted(roomy)
         assertEquals(setOf(Kind.SIZE), findings(accepted).map { it.kind }.toSet())
         val made = assertNotNull(mendPictures(accepted))
@@ -413,7 +414,7 @@ class PlanMendTest {
     @Test
     fun `a window that is cut and under the floor in different shapes is mended shape by shape, and the call that stays leaves it alone`() {
         val mixed = withWindow(AspectClass.SQUARE, Area(7, 2, 2, 8)).withShape(AspectClass.TALL) { layout ->
-            layout.copy(picture = checkNotNull(layout.picture).let { it.copy(area = Area(it.area.x + 1, it.area.y + 1, it.area.w - 2, it.area.h - 2)) })
+            layout.copy(picture = checkNotNull(layout.picture).let { it.copy(area = Area(it.area.x + 2, it.area.y + 2, it.area.w - 4, it.area.h - 4)) })
         }
         val accepted = fitted(mixed)
         assertEquals(setOf(Kind.SIZE to AspectClass.TALL, Kind.CUT to AspectClass.SQUARE), findings(accepted).map { it.kind to it.shape }.toSet())

@@ -30,7 +30,7 @@ class PlanAccentPromptTest {
 
     @Test
     fun `the version of the instructions is 6, the one that added the headline accent`() {
-        assertEquals(10, PROMPT_VERSION)
+        assertEquals(17, PROMPT_VERSION)
     }
 
     @Test

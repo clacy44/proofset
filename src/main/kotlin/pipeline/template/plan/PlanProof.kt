@@ -1,11 +1,13 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
+import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
@@ -24,6 +26,13 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+
+/**
+ * At most [MAX_PROOF_NOTES] of the proof's [notes], picked one shape at a time ([firstOfEachShape], each note names its shape in its place: "(square, en, limit copy)") and kept in their own order, so that the
+ * several sizes of one shape (the story is a square size) do not hide the notes of the shapes that follow them.
+ */
+private fun notesOf(notes: List<String>): List<String> =
+    firstOfEachShape(notes, { note -> AspectClass.entries.firstOrNull { "(${it.word}," in note } ?: AspectClass.SQUARE }, MAX_PROOF_NOTES)
 
 /** The most notes a proof keeps; [PlanProof.dropped] and [PlanProof.squeezed] count all of them. */
 const val MAX_PROOF_NOTES = 10
@@ -99,7 +108,7 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
         ensureActive()
         val campaignCopy = campaign.copy.getValue(locale).copy(hero = PROOF_HERO)
         val content = if (case == CopyCase.CAMPAIGN) campaignCopy else limitCopy(campaignCopy)
-        val where = "${format.name} ${format.width}$TIMES${format.height} (${aspectClassOf(format).word}, $locale, ${case.word} copy)"
+        val where = "${format.name} ${format.width}$TIMES${format.height} (${layoutClassOf(format).word}, $locale, ${case.word} copy)"
         builds++
         val found = buildAndMeasure(template, format, content, campaign, locale)
         found.problems.forEach { builtFaults += BuildFault(format, locale, case, it) }
@@ -111,7 +120,7 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
     if (builds == 0 && campaignFaults.isEmpty()) campaignFaults += "The campaign has no language to prove the layout in"
     val faults = campaignFaults.map { ProofFault(null, it) } + mergedFaults(builtFaults, languages)
     PlanProof(
-        faults.map { it.sentence }, notes.take(MAX_PROOF_NOTES), builds, formats.size, languages.size, dropped, squeezed, engineErrors.take(MAX_PROOF_NOTES),
+        faults.map { it.sentence }, notesOf(notes), builds, formats.size, languages.size, dropped, squeezed, engineErrors.take(MAX_PROOF_NOTES),
         campaignDropped, campaignSqueezed, faults,
     )
 }
@@ -126,7 +135,7 @@ private class BuildFault(val format: Format, val locale: String, val case: CopyC
 private fun mergedFaults(builtFaults: List<BuildFault>, languages: List<String>): List<ProofFault> =
     builtFaults.groupBy { it.format.id to it.reason }.values.map { group ->
         val format = group.first().format
-        val shape = aspectClassOf(format)
+        val shape = layoutClassOf(format)
         val locales = languages.filter { locale -> group.any { it.locale == locale } }
         val cases = CopyCase.entries.filter { case -> group.any { it.case == case } }
         val where = "${format.name} ${format.width}$TIMES${format.height} (${shape.word}, ${joinedWords(locales)}, ${joinedWords(cases.map { it.word })} copy)"
@@ -157,9 +166,13 @@ private fun buildAndMeasure(
                 is CtaLayer -> measureLayer(layer, ctx).text?.let {
                     if (it.overflow) problems += "${layer.id}: the button label does not fit its button"
                 }
+                is BadgeLayer -> measureLayer(layer, ctx).text?.let {
+                    if (it.overflow) problems += "badge: the badge words do not fit"
+                }
                 else -> {}
             }
             overlapProblems(doc, ctx, format).forEach { problems += "copy too close: $it" }
+            tintGroundProblems(doc, ctx).forEach { problems += it }
             val origin = checkNotNull(doc.origin)
             Found(
                 problems,
