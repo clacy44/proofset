@@ -12,6 +12,7 @@ import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
 import io.github.clacy44.creative.pipeline.hero.HeroMode
 import io.github.clacy44.creative.pipeline.hero.HeroSource
+import io.github.clacy44.creative.pipeline.hero.logoReference
 import io.github.clacy44.creative.pipeline.localize.LocalizedMessage
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 import io.github.clacy44.creative.pipeline.model.Brief
@@ -346,14 +347,30 @@ class PipelineTest {
         assertTrue(report.warnings.none { "reference photo" in it })
     }
 
+    private val logoIntro = "The attached image is the brand's logo."
+
     @Test
-    fun `a product without a reference photo gets the original prompt and no reference`() {
+    fun `a product without a reference photo is handed the brand's logo and the logo prompt, not the photo prompt`() {
         assets.write("$CITRUS/reference.png", png(8))
         val generator = FakeGenerator(usesReference = true)
         run(generator = generator)
         val (chocolatePrompt, chocolateReference) = generator.requests.single { "Sea Salt Dark Chocolate" in it.first }
+        assertTrue(chocolatePrompt.startsWith(logoIntro), chocolatePrompt)
         assertFalse(chocolatePrompt.startsWith(referenceIntro), chocolatePrompt)
-        assertNull(chocolateReference)
+        assertContentEquals(assertNotNull(logoReference(exampleBrandKit.logo)).bytes, assertNotNull(chocolateReference).bytes)
+        val (citrusPrompt, _) = generator.requests.single { "Citrus Sparkling Water" in it.first }
+        assertTrue(citrusPrompt.startsWith(referenceIntro), "the product with a photo keeps the photo prompt: $citrusPrompt")
+    }
+
+    @Test
+    fun `a generator that takes no reference gets the original prompt and no reference, logo or photo`() {
+        assets.write("$CITRUS/reference.png", png(8))
+        val generator = FakeGenerator(usesReference = false)
+        run(generator = generator)
+        generator.requests.forEach { (prompt, reference) ->
+            assertFalse(prompt.startsWith(referenceIntro) || prompt.startsWith(logoIntro), prompt)
+            assertNull(reference)
+        }
     }
 
     @Test

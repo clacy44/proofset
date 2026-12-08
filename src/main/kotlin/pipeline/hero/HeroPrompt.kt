@@ -16,6 +16,25 @@ private const val BACKDROP_FROM_PHOTO = "The attached photograph shows a product
     "with nothing standing where the product stood."
 private const val BACKDROP_FROM_PHOTO_COMPOSITION = "Composition: the framing of the attached photograph, with no product, no people and no new object."
 private const val REFERENCE_NO_TEXT = "Add no text, lettering, logos or watermarks beyond what is already on the product."
+private const val LOGO_INTRO = "The attached image is the brand's logo. " +
+    "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colours and proportions."
+private const val LOGO_NO_TEXT = "Add no other text, lettering or watermarks."
+
+/**
+ * What the image attached to a request shows, which decides the opening and closing sentences of a prompt: nothing is attached, a
+ * photograph of the product, or the brand's logo to print on the product's packaging.
+ */
+enum class PromptReference { NONE, PHOTO, LOGO }
+
+/** The reference for a caller that knows only whether a photograph of the product is attached. */
+private fun photoReference(attached: Boolean): PromptReference = if (attached) PromptReference.PHOTO else PromptReference.NONE
+
+/** The opening, creative, composition and closing sentences of a prompt for the product, in order, for what [reference] shows. */
+private fun sentences(reference: PromptReference, creative: String, composition: String): List<String> = when (reference) {
+    PromptReference.NONE -> listOf(creative, composition, NO_TEXT)
+    PromptReference.PHOTO -> listOf(REFERENCE_INTRO, creative, composition, REFERENCE_NO_TEXT)
+    PromptReference.LOGO -> listOf(LOGO_INTRO, creative, composition, LOGO_NO_TEXT)
+}
 
 /**
  * Builds the text prompt for one hero image. It is deterministic because the asset library names a generated
@@ -26,7 +45,8 @@ private const val REFERENCE_NO_TEXT = "Add no text, lettering, logos or watermar
  * With [withReference] the prompt tells the model that an attached photograph shows the product, and the closing
  * sentence allows the lettering already on that product. A product photo carries its own lettering, which must be
  * kept, so "no text anywhere" would contradict it. Without a reference the text is exactly the original, because
- * changing any character would change every saved image's name.
+ * changing any character would change every saved image's name. With a [PromptReference.LOGO] reference the attached image is the brand's logo,
+ * which the prompt asks to be printed once on the product's packaging, and the closing sentence forbids any other text.
  */
 fun heroPrompt(
     product: Product,
@@ -34,7 +54,11 @@ fun heroPrompt(
     brand: Brand,
     shape: AspectRatio,
     withReference: Boolean = false,
-): String = heroPromptFrom(fillPromptTemplate(product, brief, brand), shape, withReference)
+): String = heroPrompt(product, brief, brand, shape, photoReference(withReference))
+
+/** [heroPrompt] for what the attached image shows. */
+fun heroPrompt(product: Product, brief: Brief, brand: Brand, shape: AspectRatio, reference: PromptReference): String =
+    heroPromptFrom(fillPromptTemplate(product, brief, brand), shape, reference)
 
 /**
  * The creative part of the prompt, the brand's promptTemplate filled in for [product]: the only part of a prompt a person may
@@ -57,7 +81,11 @@ fun fillPromptTemplate(product: Product, brief: Brief, brand: Brand): String {
  * about composition, text and the reference photo are added here, so editing the creative part cannot remove them. For the filled
  * template the result is byte-identical to [heroPrompt], which is what the saved image names hash.
  */
-fun heroPromptFrom(creative: String, shape: AspectRatio, withReference: Boolean = false): String {
+fun heroPromptFrom(creative: String, shape: AspectRatio, withReference: Boolean = false): String =
+    heroPromptFrom(creative, shape, photoReference(withReference))
+
+/** [heroPromptFrom] for what the attached image shows: nothing, a photograph of the product, or the brand's logo. */
+fun heroPromptFrom(creative: String, shape: AspectRatio, reference: PromptReference): String {
     val composition = when (shape) {
         // Only the square image is cropped to the other shapes, so only it carries the size rule.
         AspectRatio.SQUARE ->
@@ -66,12 +94,7 @@ fun heroPromptFrom(creative: String, shape: AspectRatio, withReference: Boolean 
         AspectRatio.PORTRAIT -> "Composition: tall vertical frame, product in the upper two thirds, lower third uncluttered."
         AspectRatio.LANDSCAPE -> "Composition: wide frame, product centred, lower third uncluttered."
     }
-    val parts = if (withReference) {
-        listOf(REFERENCE_INTRO, creative, composition, REFERENCE_NO_TEXT)
-    } else {
-        listOf(creative, composition, NO_TEXT)
-    }
-    return parts.joinToString(" ")
+    return sentences(reference, creative, composition).joinToString(" ")
 }
 
 /**
@@ -121,14 +144,13 @@ fun productCreative(product: Product): String {
  * product small, and a small product would be a small, coarse cut-out. The framing, no-text and reference sentences are added here, so editing the
  * creative part cannot remove them.
  */
-fun productAlonePromptFrom(creative: String, colourWord: String, colourHex: String, withReference: Boolean = false): String {
+fun productAlonePromptFrom(creative: String, colourWord: String, colourHex: String, withReference: Boolean = false): String =
+    productAlonePromptFrom(creative, colourWord, colourHex, photoReference(withReference))
+
+/** [productAlonePromptFrom] for what the attached image shows: nothing, a photograph of the product, or the brand's logo. */
+fun productAlonePromptFrom(creative: String, colourWord: String, colourHex: String, reference: PromptReference): String {
     val composition = "Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, " +
         "on a flat background of one pure colour, $colourWord ($colourHex), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
         "no shadow, no reflection, no props and no other object. Use that colour nowhere on the product."
-    val parts = if (withReference) {
-        listOf(REFERENCE_INTRO, creative, composition, REFERENCE_NO_TEXT)
-    } else {
-        listOf(creative, composition, NO_TEXT)
-    }
-    return parts.joinToString(" ")
+    return sentences(reference, creative, composition).joinToString(" ")
 }

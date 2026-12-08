@@ -259,4 +259,56 @@ class HeroPromptTest {
     fun `the hero prompt is unchanged by the backdrop sentences`() {
         assertTrue(backdropComposition !in prompt(AspectRatio.SQUARE))
     }
+
+    private val logoIntro = "The attached image is the brand's logo. " +
+        "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colours and proportions."
+    private val logoNoText = "Add no other text, lettering or watermarks."
+    private val aloneComposition = "Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, " +
+        "on a flat background of one pure colour, green (#00B140), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
+        "no shadow, no reflection, no props and no other object. Use that colour nowhere on the product."
+
+    @Test
+    fun `with the logo as the reference the square prompt is the logo sentence, the creative part, the composition and the closing sentence`() {
+        val custom = brand.copy(promptTemplate = "Just a mug.")
+        assertEquals(
+            "$logoIntro Just a mug. $squareComposition $logoNoText",
+            heroPrompt(product, brief, custom, AspectRatio.SQUARE, PromptReference.LOGO),
+        )
+        assertEquals("$logoIntro Just a mug. $squareComposition $logoNoText", heroPromptFrom("Just a mug.", AspectRatio.SQUARE, PromptReference.LOGO))
+    }
+
+    @Test
+    fun `with the logo as the reference every shape starts and ends with the logo sentences and keeps its own composition`() {
+        AspectRatio.entries.forEach {
+            val text = heroPrompt(product, brief, brand, it, PromptReference.LOGO)
+            assertTrue(text.startsWith("$logoIntro "), text)
+            assertTrue(text.endsWith(" $logoNoText"), text)
+            assertTrue(noText !in text && referenceNoText !in text && referenceIntro !in text, text)
+        }
+        assertContains(heroPrompt(product, brief, brand, AspectRatio.PORTRAIT, PromptReference.LOGO), "Composition: tall vertical frame, product in the upper two thirds")
+    }
+
+    @Test
+    fun `the product alone with the logo as the reference has the logo sentences around its own composition`() {
+        assertEquals(
+            "$logoIntro Fizz. A drink. $aloneComposition $logoNoText",
+            productAlonePromptFrom("Fizz. A drink.", "green", "#00B140", PromptReference.LOGO),
+        )
+    }
+
+    @Test
+    fun `the none and photo references give exactly the text the boolean forms always gave`() {
+        val custom = brand.copy(promptTemplate = "Just a mug.")
+        AspectRatio.entries.forEach { shape ->
+            assertEquals(heroPrompt(product, brief, custom, shape), heroPrompt(product, brief, custom, shape, PromptReference.NONE))
+            assertEquals(heroPrompt(product, brief, custom, shape, withReference = true), heroPrompt(product, brief, custom, shape, PromptReference.PHOTO))
+            assertEquals(heroPromptFrom("Just a mug.", shape, false), heroPromptFrom("Just a mug.", shape, PromptReference.NONE))
+            assertEquals(heroPromptFrom("Just a mug.", shape, true), heroPromptFrom("Just a mug.", shape, PromptReference.PHOTO))
+        }
+        assertEquals("Just a mug. $squareComposition $noText", heroPrompt(product, brief, custom, AspectRatio.SQUARE, PromptReference.NONE))
+        assertEquals("$referenceIntro Just a mug. $squareComposition $referenceNoText", heroPrompt(product, brief, custom, AspectRatio.SQUARE, PromptReference.PHOTO))
+        assertEquals("Fizz. A drink. $aloneComposition $noText", productAlonePromptFrom("Fizz. A drink.", "green", "#00B140", PromptReference.NONE))
+        assertEquals("$referenceIntro Fizz. A drink. $aloneComposition $referenceNoText", productAlonePromptFrom("Fizz. A drink.", "green", "#00B140", PromptReference.PHOTO))
+        assertEquals(productAlonePromptFrom("Fizz. A drink.", "green", "#00B140", true), productAlonePromptFrom("Fizz. A drink.", "green", "#00B140", PromptReference.PHOTO))
+    }
 }

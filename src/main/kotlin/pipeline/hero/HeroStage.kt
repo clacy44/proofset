@@ -5,6 +5,7 @@ import io.github.clacy44.creative.pipeline.HeroResolved
 import io.github.clacy44.creative.pipeline.HeroStarted
 import io.github.clacy44.creative.pipeline.PipelineEvent
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
+import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.Brief
@@ -48,6 +49,9 @@ private class Failed(val failure: String) : HeroOutcome
  * that its prompt is known whatever the source turns out to be, and again when it is resolved or fails; the callback may be
  * called from several threads. [shapes], when given, is the set of generation shapes to resolve for every product, and
  * replaces the one worked out from the brief's aspectRatios and the hero [mode]; a shape not in it is not looked up and not generated.
+ * A product with no reference photograph is generated from [logo], the brand's logo, when there is one and the generator can use a reference:
+ * the logo is attached and the prompt asks for it on the packaging. A product with its own photograph, and a generator that takes no reference,
+ * are as they were.
  */
 suspend fun resolveHeroes(
     brief: Brief,
@@ -57,15 +61,22 @@ suspend fun resolveHeroes(
     generator: ImageGenerator,
     events: (PipelineEvent) -> Unit = {},
     shapes: Set<AspectRatio>? = null,
+    logo: ReferenceImage? = null,
 ): HeroResults {
     suspend fun resolveOne(product: Product, shape: AspectRatio): HeroOutcome =
         try {
             val hasReference = hasReference(product, assets)
-            val withReference = hasReference && generator.usesReference
-            val prompt = heroPrompt(product, brief, brand, shape, withReference)
-            events(HeroStarted(product.id, shape.label, generator.id, prompt, withReference))
+            val withPhoto = hasReference && generator.usesReference
+            val withLogo = !hasReference && logo != null && generator.usesReference
+            val reference = when {
+                withPhoto -> PromptReference.PHOTO
+                withLogo -> PromptReference.LOGO
+                else -> PromptReference.NONE
+            }
+            val prompt = heroPrompt(product, brief, brand, shape, reference)
+            events(HeroStarted(product.id, shape.label, generator.id, prompt, reference != PromptReference.NONE))
             val started = TimeSource.Monotonic.markNow()
-            val hero = resolveHero(product, shape, prompt, assets, generator, withReference)
+            val hero = resolveHero(product, shape, prompt, assets, generator, withPhoto, logo.takeIf { withLogo })
             events(
                 HeroResolved(
                     product.id, shape.label, hero.source, hero.fromReference, hero.key,

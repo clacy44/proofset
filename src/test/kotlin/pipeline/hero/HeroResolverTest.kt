@@ -21,6 +21,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
@@ -388,5 +389,47 @@ class HeroResolverTest {
             listOf("supplied", "generatedEarlier", "generatedNow", "placeholder"),
             HeroSource.entries.map { json.encodeToString(HeroSource.serializer(), it).trim('"') },
         )
+    }
+
+    private val logo = ReferenceImage(byteArrayOf(4, 5, 6), "image/png")
+
+    @Test
+    fun `a logo is handed to the generator when the product has no photo, and names the image by the prompt and the logo's bytes`() {
+        val generator = CountingGenerator(png)
+        val first = runBlocking { resolveHero(product, AspectRatio.SQUARE, "a logo prompt", assets(), generator, false, logo) }
+        assertSame(logo, generator.references.single())
+        assertEquals(HeroSource.GENERATED_NOW, first.source)
+        assertFalse(first.fromReference, "no photograph of the product was used")
+        assertEquals(expectedName("a logo prompt", logo.bytes), generatedName())
+        val again = runBlocking { resolveHero(product, AspectRatio.SQUARE, "a logo prompt", assets(), generator, false, logo) }
+        assertEquals(HeroSource.GENERATED_EARLIER, again.source)
+        assertEquals(1, generator.requests.size)
+    }
+
+    @Test
+    fun `a different logo gives a different name, so the image is generated again`() {
+        val generator = CountingGenerator(png)
+        runBlocking { resolveHero(product, AspectRatio.SQUARE, "a logo prompt", assets(), generator, false, logo) }
+        runBlocking { resolveHero(product, AspectRatio.SQUARE, "a logo prompt", assets(), generator, false, ReferenceImage(byteArrayOf(9), "image/png")) }
+        assertEquals(2, generator.requests.size)
+        assertEquals(2, generatedFiles().size)
+    }
+
+    @Test
+    fun `the product's photo is handed over instead of a logo`() {
+        putPhoto()
+        val generator = CountingGenerator(png)
+        val hero = runBlocking { resolveHero(product, AspectRatio.SQUARE, "a prompt", assets(), generator, true, logo) }
+        assertContentEquals(photo, generator.references.single()!!.bytes)
+        assertTrue(hero.fromReference)
+        assertEquals(expectedName("a prompt", photo), generatedName())
+    }
+
+    @Test
+    fun `a supplied hero is returned as it is when a logo is given`() {
+        assets().write("citrus/hero.png", png)
+        val generator = CountingGenerator(png)
+        assertEquals(HeroSource.SUPPLIED, runBlocking { resolveHero(product, AspectRatio.SQUARE, "a prompt", assets(), generator, false, logo) }.source)
+        assertTrue(generator.requests.isEmpty())
     }
 }

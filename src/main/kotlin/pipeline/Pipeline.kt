@@ -18,6 +18,7 @@ import io.github.clacy44.creative.pipeline.hero.Hero
 import io.github.clacy44.creative.pipeline.hero.HeroMode
 import io.github.clacy44.creative.pipeline.hero.HeroResults
 import io.github.clacy44.creative.pipeline.hero.HeroSource
+import io.github.clacy44.creative.pipeline.hero.logoReference
 import io.github.clacy44.creative.pipeline.hero.resolveHeroes
 import io.github.clacy44.creative.pipeline.localize.LocalizedMessage
 import io.github.clacy44.creative.pipeline.localize.isEnglish
@@ -142,7 +143,7 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
             if (flags.isEmpty()) {
                 // Per-ratio mode generates only the shapes that some chosen format will use with the chosen template.
                 val needed = if (config.heroMode == HeroMode.PER_RATIO) heroShapesNeeded(config.template, config.formats, brief.aspectRatios.toSet()) else null
-                resolveHeroes(brief, config.brand.brand, config.heroMode, config.assets, config.generator, events, needed)
+                resolveHeroes(brief, config.brand.brand, config.heroMode, config.assets, config.generator, events, needed, logoReference(config.brand.logo))
             } else {
                 HeroResults(emptyMap(), emptyList(), emptyList())
             }
