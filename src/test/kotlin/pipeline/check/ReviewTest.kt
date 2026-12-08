@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 private val everyCheck = listOf(
-    "legal_prohibited_word", "required_content", "missing_image", "placeholder_image", "missing_glyphs", "text_overflow", "safe_area",
+    "legal_prohibited_word", "required_content", "missing_image", "placeholder_image", "missing_glyphs", "text_overflow", "copy_spacing", "safe_area",
     "logo_present", "text_contrast", "logo_min_size", "logo_readable", "brand_color_used", "font_fallback", "image_resolution", "layout_dropped", "text_squeezed",
 )
 

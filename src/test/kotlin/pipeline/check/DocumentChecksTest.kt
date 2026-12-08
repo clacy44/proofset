@@ -8,6 +8,8 @@ import io.github.clacy44.creative.pipeline.document.SqueezedSlot
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.Origin
+import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.render.badgeLayer
 import io.github.clacy44.creative.pipeline.render.ctaLayer
@@ -15,6 +17,7 @@ import io.github.clacy44.creative.pipeline.render.contrastRatio
 import io.github.clacy44.creative.pipeline.render.doc
 import io.github.clacy44.creative.pipeline.render.imageLayer
 import io.github.clacy44.creative.pipeline.render.migasolContext
+import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.migasolKit
 import io.github.clacy44.creative.pipeline.render.shapeLayer
 import io.github.clacy44.creative.pipeline.render.solid
@@ -122,6 +125,50 @@ class DocumentChecksTest {
     @Test
     fun `text that stays inside its box passes text_overflow`() {
         assertEquals(Status.PASS, checks(on("#000000", headline(), logo())).of("text_overflow").single().status)
+    }
+
+    private fun subline(y: Double, text: String = "Small treats for long summer days.") =
+        textLayer("subheadline", text, 40.0, y, 400.0, 40.0, 20.0, color = "#FFFFFF").copy(slot = "subheadline")
+
+    private fun inkBottom(layer: TextLayer) = measureLayer(layer, migasolContext()).bounds.let { it.y + it.height }
+
+    private fun inkTop(layer: TextLayer) = measureLayer(layer, migasolContext()).bounds.y
+
+    @Test
+    fun `copy_spacing blocks two pieces of copy that overlap, naming the lower one`() {
+        val result = checks(on("#000000", headline(), subline(y = 60.0), logo())).of("copy_spacing").single()
+        assertEquals(Status.BLOCKING, result.status)
+        assertEquals("subheadline", result.layerId)
+        assertTrue("overlaps" in result.message && "\"headline\"" in result.message, result.message)
+    }
+
+    @Test
+    fun `copy_spacing warns when two pieces of copy are closer than the clearance and passes beyond it`() {
+        val head = headline(h = 50.0)
+        val bottom = inkBottom(head)
+        // The clearance of a 480 x 320 artboard is 0.008 of its shorter side, 2.6 px.
+        fun below(gap: Double) = subline(y = bottom + gap - inkTop(subline(y = 0.0)))
+        val close = checks(on("#000000", head, below(1.0), logo())).of("copy_spacing").single()
+        assertEquals(Status.WARNING, close.status, close.toString())
+        assertEquals("subheadline", close.layerId)
+        assertEquals(Status.PASS, checks(on("#000000", head, below(12.0), logo())).of("copy_spacing").single().status)
+    }
+
+    @Test
+    fun `copy_spacing leaves out copy that is not one of the layout's pieces and a button beside the text it keeps clear of`() {
+        val own = textLayer("note", "Added by a person", 40.0, 60.0, 400.0, 40.0, 20.0, color = "#FFFFFF")
+        assertEquals(Status.PASS, checks(on("#000000", headline(), own, logo())).of("copy_spacing").single().status)
+    }
+
+    @Test
+    fun `a built-in creative passes copy_spacing and blocks once its headline is three times as long`() {
+        val built = builtCreative(larkwell, "social-square", "en", withBadge = false)
+        assertEquals(Status.PASS, review(built.doc, built.ctx, larkwell.kit).of("copy_spacing").single().status)
+        val headline = built.doc.layers.first { it.slot == "headline" } as TextLayer
+        val longer = built.doc.copy(layers = built.doc.layers.map { if (it === headline) headline.copy(text = (headline.text + " ").repeat(3).trim()) else it })
+        val outcomes = review(longer, built.ctx, larkwell.kit).of("copy_spacing")
+        assertTrue(outcomes.isNotEmpty() && outcomes.all { it.status == Status.BLOCKING }, outcomes.toString())
+        assertTrue(outcomes.all { it.layerId != null && it.measured!!.startsWith("overlaps by") }, outcomes.toString())
     }
 
     @Test

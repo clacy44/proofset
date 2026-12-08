@@ -49,6 +49,7 @@ fun reviewCreative(
         addAll(placeholderOutcomes(input, facts))
         addAll(of("missing_glyphs"))
         addAll(of("text_overflow"))
+        addAll(of("copy_spacing"))
         addAll(of("safe_area"))
         val pixels = brandChecks(rendered.image, logoBox(input), brand, logoImage(input, brand), groundUnderLogo(input, rendered, ctx))
         addAll(logoPresent(input, pixels))

@@ -25,6 +25,7 @@ import io.github.clacy44.creative.pipeline.render.contrastRatio
 import io.github.clacy44.creative.pipeline.render.flatGroundsUnder
 import io.github.clacy44.creative.pipeline.render.neededContrast
 import io.github.clacy44.creative.pipeline.render.resolveColor
+import io.github.clacy44.creative.pipeline.template.spacingOf
 import io.github.clacy44.creative.pipeline.render.worstSeenShare
 import java.awt.Color
 import java.awt.image.BufferedImage
@@ -72,7 +73,7 @@ internal class CheckInput(
 
 /** The checks of D.5 that read the document and its pixels; Review.kt adds the legal, brand-pixel and generated-image ones. */
 internal fun documentChecks(input: CheckInput): List<CheckOutcome> =
-    requiredContent(input) + missingImages(input) + missingGlyphs(input) + textOverflow(input) + safeArea(input) +
+    requiredContent(input) + missingImages(input) + missingGlyphs(input) + textOverflow(input) + copySpacing(input) + safeArea(input) +
         textContrast(input) + logoMinSize(input) + logoReadable(input) + fontFallback(input) + imageResolution(input) + layoutDropped(input) + textSqueezed(input)
 
 private fun pass(check: String, message: String) = CheckOutcome(check, Status.PASS, message)
@@ -190,6 +191,43 @@ internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
             measured = "${text.lines} line(s) at ${text.fontSize.format()} px", limit = "inside ${layer.width.format(0)} x ${layer.height.format(0)} px",
         )
     }.orPass("text_overflow", "All text fits its box.")
+}
+
+// ---- spacing between the pieces of copy
+
+private val copySlots = setOf("eyebrow", "headline", "subheadline", "cta", "legal")
+private val copyLinks = setOf(LinkField.EYEBROW, LinkField.HEADLINE, LinkField.SUBHEADLINE, LinkField.CTA, LinkField.LEGAL)
+
+/**
+ * Two pieces of the layout's copy (eyebrow, headline, sub-line, button, legal line), each drawn where its ink or button lies, must not overlap, which blocks,
+ * and should be as far apart as the layout rules keep them (the clearance of pipeline/template/OverlapRules.kt), which warns. The outcome names the lower of the two.
+ * Copy a person added, a badge and the logo are not pieces of the layout's copy.
+ */
+internal fun copySpacing(input: CheckInput): List<CheckOutcome> {
+    val u = min(input.doc.artboard.width, input.doc.artboard.height).toDouble()
+    val pieces = input.copyLayers.filter { (it is TextLayer || it is CtaLayer) && (it.slot in copySlots || it.link in copyLinks) }.mapNotNull { layer ->
+        input.metrics(layer)?.bounds?.takeIf { it.width > 0.0 && it.height > 0.0 }?.let { layer to turnedBounds(it, layer) }
+    }
+    return buildList {
+        for (i in pieces.indices) for (j in i + 1 until pieces.size) {
+            val (first, a) = pieces[i]
+            val (second, b) = pieces[j]
+            val spacing = spacingOf(a, b, u)
+            if (spacing.gap >= spacing.needed) continue
+            val lower = if (b.y >= a.y) second else first
+            val upper = if (lower === second) first else second
+            val overlap = spacing.gap < 0.0
+            add(
+                CheckOutcome(
+                    "copy_spacing", if (overlap) Status.BLOCKING else Status.WARNING,
+                    if (overlap) "${label(lower)} overlaps ${label(upper)}: move them apart, shorten the text or make it smaller."
+                    else "${label(lower)} is only ${spacing.gap.format()} px from ${label(upper)}, closer than the ${spacing.needed.format()} px the layout keeps between copy: move them apart.",
+                    lower.id,
+                    measured = if (overlap) "overlaps by ${(-spacing.gap).format()} px" else "${spacing.gap.format()} px apart", limit = "${spacing.needed.format()} px apart",
+                ),
+            )
+        }
+    }.orPass("copy_spacing", "No two pieces of copy overlap or touch.")
 }
 
 internal fun safeArea(input: CheckInput): List<CheckOutcome> {
