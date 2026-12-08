@@ -32,6 +32,7 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -39,6 +40,7 @@ import org.junit.jupiter.api.io.TempDir
  * those words: a later save, rebuild or preview of a design lays the column out for them again, and keeps the boxes the person moved or resized by hand.
  * The designs are three made by a model for the seeded Summer Refresh campaign (src/test/resources/layout-made-by-model/made-*.json); no provider is called.
  */
+@Tag("slow")
 class StaleBoxesTest {
     @TempDir
     lateinit var dir: Path

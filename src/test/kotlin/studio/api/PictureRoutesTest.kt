@@ -34,8 +34,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
+@Tag("slow")
 class PictureRoutesTest {
     @TempDir
     lateinit var dir: Path

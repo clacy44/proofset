@@ -10,12 +10,14 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /** The checks whose answer depends on where the layout put the copy and the logo; the others are about the words, the files or the brand. */
 private val layoutChecks = setOf("safe_area", "text_squeezed", "text_overflow", "copy_spacing", "text_contrast", "logo_min_size", "logo_readable")
 
 private fun CheckOutcome.isLayoutWarning() = check in layoutChecks && (status == Status.WARNING || status == Status.BLOCKING)
 
+@Tag("slow")
 class ExampleCampaignsReviewTest {
     private val formats = builtInFormats().filter { it.inDefaultSet }
 

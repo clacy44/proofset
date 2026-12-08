@@ -10,12 +10,14 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * The twin of WorkedExamplePlansTest's picture test, for the design systems: a system the model is told to keep must pass the picture rules itself. Each system plan, for each example
  * product it is offered for, fitted as the designer fits a plan, has no picture problem in any size: for a product shown as a cut-out over a backdrop (the content the systems are designed
  * for) every system; for one uncut photograph only the systems offered for it, those that do not need the product free ([SystemSpec.needsFreeProduct]).
  */
+@Tag("slow")
 class SystemPicturesTest {
     /** The photograph of each example product as the studio seeds it: measured, and a scene's located where the live runs located it. */
     private fun seededFacts(product: ExampleProduct): PictureFacts =

@@ -40,9 +40,11 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** F1: a review and an approval are sealed to the brand kit's instance as well as its revision; every kit starts at revision 0. */
+@Tag("slow")
 class BrandInstanceTest {
     @TempDir
     lateinit var dir: Path

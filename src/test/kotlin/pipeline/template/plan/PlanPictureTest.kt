@@ -35,6 +35,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val PACK_SHOT_FILE = "examples/migasol/assets/hot-cake-mix/reference.png"
 private const val SCENE_FILE = "examples/migasol/assets/maple-style-syrup/generated-1x1-64f16335.jpg"
@@ -49,6 +50,7 @@ private val PROBLEM_FILES = listOf(
 
 private val GROUND = Color(244, 229, 215)
 
+@Tag("slow")
 class PlanPictureTest {
     private fun read(file: String): BufferedImage = ImageIO.read(Path.of(file).toFile())
 

@@ -44,6 +44,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 private val exampleBrief = loadBrief(Path.of("examples/larkwell/brief.json"))
@@ -80,6 +81,7 @@ private class FakeGenerator(
     }
 }
 
+@Tag("slow")
 class PipelineTest {
     @TempDir
     lateinit var dir: Path

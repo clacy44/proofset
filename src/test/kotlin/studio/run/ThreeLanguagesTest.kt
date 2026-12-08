@@ -32,12 +32,14 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
  * A campaign has English plus any number of other languages: the languages the brief has text for are the languages of the campaign's views,
  * its expected creatives, its production, its review, its export and the context the layout model is given, not at most two of them.
  */
+@Tag("slow")
 class ThreeLanguagesTest {
     @TempDir
     lateinit var dir: Path

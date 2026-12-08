@@ -59,6 +59,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 private const val CANVAS = 1254
@@ -120,6 +121,7 @@ private class AskedLocator : SubjectLocator {
  * shown and what a production asks a provider for. The cut-outs are made through the asset store, as the cut-out function of the studio makes them;
  * no provider is built, and the one generator here only counts.
  */
+@Tag("slow")
 class SplitMediaTest {
     @TempDir
     lateinit var dir: Path

@@ -55,8 +55,9 @@ tasks.jar {
     manifest { attributes("Implementation-Version" to project.version) }
 }
 
-tasks.test {
-    useJUnitPlatform()
+// Test classes that build whole campaigns or sweep every design at every size and language carry @Tag("slow"). The task test leaves them out,
+// the task slowTest runs only them, and check runs both.
+tasks.withType<Test>().configureEach {
     // Tests read examples/... relative to the repository root.
     workingDir = rootProject.projectDir
     systemProperty("java.awt.headless", "true")
@@ -69,11 +70,45 @@ tasks.test {
     // out, but in three of the four the allocation forced 3 to 8 full collections, and the largest left 367 MB live. A gigabyte holds that with room to spare.
     maxHeapSize = "1g"
     jvmArgs(hotspotCompiler)
-    // No test class depends on another (each makes its own temporary folders), so the classes run in up to four JVMs at once.
-    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    // No test class depends on another (each makes its own temporary folders), so the classes run in up to four JVMs at once, as many as there are processors:
+    // a CI runner with two cores used to get one JVM, which was half of what it could use.
+    maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
     testLogging {
         events("passed", "skipped", "failed")
     }
+}
+
+tasks.test {
+    useJUnitPlatform { excludeTags("slow") }
+}
+
+val slowTest by tasks.registering(Test::class) {
+    description = "Runs the test classes tagged slow, which build whole campaigns or sweep every design at every size and language."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("slow") }
+    shouldRunAfter(tasks.test)
+    // CI runs the slow classes in parts: -PslowPart=2/6 runs the classes of the second of six parts and no others. A class belongs to the part
+    // ("e" + its simple name).hashCode().mod(n) + 1; the letter only shuffles the classes among the parts until they come out even (measured on
+    // 2026-12-08, the six parts take 22, 20, 27, 24, 29 and 16 CPU-minutes). Every test class here ends in Test, and no two share a simple name.
+    val slowPart = providers.gradleProperty("slowPart").orNull
+    if (slowPart != null) {
+        val match = Regex("""(\d+)/(\d+)""").matchEntire(slowPart)
+        val part = match?.groupValues?.get(1)?.toInt() ?: 0
+        val parts = match?.groupValues?.get(2)?.toInt() ?: 0
+        if (parts < 1 || part !in 1..parts) {
+            throw GradleException("The property slowPart must be written k/n, with k from 1 to n (for example -PslowPart=2/6); it is \"$slowPart\".")
+        }
+        exclude { element ->
+            val name = element.name
+            name.endsWith("Test.class") && ("e" + name.removeSuffix(".class")).hashCode().mod(parts) + 1 != part
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(slowTest)
 }
 
 // ---- The desktop application ("Proofset.exe"): one window around the studio's pages, the server in the same JVM -----------------------

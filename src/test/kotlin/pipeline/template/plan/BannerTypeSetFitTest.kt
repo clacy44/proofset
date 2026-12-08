@@ -19,6 +19,7 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 /** The two shapes whose layout a plan does not write. */
 private val bannerClasses = listOf(AspectClass.WIDE, AspectClass.STRIP)
@@ -28,6 +29,7 @@ private val bannerClasses = listOf(AspectClass.WIDE, AspectClass.STRIP)
  * limits of the interface, under every font case, for both example brands and both languages, with no text or button label over its box and its copy kept apart; and the whole
  * family passes the proof under both example campaigns in each set. A pairing that fails here gets a lower factor in the table of PlanTypeSet.kt, or classic type in that banner class.
  */
+@Tag("slow")
 class BannerTypeSetFitTest {
     private val formats = builtInFormats().filter { aspectClassOf(it) in bannerClasses }
 

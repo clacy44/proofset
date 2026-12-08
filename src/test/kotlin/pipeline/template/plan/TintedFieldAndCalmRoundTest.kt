@@ -12,8 +12,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 /** The tinted field and the calm round systems (layouts/systems): their derived axes, and each one accepted and proved for every product of both example brands. */
+@Tag("slow")
 class TintedFieldAndCalmRoundTest {
     private fun spec(id: String) = systemSpecs.single { it.id == id }
 

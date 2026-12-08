@@ -7,6 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 private const val FILL_DIR = "src/test/resources/layout-fill-plans/"
 
@@ -24,6 +25,7 @@ private val allPlans: List<Pair<String, LayoutPlan>> by lazy {
     fillFixtures.map { it to readPlan(it) } + systemSpecs.map { "system " + it.id to it.plan } + goodPlanFiles.map { it to readPlan(it) }
 }
 
+@Tag("slow")
 class PlanFillTest {
     @Test
     fun `the tall shape of an orbit the model wrote gets its legal line moved down and a bigger text area, and nothing else of the plan changes`() {

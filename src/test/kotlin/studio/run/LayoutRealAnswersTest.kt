@@ -22,6 +22,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** The campaign the three answers were made for: Larkwell's, whose photographs are scenes. */
@@ -31,6 +32,7 @@ private const val SUMMER = "summer-refresh"
  * The three answers recorded on 2026-12-06 from gemini-4-hydrogen through the product (src/test/resources/layout-answers/real-2026-12-06-*.json),
  * unedited: each is the answer file the product stored for one call. Each passes the strict reader and the written rules, and each is saved as a candidate on the first attempt.
  */
+@Tag("slow")
 class LayoutRealAnswersTest {
     private val wordLead = "real-2026-12-06-word-lead"
 

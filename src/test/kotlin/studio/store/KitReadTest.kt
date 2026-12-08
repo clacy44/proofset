@@ -34,9 +34,11 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** R5-3: a read of a kit writes nothing, waits for the decode gate without holding a thread, and finds a deleted kit missing. */
+@Tag("slow")
 class KitReadTest {
     @TempDir
     lateinit var dir: Path

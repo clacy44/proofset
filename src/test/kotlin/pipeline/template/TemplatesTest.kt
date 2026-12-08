@@ -23,7 +23,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
+@Tag("slow")
 class TemplatesTest {
     private val templates = builtInTemplates()
     private val formats = builtInFormats()

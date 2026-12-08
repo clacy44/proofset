@@ -54,6 +54,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** What the model is told when its panel lies over the can of the seeded photograph, once in each shape (the located box is the can, so the product is "the product"). */
@@ -75,6 +76,7 @@ private const val CAN = "Citrus Sparkling Water"
  * one too) and uses the answer: the picture rules and the fit judge the located product, the request says where it is, a stored answer is not asked again, and every
  * failure of the locator is quiet. Every provider is scripted: the writer of layouts and the locator answer from [ScriptedGemini], so nothing can call out.
  */
+@Tag("slow")
 class SceneLocationTest {
     @TempDir
     lateinit var dir: Path

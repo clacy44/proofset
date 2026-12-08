@@ -65,6 +65,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 import org.slf4j.LoggerFactory
 
@@ -123,6 +124,7 @@ private const val TALL_OVER_PRODUCT_SENTENCE =
  * scripted: the writer of layouts and the looker answer from [LookScript], so nothing can call out. Each test names the look mode it needs, so no test here depends on
  * the default but the one that names it. The campaign is the seeded Golden Mornings one: a request for one layout asks for the arch family, whose recorded answer passes.
  */
+@Tag("slow")
 class DesignLookTest {
     @TempDir
     lateinit var dir: Path

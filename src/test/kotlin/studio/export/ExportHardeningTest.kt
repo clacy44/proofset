@@ -31,9 +31,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** S11 and S12: what an export reads, what it leaves behind, and what it says while it runs. */
+@Tag("slow")
 class ExportHardeningTest {
     @TempDir
     lateinit var dir: Path

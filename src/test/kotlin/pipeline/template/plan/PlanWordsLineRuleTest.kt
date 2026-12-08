@@ -15,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val WORDS_LINE_PHRASE = " its line is drawn across "
 
@@ -23,6 +24,7 @@ private const val WORDS_LINE_PHRASE = " its line is drawn across "
  * that panel's edge, while one listed before it passes behind. The plan of the live run (the "Golden Triangle Orbit" the owner marked) lists its triangle outline last, across the
  * edge of the panel of the words in the square and landscape shapes.
  */
+@Tag("slow")
 class PlanWordsLineRuleTest {
     private val outlinePlan: LayoutPlan by lazy { liveRunPlan("live-run-outline-over-the-words-panel") }
 

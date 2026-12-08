@@ -26,12 +26,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
  * Taking an accepted design of one brand into a campaign of another: the listing (GET .../layouts/reusable) and the taking (POST .../layouts/from/{layoutId}). The
  * campaigns are the seeded Golden Mornings (brand MigaSol) and Summer Refresh (brand Larkwell). No provider is ever called.
  */
+@Tag("slow")
 class LayoutReuseTest {
     @TempDir
     lateinit var dir: Path

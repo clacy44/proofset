@@ -28,11 +28,13 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 private val otherSets = TypeSet.entries - TypeSet.CLASSIC
 
 private fun ClassLayout.item(slot: String): ItemSpec = stacks.flatMap { it.items }.single { it.slot == slot }
 
+@Tag("slow")
 class PlanTypeSetTest {
     private fun plan(family: String, typeSet: TypeSet) = checkNotNull(builtInPlan(family)).copy(typeSet = typeSet)
 

@@ -34,6 +34,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -41,6 +42,7 @@ import org.junit.jupiter.api.io.TempDir
  * the answer texts of three answer files, unedited) each shown the seeded pack shot of the golden campaign's first product. The layouts the owner saw were
  * saved; each of these answers is now refused at the picture stage with a sentence that says what is wrong with the picture and where.
  */
+@Tag("slow")
 class LayoutPictureRulesTest {
     @TempDir
     lateinit var dir: Path

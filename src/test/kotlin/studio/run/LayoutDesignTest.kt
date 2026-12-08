@@ -76,11 +76,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
 /** The job that asks a model for layouts: every answer is a recorded one, and no call leaves the process. */
+@Tag("slow")
 class LayoutDesignTest {
     @TempDir
     lateinit var dir: Path

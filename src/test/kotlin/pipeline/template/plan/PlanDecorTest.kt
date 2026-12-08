@@ -27,6 +27,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 
 /** The plans written by hand for the decoration words, one for each step of the words' arrival: each passes every check, the proof and the picture rules. */
 internal val decorPlanFiles = listOf(
@@ -41,6 +42,7 @@ private fun decorOf(number: Int, panel: Panel, shape: AspectClass): List<ShapeSp
     decorShapes(number, panel, shape, basePlan.layouts[shape] ?: basePlan.layouts.landscape, basePlan.type)
 
 /** The words of the decoration language that draw one shape each (the arcs draw three). */
+@Tag("slow")
 class PlanDecorTest {
     private val area = Area(0, 4, 12, 8)
 

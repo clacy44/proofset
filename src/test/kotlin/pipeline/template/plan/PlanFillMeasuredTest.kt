@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val MEASURED_DIR = "src/test/resources/layout-fill-plans/"
 
@@ -34,6 +35,7 @@ private fun acceptedOf(plan: LayoutPlan): AcceptedPlan = AcceptedPlan(plan, comp
 
 private val stackedShapes = listOf(AspectClass.SKYSCRAPER, AspectClass.TALL, AspectClass.PORTRAIT)
 
+@Tag("slow")
 class PlanFillMeasuredTest {
     @Test
     fun `the headline is no smaller at any size after the measured fill, and no line is left out or squeezed that was not before`() {

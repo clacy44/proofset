@@ -27,9 +27,11 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** A job whose candidate carries a design system, answered by a scripted writer: the system's signature is checked, repaired, and a copy of its plan is no new design. */
+@Tag("slow")
 class SystemReplayTest {
     @TempDir
     lateinit var dir: Path

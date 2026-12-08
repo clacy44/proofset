@@ -20,6 +20,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 private const val WORKED_FOLDER = "src/main/resources/layouts/worked"
 
@@ -32,6 +33,7 @@ private val workedPlanFiles: Map<String, PlanType> = Files.list(Path.of(WORKED_F
 private val workedFormatIds = listOf("story", "half-page", "social-portrait", "social-square", "social-landscape", "wide-skyscraper", "skyscraper")
 
 /** The worked plans, whichever families have one: each passes every check, the proof and the picture rules for both example brands, with the seeded photograph of each of its products. */
+@Tag("slow")
 class WorkedExamplePlansTest {
     private val formats = builtInFormats()
 

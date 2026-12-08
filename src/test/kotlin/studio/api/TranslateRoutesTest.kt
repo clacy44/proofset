@@ -45,9 +45,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** The route that writes a campaign's words in another language, over a fake translator: no network is touched. */
+@Tag("slow")
 class TranslateRoutesTest {
     @TempDir
     lateinit var dir: Path

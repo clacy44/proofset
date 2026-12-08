@@ -39,12 +39,14 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.buildJsonObject
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
  * Who can call the server (S1): a page from another origin cannot make this studio do anything, whether it reads the answer or not.
  * The test client (client) sends the header the front end sends; bare does not, which is what a request from another page looks like.
  */
+@Tag("slow")
 class RequestGuardTest {
     @TempDir
     lateinit var dir: Path

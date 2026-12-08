@@ -66,6 +66,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** A generator that keeps the prompt and the reference image of every call, to check what a provider is really sent. */
@@ -85,6 +86,7 @@ private class RecordingProvider(
     }
 }
 
+@Tag("slow")
 class HeroGenerationTest {
     @TempDir
     lateinit var dir: Path

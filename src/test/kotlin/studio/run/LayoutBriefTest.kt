@@ -9,10 +9,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 /** What the model is told of the brand and the campaign: the voice with the tone, the guidelines and the objective, from the stores. */
+@Tag("slow")
 class LayoutBriefTest {
     @TempDir
     lateinit var dir: Path

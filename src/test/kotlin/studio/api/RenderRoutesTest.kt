@@ -45,8 +45,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.Json
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
+@Tag("slow")
 class RenderRoutesTest {
     @TempDir
     lateinit var dir: Path

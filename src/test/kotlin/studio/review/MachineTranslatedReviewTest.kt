@@ -34,12 +34,14 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
  * How the mark travels from the brief to the review: the words a model wrote are marked in the campaign's copy for their language, the review of a creative in that
  * language reports each marked layer as machine-translated, and a person's confirmation or edit takes the mark away. No provider is called.
  */
+@Tag("slow")
 class MachineTranslatedReviewTest {
     @TempDir
     lateinit var dir: Path

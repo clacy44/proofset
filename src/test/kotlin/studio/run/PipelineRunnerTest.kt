@@ -31,8 +31,10 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
+@Tag("slow")
 class PipelineRunnerTest {
     @TempDir
     lateinit var dir: Path

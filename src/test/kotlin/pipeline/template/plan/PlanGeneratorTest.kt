@@ -31,6 +31,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 /**
  * Plans drawn at random within the declared ranges (a fixed seed, edges favoured), sent through the whole gate as text (decode, check,
@@ -38,6 +39,7 @@ import kotlinx.coroutines.runBlocking
  * may make the compiler or the engine throw, give a non-finite or empty layer, an invalid document, or take longer than the bound; the same
  * plan always compiles to the same text. Mutated answers never make the gate throw.
  */
+@Tag("slow")
 class PlanGeneratorTest {
     private val planCount = 80
     private val seed = 20261205L

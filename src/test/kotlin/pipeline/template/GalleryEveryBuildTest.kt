@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.template
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.Tag
 
 private val everyDefaultFormat = builtInFormats().filter { it.inDefaultSet }
 
@@ -15,6 +16,7 @@ private val galleryBuilds = 8 * builtInTemplateIds.size * 15 * 2 * 2
  * default size, in each of its languages and for each product, at both copies, and no two pieces of copy may be closer than the spacing
  * rules allow (every pair, not only those that name the logo): a refusal or a spacing problem here refuses every plan of that brand.
  */
+@Tag("slow")
 class GalleryEveryBuildTest {
     /** Every refusal and every spacing problem of the gallery builds at the words [copyOf] makes, one sentence each, and how many were built. */
     private fun problems(copyOf: (CreativeContent) -> CreativeContent): Pair<Int, List<String>> {

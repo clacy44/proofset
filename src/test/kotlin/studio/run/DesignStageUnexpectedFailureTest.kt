@@ -27,6 +27,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.io.TempDir
  * production is built with the standard design, as after any other fallback, and tells nothing of the exception. A cancellation and a job's own failure
  * still end the job. The writer of designs is a stand-in whose parts throw; no provider is ever called.
  */
+@Tag("slow")
 class DesignStageUnexpectedFailureTest {
     @TempDir
     lateinit var dir: Path

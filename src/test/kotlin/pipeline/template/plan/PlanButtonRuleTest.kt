@@ -23,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val BUTTON_PHRASE = "which for this brand is the same colour as"
 
@@ -30,6 +31,7 @@ private const val BUTTON_PHRASE = "which for this brand is the same colour as"
  * The rule that a button is not the colour of what lies under it: the plan rules compare the names of colours, and a brand whose primary and ink are one colour
  * (both example brands) makes a primary button on an ink ground a button with no shape.
  */
+@Tag("slow")
 class PlanButtonRuleTest {
     /** The example plan's square shape on an ink ground with nothing but the words, the logo and a button of [color] at the end of the text column. */
     private fun squareOnInk(color: FillRole): Template = compiled(basePlan.withShape(AspectClass.SQUARE) {

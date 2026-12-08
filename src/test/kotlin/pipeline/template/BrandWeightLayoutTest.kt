@@ -20,8 +20,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /** The brand's weight for each face becomes the weight the layout writes, so the document says what is drawn. */
+@Tag("slow")
 class BrandWeightLayoutTest {
     private val templates = builtInTemplates()
     private val formats = builtInFormats()

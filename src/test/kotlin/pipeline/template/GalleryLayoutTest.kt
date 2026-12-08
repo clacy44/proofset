@@ -15,6 +15,7 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private val defaultFormats = builtInFormats().filter { it.inDefaultSet }
 
@@ -25,6 +26,7 @@ private val logoPiece = Regex("""\blogo\b""")
  * The eight gallery brands (GalleryBrands.kt) have wide wordmark logos that vanish on a primary panel. Every standard design at every
  * default size must lay out for every one of them with stand-in pictures, in both of its languages, and no logo may be refused or unreadable.
  */
+@Tag("slow")
 class GalleryLayoutTest {
     /** Every gallery build at the copy [copyOf] makes: how many were built, the refusals as sentences, and the spacing problems of the ones built that name the logo. */
     private class Sweep(

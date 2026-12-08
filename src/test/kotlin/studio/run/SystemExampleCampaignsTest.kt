@@ -15,9 +15,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** What a person sees from "New layout" on the two example campaigns, with the type sets that fit each campaign's words on its standard design as a production tries them. */
+@Tag("slow")
 class SystemExampleCampaignsTest {
     @TempDir
     lateinit var dir: Path

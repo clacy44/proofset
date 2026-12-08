@@ -6,6 +6,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * Renders every template at every default size for the gallery brands (GalleryBrands.kt) with stand-in pictures, one contact sheet per
@@ -14,6 +15,7 @@ import kotlin.test.assertTrue
  *
  * Environment (for tuning only): GALLERY_TEMPLATES and GALLERY_BRANDS (comma-separated ids), GALLERY_OUT (the folder, default build/gallery-sheet).
  */
+@Tag("slow")
 class GalleryContactSheetTest {
     private fun env(name: String): Set<String>? = System.getenv(name)?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
 

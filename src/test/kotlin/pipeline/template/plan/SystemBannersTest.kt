@@ -24,8 +24,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 /** The two system plans (layouts/systems) carry their devices into the seven banner sizes, and still pass every check and the proof. */
+@Tag("slow")
 class SystemBannersTest {
     private fun accepted(id: String): AcceptedPlan {
         val result = acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id")

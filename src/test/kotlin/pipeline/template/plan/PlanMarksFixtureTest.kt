@@ -31,6 +31,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 private const val MARKS_PLAN = "src/test/resources/layout-plans/marks-every-word.json"
 
@@ -44,6 +45,7 @@ private val markFormatIds = listOf("story", "half-page", "social-portrait", "soc
  * The fixture plan that uses every new word (the eight marks and the two leans): it passes the plan rules, the proof and the picture rules for both example brands, in both of
  * their languages and with the photograph of each of their products, as a worked plan does, and its contact sheets are written for a person to look at.
  */
+@Tag("slow")
 class PlanMarksFixtureTest {
     private val plan: LayoutPlan by lazy { readPlan(MARKS_PLAN) }
 

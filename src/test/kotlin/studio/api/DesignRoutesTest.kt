@@ -48,9 +48,11 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** Who designs a campaign: its mode and direction, the two routes that describe a design, and what a campaign file without them means. No provider is called. */
+@Tag("slow")
 class DesignRoutesTest {
     @TempDir
     lateinit var dir: Path

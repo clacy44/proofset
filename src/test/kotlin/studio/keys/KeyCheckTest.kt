@@ -13,8 +13,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
+@Tag("slow")
 class KeyCheckTest {
     @TempDir
     lateinit var dir: Path

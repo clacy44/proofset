@@ -62,6 +62,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 private const val PREFIX = "proofset"
@@ -74,6 +75,7 @@ private val offline = ObjectStoreException(StoreProblem.OFFLINE, "AWS cannot be 
 private const val OTHER_CAMPAIGN = "summer-refresh"
 
 /** The studio over an in-memory bucket: every file of the workspace must have an identical object, and the bucket must hold nothing else. */
+@Tag("slow")
 class S3ParityTest {
     @TempDir
     lateinit var dir: Path

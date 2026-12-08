@@ -17,6 +17,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** Waits (at most [seconds]) until [condition] holds, and fails with [what] when it does not. */
@@ -32,6 +33,7 @@ private suspend fun waitUntil(what: String, seconds: Long = 60, condition: () ->
  * What a production sends and does when the model does not design it, what a cancel leaves of the pictures it made, and what the layouts route does about a
  * picture that an earlier production generated. Every provider is a recorded one.
  */
+@Tag("slow")
 class PicturesFirstCancelTest {
     @TempDir
     lateinit var dir: Path

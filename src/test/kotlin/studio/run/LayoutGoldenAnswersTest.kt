@@ -19,6 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir
  * it passes the picture rules on the seeded photographs once the studio has fitted zoom and focus (as the designer does before it judges), and the proof passes. A fixture that stops being so would let a job test pass on an answer
  * the designer refuses.
  */
+@Tag("slow")
 class LayoutGoldenAnswersTest {
     @TempDir
     lateinit var dir: Path

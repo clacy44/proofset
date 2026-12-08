@@ -26,6 +26,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 /** The two shapes whose layout a plan does not write. */
 private val bannerShapes = listOf(AspectClass.WIDE, AspectClass.STRIP)
@@ -77,6 +78,7 @@ private fun ClassLayout.colours(): List<String> = buildList {
     }
 }
 
+@Tag("slow")
 class PlanBannerTest {
     @Test
     fun `a landscape on the family's own ground with the family's own button colour gives the family's own layout object, in every built-in plan`() {

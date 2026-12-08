@@ -44,9 +44,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** S2: a review and an approval hold for the creative as it is now (its saved bytes and its brand kit), not for its revision number alone. */
+@Tag("slow")
 class ReviewBindingTest {
     @TempDir
     lateinit var dir: Path

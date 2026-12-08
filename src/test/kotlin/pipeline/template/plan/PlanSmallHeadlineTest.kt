@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val SMALL_DIR = "src/test/resources/layout-fill-plans/"
 
@@ -48,6 +49,7 @@ private val stackedPlan: LayoutPlan
         return plan.copy(layouts = plan.layouts.copy(square = stacked))
     }
 
+@Tag("slow")
 class PlanSmallHeadlineTest {
     @Test
     fun `the reference areas are legal areas of the rules, and the laws are the ones the references set`() {

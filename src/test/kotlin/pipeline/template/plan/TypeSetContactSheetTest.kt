@@ -18,6 +18,7 @@ import java.nio.file.Path
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * Renders the worked Arch plan in each type set for Larkwell, in every preset and each language, one contact sheet per set and language under build/contact-sheet/typesets/, with
@@ -27,6 +28,7 @@ import kotlin.test.assertTrue
 /** The sizes also written at full size, for the first product: the ones where a type set shows its weight, its capitals and its spacing, or runs out of room. */
 private val fullSizeFormats = listOf("social-square", "half-page", "billboard", "skyscraper", "wide-skyscraper", "large-mobile-banner", "mobile-banner", "medium-rectangle")
 
+@Tag("slow")
 class TypeSetContactSheetTest {
     private val out: Path = Path.of("build/contact-sheet/typesets")
 

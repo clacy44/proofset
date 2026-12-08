@@ -58,12 +58,14 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
  * The design stage of a production: a campaign the model designs gets a design (or a standard one, with the reason) before anything is built, and a campaign that
  * uses a standard design is produced exactly as before. Every answer is a recorded one; the studio builds the placeholder picture provider and a counted writer only.
  */
+@Tag("slow")
 class DesignStageTest {
     @TempDir
     lateinit var dir: Path

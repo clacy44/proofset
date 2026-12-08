@@ -23,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val CUT_PHRASE = " of it is on the artboard; "
 
@@ -36,6 +37,7 @@ private const val NEEDLE_ANSWER = "src/test/resources/layout-live-batch/live-bat
  * a device. The thin leftover (R6a): a strip of the background or of the photograph that is under 4.5 percent of the short side thick and at least two cells long is refused;
  * a panel's own thin shape, and a thin speck under two cells long, are not.
  */
+@Tag("slow")
 class PlanSliverRuleTest {
     private fun cutSentences(template: Template): List<String> = ruleSentences(template).filter { CUT_PHRASE in it }
 

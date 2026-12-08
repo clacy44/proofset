@@ -47,6 +47,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -54,6 +55,7 @@ import org.junit.jupiter.api.io.TempDir
  * other design is only previewed, asked for in a rebuild or what the campaign now follows. Two imported plans that differ in one thing in the tall
  * shape, whether panel-2 is drawn over the picture, stand for two designs a model made. No provider is called.
  */
+@Tag("slow")
 class SwitchRebuildStudioTest {
     @TempDir
     lateinit var dir: Path

@@ -29,6 +29,7 @@ import kotlin.test.assertTrue
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir
  * is not kept, and a shape that still leaves more than 30 percent of its grid in no area is refused with a sentence that says which rows are empty. Every answer is the recorded good arch;
  * no model is asked.
  */
+@Tag("slow")
 class LayoutFillTest {
     @TempDir
     lateinit var dir: Path

@@ -32,6 +32,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -39,6 +40,7 @@ import org.junit.jupiter.api.io.TempDir
  * is enlarged by the studio and not sent back (here the window is corrected by [enlargeToSizeFloor], put in the place of the loop's picture correction, so that these tests
  * do not depend on which correction the studio ships), and the families of one request are not the families of the last. Every answer here is written by the test; no model is asked.
  */
+@Tag("slow")
 class LayoutVarietyTest {
     @TempDir
     lateinit var dir: Path

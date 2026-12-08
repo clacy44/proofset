@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val LINE_PHRASE = " its line crosses "
 
@@ -20,6 +21,7 @@ private const val LINE_PHRASE = " its line crosses "
  * The rule that a decoration's line must not be drawn across the product: an outline, a ring or arcs drawn after the picture have a stroke and no fill, so the cover
  * rule never counted them, and the instructions already say that their line must not cross the product.
  */
+@Tag("slow")
 class PlanLineRuleTest {
     /** The example plan with its square shape's panels set to [panels]: the picture is its right half, and the seeded carton lies in columns 7 to 10 and rows 3 to 10 of it. */
     private fun square(panels: List<Panel>): Template = compiled(basePlan.withShape(AspectClass.SQUARE) { it.copy(panels = panels) })

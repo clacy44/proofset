@@ -16,6 +16,7 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * The size word's headline ceiling is one step higher (PlanCompiler.kt, headlineItem): small 1.00, regular 1.15, large 1.30 of the family's headline, where it was 0.85, 1.00, 1.15, with the minimum as
@@ -55,6 +56,7 @@ private class Pair2(
     val short: Double
 )
 
+@Tag("slow")
 class PlanHeadlineCeilingTest {
     @Test
     fun `no build is worse for the size word's higher ceiling, and the headlines that grew are counted`() {

@@ -38,6 +38,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -45,6 +46,7 @@ import org.junit.jupiter.api.io.TempDir
  * subheadline, the legal text, a translated headline, a badge word that was not among the first three, any other picture) is a flat grey box, which these tests
  * prove by the pixels: change what was not sent and the PNGs are the same bytes; change what was sent and they differ. No provider is involved.
  */
+@Tag("slow")
 class LayoutLookRenderTest {
     @TempDir
     lateinit var dir: Path

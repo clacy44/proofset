@@ -11,10 +11,12 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 
 private const val SYSTEMS_FOLDER = "src/main/resources/layouts/systems"
 
 /** The system plans (layouts/systems): each is a finished plan that reproduces one reference, held to what the built-in plans are held to. */
+@Tag("slow")
 class SystemPlansTest {
     private fun textOf(id: String): String = Files.readString(Path.of("$SYSTEMS_FOLDER/$id.json"))
 

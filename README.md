@@ -55,7 +55,7 @@ The assignment, and where each part is:
 ### What must be on the machine
 
 - Windows, 64-bit. The window is an SWT shell around Microsoft Edge WebView2. Windows 11 includes the WebView2 Runtime; on an older Windows, install it from Microsoft (the app says so if it cannot start it: `src/main/kotlin/studio/desktop/StudioWindow.kt`).
-- JDK 21 or newer, to build the app. `desktopImage` stops with a message on an older JDK (`build.gradle.kts`: SWT 3.135 is built for Java 21). The built app carries its own Java runtime, so running it needs no Java. The Kotlin code compiles to Java 17 bytecode and is checked against the Java 17 class library (`build.gradle.kts`: `jvmTarget`, `-Xjdk-release`), but run and test it on Java 21 or newer: Java 17 measures text a little differently, so a headline can break on another line there and the layouts the tests pin do not match (`src/test/kotlin/pipeline/template/LogoFloorTest.kt`). CI runs `./gradlew test devServerInstall` on Temurin 21 (`.github/workflows/test.yml`); CI does not build the app image.
+- JDK 21 or newer, to build the app. `desktopImage` stops with a message on an older JDK (`build.gradle.kts`: SWT 3.135 is built for Java 21). The built app carries its own Java runtime, so running it needs no Java. The Kotlin code compiles to Java 17 bytecode and is checked against the Java 17 class library (`build.gradle.kts`: `jvmTarget`, `-Xjdk-release`), but run and test it on Java 21 or newer: Java 17 measures text a little differently, so a headline can break on another line there and the layouts the tests pin do not match (`src/test/kotlin/pipeline/template/LogoFloorTest.kt`). CI runs `./gradlew test devServerInstall` and, in six parts, `./gradlew slowTest`, on Windows with Temurin 21 (`.github/workflows/test.yml`); CI does not build the app image.
 - Node 20.19 or newer (`studio-web/package.json`; CI uses 22), to build the page. Gradle never runs npm and stops with the commands to run if the page is missing or older than its source.
 - The Gradle wrapper is in the repository (Gradle 9.0.0); no other installation is needed.
 
@@ -353,6 +353,7 @@ From the repository root:
 
 ```
 .\gradlew.bat test
+.\gradlew.bat slowTest
 cd studio-web
 npm ci
 npm run typecheck
@@ -360,7 +361,7 @@ npm test
 npm run build
 ```
 
-- `.\gradlew.bat test` runs the Kotlin tests (JUnit through `kotlin("test")`, up to four JVMs at once, from `build.gradle.kts`): about 2,500 tests, 20 to 40 minutes on a laptop, on Java 21 or newer. `gradle.properties` gives the Kotlin compiler the memory the test sources need. A single class: `.\gradlew.bat test --tests "*PipelineBoundaryTest*"`.
+- `.\gradlew.bat test` runs the quick Kotlin tests (JUnit through `kotlin("test")`, from `build.gradle.kts`): about 1,500 tests, a few minutes on a laptop. `.\gradlew.bat slowTest` runs the 995 tests that build whole campaigns or sweep every design at every size and language (the classes tagged `@Tag("slow")`): about 40 minutes on a laptop, up to four JVMs at once. `.\gradlew.bat check` runs both. A single slow class: `.\gradlew.bat slowTest --tests "*PlanGuaranteeTest*"`; a quick one: `.\gradlew.bat test --tests "*PipelineBoundaryTest*"`. CI runs the quick tests and, in six parts, the slow ones, on Windows (`.github/workflows/test.yml`). Java 21 or newer. `gradle.properties` gives the Kotlin compiler the memory the test sources need.
 - **Engine.** The plan language and its guarantee: every built-in design and every good plan builds at every preset size, in both example brands and both languages, with the example copy and with copy at the limits, with no text over its box (`src/test/kotlin/pipeline/template/LayoutGuaranteeTest.kt`, `src/test/kotlin/pipeline/template/plan/PlanGuaranteeTest.kt`). The rules, the compiler, the mends and the proof have tests of their own in `src/test/kotlin/pipeline/template/plan`. The checks are run on the two example campaigns (`src/test/kotlin/pipeline/template/ExampleCampaignsReviewTest.kt`).
 - **Design loop.** The stage is driven with a scripted writer that returns good, bad and cut-off answers, and the tests assert what each one leads to (`src/test/kotlin/studio/run/DesignStageTest.kt`, `src/test/kotlin/studio/run/RepairBriefTest.kt`). No test reads a provider key from the environment, so none calls a real model.
 - **Server.** Routes run in Ktor's test host with no network: the request guard (`src/test/kotlin/studio/api/RequestGuardTest.kt`), the export folder and ZIP (`src/test/kotlin/studio/export/ExporterTest.kt`), keys and machine paths never reaching an answer or a file (`src/test/kotlin/studio/run/KeyLeakTest.kt`, `src/test/kotlin/studio/run/MachinePathTest.kt`).

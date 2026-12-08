@@ -18,6 +18,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** The refusals, the calls, the adopted design and the creatives of a production whose model designs, as the tests below compare them. */
@@ -53,6 +54,7 @@ private fun Produced.generatedAssets() = app.assets.all().filter { it.provenance
  * A production whose campaign has a product with no photograph generates one, and the designer looks at it: the pictures come first, so that the design the
  * model makes is asked for, judged and fitted with every photograph the creatives will use, as it is for one a person uploaded. Every provider is a recorded one.
  */
+@Tag("slow")
 class PicturesFirstTest {
     @TempDir
     lateinit var dir: Path

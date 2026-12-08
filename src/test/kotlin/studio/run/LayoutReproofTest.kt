@@ -29,6 +29,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir
  * an imported plan gets, against the campaign and brand it was made for, and its file is written again with the new proof; or it is unreadable, with a sentence
  * that says what to do. Every plan is a recorded one, no provider is called.
  */
+@Tag("slow")
 class LayoutReproofTest {
     @TempDir
     lateinit var dir: Path

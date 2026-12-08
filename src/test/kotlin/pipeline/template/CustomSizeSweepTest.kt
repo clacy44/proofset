@@ -9,6 +9,7 @@ import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /** The sides the product accepts for a custom size: 16 to 4096 px each way (formatProblems), nothing else. */
 private val customSides = 16..4096
@@ -49,6 +50,7 @@ private fun LayoutFailure.hasNoArea(): Boolean =
  * slot of the design has no area. The four that shipped first are the baseline: a size one of them cannot build is recorded, not fixed, and a
  * design of the other eight is held to building every size that all four build.
  */
+@Tag("slow")
 class CustomSizeSweepTest {
     /** What a sweep found: the refusals by key and how many builds went through. */
     private class Sweep(

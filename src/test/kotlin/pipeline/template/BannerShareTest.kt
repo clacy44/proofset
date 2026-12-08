@@ -28,11 +28,13 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * Strips and wide banners of a made design carry the photograph: the engine widens the picture to the widest share at which the headline keeps the size it had without the
  * wider picture (LayoutEngine.kt, BannerShare.kt). Every system plan, for both example brands and each of their products, in English and Mexican Spanish.
  */
+@Tag("slow")
 class BannerShareTest {
     private fun accepted(id: String): AcceptedPlan {
         val result = acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id")

@@ -57,12 +57,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
  * Room for a new made design: the store keeps 200, and when it is full a new design removes one that nothing uses (the oldest rejected, then the oldest unused candidate,
  * then the oldest unused accepted one) instead of being refused. No provider is called except through the scripted one of the tests that make a design.
  */
+@Tag("slow")
 class LayoutRoomTest {
     @TempDir
     lateinit var dir: Path

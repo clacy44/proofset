@@ -21,11 +21,13 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 // Windows retries a connection to a port nothing listens on for about two seconds before the refusal arrives.
 private const val OUTSIDE_CONNECT_MS = 8000
 
+@Tag("slow")
 class DesktopServerTest {
     @TempDir
     lateinit var dir: Path

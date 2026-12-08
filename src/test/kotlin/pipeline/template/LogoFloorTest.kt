@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private const val FLOOR = 16.0
 private val defaultFormats = builtInFormats().filter { it.inDefaultSet }
@@ -49,6 +50,7 @@ private fun Built.logo() = document.layers.filterIsInstance<LogoLayer>().single(
 private fun LogoLayer.box() = Box(x, y, width, height)
 
 /** Every layer box of the example brands on every standard design at every default size, as the engine laid them out before the logo floor and the logo plate. */
+@Tag("slow")
 class LogoFloorTest {
     @Test
     fun `the golden file is written when asked`() {

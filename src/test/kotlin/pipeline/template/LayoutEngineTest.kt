@@ -12,11 +12,13 @@ import io.github.clacy44.creative.pipeline.render.renderDocument
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private fun build(template: String, formatId: String, content: CreativeContent, brand: ExampleBrand) =
     buildDocument(builtInTemplate(template)!!, builtInFormats().single { it.id == formatId }, content, brand.tokens, exampleFonts)
 
 /** The invariants the old ComposerTest held for the one composition, held here for every template and format (E.5). */
+@Tag("slow")
 class LayoutEngineTest {
     private val templates = builtInTemplates()
     private val formats = builtInFormats()

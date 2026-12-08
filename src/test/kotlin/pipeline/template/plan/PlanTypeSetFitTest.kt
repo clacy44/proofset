@@ -18,12 +18,14 @@ import io.github.clacy44.creative.pipeline.template.limitCopy
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * PlanMinimumAreaTest for every type set: a plan whose text column is the smallest area of its shape, set in the type of each set, builds every format of the shape with
  * copy at the limits of the interface, under every font case, for both example brands and both languages, with no text or button label over its box; and the same column two
  * rows shorter (one for the tall shape) still does. The size factors of PlanTypeSet.kt are the ones that make this true; a set that fails here gets a lower factor, never a looser test.
  */
+@Tag("slow")
 class PlanTypeSetFitTest {
     private val formats = builtInFormats()
 

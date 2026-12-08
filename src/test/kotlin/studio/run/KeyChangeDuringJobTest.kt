@@ -37,9 +37,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /** A job holds one key from the moment it is accepted, and a key changed or removed while studios build and run never ends in an exception that is not a refusal. */
+@Tag("slow")
 class KeyChangeDuringJobTest {
     @TempDir
     lateinit var dir: Path

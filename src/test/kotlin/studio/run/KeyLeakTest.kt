@@ -41,6 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
@@ -61,6 +62,7 @@ import io.ktor.client.statement.HttpResponse
 import java.io.IOException
 
 /** S3: no key, URL or header from a provider reaches a job, an answer or a file of the workspace. */
+@Tag("slow")
 class KeyLeakTest {
     @TempDir
     lateinit var dir: Path

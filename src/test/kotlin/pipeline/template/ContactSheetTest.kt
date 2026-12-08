@@ -10,6 +10,7 @@ import java.nio.file.Path
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * Renders every template at every preset for both example brands and both locales, with the real example pictures, and
@@ -20,6 +21,7 @@ import kotlin.test.assertTrue
  * CONTACT_BRANDS, CONTACT_LOCALES, CONTACT_FULL=0 to skip the full-size files, CONTACT_FONT=inter to set every brand in the derived
  * default font (Inter 600, as a studio brand with no typography gets it); the files then end in -inter.
  */
+@Tag("slow")
 class ContactSheetTest {
     private val out: Path = Path.of("build/contact-sheet")
 

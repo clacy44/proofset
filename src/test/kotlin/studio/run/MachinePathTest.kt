@@ -22,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.io.TempDir
  * with a recognisable name; every failure that can be reached is driven, and then every answer, every job and every file the workspace holds is
  * searched for that name (which no relative path, and no label, contains) and for the folder the machine's home is in.
  */
+@Tag("slow")
 class MachinePathTest {
     @TempDir
     lateinit var dir: Path

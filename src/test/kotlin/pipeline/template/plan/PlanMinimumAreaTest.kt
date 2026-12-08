@@ -19,6 +19,7 @@ import io.github.clacy44.creative.pipeline.template.limitCopy
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * How the smallest text areas of PlanRules.kt were chosen. A plan whose text column is that size and nothing else builds every format of its
@@ -26,6 +27,7 @@ import kotlin.test.assertTrue
  * label over its box; and the same column two rows shorter still does, which is the margin: the areas are above the measured smallest by at
  * least one row (tall) or two (the others).
  */
+@Tag("slow")
 class PlanMinimumAreaTest {
     private val formats = builtInFormats()
 

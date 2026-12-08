@@ -25,6 +25,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 private val defaultFormats = builtInFormats().filter { it.inDefaultSet }
 private const val PLATE = "logo-plate"
@@ -61,6 +62,7 @@ private fun BrandTokens.withVariant(variant: LogoVariant, color: Color): BrandTo
     )
 }
 
+@Tag("slow")
 class LogoReadableTest {
     @Test
     fun `the gallery logos that vanish on a primary panel are set on a plate in the brand's surface or ink colour`() {

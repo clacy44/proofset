@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.template
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Tag
 
 /**
  * The guarantee of the layout engine: a user may pick any bundled font a brand's typography may name (every family but the script
@@ -11,6 +12,7 @@ import kotlin.test.assertTrue
  * every format. Optional slots may be left out and required ones squeezed (both are listed in the report), but no format fails, and
  * the copy keeps its distance (OverlapRules.kt) with the example copy and at the limits.
  */
+@Tag("slow")
 class LayoutGuaranteeTest {
     @Test
     fun `every template builds every format with the derived default font, with each bundled family at its heaviest weight and with every typography pairing, at the copy limits`() {
