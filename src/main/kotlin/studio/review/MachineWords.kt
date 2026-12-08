@@ -1,0 +1,17 @@
+package io.github.clacy44.creative.studio.review
+
+import io.github.clacy44.creative.pipeline.document.CreativeDocument
+import io.github.clacy44.creative.pipeline.document.contentOverrides
+import io.github.clacy44.creative.studio.model.Campaign
+
+/**
+ * The ids of the layers of [doc] whose words a model wrote and no person has confirmed or edited: the layers of the slots that the campaign marks as machine-translated
+ * for the language of the creative (the machineTranslated list of its copy), less any layer whose words a person changed by hand in the editor
+ * (a content override says so). This is what the review checks as machine-translated; nothing else sets it.
+ */
+fun machineTranslatedLayers(c: Campaign, doc: CreativeDocument): Set<String> {
+    val locale = doc.origin?.locale ?: return emptySet()
+    val marked = c.copy.entries.firstOrNull { it.key.equals(locale, ignoreCase = true) }?.value?.machineTranslated?.toSet().orEmpty()
+    if (marked.isEmpty()) return emptySet()
+    return doc.layers.filter { it.slot in marked && it.overrides.none { name -> name in contentOverrides } }.map { it.id }.toSet()
+}

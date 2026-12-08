@@ -1,0 +1,80 @@
+package io.github.clacy44.creative.studio.run
+
+import io.github.clacy44.creative.pipeline.generate.GeneratorName
+import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
+import io.github.clacy44.creative.studio.DEFAULT_PORT
+import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.photographExamples
+import io.github.clacy44.creative.studio.model.DesignMode
+import io.github.clacy44.creative.studio.model.Job
+import io.github.clacy44.creative.studio.obj
+import io.github.clacy44.creative.studio.postJson
+import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.str
+import io.ktor.client.HttpClient
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+
+/** The first creative sizes a production test asks for: one that the model lays out, and one that follows the standard design it is built on. */
+const val DESIGN_FORMATS = "\"formatIds\":[\"social-square\",\"leaderboard\"]"
+
+/** The body of a production of the placeholder picture provider, with [extra] after the sizes (a design, say). */
+fun placeholderBody(extra: String = ""): String = "{$DESIGN_FORMATS,\"provider\":\"placeholder\"" + (if (extra.isEmpty()) "" else ",$extra") + "}"
+
+/**
+ * A studio on a workspace seeded from the repository's examples (no seed production) for the tests of the design stage. Its Gemini key is [key]
+ * (none without one), its writer of designs is the real [GeminiLayoutWriter] over [gemini], and every writer the studio builds is counted in [built]. Its
+ * picture providers are the placeholder only: any other provider that is asked for fails the test, so nothing can call out, and a production
+ * must name the placeholder.
+ */
+fun designApp(
+    dir: Path, gemini: ScriptedGemini, key: String? = FAKE_KEY, folder: String = "workspace", built: AtomicInteger = AtomicInteger(), extra: Map<String, String> = emptyMap(),
+): StudioApp {
+    val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
+    val app = StudioApp(
+        StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
+        generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a design test builds the placeholder only, not ${name?.flag}") },
+        layoutWriterFactory = { _, model, thinking ->
+            built.incrementAndGet()
+            GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> gemini.send(body) }
+        },
+    )
+    runBlocking { seedIfNeeded(app) }
+    return app
+}
+
+/**
+ * A provider that answers each candidate of a request with the recorded plan that keeps to the candidate's concept (its family and the colour its words sit on):
+ * [goodAnswerFor], which the designer accepts for every candidate it asks, whatever the number of the candidate.
+ */
+fun conceptAnswers() = ScriptedGemini { _, input, _ -> goodAnswerFor(input) }
+
+/** Makes [campaignId] one whose design the model makes. */
+fun StudioApp.asAi(campaignId: String, direction: String? = null) {
+    campaigns.write(campaigns.require(campaignId).copy(designMode = DesignMode.AI, designDirection = direction))
+}
+
+/** Starts a production of [campaignId] and returns the answer. */
+suspend fun HttpClient.startProduction(campaignId: String, body: String = placeholderBody()): HttpResponse = postJson("/api/campaigns/$campaignId/produce", body)
+
+/** Starts a production that is expected to be accepted and returns the id of its job. */
+suspend fun HttpClient.startedProduction(campaignId: String, body: String = placeholderBody()): String {
+    val response = startProduction(campaignId, body)
+    check(response.status.value == 202) { "the production was not started: " + response.status + " " + response.bodyAsText() }
+    return response.bodyAsText().obj().str("jobId")
+}
+
+/** The design block of a production's result. */
+fun Job.designBlock(): JsonObject = result?.get("design")?.jsonObject ?: error("the result has no design block: $result")
+
+/** The events of the design stage and of the writer it asks, in the order they happened. */
+fun Job.designEvents() = events.filter { it.stage == "design" }

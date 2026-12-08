@@ -1,0 +1,113 @@
+package io.github.clacy44.creative.studio.store
+
+import io.github.clacy44.creative.studio.model.BrandKitMeta
+import io.github.clacy44.creative.studio.model.seal
+import io.github.clacy44.creative.pipeline.model.Brand
+import io.github.clacy44.creative.pipeline.model.BrandKit
+import io.github.clacy44.creative.pipeline.model.loadBrandKit
+import io.github.clacy44.creative.studio.studioJson
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.locks.ReentrantLock
+import java.util.UUID
+import kotlin.concurrent.withLock
+import kotlinx.serialization.json.Json
+
+/**
+ * brands/<id>/brand.json (the pipeline's Brand, read as the pipeline reads it), kit.json (BrandKitMeta) and fonts/brand.ttf.
+ *
+ * The kit's content is in brand.json and its revision is in kit.json, so they are two files that must be read and written as one
+ * pair: a reader that takes the revision from one and the content from the other while a save is between its two writes would label
+ * new content with the old revision (and an approval for the old revision would then count for a picture drawn with the new kit).
+ * [write] and [consistently] share one lock for that. It is a leaf lock: it is held only across the reading and writing of the two
+ * files' bytes (nothing is parsed or decoded under it: see [readPair] and [loadKit]) and nothing that holds it asks for any other lock, so it cannot take part in a cycle with the campaign locks,
+ * the brand's save lock or the render contexts' per-brand load mutex, whatever order those are taken in.
+ */
+class BrandStore(private val ws: Workspace) {
+    private val brandJson = Json { prettyPrint = true; encodeDefaults = true }
+    private val studioPretty = Json(studioJson) { prettyPrint = true }
+    private val pair = ReentrantLock()
+
+    /** Runs [read] with no save of a brand kit half done: what it reads from brand.json and kit.json is one saved pair. */
+    fun <T> consistently(read: () -> T): T = pair.withLock(read)
+
+    fun ids(): List<String> = foldersHolding(ws.resolve("brands"), "kit.json")
+
+    fun exists(id: String): Boolean = Files.isRegularFile(ws.resolve("brands", id, "kit.json"))
+
+    fun dir(id: String): Path = ws.brandDir(id)
+
+    fun brandFile(id: String): Path = ws.resolve("brands", id, "brand.json")
+
+    fun fontFile(id: String): Path = ws.resolve("brands", id, "fonts", "brand.ttf")
+
+    fun readBrand(id: String): Brand? {
+        val file = brandFile(id)
+        if (!Files.isRegularFile(file)) return null
+        return parseBrand(Files.readString(file))
+    }
+
+    /** The pipeline's Brand from the text of a brand.json, read as the pipeline reads it. */
+    fun parseBrand(text: String): Brand = Json.decodeFromString(Brand.serializer(), text)
+
+    private fun kitFile(id: String): Path = ws.resolve("brands", id, "kit.json")
+
+    /** The kit's kit.json as it is stored. Null when there is no such kit. A read never writes: a kit file with no instance is given one when the workspace is opened ([openAll]). */
+    fun readMeta(id: String): BrandKitMeta? = ws.readJson<BrandKitMeta>(kitFile(id))
+
+    /**
+     * Brings every kit of an older workspace to today's rules, once, when the workspace is opened: a kit file written before kits had an
+     * instance is given one, and one written before it had a seal revision is given the seal that its revision stood for (so an approval
+     * made before the change still counts). Nothing else (no read) changes a kit file.
+     */
+    fun openAll(): List<String> = ids().filter { id ->
+        consistently {
+            val meta = ws.readJson<BrandKitMeta>(kitFile(id))
+            if (meta != null && (meta.instance.isBlank() || meta.sealRevision == null)) {
+                ws.writeJsonAtomic(kitFile(id), meta.copy(instance = meta.instance.ifBlank { newInstance() }, sealRevision = meta.seal))
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    /** What the two files said at one moment: the text of brand.json (null when there is none) and the parsed kit.json. Nothing is decoded under the lock. */
+    class StoredKit(val brandText: String?, val meta: BrandKitMeta)
+
+    /** The pair, read as bytes under the pair lock and parsed after it is released; null when there is no such kit. Never writes. */
+    fun readPair(id: String): StoredKit? {
+        val texts = consistently {
+            val kit = kitFile(id)
+            if (!Files.isRegularFile(kit)) null else (if (Files.isRegularFile(brandFile(id))) Files.readString(brandFile(id)) else null) to Files.readString(kit)
+        } ?: return null
+        return StoredKit(texts.first, studioJson.decodeFromString(BrandKitMeta.serializer(), texts.second))
+    }
+
+    /**
+     * The kit that [brandText] (the brand.json half of a [readPair]) describes, loaded as the pipeline loads one, with the logo and the font
+     * decoded through the decode gate. The kit is parsed from the text that was read, so nothing is written to load it. Waits for the gate
+     * without holding a thread (see [ImageGate.decodingOffThread]). Nothing here holds the pair lock.
+     */
+    suspend fun loadKit(id: String, brandText: String): BrandKit = ImageGate.decodingOffThread { loadBrandKit(brandText, ws.brandDir(id)) }
+
+    /** The text a brand.json would have for [brand]: what [write] stores, so that a candidate can be checked before it is written. */
+    fun brandText(brand: Brand): String = brandJson.encodeToString(Brand.serializer(), brand)
+
+    /** Writes brand.json then kit.json; each is replaced atomically, and the two together are one step to [consistently]. */
+    fun write(id: String, brand: Brand, meta: BrandKitMeta) = consistently {
+        // A kit always has an instance (the one it has, or a new one for a kit that is new) and a seal revision (the one it says, else its revision).
+        val withInstance = if (meta.instance.isNotBlank()) meta else meta.copy(instance = ws.readJson<BrandKitMeta>(kitFile(id))?.instance?.takeIf { it.isNotBlank() } ?: newInstance())
+        val sealed = withInstance.copy(sealRevision = withInstance.seal)
+        // One step: both go to the bucket, brand.json first, before either file on disk changes; a refusal puts back what the bucket took.
+        ws.writeAll(listOf(brandFile(id) to ws.encodeJson(brand, Brand.serializer(), brandJson), kitFile(id) to ws.encodeJson(sealed, BrandKitMeta.serializer(), studioPretty)), inOrder = true)
+    }
+
+    /** Gives the brand its own font: the bytes of [source] (a font file of the examples) become brands/<id>/fonts/brand.ttf. */
+    fun installFont(id: String, source: Path) = ws.writeBytes(fontFile(id), Files.readAllBytes(source))
+
+    fun delete(id: String) = ws.deleteTree(ws.brandDir(id))
+}
+
+/** A new kit instance: random, and never reused. */
+fun newInstance(): String = UUID.randomUUID().toString()

@@ -1,0 +1,33 @@
+package io.github.clacy44.creative.studio.store
+
+import io.github.clacy44.creative.studio.model.ExportRecord
+import java.nio.file.Files
+
+/** campaigns/<id>/exports/<exportId>/export.json (ExportRecord) beside the exported files and the ZIP. */
+class ExportStore(private val ws: Workspace) {
+    fun get(campaignId: String, exportId: String): ExportRecord? =
+        ws.readJson<ExportRecord>(ws.exportDir(campaignId, exportId).resolve("export.json"))
+
+    fun put(record: ExportRecord) = ws.writeJsonAtomic(ws.exportDir(record.campaignId, record.id).resolve("export.json"), record)
+
+    /**
+     * Removes export folders that have no export.json: an export cut short by a restart leaves its files but no record, and nothing
+     * lists them. Returns the folders removed ("campaignId/exportId").
+     */
+    fun removeIncomplete(): List<String> {
+        val removed = ArrayList<String>()
+        childFolders(ws.resolve("campaigns")).forEach { campaign ->
+            childFolders(campaign.resolve("exports")).filter { !Files.isRegularFile(it.resolve("export.json")) }.forEach { dir ->
+                ws.deleteTree(dir)
+                removed += campaign.fileName.toString() + "/" + dir.fileName.toString()
+            }
+        }
+        return removed
+    }
+
+    /** The campaign's exports, newest first. */
+    fun list(campaignId: String): List<ExportRecord> =
+        childFolders(ws.resolve("campaigns", campaignId, "exports"))
+            .mapNotNull { ws.readJson<ExportRecord>(it.resolve("export.json")) }
+            .sortedByDescending { it.createdAt }
+}

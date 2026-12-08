@@ -1,0 +1,103 @@
+package io.github.clacy44.creative.studio.api
+
+import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.model.Asset
+import io.github.clacy44.creative.studio.model.AssetKind
+import io.github.clacy44.creative.studio.model.Campaign
+import io.github.clacy44.creative.studio.model.ProductMedia
+import io.github.clacy44.creative.studio.model.SeparatedProduct
+import io.github.clacy44.creative.studio.run.CutOut
+import io.github.clacy44.creative.studio.run.NotCut
+import io.github.clacy44.creative.studio.run.cutOutOriginal
+import io.github.clacy44.creative.studio.run.cutoutPicture
+import io.github.clacy44.creative.studio.run.derivedProvenance
+import io.github.clacy44.creative.studio.run.platePicture
+import io.github.clacy44.creative.studio.store.AssetDraft
+import io.github.clacy44.creative.studio.store.nowIso
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.post
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private const val NO_BACKDROP = "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph with its background."
+
+/** What a separation saved: the campaign as it is now, and the two assets it made. */
+private class Separation(val campaign: Campaign, val answer: SeparatedProduct)
+
+/**
+ * The picture routes: removing the background of a library picture (POST /api/assets/{assetId}/cutout) and turning a product's one photograph
+ * into a product and a backdrop (POST /api/campaigns/{campaignId}/products/{productId}/separate). The source file is never changed; both routes
+ * make new assets.
+ */
+fun Route.pictureRoutes(app: StudioApp) {
+    post("/assets/{assetId}/cutout") {
+        val source = app.assets.require(call.assetId())
+        val made = withContext(Dispatchers.IO) { keyed(app, source) }
+        val draft = AssetDraft(
+            name = namedAfter(source.name, " cut-out"), kind = AssetKind.CUTOUT, brandId = source.brandId, campaignId = source.campaignId, productId = source.productId,
+            fileName = fileBase(source) + "-cutout.png", cutout = made.facts,
+        )
+        val asset = withContext(Dispatchers.IO) { app.assets.create(draft, made.cutoutPicture(), derivedProvenance(source, "Background removed from \"${source.name}\".")) }
+        call.respond(HttpStatusCode.Created, asset)
+    }
+
+    post("/campaigns/{campaignId}/products/{productId}/separate") {
+        val campaignId = call.slug("campaignId")
+        val productId = call.slug("productId")
+        var before: Campaign? = null
+        val separated = app.workspace.withCampaignLock(campaignId) {
+            val campaign = app.campaigns.require(campaignId)
+            val product = campaign.brief.products.firstOrNull { it.id == productId } ?: throw notFound("There is no product \"$productId\" in this campaign.")
+            val media = campaign.media[productId] ?: ProductMedia()
+            if (media.productAssetId != null && media.backdropAssetId != null) {
+                throw conflict("already_separate", "This product is already shown as a product and a backdrop.")
+            }
+            val hero = media.heroAssetId?.let { app.assets.require(it) } ?: throw conflict("no_hero", "This product has no photograph to separate yet.")
+            val made = withContext(Dispatchers.IO) { keyed(app, hero) }
+            val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) } ?: throw cannotCutOut(NO_BACKDROP)
+            val cutoutDraft = AssetDraft(
+                name = "${product.name} alone".take(MAX_ASSET_NAME), kind = AssetKind.CUTOUT, brandId = campaign.brandId, campaignId = campaign.id, productId = product.id,
+                fileName = fileBase(hero) + "-cutout.png", cutout = made.facts,
+            )
+            val plateDraft = AssetDraft(
+                name = "${product.name} backdrop (from ${hero.name})".take(MAX_ASSET_NAME), kind = AssetKind.BACKGROUND, brandId = campaign.brandId, campaignId = campaign.id,
+                productId = product.id, fileName = fileBase(hero) + "-backdrop." + plate.extension,
+            )
+            var cutout: Asset? = null
+            var backdrop: Asset? = null
+            try {
+                cutout = withContext(Dispatchers.IO) { app.assets.create(cutoutDraft, made.cutoutPicture(), derivedProvenance(hero, "Background removed from \"${hero.name}\".")) }
+                backdrop = withContext(Dispatchers.IO) {
+                    app.assets.create(plateDraft, plate, derivedProvenance(hero, "The product taken out of \"${hero.name}\"; the ground drawn across the gap."))
+                }
+                before = campaign
+                val saved = campaign.copy(
+                    media = campaign.media + (productId to media.copy(productAssetId = cutout.id, backdropAssetId = backdrop.id)),
+                    revision = campaign.revision + 1, updatedAt = nowIso(),
+                )
+                app.campaigns.write(saved)
+                Separation(saved, SeparatedProduct(cutout, backdrop))
+            } catch (e: Exception) {
+                cutout?.let { app.assets.delete(it.id) }
+                backdrop?.let { app.assets.delete(it.id) }
+                throw e
+            }
+        }
+        app.hooks.campaignSaved(before, separated.campaign)
+        call.respond(separated.answer)
+    }
+}
+
+/** Removes the background of the original of [source]; a picture the studio cannot cut out is a 422 with the sentence that says why. */
+private fun keyed(app: StudioApp, source: Asset): CutOut = when (val outcome = cutOutOriginal(app.assets.readOriginal(source))) {
+    is CutOut -> outcome
+    is NotCut -> throw cannotCutOut(outcome.sentence)
+}
+
+/** [name] with [suffix], at most [MAX_ASSET_NAME] characters: it is the name that gives way, never the suffix. */
+private fun namedAfter(name: String, suffix: String): String = name.take(MAX_ASSET_NAME - suffix.length) + suffix
+
+/** The file name of [asset] without its extension. */
+private fun fileBase(asset: Asset): String = asset.file.name.substringBeforeLast('.', asset.file.name)

@@ -1,0 +1,140 @@
+package io.github.clacy44.creative.studio.store
+
+import io.github.clacy44.creative.studio.model.AssetOrigin
+import io.github.clacy44.creative.studio.model.Campaign
+import io.github.clacy44.creative.studio.model.CampaignStatus
+import io.github.clacy44.creative.studio.model.CampaignSummary
+import io.github.clacy44.creative.studio.model.CampaignView
+import io.github.clacy44.creative.studio.model.Counts
+import io.github.clacy44.creative.studio.model.HeroState
+import io.github.clacy44.creative.studio.model.ReviewResult
+import io.github.clacy44.creative.studio.review.CreativeState
+import io.github.clacy44.creative.studio.review.brandStampOf
+import io.github.clacy44.creative.studio.review.countsFor
+import io.github.clacy44.creative.studio.run.briefIssues
+import io.github.clacy44.creative.studio.run.splitPictures
+import io.github.clacy44.creative.studio.run.toBrief
+import io.github.clacy44.creative.pipeline.check.Status
+import io.github.clacy44.creative.pipeline.localize.localizedMessages
+import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.model.InputProblem
+
+/**
+ * The one rule for a creative that "failed": the template could not lay it out and it has no document to show instead. A failure recorded
+ * beside an older document (a rebuild that did not fit keeps the old picture) is not a failed creative: the picture is still there. The
+ * campaign's counts and the matrix both ask this, so the band over the matrix and the matrix itself cannot disagree.
+ */
+fun isFailedCell(built: Boolean, failure: LayoutFailure?): Boolean = !built && failure != null
+
+/**
+ * Builds the read models of a campaign: its status and counts (F.2), the expected keys, and the list summary. Status is
+ * computed on every read and never stored, so it cannot go out of date.
+ */
+class CampaignViews(
+    private val brands: BrandStore,
+    private val documents: DocumentStore,
+    private val reviews: ReviewStore,
+    private val assets: AssetStore,
+) {
+    /** The locales of the campaign: the pipeline's own rule (English, then the market's language when it has a translation, then every other language the brief has text for). */
+    fun locales(c: Campaign): List<String> = localizedMessages(toBrief(c)).keys.toList()
+
+    /** Products x formats x locales, in that order of nesting. */
+    fun expectedKeys(c: Campaign): List<DocKey> {
+        val locales = locales(c)
+        return c.brief.products.flatMap { p -> c.formatIds.flatMap { f -> locales.map { l -> DocKey(p.id, f, l) } } }
+    }
+
+    fun view(c: Campaign): CampaignView {
+        // The sentences and their fields are produced together, once: briefProblems is the messages of briefIssues.
+        val issues = briefIssues(c)
+        val (counts, status) = progress(c, issues)
+        return CampaignView(c, status, locales(c), issues.map { it.message }, counts, issues, heroesOf(c))
+    }
+
+    /** One entry per distinct product id of the brief (the first occurrence wins): what the chosen hero picture of that product is. */
+    private fun heroesOf(c: Campaign): Map<String, HeroState> =
+        c.brief.products.map { it.id }.distinct().associateWith { heroState(c, it) }
+
+    /**
+     * What the hero chosen for [productId] is, by the test the run itself uses to tell a stand-in from a real picture (see
+     * PipelineRunner.hasHeroSource): nothing chosen, or a chosen asset that is gone, is NONE; a placeholder provider's output (or a copy of it)
+     * is STAND_IN; a generated picture is GENERATED; anything else (uploaded, edited, derived, seeded, exported) is PHOTO. The asset's status
+     * is not consulted, as the run does not consult it for a chosen hero. A product shown as a product and a backdrop with no real photograph chosen
+     * is what its cut-out is.
+     */
+    fun heroState(c: Campaign, productId: String): HeroState {
+        val media = c.media[productId]
+        val chosen = media?.heroAssetId?.let(assets::get)
+        // A product shown as a product and a backdrop has its picture in the cut-out, whether or not a photograph was ever chosen for it.
+        val asset = chosen?.takeIf { !it.provenance.placeholder } ?: assets.splitPictures(media)?.let { assets.get(it.first.asset) } ?: chosen ?: return HeroState.NONE
+        return when {
+            asset.provenance.placeholder -> HeroState.STAND_IN
+            asset.provenance.origin == AssetOrigin.GENERATED -> HeroState.GENERATED
+            else -> HeroState.PHOTO
+        }
+    }
+
+    /** The counts of [c] as they are now (what its status and band are made from). */
+    fun counts(c: Campaign): Counts = progress(c, emptyList()).first
+
+    fun summary(c: Campaign): CampaignSummary {
+        val (counts, status) = progress(c, briefIssues(c))
+        val brandName = brands.readBrand(c.brandId)?.name ?: c.brandId
+        return CampaignSummary(c.id, c.name, c.brandId, brandName, status, c.archived, c.seeded, c.updatedAt, coverKey(c), counts)
+    }
+
+    /** A creative to stand for the campaign in lists: the first square social one that exists, else the first that exists. */
+    private fun coverKey(c: Campaign): String? {
+        val existing = expectedKeys(c).filter { safely(false) { documents.exists(c.id, it) } }
+        return (existing.firstOrNull { it.formatId == "social-square" } ?: existing.firstOrNull())?.toString()
+    }
+
+    /**
+     * A draft brief may name a product or a locale that cannot be a folder name (the brief problems say so); such a key has no
+     * document, and looking for one must not fail the whole view.
+     */
+    private fun <T> safely(fallback: T, lookup: () -> T): T = try {
+        lookup()
+    } catch (e: UnsafePathException) {
+        fallback
+    }
+
+    private fun progress(c: Campaign, problems: List<InputProblem>): Pair<Counts, CampaignStatus> {
+        val expected = expectedKeys(c)
+        val failures = documents.failures(c.id)
+        val approvals = reviews.approvals(c.id)
+        val brandStamp = brandStampOf(brands, c.brandId)
+        var built = 0
+        var failed = 0
+        var blocking = 0
+        var warnings = 0
+        var approved = 0
+        var reviewed = 0
+        for (key in expected) {
+            val text = key.toString()
+            // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval count for nothing.
+            val stamp = safely<DocStamp?>(null) { documents.stamp(c.id, key) }
+            if (isFailedCell(built = stamp != null, failure = failures[text])) failed++
+            if (stamp == null) continue
+            built++
+            val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
+            val review = safely<ReviewResult?>(null) { reviews.readReview(c.id, key) }
+            if (review.countsFor(now)) {
+                reviewed++
+                if (review!!.worst == Status.BLOCKING) blocking++
+                if (review.worst == Status.WARNING) warnings++
+            }
+            if (approvals[text].countsFor(now)) approved++
+        }
+        val counts = Counts(expected.size, built, failed, blocking, warnings, approved, reviewed)
+        val status = when {
+            c.archived -> CampaignStatus.ARCHIVED
+            problems.isNotEmpty() -> CampaignStatus.DRAFT
+            documents.keys(c.id).isEmpty() -> CampaignStatus.READY
+            expected.isNotEmpty() && approved == expected.size -> CampaignStatus.APPROVED
+            else -> CampaignStatus.IN_PRODUCTION
+        }
+        return counts to status
+    }
+}
