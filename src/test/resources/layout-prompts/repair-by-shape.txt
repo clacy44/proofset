@@ -1,0 +1,29 @@
+FIRST REQUEST (fixed text for this test): make a layout plan for the campaign.
+
+Your previous answer, as the studio corrected it:
+{"name":"Fixed plan","layouts":"the whole plan, as the studio corrected it"}
+The studio made these corrections; keep them:
+- tall: panel 4 now lies behind the picture, so it no longer covers the product.
+- The name was cut to 32 characters at a word.
+These shapes passed every check and are kept exactly as they are; a change you make to them is ignored: skyscraper, square and landscape. The type, the type set and the headline accent are kept as they are too.
+Rewrite only these shapes:
+tall
+1. tall text area: panel 3 crosses it; the panel must cover all of the area or none of it
+2. tall picture (Vertical story 1080x1920): the product is drawn at 9 percent of the height; keep it at 12 or more
+3. Vertical story 1080×1920 (tall, en and es-MX, campaign and limit copy): copy too close: cta and legal are 6.4 px apart
+4. tall legal area: it is 3 wide and 1 high; use at least 4 wide and 1 high
+portrait
+1. portrait picture: opaque panels over it cover 60 percent of it; keep that to 50 or less
+2. Portrait social 1080×1350 (portrait, en, campaign copy): headline: the text does not fit its box
+Faults beyond these are left out of the list; the studio judges every check again on your answer.
+The studio set zoom and focus of the photograph in tall and portrait; change the windows, not zoom or focus.
+
+The smallest window of each shape named above, which the studio fits the photograph to:
+tall: the smallest window that draws the product at the size floor in every size is 4 by 5 cells
+portrait: the smallest window that draws the product at the size floor in every size is 5 by 5 cells
+
+Each shape named above keeps every product whole only when its window's width in cells divided by its height in cells is inside the range below for every product; where the window is already as wide as the artboard make it shorter, and where it is already as tall make it narrower:
+tall: width over height from 0.6 to 1.4 for every product
+portrait: width over height from 0.7 to 1.5 for every product
+
+Return the whole plan as JSON only, with the kept shapes copied unchanged.

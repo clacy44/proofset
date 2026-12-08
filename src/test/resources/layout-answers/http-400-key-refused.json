@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 400,
+    "message": "The key {{key}} was refused. See https://generativelanguage.example/v1beta/interactions?key={{key}}",
+    "status": "INVALID_ARGUMENT"
+  }
+}

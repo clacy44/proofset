@@ -1,0 +1,15 @@
+{
+  "id": "int_recorded",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here is my idea: put the picture on the left and the words on the right, with a calm colour behind them."
+        }
+      ]
+    }
+  ]
+}

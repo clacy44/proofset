@@ -1,0 +1,15 @@
+{
+  "id": "int_recorded",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"layout\":\"picture on the left\",\"words\":\"on the right\"}"
+        }
+      ]
+    }
+  ]
+}

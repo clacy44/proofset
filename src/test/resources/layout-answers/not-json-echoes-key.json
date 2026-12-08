@@ -1,0 +1,15 @@
+{
+  "id": "int_recorded",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "The key you gave me is {{key}} and I will not use it."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "int_recorded",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "thought",
+      "summary": [
+        {
+          "type": "text",
+          "text": "thinking about the grid"
+        }
+      ]
+    }
+  ]
+}

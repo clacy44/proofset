@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 400,
+    "message": "The response schema is too complex: it has too many states.",
+    "status": "INVALID_ARGUMENT"
+  }
+}

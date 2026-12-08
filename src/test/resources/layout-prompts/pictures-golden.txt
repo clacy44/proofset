@@ -1,0 +1,15 @@
+picture 1, attached as image 1: product 1's photograph, 1254x1254.
+  It is a pack shot: the product stands on a plain light ground (#F4E5D7) and spans 33% to 66% of the photograph's width and 30% to 86% of its height.
+  skyscraper: a window keeps all of the product in view when its width in cells divided by its height in cells is between 1.72 and 4.50.
+  skyscraper: the smallest window that draws the product at the least size of 20% of the artboard is, in cells (width by height), 4 by 2 with no mask or an arch, 5 by 2 with an oval and 6 by 2 with a circle.
+  tall: a window keeps all of the product in view when its width in cells divided by its height in cells is between 0.70 and 2.25.
+  tall: the smallest window that draws the product at the least size of 20% of the artboard is, in cells (width by height), 3 by 4 with no mask or an arch, 4 by 4 with an oval and 6 by 4 with a circle.
+  portrait: a window keeps all of the product in view when its width in cells divided by its height in cells is between 0.43 and 1.60.
+  portrait: the smallest window that draws the product at the least size of 28% of the artboard is, in cells (width by height), 3 by 5 with no mask or an arch, 4 by 5 with an oval and 6 by 5 with a circle.
+  square: a window keeps all of the product in view when its width in cells divided by its height in cells is between 0.37 and 1.00.
+  square: the smallest window that draws the product at the least size of 28% of the artboard is, in cells (width by height), 3 by 5 with no mask or an arch or an oval and 5 by 5 with a circle.
+  landscape: a window keeps all of the product in view when its width in cells divided by its height in cells is between 0.20 and 0.66.
+  landscape: the smallest window that draws the product at the least size of 28% of the artboard is, in cells (width by height), 2 by 5 with no mask or an arch or an oval and 3 by 5 with a circle.
+  The studio sets zoom and focus itself so the whole product shows as large as the window allows: choose the window; a window smaller than this is refused.
+picture 2, attached as image 2: product 2's photograph, 2048x2048.
+  It is a scene; the studio found no single product in it.

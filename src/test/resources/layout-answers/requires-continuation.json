@@ -1,0 +1,16 @@
+{
+  "id": "int_recorded",
+  "status": "requires_continuation",
+  "continuation_token": "recorded-token-not-a-key",
+  "steps": [
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"name\":\"Split Window\",\"idea\":\"A picture window on one side, a primary colour panel carrying the words on the other, an accent edge between them.\",\"type\":\"diagonal\",\"layouts\":{\"skyscraper\":{\"background\":\"surface\",\"panels\":[{\"shape\":\"rect\",\"area\":{\"x\":0,\"y\":5,\"w\":12,\"h\":7},\"color\":\"primary\",\"opacity\":100,\"overPicture\":false},{\"shape\":\"rect\",\"area\":{\"x\":0,\"y\":4,\"w\":12,\"h\":1},\"color\":\"accent\",\"opacity\":100,\"overPicture\":true}],\"picture\":{\"area\":{\"x\":0,\"y\":0,\"w\":12,\"h\":5},\"mask\":\"none\",\"focus\":\"center\",\"zoom\":100},\"text\":{\"area\":{\"x\":0,\"y\":5,\"w\":12,\"h\":4},\"align\":\"left\",\"valign\":\"middle\",\"size\":\"r"
+        }
+      ]
+    }
+  ]
+}
