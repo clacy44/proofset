@@ -93,7 +93,7 @@ private fun safeKey(root: Path, key: String): Path? {
     if (names.any { it.isEmpty() || it == "." || it == ".." || windowsForbidden.containsMatchIn(it) || it.endsWith(".") || it.endsWith(" ") || isWindowsDeviceName(it) }) return null
     val path = try {
         root.resolve(key).normalize()
-    } catch (e: InvalidPathException) {
+    } catch (_: InvalidPathException) {
         return null
     }
     return path.takeIf { it.startsWith(root) && it != root }

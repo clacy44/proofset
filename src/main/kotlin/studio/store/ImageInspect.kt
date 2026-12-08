@@ -145,9 +145,9 @@ private fun inspect(bytes: ByteArray): InspectedImage {
             try {
                 width = reader.getWidth(0)
                 height = reader.getHeight(0)
-            } catch (e: IOException) {
+            } catch (_: IOException) {
                 throw invalid(unreadable, listOf(unreadable))
-            } catch (e: RuntimeException) {
+            } catch (_: RuntimeException) {
                 throw invalid(unreadable, listOf(unreadable))
             }
             if (width < 1 || height < 1 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE || width.toLong() * height > MAX_IMAGE_PIXELS) {
@@ -156,9 +156,9 @@ private fun inspect(bytes: ByteArray): InspectedImage {
             }
             val image = try {
                 reader.read(0)
-            } catch (e: IOException) {
+            } catch (_: IOException) {
                 throw invalid(unreadable, listOf(unreadable))
-            } catch (e: RuntimeException) {
+            } catch (_: RuntimeException) {
                 throw invalid(unreadable, listOf(unreadable))
             } ?: throw invalid(unreadable, listOf(unreadable))
             val digest = sha256Hex(bytes)

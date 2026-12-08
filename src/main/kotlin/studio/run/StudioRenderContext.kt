@@ -126,7 +126,7 @@ class StudioRenderContexts(
         if (brandId == null) return
         try {
             forBrandSuspending(brandId)
-        } catch (e: ApiException) {
+        } catch (_: ApiException) {
             // reported by the call that needs the kit
         }
     }
@@ -163,7 +163,7 @@ class StudioRenderContexts(
         val asset = assets.get(logoAssetOf(ref, meta) ?: ref) ?: return@ImageSource null
         try {
             images.get(asset.id) { DecodedImageCache.decode(assets.readOriginal(asset)) }
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             null
         }
     }

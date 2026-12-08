@@ -194,7 +194,7 @@ class AssetStore(private val ws: Workspace) {
     private fun readIfThere(path: Path): ByteArray? =
         try {
             if (Files.isRegularFile(path)) Files.readAllBytes(path) else null
-        } catch (e: NoSuchFileException) {
+        } catch (_: NoSuchFileException) {
             null
         }
 
@@ -330,7 +330,7 @@ class AssetStore(private val ws: Workspace) {
         if (cursor.isNullOrEmpty()) return 0
         val text = try {
             String(Base64.getUrlDecoder().decode(cursor))
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             throw badRequest("The \"cursor\" parameter is not valid.")
         }
         return text.removePrefix("o:").takeIf { text.startsWith("o:") }?.toIntOrNull()?.takeIf { it >= 0 }

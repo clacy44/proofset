@@ -7,7 +7,6 @@ import io.github.clacy44.creative.studio.model.CampaignSummary
 import io.github.clacy44.creative.studio.model.CampaignView
 import io.github.clacy44.creative.studio.model.Counts
 import io.github.clacy44.creative.studio.model.HeroState
-import io.github.clacy44.creative.studio.model.ReviewResult
 import io.github.clacy44.creative.studio.review.CreativeState
 import io.github.clacy44.creative.studio.review.brandStampOf
 import io.github.clacy44.creative.studio.review.countsFor
@@ -119,7 +118,7 @@ class CampaignViews(
      */
     private fun <T> safely(fallback: T, lookup: () -> T): T = try {
         lookup()
-    } catch (e: UnsafePathException) {
+    } catch (_: UnsafePathException) {
         fallback
     }
 
@@ -138,12 +137,12 @@ class CampaignViews(
             val text = key.toString()
             // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval
             // count for nothing.
-            val stamp = safely<DocStamp?>(null) { documents.stamp(c.id, key) }
+            val stamp = safely(null) { documents.stamp(c.id, key) }
             if (isFailedCell(built = stamp != null, failure = failures[text])) failed++
             if (stamp == null) continue
             built++
             val now = brandStamp?.let { CreativeState(stamp.revision, stamp.sha256, it) }
-            val review = safely<ReviewResult?>(null) { reviews.readReview(c.id, key) }
+            val review = safely(null) { reviews.readReview(c.id, key) }
             if (review.countsFor(now)) {
                 reviewed++
                 if (review!!.worst == Status.BLOCKING) blocking++

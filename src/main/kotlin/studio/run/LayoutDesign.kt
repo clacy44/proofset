@@ -1615,7 +1615,12 @@ class LayoutDesign(private val app: StudioApp) {
         val allMends = mends + filledMends
         val proof = proving?.let { proveAnswer(ctx, plan, index, it) }
         val secrets = app.secretValues()
-        val faults = (ruleFaults + conceptFaults + pictureFaults + proof?.faults.orEmpty().map { Fault(it.shape, it.sentence) }).map { Fault(it.shape, redactSecrets(it.sentence, secrets)) }
+        val faults = buildList {
+            addAll(ruleFaults)
+            addAll(conceptFaults)
+            addAll(pictureFaults)
+            proof?.faults.orEmpty().mapTo(this) { Fault(it.shape, it.sentence) }
+        }.map { Fault(it.shape, redactSecrets(it.sentence, secrets)) }
         if (mendPicturesAllowed && pictureFaults.isNotEmpty() && ruleFaults.isEmpty() && proving != null && look != null) {
             mendedPictures(plan, proving, look)?.let { mendedPlan ->
                 val again = judgePlan(
@@ -1685,7 +1690,9 @@ class LayoutDesign(private val app: StudioApp) {
             campaignMeter(formatsOf(plan), proofOf0.copy, proofOf0.tokens, proofOf0.fonts, look.labeled)
         )
         val kept = conceptFaults.map { it.sentence }.toSet()
-        val conceptAgain = concept?.let { faultsOf(conceptProblems(filled.accepted.plan, it) + directionProblems(filled.accepted.plan, it) + systemProblems(filled.accepted.plan, it)) }.orEmpty()
+        val conceptAgain = buildList {
+            addAll(concept?.let { faultsOf(conceptProblems(filled.accepted.plan, it) + directionProblems(filled.accepted.plan, it) + systemProblems(filled.accepted.plan, it)) }.orEmpty())
+        }
         if (filled.mends.isEmpty() || conceptAgain.any { it.sentence !in kept }) {
             null
         } else {

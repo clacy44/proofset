@@ -15,7 +15,7 @@ private const val MAX_REMOVED_NAME = 80
 /** When a design was made, for ordering; a date that cannot be read counts as the oldest. */
 internal fun createdInstant(iso: String): Instant = try {
     Instant.parse(iso)
-} catch (e: DateTimeParseException) {
+} catch (_: DateTimeParseException) {
     Instant.MIN
 }
 
@@ -62,7 +62,7 @@ internal fun chooseForRemoval(
 internal fun StudioApp.overriddenDesigns(c: Campaign): Set<String> = documents.keys(c.id).mapNotNull { key ->
     val origin = try {
         documents.read(c.id, key)?.origin
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         null
     }
     origin?.takeIf { it.templateOverridden }?.templateId
@@ -113,14 +113,14 @@ internal class LayoutRoom(private val app: StudioApp) {
     private fun choose(ids: List<String>, keep: Set<String>): MadeLayout? {
         val layouts = ids.mapNotNull { app.layouts.peek(it) }
         if (layouts.isEmpty()) return null
-        val campaigns = lazy { app.campaigns.all() }
-        val named = lazy { campaigns.value.map { it.templateId }.toSet() }
+        val campaigns by lazy { app.campaigns.all() }
+        val named by lazy { campaigns.map { it.templateId }.toSet() }
         // Only an accepted design can be chosen for a creative by hand (templateFor), so the creatives are read only
         // when the choice reaches the accepted ones.
-        val overridden = lazy { campaigns.value.flatMap { app.overriddenDesigns(it) }.toSet() }
+        val overridden by lazy { campaigns.flatMap { app.overriddenDesigns(it) }.toSet() }
         return chooseForRemoval(
             layouts,
-            inUse = { it.id in named.value || (it.status == LayoutStatus.ACCEPTED && it.id in overridden.value) },
+            inUse = { it.id in named || (it.status == LayoutStatus.ACCEPTED && it.id in overridden) },
             running = { layout -> layout.provenance.jobId?.let(app.jobRunner::isActive) == true },
             keep
         )

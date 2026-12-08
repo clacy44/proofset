@@ -70,7 +70,7 @@ suspend fun importRun(
                 val drawing = brand.context(key.locale)
                 when {
                     current == null -> { pending += DocumentStore.Pending(key, normalize(runDoc, drawing)); created++ }
-                    current.origin == null || current.origin?.templateOverridden == true -> kept++
+                    current.origin == null || current.origin.templateOverridden == true -> kept++
                     else -> {
                         val merged = mergeRebuild(runDoc, current).let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
                         // The run laid its columns out for the campaign's words; the words a person wrote into the

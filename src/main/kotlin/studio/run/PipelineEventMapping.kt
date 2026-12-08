@@ -122,7 +122,7 @@ fun forwardPipelineEvent(
 
 private val placeholderWarning = Regex("(\\d+) placeholder image\\(s\\) used: the placeholder generator ran \\(chosen with --generator, or because no image API key is set\\)")
 private val referenceWarning = Regex("product (.+): the reference photo was not used, as the (.+) generator cannot take one")
-private val adCopyWarning = Regex("no call to action or legal line for (\\S+): add adCopy\\[\"(.+)\"\\] to brand\\.json")
+private val adCopyWarning = Regex("no call to action or legal line for (\\S+): add adCopy\\[\"(.+)\"] to brand\\.json")
 
 /**
  * A warning of the pipeline's run as the studio says it. The pipeline words its warnings for its own log (it names a flag and a file);

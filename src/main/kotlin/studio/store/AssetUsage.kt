@@ -20,7 +20,7 @@ class AssetUsage(
     fun dependents(assetId: String): List<Dependent> = buildList {
         // Read once: a size's name is looked up for every creative. A formats file that cannot be read leaves the
         // presets, so a guard on delete still answers.
-        val formatNames = try { formats.all() } catch (e: InvalidInputException) { formats.presets() }.associate { it.id to it.name }
+        val formatNames = try { formats.all() } catch (_: InvalidInputException) { formats.presets() }.associate { it.id to it.name }
         for (campaign in campaigns.all()) {
             for ((productId, media) in campaign.media) {
                 val productName = productNameOf(campaign, productId)
@@ -83,7 +83,7 @@ class AssetUsage(
                     add(
                         Dependent(
                             "document",
-                            "Creative ${key} in the campaign \"${campaign.name}\"",
+                            "Creative $key in the campaign \"${campaign.name}\"",
                             campaignId = campaign.id,
                             key = key.toString(),
                             role = UsageRole.CREATIVE,

@@ -7,6 +7,7 @@ import io.github.clacy44.creative.studio.model.ProduceRequest
 import io.github.clacy44.creative.studio.model.isActive
 import io.github.clacy44.creative.studio.store.SeedException
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * F.5 step 5, for [seedIfNeeded][io.github.clacy44.creative.studio.store.seedIfNeeded]: one PRODUCE job per seeded
@@ -30,7 +31,7 @@ suspend fun seedProduction(app: StudioApp, campaigns: List<Campaign>) {
         val started = app.pipelineRunner.start(c.id, ProduceRequest(provider = "placeholder"), note)
         var job = app.jobRunner.find(started.id) ?: throw SeedException("The seed production job of the campaign ${c.name} was lost.")
         while (job.status.isActive) {
-            delay(200)
+            delay(200.milliseconds)
             job = app.jobRunner.find(started.id) ?: throw SeedException("The seed production job of the campaign ${c.name} was lost.")
         }
         if (job.status != JobStatus.SUCCEEDED) {

@@ -79,11 +79,11 @@ class SubjectStore(private val ws: Workspace) {
             val bytes = Files.newInputStream(path).use { it.readNBytes(MAX_SUBJECT_FILE_BYTES + 1) }
             if (bytes.size > MAX_SUBJECT_FILE_BYTES) return null
             studioJson.decodeFromString(StoredSubject.serializer(), String(bytes, Charsets.UTF_8))
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             return null
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             return null
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             return null
         }
         return when (stored.outcome) {
@@ -118,7 +118,7 @@ class SubjectStore(private val ws: Workspace) {
         return try {
             ws.writeJsonAtomic(file(photograph), outcome)
             true
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             false
         }
     }

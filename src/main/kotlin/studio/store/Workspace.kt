@@ -190,7 +190,7 @@ class Workspace private constructor(
         targets.forEach { target ->
             try {
                 if (Files.isRegularFile(target)) m.put(keyOf(target), Files.readAllBytes(target)) else m.delete(keyOf(target))
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // The mirror cannot be reached: the next start makes the folder equal to the mirror either way.
             }
         }
@@ -265,7 +265,7 @@ class Workspace private constructor(
     private fun dropFromMirror(m: WorkspaceMirror, target: Path) {
         try {
             m.delete(keyOf(target))
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // The mirror cannot be reached: the copy is not on disk, so the next start makes the folder equal to the
             // mirror either way.
         }
@@ -352,7 +352,7 @@ fun replaceFile(from: Path, to: Path, patienceMs: Long = REPLACE_PATIENCE_MS) {
         try {
             try {
                 Files.move(from, to, StandardCopyOption.ATOMIC_MOVE)
-            } catch (e: AtomicMoveNotSupportedException) {
+            } catch (_: AtomicMoveNotSupportedException) {
                 Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
             }
             return

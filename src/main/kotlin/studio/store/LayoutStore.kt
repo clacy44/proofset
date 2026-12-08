@@ -198,11 +198,11 @@ class LayoutStore(private val ws: Workspace) {
             val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
             if (jsonNestingExceeds(text, MAX_FILE_NESTING)) return null
             studioJson.decodeFromString(MadeLayout.serializer(), text).takeIf { it.id == id }
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             null
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             null
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             null
         }
     }
@@ -237,7 +237,7 @@ class LayoutStore(private val ws: Workspace) {
             }
             modified = Files.getLastModifiedTime(path).toMillis()
             size = Files.size(path)
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             return LayoutLookup.Missing
         }
         cache[id]?.takeIf { it.modified == modified && it.size == size }?.let { return it.lookup }
@@ -254,7 +254,7 @@ class LayoutStore(private val ws: Workspace) {
                         found.lookup
                     )
                     else cache[id] = Cached(modified, size, found.lookup)
-                } catch (e: IOException) {
+                } catch (_: IOException) {
                     cache.remove(id)
                 }
             }
@@ -274,16 +274,16 @@ class LayoutStore(private val ws: Workspace) {
             val bytes = Files.newInputStream(path).use { it.readNBytes(MAX_LAYOUT_FILE_BYTES + 1) }
             if (bytes.size > MAX_LAYOUT_FILE_BYTES) return tooLarge
             Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             return Read(LayoutLookup.Unreadable(id, null, "the file cannot be opened", null))
         }
         val notLayout = Read(LayoutLookup.Unreadable(id, null, "the file is not a layout file", null))
         if (jsonNestingExceeds(text, MAX_FILE_NESTING)) return notLayout
         val layout = try {
             studioJson.decodeFromString(MadeLayout.serializer(), text)
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             return notLayout
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             return notLayout
         }
         val name = shortText(layout.name, MAX_UNREADABLE_NAME)
@@ -338,7 +338,7 @@ class LayoutStore(private val ws: Workspace) {
             )
             ws.writeJsonAtomic(path, proved)
             Read(LayoutLookup.Found(proved, accepted), rewritten = true)
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             // The file could not be written: the layout was proved all the same, and the next lookup proves it again.
             Read(LayoutLookup.Found(proved, accepted), transient = true)
         }

@@ -44,11 +44,11 @@ class JobStore(private val ws: Workspace) {
         return jobFiles().mapNotNull { file ->
             try {
                 ws.readJson<Job>(file)
-            } catch (e: SerializationException) {
+            } catch (_: SerializationException) {
                 null
-            } catch (e: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 null
-            } catch (e: IOException) {
+            } catch (_: IOException) {
                 null
             }
         }.filter { it.campaignId == campaignId }.sortedByDescending { it.createdAt }

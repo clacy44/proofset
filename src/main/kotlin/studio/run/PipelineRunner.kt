@@ -36,7 +36,6 @@ import io.github.clacy44.creative.studio.model.isActive
 import io.github.clacy44.creative.studio.store.DocKey
 import io.github.clacy44.creative.studio.store.newId
 import io.github.clacy44.creative.studio.studioJson
-import io.github.clacy44.creative.pipeline.template.ContentSource
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.studio.model.AssetStatus
 import java.util.concurrent.ConcurrentHashMap
@@ -211,7 +210,7 @@ class PipelineRunner(private val app: StudioApp) {
             brand = brand.kit, assets = storage, output = DiscardingStorage,
             generator = RecordingGenerator(plan.generator, ctx, app.secretValues()), heroMode = HeroMode.SINGLE,
             template = plan.template, formats = plan.formats,
-            content = ContentSource { product, locale, message ->
+            content = { product, locale, message ->
                 campaignContent(c, product, locale, message, brand.kit.brand.adCopy).withSplit(
                     app.splitPictures(c, product.id)
                 )

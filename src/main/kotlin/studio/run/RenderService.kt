@@ -28,6 +28,7 @@ import io.github.clacy44.creative.pipeline.sha256Hex
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToLong
 
 /** G.3: output of at most 16 megapixels (16 x 2^20 pixels, so a 4096 x 4096 artboard is just allowed at scale 1). */
@@ -211,7 +212,7 @@ internal fun pictureEtag(revision: Long, documentHash: String, brand: BrandStamp
     "\"$revision-${documentHash.take(12)}-${brand.instance.replace("-", "").take(12)}-${brand.revision}-${scaleText(scale)}\""
 
 /** 1, 0.5, 0.25 and 2, without a trailing ".0". */
-fun scaleText(scale: Double): String = if (scale == Math.floor(scale)) scale.toLong().toString() else scale.toString()
+fun scaleText(scale: Double): String = if (scale == floor(scale)) scale.toLong().toString() else scale.toString()
 
 /** True when an If-None-Match header (a list, weak or strong validators, or *) names [etag]. */
 internal fun matches(header: String, etag: String): Boolean =
