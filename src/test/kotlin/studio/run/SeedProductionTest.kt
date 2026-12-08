@@ -27,7 +27,7 @@ class SeedProductionTest {
     fun `a first start leaves both seeded campaigns with creatives and review results, and calls no provider`() {
         val app = StudioApp(
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), emptyMap(),
-            generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("no provider may be built during the seed") },
+            generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("no provider may be built during the seed") }
         )
         val started = System.nanoTime()
         assertTrue(runBlocking { seedIfNeeded(app) { campaigns -> seedProduction(app, campaigns) } })
@@ -38,11 +38,19 @@ class SeedProductionTest {
         assertEquals(listOf("migasol-golden-mornings", "summer-refresh"), app.campaigns.ids())
         for (c in app.campaigns.all()) {
             val expected = app.campaignViews.expectedKeys(c)
-            assertEquals(expected.map { it.toString() }.sorted(), app.documents.keys(c.id).map { it.toString() }.sorted(), "every expected creative of ${c.id} exists")
+            assertEquals(
+                expected.map { it.toString() }.sorted(),
+                app.documents.keys(c.id).map { it.toString() }.sorted(),
+                "every expected creative of ${c.id} exists"
+            )
             assertTrue(app.documents.failures(c.id).isEmpty(), "none of the example creatives fails its layout")
             expected.forEach { key ->
                 val doc = app.documents.read(c.id, key)!!
-                assertEquals(doc.revision, app.reviews.readReview(c.id, key)?.revision, "$key is reviewed at its saved revision")
+                assertEquals(
+                    doc.revision,
+                    app.reviews.readReview(c.id, key)?.revision,
+                    "$key is reviewed at its saved revision"
+                )
             }
             val jobs = app.jobs.forCampaign(c.id)
             val job = jobs.single { it.kind == JobKind.PRODUCE }
@@ -53,6 +61,9 @@ class SeedProductionTest {
             println("SEED ${c.id}: $counts")
             assertEquals(expected.size, counts.documents)
         }
-        assertTrue(app.assets.all().none { it.provenance.placeholder }, "no stand-in picture was made: every product already has a hero")
+        assertTrue(
+            app.assets.all().none { it.provenance.placeholder },
+            "no stand-in picture was made: every product already has a hero"
+        )
     }
 }

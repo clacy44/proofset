@@ -98,7 +98,10 @@ class BrandCheckTest {
     fun `a passing result says what is true without numbers, and still carries the measured number and the limit`() {
         val s = shot()
         val results = brandChecks(s.image, s.logoBox, s.kit)
-        assertEquals(listOf("the logo matches the brand kit", "the brand's accent colour is used"), results.map { it.detail })
+        assertEquals(
+            listOf("the logo matches the brand kit", "the brand's accent colour is used"),
+            results.map { it.detail }
+        )
         results.forEach { assertTrue(it.passed && it.measured != null && it.limit != null, it.toString()) }
     }
 

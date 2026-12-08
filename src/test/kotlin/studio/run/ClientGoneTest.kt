@@ -29,9 +29,10 @@ import org.junit.jupiter.api.io.TempDir
 import org.slf4j.LoggerFactory
 
 /**
- * A subscriber that goes away is the ordinary end of a subscription: its stream ends quietly (no ERROR, no stack trace), the job is
- * unaffected, another subscriber of the same job keeps receiving, and nothing stays registered for the client that is gone. Over a real
- * socket, because the in-process test client does not close a channel the way a browser does.
+ * A subscriber that goes away is the ordinary end of a subscription: its stream ends quietly (no ERROR, no stack
+ * trace), the job is unaffected, another subscriber of the same job keeps receiving, and nothing stays registered for
+ * the client that is gone. Over a real socket, because the in-process test client does not close a channel the way a
+ * browser does.
  */
 class ClientGoneTest {
     @TempDir
@@ -59,15 +60,20 @@ class ClientGoneTest {
                 val started = HttpClient.newHttpClient().send(
                     HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/campaigns/$GOLDEN/generations"))
                         .header("X-Studio-Request", "1").header("Content-Type", "application/json")
-                        .POST(HttpRequest.BodyPublishers.ofString("{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}")).build(),
-                    HttpResponse.BodyHandlers.ofString(),
+                        .POST(
+                            HttpRequest.BodyPublishers.ofString(
+                                "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}"
+                            )
+                        ).build(),
+                    HttpResponse.BodyHandlers.ofString()
                 )
                 assertEquals(202, started.statusCode(), started.body())
                 val jobId = Regex("\"jobId\"\\s*:\\s*\"([^\"]+)\"").find(started.body())!!.groupValues[1]
 
                 val (gone, goneIn) = open(port, jobId)
                 val (stays, staysIn) = open(port, jobId)
-                // The first subscriber reads until it has an event, then goes away without a word (a reset, as a closed tab does).
+                // The first subscriber reads until it has an event, then goes away without a word (a reset, as a closed
+                // tab does).
                 withTimeout(30_000) { while (goneIn.readLine()?.startsWith("event:") != true) { /* headers and the retry line */ } }
                 gone.setSoLinger(true, 0)
                 gone.close()
@@ -79,7 +85,8 @@ class ClientGoneTest {
                 assertTrue(text.contains("event: providerCall"), text.toString())
                 assertTrue(text.contains("event: end"), "the second subscriber was sent the end of the stream")
                 assertEquals(JobStatus.SUCCEEDED, app.awaitJob(jobId).status, "the job is unaffected")
-                // The server notices the closed channel on its next write; give it the time the keep-alive needs, then look.
+                // The server notices the closed channel on its next write; give it the time the keep-alive needs, then
+                // look.
                 delay(1_000)
                 assertEquals(0, app.jobRunner.watchers.get(), "nothing is left subscribed")
             }
@@ -88,17 +95,35 @@ class ClientGoneTest {
             root.detachAppender(appender)
         }
         val errors = appender.list.filter { it.level.isGreaterOrEqual(Level.ERROR) }
-        assertEquals(emptyList(), errors.map { it.formattedMessage + " " + (it.throwableProxy?.className ?: "") }, "no ERROR is logged for a client that went away")
+        assertEquals(
+            emptyList(),
+            errors.map { it.formattedMessage + " " + (it.throwableProxy?.className ?: "") },
+            "no ERROR is logged for a client that went away"
+        )
     }
 
     @Test
     fun `only a closed or reset connection counts as a client that went away, and a failure of the server's own still ends in an ERROR line`() {
         val closed = io.ktor.utils.io.ClosedByteChannelException(null)
         assertTrue(io.github.clacy44.creative.studio.api.clientWentAway(closed))
-        assertTrue(io.github.clacy44.creative.studio.api.clientWentAway(io.ktor.util.cio.ChannelWriteException(exception = closed)))
-        assertTrue(io.github.clacy44.creative.studio.api.clientWentAway(RuntimeException("wrapped", java.nio.channels.ClosedChannelException())))
-        assertTrue(io.github.clacy44.creative.studio.api.clientWentAway(java.io.IOException("An existing connection was forcibly closed by the remote host")))
-        assertTrue(!io.github.clacy44.creative.studio.api.clientWentAway(java.io.IOException("cannot read the picture")))
+        assertTrue(
+            io.github.clacy44.creative.studio.api.clientWentAway(
+                io.ktor.util.cio.ChannelWriteException(exception = closed)
+            )
+        )
+        assertTrue(
+            io.github.clacy44.creative.studio.api.clientWentAway(
+                RuntimeException("wrapped", java.nio.channels.ClosedChannelException())
+            )
+        )
+        assertTrue(
+            io.github.clacy44.creative.studio.api.clientWentAway(
+                java.io.IOException("An existing connection was forcibly closed by the remote host")
+            )
+        )
+        assertTrue(
+            !io.github.clacy44.creative.studio.api.clientWentAway(java.io.IOException("cannot read the picture"))
+        )
         assertTrue(!io.github.clacy44.creative.studio.api.clientWentAway(IllegalStateException("a bug")))
 
         val appender = ListAppender<ILoggingEvent>().also { it.start() }

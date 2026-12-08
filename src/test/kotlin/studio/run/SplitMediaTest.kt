@@ -82,7 +82,10 @@ private fun cutoutPicture(): ByteArray {
     return encodePng(image)
 }
 
-/** An asset of [kind] in the library, as a route or a job would have made it; [cutout] says where a cut-out stood in its canvas. */
+/**
+ * An asset of [kind] in the library, as a route or a job would have made it; [cutout] says where a cut-out stood in its
+ * canvas.
+ */
 private fun StudioApp.addAsset(
     name: String,
     kind: AssetKind,
@@ -94,7 +97,7 @@ private fun StudioApp.addAsset(
 ): Asset =
     assets.create(
         AssetDraft(name, kind, brandId, campaignId, productId, fileName = "$name.png", cutout = cutout),
-        inspectImage(bytes), Provenance(origin = AssetOrigin.DERIVED, createdAt = nowIso()),
+        inspectImage(bytes), Provenance(origin = AssetOrigin.DERIVED, createdAt = nowIso())
     )
 
 /** The rows of an `asset_in_use` error, as the usage route gives them. */
@@ -102,7 +105,15 @@ private fun dependentsOf(error: JsonObject): List<Dependent> =
     error.getValue("details").jsonObject.getValue("dependents").jsonArray.map { studioJson.decodeFromJsonElement<Dependent>(it) }
 
 private fun StudioApp.addCutout(brandId: String, campaignId: String, productId: String): Asset =
-    addAsset("Cut-out of $productId", AssetKind.CUTOUT, brandId, campaignId, productId, cutoutPicture(), CutoutFacts(CANVAS, CANVAS, CUT_X, CUT_Y, "#F5E6D8"))
+    addAsset(
+        "Cut-out of $productId",
+        AssetKind.CUTOUT,
+        brandId,
+        campaignId,
+        productId,
+        cutoutPicture(),
+        CutoutFacts(CANVAS, CANVAS, CUT_X, CUT_Y, "#F5E6D8")
+    )
 
 /** A locator that finds nothing and remembers which products it was asked about. */
 private class AskedLocator : SubjectLocator {
@@ -117,9 +128,10 @@ private class AskedLocator : SubjectLocator {
 }
 
 /**
- * A product shown as a product and a backdrop: what accepting sets, what the campaign keeps, what a creative is built from, what the designer is
- * shown and what a production asks a provider for. The cut-outs are made through the asset store, as the cut-out function of the studio makes them;
- * no provider is built, and the one generator here only counts.
+ * A product shown as a product and a backdrop: what accepting sets, what the campaign keeps, what a creative is built
+ * from, what the designer is shown and what a production asks a provider for. The cut-outs are made through the asset
+ * store, as the cut-out function of the studio makes them; no provider is built, and the one generator here only
+ * counts.
  */
 @Tag("slow")
 class SplitMediaTest {
@@ -136,7 +148,10 @@ class SplitMediaTest {
         val cutout = app.addCutout("migasol", GOLDEN, HOT_CAKE_MIX)
         assertNull(app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX))
 
-        val response = client.postJson("/api/assets/${cutout.id}/accept", """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$HOT_CAKE_MIX"}""")
+        val response = client.postJson(
+            "/api/assets/${cutout.id}/accept",
+            """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$HOT_CAKE_MIX"}"""
+        )
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         val media = app.campaigns.require(GOLDEN).media.getValue(HOT_CAKE_MIX)
         assertEquals(cutout.id, media.productAssetId)
@@ -146,13 +161,27 @@ class SplitMediaTest {
         assertEquals(64 to 64, plain.file.width to plain.file.height)
         assertEquals(listOf(cutout.id), plain.provenance.derivedFrom)
         val surface = resolveColor("brand:surface", app.renderContexts.forBrand("migasol").tokens)
-        assertEquals("A plain backdrop in #%02X%02X%02X, made when the product was first shown alone.".format(surface.red, surface.green, surface.blue), plain.provenance.note)
-        assertEquals(ProductCut(cutout.id, CANVAS, CANVAS, CUT_X, CUT_Y, CUT_WIDTH, CUT_HEIGHT) to plain.id, app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX))
+        assertEquals(
+            "A plain backdrop in #%02X%02X%02X, made when the product was first shown alone.".format(
+                surface.red,
+                surface.green,
+                surface.blue
+            ),
+            plain.provenance.note
+        )
+        assertEquals(
+            ProductCut(cutout.id, CANVAS, CANVAS, CUT_X, CUT_Y, CUT_WIDTH, CUT_HEIGHT) to plain.id,
+            app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX)
+        )
         assertEquals(1, saved.size, "one save, so one rebuild of the creatives")
         assertEquals(media, saved.single().second.media.getValue(HOT_CAKE_MIX))
 
         // Neither the cut-out nor the backdrop can be deleted while the campaign holds it.
-        val cutoutError = assertError(client.delete("/api/assets/${cutout.id}"), HttpStatusCode.Conflict, "asset_in_use")
+        val cutoutError = assertError(
+            client.delete("/api/assets/${cutout.id}"),
+            HttpStatusCode.Conflict,
+            "asset_in_use"
+        )
         assertEquals(listOf("campaignProduct"), dependentsOf(cutoutError).map { it.type })
         val plainError = assertError(client.delete("/api/assets/${plain.id}"), HttpStatusCode.Conflict, "asset_in_use")
         assertEquals(listOf("campaignBackdrop"), dependentsOf(plainError).map { it.type })
@@ -174,11 +203,18 @@ class SplitMediaTest {
             val response = client.postJson("/api/assets/${photo.id}/accept", body)
             assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
             val media = app.campaigns.require(GOLDEN).media.getValue(HOT_CAKE_MIX)
-            assertEquals(ProductMedia(heroAssetId = photo.id, referenceAssetId = split.referenceAssetId), media, "the photograph is the hero and neither picture of the split is kept")
+            assertEquals(
+                ProductMedia(heroAssetId = photo.id, referenceAssetId = split.referenceAssetId),
+                media,
+                "the photograph is the hero and neither picture of the split is kept"
+            )
             assertEquals(before.revision + 1, app.campaigns.require(GOLDEN).revision)
             assertEquals(1, saved.size, "one save, so one rebuild of the creatives")
             assertEquals(media, saved.single().second.media.getValue(HOT_CAKE_MIX))
-            assertNull(app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX), "the creatives are built from the photograph")
+            assertNull(
+                app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX),
+                "the creatives are built from the photograph"
+            )
             saved.clear()
             // Split it again, for the other form of the request.
             app.campaigns.write(app.campaigns.require(GOLDEN).let { it.copy(media = it.media + (HOT_CAKE_MIX to media.copy(productAssetId = split.productAssetId, backdropAssetId = split.backdropAssetId))) })
@@ -195,19 +231,70 @@ class SplitMediaTest {
         val photo = app.addAsset("Photo", AssetKind.LIFESTYLE, "migasol", GOLDEN, SYRUP, pngBytes(40, 40))
         val cutout = app.addCutout("migasol", GOLDEN, SYRUP)
 
-        val notSeparate = assertError(client.postJson("/api/assets/${scene.id}/accept", """{"campaignId":"$GOLDEN","useAs":"backdrop","forProduct":"$SYRUP"}"""), HttpStatusCode.Conflict, "not_separate")
-        assertEquals("This product is one photograph. Separate it into a product and a backdrop first.", notSeparate.getValue("message").jsonPrimitive.content)
-        val noCutout = assertError(client.postJson("/api/assets/${photo.id}/accept", """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$SYRUP"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertEquals("Only a picture the studio cut out can be the product. Choose Remove background on it first.", noCutout.getValue("message").jsonPrimitive.content)
-        assertError(client.postJson("/api/assets/${cutout.id}/accept", """{"campaignId":"$GOLDEN","useAs":"backdrop","forProduct":"$SYRUP"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/assets/${cutout.id}/accept", """{"campaignId":"$GOLDEN","useAsHeroFor":"$SYRUP","useAs":"product"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/assets/${cutout.id}/accept", """{"campaignId":"$GOLDEN","useAs":"product"}"""), HttpStatusCode.BadRequest, "bad_request")
+        val notSeparate = assertError(
+            client.postJson(
+                "/api/assets/${scene.id}/accept",
+                """{"campaignId":"$GOLDEN","useAs":"backdrop","forProduct":"$SYRUP"}"""
+            ),
+            HttpStatusCode.Conflict,
+            "not_separate"
+        )
+        assertEquals(
+            "This product is one photograph. Separate it into a product and a backdrop first.",
+            notSeparate.getValue("message").jsonPrimitive.content
+        )
+        val noCutout = assertError(
+            client.postJson(
+                "/api/assets/${photo.id}/accept",
+                """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$SYRUP"}"""
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertEquals(
+            "Only a picture the studio cut out can be the product. Choose Remove background on it first.",
+            noCutout.getValue("message").jsonPrimitive.content
+        )
+        assertError(
+            client.postJson(
+                "/api/assets/${cutout.id}/accept",
+                """{"campaignId":"$GOLDEN","useAs":"backdrop","forProduct":"$SYRUP"}"""
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson(
+                "/api/assets/${cutout.id}/accept",
+                """{"campaignId":"$GOLDEN","useAsHeroFor":"$SYRUP","useAs":"product"}"""
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/assets/${cutout.id}/accept", """{"campaignId":"$GOLDEN","useAs":"product"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertEquals(before, app.campaigns.require(GOLDEN), "every refusal leaves the campaign as it was")
 
-        // Once the product is split, a backdrop replaces the plain one and the cut-out stays: both are set after every save.
-        assertEquals(HttpStatusCode.OK, client.postJson("/api/assets/${cutout.id}/accept", """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$SYRUP"}""").status)
+        // Once the product is split, a backdrop replaces the plain one and the cut-out stays: both are set after every
+        // save.
+        assertEquals(
+            HttpStatusCode.OK,
+            client.postJson(
+                "/api/assets/${cutout.id}/accept",
+                """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$SYRUP"}"""
+            ).status
+        )
         val plain = app.campaigns.require(GOLDEN).media.getValue(SYRUP).backdropAssetId
-        assertEquals(HttpStatusCode.OK, client.postJson("/api/assets/${scene.id}/accept", """{"campaignId":"$GOLDEN","useAs":"backdrop","forProduct":"$SYRUP"}""").status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.postJson(
+                "/api/assets/${scene.id}/accept",
+                """{"campaignId":"$GOLDEN","useAs":"backdrop","forProduct":"$SYRUP"}"""
+            ).status
+        )
         val media = app.campaigns.require(GOLDEN).media.getValue(SYRUP)
         assertEquals(cutout.id, media.productAssetId)
         assertEquals(scene.id, media.backdropAssetId)
@@ -225,13 +312,32 @@ class SplitMediaTest {
         val backdrop = app.addAsset("Backdrop", AssetKind.BACKGROUND, "larkwell", SUMMER, CITRUS, pngBytes(40, 40))
         val four = ProductMedia(hero, reference.id, cutout.id, backdrop.id)
 
-        val response = client.putJson("/api/campaigns/$SUMMER", studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(media = current.media + (CITRUS to four)))))
+        val response = client.putJson(
+            "/api/campaigns/$SUMMER",
+            studioJson.encodeToString(
+                UpdateCampaignRequest(current.revision, current.copy(media = current.media + (CITRUS to four)))
+            )
+        )
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         assertEquals(four, app.campaigns.require(SUMMER).media.getValue(CITRUS))
-        assertEquals(four, studioJson.decodeFromString(Campaign.serializer(), response.bodyAsText().obj().getValue("campaign").toString()).media.getValue(CITRUS))
+        assertEquals(
+            four,
+            studioJson
+                .decodeFromString(Campaign.serializer(), response.bodyAsText().obj().getValue("campaign").toString())
+                .media
+                .getValue(CITRUS)
+        )
 
         val saved = app.campaigns.require(SUMMER)
-        val half = client.putJson("/api/campaigns/$SUMMER", studioJson.encodeToString(UpdateCampaignRequest(saved.revision, saved.copy(media = saved.media + (CITRUS to four.copy(backdropAssetId = null))))))
+        val half = client.putJson(
+            "/api/campaigns/$SUMMER",
+            studioJson.encodeToString(
+                UpdateCampaignRequest(
+                    saved.revision,
+                    saved.copy(media = saved.media + (CITRUS to four.copy(backdropAssetId = null)))
+                )
+            )
+        )
         assertEquals(HttpStatusCode.BadRequest, half.status, half.bodyAsText())
         assertEquals(four, app.campaigns.require(SUMMER).media.getValue(CITRUS))
     }
@@ -243,7 +349,13 @@ class SplitMediaTest {
         app.unsplit(productId = SYRUP)
         application { studioModule(app) }
         val cutout = app.addCutout("migasol", GOLDEN, HOT_CAKE_MIX)
-        assertEquals(HttpStatusCode.OK, client.postJson("/api/assets/${cutout.id}/accept", """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$HOT_CAKE_MIX"}""").status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.postJson(
+                "/api/assets/${cutout.id}/accept",
+                """{"campaignId":"$GOLDEN","useAs":"product","forProduct":"$HOT_CAKE_MIX"}"""
+            ).status
+        )
         val locator = AskedLocator()
 
         val look = app.designLook(app.layoutContext(GOLDEN), send = true, PictureLocating(locator, {}, { false }))
@@ -251,8 +363,16 @@ class SplitMediaTest {
         assertEquals(cutout.id, picture.assetId, "the picture is labelled with the cut-out")
         assertEquals(PictureKind.PACK_SHOT, picture.facts.kind)
         val surface = resolveColor("brand:surface", app.renderContexts.forBrand("migasol").tokens)
-        val drawn = assertNotNull(app.lookImages(app.campaigns.require(GOLDEN), picture, app.renderContexts.forBrand("migasol").images).image(picture.assetId))
-        assertEquals(CANVAS to CANVAS, drawn.width to drawn.height, "the look draws the backdrop with the cut-out, not the cut-out alone")
+        val drawn = assertNotNull(
+            app
+                .lookImages(app.campaigns.require(GOLDEN), picture, app.renderContexts.forBrand("migasol").images)
+                .image(picture.assetId)
+        )
+        assertEquals(
+            CANVAS to CANVAS,
+            drawn.width to drawn.height,
+            "the look draws the backdrop with the cut-out, not the cut-out alone"
+        )
         assertEquals(0x203080, drawn.getRGB(CUT_X + CUT_WIDTH / 2, CUT_Y + CUT_HEIGHT / 2) and 0xFFFFFF)
         val corner = Color(drawn.getRGB(2, 2))
         assertTrue(listOf(corner.red - surface.red, corner.green - surface.green, corner.blue - surface.blue).all { abs(it) <= 2 }, "the corner is the backdrop: $corner")
@@ -260,7 +380,11 @@ class SplitMediaTest {
         assertTrue(listOf(ground.red - surface.red, ground.green - surface.green, ground.blue - surface.blue).all { abs(it) <= 2 }, "the ground is the backdrop's colour: $ground against $surface")
         assertEquals(Frac(CUT_X / 1254.0, CUT_Y / 1254.0, CUT_WIDTH / 1254.0, CUT_HEIGHT / 1254.0), picture.facts.subject)
         assertEquals(CANVAS to CANVAS, picture.facts.width to picture.facts.height)
-        assertEquals(listOf("Maple Style Syrup"), locator.asked.toList(), "the product shown alone is not looked up; the syrup, still one photograph, is")
+        assertEquals(
+            listOf("Maple Style Syrup"),
+            locator.asked.toList(),
+            "the product shown alone is not looked up; the syrup, still one photograph, is"
+        )
     }
 
     @Test
@@ -273,17 +397,30 @@ class SplitMediaTest {
         val scene = checkNotNull(campaign.media.getValue(SYRUP).heroAssetId)
         val hot = campaign.media.getValue(HOT_CAKE_MIX)
         // The photograph stays chosen, as it does after the product is separated: the split is what the creatives show.
-        app.campaigns.write(campaign.copy(media = campaign.media + (HOT_CAKE_MIX to hot.copy(productAssetId = cutout.id, backdropAssetId = scene))))
+        app.campaigns.write(
+            campaign.copy(
+                media = campaign.media + (HOT_CAKE_MIX to hot.copy(productAssetId = cutout.id, backdropAssetId = scene))
+            )
+        )
         val locator = AskedLocator()
 
         val look = app.designLook(app.layoutContext(GOLDEN), send = true, PictureLocating(locator, {}, { false }))
         val picture = look.pictures.first()
         assertEquals(cutout.id, picture.assetId)
         assertEquals(PictureKind.PRODUCT, picture.facts.kind)
-        assertEquals(Frac(CUT_X / 1254.0, CUT_Y / 1254.0, CUT_WIDTH / 1254.0, CUT_HEIGHT / 1254.0), picture.facts.subject)
-        assertTrue(picture.sentences[0].startsWith("It is a product on its own backdrop, which rule 9 treats as a pack shot"), picture.sentences[0])
+        assertEquals(
+            Frac(CUT_X / 1254.0, CUT_Y / 1254.0, CUT_WIDTH / 1254.0, CUT_HEIGHT / 1254.0),
+            picture.facts.subject
+        )
+        assertTrue(
+            picture.sentences[0].startsWith("It is a product on its own backdrop, which rule 9 treats as a pack shot"),
+            picture.sentences[0]
+        )
         for (shape in planShapes) {
-            assertTrue(picture.sentences.any { it.startsWith("${shape.word}: a window keeps all of the product in view") }, "a range for the ${shape.word} shape: ${picture.sentences}")
+            assertTrue(
+                picture.sentences.any { it.startsWith("${shape.word}: a window keeps all of the product in view") },
+                "a range for the ${shape.word} shape: ${picture.sentences}"
+            )
         }
         assertTrue(FIT_SENTENCE in picture.sentences, "the fit is told: ${picture.sentences}")
         assertEquals(listOf("Maple Style Syrup"), locator.asked.toList(), "the one request is for the product that is still one photograph (control: the locator does answer when asked)")
@@ -311,11 +448,25 @@ class SplitMediaTest {
         application { studioModule(app) }
         val campaign = app.campaigns.require(SUMMER)
         val cutout = app.addCutout("larkwell", SUMMER, CITRUS)
-        val backdrop = app.addAsset("Backdrop", AssetKind.BACKGROUND, "larkwell", SUMMER, CITRUS, pngBytes(64, 64, rgb = 0xE0D0C0))
-        val split = campaign.media.getValue(CITRUS).copy(heroAssetId = null, productAssetId = cutout.id, backdropAssetId = backdrop.id)
+        val backdrop = app.addAsset(
+            "Backdrop",
+            AssetKind.BACKGROUND,
+            "larkwell",
+            SUMMER,
+            CITRUS,
+            pngBytes(64, 64, rgb = 0xE0D0C0)
+        )
+        val split = campaign.media.getValue(CITRUS).copy(
+            heroAssetId = null,
+            productAssetId = cutout.id,
+            backdropAssetId = backdrop.id
+        )
         app.campaigns.write(campaign.copy(media = campaign.media + (CITRUS to split)))
 
-        suspend fun produce(): io.ktor.client.statement.HttpResponse = client.postJson("/api/campaigns/$SUMMER/produce", """{"formatIds":["social-square"],"provider":"gemini"}""")
+        suspend fun produce(): io.ktor.client.statement.HttpResponse = client.postJson(
+            "/api/campaigns/$SUMMER/produce",
+            """{"formatIds":["social-square"],"provider":"gemini"}"""
+        )
         val job = app.awaitJob(produce().bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(0, generator.calls.get(), "no picture is asked for: the split product has its pictures")
@@ -323,11 +474,16 @@ class SplitMediaTest {
         assertNull(kept.heroAssetId, "the run chooses no hero for it")
         assertEquals(cutout.id to backdrop.id, kept.productAssetId to kept.backdropAssetId)
         val keys = app.documents.keys(SUMMER).filter { it.productId == CITRUS }
-        assertTrue(keys.isNotEmpty() && keys.all { backdrop.id in app.documents.assetRefs(SUMMER, it) }, "its creatives were made, from its backdrop")
+        assertTrue(
+            keys.isNotEmpty() && keys.all { backdrop.id in app.documents.assetRefs(SUMMER, it) },
+            "its creatives were made, from its backdrop"
+        )
 
         // The control: the same product with its split taken away is asked for, once.
         val unsplit = app.campaigns.require(SUMMER)
-        app.campaigns.write(unsplit.copy(media = unsplit.media + (CITRUS to kept.copy(productAssetId = null, backdropAssetId = null))))
+        app.campaigns.write(
+            unsplit.copy(media = unsplit.media + (CITRUS to kept.copy(productAssetId = null, backdropAssetId = null)))
+        )
         val control = app.awaitJob(produce().bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, control.status, control.error)
         assertEquals(1, generator.calls.get(), "a product with no picture at all is asked for")

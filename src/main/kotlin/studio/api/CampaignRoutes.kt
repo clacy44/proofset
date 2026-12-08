@@ -65,8 +65,8 @@ private fun freeCampaignId(app: StudioApp, id: String): String =
         .first { !app.campaigns.exists(it) }
 
 /**
- * The refusal of an import whose campaign id is taken: it still says the id exists, and its details name the campaign that holds the id and
- * an id that is free now, so the page can offer to import the brief under that one.
+ * The refusal of an import whose campaign id is taken: it still says the id exists, and its details name the campaign
+ * that holds the id and an id that is free now, so the page can offer to import the brief under that one.
  */
 private fun idTaken(app: StudioApp, id: String): ApiException =
     conflict(
@@ -75,7 +75,7 @@ private fun idTaken(app: StudioApp, id: String): ApiException =
             put("existingId", id)
             app.campaigns.read(id)?.let { put("existingName", it.name) }
             put("suggestedId", freeCampaignId(app, id))
-        },
+        }
     )
 
 /** The longest id the studio accepts (see slugProblem). */
@@ -88,7 +88,9 @@ fun Route.campaignRoutes(app: StudioApp) {
             val archived = when (val raw = call.request.queryParameters["archived"]) {
                 null, "false" -> false
                 "true" -> true
-                else -> throw badRequest("The \"archived\" parameter must be true or false, but is \"${raw.take(20)}\".")
+                else -> throw badRequest(
+                    "The \"archived\" parameter must be true or false, but is \"${raw.take(20)}\"."
+                )
             }
             val summaries = app.campaigns.all().filter { it.archived == archived }
                 .sortedWith(compareByDescending<Campaign> { it.updatedAt }.thenBy { it.id })
@@ -103,20 +105,32 @@ fun Route.campaignRoutes(app: StudioApp) {
             val brand = app.requireBrand(brandId)
             val now = nowIso()
             val campaign = Campaign(
-                id = id, name = request.name.trim(), brandId = brandId, brief = request.brief, objective = request.objective,
+                id = id,
+                name = request.name.trim(),
+                brandId = brandId,
+                brief = request.brief,
+                objective = request.objective,
                 templateId = request.templateId ?: brand.template,
                 formatIds = request.formatIds ?: defaultFormatIds(app, brand),
-                copy = request.copy, media = request.media, createdAt = now, updatedAt = now,
-                designMode = request.designMode ?: DesignMode.STANDARD, designDirection = directionOf(request.designDirection),
+                copy = request.copy,
+                media = request.media,
+                createdAt = now,
+                updatedAt = now,
+                designMode = request.designMode ?: DesignMode.STANDARD,
+                designDirection = directionOf(request.designDirection)
             )
             // Under the kit's own lock (the one its delete takes): no campaign is made on a kit that is being deleted.
             app.withBrandLock(campaign.brandId) {
                 app.workspace.withCampaignLock(id) {
-                    // A made layout is checked and the campaign written under the layouts lock too, so it cannot be rejected between the two.
+                    // A made layout is checked and the campaign written under the layouts lock too, so it cannot be
+                    // rejected between the two.
                     app.withLayoutChoice(campaign.templateId) {
                         checkCampaign(app, campaign)
                         app.requireBrand(campaign.brandId)
-                        if (app.campaigns.exists(id)) throw conflict("conflict", "A campaign with the id \"$id\" already exists.")
+                        if (app.campaigns.exists(id)) throw conflict(
+                            "conflict",
+                            "A campaign with the id \"$id\" already exists."
+                        )
                         app.campaigns.write(campaign)
                         writeBriefFile(campaign, app.workspace)
                     }
@@ -136,12 +150,13 @@ fun Route.campaignRoutes(app: StudioApp) {
                 throw invalid("The creative brief is not valid.", e)
             }
             val now = nowIso()
-            // A person who was told the id is taken may ask for another one. Under asId the campaign, its name and its stored brief.json take the new id; the uploaded brief's campaignId is not used.
+            // A person who was told the id is taken may ask for another one. Under asId the campaign, its name and its
+            // stored brief.json take the new id; the uploaded brief's campaignId is not used.
             val id = call.request.queryParameters["asId"]?.let { requireSlug("asId", it) } ?: brief.campaignId
             val campaign = Campaign(
                 id = id, name = humanize(id), brandId = brandId,
                 brief = BriefFields(brief.market, brief.audience, brief.message, brief.translations, brief.products),
-                templateId = brand.template, formatIds = defaultFormatIds(app, brand), createdAt = now, updatedAt = now,
+                templateId = brand.template, formatIds = defaultFormatIds(app, brand), createdAt = now, updatedAt = now
             )
             checkCampaign(app, campaign)
             app.withBrandLock(campaign.brandId) {
@@ -162,26 +177,34 @@ fun Route.campaignRoutes(app: StudioApp) {
             put {
                 val id = call.slug("campaignId")
                 val request = call.receiveBody<UpdateCampaignRequest>()
-                if (request.campaign.id != id) throw badRequest("The campaign in the body has the id \"${request.campaign.id}\", but the address names \"$id\".")
+                if (request.campaign.id != id) throw badRequest(
+                    "The campaign in the body has the id \"${request.campaign.id}\", but the address names \"$id\"."
+                )
                 var before: Campaign? = null
                 val saved = app.workspace.withCampaignLock(id) {
                     val current = app.campaigns.require(id)
                     if (request.baseRevision != current.revision) throw revisionConflictOf("campaign", current.revision)
-                    // A review and an approval are sealed to the brand kit, and the creatives were laid out for its palette and logos, so a campaign
-                    // keeps the kit it was made with.
+                    // A review and an approval are sealed to the brand kit, and the creatives were laid out for its
+                    // palette and logos, so a campaign keeps the kit it was made with.
                     if (request.campaign.brandId != current.brandId) {
                         throw conflict("conflict", "A campaign's brand kit cannot be changed after it is created: make a new campaign with the other kit.")
                     }
                     if (!app.brands.exists(current.brandId)) throw missingBrandKit(current.brandId)
                     before = current
                     val next = request.campaign.copy(
-                        name = request.campaign.name.trim(), revision = current.revision + 1, archived = current.archived,
-                        seeded = current.seeded, createdAt = current.createdAt, updatedAt = nowIso(),
-                        // Choosing a standard design is a choice that the model does not design over: the mode follows it, whatever the body says.
+                        name = request.campaign.name.trim(),
+                        revision = current.revision + 1,
+                        archived = current.archived,
+                        seeded = current.seeded,
+                        createdAt = current.createdAt,
+                        updatedAt = nowIso(),
+                        // Choosing a standard design is a choice that the model does not design over: the mode follows
+                        // it, whatever the body says.
                         designMode = if (request.campaign.templateId != current.templateId && builtInTemplate(request.campaign.templateId) != null) DesignMode.STANDARD else request.campaign.designMode,
-                        designDirection = directionOf(request.campaign.designDirection),
+                        designDirection = directionOf(request.campaign.designDirection)
                     )
-                    // A made layout is checked and the campaign written under the layouts lock too, so it cannot be rejected between the two.
+                    // A made layout is checked and the campaign written under the layouts lock too, so it cannot be
+                    // rejected between the two.
                     app.withLayoutChoice(next.templateId) {
                         checkCampaign(app, next)
                         app.campaigns.write(next)
@@ -198,7 +221,10 @@ fun Route.campaignRoutes(app: StudioApp) {
                 app.workspace.withCampaignLock(id) {
                     app.campaigns.require(id)
                     if (app.jobRunner.forCampaign(id).any { it.status.isActive }) {
-                        throw conflict("conflict", "A production run for this campaign is still going; wait for it or cancel it first.")
+                        throw conflict(
+                            "conflict",
+                            "A production run for this campaign is still going; wait for it or cancel it first."
+                        )
                     }
                     app.campaigns.delete(id)
                     // Its job history goes with it: a campaign made later under the same id starts with none.
@@ -213,22 +239,38 @@ fun Route.campaignRoutes(app: StudioApp) {
                 val newId = requireCampaignSlug("id", request.id)
                 nameProblem(request.name)?.let { throw badRequest(it.message, it) }
                 val brandId = app.campaigns.require(sourceId).brandId
-                // A campaign whose kit is gone cannot be made again: a copy would be one more campaign that can draw nothing. The check is under the kit's lock.
-                // The source is read again under the locks: a save of it may have moved it to another layout since, and it is that one that is copied.
+                // A campaign whose kit is gone cannot be made again: a copy would be one more campaign that can draw
+                // nothing. The check is under the kit's lock. The source is read again under the locks: a save of it
+                // may have moved it to another layout since, and it is that one that is copied.
                 val copy = app.withBrandLock(brandId) {
                     app.workspace.withCampaignLock(newId) {
                         val source = app.campaigns.require(sourceId)
-                        if (source.brandId != brandId) throw conflict("conflict", "The campaign changed while it was being copied; try again.")
+                        if (source.brandId != brandId) throw conflict(
+                            "conflict",
+                            "The campaign changed while it was being copied; try again."
+                        )
                         val now = nowIso()
-                        val copy = source.copy(id = newId, name = request.name.trim(), revision = 0, archived = false, seeded = false, createdAt = now, updatedAt = now)
+                        val copy = source.copy(
+                            id = newId,
+                            name = request.name.trim(),
+                            revision = 0,
+                            archived = false,
+                            seeded = false,
+                            createdAt = now,
+                            updatedAt = now
+                        )
                         if (!app.brands.exists(source.brandId)) throw missingBrandKit(source.brandId)
-                        // A made layout is checked and the copy written under the layouts lock too, so it cannot be rejected between the two.
+                        // A made layout is checked and the copy written under the layouts lock too, so it cannot be
+                        // rejected between the two.
                         app.withLayoutChoice(copy.templateId) {
                             if (isMadeLayoutId(copy.templateId)) {
                                 if (copy.templateId !in app.layoutLibrary.acceptedTemplates(source.brandId).map { it.id }) refuseUnknownTemplate(copy.templateId)
                                 checkLegalLine(app, copy)
                             }
-                            if (app.campaigns.exists(newId)) throw conflict("conflict", "A campaign with the id \"$newId\" already exists.")
+                            if (app.campaigns.exists(newId)) throw conflict(
+                                "conflict",
+                                "A campaign with the id \"$newId\" already exists."
+                            )
                             app.campaigns.write(copy)
                             writeBriefFile(copy, app.workspace)
                             app.documents.copyAll(sourceId, newId)

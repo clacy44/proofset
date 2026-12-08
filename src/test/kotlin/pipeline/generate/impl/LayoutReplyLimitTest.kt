@@ -27,8 +27,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
 /**
- * A reply of a layout writer is read through a stream and never held past the limit. A server of this machine stands in for the provider (a
- * port the system picks, 127.0.0.1 only); nothing leaves the machine and no key is real.
+ * A reply of a layout writer is read through a stream and never held past the limit. A server of this machine stands in
+ * for the provider (a port the system picks, 127.0.0.1 only); nothing leaves the machine and no key is real.
  */
 class LayoutReplyLimitTest {
     private var server: HttpServer? = null
@@ -86,8 +86,18 @@ class LayoutReplyLimitTest {
     fun `a stream of more than the limit is refused after the limit and one byte, and one of exactly the limit is read whole`() {
         val endless = Endless()
         assertNull(readAtMost(endless, MAX_LAYOUT_REPLY_BYTES.toLong()))
-        assertEquals(MAX_LAYOUT_REPLY_BYTES + 1L, endless.taken, "no more than 524,289 bytes were taken from a stream that never ends")
-        assertEquals(MAX_LAYOUT_REPLY_BYTES, readAtMost(ByteArray(MAX_LAYOUT_REPLY_BYTES) { 'y'.code.toByte() }.inputStream(), MAX_LAYOUT_REPLY_BYTES.toLong())?.size)
+        assertEquals(
+            MAX_LAYOUT_REPLY_BYTES + 1L,
+            endless.taken,
+            "no more than 524,289 bytes were taken from a stream that never ends"
+        )
+        assertEquals(
+            MAX_LAYOUT_REPLY_BYTES,
+            readAtMost(
+                ByteArray(MAX_LAYOUT_REPLY_BYTES) { 'y'.code.toByte() }.inputStream(),
+                MAX_LAYOUT_REPLY_BYTES.toLong()
+            )?.size
+        )
         assertNull(readAtMost(ByteArray(MAX_LAYOUT_REPLY_BYTES + 1).inputStream(), MAX_LAYOUT_REPLY_BYTES.toLong()))
         assertContentEquals(ByteArray(0), readAtMost(ByteArray(0).inputStream(), 10))
     }
@@ -141,8 +151,9 @@ class LayoutReplyLimitTest {
         val received = CopyOnWriteArrayList<Received>()
         val url = serve { exchange ->
             received += Received(
-                exchange.requestMethod + " " + exchange.requestURI + " " + exchange.protocol, exchange.requestHeaders.toMap(),
-                String(exchange.requestBody.readAllBytes(), Charsets.UTF_8),
+                exchange.requestMethod + " " + exchange.requestURI + " " + exchange.protocol,
+                exchange.requestHeaders.toMap(),
+                String(exchange.requestBody.readAllBytes(), Charsets.UTF_8)
             )
             val body = good.toByteArray(Charsets.UTF_8)
             exchange.sendResponseHeaders(200, body.size.toLong())
@@ -151,14 +162,25 @@ class LayoutReplyLimitTest {
         assertIs<LayoutText>(runBlocking { writerFor(url).write("the rules", "the request") })
         val sent = received.single()
         assertEquals("POST", sent.line.substringBefore(' '))
-        // The one place of the key is a header; the lookup is by the name the provider documents, whatever case the server library gives it.
+        // The one place of the key is a header; the lookup is by the name the provider documents, whatever case the
+        // server library gives it.
         val keyHeaders = sent.headers.filterKeys { it.equals("x-goog-api-key", ignoreCase = true) }
         assertEquals(listOf(key), keyHeaders.values.single())
         assertFalse(key in sent.line, "the key is not in the request line, so not in the address")
-        assertEquals(emptyList(), sent.headers.filterKeys { !it.equals("x-goog-api-key", ignoreCase = true) }.filterValues { values -> values.any { key in it } }.keys.toList())
+        assertEquals(
+            emptyList(),
+            sent.headers
+                .filterKeys { !it.equals("x-goog-api-key", ignoreCase = true) }
+                .filterValues { values -> values.any { key in it } }
+                .keys
+                .toList()
+        )
         assertEquals(emptyList(), sent.headers.keys.filter { key in it }, "nor in the name of a header")
         assertFalse(key in sent.body, "nor in the body")
-        assertTrue(sent.body.contains("\"input\":\"the request\""), "the control: the body that was read is the request")
+        assertTrue(
+            sent.body.contains("\"input\":\"the request\""),
+            "the control: the body that was read is the request"
+        )
     }
 
     @Test

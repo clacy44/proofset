@@ -5,9 +5,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The rules about what the logo takes, how far a see-through panel hides the picture and which characters the idea may hold. */
+/**
+ * The rules about what the logo takes, how far a see-through panel hides the picture and which characters the idea may
+ * hold.
+ */
 class PlanLogoAndCoverRulesTest {
-    private fun problems(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout) = checkPlan(basePlan.withShape(shape, change))
+    private fun problems(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout) = checkPlan(
+        basePlan.withShape(shape, change)
+    )
 
     private fun logoSentences(problems: List<String>) = problems.filter { " and logo: " in it }
 
@@ -19,9 +24,9 @@ class PlanLogoAndCoverRulesTest {
         assertEquals(
             listOf(
                 "square text area and logo: the logo reaches the last row of the area, so the words would have no room under it; " +
-                    "the bottom left logo at large size takes x 0 to 4 and y 9 to 11; move the area off those cells or down past them, or move the logo",
+                    "the bottom left logo at large size takes x 0 to 4 and y 9 to 11; move the area off those cells or down past them, or move the logo"
             ),
-            sentences,
+            sentences
         )
     }
 
@@ -31,11 +36,16 @@ class PlanLogoAndCoverRulesTest {
         assertEquals(
             listOf(
                 "square button area and logo: the logo reaches the last row of the area, so the words would have no room under it; " +
-                    "the top right logo at regular size takes x 7 to 11 and y 0 to 2; move the area off those cells or down past them, or move the logo",
+                    "the top right logo at regular size takes x 7 to 11 and y 0 to 2; move the area off those cells or down past them, or move the logo"
             ),
-            logoSentences(base),
+            logoSentences(base)
         )
-        assertEquals(emptyList(), logoSentences(problems(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.TOP_RIGHT, LogoSize.REGULAR)) }))
+        assertEquals(
+            emptyList(),
+            logoSentences(
+                problems(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.TOP_RIGHT, LogoSize.REGULAR)) }
+            )
+        )
     }
 
     @Test
@@ -54,9 +64,16 @@ class PlanLogoAndCoverRulesTest {
 
     @Test
     fun `the cells the logo takes are taken from the family the plan builds on`() {
-        // The families give the skyscraper logo different boxes: seven tenths of the width in the diagonal family, eight tenths in the orbit one.
-        assertEquals(10, logoCells(PlanType.DIAGONAL, AspectClass.SKYSCRAPER, PlanLogo(LogoCorner.TOP_LEFT, LogoSize.REGULAR))!!.w)
-        assertEquals(11, logoCells(PlanType.ORBIT, AspectClass.SKYSCRAPER, PlanLogo(LogoCorner.TOP_LEFT, LogoSize.REGULAR))!!.w)
+        // The families give the skyscraper logo different boxes: seven tenths of the width in the diagonal family,
+        // eight tenths in the orbit one.
+        assertEquals(
+            10,
+            logoCells(PlanType.DIAGONAL, AspectClass.SKYSCRAPER, PlanLogo(LogoCorner.TOP_LEFT, LogoSize.REGULAR))!!.w
+        )
+        assertEquals(
+            11,
+            logoCells(PlanType.ORBIT, AspectClass.SKYSCRAPER, PlanLogo(LogoCorner.TOP_LEFT, LogoSize.REGULAR))!!.w
+        )
         val top = logoCells(PlanType.ORBIT, AspectClass.SQUARE, PlanLogo(LogoCorner.TOP, LogoSize.REGULAR))!!
         assertEquals(GRID - top.x - top.w, top.x, "the logo against the top edge is centred")
         assertTrue(planShapes.all { shape -> LogoSize.entries.all { logoCells(PlanType.FULLBLEED, shape, PlanLogo(LogoCorner.BOTTOM_RIGHT, it)) != null } })
@@ -66,7 +83,10 @@ class PlanLogoAndCoverRulesTest {
     fun `the instructions state the logo rule with the largest cells at each size`() {
         val text = planSystemPrompt()
         assertTrue("7. The logo sits against the corner or edge that its place names" in text)
-        for (size in LogoSize.entries) for (shape in planShapes) assertTrue(shape.word + " " + largestLogoCells(shape, size) in text, shape.word)
+        for (size in LogoSize.entries) for (shape in planShapes) assertTrue(
+            shape.word + " " + largestLogoCells(shape, size) in text,
+            shape.word
+        )
     }
 
     // The picture.
@@ -81,7 +101,7 @@ class PlanLogoAndCoverRulesTest {
             assertEquals(
                 listOf("square picture: panels over it at opacity 80 or more cover 100 percent of it; keep that to 50 or less"),
                 overAllOfPicture(opacity),
-                "opacity $opacity",
+                "opacity $opacity"
             )
         }
     }
@@ -90,12 +110,17 @@ class PlanLogoAndCoverRulesTest {
     fun `a panel below 80 percent opacity lets the picture show through and is not counted, and one at 100 gives the sentence about opaque panels`() {
         assertEquals(emptyList(), overAllOfPicture(79))
         assertEquals(emptyList(), overAllOfPicture(60))
-        assertEquals(listOf("square picture: opaque panels over it cover 100 percent of it; keep that to 50 or less"), overAllOfPicture(100))
+        assertEquals(
+            listOf("square picture: opaque panels over it cover 100 percent of it; keep that to 50 or less"),
+            overAllOfPicture(100)
+        )
     }
 
     @Test
     fun `the instructions say which panels count as covering the picture`() {
-        assertTrue("with opacity $MIN_COVER_OPACITY or more may cover at most $MAX_PICTURE_COVER percent" in planSystemPrompt())
+        assertTrue(
+            "with opacity $MIN_COVER_OPACITY or more may cover at most $MAX_PICTURE_COVER percent" in planSystemPrompt()
+        )
     }
 
     // The idea.

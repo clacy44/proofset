@@ -32,7 +32,9 @@ class ThumbnailMakerTest {
         for (round in 1..30) {
             Files.delete(path)
             ImageGate.resetPeak()
-            val answers = coroutineScope { (1..8).map { async { client.get("/api/assets/${asset.id}/thumbnail") } }.awaitAll() }
+            val answers = coroutineScope { (1..8)
+                .map { async { client.get("/api/assets/${asset.id}/thumbnail") } }
+                .awaitAll() }
             val bad = answers.filter { it.status != HttpStatusCode.OK }.map { it.status.value }
             if (bad.isNotEmpty()) failures += "round $round: $bad"
             answers.filter { it.status == HttpStatusCode.OK }.forEach {
@@ -45,7 +47,10 @@ class ThumbnailMakerTest {
         }
         assertEquals(emptyList(), failures, "${failures.size} of 30 rounds failed")
         assertEquals(30, made, "in every round the decode gate saw one maker, not several")
-        val left = Files.list(path.parent).use { s -> s.map { it.fileName.toString() }.filter { it.endsWith(".part") }.toList() }
+        val left = Files.list(path.parent).use { s -> s
+            .map { it.fileName.toString() }
+            .filter { it.endsWith(".part") }
+            .toList() }
         assertEquals(emptyList(), left)
     }
 }

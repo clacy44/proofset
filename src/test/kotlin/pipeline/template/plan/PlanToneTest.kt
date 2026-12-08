@@ -17,14 +17,19 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** The plan's tone of the picture (PictureTone): how it is read and written, what it asks of the schema, and what it compiles to. */
+/**
+ * The plan's tone of the picture (PictureTone): how it is read and written, what it asks of the schema, and what it
+ * compiles to.
+ */
 class PlanToneTest {
     private val base: LayoutPlan = basePlan
 
     private fun read(text: String): LayoutPlan = assertIs<PlanOk<LayoutPlan>>(decodePlan(text), text).value
 
     private fun withTone(tone: PictureTone, shape: AspectClass = AspectClass.SQUARE): LayoutPlan = base.withShape(shape) { layout ->
-        layout.copy(picture = checkNotNull(layout.picture) { "the example plan has no picture in $shape" }.copy(tone = tone))
+        layout.copy(
+            picture = checkNotNull(layout.picture) { "the example plan has no picture in $shape" }.copy(tone = tone)
+        )
     }
 
     private fun heroOf(plan: LayoutPlan, shape: AspectClass = AspectClass.SQUARE): HeroSpec {
@@ -50,7 +55,11 @@ class PlanToneTest {
             assertEquals(plan, read(text))
             assertEquals(plan, read(compactPlanText(plan)))
         }
-        assertEquals(base, read(encodePlan(withTone(PictureTone.NONE))), "an explicit none is the same plan and is not written")
+        assertEquals(
+            base,
+            read(encodePlan(withTone(PictureTone.NONE))),
+            "an explicit none is the same plan and is not written"
+        )
         assertFalse("tone" in encodePlan(withTone(PictureTone.NONE)))
     }
 
@@ -75,13 +84,30 @@ class PlanToneTest {
 
     @Test
     fun `the schema lists the tone as a property of the picture that is not required, with its four words`() {
-        val picture = planSchema.getValue("properties").jsonObject.getValue("layouts").jsonObject.getValue("properties").jsonObject
-            .getValue("square").jsonObject.getValue("properties").jsonObject.getValue("picture").jsonObject
-        assertEquals(listOf("area", "mask", "focus", "zoom", "tone"), picture.getValue("properties").jsonObject.keys.toList())
-        assertEquals(listOf("area", "mask", "focus", "zoom"), picture.getValue("required").jsonArray.map { it.jsonPrimitive.content })
+        val picture = planSchema
+            .getValue("properties")
+            .jsonObject
+            .getValue("layouts")
+            .jsonObject
+            .getValue("properties")
+            .jsonObject
+            .getValue("square")
+            .jsonObject
+            .getValue("properties")
+            .jsonObject
+            .getValue("picture")
+            .jsonObject
+        assertEquals(
+            listOf("area", "mask", "focus", "zoom", "tone"),
+            picture.getValue("properties").jsonObject.keys.toList()
+        )
+        assertEquals(
+            listOf("area", "mask", "focus", "zoom"),
+            picture.getValue("required").jsonArray.map { it.jsonPrimitive.content }
+        )
         assertEquals(
             listOf("none", "mono", "tinted", "deep"),
-            picture.getValue("properties").jsonObject.getValue("tone").jsonObject.getValue("enum").jsonArray.map { it.jsonPrimitive.content },
+            picture.getValue("properties").jsonObject.getValue("tone").jsonObject.getValue("enum").jsonArray.map { it.jsonPrimitive.content }
         )
     }
 
@@ -91,7 +117,11 @@ class PlanToneTest {
             val picture = checkNotNull(base.layouts[shape]).picture ?: continue
             val background = checkNotNull(base.layouts[shape]).background
             assertEquals(ImageTone(ToneMode.MONO), heroOf(withTone(PictureTone.MONO, shape), shape).tone, shape.word)
-            assertEquals(ImageTone(ToneMode.TINTED, brand(background)), heroOf(withTone(PictureTone.TINTED, shape), shape).tone, shape.word)
+            assertEquals(
+                ImageTone(ToneMode.TINTED, brand(background)),
+                heroOf(withTone(PictureTone.TINTED, shape), shape).tone,
+                shape.word
+            )
             assertIs<Picture>(picture)
         }
     }
@@ -99,7 +129,9 @@ class PlanToneTest {
     @Test
     fun `the prompt tells the model the tone words in one sentence`() {
         val prompt = planSystemPrompt()
-        assertTrue("tone is optional, one of \"none\", \"mono\", \"tinted\", \"deep\": mono is black and white" in prompt)
+        assertTrue(
+            "tone is optional, one of \"none\", \"mono\", \"tinted\", \"deep\": mono is black and white" in prompt
+        )
         assertTrue("\"tone\":.." in prompt)
     }
 }

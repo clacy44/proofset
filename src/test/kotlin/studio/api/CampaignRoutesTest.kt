@@ -113,14 +113,23 @@ class CampaignRoutesTest {
             assertError(client.get("/api/campaigns/$bad"), HttpStatusCode.BadRequest, "bad_request")
             assertError(client.delete("/api/campaigns/$bad"), HttpStatusCode.BadRequest, "bad_request")
             assertError(client.get("/api/campaigns/$bad/brief.json"), HttpStatusCode.BadRequest, "bad_request")
-            assertError(client.postJson("/api/campaigns/$bad/duplicate", """{"id":"ok","name":"x"}"""), HttpStatusCode.BadRequest, "bad_request")
+            assertError(
+                client.postJson("/api/campaigns/$bad/duplicate", """{"id":"ok","name":"x"}"""),
+                HttpStatusCode.BadRequest,
+                "bad_request"
+            )
         }
         assertError(client.postJson("/api/campaigns", campaignJson("con")), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.postJson("/api/campaigns", campaignJson("Bad Id")), HttpStatusCode.BadRequest, "bad_request")
-        // An encoded dot is a spelling the guard refuses before any identifier is looked at (R1); the plain one is a bad identifier.
+        // An encoded dot is a spelling the guard refuses before any identifier is looked at (R1); the plain one is a
+        // bad identifier.
         assertError(client.get("/api/campaigns/%2e%2e"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/campaigns/.."), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns/import?brandId=Bad_Brand", "{}"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson("/api/campaigns/import?brandId=Bad_Brand", "{}"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
     @Test
@@ -154,49 +163,125 @@ class CampaignRoutesTest {
         assertEquals(CampaignStatus.DRAFT, v.status)
         assertEquals(listOf("message must not be blank, but is \" \""), v.briefProblems)
         assertFalse(Files.exists(app.workspace.root.resolve("campaigns/draft-one/brief.json")))
-        val error = assertError(client.get("/api/campaigns/draft-one/brief.json"), HttpStatusCode.UnprocessableEntity, "invalid")
-        assertEquals(v.briefProblems, error["details"]!!.jsonObject["problems"]!!.jsonArray.map { it.jsonPrimitive.content })
+        val error = assertError(
+            client.get("/api/campaigns/draft-one/brief.json"),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
+        assertEquals(
+            v.briefProblems,
+            error["details"]!!.jsonObject["problems"]!!.jsonArray.map { it.jsonPrimitive.content }
+        )
     }
 
     @Test
     fun `a draft whose product id cannot be a folder name is saved and still viewable and listed`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
-        val response = client.postJson("/api/campaigns", campaignJson("odd").replace("\"id\":\"alpha\"", "\"id\":\"Bad Id\""))
+        val response = client.postJson(
+            "/api/campaigns",
+            campaignJson("odd").replace("\"id\":\"alpha\"", "\"id\":\"Bad Id\"")
+        )
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val v = view(response.bodyAsText())
         assertEquals(CampaignStatus.DRAFT, v.status)
         assertTrue(v.briefProblems.any { it.startsWith("product id must be lowercase") }, v.briefProblems.toString())
         assertEquals(CampaignStatus.DRAFT, view(client.getText("/api/campaigns/odd")).status)
-        assertTrue(studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).any { it.id == "odd" })
+        assertTrue(
+            studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).any { it.id == "odd" }
+        )
     }
 
     @Test
     fun `a market locale or translation locale that is not a plain tag is refused, because it becomes a file name`() = testApplication {
         application { studioModule(seededApp(dir)) }
-        assertError(client.postJson("/api/campaigns", campaignJson("loc-1").replace("\"locale\":\"es-MX\"", "\"locale\":\"../x\"")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("loc-2").replace("\"es-MX\":\"Prueba todo\"", "\"es MX\":\"Prueba todo\"")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("loc-3", extra = ",'copy':{'..':{'cta':'x'}}")), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson(
+                "/api/campaigns",
+                campaignJson("loc-1").replace("\"locale\":\"es-MX\"", "\"locale\":\"../x\"")
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson(
+                "/api/campaigns",
+                campaignJson("loc-2").replace("\"es-MX\":\"Prueba todo\"", "\"es MX\":\"Prueba todo\"")
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("loc-3", extra = ",'copy':{'..':{'cta':'x'}}")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
     @Test
     fun `creating checks the brand, the id, the formats, the template and the media`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
-        assertError(client.postJson("/api/campaigns", campaignJson("c1", brandId = "ghost")), HttpStatusCode.NotFound, "not_found")
-        assertError(client.postJson("/api/campaigns", campaignJson("summer-refresh")), HttpStatusCode.Conflict, "conflict")
-        assertError(client.postJson("/api/campaigns", campaignJson("c2", extra = ",'formatIds':['nonesuch']")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("c3", extra = ",'formatIds':[]")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("c4", extra = ",'templateId':'block'")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("c5", extra = ",'media':{'alpha':{'heroAssetId':'ast_k2m9q4x1c8p7'}}")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("c6", extra = ",'media':{'zeta':{}}")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("c7", name = "   ")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns", campaignJson("c8", extra = ",'surprise':1")), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("c1", brandId = "ghost")),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("summer-refresh")),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("c2", extra = ",'formatIds':['nonesuch']")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("c3", extra = ",'formatIds':[]")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("c4", extra = ",'templateId':'block'")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson(
+                "/api/campaigns",
+                campaignJson("c5", extra = ",'media':{'alpha':{'heroAssetId':'ast_k2m9q4x1c8p7'}}")
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("c6", extra = ",'media':{'zeta':{}}")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("c7", name = "   ")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/campaigns", campaignJson("c8", extra = ",'surprise':1")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.postJson("/api/campaigns", "{not json"), HttpStatusCode.BadRequest, "bad_request")
         assertTrue(Files.notExists(app.workspace.root.resolve("campaigns/c1")))
         // an asset of another brand cannot be a campaign's hero
         val otherBrandAsset = app.brands.readMeta("migasol")!!.logoAssets.values.first()
-        assertError(client.postJson("/api/campaigns", campaignJson("c9", extra = ",'media':{'alpha':{'heroAssetId':'$otherBrandAsset'}}")), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson(
+                "/api/campaigns",
+                campaignJson("c9", extra = ",'media':{'alpha':{'heroAssetId':'$otherBrandAsset'}}")
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
     @Test
@@ -213,7 +298,8 @@ class CampaignRoutesTest {
         assertEquals(listOf("story", "social-square"), c.formatIds)
         assertEquals("Go", c.copy.getValue("en").cta)
         assertEquals(hero, c.media.getValue("alpha").heroAssetId)
-        assertEquals(8, view(client.getText("/api/campaigns/custom")).counts.expected) // 2 products x 2 formats x 2 locales
+        // 2 products x 2 formats x 2 locales
+        assertEquals(8, view(client.getText("/api/campaigns/custom")).counts.expected)
     }
 
     @Test
@@ -246,10 +332,17 @@ class CampaignRoutesTest {
         app.hooks.campaignSaved = { before, after -> saved += before to after }
         val current = view(client.getText("/api/campaigns/summer-refresh")).campaign
         val edited = current.copy(
-            name = "Summer Refresh 2", seeded = false, revision = 99, archived = true, createdAt = "1999-01-01T00:00:00Z",
-            brief = current.brief.copy(message = "Refresh everything"),
+            name = "Summer Refresh 2",
+            seeded = false,
+            revision = 99,
+            archived = true,
+            createdAt = "1999-01-01T00:00:00Z",
+            brief = current.brief.copy(message = "Refresh everything")
         )
-        val response = client.putJson("/api/campaigns/summer-refresh", studioJson.encodeToString(UpdateCampaignRequest(0, edited)))
+        val response = client.putJson(
+            "/api/campaigns/summer-refresh",
+            studioJson.encodeToString(UpdateCampaignRequest(0, edited))
+        )
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         val next = view(response.bodyAsText()).campaign
         assertEquals("Summer Refresh 2", next.name)
@@ -258,7 +351,10 @@ class CampaignRoutesTest {
         assertFalse(next.archived)
         assertEquals(current.createdAt, next.createdAt)
         assertTrue(next.updatedAt >= current.updatedAt)
-        assertEquals("Refresh everything", parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh/brief.json"))).message)
+        assertEquals(
+            "Refresh everything",
+            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh/brief.json"))).message
+        )
         assertEquals(1, saved.size)
         assertEquals(0L, saved[0].first!!.revision)
         assertEquals(1L, saved[0].second.revision)
@@ -269,10 +365,20 @@ class CampaignRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val current = view(client.getText("/api/campaigns/summer-refresh")).campaign
-        assertEquals(HttpStatusCode.OK, client.putJson("/api/campaigns/summer-refresh", studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(name = "A")))).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.putJson(
+                "/api/campaigns/summer-refresh",
+                studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(name = "A")))
+            ).status
+        )
         val error = assertError(
-            client.putJson("/api/campaigns/summer-refresh", studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(name = "B")))),
-            HttpStatusCode.Conflict, "revision_conflict",
+            client.putJson(
+                "/api/campaigns/summer-refresh",
+                studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(name = "B")))
+            ),
+            HttpStatusCode.Conflict,
+            "revision_conflict"
         )
         assertEquals(1L, error["details"]!!.jsonObject["currentRevision"]!!.jsonPrimitive.content.toLong())
         assertEquals("A", app.campaigns.require("summer-refresh").name)
@@ -284,7 +390,10 @@ class CampaignRoutesTest {
         application { studioModule(app) }
         val current = view(client.getText("/api/campaigns/summer-refresh")).campaign
         val broken = current.copy(brief = current.brief.copy(audience = ""))
-        val response = client.putJson("/api/campaigns/summer-refresh", studioJson.encodeToString(UpdateCampaignRequest(0, broken)))
+        val response = client.putJson(
+            "/api/campaigns/summer-refresh",
+            studioJson.encodeToString(UpdateCampaignRequest(0, broken))
+        )
         assertEquals(CampaignStatus.DRAFT, view(response.bodyAsText()).status)
         val onDisk = parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh/brief.json")))
         assertEquals(loadBrief(Path.of("examples/larkwell/brief.json")).audience, onDisk.audience)
@@ -295,10 +404,35 @@ class CampaignRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val current = view(client.getText("/api/campaigns/summer-refresh")).campaign
-        assertError(client.putJson("/api/campaigns/migasol-golden-mornings", studioJson.encodeToString(UpdateCampaignRequest(0, current))), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.putJson("/api/campaigns/ghost", studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(id = "ghost")))), HttpStatusCode.NotFound, "not_found")
-        assertError(client.putJson("/api/campaigns/summer-refresh", studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(formatIds = listOf("nonesuch"))))), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.putJson("/api/campaigns/summer-refresh", """{"baseRevision":0}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.putJson(
+                "/api/campaigns/migasol-golden-mornings",
+                studioJson.encodeToString(UpdateCampaignRequest(0, current))
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.putJson(
+                "/api/campaigns/ghost",
+                studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(id = "ghost")))
+            ),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.putJson(
+                "/api/campaigns/summer-refresh",
+                studioJson.encodeToString(UpdateCampaignRequest(0, current.copy(formatIds = listOf("nonesuch"))))
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.putJson("/api/campaigns/summer-refresh", """{"baseRevision":0}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertEquals(0L, app.campaigns.require("summer-refresh").revision)
     }
 
@@ -310,7 +444,10 @@ class CampaignRoutesTest {
         app.documents.write("summer-refresh", key, documentReferencing("ast_k2m9q4x1c8p7"))
         app.reviews.writeReview("summer-refresh", key, app.reviewOf("summer-refresh", key, Status.PASS))
         app.reviews.approve("summer-refresh", app.approvalOf("summer-refresh", key))
-        val response = client.postJson("/api/campaigns/summer-refresh/duplicate", """{"id":"summer-refresh-b","name":"Summer Refresh B"}""")
+        val response = client.postJson(
+            "/api/campaigns/summer-refresh/duplicate",
+            """{"id":"summer-refresh-b","name":"Summer Refresh B"}"""
+        )
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val copy = view(response.bodyAsText())
         assertEquals("summer-refresh-b", copy.campaign.id)
@@ -321,11 +458,32 @@ class CampaignRoutesTest {
         assertEquals(1L, app.documents.revision("summer-refresh-b", key))
         assertNull(app.reviews.readReview("summer-refresh-b", key))
         assertEquals(emptyMap(), app.reviews.approvals("summer-refresh-b"))
-        assertEquals("summer-refresh-b", parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh-b/brief.json"))).campaignId)
-        assertEquals(key.toString(), studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).first { it.id == "summer-refresh-b" }.coverKey)
-        assertError(client.postJson("/api/campaigns/summer-refresh/duplicate", """{"id":"summer-refresh-b","name":"again"}"""), HttpStatusCode.Conflict, "conflict")
-        assertError(client.postJson("/api/campaigns/ghost/duplicate", """{"id":"ghost-b","name":"x"}"""), HttpStatusCode.NotFound, "not_found")
-        assertError(client.postJson("/api/campaigns/summer-refresh/duplicate", """{"id":"Bad Id","name":"x"}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertEquals(
+            "summer-refresh-b",
+            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh-b/brief.json"))).campaignId
+        )
+        assertEquals(
+            key.toString(),
+            studioJson
+                .decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns"))
+                .first { it.id == "summer-refresh-b" }
+                .coverKey
+        )
+        assertError(
+            client.postJson("/api/campaigns/summer-refresh/duplicate", """{"id":"summer-refresh-b","name":"again"}"""),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
+        assertError(
+            client.postJson("/api/campaigns/ghost/duplicate", """{"id":"ghost-b","name":"x"}"""),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.postJson("/api/campaigns/summer-refresh/duplicate", """{"id":"Bad Id","name":"x"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
     @Test
@@ -333,7 +491,14 @@ class CampaignRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val assetsBefore = app.assets.all().size
-        val job = Job("job_k2m9q4x1c8p7", JobKind.PRODUCE, "summer-refresh", JobStatus.RUNNING, buildJsonObject { put("x", 1) }, "2026-01-01T00:00:00Z")
+        val job = Job(
+            "job_k2m9q4x1c8p7",
+            JobKind.PRODUCE,
+            "summer-refresh",
+            JobStatus.RUNNING,
+            buildJsonObject { put("x", 1) },
+            "2026-01-01T00:00:00Z"
+        )
         app.jobs.put(job)
         assertError(client.delete("/api/campaigns/summer-refresh"), HttpStatusCode.Conflict, "conflict")
         assertTrue(app.campaigns.exists("summer-refresh"))
@@ -357,8 +522,15 @@ class CampaignRoutesTest {
         assertEquals("migasol", c.brandId)
         assertEquals("Good mornings start here", c.brief.message)
         assertEquals(2, c.brief.products.size)
-        assertEquals("buenas-mananas", parseBrief(Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas/brief.json"))).campaignId)
-        val taken = assertError(client.postJson("/api/campaigns/import?brandId=migasol", brief), HttpStatusCode.Conflict, "conflict")
+        assertEquals(
+            "buenas-mananas",
+            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas/brief.json"))).campaignId
+        )
+        val taken = assertError(
+            client.postJson("/api/campaigns/import?brandId=migasol", brief),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
         val details = taken["details"]!!.jsonObject
         assertEquals("buenas-mananas", details["existingId"]!!.jsonPrimitive.content)
         assertEquals("Buenas mananas", details["existingName"]!!.jsonPrimitive.content)
@@ -367,10 +539,21 @@ class CampaignRoutesTest {
         val renamed = client.postJson("/api/campaigns/import?brandId=migasol&asId=buenas-mananas-2", brief)
         assertEquals(HttpStatusCode.Created, renamed.status, renamed.bodyAsText())
         assertEquals("buenas-mananas-2", view(renamed.bodyAsText()).campaign.id)
-        assertEquals("buenas-mananas-2", parseBrief(Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas-2/brief.json"))).campaignId)
-        val again = assertError(client.postJson("/api/campaigns/import?brandId=migasol", brief), HttpStatusCode.Conflict, "conflict")
+        assertEquals(
+            "buenas-mananas-2",
+            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas-2/brief.json"))).campaignId
+        )
+        val again = assertError(
+            client.postJson("/api/campaigns/import?brandId=migasol", brief),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
         assertEquals("buenas-mananas-3", again["details"]!!.jsonObject["suggestedId"]!!.jsonPrimitive.content)
-        assertError(client.postJson("/api/campaigns/import?brandId=migasol&asId=Bad_Id", brief), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson("/api/campaigns/import?brandId=migasol&asId=Bad_Id", brief),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
 
         val bad = client.postJson("/api/campaigns/import?brandId=migasol", """{"campaignId":"Bad Id","market":{"region":"","locale":"es-MX"},"audience":"a","message":"m","products":[]}""")
         val error = assertError(bad, HttpStatusCode.UnprocessableEntity, "invalid")
@@ -378,7 +561,11 @@ class CampaignRoutesTest {
         assertTrue(problems.any { it.startsWith("campaignId must be lowercase") }, problems.toString())
         assertTrue(problems.any { it.startsWith("market.region must not be blank") }, problems.toString())
         assertTrue(problems.any { it.startsWith("at least two products") }, problems.toString())
-        assertError(client.postJson("/api/campaigns/import?brandId=migasol", "[]"), HttpStatusCode.UnprocessableEntity, "invalid")
+        assertError(
+            client.postJson("/api/campaigns/import?brandId=migasol", "[]"),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertError(client.postJson("/api/campaigns/import", brief), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.postJson("/api/campaigns/import?brandId=ghost", brief), HttpStatusCode.NotFound, "not_found")
     }
@@ -388,9 +575,15 @@ class CampaignRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val longId = "a".repeat(64)
-        val brief = Files.readString(Path.of("examples/migasol/brief.json")).replace("\"buenas-mananas\"", "\"$longId\"")
+        val brief = Files
+            .readString(Path.of("examples/migasol/brief.json"))
+            .replace("\"buenas-mananas\"", "\"$longId\"")
         assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns/import?brandId=migasol", brief).status)
-        val taken = assertError(client.postJson("/api/campaigns/import?brandId=migasol", brief), HttpStatusCode.Conflict, "conflict")
+        val taken = assertError(
+            client.postJson("/api/campaigns/import?brandId=migasol", brief),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
         val suggested = taken["details"]!!.jsonObject["suggestedId"]!!.jsonPrimitive.content
         assertTrue(suggested.length <= 64, suggested)
         assertEquals(suggested, requireSlug("suggestedId", suggested))
@@ -423,8 +616,20 @@ class CampaignRoutesTest {
         keys.take(3).forEach { app.documents.write(c.id, it, documentReferencing("ast_k2m9q4x1c8p7")) }
         app.reviews.writeReview(c.id, keys[0], app.reviewOf(c.id, keys[0], Status.BLOCKING))
         app.reviews.writeReview(c.id, keys[1], app.reviewOf(c.id, keys[1], Status.WARNING))
-        app.reviews.writeReview(c.id, keys[2], app.reviewOf(c.id, keys[2], Status.BLOCKING, revision = 0)) // stale: not counted
-        app.documents.setFailure(c.id, keys[10], io.github.clacy44.creative.pipeline.template.LayoutFailure("diagonal", keys[10].formatId, keys[10].productId, keys[10].locale, "headline", "no room"))
+        // stale: not counted
+        app.reviews.writeReview(c.id, keys[2], app.reviewOf(c.id, keys[2], Status.BLOCKING, revision = 0))
+        app.documents.setFailure(
+            c.id,
+            keys[10],
+            io.github.clacy44.creative.pipeline.template.LayoutFailure(
+                "diagonal",
+                keys[10].formatId,
+                keys[10].productId,
+                keys[10].locale,
+                "headline",
+                "no room"
+            )
+        )
         var v = view(client.getText("/api/campaigns/summer-refresh"))
         assertEquals(CampaignStatus.IN_PRODUCTION, v.status)
         assertEquals(60, v.counts.expected)
@@ -448,7 +653,13 @@ class CampaignRoutesTest {
         v = view(client.getText("/api/campaigns/summer-refresh"))
         assertEquals(CampaignStatus.APPROVED, v.status)
         assertEquals(60, v.counts.approved)
-        assertEquals(DocKey("citrus-sparkling-water", "social-square", "en").toString(), studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).first { it.id == "summer-refresh" }.coverKey)
+        assertEquals(
+            DocKey("citrus-sparkling-water", "social-square", "en").toString(),
+            studioJson
+                .decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns"))
+                .first { it.id == "summer-refresh" }
+                .coverKey
+        )
     }
 
     // ---- S3: the brief's problems, with their fields
@@ -461,45 +672,106 @@ class CampaignRoutesTest {
         assertEquals(v.briefProblems, v.briefIssues.map { it.message })
         assertEquals(listOf("message" to ProblemKind.BLANK), v.briefIssues.map { it.field to it.kind })
         assertEquals(v.briefProblems, view(client.getText("/api/campaigns/issues-one")).briefIssues.map { it.message })
-        val one = view(client.postJson("/api/campaigns", campaignJson("issues-two").replace(",{\"id\":\"beta\",\"name\":\"Beta\",\"description\":\"The second product\"}", "")).bodyAsText())
-        assertEquals(listOf(InputProblem("products", ProblemKind.TOO_FEW, one.briefProblems.single(), limit = 2, actual = 1)), one.briefIssues)
+        val one = view(
+            client.postJson(
+                "/api/campaigns",
+                campaignJson("issues-two").replace(
+                    ",{\"id\":\"beta\",\"name\":\"Beta\",\"description\":\"The second product\"}",
+                    ""
+                )
+            ).bodyAsText()
+        )
+        assertEquals(
+            listOf(InputProblem("products", ProblemKind.TOO_FEW, one.briefProblems.single(), limit = 2, actual = 1)),
+            one.briefIssues
+        )
         val clean = view(client.getText("/api/campaigns/summer-refresh"))
         assertEquals(emptyList(), clean.briefIssues)
         // A product with a blank name and a doubled id: one issue each, with the product's position and its field.
         val odd = view(
             client.postJson(
                 "/api/campaigns",
-                campaignJson("issues-three").replace("\"name\":\"Alpha\"", "\"name\":\" \"").replace("\"id\":\"beta\"", "\"id\":\"alpha\""),
-            ).bodyAsText(),
+                campaignJson("issues-three").replace("\"name\":\"Alpha\"", "\"name\":\" \"").replace(
+                    "\"id\":\"beta\"",
+                    "\"id\":\"alpha\""
+                )
+            ).bodyAsText()
         )
         assertEquals(odd.briefProblems, odd.briefIssues.map { it.message })
-        assertTrue(odd.briefIssues.any { it.field == "products.name" && it.kind == ProblemKind.BLANK && it.index == 0 }, odd.briefIssues.toString())
-        assertTrue(odd.briefIssues.any { it.field == "products.id" && it.kind == ProblemKind.DUPLICATE && it.index == 1 }, odd.briefIssues.toString())
+        assertTrue(
+            odd.briefIssues.any { it.field == "products.name" && it.kind == ProblemKind.BLANK && it.index == 0 },
+            odd.briefIssues.toString()
+        )
+        assertTrue(
+            odd.briefIssues.any { it.field == "products.id" && it.kind == ProblemKind.DUPLICATE && it.index == 1 },
+            odd.briefIssues.toString()
+        )
     }
 
     @Test
     fun `a refusal of the campaign's own fields says which field, of what kind, and the limit and the actual where there are numbers`() = testApplication {
         application { studioModule(seededApp(dir)) }
-        val none = assertError(client.postJson("/api/campaigns", campaignJson("c3", extra = ",'formatIds':[]")), HttpStatusCode.BadRequest, "bad_request")
-        val issue = none.getValue("details").jsonObject.getValue("issues").jsonArray.map { studioJson.decodeFromJsonElement<InputProblem>(it) }.first()
+        val none = assertError(
+            client.postJson("/api/campaigns", campaignJson("c3", extra = ",'formatIds':[]")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        val issue = none
+            .getValue("details")
+            .jsonObject
+            .getValue("issues")
+            .jsonArray
+            .map { studioJson.decodeFromJsonElement<InputProblem>(it) }
+            .first()
         assertEquals("formatIds", issue.field)
         assertEquals(ProblemKind.TOO_FEW, issue.kind)
         assertEquals(1, issue.limit)
         assertEquals(0, issue.actual)
-        val unknown = assertError(client.postJson("/api/campaigns", campaignJson("c2", extra = ",'formatIds':['nonesuch']")), HttpStatusCode.BadRequest, "bad_request")
-        val unk = unknown.getValue("details").jsonObject.getValue("issues").jsonArray.map { studioJson.decodeFromJsonElement<InputProblem>(it) }.single()
+        val unknown = assertError(
+            client.postJson("/api/campaigns", campaignJson("c2", extra = ",'formatIds':['nonesuch']")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        val unk = unknown
+            .getValue("details")
+            .jsonObject
+            .getValue("issues")
+            .jsonArray
+            .map { studioJson.decodeFromJsonElement<InputProblem>(it) }
+            .single()
         assertEquals("formatIds" to ProblemKind.UNKNOWN, unk.field to unk.kind)
         assertEquals("nonesuch", unk.key)
-        val long = assertError(client.postJson("/api/campaigns", campaignJson("c4", name = "n".repeat(121))), HttpStatusCode.BadRequest, "bad_request")
-        val tooLong = long.getValue("details").jsonObject.getValue("issues").jsonArray.map { studioJson.decodeFromJsonElement<InputProblem>(it) }.single()
+        val long = assertError(
+            client.postJson("/api/campaigns", campaignJson("c4", name = "n".repeat(121))),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        val tooLong = long
+            .getValue("details")
+            .jsonObject
+            .getValue("issues")
+            .jsonArray
+            .map { studioJson.decodeFromJsonElement<InputProblem>(it) }
+            .single()
         assertEquals(InputProblem("name", ProblemKind.TOO_LONG, tooLong.message, limit = 120, actual = 121), tooLong)
-        val reserved = assertError(client.postJson("/api/campaigns", campaignJson("con")), HttpStatusCode.BadRequest, "bad_request")
-        assertEquals(ProblemKind.RESERVED, studioJson.decodeFromJsonElement<InputProblem>(reserved.getValue("details").jsonObject.getValue("issues").jsonArray.single()).kind)
+        val reserved = assertError(
+            client.postJson("/api/campaigns", campaignJson("con")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertEquals(
+            ProblemKind.RESERVED,
+            studioJson.decodeFromJsonElement<InputProblem>(
+                reserved.getValue("details").jsonObject.getValue("issues").jsonArray.single()
+            ).kind
+        )
     }
 
     // ---- S4: what each product's hero is
 
-    private suspend fun heroesOf(client: io.ktor.client.HttpClient, id: String): Map<String, HeroState> = view(client.getText("/api/campaigns/$id")).heroes
+    private suspend fun heroesOf(client: io.ktor.client.HttpClient, id: String): Map<String, HeroState> = view(
+        client.getText("/api/campaigns/$id")
+    ).heroes
 
     @Test
     fun `each product's hero is none, a photo, a generated picture or a stand-in, by what the chosen asset is`() = testApplication {
@@ -516,19 +788,32 @@ class CampaignRoutesTest {
         choose(null)
         assertEquals(HeroState.NONE, heroesOf(client, "summer-refresh").getValue(first))
         choose("ast_aaaaaaaaaaaa")
-        assertEquals(HeroState.NONE, heroesOf(client, "summer-refresh").getValue(first), "an asset that is gone is none")
-        val uploaded = studioJson.decodeFromString<Asset>(client.upload(pngBytes(48, 48, 0xAA5522), "plain.png", uploadMeta(brandId = "larkwell")).bodyAsText())
+        assertEquals(
+            HeroState.NONE,
+            heroesOf(client, "summer-refresh").getValue(first),
+            "an asset that is gone is none"
+        )
+        val uploaded = studioJson.decodeFromString<Asset>(
+            client.upload(pngBytes(48, 48, 0xAA5522), "plain.png", uploadMeta(brandId = "larkwell")).bodyAsText()
+        )
         choose(uploaded.id)
         assertEquals(HeroState.PHOTO, heroesOf(client, "summer-refresh").getValue(first))
         val generated = app.assets.create(
-            AssetDraft("Generated", AssetKind.HERO, "larkwell", fileName = "g.png"), inspectImage(pngBytes(64, 64, 0x225588)),
-            Provenance(origin = AssetOrigin.GENERATED, provider = "gemini", createdAt = nowIso()),
+            AssetDraft("Generated", AssetKind.HERO, "larkwell", fileName = "g.png"),
+            inspectImage(pngBytes(64, 64, 0x225588)),
+            Provenance(origin = AssetOrigin.GENERATED, provider = "gemini", createdAt = nowIso())
         )
         choose(generated.id)
         assertEquals(HeroState.GENERATED, heroesOf(client, "summer-refresh").getValue(first))
         val standIn = app.assets.create(
-            AssetDraft("Stand-in", AssetKind.HERO, "larkwell", fileName = "s.png"), inspectImage(pngBytes(64, 64, 0x886622)),
-            Provenance(origin = AssetOrigin.GENERATED, provider = "placeholder", createdAt = nowIso(), placeholder = true),
+            AssetDraft("Stand-in", AssetKind.HERO, "larkwell", fileName = "s.png"),
+            inspectImage(pngBytes(64, 64, 0x886622)),
+            Provenance(
+                origin = AssetOrigin.GENERATED,
+                provider = "placeholder",
+                createdAt = nowIso(),
+                placeholder = true
+            )
         )
         choose(standIn.id)
         assertEquals(HeroState.STAND_IN, heroesOf(client, "summer-refresh").getValue(first))
@@ -536,13 +821,23 @@ class CampaignRoutesTest {
         val copy = studioJson.decodeFromString<Asset>(client.post("/api/assets/${standIn.id}/duplicate").bodyAsText())
         choose(copy.id)
         assertEquals(HeroState.STAND_IN, heroesOf(client, "summer-refresh").getValue(first), "a copy of a stand-in")
-        val again = studioJson.decodeFromString<Asset>(client.upload(app.assets.readOriginal(standIn), "again.png", uploadMeta(brandId = "larkwell")).bodyAsText())
+        val again = studioJson.decodeFromString<Asset>(
+            client.upload(app.assets.readOriginal(standIn), "again.png", uploadMeta(brandId = "larkwell")).bodyAsText()
+        )
         choose(again.id)
         assertEquals(HeroState.STAND_IN, heroesOf(client, "summer-refresh").getValue(first), "the same bytes again")
         // The other product is not moved by any of it.
-        assertEquals(HeroState.GENERATED, heroesOf(client, "summer-refresh").getValue(second), "the seeded second picture is a generated one")
+        assertEquals(
+            HeroState.GENERATED,
+            heroesOf(client, "summer-refresh").getValue(second),
+            "the seeded second picture is a generated one"
+        )
         // Every product of the brief is in the map; a product id that is doubled in a draft is there once.
-        val doubled = view(client.postJson("/api/campaigns", campaignJson("hero-doubled").replace("\"id\":\"beta\"", "\"id\":\"alpha\"")).bodyAsText())
+        val doubled = view(
+            client
+                .postJson("/api/campaigns", campaignJson("hero-doubled").replace("\"id\":\"beta\"", "\"id\":\"alpha\""))
+                .bodyAsText()
+        )
         assertEquals(mapOf("alpha" to HeroState.NONE), doubled.heroes)
         // The wire says it in words.
         assertTrue(client.getText("/api/campaigns/summer-refresh").contains("\"heroes\":{"), "the field is on the wire")
@@ -560,13 +855,21 @@ class CampaignRoutesTest {
         val c = app.campaigns.require("summer-refresh")
         val keys = app.campaignViews.expectedKeys(c).take(3)
         suspend fun reviewed() = jsonCounts(client.getText("/api/campaigns/${c.id}")).getValue("reviewed")
-        suspend fun matrixReviewed() = client.getText("/api/campaigns/${c.id}/matrix").obj().getValue("cells").jsonArray.count { cell ->
-            cell.jsonObject.getValue("exists").jsonPrimitive.content == "true" && cell.jsonObject["worst"] != null
-        }
+        suspend fun matrixReviewed() = client
+            .getText("/api/campaigns/${c.id}/matrix")
+            .obj()
+            .getValue("cells")
+            .jsonArray
+            .count { cell ->
+                cell.jsonObject.getValue("exists").jsonPrimitive.content == "true" && cell.jsonObject["worst"] != null
+            }
         suspend fun everywhere(expected: Int, note: String) {
             assertEquals(expected, reviewed(), "view: $note")
             assertEquals(expected, matrixReviewed(), "matrix: $note")
-            val summary = client.getText("/api/campaigns").let { studioJson.decodeFromString<List<CampaignSummary>>(it) }.single { it.id == c.id }
+            val summary = client
+                .getText("/api/campaigns")
+                .let { studioJson.decodeFromString<List<CampaignSummary>>(it) }
+                .single { it.id == c.id }
             assertEquals(expected, summary.counts.reviewed, "summary: $note")
         }
         everywhere(0, "nothing built")
@@ -578,15 +881,29 @@ class CampaignRoutesTest {
         everywhere(2, "a blocking review is a review")
         assertEquals(1, jsonCounts(client.getText("/api/campaigns/${c.id}")).getValue("blocking"))
         // Edited since: it no longer counts.
-        app.documents.write(c.id, keys[0], documentReferencing("ast_k2m9q4x1c8p7").copy(artboard = documentReferencing("x").artboard.copy(width = 1081)))
+        app.documents.write(
+            c.id,
+            keys[0],
+            documentReferencing("ast_k2m9q4x1c8p7").copy(
+                artboard = documentReferencing("x").artboard.copy(width = 1081)
+            )
+        )
         everywhere(1, "after an edit")
         // A kit change that moves the seal takes the rest; a meta-only one does not.
         app.reviews.writeReview(c.id, keys[0], app.reviewOf(c.id, keys[0], Status.PASS))
         everywhere(2, "reviewed again")
         val meta = app.brands.readMeta(c.brandId)!!
-        app.brands.write(c.brandId, app.brands.readBrand(c.brandId)!!, meta.copy(revision = meta.revision + 1, voice = "Plain"))
+        app.brands.write(
+            c.brandId,
+            app.brands.readBrand(c.brandId)!!,
+            meta.copy(revision = meta.revision + 1, voice = "Plain")
+        )
         everywhere(2, "after a meta-only change")
-        app.brands.write(c.brandId, app.brands.readBrand(c.brandId)!!, meta.copy(revision = meta.revision + 2, sealRevision = meta.seal + 1))
+        app.brands.write(
+            c.brandId,
+            app.brands.readBrand(c.brandId)!!,
+            meta.copy(revision = meta.revision + 2, sealRevision = meta.seal + 1)
+        )
         everywhere(0, "after a sealed change")
     }
 
@@ -596,12 +913,30 @@ class CampaignRoutesTest {
         application { studioModule(app) }
         val c = app.campaigns.require("summer-refresh")
         val keys = app.campaignViews.expectedKeys(c)
-        fun failure(key: DocKey) = LayoutFailure("diagonal", key.formatId, key.productId, key.locale, "headline", "no room")
+        fun failure(key: DocKey) = LayoutFailure(
+            "diagonal",
+            key.formatId,
+            key.productId,
+            key.locale,
+            "headline",
+            "no room"
+        )
         suspend fun check(failed: Int, note: String) {
             assertEquals(failed, jsonCounts(client.getText("/api/campaigns/${c.id}")).getValue("failed"), "view: $note")
             val cells = client.getText("/api/campaigns/${c.id}/matrix").obj().getValue("cells").jsonArray.map { it.jsonObject }
-            assertEquals(failed, cells.count { it.getValue("exists").jsonPrimitive.content != "true" && it["failure"] != null }, "matrix: $note")
-            assertEquals(failed, studioJson.decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns")).single { it.id == c.id }.counts.failed, "summary: $note")
+            assertEquals(
+                failed,
+                cells.count { it.getValue("exists").jsonPrimitive.content != "true" && it["failure"] != null },
+                "matrix: $note"
+            )
+            assertEquals(
+                failed,
+                studioJson
+                    .decodeFromString<List<CampaignSummary>>(client.getText("/api/campaigns"))
+                    .single { it.id == c.id }
+                    .counts.failed,
+                "summary: $note"
+            )
         }
         check(0, "nothing failed")
         app.documents.setFailure(c.id, keys[0], failure(keys[0]))

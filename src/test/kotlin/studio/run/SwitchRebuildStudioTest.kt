@@ -51,9 +51,10 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * A creative that exists, made by one design, and what another design does to it: the stacking of the new design is the new design's, whether the
- * other design is only previewed, asked for in a rebuild or what the campaign now follows. Two imported plans that differ in one thing in the tall
- * shape, whether panel-2 is drawn over the picture, stand for two designs a model made. No provider is called.
+ * A creative that exists, made by one design, and what another design does to it: the stacking of the new design is the
+ * new design's, whether the other design is only previewed, asked for in a rebuild or what the campaign now follows.
+ * Two imported plans that differ in one thing in the tall shape, whether panel-2 is drawn over the picture, stand for
+ * two designs a model made. No provider is called.
  */
 @Tag("slow")
 class SwitchRebuildStudioTest {
@@ -64,7 +65,10 @@ class SwitchRebuildStudioTest {
 
     private fun app() = layoutApp(dir, noCalls)
 
-    /** The plan of a recorded answer, with two panels in its tall shape; the second is drawn over the picture when [overPicture]. */
+    /**
+     * The plan of a recorded answer, with two panels in its tall shape; the second is drawn over the picture when
+     * [overPicture].
+     */
     private fun planWithSecondPanel(name: String, overPicture: Boolean): String {
         val plan = recordedPlan("good-arch-and-sun")
         val layouts = plan.getValue("layouts").jsonObject
@@ -78,7 +82,7 @@ class SwitchRebuildStudioTest {
                     put("color", "primary")
                     put("opacity", 100)
                     put("overPicture", overPicture)
-                },
+                }
             )
         }
         val changed = JsonObject(plan + ("name" to JsonPrimitive(name)) + ("layouts" to JsonObject(layouts + ("tall" to JsonObject(tall + ("panels" to panels))))))
@@ -93,18 +97,24 @@ class SwitchRebuildStudioTest {
         return id
     }
 
-    private suspend fun HttpClient.campaign() = studioJson.decodeFromString<CampaignView>(bodyOf(get("/api/campaigns/$GOLDEN"))).campaign
+    private suspend fun HttpClient.campaign() = studioJson
+        .decodeFromString<CampaignView>(bodyOf(get("/api/campaigns/$GOLDEN")))
+        .campaign
 
     private suspend fun bodyOf(response: HttpResponse) = response.bodyAsText()
 
     private suspend fun HttpClient.useTemplate(templateId: String): HttpResponse {
         val current = campaign()
-        return putJson("/api/campaigns/$GOLDEN", studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = templateId))))
+        return putJson(
+            "/api/campaigns/$GOLDEN",
+            studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = templateId)))
+        )
     }
 
     private fun tallKey(app: StudioApp): DocKey {
         val c = app.campaigns.require(GOLDEN)
-        // The shape that holds panel-2 is the tall layout, which the half-page draws; the story is laid out as a square (StoryFrame.kt), so it would show no difference between the two designs.
+        // The shape that holds panel-2 is the tall layout, which the half-page draws; the story is laid out as a square
+        // (StoryFrame.kt), so it would show no difference between the two designs.
         val format = c.formatIds.first { layoutClassOf(app.formats.find(it)!!) == AspectClass.TALL }
         return DocKey("hot-cake-mix", format, "es-MX")
     }
@@ -113,7 +123,9 @@ class SwitchRebuildStudioTest {
 
     /** What the design makes for the creative from nothing, as the order of its layers. */
     private fun freshIds(app: StudioApp, key: DocKey, templateId: String): List<String> =
-        ((app.freshDocument(app.campaigns.require(GOLDEN), key, templateId, allowCandidate = true)) as Built).document.layers.mapNotNull { it.slot }
+        ((app.freshDocument(app.campaigns.require(GOLDEN), key, templateId, allowCandidate = true)) as Built)
+            .document.layers
+            .mapNotNull { it.slot }
 
     private fun CreativeDocument.slots() = layers.mapNotNull { it.slot }
 
@@ -132,12 +144,19 @@ class SwitchRebuildStudioTest {
         val before = stored(app, key)
         assertEquals(under, before.origin!!.templateId)
         assertEquals(freshIds(app, key, under), before.slots())
-        assertTrue(before.positionOf("panel-2") < before.positionOf("hero"), "the first design draws panel-2 under the picture: " + before.slots())
+        assertTrue(
+            before.positionOf("panel-2") < before.positionOf("hero"),
+            "the first design draws panel-2 under the picture: " + before.slots()
+        )
         val wanted = freshIds(app, key, over)
-        assertTrue(wanted.indexOf("panel-2") > wanted.indexOf("hero"), "the second design draws panel-2 over the picture: $wanted")
+        assertTrue(
+            wanted.indexOf("panel-2") > wanted.indexOf("hero"),
+            "the second design draws panel-2 over the picture: $wanted"
+        )
         assertNotEquals(before.slots(), wanted)
 
-        // (i) The preview of the other design is drawn from the creative merged with it: the order is the other design's.
+        // (i) The preview of the other design is drawn from the creative merged with it: the order is the other
+        // design's.
         val c = app.campaigns.require(GOLDEN)
         val previewed = app.rebuiltDocument(c, key, before, over, allowCandidate = true) as Built
         assertEquals(wanted, previewed.document.slots())
@@ -167,7 +186,8 @@ class SwitchRebuildStudioTest {
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(key.toString()), "missing").status)
         assertTrue(stored(app, key).positionOf("panel-2") < stored(app, key).positionOf("hero"))
 
-        // The campaign changes its design (the change may rebuild the creative by itself; a rebuild after it must leave the same creative).
+        // The campaign changes its design (the change may rebuild the creative by itself; a rebuild after it must leave
+        // the same creative).
         assertEquals(HttpStatusCode.OK, client.useTemplate(over).status)
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(key.toString()), "rebuild").status)
         val after = stored(app, key)
@@ -197,13 +217,16 @@ class SwitchRebuildStudioTest {
         val original = view.document().layer("headline")
 
         // The person moves the headline and writes its own words: both are recorded as overrides.
-        val edited = view.document().changingLayer("headline") { it.withNumber("x", it.num("x") + 12).withText("text", "Mis propias palabras") }
+        val edited = view.document().changingLayer("headline") { it
+            .withNumber("x", it.num("x") + 12)
+            .withText("text", "Mis propias palabras") }
         val saved = client.save(path, view, edited)
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
         val after = saved.bodyAsText().obj()
         assertEquals(listOf("text", "x"), after.document().layer("headline").strings("overrides").sorted())
 
-        // The campaign now follows the other design while the creative stays on its old one (written past Propagation, as a guarded exception leaves it).
+        // The campaign now follows the other design while the creative stays on its old one (written past Propagation,
+        // as a guarded exception leaves it).
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = over))
         assertEquals(under, stored(app, key).origin!!.templateId)
 

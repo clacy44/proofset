@@ -15,7 +15,15 @@ class OverlapRulesTest {
     fun `a gap is written with a decimal point whatever the language of the machine is`() {
         val brand = exampleBrands.first()
         val format = builtInFormats().first { it.id == "social-square" }
-        val built = assertIs<Built>(buildDocument(builtInTemplates().first(), format, brand.content(brand.products.first(), "en"), brand.tokens, exampleFonts))
+        val built = assertIs<Built>(
+            buildDocument(
+                builtInTemplates().first(),
+                format,
+                brand.content(brand.products.first(), "en"),
+                brand.tokens,
+                exampleFonts
+            )
+        )
         val headline = built.document.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }
         // The logo moved onto the headline: the two overlap.
         val moved = built.document.copy(layers = built.document.layers.map { if (it is LogoLayer) it.copy(x = headline.x, y = headline.y) else it })
@@ -25,14 +33,20 @@ class OverlapRulesTest {
                 Locale.setDefault(locale)
                 val found = overlapProblems(moved, brand.context("en"), format)
                 assertTrue(found.isNotEmpty(), locale.toString())
-                for (sentence in found) assertTrue(Regex("[a-z]+ and [a-z]+ are -?[0-9]+\\.[0-9] px apart").matches(sentence), "$locale: $sentence")
+                for (sentence in found) assertTrue(
+                    Regex("[a-z]+ and [a-z]+ are -?[0-9]+\\.[0-9] px apart").matches(sentence),
+                    "$locale: $sentence"
+                )
             }
         } finally {
             Locale.setDefault(saved)
         }
         Locale.setDefault(Locale.GERMANY)
         try {
-            assertEquals(overlapProblems(moved, brand.context("en"), format), overlapProblems(moved, brand.context("en"), format))
+            assertEquals(
+                overlapProblems(moved, brand.context("en"), format),
+                overlapProblems(moved, brand.context("en"), format)
+            )
         } finally {
             Locale.setDefault(saved)
         }

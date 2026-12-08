@@ -17,7 +17,12 @@ import org.junit.jupiter.api.Tag
 private const val MEASURED_DIR = "src/test/resources/layout-fill-plans/"
 
 private val measuredFixtures = listOf(
-    "live1-1-arch.json", "live1-2-red-geometric.json", "live1-3-orbit.json", "live2-1-orbit.json", "live2-2-arch.json", "live2-3-diagonal-flash-script.json",
+    "live1-1-arch.json",
+    "live1-2-red-geometric.json",
+    "live1-3-orbit.json",
+    "live2-1-orbit.json",
+    "live2-2-arch.json",
+    "live2-3-diagonal-flash-script.json"
 ).map { MEASURED_DIR + it }
 
 /** The plans the measured fill is held to: the six the model wrote and the four system plans. */
@@ -29,7 +34,12 @@ private val examplesOfBrands: List<SplitExample> by lazy { exampleBrands.map { b
 
 /** The meter of the campaign [example] belongs to: every size, both languages. */
 private fun meterOf(example: SplitExample): WordsMeter =
-    campaignMeter(builtInFormats(), listOf("en", "es-MX").associateWith { example.content(it) }, example.brand.tokens, exampleFonts)
+    campaignMeter(
+        builtInFormats(),
+        listOf("en", "es-MX").associateWith { example.content(it) },
+        example.brand.tokens,
+        exampleFonts
+    )
 
 private fun acceptedOf(plan: LayoutPlan): AcceptedPlan = AcceptedPlan(plan, compiled(plan))
 
@@ -74,7 +84,8 @@ class PlanFillMeasuredTest {
 
     @Test
     fun `words that were given more rows than they reach hand them back to the picture, and the two meet`() {
-        // A meter that reads the same headline at every size whatever the area (the picture is read as the engine draws it): the words never gain from room, and every row they are given is one too many.
+        // A meter that reads the same headline at every size whatever the area (the picture is read as the engine draws
+        // it): the words never gain from room, and every row they are given is one too many.
         val real = meterOf(examplesOfBrands.first())
         val meter = WordsMeter { template, shape -> real.read(template, shape).map { WordsReading(it.key, 50.0, 3.0, emptySet(), it.subject) } }
         var trimmed = 0
@@ -84,11 +95,15 @@ class PlanFillMeasuredTest {
             val picture = layout.picture?.area ?: continue
             val text = layout.text.area
             if (text.x >= picture.x + picture.w || picture.x >= text.x + text.w || picture.y + picture.h > text.y) continue // only a picture above the words
-            // The picture some rows shorter on the side of the words and the words as many rows taller on that side: rows the words do not need and the picture lacks.
+            // The picture some rows shorter on the side of the words and the words as many rows taller on that side:
+            // rows the words do not need and the picture lacks.
             val extra = (3 downTo 1).firstNotNullOfOrNull { rows ->
                 if (picture.h - rows < 3 || text.y - rows < picture.y + picture.h - rows) return@firstNotNullOfOrNull null
                 plan.withShape(shape) {
-                    it.copy(picture = it.picture!!.copy(area = picture.copy(h = picture.h - rows)), text = it.text.copy(area = text.copy(y = text.y - rows, h = text.h + rows)))
+                    it.copy(
+                        picture = it.picture!!.copy(area = picture.copy(h = picture.h - rows)),
+                        text = it.text.copy(area = text.copy(y = text.y - rows, h = text.h + rows))
+                    )
                 }.takeIf { checkPlan(it).isEmpty() }
             } ?: continue
             val before = checkNotNull(extra.layouts[shape])
@@ -97,8 +112,14 @@ class PlanFillMeasuredTest {
             seen += "$name ${shape.word}: words ${before.text.area} -> ${after.text.area}, picture ${before.picture!!.area} -> ${after.picture!!.area}; ${filled.refusals.filter { it.shape == shape }}"
             if (after.text.area.h < before.text.area.h) {
                 trimmed++
-                assertTrue(after.picture!!.area.visibleCells() > before.picture!!.area.visibleCells(), "$name ${shape.word}: the rows the words gave back went to the picture")
-                assertTrue(after.text.area.y - (after.picture!!.area.y + after.picture!!.area.h) <= 1, "$name ${shape.word}: the picture and the words meet")
+                assertTrue(
+                    after.picture!!.area.visibleCells() > before.picture!!.area.visibleCells(),
+                    "$name ${shape.word}: the rows the words gave back went to the picture"
+                )
+                assertTrue(
+                    after.text.area.y - (after.picture!!.area.y + after.picture!!.area.h) <= 1,
+                    "$name ${shape.word}: the picture and the words meet"
+                )
                 assertEquals(emptyList(), checkPlan(filled.accepted.plan), name)
             }
         }
@@ -114,8 +135,14 @@ class PlanFillMeasuredTest {
         assertTrue(after.text.area.h < before.text.area.h, "the words gave rows back: ${before.text.area} -> ${after.text.area}")
         assertTrue(after.legal.area.y + after.legal.area.h == after.text.area.y + after.text.area.h || after.legal.area.y == after.text.area.y + after.text.area.h, "the legal line lies against the words: legal ${after.legal.area}, words ${after.text.area}")
         val picture = checkNotNull(after.picture).area
-        assertTrue(picture.visibleCells() > checkNotNull(before.picture).area.visibleCells(), "the picture took the rows")
-        assertTrue(picture.y == after.legal.area.y + after.legal.area.h || picture.y + picture.h == after.legal.area.y, "the picture meets the legal line: picture $picture, legal ${after.legal.area}")
+        assertTrue(
+            picture.visibleCells() > checkNotNull(before.picture).area.visibleCells(),
+            "the picture took the rows"
+        )
+        assertTrue(
+            picture.y == after.legal.area.y + after.legal.area.h || picture.y + picture.h == after.legal.area.y,
+            "the picture meets the legal line: picture $picture, legal ${after.legal.area}"
+        )
     }
 
     @Test
@@ -125,17 +152,28 @@ class PlanFillMeasuredTest {
         val filled = fillPlan(acceptedOf(plan), meter)
         val refusals = filled.refusals.filter { it.shape == AspectClass.SKYSCRAPER && it.step == FillStep.TRIM }
         assertTrue(refusals.any { "between the words and the picture" in it.reason }, refusals.toString())
-        assertEquals(checkNotNull(plan.layouts[AspectClass.SKYSCRAPER]).text.area.h, checkNotNull(filled.accepted.plan.layouts[AspectClass.SKYSCRAPER]).text.area.h)
+        assertEquals(
+            checkNotNull(plan.layouts[AspectClass.SKYSCRAPER]).text.area.h,
+            checkNotNull(filled.accepted.plan.layouts[AspectClass.SKYSCRAPER]).text.area.h
+        )
     }
 
-    /** A meter for one photograph of [product] as the campaign shows it uncut: the example's own words, the hero set, and the photograph's [facts] given to the meter. */
+    /**
+     * A meter for one photograph of [product] as the campaign shows it uncut: the example's own words, the hero set,
+     * and the photograph's [facts] given to the meter.
+     */
     private fun uncutMeter(brand: ExampleBrand, product: ExampleProduct, facts: PictureFacts?): WordsMeter =
         campaignMeter(
-            builtInFormats(), listOf("en", "es-MX").associateWith { brand.content(product, it) }, brand.tokens, exampleFonts,
-            listOfNotNull(facts?.let { LabelledFacts("product 1", "hero/${product.id}", it) }),
+            builtInFormats(),
+            listOf("en", "es-MX").associateWith { brand.content(product, it) },
+            brand.tokens,
+            exampleFonts,
+            listOfNotNull(facts?.let { LabelledFacts("product 1", "hero/${product.id}", it) })
         )
 
-    private fun portraitPicture(filled: FilledPlan): Area? = filled.accepted.plan.layouts[AspectClass.PORTRAIT]?.picture?.area
+    private fun portraitPicture(filled: FilledPlan): Area? = filled.accepted.plan.layouts[AspectClass.PORTRAIT]
+        ?.picture
+        ?.area
 
     @Test
     fun `the fill never cuts the subject more, so flash-script is left as it is for each uncut pack shot that a wider window would cut, and no size cuts more after the fill than before`() {
@@ -158,8 +196,10 @@ class PlanFillMeasuredTest {
                     assertTrue(now.cut <= was.cut + 0.005, "${brand.id}/${product.id} ${shape.word} ${was.key}: the pack shot was cut ${was.cut} and became ${now.cut}")
                 }
             }
-            // Positive control: without the photograph's facts the same fill does widen this picture, so it is the cut that is refused, not the step that is out of reach.
-            // A pack shot is the case the rule is for: its window may not be widened where that cuts it. A located scene is measured by its box and may still widen where the box stays in view.
+            // Positive control: without the photograph's facts the same fill does widen this picture, so it is the cut
+            // that is refused, not the step that is out of reach. A pack shot is the case the rule is for: its window
+            // may not be widened where that cuts it. A located scene is measured by its box and may still widen where
+            // the box stays in view.
             if (portraitPicture(bare) != written && facts.kind == PictureKind.PACK_SHOT) {
                 widenedWithoutFacts++
                 assertEquals(written, portraitPicture(filled), "${brand.id}/${product.id}: the fill widened the portrait picture of flash-script, which cuts the pack shot more")
@@ -169,7 +209,10 @@ class PlanFillMeasuredTest {
         }
         assertTrue(checked >= 2, "positive control: $checked photographs checked")
         println("FILL-CUT checked=$checked widenedWithoutFacts=$widenedWithoutFacts")
-        assertTrue(widenedWithoutFacts >= 1, "positive control: at least one photograph would have had the picture widened without the facts")
+        assertTrue(
+            widenedWithoutFacts >= 1,
+            "positive control: at least one photograph would have had the picture widened without the facts"
+        )
     }
 
     @Test
@@ -178,11 +221,16 @@ class PlanFillMeasuredTest {
         val written = checkNotNull(plan.plan.layouts[AspectClass.PORTRAIT]?.picture?.area)
         val brand = exampleBrands.first()
         val product = brand.products.first()
-        // A small subject in the lower half of a square photograph (the plan's focus is bottom) stays in view in any window the fill can give it.
+        // A small subject in the lower half of a square photograph (the plan's focus is bottom) stays in view in any
+        // window the fill can give it.
         val centred = PictureFacts(1200, 1200, PictureKind.PACK_SHOT, Frac(0.35, 0.6, 0.3, 0.3), null)
         val filled = fillPlan(plan, uncutMeter(brand, product, centred))
         val bare = fillPlan(plan, uncutMeter(brand, product, null))
         assertTrue(portraitPicture(bare) != written, "positive control: the picture of the portrait can grow")
-        assertEquals(portraitPicture(bare), portraitPicture(filled), "a subject that is never cut does not hold the picture back")
+        assertEquals(
+            portraitPicture(bare),
+            portraitPicture(filled),
+            "a subject that is never cut does not hold the picture back"
+        )
     }
 }

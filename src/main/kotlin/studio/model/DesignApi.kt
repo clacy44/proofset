@@ -3,7 +3,10 @@ package io.github.clacy44.creative.studio.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Where a design comes from: one of the standard designs that ship, one a model made, one a person imported, or one that is not there. */
+/**
+ * Where a design comes from: one of the standard designs that ship, one a model made, one a person imported, or one
+ * that is not there.
+ */
 @Serializable
 enum class DesignSource {
     @SerialName("standard") STANDARD,
@@ -12,7 +15,10 @@ enum class DesignSource {
     @SerialName("missing") MISSING,
 }
 
-/** What the design stage of a production came to: a design was made and adopted, the campaign's own was kept, or the studio fell back to a standard one. */
+/**
+ * What the design stage of a production came to: a design was made and adopted, the campaign's own was kept, or the
+ * studio fell back to a standard one.
+ */
 @Serializable
 enum class DesignOutcome {
     @SerialName("made") MADE,
@@ -20,7 +26,10 @@ enum class DesignOutcome {
     @SerialName("fallback") FALLBACK,
 }
 
-/** Why no design was made: the writer is not set up, the legal line is required, the folder is full, the brief holds the key, no answer passed, no answer passed in time, no call worked, or the campaign changed. */
+/**
+ * Why no design was made: the writer is not set up, the legal line is required, the folder is full, the brief holds the
+ * key, no answer passed, no answer passed in time, no call worked, or the campaign changed.
+ */
 @Serializable
 enum class FallbackReason {
     @SerialName("unavailable") UNAVAILABLE,
@@ -44,7 +53,8 @@ enum class NextDesign {
 
 /**
  * One design as the API describes it. [family] is the standard design whose wide and strip sizes a made design uses ([familyName] is its name);
- * both are absent for a standard design. [problem] is present for a design that cannot be used (a file that cannot be read, or none at all).
+ * both are absent for a standard design. [problem] is present for a design that cannot be used (a file that cannot be
+ * read, or none at all).
  */
 @Serializable
 data class DesignInfo(
@@ -60,12 +70,13 @@ data class DesignInfo(
     val direction: String? = null,
     val family: String? = null,
     val familyName: String? = null,
-    val problem: String? = null,
+    val problem: String? = null
 )
 
 /**
- * What the design stage of one production did, kept in the production's result for a campaign the model designs. [candidates] are the ids of the
- * designs this production's stage saved, by candidate number. [index] is the chosen candidate's number; [reason] and [message] are present for a fallback only.
+ * What the design stage of one production did, kept in the production's result for a campaign the model designs.
+ * [candidates] are the ids of the designs this production's stage saved, by candidate number. [index] is the chosen
+ * candidate's number; [reason] and [message] are present for a fallback only.
  */
 @Serializable
 data class ProductionDesign(
@@ -76,7 +87,7 @@ data class ProductionDesign(
     val candidates: List<String> = emptyList(),
     val index: Int? = null,
     val reason: FallbackReason? = null,
-    val message: String? = null,
+    val message: String? = null
 )
 
 /** The newest production that finished with a design block in its result. */
@@ -87,7 +98,10 @@ data class LastProductionDesign(
     val design: ProductionDesign
 )
 
-/** GET /api/campaigns/{cid}/design: who designs the campaign, whether the model could be asked now, what the next production would do, and what the last one did. */
+/**
+ * GET /api/campaigns/{cid}/design: who designs the campaign, whether the model could be asked now, what the next
+ * production would do, and what the last one did.
+ */
 @Serializable
 data class CampaignDesignView(
     val campaignId: String,
@@ -100,5 +114,5 @@ data class CampaignDesignView(
     val next: NextDesign,
     val nextReason: FallbackReason? = null,
     val current: DesignInfo,
-    val lastProduction: LastProductionDesign? = null,
+    val lastProduction: LastProductionDesign? = null
 )

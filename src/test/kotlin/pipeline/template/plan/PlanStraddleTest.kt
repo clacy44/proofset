@@ -15,11 +15,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** The round button that straddles the picture (Button.straddle, ButtonShape.CIRCLE), as the calm round system draws it. */
+/**
+ * The round button that straddles the picture (Button.straddle, ButtonShape.CIRCLE), as the calm round system draws it.
+ */
 class PlanStraddleTest {
-    private val calm: LayoutPlan by lazy { assertIs<PlanOk<LayoutPlan>>(decodePlan(planText("src/main/resources/layouts/systems/calm-round.json"))).value }
+    private val calm: LayoutPlan by lazy { assertIs<PlanOk<LayoutPlan>>(
+        decodePlan(planText("src/main/resources/layouts/systems/calm-round.json"))
+    ).value }
 
-    private val shapes = listOf(AspectClass.SKYSCRAPER, AspectClass.TALL, AspectClass.PORTRAIT, AspectClass.SQUARE, AspectClass.LANDSCAPE)
+    private val shapes = listOf(
+        AspectClass.SKYSCRAPER,
+        AspectClass.TALL,
+        AspectClass.PORTRAIT,
+        AspectClass.SQUARE,
+        AspectClass.LANDSCAPE
+    )
 
     private fun layoutOf(plan: LayoutPlan, shape: AspectClass): ShapeLayout = with(plan.layouts) {
         when (shape) { AspectClass.SKYSCRAPER -> skyscraper; AspectClass.TALL -> tall; AspectClass.PORTRAIT -> portrait; AspectClass.SQUARE -> square; else -> landscape }
@@ -29,11 +39,16 @@ class PlanStraddleTest {
 
     private fun inside(a: Area, b: Area) = b.x <= a.x && b.y <= a.y && b.x + b.w >= a.x + a.w && b.y + b.h >= a.y + a.h
 
-    private fun problemsWith(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout): List<String> = checkPlan(calm.withShape(shape, change))
+    private fun problemsWith(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout): List<String> = checkPlan(
+        calm.withShape(shape, change)
+    )
 
     @Test
     fun `the circle is the last button shape, so every plan written before it keeps its meaning`() {
-        assertEquals(listOf("pill", "rounded", "square", "circle"), ButtonShape.entries.map { ButtonShape.serializer().descriptor.getElementName(it.ordinal) })
+        assertEquals(
+            listOf("pill", "rounded", "square", "circle"),
+            ButtonShape.entries.map { ButtonShape.serializer().descriptor.getElementName(it.ordinal) }
+        )
         assertEquals(ButtonShape.CIRCLE, ButtonShape.entries.last())
     }
 
@@ -68,7 +83,10 @@ class PlanStraddleTest {
     @Test
     fun `a straddling button needs an area of its own and a picture to straddle, and a circle needs an area`() {
         val noArea = problemsWith(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = null)) }
-        assertTrue(noArea.any { it.endsWith("button: a straddling button needs an area of its own; give it one") }, noArea.toString())
+        assertTrue(
+            noArea.any { it.endsWith("button: a straddling button needs an area of its own; give it one") },
+            noArea.toString()
+        )
         val noPicture = problemsWith(AspectClass.SQUARE) { it.copy(picture = null) }
         assertTrue(noPicture.any { it.endsWith("button: it straddles the picture, and this shape has none; write straddle false") }, noPicture.toString())
         val plainCircle = problemsWith(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = null, straddle = false)) }
@@ -87,21 +105,34 @@ class PlanStraddleTest {
 
     @Test
     fun `the round button keeps an aspect of one at every size of the presets, in both languages of both example brands`() {
-        val template = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(planText("src/main/resources/layouts/systems/calm-round.json"), "system-calm-round")).value.template
+        val template = assertIs<PlanOk<AcceptedPlan>>(
+            acceptPlan(planText("src/main/resources/layouts/systems/calm-round.json"), "system-calm-round")
+        ).value.template
         var checked = 0
         for (brand in exampleBrands) for (locale in localesOf(brand)) {
             val content = proofCampaignOf(brand).copy.getValue(locale)
             for (format in builtInFormats()) {
                 val class_ = aspectClassOf(format)
-                if (class_ == AspectClass.WIDE || class_ == AspectClass.STRIP) continue // the banner sizes fall back to the family's own layout
-                val doc = assertIs<Built>(buildDocument(template, format, content, brand.tokens, exampleFonts), "${brand.id} $locale ${format.id}").document
+                // the banner sizes fall back to the family's own layout
+                if (class_ == AspectClass.WIDE || class_ == AspectClass.STRIP) continue
+                val doc = assertIs<Built>(
+                    buildDocument(template, format, content, brand.tokens, exampleFonts),
+                    "${brand.id} $locale ${format.id}"
+                ).document
                 val cta = doc.layers.filterIsInstance<CtaLayer>().single { it.visible }
-                assertTrue(abs(cta.width - cta.height) < 0.5, "${brand.id} $locale ${format.id}: the button is ${cta.width} by ${cta.height}")
+                assertTrue(
+                    abs(cta.width - cta.height) < 0.5,
+                    "${brand.id} $locale ${format.id}: the button is ${cta.width} by ${cta.height}"
+                )
                 checked++
             }
         }
         val sized = builtInFormats().count { aspectClassOf(it) != AspectClass.WIDE && aspectClassOf(it) != AspectClass.STRIP }
-        assertEquals(sized * 4, checked, "the positive control: every roomy size of two brands in two languages was built")
+        assertEquals(
+            sized * 4,
+            checked,
+            "the positive control: every roomy size of two brands in two languages was built"
+        )
         assertTrue(checked >= 40, "$checked builds were checked")
     }
 }

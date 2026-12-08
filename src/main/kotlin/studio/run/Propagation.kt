@@ -10,20 +10,23 @@ import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 
 /**
- * B.4, case (a): what a saved change to a campaign or a brand kit does to the documents that already exist. Wired to the two hooks of
- * [StudioApp.hooks], which the core routes call after the save and with the campaign lock released, so this takes the lock itself.
+ * B.4, case (a): what a saved change to a campaign or a brand kit does to the documents that already exist. Wired to
+ * the two hooks of [StudioApp.hooks], which the core routes call after the save and with the campaign lock released, so
+ * this takes the lock itself.
  *
- * - A change to the campaign's copy, its message or translations (the headlines), a product's hero, product or backdrop, or its template rebuilds every
+ * - A change to the campaign's copy, its message or translations (the headlines), a product's hero, product or
+ *   backdrop, or its template rebuilds every
  *   document that has an origin, with mergeRebuild: what the user changed by hand stays, the rest follows.
  * - Formats added to a campaign that already has documents are built.
- * - A changed brand logo rebuilds the documents of every campaign of that brand (the logo's shape sets its box); any save of a kit
+ * - A changed brand logo rebuilds the documents of every campaign of that brand (the logo's shape sets its box); any
+ *   save of a kit
  *   drops its render context. So does a changed brand default button text or legal line ([brandCopyChanged]), and so does a changed
  *   palette or typography ([brandLookChanged]): a creative keeps brand colours as references and draws them in the new ones at once,
  *   but the weight of each face, the width of a button and a colour chosen to stand out are written into it when it is built.
  * - Nothing is built for a new campaign, or when a brief first becomes complete: the person presses "Create creatives".
  *
- * A failure here never fails the save that caused it: layout failures are recorded on their creatives (failures.json) and anything
- * else is logged, because the change itself is already stored.
+ * A failure here never fails the save that caused it: layout failures are recorded on their creatives (failures.json)
+ * and anything else is logged, because the change itself is already stored.
  */
 class Propagation(private val app: StudioApp) {
     private val log = LoggerFactory.getLogger(Propagation::class.java)
@@ -60,15 +63,17 @@ class Propagation(private val app: StudioApp) {
     }
 
     /**
-     * The brand's default button text or legal line changed: the documents of every campaign of the brand are built again, so a creative that
-     * has no text of its own for the slot follows the brand (mergeRebuild keeps what was changed by hand, and a document that comes out the
-     * same is not written again). Whether the change takes approvals away is the seal's business (adCopy is sealed), not this rebuild's.
+     * The brand's default button text or legal line changed: the documents of every campaign of the brand are built
+     * again, so a creative that has no text of its own for the slot follows the brand (mergeRebuild keeps what was
+     * changed by hand, and a document that comes out the same is not written again). Whether the change takes approvals
+     * away is the seal's business (adCopy is sealed), not this rebuild's.
      */
     suspend fun brandCopyChanged(brandId: String) = rebuildBrand(brandId)
 
     /**
-     * The brand's colours or typography changed: the documents of every campaign of the brand are built again, the same merge as for a changed
-     * logo or button text, so what a person changed by hand stays and a document that comes out the same is not written again.
+     * The brand's colours or typography changed: the documents of every campaign of the brand are built again, the same
+     * merge as for a changed logo or button text, so what a person changed by hand stays and a document that comes out
+     * the same is not written again.
      */
     suspend fun brandLookChanged(brandId: String) = rebuildBrand(brandId)
 
@@ -85,12 +90,18 @@ class Propagation(private val app: StudioApp) {
         a.copy != b.copy || a.brief.message != b.brief.message || a.brief.translations != b.brief.translations ||
             a.templateId != b.templateId || pictures(a) != pictures(b)
 
-    /** What each product shows: its photograph, its product alone and its backdrop; a product with none of them is left out. */
-    private fun pictures(c: Campaign) = c.media.mapValues { Triple(it.value.heroAssetId, it.value.productAssetId, it.value.backdropAssetId) }.filterValues { it != Triple(null, null, null) }
+    /**
+     * What each product shows: its photograph, its product alone and its backdrop; a product with none of them is left
+     * out.
+     */
+    private fun pictures(c: Campaign) = c.media
+        .mapValues { Triple(it.value.heroAssetId, it.value.productAssetId, it.value.backdropAssetId) }
+        .filterValues { it != Triple(null, null, null) }
 
     /**
-     * Under the campaign's lock and on the latest saved campaign: builds the keys [pick] chooses among the creatives that exist
-     * (new ones are built, existing ones rebuilt). A campaign with no documents, or an incomplete brief, is left alone.
+     * Under the campaign's lock and on the latest saved campaign: builds the keys [pick] chooses among the creatives
+     * that exist (new ones are built, existing ones rebuilt). A campaign with no documents, or an incomplete brief, is
+     * left alone.
      */
     private suspend fun rebuildCampaign(campaignId: String, pick: (Campaign, Set<DocKey>) -> List<DocKey>) {
         withContext(Dispatchers.Default) {

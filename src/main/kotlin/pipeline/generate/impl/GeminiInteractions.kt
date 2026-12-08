@@ -30,20 +30,34 @@ internal const val GEMINI = "Gemini"
 const val MAX_LAYOUT_REPLY_BYTES = 512 * 1024
 
 /** The headers every call carries; the [apiKey] only ever travels here. */
-internal fun geminiHeaders(apiKey: String): Map<String, String> = mapOf("x-goog-api-key" to apiKey, "Api-Revision" to GEMINI_API_REVISION)
+internal fun geminiHeaders(apiKey: String): Map<String, String> = mapOf(
+    "x-goog-api-key" to apiKey,
+    "Api-Revision" to GEMINI_API_REVISION
+)
 
-/** The real transport: one POST to [url]. With [maxBytes] the reply is read through a stream and refused past it; without it the whole reply is read. */
+/**
+ * The real transport: one POST to [url]. With [maxBytes] the reply is read through a stream and refused past it;
+ * without it the whole reply is read.
+ */
 internal fun geminiSend(apiKey: String, url: String, maxBytes: Long?): Send {
     val headers = geminiHeaders(apiKey)
     return { body -> postJson(url, headers, body, GEMINI, maxBytes) }
 }
 
-/** The transport of the three text callers: a reply is refused past [MAX_LAYOUT_REPLY_BYTES], so none is held in memory whole before it is measured. */
-internal fun geminiTextSend(apiKey: String, url: String): Send = geminiSend(apiKey, url, MAX_LAYOUT_REPLY_BYTES.toLong())
+/**
+ * The transport of the three text callers: a reply is refused past [MAX_LAYOUT_REPLY_BYTES], so none is held in memory
+ * whole before it is measured.
+ */
+internal fun geminiTextSend(apiKey: String, url: String): Send = geminiSend(
+    apiKey,
+    url,
+    MAX_LAYOUT_REPLY_BYTES.toLong()
+)
 
 /**
- * One request. The properties are in the order the bytes have always had, and a property left null is not written (the default Json does not write
- * a value equal to its default), so no property of this class or of the classes below may have a default other than null.
+ * One request. The properties are in the order the bytes have always had, and a property left null is not written (the
+ * default Json does not write a value equal to its default), so no property of this class or of the classes below may
+ * have a default other than null.
  */
 @Serializable
 internal data class GeminiRequest(
@@ -52,7 +66,7 @@ internal data class GeminiRequest(
     val input: JsonElement,
     val store: Boolean? = null,
     @SerialName("generation_config") val generationConfig: GenerationConfig? = null,
-    @SerialName("response_format") val responseFormat: ResponseFormat,
+    @SerialName("response_format") val responseFormat: ResponseFormat
 ) {
     fun toJson(): String = Json.encodeToString(this)
 }
@@ -60,7 +74,7 @@ internal data class GeminiRequest(
 @Serializable
 internal data class GenerationConfig(
     @SerialName("thinking_level") val thinkingLevel: String,
-    @SerialName("max_output_tokens") val maxOutputTokens: Int,
+    @SerialName("max_output_tokens") val maxOutputTokens: Int
 )
 
 @Serializable
@@ -69,7 +83,7 @@ internal data class ResponseFormat(
     @SerialName("mime_type") val mimeType: String,
     @SerialName("aspect_ratio") val aspectRatio: String? = null,
     @SerialName("image_size") val imageSize: String? = null,
-    val schema: JsonObject? = null,
+    val schema: JsonObject? = null
 )
 
 /** A block of a request's input: text, or an image as Base64 [data]. The reply's block is [GeminiContent]. */
@@ -78,7 +92,7 @@ internal data class GeminiInputBlock(
     val type: String,
     val text: String? = null,
     @SerialName("mime_type") val mimeType: String? = null,
-    val data: String? = null,
+    val data: String? = null
 )
 
 internal fun imageBlock(bytes: ByteArray, mimeType: String) =
@@ -89,9 +103,10 @@ internal fun geminiInput(text: String, images: List<GeminiInputBlock>): JsonElem
     if (images.isEmpty()) JsonPrimitive(text) else Json.encodeToJsonElement(listOf(GeminiInputBlock(type = "text", text = text)) + images)
 
 /**
- * A text request answered as JSON and kept nowhere on the provider's side ("store" is false; a repair carries the earlier answer in its prompt):
- * the layout writer's, the locator's and the looker's. [maxOutputTokens] is the answer's budget, the model's thinking counted. The [schema] is
- * sent when there is one. The pictures follow the prompt, one image block each, in order.
+ * A text request answered as JSON and kept nowhere on the provider's side ("store" is false; a repair carries the
+ * earlier answer in its prompt): the layout writer's, the locator's and the looker's. [maxOutputTokens] is the answer's
+ * budget, the model's thinking counted. The [schema] is sent when there is one. The pictures follow the prompt, one
+ * image block each, in order.
  */
 internal fun geminiTextRequest(
     model: String,
@@ -100,12 +115,12 @@ internal fun geminiTextRequest(
     pictures: List<PromptPicture>,
     thinking: String,
     maxOutputTokens: Int,
-    schema: JsonObject? = null,
+    schema: JsonObject? = null
 ) = GeminiRequest(
     model = model,
     systemInstruction = system,
     input = geminiInput(prompt, pictures.map { imageBlock(it.bytes, it.mimeType) }),
     store = false,
     generationConfig = GenerationConfig(thinking, maxOutputTokens),
-    responseFormat = ResponseFormat(type = "text", mimeType = "application/json", schema = schema),
+    responseFormat = ResponseFormat(type = "text", mimeType = "application/json", schema = schema)
 )

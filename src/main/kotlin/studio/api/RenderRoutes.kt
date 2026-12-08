@@ -40,7 +40,14 @@ fun Route.renderRoutes(app: StudioApp) {
         get("/preview.png") {
             val campaignId = call.slug("campaignId")
             val query = call.request.queryParameters
-            val key = app.canonicalKey(campaignId, DocKey(requireSlug("productId", query["productId"]), requireSlug("formatId", query["formatId"]), requireLocale(query["locale"])))
+            val key = app.canonicalKey(
+                campaignId,
+                DocKey(
+                    requireSlug("productId", query["productId"]),
+                    requireSlug("formatId", query["formatId"]),
+                    requireLocale(query["locale"])
+                )
+            )
             val templateId = query["templateId"]?.let { requireSlug("templateId", it) }
             val png = renders.preview(campaignId, key, templateId, requireScale(query["scale"]))
             call.response.header(HttpHeaders.CacheControl, "no-store")

@@ -38,7 +38,10 @@ class HeroWordingTest {
     }
 
     private suspend fun HttpClient.chooseHero(assetId: String) {
-        val answer = postJson("/api/assets/$assetId/accept", "{\"useAsHeroFor\":\"$product\",\"campaignId\":\"$summer\"}")
+        val answer = postJson(
+            "/api/assets/$assetId/accept",
+            "{\"useAsHeroFor\":\"$product\",\"campaignId\":\"$summer\"}"
+        )
         assertEquals(HttpStatusCode.OK, answer.status, answer.bodyAsText())
     }
 
@@ -54,13 +57,21 @@ class HeroWordingTest {
         val starting = client.heroMessage(app)
         assertTrue("starting pictures" in starting, starting)
 
-        val uploaded = client.upload(pngBytes(600, 600, 0x884422), "mine.png", "{\"brandId\":\"${brandId}\",\"kind\":\"hero\",\"productId\":\"$product\"}", "image/png")
+        val uploaded = client.upload(
+            pngBytes(600, 600, 0x884422),
+            "mine.png",
+            "{\"brandId\":\"${brandId}\",\"kind\":\"hero\",\"productId\":\"$product\"}",
+            "image/png"
+        )
         assertEquals(HttpStatusCode.Created, uploaded.status, uploaded.bodyAsText())
         client.chooseHero(uploaded.bodyAsText().obj().str("id"))
         val mine = client.heroMessage(app)
         assertTrue("uploaded by you" in mine, mine)
 
-        val generation = client.postJson("/api/campaigns/$summer/generations", "{\"productId\":\"$product\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"gemini\"}")
+        val generation = client.postJson(
+            "/api/campaigns/$summer/generations",
+            "{\"productId\":\"$product\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"gemini\"}"
+        )
         val made = app.awaitJob(generation.bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, made.status, made.error)
         client.chooseHero(made.events.single { it.type == "candidateSaved" }.field("assetId")!!)

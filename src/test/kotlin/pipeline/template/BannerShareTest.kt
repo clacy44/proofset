@@ -31,8 +31,9 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * Strips and wide banners of a made design carry the photograph: the engine widens the picture to the widest share at which the headline keeps the size it had without the
- * wider picture (LayoutEngine.kt, BannerShare.kt). Every system plan, for both example brands and each of their products, in English and Mexican Spanish.
+ * Strips and wide banners of a made design carry the photograph: the engine widens the picture to the widest share at
+ * which the headline keeps the size it had without the wider picture (LayoutEngine.kt, BannerShare.kt). Every system
+ * plan, for both example brands and each of their products, in English and Mexican Spanish.
  */
 @Tag("slow")
 class BannerShareTest {
@@ -41,20 +42,34 @@ class BannerShareTest {
         return assertIs<PlanOk<AcceptedPlan>>(result, id + (if (result is PlanRefused) ": " + result.problems.joinToString(" | ") else "")).value
     }
 
-    private fun Template.withoutBannerPicture() = copy(layouts = layouts.mapValues { (_, layout) -> layout.copy(bannerPicture = null) })
+    private fun Template.withoutBannerPicture() = copy(
+        layouts = layouts.mapValues { (_, layout) -> layout.copy(bannerPicture = null) }
+    )
 
     private fun format(width: Int, height: Int): Format = builtInFormats().first { it.width == width && it.height == height }
 
-    private val wideAndStrip = listOf(format(728, 90), format(970, 90), format(970, 250), format(600, 200), format(1920, 640))
+    private val wideAndStrip = listOf(
+        format(728, 90),
+        format(970, 90),
+        format(970, 250),
+        format(600, 200),
+        format(1920, 640)
+    )
     private val small = listOf(format(320, 50), format(320, 100))
 
-    private fun Built.headline(): Double = document.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }.fontSize
+    private fun Built.headline(): Double = document.layers
+        .filterIsInstance<TextLayer>()
+        .first { it.slot == "headline" }
+        .fontSize
 
     private fun Built.backdrop(): ImageLayer = document.layers.filterIsInstance<ImageLayer>().first { it.slot == "backdrop" }
 
     private fun Built.product(): ImageLayer = document.layers.filterIsInstance<ImageLayer>().first { it.slot == "product" }
 
-    /** Every build of every system plan at [formats]: the template as compiled and the same template with the larger picture left out. */
+    /**
+     * Every build of every system plan at [formats]: the template as compiled and the same template with the larger
+     * picture left out.
+     */
     private fun forEachBuild(
         formats: List<Format>,
         check: (label: String, format: Format, example: SplitExample, locale: String, with: Built, without: Built) -> Unit
@@ -64,8 +79,14 @@ class BannerShareTest {
             val plain = template.withoutBannerPicture()
             for (example in splitExamples) for (locale in exampleLocales) for (format in formats) {
                 val label = "$id ${example.brand.id}/${example.product.id} $locale ${format.width}x${format.height}"
-                val with = assertIs<Built>(buildDocument(template, format, example.content(locale), example.brand.tokens, exampleFonts), label)
-                val without = assertIs<Built>(buildDocument(plain, format, example.content(locale), example.brand.tokens, exampleFonts), "$label without")
+                val with = assertIs<Built>(
+                    buildDocument(template, format, example.content(locale), example.brand.tokens, exampleFonts),
+                    label
+                )
+                val without = assertIs<Built>(
+                    buildDocument(plain, format, example.content(locale), example.brand.tokens, exampleFonts),
+                    "$label without"
+                )
                 check(label, format, example, locale, with, without)
             }
         }
@@ -93,7 +114,9 @@ class BannerShareTest {
     @Test
     fun `a banner picture names shares between a tenth and six tenths, the smallest not above the largest`() {
         val base = builtInTemplate("diagonal")!!
-        fun problems(picture: BannerPicture) = templateProblems(base.copy(layouts = base.layouts.mapValues { (_, layout) -> layout.copy(bannerPicture = picture) }))
+        fun problems(picture: BannerPicture) = templateProblems(
+            base.copy(layouts = base.layouts.mapValues { (_, layout) -> layout.copy(bannerPicture = picture) })
+        )
         assertEquals(emptyList(), problems(BannerPicture(0.25)))
         assertEquals(emptyList(), problems(BannerPicture(0.1, 0.6)))
         assertTrue(problems(BannerPicture(0.05)).isNotEmpty(), "under a tenth")
@@ -104,12 +127,18 @@ class BannerShareTest {
     @Test
     fun `the shares tried run from the largest down, below the smallest only to the family's own picture, and never to or under it`() {
         assertEquals(
-        listOf(0.45, 0.40, 0.35, 0.30, 0.25, 0.20, 0.15),
-        bannerShares(BannerPicture(0.25), 0.14).map { Math.round(it * 100) / 100.0 }
-    )
-        assertEquals(listOf(0.45, 0.40, 0.35), bannerShares(BannerPicture(0.30), 0.30).map { Math.round(it * 100) / 100.0 })
+            listOf(0.45, 0.40, 0.35, 0.30, 0.25, 0.20, 0.15),
+            bannerShares(BannerPicture(0.25), 0.14).map { Math.round(it * 100) / 100.0 }
+        )
+        assertEquals(
+            listOf(0.45, 0.40, 0.35),
+            bannerShares(BannerPicture(0.30), 0.30).map { Math.round(it * 100) / 100.0 }
+        )
         assertEquals(emptyList(), bannerShares(BannerPicture(0.30), 0.45))
-        assertEquals(listOf(0.40, 0.35), bannerShares(BannerPicture(0.25, 0.40), 0.30).map { Math.round(it * 100) / 100.0 })
+        assertEquals(
+            listOf(0.40, 0.35),
+            bannerShares(BannerPicture(0.25, 0.40), 0.30).map { Math.round(it * 100) / 100.0 }
+        )
     }
 
     @Test
@@ -121,7 +150,8 @@ class BannerShareTest {
             if (share < least - 0.001 || share > 0.45 + 0.001) short += "$label: share ${"%.3f".format(share)}"
             if (with.headline() < without.headline() * BANNER_HEADLINE_KEEP - 0.01) short += "$label: headline ${with.headline()} under ${without.headline()}"
         }
-        // The one place the quarter is out of reach with the headline held at 85 percent: MigaSol's Spanish headlines on a 728 by 90 strip, where the picture stops at 20 percent (the family's own is 13 to 17).
+        // The one place the quarter is out of reach with the headline held at 85 percent: MigaSol's Spanish headlines
+        // on a 728 by 90 strip, where the picture stops at 20 percent (the family's own is 13 to 17).
         val spanishStrips = listOf("red-geometric", "tinted-field", "calm-round").flatMap { id ->
             listOf("hot-cake-mix", "maple-style-syrup").map { "$id migasol/$it es-MX 728x90: share 0.200" }
         }
@@ -145,11 +175,24 @@ class BannerShareTest {
     ): List<String> {
         val doc = built.document
         val product = built.product().let { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
-        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, ctx).bounds.let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
+        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, ctx)
+            .bounds
+            .let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
         return doc.layers.filterIsInstance<ShapeLayer>().filter { isBannerSlot(it.slot) }.flatMap { layer ->
-            val outline = shapePath(layer.shape, Box(layer.x, layer.y, layer.width, layer.height), layer.cornerRadius, layer.points)
-            fun meets(box: Rectangle2D.Double) = OutlineArea(outline).apply { intersect(OutlineArea(box)) }.isEmpty.not()
-            listOfNotNull("the device ${layer.slot} meets the product".takeIf { meets(product) }, "the device ${layer.slot} meets the copy".takeIf { copy.any { meets(it) } })
+            val outline = shapePath(
+                layer.shape,
+                Box(layer.x, layer.y, layer.width, layer.height),
+                layer.cornerRadius,
+                layer.points
+            )
+            fun meets(box: Rectangle2D.Double) = OutlineArea(outline)
+                .apply { intersect(OutlineArea(box)) }
+                .isEmpty
+                .not()
+            listOfNotNull(
+                "the device ${layer.slot} meets the product".takeIf { meets(product) },
+                "the device ${layer.slot} meets the copy".takeIf { copy.any { meets(it) } }
+            )
         }
     }
 
@@ -164,16 +207,20 @@ class BannerShareTest {
             val frame = Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble())
             if (!window.contains(product) || !frame.contains(product)) found += "$label: the product is outside its window or the frame"
             val ctx = example.context(locale)
-            val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, ctx).bounds.let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
-            // A build whose share search found nothing wider keeps the family's window and its copy over the slanted edge of the colour panel, as before.
+            val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, ctx)
+                .bounds
+                .let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
+            // A build whose share search found nothing wider keeps the family's window and its copy over the slanted
+            // edge of the colour panel, as before.
             val widened = with.backdrop().width > without.backdrop().width + 0.5
             copy.filter { widened && it.x < window.x && it.maxX > window.x }.forEach { found += "$label: a piece of copy crosses the picture's edge (${it.x.toInt()}..${it.maxX.toInt()} against ${window.x.toInt()})" }
             overlapProblems(doc, ctx, format).forEach { found += "$label: $it" }
             devicesMeeting(with, ctx).forEach { found += "$label: $it" }
             devicesMeeting(without, ctx).forEach { before += "$label: $it" }
         }
-        // The engine takes a device out when its outline meets the line box of a piece of copy; the brush script's ink reaches past that box, so flash-script's marks at 600x200 and 320x100 meet
-        // the headline's ink in the build without the larger picture too. Only what the larger picture adds is held against it here.
+        // The engine takes a device out when its outline meets the line box of a piece of copy; the brush script's ink
+        // reaches past that box, so flash-script's marks at 600x200 and 320x100 meet the headline's ink in the build
+        // without the larger picture too. Only what the larger picture adds is held against it here.
         assertEquals(emptyList(), found.filter { it !in before }.take(40))
     }
 
@@ -181,12 +228,14 @@ class BannerShareTest {
     fun `the same copy always gives the same share`() {
         val template = accepted("red-geometric").template
         val format = format(728, 90)
-        val shares = splitExamples.flatMap { example -> exampleLocales.map { locale -> example.content(locale) to example } }.map { (content, example) ->
-            val first = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as Built
-            val again = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as Built
-            assertEquals(first.backdrop().width, again.backdrop().width)
-            first.backdrop().width
-        }
+        val shares = splitExamples
+            .flatMap { example -> exampleLocales.map { locale -> example.content(locale) to example } }
+            .map { (content, example) ->
+                val first = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as Built
+                val again = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as Built
+                assertEquals(first.backdrop().width, again.backdrop().width)
+                first.backdrop().width
+            }
         assertTrue(shares.all { it > 0.0 })
     }
 
@@ -202,12 +251,30 @@ class BannerShareTest {
         val widened = assertNotNull(layout.withBannerShare(0.3, frame, AspectClass.WIDE))
         assertEquals("679.000px", widened.hero!!.box.x)
         assertNull(widened.hero.mask)
-        assertTrue(widened.shapes.none { it.slot == "panel" }, "the ground-coloured panel that covered the old window is left out")
-        val wideAlready = diagonal.copy(layouts = diagonal.layouts.mapValues { (_, l) -> l.copy(bannerPicture = BannerPicture(0.10, 0.15)) })
+        assertTrue(
+            widened.shapes.none { it.slot == "panel" },
+            "the ground-coloured panel that covered the old window is left out"
+        )
+        val wideAlready = diagonal.copy(
+            layouts = diagonal.layouts.mapValues { (_, l) -> l.copy(bannerPicture = BannerPicture(0.10, 0.15)) }
+        )
         val example = splitExamples.first()
-        val built = buildDocument(wideAlready, format(970, 250), example.content("en"), example.brand.tokens, exampleFonts)
-        val unchanged = buildDocument(wideAlready.withoutBannerPicture(), format(970, 250), example.content("en"), example.brand.tokens, exampleFonts)
-        // The window is the family's, whole: a banner of a made design also keeps its product out of the band by the picture's inner edge, which the plain template does not.
+        val built = buildDocument(
+            wideAlready,
+            format(970, 250),
+            example.content("en"),
+            example.brand.tokens,
+            exampleFonts
+        )
+        val unchanged = buildDocument(
+            wideAlready.withoutBannerPicture(),
+            format(970, 250),
+            example.content("en"),
+            example.brand.tokens,
+            exampleFonts
+        )
+        // The window is the family's, whole: a banner of a made design also keeps its product out of the band by the
+        // picture's inner edge, which the plain template does not.
         val windowOf = { b: BuildResult -> (b as Built).document.layers.filterIsInstance<ImageLayer>().first { it.slot == "backdrop" } }
         assertEquals(windowOf(unchanged), windowOf(built), "a family's own share is never reduced")
     }

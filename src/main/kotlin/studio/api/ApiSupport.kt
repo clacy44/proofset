@@ -29,35 +29,47 @@ import kotlinx.serialization.json.putJsonArray
 /** G.3: JSON request bodies are at most 2 MB. */
 const val MAX_JSON_BODY_BYTES = 2L * 1024 * 1024
 
-/** The multipart form around an upload's file (boundaries, headers and the meta field) is counted as at most this much. */
+/**
+ * The multipart form around an upload's file (boundaries, headers and the meta field) is counted as at most this much.
+ */
 const val MULTIPART_OVERHEAD_BYTES = 1L * 1024 * 1024
 
 fun tooLarge(message: String) = ApiException(HttpStatusCode.PayloadTooLarge, "too_large", message)
 
 /**
- * G.3: a JSON body of more than 2 MB, or a multipart upload of more than 25 MB plus 1 MB for the form around the file, is refused
- * from its declared length before any route reads it (every lane's routes under /api get this). A body that declares no length is
- * limited while it is read ([receiveLimitedText], and readLimited for the upload's file part).
+ * G.3: a JSON body of more than 2 MB, or a multipart upload of more than 25 MB plus 1 MB for the form around the file,
+ * is refused from its declared length before any route reads it (every lane's routes under /api get this). A body that
+ * declares no length is limited while it is read ([receiveLimitedText], and readLimited for the upload's file part).
  */
 val BodyLimit = createRouteScopedPlugin("BodyLimit") {
     onCall { call ->
         val multipart = call.request.contentType().match(ContentType.MultiPart.FormData)
         // A multipart body of unknown length would be read into memory before any size could be checked.
-        if (multipart && call.request.contentLength() == null) throw ApiException(HttpStatusCode.LengthRequired, "length_required", "An upload must say how long it is (a Content-Length header).")
+        if (multipart && call.request.contentLength() == null) throw ApiException(
+            HttpStatusCode.LengthRequired,
+            "length_required",
+            "An upload must say how long it is (a Content-Length header)."
+        )
         val declared = call.request.contentLength() ?: return@onCall
-        if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES) throw tooLarge("That upload is larger than 25 MB.")
+        if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES) throw tooLarge(
+            "That upload is larger than 25 MB."
+        )
         if (!multipart && declared > MAX_JSON_BODY_BYTES) throw tooLarge("The request body is larger than 2 MB.")
     }
 }
 
-/** What is taken in and thrown away of a refused body before the refusal is sent: a browser or proxy needs its request finished to show the answer. */
+/**
+ * What is taken in and thrown away of a refused body before the refusal is sent: a browser or proxy needs its request
+ * finished to show the answer.
+ */
 const val DRAIN_LIMIT_BYTES = 128L * 1024 * 1024
 private const val DRAIN_TIMEOUT_MS = 30_000L
 
 /**
- * Reads and discards what is left of the request body, at most [DRAIN_LIMIT_BYTES] and for at most 30 seconds, and never fails. A
- * 413 sent while the client is still sending ends the exchange badly for browsers (and the proxy of the dev server): the request is
- * unfinished when the answer arrives, so the answer is lost to a network error. Past the cap the answer is sent anyway.
+ * Reads and discards what is left of the request body, at most [DRAIN_LIMIT_BYTES] and for at most 30 seconds, and
+ * never fails. A 413 sent while the client is still sending ends the exchange badly for browsers (and the proxy of the
+ * dev server): the request is unfinished when the answer arrives, so the answer is lost to a network error. Past the
+ * cap the answer is sent anyway.
  */
 suspend fun ApplicationCall.drainRequestBody() {
     try {
@@ -72,15 +84,18 @@ suspend fun ApplicationCall.drainRequestBody() {
 /** Reads the request body as UTF-8 text, refusing more than [limit] bytes without reading the rest. */
 suspend fun ApplicationCall.receiveLimitedText(limit: Long = MAX_JSON_BODY_BYTES): String {
     val declared = request.contentLength()
-    if (declared != null && declared > limit) throw tooLarge("The request body is larger than ${limit / (1024 * 1024)} MB.")
+    if (declared != null && declared > limit) throw tooLarge(
+        "The request body is larger than ${limit / (1024 * 1024)} MB."
+    )
     val bytes = receiveChannel().readBuffer(limit + 1).readByteArray()
     if (bytes.size > limit) throw tooLarge("The request body is larger than ${limit / (1024 * 1024)} MB.")
     return bytes.toString(Charsets.UTF_8)
 }
 
 /**
- * Decodes [text] with [json] (the studio's strict Json unless another is given, the document model's for a body that holds layers); a malformed body or
- * an unknown key is a 400 saying what was wrong. A [SerializationException] is an [IllegalArgumentException], so one catch serves both.
+ * Decodes [text] with [json] (the studio's strict Json unless another is given, the document model's for a body that
+ * holds layers); a malformed body or an unknown key is a 400 saying what was wrong. A [SerializationException] is an
+ * [IllegalArgumentException], so one catch serves both.
  */
 inline fun <reified T> decodeBody(text: String, json: Json = studioJson): T = try {
     json.decodeFromString<T>(text)
@@ -89,8 +104,8 @@ inline fun <reified T> decodeBody(text: String, json: Json = studioJson): T = tr
 }
 
 /**
- * What was wrong with a request body, in a plain sentence that names the field when the serializer says which: never the serializer's own
- * text, which carries the names of this program's classes and its settings.
+ * What was wrong with a request body, in a plain sentence that names the field when the serializer says which: never
+ * the serializer's own text, which carries the names of this program's classes and its settings.
  */
 fun bodyProblem(e: Exception): String {
     val first = e.message?.lineSequence()?.first().orEmpty()
@@ -114,9 +129,15 @@ fun bodyProblem(e: Exception): String {
 }
 
 /** The JSON body of the request as a [T] read with [json], limited to 2 MB. */
-suspend inline fun <reified T> ApplicationCall.receiveBody(json: Json = studioJson): T = decodeBody(receiveLimitedText(), json)
+suspend inline fun <reified T> ApplicationCall.receiveBody(json: Json = studioJson): T = decodeBody(
+    receiveLimitedText(),
+    json
+)
 
-/** Like [receiveBody], but a body that is empty or only white space is [default]: a request whose every field is optional may be sent with no body. */
+/**
+ * Like [receiveBody], but a body that is empty or only white space is [default]: a request whose every field is
+ * optional may be sent with no body.
+ */
 suspend inline fun <reified T> ApplicationCall.receiveBodyOr(json: Json = studioJson, default: () -> T): T {
     val text = receiveLimitedText()
     return if (text.isBlank()) default() else decodeBody(text, json)
@@ -135,16 +156,23 @@ fun ApplicationCall.attachment(fileName: String) {
 
 /** 409 revision_conflict for [noun] ("campaign", "brand kit"), with the current revision under details. */
 fun revisionConflictOf(noun: String, currentRevision: Long) =
-    conflict("revision_conflict", "This $noun changed since you opened it; revision $currentRevision is current.", buildJsonObject { put("currentRevision", currentRevision) })
+    conflict(
+        "revision_conflict",
+        "This $noun changed since you opened it; revision $currentRevision is current.",
+        buildJsonObject { put("currentRevision", currentRevision) }
+    )
 
 /** A JSON object holding one list of strings, for error details. */
 fun detailsOf(name: String, values: List<String>): JsonObject = buildJsonObject { putJsonArray(name) { values.forEach { add(JsonPrimitive(it)) } } }
 
 /**
- * The lock a brand kit's delete takes, and that every campaign made on the kit takes while it is written: a campaign cannot be made on a kit
- * that is being deleted (the delete checks the campaigns that use the kit under this lock, so it sees one that was written under it). The lock
- * is taken before any campaign lock, never after one, and nothing that holds it asks for it again. A campaign id cannot contain a colon.
+ * The lock a brand kit's delete takes, and that every campaign made on the kit takes while it is written: a campaign
+ * cannot be made on a kit that is being deleted (the delete checks the campaigns that use the kit under this lock, so
+ * it sees one that was written under it). The lock is taken before any campaign lock, never after one, and nothing that
+ * holds it asks for it again. A campaign id cannot contain a colon.
  */
 fun brandLockName(brandId: String) = "brand:$brandId"
 
-suspend fun <T> StudioApp.withBrandLock(brandId: String, block: suspend () -> T): T = workspace.withCampaignLock(brandLockName(brandId)) { block() }
+suspend fun <T> StudioApp.withBrandLock(brandId: String, block: suspend () -> T): T = workspace.withCampaignLock(
+    brandLockName(brandId)
+) { block() }

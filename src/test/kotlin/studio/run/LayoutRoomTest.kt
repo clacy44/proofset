@@ -61,8 +61,9 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Room for a new made design: the store keeps 200, and when it is full a new design removes one that nothing uses (the oldest rejected, then the oldest unused candidate,
- * then the oldest unused accepted one) instead of being refused. No provider is called except through the scripted one of the tests that make a design.
+ * Room for a new made design: the store keeps 200, and when it is full a new design removes one that nothing uses (the
+ * oldest rejected, then the oldest unused candidate, then the oldest unused accepted one) instead of being refused. No
+ * provider is called except through the scripted one of the tests that make a design.
  */
 @Tag("slow")
 class LayoutRoomTest {
@@ -77,9 +78,21 @@ class LayoutRoomTest {
         runBlocking { app.workspace.withCampaignLock(LAYOUTS_LOCK) { LayoutRoom(app).makeRoom(keep) } }
 
     private fun madeLayout(id: String, status: LayoutStatus, at: String, jobId: String? = null) = MadeLayout(
-        id = id, name = "Layout $id", idea = "x", status = status, plan = JsonObject(emptyMap()), source = LayoutSource.FILE,
-        provenance = LayoutProvenance(promptVersion = PROMPT_VERSION, jobId = jobId, campaignId = GOLDEN, brandId = "migasol", attempts = 0, createdAt = at),
-        proof = LayoutProofRecord(0, 0, 0, 0, 0),
+        id = id,
+        name = "Layout $id",
+        idea = "x",
+        status = status,
+        plan = JsonObject(emptyMap()),
+        source = LayoutSource.FILE,
+        provenance = LayoutProvenance(
+            promptVersion = PROMPT_VERSION,
+            jobId = jobId,
+            campaignId = GOLDEN,
+            brandId = "migasol",
+            attempts = 0,
+            createdAt = at
+        ),
+        proof = LayoutProofRecord(0, 0, 0, 0, 0)
     )
 
     private fun choose(
@@ -140,10 +153,16 @@ class LayoutRoomTest {
         val candidate = madeLayout("made-aaaaaaaa", LayoutStatus.CANDIDATE, "2026-01-01T00:00:01Z", jobId = "job_1")
         val accepted = madeLayout("made-bbbbbbbb", LayoutStatus.ACCEPTED, "2026-01-01T00:00:02Z", jobId = "job_1")
         val finished = madeLayout("made-cccccccc", LayoutStatus.CANDIDATE, "2026-01-01T00:00:03Z", jobId = "job_0")
-        assertEquals("made-cccccccc", choose(listOf(candidate, accepted, finished), running = setOf("made-aaaaaaaa", "made-bbbbbbbb")))
+        assertEquals(
+            "made-cccccccc",
+            choose(listOf(candidate, accepted, finished), running = setOf("made-aaaaaaaa", "made-bbbbbbbb"))
+        )
         assertNull(choose(listOf(candidate, accepted), running = setOf("made-aaaaaaaa", "made-bbbbbbbb")))
         val rejected = madeLayout("made-dddddddd", LayoutStatus.REJECTED, "2026-01-01T00:00:04Z", jobId = "job_1")
-        assertEquals("made-dddddddd", choose(listOf(candidate, rejected), running = setOf("made-aaaaaaaa", "made-dddddddd")))
+        assertEquals(
+            "made-dddddddd",
+            choose(listOf(candidate, rejected), running = setOf("made-aaaaaaaa", "made-dddddddd"))
+        )
         assertEquals("made-aaaaaaaa", choose(listOf(candidate, finished), keep = setOf("made-cccccccc")))
         assertNull(choose(listOf(candidate), keep = setOf("made-aaaaaaaa")))
     }
@@ -170,7 +189,10 @@ class LayoutRoomTest {
             assertEquals(MAX_MADE_LAYOUTS - 1, app.layouts.ids().size)
             app.storeUsedDesigns(1)
         }
-        assertEquals(listOf("rejected old", "rejected new", "candidate old", "candidate new", "accepted old", "accepted new"), removedInOrder)
+        assertEquals(
+            listOf("rejected old", "rejected new", "candidate old", "candidate new", "accepted old", "accepted new"),
+            removedInOrder
+        )
         assertNull(removeOne(app), "every design left is used by a campaign")
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size, "and none was removed when none could be")
     }
@@ -205,7 +227,10 @@ class LayoutRoomTest {
     fun `a design that a creative was switched to by hand is never removed`() = testApplication {
         val app = app()
         application { studioModule(app) }
-        val imported = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+        val imported = client.postJson(
+            "/api/campaigns/$GOLDEN/layouts",
+            "{\"plan\":" + recordedText("good-split-window") + "}"
+        )
         assertEquals(HttpStatusCode.Created, imported.status, imported.bodyAsText())
         val id = imported.bodyAsText().obj().str("id")
         assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$id/accept", "").status)
@@ -235,8 +260,18 @@ class LayoutRoomTest {
         started.await()
         assertTrue(app.jobRunner.isActive(job.id))
         app.storeUsedDesigns(MAX_MADE_LAYOUTS - 2)
-        val candidate = app.storeDesign("made by the running job", LayoutStatus.CANDIDATE, designTime(0), jobId = job.id)
-        val accepted = app.storeDesign("accepted from the running job", LayoutStatus.ACCEPTED, designTime(1), jobId = job.id)
+        val candidate = app.storeDesign(
+            "made by the running job",
+            LayoutStatus.CANDIDATE,
+            designTime(0),
+            jobId = job.id
+        )
+        val accepted = app.storeDesign(
+            "accepted from the running job",
+            LayoutStatus.ACCEPTED,
+            designTime(1),
+            jobId = job.id
+        )
         assertNull(removeOne(app), "neither a candidate nor an accepted design of a running job may go")
         assertTrue(candidate in app.layouts.ids() && accepted in app.layouts.ids())
         finish.complete(Unit)
@@ -254,14 +289,23 @@ class LayoutRoomTest {
         application { studioModule(app) }
         app.storeUsedDesigns(MAX_MADE_LAYOUTS)
         assertFalse(app.layoutLibrary.hasRoom())
-        val refused = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+        val refused = client.postJson(
+            "/api/campaigns/$GOLDEN/layouts",
+            "{\"plan\":" + recordedText("good-split-window") + "}"
+        )
         val message = assertError(refused, HttpStatusCode.Conflict, "layout_limit").str("message")
         assertTrue(message.startsWith("200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign"), message)
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         assertEquals(0, answers.calls.get())
         // The refusal of saving itself: the same, with nothing written.
         val (accepted, proof) = prepared(app)
-        val unsaved = app.layoutLibrary.saveCandidate(app.layouts.newId(), accepted, proof, LayoutSource.MODEL, provenance())
+        val unsaved = app.layoutLibrary.saveCandidate(
+            app.layouts.newId(),
+            accepted,
+            proof,
+            LayoutSource.MODEL,
+            provenance()
+        )
         assertNull(unsaved)
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
     }
@@ -274,15 +318,24 @@ class LayoutRoomTest {
         application { studioModule(app) }
         app.storeUsedDesigns(MAX_MADE_LAYOUTS - 1)
         val oldest = app.storeDesign("Oldest Unused", LayoutStatus.REJECTED, designTime(0))
-        val response = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+        val response = client.postJson(
+            "/api/campaigns/$GOLDEN/layouts",
+            "{\"plan\":" + recordedText("good-split-window") + "}"
+        )
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val notes = response.bodyAsText().obj().getValue("proof").jsonObject.getValue("notes").jsonArray.map { it.jsonPrimitive.content }
-        assertTrue("The oldest unused made design, Oldest Unused, was removed to make room for a new one." in notes, notes.toString())
+        assertTrue(
+            "The oldest unused made design, Oldest Unused, was removed to make room for a new one." in notes,
+            notes.toString()
+        )
         assertFalse(oldest in app.layouts.ids())
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         // A reply that made no room says nothing of the kind.
         app.layouts.delete(app.layouts.ids().first { app.layouts.peek(it)?.status == LayoutStatus.CANDIDATE })
-        val second = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+        val second = client.postJson(
+            "/api/campaigns/$GOLDEN/layouts",
+            "{\"plan\":" + recordedText("good-split-window") + "}"
+        )
         assertEquals(HttpStatusCode.Created, second.status, second.bodyAsText())
         assertTrue(second.bodyAsText().obj().getValue("proof").jsonObject.getValue("notes").jsonArray.none { "was removed to make room" in it.jsonPrimitive.content })
     }
@@ -296,9 +349,15 @@ class LayoutRoomTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val warning = job.events("warning").single()
-        assertEquals("The oldest unused made design, Oldest Unused, was removed to make room for a new one.", warning.message)
+        assertEquals(
+            "The oldest unused made design, Oldest Unused, was removed to make room for a new one.",
+            warning.message
+        )
         assertEquals(oldest, warning.data!!.getValue("removedLayoutId").jsonPrimitive.content)
-        assertTrue(job.events.indexOf(warning) < job.events.indexOf(job.events("layoutSaved").single()), "the warning comes before the layout it made room for")
+        assertTrue(
+            job.events.indexOf(warning) < job.events.indexOf(job.events("layoutSaved").single()),
+            "the warning comes before the layout it made room for"
+        )
         assertFalse(oldest in app.layouts.ids())
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
     }
@@ -314,7 +373,10 @@ class LayoutRoomTest {
         val job = app.awaitJob(client.startedProduction(GOLDEN))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val sentences = job.events("warning").map { it.message }
-        assertTrue("The oldest unused made design, Oldest Unused, was removed to make room for a new one." in sentences, sentences.toString())
+        assertTrue(
+            "The oldest unused made design, Oldest Unused, was removed to make room for a new one." in sentences,
+            sentences.toString()
+        )
         assertEquals("made", job.designBlock().str("outcome"))
         assertFalse(oldest in app.layouts.ids())
         assertTrue(app.layouts.ids().size <= MAX_MADE_LAYOUTS)
@@ -329,7 +391,14 @@ class LayoutRoomTest {
     }
 
     private fun provenance(jobId: String? = null) =
-        LayoutProvenance(promptVersion = PROMPT_VERSION, jobId = jobId, campaignId = GOLDEN, brandId = "migasol", attempts = 0, createdAt = nowIso())
+        LayoutProvenance(
+            promptVersion = PROMPT_VERSION,
+            jobId = jobId,
+            campaignId = GOLDEN,
+            brandId = "migasol",
+            attempts = 0,
+            createdAt = nowIso()
+        )
 
     @Test
     fun `sixteen designs saved at once into a full store remove sixteen different designs, the oldest sixteen, and the count never passes 200`() = runBlocking {
@@ -364,7 +433,8 @@ class LayoutRoomTest {
         val used = app.storeUsedDesigns(MAX_MADE_LAYOUTS - 3)
         repeat(3) { n -> app.storeDesign("Free $n", LayoutStatus.CANDIDATE, designTime(n)) }
         val (accepted, proof) = prepared(app)
-        // The ten are the candidates of one job that is still running, so a design saved by one of them is not one that another may remove.
+        // The ten are the candidates of one job that is still running, so a design saved by one of them is not one that
+        // another may remove.
         val finish = CompletableDeferred<Unit>()
         val started = CompletableDeferred<Unit>()
         val job = app.jobRunner.submit(JobKind.DESIGN_LAYOUT, GOLDEN, JsonObject(emptyMap())) {
@@ -377,7 +447,10 @@ class LayoutRoomTest {
         finish.complete(Unit)
         assertEquals(3, results.count { it != null })
         assertEquals(7, results.count { it == null })
-        assertEquals(setOf("Free 0", "Free 1", "Free 2"), results.filterNotNull().flatMap { it.removed }.map { it.name }.toSet())
+        assertEquals(
+            setOf("Free 0", "Free 1", "Free 2"),
+            results.filterNotNull().flatMap { it.removed }.map { it.name }.toSet()
+        )
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         assertTrue(used.all { it in app.layouts.ids() })
     }
@@ -408,7 +481,11 @@ class LayoutRoomTest {
 
     private fun mirrored(): StudioApp {
         val root = dir.resolve("mirrored")
-        val ws = openWorkspace(root, mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to "proofset"), openStore = { bucket })
+        val ws = openWorkspace(
+            root,
+            mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to "proofset"),
+            openStore = { bucket }
+        )
         return StudioApp(StudioConfig(root, DEFAULT_PORT, null, examplesFolder), emptyMap(), workspace = ws)
     }
 

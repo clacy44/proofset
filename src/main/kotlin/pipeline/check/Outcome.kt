@@ -22,11 +22,14 @@ data class CheckOutcome(
     val message: String, // an actionable sentence
     val layerId: String? = null,
     val measured: String? = null,
-    val limit: String? = null,
+    val limit: String? = null
 )
 
 /** The worst status among [outcomes]; PASS when there are none. */
 fun worst(outcomes: List<CheckOutcome>): Status = outcomes.maxOfOrNull { it.status } ?: Status.PASS
 
-/** This number with [decimals] decimal places and a point, whatever the machine's language: the form the checks' sentences and measures give numbers in. */
+/**
+ * This number with [decimals] decimal places and a point, whatever the machine's language: the form the checks'
+ * sentences and measures give numbers in.
+ */
 internal fun Double.format(decimals: Int = 1): String = String.format(Locale.ROOT, "%.${decimals}f", this)

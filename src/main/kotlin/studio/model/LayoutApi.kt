@@ -4,7 +4,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
-/** Where a made layout stands: a candidate is previewed and not yet usable; an accepted one is on the catalogue; a rejected one is kept and hidden. */
+/**
+ * Where a made layout stands: a candidate is previewed and not yet usable; an accepted one is on the catalogue; a
+ * rejected one is kept and hidden.
+ */
 @Serializable
 enum class LayoutStatus {
     @SerialName("candidate") CANDIDATE,
@@ -20,8 +23,9 @@ enum class LayoutSource {
 }
 
 /**
- * How a layout came to be. [provider] and [model] are absent for a file, and [jobId] too. A design taken into another brand's campaign is a file whose
- * [fromLayoutId] is the design it was taken from, and which keeps the provider and model of the design it was taken from.
+ * How a layout came to be. [provider] and [model] are absent for a file, and [jobId] too. A design taken into another
+ * brand's campaign is a file whose [fromLayoutId] is the design it was taken from, and which keeps the provider and
+ * model of the design it was taken from.
  */
 @Serializable
 data class LayoutProvenance(
@@ -36,14 +40,19 @@ data class LayoutProvenance(
     val emphasis: String? = null,
     val attempts: Int,
     val createdAt: String,
-    /** What the look at the finished design came to; absent when no look was due, and in every file written before the look was made. */
-    val look: LayoutLookRecord? = null,
+    /**
+     * What the look at the finished design came to; absent when no look was due, and in every file written before the
+     * look was made.
+     */
+    val look: LayoutLookRecord? = null
 )
 
 /**
- * What looking at a design that passed every check came to: [outcome] is clean (no fault seen), recorded (faults seen and only recorded), mended (a mended layout
- * replaced the one that passed), kept (faults seen, and the layout that passed was kept; [reason] says why), notLooked (the look could not be made; [reason] says why)
- * or stopped (the job was cancelled during the look). [faults] are those the look named, [model] the model that looked, when a look was sent.
+ * What looking at a design that passed every check came to: [outcome] is clean (no fault seen), recorded (faults seen
+ * and only recorded), mended (a mended layout replaced the one that passed), kept (faults seen, and the layout that
+ * passed was kept; [reason] says why), notLooked (the look could not be made; [reason] says why) or stopped (the job
+ * was cancelled during the look). [faults] are those the look named, [model] the model that looked, when a look was
+ * sent.
  */
 @Serializable
 data class LayoutLookRecord(
@@ -53,7 +62,10 @@ data class LayoutLookRecord(
     val model: String? = null
 )
 
-/** One fault the look named: its word (overProduct, pictureNotched, sliver or emptyEnd) and the shape of the picture it was seen in (tall, portrait or square). */
+/**
+ * One fault the look named: its word (overProduct, pictureNotched, sliver or emptyEnd) and the shape of the picture it
+ * was seen in (tall, portrait or square).
+ */
 @Serializable
 data class LookFaultRecord(
     val fault: String,
@@ -61,8 +73,9 @@ data class LookFaultRecord(
 )
 
 /**
- * What the proof found of a layout when it was made: the numbers and at most ten notes. The [templateDigest] is the SHA-256 of the template that
- * was proved; a layout whose plan no longer compiles to the template of that digest (or has none) is not the one that was checked and is not used.
+ * What the proof found of a layout when it was made: the numbers and at most ten notes. The [templateDigest] is the
+ * SHA-256 of the template that was proved; a layout whose plan no longer compiles to the template of that digest (or
+ * has none) is not the one that was checked and is not used.
  */
 @Serializable
 data class LayoutProofRecord(
@@ -72,12 +85,13 @@ data class LayoutProofRecord(
     val dropped: Int,
     val squeezed: Int,
     val notes: List<String> = emptyList(),
-    val templateDigest: String? = null,
+    val templateDigest: String? = null
 )
 
 /**
- * A made layout as it is kept in layouts/<id>.json. The [id] is the server's own and is the file's name. The [plan] is the plan as the strict
- * reader decoded it, written out again; it is read, checked and compiled afresh whenever the layout is looked up, so nothing here is trusted.
+ * A made layout as it is kept in layouts/<id>.json. The [id] is the server's own and is the file's name. The [plan] is
+ * the plan as the strict reader decoded it, written out again; it is read, checked and compiled afresh whenever the
+ * layout is looked up, so nothing here is trusted.
  */
 @Serializable
 data class MadeLayout(
@@ -90,7 +104,7 @@ data class MadeLayout(
     val source: LayoutSource,
     val provenance: LayoutProvenance,
     val proof: LayoutProofRecord,
-    val decidedAt: String? = null,
+    val decidedAt: String? = null
 )
 
 /** What the page is told of a layout's proof. */
@@ -100,7 +114,10 @@ data class LayoutProofView(
     val notes: List<String>
 )
 
-/** One made layout as the API gives it. [problem] is present only for a file that can no longer be read, and says why in a sentence. */
+/**
+ * One made layout as the API gives it. [problem] is present only for a file that can no longer be read, and says why in
+ * a sentence.
+ */
 @Serializable
 data class MadeLayoutView(
     val id: String,
@@ -114,15 +131,16 @@ data class MadeLayoutView(
     val createdAt: String,
     val attempts: Int,
     val proof: LayoutProofView,
-    val problem: String? = null,
+    val problem: String? = null
 )
 
 @Serializable
 data class MadeLayoutPage(val items: List<MadeLayoutView>)
 
 /**
- * An accepted made design of another brand, as GET /api/campaigns/{cid}/layouts/reusable lists it: nothing of its plan beyond the [name] and the [idea].
- * [brandName] is the brand it was made for; [provider] and [model] say who wrote it, when that is known.
+ * An accepted made design of another brand, as GET /api/campaigns/{cid}/layouts/reusable lists it: nothing of its plan
+ * beyond the [name] and the [idea]. [brandName] is the brand it was made for; [provider] and [model] say who wrote it,
+ * when that is known.
  */
 @Serializable
 data class ReusableLayoutView(
@@ -132,22 +150,22 @@ data class ReusableLayoutView(
     val brandName: String,
     val createdAt: String,
     val provider: String? = null,
-    val model: String? = null,
+    val model: String? = null
 )
 
 @Serializable
 data class ReusableLayoutPage(val items: List<ReusableLayoutView>)
 
 /**
- * POST /api/campaigns/{cid}/layouts/generate. A [count] that is not sent is 3, and 1 when [fromLayoutId] says which layout to revise (the
- * [direction] is then required and says what to change).
+ * POST /api/campaigns/{cid}/layouts/generate. A [count] that is not sent is 3, and 1 when [fromLayoutId] says which
+ * layout to revise (the [direction] is then required and says what to change).
  */
 @Serializable
 data class GenerateLayoutsRequest(
     val count: Int? = null,
     val direction: String? = null,
     val provider: String? = null,
-    val fromLayoutId: String? = null,
+    val fromLayoutId: String? = null
 )
 
 /** POST /api/campaigns/{cid}/layouts: a layout plan as the model would have written it. */
@@ -172,6 +190,9 @@ data class LayoutAnswerFile(
     val pictures: List<String> = emptyList(),
     /** The thinking level the call was made at, when its writer has one. */
     val thinkingLevel: String? = null,
-    /** The shapes (skyscraper, tall, portrait, square, landscape) whose zoom or focus the studio fitted before it judged the answer; the answer's own text is as the model wrote it. */
-    val fitted: List<String> = emptyList(),
+    /**
+     * The shapes (skyscraper, tall, portrait, square, landscape) whose zoom or focus the studio fitted before it judged
+     * the answer; the answer's own text is as the model wrote it.
+     */
+    val fitted: List<String> = emptyList()
 )

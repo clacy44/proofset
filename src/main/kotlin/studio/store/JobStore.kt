@@ -22,7 +22,10 @@ class JobStore(private val ws: Workspace) {
 
     fun all(): List<Job> = jobFiles().mapNotNull { ws.readJson<Job>(it) }
 
-    /** Removes the finished jobs of a campaign that has been deleted, so a later campaign with the same id does not list them as its own history. */
+    /**
+     * Removes the finished jobs of a campaign that has been deleted, so a later campaign with the same id does not list
+     * them as its own history.
+     */
     fun removeFinished(campaignId: String): Int {
         val gone = forCampaign(campaignId).filter { !it.status.isActive }
         gone.forEach { ws.delete(ws.jobFile(it.id)) }
@@ -33,7 +36,10 @@ class JobStore(private val ws: Workspace) {
     fun forCampaign(campaignId: String): List<Job> =
         all().filter { it.campaignId == campaignId }.sortedByDescending { it.createdAt }
 
-    /** The campaign's jobs, newest first, as [forCampaign] lists them, except that a file that cannot be read (malformed, or not a job) is skipped and not thrown. */
+    /**
+     * The campaign's jobs, newest first, as [forCampaign] lists them, except that a file that cannot be read
+     * (malformed, or not a job) is skipped and not thrown.
+     */
     fun readableForCampaign(campaignId: String): List<Job> {
         return jobFiles().mapNotNull { file ->
             try {

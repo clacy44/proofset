@@ -17,7 +17,14 @@ class FormatTest {
     @TempDir
     lateinit var dir: Path
 
-    private val brand = Brand(name = "B", logo = "logo.png", font = "f.ttf", textColor = "#FFFFFF", accentColor = "#000000", imageStyle = "s")
+    private val brand = Brand(
+        name = "B",
+        logo = "logo.png",
+        font = "f.ttf",
+        textColor = "#FFFFFF",
+        accentColor = "#000000",
+        imageStyle = "s"
+    )
 
     private fun byId(id: String) = builtInFormats().first { it.id == id }
 
@@ -32,13 +39,23 @@ class FormatTest {
     @Test
     fun `every preset is valid and its class matches the table in C6`() {
         val expected = mapOf(
-            "social-square" to AspectClass.SQUARE, "social-portrait" to AspectClass.PORTRAIT, "story" to AspectClass.TALL,
-            "social-landscape" to AspectClass.LANDSCAPE, "widescreen" to AspectClass.LANDSCAPE,
-            "medium-rectangle" to AspectClass.SQUARE, "large-rectangle" to AspectClass.SQUARE,
-            "leaderboard" to AspectClass.STRIP, "large-leaderboard" to AspectClass.STRIP, "billboard" to AspectClass.WIDE,
-            "half-page" to AspectClass.TALL, "wide-skyscraper" to AspectClass.SKYSCRAPER, "skyscraper" to AspectClass.SKYSCRAPER,
-            "mobile-banner" to AspectClass.STRIP, "large-mobile-banner" to AspectClass.WIDE,
-            "web-hero" to AspectClass.WIDE, "email-banner" to AspectClass.WIDE,
+            "social-square" to AspectClass.SQUARE,
+            "social-portrait" to AspectClass.PORTRAIT,
+            "story" to AspectClass.TALL,
+            "social-landscape" to AspectClass.LANDSCAPE,
+            "widescreen" to AspectClass.LANDSCAPE,
+            "medium-rectangle" to AspectClass.SQUARE,
+            "large-rectangle" to AspectClass.SQUARE,
+            "leaderboard" to AspectClass.STRIP,
+            "large-leaderboard" to AspectClass.STRIP,
+            "billboard" to AspectClass.WIDE,
+            "half-page" to AspectClass.TALL,
+            "wide-skyscraper" to AspectClass.SKYSCRAPER,
+            "skyscraper" to AspectClass.SKYSCRAPER,
+            "mobile-banner" to AspectClass.STRIP,
+            "large-mobile-banner" to AspectClass.WIDE,
+            "web-hero" to AspectClass.WIDE,
+            "email-banner" to AspectClass.WIDE
         )
         assertEquals(expected.keys, builtInFormats().map { it.id }.toSet())
         builtInFormats().forEach { f ->
@@ -55,7 +72,7 @@ class FormatTest {
             "large-rectangle" to (336 to 280), "leaderboard" to (728 to 90), "large-leaderboard" to (970 to 90),
             "billboard" to (970 to 250), "half-page" to (300 to 600), "wide-skyscraper" to (160 to 600),
             "skyscraper" to (120 to 600), "mobile-banner" to (320 to 50), "large-mobile-banner" to (320 to 100),
-            "web-hero" to (1920 to 640), "email-banner" to (600 to 200),
+            "web-hero" to (1920 to 640), "email-banner" to (600 to 200)
         )
         sizes.forEach { (id, wh) -> assertEquals(wh, byId(id).width to byId(id).height, id) }
     }
@@ -123,14 +140,22 @@ class FormatTest {
         assertEquals(2, ex.problems.size)
         assertTrue(ex.problems.any { "\"nope\"" in it })
         assertTrue(ex.problems.any { "\"12x\"" in it })
-        assertTrue(assertFailsWith<InvalidInputException> { selectFormats("10x10", brand) }.problems.single().contains("16 to 4096"))
+        assertTrue(
+            assertFailsWith<InvalidInputException> { selectFormats("10x10", brand) }
+                .problems
+                .single()
+                .contains("16 to 4096")
+        )
     }
 
     @Test
     fun `custom formats load from a JSON list, and a missing file gives none`() {
         assertEquals(emptyList(), loadCustomFormats(dir.resolve("formats.json")))
         val file = dir.resolve("formats.json")
-        Files.writeString(file, """[{"id":"promo-tile","name":"Promo tile","group":"custom","width":500,"height":500}]""")
+        Files.writeString(
+            file,
+            """[{"id":"promo-tile","name":"Promo tile","group":"custom","width":500,"height":500}]"""
+        )
         val loaded = loadCustomFormats(file)
         assertEquals(listOf("promo-tile"), loaded.map { it.id })
         assertTrue(loaded.single().inDefaultSet)
@@ -144,7 +169,7 @@ class FormatTest {
             file,
             """[{"id":"Bad Id","name":"x","group":"custom","width":8,"height":500},
                {"id":"story","name":"dup","group":"custom","width":500,"height":500},
-               {"id":"ok","name":"ok","group":"social","width":500,"height":500}]""",
+               {"id":"ok","name":"ok","group":"social","width":500,"height":500}]"""
         )
         val ex = assertFailsWith<InvalidInputException> { loadCustomFormats(file) }
         assertTrue(ex.problems.any { "Bad Id" in it && "hyphens" in it })
@@ -159,7 +184,7 @@ class FormatTest {
     fun `the preset file lists ids in the table order`() {
         assertContentEquals(
             listOf("social-square", "social-portrait", "story", "social-landscape", "widescreen"),
-            builtInFormats().take(5).map { it.id },
+            builtInFormats().take(5).map { it.id }
         )
     }
 
@@ -167,7 +192,10 @@ class FormatTest {
     fun `all combined with other formats says so, and does not call all unknown`() {
         val problem = assertFailsWith<InvalidInputException> { selectFormats("story,all", brand) }.problems.single()
         assertEquals("all cannot be combined with other formats: use all alone, or list the formats you want", problem)
-        assertEquals("The format list is invalid:\n  - $problem", assertFailsWith<InvalidInputException> { selectFormats("all,story", brand) }.message)
+        assertEquals(
+            "The format list is invalid:\n  - $problem",
+            assertFailsWith<InvalidInputException> { selectFormats("all,story", brand) }.message
+        )
     }
 
     @Test

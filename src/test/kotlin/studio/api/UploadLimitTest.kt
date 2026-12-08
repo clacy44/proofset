@@ -18,10 +18,10 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * What a browser (or a proxy in front of one) does, over a real socket: it keeps sending the file while it waits for the answer, and
- * it can only report the answer once its request is finished. The server must therefore take in what is left of an over-sized body
- * (up to a cap) before it sends the 413, instead of answering at once and leaving the sender mid-stream. Ktor's test engine cannot
- * show this, because it has no connection to be in the middle of.
+ * What a browser (or a proxy in front of one) does, over a real socket: it keeps sending the file while it waits for
+ * the answer, and it can only report the answer once its request is finished. The server must therefore take in what is
+ * left of an over-sized body (up to a cap) before it sends the 413, instead of answering at once and leaving the sender
+ * mid-stream. Ktor's test engine cannot show this, because it has no connection to be in the middle of.
  */
 class UploadLimitTest {
     @TempDir
@@ -52,8 +52,8 @@ class UploadLimitTest {
     }
 
     /**
-     * Posts [upload] and returns the status line and body of the answer, after checking that the answer did not arrive while the
-     * browser still had most of the file to send and that the browser's connection stayed up to the end.
+     * Posts [upload] and returns the status line and body of the answer, after checking that the answer did not arrive
+     * while the browser still had most of the file to send and that the browser's connection stayed up to the end.
      */
     private fun answerTo(upload: Upload): String {
         val app = testApp(dir)
@@ -85,12 +85,18 @@ class UploadLimitTest {
                 }.apply { start() }
 
                 Thread.sleep(1500)
-                assertEquals(0, socket.getInputStream().available(), "the answer came while the browser still had data to send")
+                assertEquals(
+                    0,
+                    socket.getInputStream().available(),
+                    "the answer came while the browser still had data to send"
+                )
                 release.countDown()
                 val reader = socket.getInputStream().bufferedReader()
                 val status = reader.readLine() ?: ""
                 val headers = generateSequence { reader.readLine() }.takeWhile { it.isNotEmpty() }.toList()
-                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(":")?.trim()?.toInt() ?: 0
+                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(
+                    ":"
+                )?.trim()?.toInt() ?: 0
                 val body = CharArray(length).also { reader.read(it, 0, length) }
                 sender.join(60_000)
                 assertNull(failure, "the connection was dropped while the browser was still sending: $failure")
@@ -109,9 +115,10 @@ class UploadLimitTest {
     }
 
     /**
-     * Restated for S6. This test used to send a multipart body with no declared length and expect the 413 to come while it streamed.
-     * A multipart upload that does not say how long it is is now refused at once with 411, before any of it is read, so what is checked
-     * is that refusal over a real connection (the over-size cap on a streamed body is still checked for JSON bodies in ApiSupportTest).
+     * Restated for S6. This test used to send a multipart body with no declared length and expect the 413 to come while
+     * it streamed. A multipart upload that does not say how long it is is now refused at once with 411, before any of
+     * it is read, so what is checked is that refusal over a real connection (the over-size cap on a streamed body is
+     * still checked for JSON bodies in ApiSupportTest).
      */
     @Test
     fun `an upload that declares no length is refused 411 before any of it is read`() {
@@ -131,7 +138,9 @@ class UploadLimitTest {
                 val reader = socket.getInputStream().bufferedReader()
                 val status = reader.readLine() ?: ""
                 val headers = generateSequence { reader.readLine() }.takeWhile { it.isNotEmpty() }.toList()
-                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(":")?.trim()?.toInt() ?: 0
+                val length = headers.firstOrNull { it.startsWith("content-length", ignoreCase = true) }?.substringAfter(
+                    ":"
+                )?.trim()?.toInt() ?: 0
                 val body = CharArray(length).also { reader.read(it, 0, length) }
                 assertTrue(status.startsWith("HTTP/1.1 411"), status)
                 assertTrue("\"code\":\"length_required\"" in String(body), String(body).take(300))

@@ -30,13 +30,15 @@ private class CountingGenerator : ImageGenerator {
 
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
         shapes += ratio
-        return ByteArrayOutputStream().also { ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB), "png", it) }.toByteArray()
+        return ByteArrayOutputStream()
+            .also { ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB), "png", it) }
+            .toByteArray()
     }
 }
 
 /**
- * The run in two calls: prepareRun (the copy, the legal check, the hero pictures) and finishRun (the creatives and the report).
- * A prepared run may be finished in another template when every format uses the one hero.
+ * The run in two calls: prepareRun (the copy, the legal check, the hero pictures) and finishRun (the creatives and the
+ * report). A prepared run may be finished in another template when every format uses the one hero.
  */
 class PipelineSplitTest {
     @TempDir
@@ -50,8 +52,14 @@ class PipelineSplitTest {
         events: (PipelineEvent) -> Unit = {}
     ) =
         PipelineConfig(
-            exampleBrandKit, LocalStorage(dir.resolve("$folder-assets")), LocalStorage(dir.resolve(folder)), generator, mode, template = builtInTemplate(template)!!,
-            formats = twoFormats, events = events,
+            exampleBrandKit,
+            LocalStorage(dir.resolve("$folder-assets")),
+            LocalStorage(dir.resolve(folder)),
+            generator,
+            mode,
+            template = builtInTemplate(template)!!,
+            formats = twoFormats,
+            events = events
         )
 
     @Test

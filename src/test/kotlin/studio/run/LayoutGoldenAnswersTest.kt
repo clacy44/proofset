@@ -23,26 +23,40 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * The recorded answers that stand for a good answer in the job tests (src/test/resources/layout-answers/good-<family>-golden.json), each proved here:
- * it is a plan the studio reads, it is not the studio's own design of its family, it keeps to the concept that the seeded campaign asks of that family (and to the other grounds that a family is asked for in the job tests, [servedGrounds]),
- * it passes the picture rules on the seeded photographs once the studio has fitted zoom and focus (as the designer does before it judges), and the proof passes. A fixture that stops being so would let a job test pass on an answer
- * the designer refuses.
+ * The recorded answers that stand for a good answer in the job tests
+ * (src/test/resources/layout-answers/good-<family>-golden.json), each proved here: it is a plan the studio reads, it is
+ * not the studio's own design of its family, it keeps to the concept that the seeded campaign asks of that family (and
+ * to the other grounds that a family is asked for in the job tests, [servedGrounds]), it passes the picture rules on
+ * the seeded photographs once the studio has fitted zoom and focus (as the designer does before it judges), and the
+ * proof passes. A fixture that stops being so would let a job test pass on an answer the designer refuses.
  */
 @Tag("slow")
 class LayoutGoldenAnswersTest {
     @TempDir
     lateinit var dir: Path
 
-    /** The fixture and the concept it answers: the family of its name, except the arch concept for the one with the wide text area. */
+    /**
+     * The fixture and the concept it answers: the family of its name, except the arch concept for the one with the wide
+     * text area.
+     */
     private val fixtures = listOf(
-        "good-arch-golden" to "arch", "good-diagonal-golden" to "diagonal", "good-orbit-golden" to "orbit", "good-fullbleed-golden" to "fullbleed",
-        "good-arch-wide-text-golden" to "arch", "good-diagonal-wide-text-golden" to "diagonal",
+        "good-arch-golden" to "arch",
+        "good-diagonal-golden" to "diagonal",
+        "good-orbit-golden" to "orbit",
+        "good-fullbleed-golden" to "fullbleed",
+        "good-arch-wide-text-golden" to "arch",
+        "good-diagonal-wide-text-golden" to "diagonal"
     )
 
-    /** The grounds each fixture has, besides the one its concept asks of it in the first request: the job tests answer a request of any round with the fixture of its family. */
+    /**
+     * The grounds each fixture has, besides the one its concept asks of it in the first request: the job tests answer a
+     * request of any round with the fixture of its family.
+     */
     private val servedGrounds = mapOf(
-        "arch" to listOf(PlanGround.WINDOWED, PlanGround.FLAT), "diagonal" to listOf(PlanGround.SPLIT, PlanGround.FLAT),
-        "orbit" to listOf(PlanGround.FLAT, PlanGround.WINDOWED), "fullbleed" to listOf(PlanGround.SPLIT, PlanGround.FADED, PlanGround.TINTED),
+        "arch" to listOf(PlanGround.WINDOWED, PlanGround.FLAT),
+        "diagonal" to listOf(PlanGround.SPLIT, PlanGround.FLAT),
+        "orbit" to listOf(PlanGround.FLAT, PlanGround.WINDOWED),
+        "fullbleed" to listOf(PlanGround.SPLIT, PlanGround.FADED, PlanGround.TINTED)
     )
 
     @Test
@@ -60,23 +74,48 @@ class LayoutGoldenAnswersTest {
             val accepted = (acceptPlan(text, "golden-$name") as? PlanOk)?.value ?: error("$name is not a plan the studio reads")
             val family = planTypeWord(accepted.plan.type)
             assertEquals(conceptFamily, family, name)
-            assertNotEquals(planDigest(builtInPlan(family)!!), planDigest(accepted.plan), "$name is the studio's own $family design")
+            assertNotEquals(
+                planDigest(builtInPlan(family)!!),
+                planDigest(accepted.plan),
+                "$name is the studio's own $family design"
+            )
             val concept = concepts.single { planTypeWord(it.family) == conceptFamily }
             assertEquals(emptyList(), conceptProblems(accepted.plan, concept), name)
             assertEquals(emptyList(), directionProblems(accepted.plan, concept), name)
-            // The fixture answers any request that asks its family for one of these grounds (the ground a family is asked for depends on the kind of photograph and on the round).
-            for (ground in servedGrounds.getValue(family)) assertEquals(emptyList(), directionProblems(accepted.plan, concept.copy(ground = ground)), "$name: ${ground.word}")
-            // The designer sets zoom and focus of a pack shot's window before it judges the picture, and proves and stores the fitted plan: so the fixture is judged fitted.
+            // The fixture answers any request that asks its family for one of these grounds (the ground a family is
+            // asked for depends on the kind of photograph and on the round).
+            for (ground in servedGrounds.getValue(family)) assertEquals(
+                emptyList(),
+                directionProblems(accepted.plan, concept.copy(ground = ground)),
+                "$name: ${ground.word}"
+            )
+            // The designer sets zoom and focus of a pack shot's window before it judges the picture, and proves and
+            // stores the fitted plan: so the fixture is judged fitted.
             val proofOf = context.proof
             val fitted = fitPlan(accepted, formats, context.marketContent, proofOf.tokens, proofOf.fonts, look.labelled).accepted
-            assertEquals(emptyList(), pictureProblems(fitted.template, formats, context.marketContent, proofOf.tokens, proofOf.fonts, look.labelled), name)
+            assertEquals(
+                emptyList(),
+                pictureProblems(
+                    fitted.template,
+                    formats,
+                    context.marketContent,
+                    proofOf.tokens,
+                    proofOf.fonts,
+                    look.labelled
+                ),
+                name
+            )
             val proof = app.layoutLibrary.prove(fitted, context)
             assertTrue(proof.passed, "$name: " + proof.problems)
             leftOut[name] = proof.dropped
         }
-        // DesignStageTest answers the diagonal candidate with the wide-text diagonal so that a candidate other than the first is the one adopted: it must leave out fewer
-        // than the arch (candidate 1) and than every other answer a candidate is given there.
+        // DesignStageTest answers the diagonal candidate with the wide-text diagonal so that a candidate other than the
+        // first is the one adopted: it must leave out fewer than the arch (candidate 1) and than every other answer a
+        // candidate is given there.
         val wide = leftOut.getValue("good-diagonal-wide-text-golden")
-        for (name in listOf("good-arch-golden", "good-diagonal-golden", "good-orbit-golden")) assertTrue(wide < leftOut.getValue(name), "the wide-text diagonal leaves out $wide, $name leaves out " + leftOut.getValue(name))
+        for (name in listOf("good-arch-golden", "good-diagonal-golden", "good-orbit-golden")) assertTrue(
+            wide < leftOut.getValue(name),
+            "the wide-text diagonal leaves out $wide, $name leaves out " + leftOut.getValue(name)
+        )
     }
 }

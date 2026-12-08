@@ -10,13 +10,16 @@ data class Box(
     val height: Double
 )
 
-/** What the renderer measured for one layer. Serialised: the browser receives it to place selection handles and the text caret. */
+/**
+ * What the renderer measured for one layer. Serialised: the browser receives it to place selection handles and the text
+ * caret.
+ */
 @Serializable
 data class LayerMetrics(
     val id: String,
     val bounds: Box, // what is actually drawn, unrotated, artboard px; may exceed the layer box
     val sprite: Box, // region the sprite image covers: bounds union box, rounded out to whole pixels
-    val text: TextMetrics? = null, // text, cta and badge layers
+    val text: TextMetrics? = null // text, cta and badge layers
 )
 
 @Serializable
@@ -28,5 +31,5 @@ data class TextMetrics(
     val lineWidths: List<Double>,
     val overflow: Boolean, // more lines than allowed, or taller than the box
     val missingGlyphs: Boolean, // the font cannot draw some character (Font.canDisplayUpTo != -1)
-    val fontFallback: Boolean, // the requested family was not registered; Inter was used
+    val fontFallback: Boolean // the requested family was not registered; Inter was used
 )

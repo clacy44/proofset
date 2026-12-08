@@ -4,8 +4,8 @@ import java.awt.image.BufferedImage
 import java.util.Random
 
 /**
- * Up to [k] representative colours of [image] as "#RRGGBB", most common first: k-means on at most 20000 evenly spaced opaque
- * pixels (alpha at least 128). It is deterministic: the same picture always gives the same colours.
+ * Up to [k] representative colours of [image] as "#RRGGBB", most common first: k-means on at most 20000 evenly spaced
+ * opaque pixels (alpha at least 128). It is deterministic: the same picture always gives the same colours.
  */
 fun suggestPalette(image: BufferedImage, k: Int = 5): List<String> {
     val total = image.width.toLong() * image.height
@@ -50,7 +50,11 @@ fun suggestPalette(image: BufferedImage, k: Int = 5): List<String> {
         for (c in centers.indices) if (sizes[c] > 0) for (channel in 0..2) centers[c][channel] = sums[c][channel] / sizes[c]
     }
     return centers.indices.filter { sizes[it] > 0 }.sortedByDescending { sizes[it] }.map { c ->
-        "#%02X%02X%02X".format(centers[c][0].toInt().coerceIn(0, 255), centers[c][1].toInt().coerceIn(0, 255), centers[c][2].toInt().coerceIn(0, 255))
+        "#%02X%02X%02X".format(
+            centers[c][0].toInt().coerceIn(0, 255),
+            centers[c][1].toInt().coerceIn(0, 255),
+            centers[c][2].toInt().coerceIn(0, 255)
+        )
     }
 }
 

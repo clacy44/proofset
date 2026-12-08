@@ -40,7 +40,10 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
-/** A job holds one key from the moment it is accepted, and a key changed or removed while studios build and run never ends in an exception that is not a refusal. */
+/**
+ * A job holds one key from the moment it is accepted, and a key changed or removed while studios build and run never
+ * ends in an exception that is not a refusal.
+ */
 @Tag("slow")
 class KeyChangeDuringJobTest {
     @TempDir
@@ -48,7 +51,10 @@ class KeyChangeDuringJobTest {
 
     private fun key(provider: String, value: String) = """{"key":"$value"}"""
 
-    /** A studio over the real renderer and the examples, whose Gemini key is saved to its own settings file, whose writer waits for [gate] and whose factories record their key. */
+    /**
+     * A studio over the real renderer and the examples, whose Gemini key is saved to its own settings file, whose
+     * writer waits for [gate] and whose factories record their key.
+     */
     private fun studioWithWriter(gate: CompletableDeferred<Unit>, picture: (GeneratorName) -> Unit = {}): KeyedStudio {
         val scripted = ScriptedGemini { _, input, _ ->
             gate.await()
@@ -57,7 +63,7 @@ class KeyChangeDuringJobTest {
         return keyedStudio(
             dir, settingsFile = settingsFileWith(dir.resolve("settings/.env"), "GEMINI_API_KEY=$KEY_ONE\n"), renderer = true, examples = photographExamples,
             generator = { name, _ -> picture(name); if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else FakeGenerator(id = name.flag) },
-            writer = { _, model, thinking -> GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> scripted.send(body) } },
+            writer = { _, model, thinking -> GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> scripted.send(body) } }
         )
     }
 
@@ -72,9 +78,14 @@ class KeyChangeDuringJobTest {
         val body = "{${DESIGN_FORMATS},\"provider\":\"gemini\"}"
         val first = client.startedProduction(GOLDEN, body)
         val recorder = studio.recorder
-        // All four were built when the job was accepted, with the key of that moment (the job is still waiting for its writer's first answer).
+        // All four were built when the job was accepted, with the key of that moment (the job is still waiting for its
+        // writer's first answer).
         assertEquals(listOf(KEY_ONE), recorder.writers)
-        assertEquals(listOf(KEY_ONE), recorder.locators, "the locator is built at acceptance, not inside the running job")
+        assertEquals(
+            listOf(KEY_ONE),
+            recorder.locators,
+            "the locator is built at acceptance, not inside the running job"
+        )
         assertEquals(listOf(KEY_ONE), recorder.lookers, "so is the looker")
         assertEquals(listOf<String?>(KEY_ONE), recorder.generators)
         assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key("gemini", KEY_TWO)).status)
@@ -86,7 +97,9 @@ class KeyChangeDuringJobTest {
         assertEquals(listOf(KEY_ONE), recorder.lookers, "nor a looker")
         assertEquals(listOf<String?>(KEY_ONE), recorder.generators)
         // "auto" would keep the design the first production made; "new" asks the model again.
-        val second = app.awaitJob(client.startedProduction(GOLDEN, "{${DESIGN_FORMATS},\"provider\":\"gemini\",\"design\":\"new\"}"))
+        val second = app.awaitJob(
+            client.startedProduction(GOLDEN, "{${DESIGN_FORMATS},\"provider\":\"gemini\",\"design\":\"new\"}")
+        )
         assertEquals(JobStatus.SUCCEEDED, second.status, second.error)
         assertEquals(listOf(KEY_ONE, KEY_TWO), recorder.writers)
         assertEquals(listOf(KEY_ONE, KEY_TWO), recorder.locators)
@@ -98,8 +111,10 @@ class KeyChangeDuringJobTest {
     fun `a hero generation whose generator waits keeps the key it was accepted with while a new key is saved, and the next one gets the new key`() = testApplication {
         val gate = CompletableDeferred<Unit>()
         val studio = keyedStudio(
-            dir, settingsFile = settingsFileWith(dir.resolve("settings/.env"), "GEMINI_API_KEY=$KEY_ONE\n"), renderer = true,
-            generator = { name, _ -> FakeGenerator(id = name.flag, onCall = { gate.await() }) },
+            dir,
+            settingsFile = settingsFileWith(dir.resolve("settings/.env"), "GEMINI_API_KEY=$KEY_ONE\n"),
+            renderer = true,
+            generator = { name, _ -> FakeGenerator(id = name.flag, onCall = { gate.await() }) }
         )
         val app = studio.app
         seedIfNeeded(app)
@@ -121,7 +136,13 @@ class KeyChangeDuringJobTest {
 
     @Test
     fun `a key removed after its check is a 409 provider_unavailable from every build, never another exception`() = testApplication {
-        val studio = keyedStudio(dir, settingsFile = settingsFileWith(dir.resolve("settings/.env"), "GEMINI_API_KEY=$KEY_ONE\nOPENAI_API_KEY=$KEY_TWO\n"))
+        val studio = keyedStudio(
+            dir,
+            settingsFile = settingsFileWith(
+                dir.resolve("settings/.env"),
+                "GEMINI_API_KEY=$KEY_ONE\nOPENAI_API_KEY=$KEY_TWO\n"
+            )
+        )
         val app = studio.app
         application { studioModule(app) }
         assertEquals(HttpStatusCode.OK, client.delete("/api/settings/keys/gemini").status)
@@ -133,7 +154,10 @@ class KeyChangeDuringJobTest {
             assertEquals("provider_unavailable", refusal.code)
             assertEquals(note, refusal.message)
         }
-        assertEquals("Not available: add an OpenAI key in Settings.", assertFailsWith<ApiException> { app.generatorFor(GeneratorName.OPENAI) }.message)
+        assertEquals(
+            "Not available: add an OpenAI key in Settings.",
+            assertFailsWith<ApiException> { app.generatorFor(GeneratorName.OPENAI) }.message
+        )
         assertNull(app.subjectLocatorFor())
         assertNull(app.designLookerFor())
         assertEquals(emptyList(), studio.recorder.all(), "nothing was built")

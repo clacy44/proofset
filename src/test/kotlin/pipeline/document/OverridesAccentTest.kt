@@ -9,7 +9,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The accent of a headline follows the rules that every other property follows when a document is made again: by name, in the same design and in a switch. */
+/**
+ * The accent of a headline follows the rules that every other property follows when a document is made again: by name,
+ * in the same design and in a switch.
+ */
 class OverridesAccentTest {
     private val artboard = Artboard(340, 480, "#FFFFFF", Insets(0.0, 0.0, 0.0, 0.0))
     private val red = TextAccent(AccentLine.LAST, "#FF0000")
@@ -21,12 +24,29 @@ class OverridesAccentTest {
         accent: TextAccent? = null,
         overrides: Set<String> = emptySet()
     ) = TextLayer(
-        id = "headline", name = "headline", slot = "headline", x = 20.0, y = 20.0, width = 300.0, height = 420.0, text = text,
-        font = FontRef("Inter", 800), fontSize = 64.0, color = "#000000", accent = accent, overrides = overrides,
+        id = "headline",
+        name = "headline",
+        slot = "headline",
+        x = 20.0,
+        y = 20.0,
+        width = 300.0,
+        height = 420.0,
+        text = text,
+        font = FontRef("Inter", 800),
+        fontSize = 64.0,
+        color = "#000000",
+        accent = accent,
+        overrides = overrides
     )
 
     private fun document(templateId: String, layer: TextLayer, removed: Set<String> = emptySet()) =
-        CreativeDocument(artboard = artboard, layers = listOf(layer), origin = origin(templateId), removedSlots = removed, revision = 2)
+        CreativeDocument(
+            artboard = artboard,
+            layers = listOf(layer),
+            origin = origin(templateId),
+            removedSlots = removed,
+            revision = 2
+        )
 
     private fun CreativeDocument.headline() = layers.single { it.id == "headline" } as TextLayer
 
@@ -66,7 +86,10 @@ class OverridesAccentTest {
     @Test
     fun `a person's accent is recorded as an override and kept by the same design, and a recolour is the same`() {
         val saved = document("design-a", headline())
-        val tracked = trackOverrides(saved, saved.copy(layers = listOf(headline(accent = TextAccent(AccentLine.FIRST, "brand:accent")))))
+        val tracked = trackOverrides(
+            saved,
+            saved.copy(layers = listOf(headline(accent = TextAccent(AccentLine.FIRST, "brand:accent"))))
+        )
         assertTrue("accent" in tracked.headline().overrides)
         val merged = mergeRebuild(document("design-a", headline()), tracked)
         assertEquals(TextAccent(AccentLine.FIRST, "brand:accent"), merged.headline().accent)
@@ -74,7 +97,10 @@ class OverridesAccentTest {
 
     @Test
     fun `a switch to another design takes that design's accent choice and keeps the words, in both directions`() {
-        val current = document("design-a", headline(text = "Edited words", accent = red, overrides = setOf("text", "accent")))
+        val current = document(
+            "design-a",
+            headline(text = "Edited words", accent = red, overrides = setOf("text", "accent"))
+        )
         val toPlain = mergeRebuild(document("design-b", headline()), current)
         assertNull(toPlain.headline().accent)
         assertEquals("Edited words", toPlain.headline().text)
@@ -89,7 +115,10 @@ class OverridesAccentTest {
         val removed = document("design-a", headline(overrides = setOf("accent")))
         val kept = mergeRebuild(document("design-b", headline(accent = red)), removed, keepAll = true)
         assertNull(kept.headline().accent)
-        val own = document("design-a", headline(accent = TextAccent(AccentLine.FIRST, "#00AA00"), overrides = setOf("accent")))
+        val own = document(
+            "design-a",
+            headline(accent = TextAccent(AccentLine.FIRST, "#00AA00"), overrides = setOf("accent"))
+        )
         val carried = mergeRebuild(document("design-b", headline(accent = red)), own, keepAll = true)
         assertEquals(TextAccent(AccentLine.FIRST, "#00AA00"), carried.headline().accent)
         val dropped = mergeRebuild(document("design-b", headline(accent = red)), removed)

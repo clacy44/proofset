@@ -8,8 +8,9 @@ class LengthException(message: String) : IllegalArgumentException(message)
 enum class LengthUnit { W, H, U, PX }
 
 /**
- * The largest a term of a length may be before the template check refuses it, in the term's own unit. The built-in templates reach 1.6 of
- * w, 1.16 of h, 1.25 of u and 84 px; these are about three times that for w, h and u and 24 times it for px (half the longest artboard side).
+ * The largest a term of a length may be before the template check refuses it, in the term's own unit. The built-in
+ * templates reach 1.6 of w, 1.16 of h, 1.25 of u and 84 px; these are about three times that for w, h and u and 24
+ * times it for px (half the longest artboard side).
  */
 const val MAX_RELATIVE_TERM = 5.0
 const val MAX_PIXEL_TERM = 2048.0
@@ -36,7 +37,8 @@ data class Length(val terms: List<LengthTerm>) {
     }
 }
 
-// term := number unit, number := -?\d+(\.\d+)?, unit := w | h | u | px; the sign sits against the digits, spaces separate tokens.
+// term := number unit, number := -?\d+(\.\d+)?, unit := w | h | u | px; the sign sits against the digits, spaces
+// separate tokens.
 private val termPattern = Regex("(-?\\d+(?:\\.\\d+)?)\\s*(px|w|h|u)")
 
 /**
@@ -71,7 +73,8 @@ fun parseLength(text: String): Length {
             else -> LengthUnit.PX
         }
         val value = sign * match.groupValues[1].toDouble()
-        // A text of 400 digits is a valid number to the grammar and Infinity to a Double; a template may not carry it into the layout.
+        // A text of 400 digits is a valid number to the grammar and Infinity to a Double; a template may not carry it
+        // into the layout.
         if (!value.isFinite()) throw bad(text, "the number at position ${match.range.first + 1} is not finite")
         terms += LengthTerm(value, unit)
         pos = match.range.last + 1
@@ -83,7 +86,10 @@ fun parseLength(text: String): Length {
 /** Parses and evaluates in one step; see [parseLength] and [Length.evaluate]. */
 fun evaluateLength(text: String, width: Double, height: Double): Double = parseLength(text).evaluate(width, height)
 
-/** The problem with a length expression as a sentence, or null when it is valid: it follows the grammar and no term is beyond the bound of its unit. */
+/**
+ * The problem with a length expression as a sentence, or null when it is valid: it follows the grammar and no term is
+ * beyond the bound of its unit.
+ */
 fun lengthProblem(text: String): String? =
     try {
         parseLength(text).terms.firstOrNull { abs(it.value) > limitOf(it.unit) }?.let {
@@ -95,7 +101,10 @@ fun lengthProblem(text: String): String? =
 
 private fun limitOf(unit: LengthUnit) = if (unit == LengthUnit.PX) MAX_PIXEL_TERM else MAX_RELATIVE_TERM
 
-/** The text of a length as a message shows it: a long one is cut, so that a text of hundreds of digits does not fill a sentence. */
+/**
+ * The text of a length as a message shows it: a long one is cut, so that a text of hundreds of digits does not fill a
+ * sentence.
+ */
 private fun shown(text: String) = if (text.length > MAX_SHOWN) text.take(MAX_SHOWN) + "..." else text
 
 private const val MAX_SHOWN = 40

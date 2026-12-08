@@ -19,8 +19,9 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * The request that follows a refusal, built from a small fixed first request so that the prompt of the direction slice cannot change it (src/test/resources/layout-prompts/repair-by-shape.txt),
- * and the three rules that decide what it says: which faults are told, which shapes are kept, and what an answer may not change in them.
+ * The request that follows a refusal, built from a small fixed first request so that the prompt of the direction slice
+ * cannot change it (src/test/resources/layout-prompts/repair-by-shape.txt), and the three rules that decide what it
+ * says: which faults are told, which shapes are kept, and what an answer may not change in them.
  */
 class RepairBriefTest {
     private fun golden(): String =
@@ -28,13 +29,20 @@ class RepairBriefTest {
 
     private fun fault(shape: AspectClass?, sentence: String) = Fault(shape, sentence)
 
-    /** The fixed request of the golden file: two corrections, three kept shapes, five faults in tall (four are told) and two in portrait, with the pieces the picture rules add. */
+    /**
+     * The fixed request of the golden file: two corrections, three kept shapes, five faults in tall (four are told) and
+     * two in portrait, with the pieces the picture rules add.
+     */
     private fun fixed() = RepairBrief(
         first = "FIRST REQUEST (fixed text for this test): make a layout plan for the campaign.",
         plan = "{\"name\":\"Fixed plan\",\"layouts\":\"the whole plan, as the studio corrected it\"}",
         mends = listOf(
-            Mend(AspectClass.TALL, MendKind.DECOR_OVER_PICTURE, "panel 4 now lies behind the picture, so it no longer covers the product."),
-            Mend(null, MendKind.NAME, "The name was cut to 32 characters at a word."),
+            Mend(
+                AspectClass.TALL,
+                MendKind.DECOR_OVER_PICTURE,
+                "panel 4 now lies behind the picture, so it no longer covers the product."
+            ),
+            Mend(null, MendKind.NAME, "The name was cut to 32 characters at a word.")
         ),
         kept = setOf(AspectClass.SKYSCRAPER, AspectClass.SQUARE, AspectClass.LANDSCAPE),
         faults = listOf(
@@ -43,15 +51,21 @@ class RepairBriefTest {
             fault(AspectClass.PORTRAIT, "portrait picture: opaque panels over it cover 60 percent of it; keep that to 50 or less"),
             fault(AspectClass.TALL, "Vertical story 1080\u00D71920 (tall, en and es-MX, campaign and limit copy): copy too close: cta and legal are 6.4 px apart"),
             fault(AspectClass.TALL, "tall legal area: it is 3 wide and 1 high; use at least 4 wide and 1 high"),
-            fault(AspectClass.PORTRAIT, "Portrait social 1080\u00D71350 (portrait, en, campaign copy): headline: the text does not fit its box"),
-            fault(AspectClass.TALL, "tall button: its colour, accent, is the colour it sits on; use the other colour"),
+            fault(
+                AspectClass.PORTRAIT,
+                "Portrait social 1080\u00D71350 (portrait, en, campaign copy): headline: the text does not fit its box"
+            ),
+            fault(AspectClass.TALL, "tall button: its colour, accent, is the colour it sits on; use the other colour")
         ),
         fitted = listOf("tall", "portrait"),
         windows = listOf(
             "tall: the smallest window that draws the product at the size floor in every size is 4 by 5 cells",
-            "portrait: the smallest window that draws the product at the size floor in every size is 5 by 5 cells",
+            "portrait: the smallest window that draws the product at the size floor in every size is 5 by 5 cells"
         ),
-        ranges = listOf("tall: width over height from 0.6 to 1.4 for every product", "portrait: width over height from 0.7 to 1.5 for every product"),
+        ranges = listOf(
+            "tall: width over height from 0.6 to 1.4 for every product",
+            "portrait: width over height from 0.7 to 1.5 for every product"
+        )
     )
 
     @Test
@@ -66,8 +80,13 @@ class RepairBriefTest {
         assertEquals(MAX_FAULTS_IN_BRIEF, shown.size)
         assertTrue(planShapes.all { shape -> shown.any { it.shape == shape } }, "every shape that failed is named")
         for (shape in planShapes) assertTrue(shown.count { it.shape == shape } <= MAX_FAULTS_PER_SHAPE, shape.word)
-        assertEquals(shown.map { it.sentence }.distinct(), shown.map { it.sentence }, "a sentence that came twice is told once")
-        // Under the cap of twelve the rounds give the first of every shape, then the second of every shape, then the third for the first two.
+        assertEquals(
+            shown.map { it.sentence }.distinct(),
+            shown.map { it.sentence },
+            "a sentence that came twice is told once"
+        )
+        // Under the cap of twelve the rounds give the first of every shape, then the second of every shape, then the
+        // third for the first two.
         assertEquals(listOf(3, 3, 2, 2, 2), planShapes.map { shape -> shown.count { it.shape == shape } })
         val text = RepairBrief("first", "{}", emptyList(), emptySet(), faults).text()
         assertTrue("Faults beyond these are left out of the list" in text, text)
@@ -76,7 +95,13 @@ class RepairBriefTest {
 
     @Test
     fun `a request that keeps nothing says rewrite these shapes and asks for the whole corrected plan, and one that keeps shapes names them and what is kept besides`() {
-        val none = RepairBrief("first", "{}", emptyList(), emptySet(), listOf(fault(AspectClass.TALL, "tall text area: it is too small"))).text()
+        val none = RepairBrief(
+            "first",
+            "{}",
+            emptyList(),
+            emptySet(),
+            listOf(fault(AspectClass.TALL, "tall text area: it is too small"))
+        ).text()
         assertTrue("\nRewrite these shapes:\ntall\n1. tall text area: it is too small\n" in none, none)
         assertTrue(none.endsWith("Return the whole corrected plan as JSON only."), none)
         assertFalse("kept" in none, none)
@@ -91,8 +116,15 @@ class RepairBriefTest {
     @Test
     fun `the faults of the plan as a whole come first under their own heading, and the shapes follow in the order of the plan`() {
         val text = RepairBrief(
-            "first", "{}", emptyList(), emptySet(),
-            listOf(fault(AspectClass.SQUARE, "square a"), fault(null, "type: is arch"), fault(AspectClass.TALL, "tall b")),
+            "first",
+            "{}",
+            emptyList(),
+            emptySet(),
+            listOf(
+                fault(AspectClass.SQUARE, "square a"),
+                fault(null, "type: is arch"),
+                fault(AspectClass.TALL, "tall b")
+            )
         ).text()
         assertTrue("\nplan\n1. type: is arch\ntall\n1. tall b\nsquare\n1. square a\n" in text, text)
     }
@@ -112,7 +144,7 @@ class RepairBriefTest {
             "first\n\nYour previous answer:\n{}\n\nIt passed every check, and was then looked at as finished pictures; these faults were seen:\n1. tall picture: x\n" +
                 "The studio set zoom and focus of the photograph in tall; change the windows, not zoom or focus.\n" +
                 "Mend only these faults, in the tall shape; write every other shape exactly as it is in your previous answer.\nReturn the whole corrected plan as JSON only.",
-            look,
+            look
         )
     }
 
@@ -129,7 +161,7 @@ class RepairBriefTest {
         assertEquals(emptySet(), keptShapes(faults + fault(null, "type: is arch; this candidate's family is orbit"), compiled = true), "every shape was judged against the wrong family")
         assertEquals(
             setOf(AspectClass.SKYSCRAPER, AspectClass.SQUARE, AspectClass.LANDSCAPE),
-            keptShapes(faults + fault(null, "name: has 2 characters; use 3 to 32 letters"), compiled = true), "a name is the model's to mend and changes no shape",
+            keptShapes(faults + fault(null, "name: has 2 characters; use 3 to 32 letters"), compiled = true), "a name is the model's to mend and changes no shape"
         )
         assertEquals(planShapes.toSet(), keptShapes(emptyList(), compiled = true))
     }
@@ -137,14 +169,21 @@ class RepairBriefTest {
     @Test
     fun `a sentence is filed under the shape it begins with, and a sentence that begins with none is the plan's`() {
         assertEquals(
-        AspectClass.TALL,
-        shapeOfSentence("tall text area: panel 3 crosses it")
-    )
-        assertEquals(AspectClass.SQUARE, shapeOfSentence("square panel 1 (Square social 1080x1080): it covers 8% of product 1"))
+            AspectClass.TALL,
+            shapeOfSentence("tall text area: panel 3 crosses it")
+        )
+        assertEquals(
+            AspectClass.SQUARE,
+            shapeOfSentence("square panel 1 (Square social 1080x1080): it covers 8% of product 1")
+        )
         assertEquals(AspectClass.SKYSCRAPER, shapeOfSentence("skyscraper: x"))
         assertEquals(null, shapeOfSentence("type: is \"arch\""))
         assertEquals(null, shapeOfSentence("name: has 2 characters"))
-        assertEquals(null, shapeOfSentence("Square social 1080\u00D71080 (square, en, campaign copy): legal: x"), "a proof sentence is filed by the proof, with its size")
+        assertEquals(
+            null,
+            shapeOfSentence("Square social 1080\u00D71080 (square, en, campaign copy): legal: x"),
+            "a proof sentence is filed by the proof, with its size"
+        )
         assertEquals(null, shapeOfSentence("tallest: x"))
     }
 
@@ -155,13 +194,24 @@ class RepairBriefTest {
         val portrait = arch.layouts.portrait
         val tooSmall = portrait.copy(legal = portrait.legal.copy(area = portrait.legal.area.copy(w = 1, h = 1)))
         val plan = arch.copy(layouts = arch.layouts.copy(tall = badNumber, portrait = tooSmall))
-        // checkPlan stops after the numbers when any is wrong: it names the tall shape's number and not the portrait's area.
+        // checkPlan stops after the numbers when any is wrong: it names the tall shape's number and not the portrait's
+        // area.
         assertTrue(checkPlan(plan).none { it.startsWith("portrait ") }, checkPlan(plan).toString())
         val faults = rulesFaults(plan)
-        assertTrue(faults.any { it.shape == AspectClass.TALL && "text area" in it.sentence }, faults.map { it.sentence }.toString())
-        assertTrue(faults.any { it.shape == AspectClass.PORTRAIT && "legal area" in it.sentence }, faults.map { it.sentence }.toString())
+        assertTrue(
+            faults.any { it.shape == AspectClass.TALL && "text area" in it.sentence },
+            faults.map { it.sentence }.toString()
+        )
+        assertTrue(
+            faults.any { it.shape == AspectClass.PORTRAIT && "legal area" in it.sentence },
+            faults.map { it.sentence }.toString()
+        )
         assertTrue(faults.all { it.shape == shapeOfSentence(it.sentence) })
-        assertEquals(checkPlan(plan).toSet() - faults.map { it.sentence }.toSet(), emptySet(), "nothing the whole plan's check says is lost")
+        assertEquals(
+            checkPlan(plan).toSet() - faults.map { it.sentence }.toSet(),
+            emptySet(),
+            "nothing the whole plan's check says is lost"
+        )
         assertEquals(emptyList(), rulesFaults(arch), "a plan that passes has no fault")
     }
 
@@ -177,17 +227,35 @@ class RepairBriefTest {
     @Test
     fun `the shapes that are kept are the previous plan's, byte for byte, and so are its family, its type set and its headline accent, whatever the answer changed`() {
         val previous = arch.copy(headlineAccent = HeadlineAccent.FIRST_LINE, typeSet = TypeSet.POSTER)
-        // The next answer changes square and tall (the tall one is to be mended), the family, the type set, the accent and the name.
-        val answer = diagonal.copy(name = "Next Name", idea = "Next idea", headlineAccent = HeadlineAccent.NONE, typeSet = TypeSet.CAPS)
+        // The next answer changes square and tall (the tall one is to be mended), the family, the type set, the accent
+        // and the name.
+        val answer = diagonal.copy(
+            name = "Next Name",
+            idea = "Next idea",
+            headlineAccent = HeadlineAccent.NONE,
+            typeSet = TypeSet.CAPS
+        )
         val kept = setOf(AspectClass.SKYSCRAPER, AspectClass.SQUARE, AspectClass.LANDSCAPE)
         val merged = keepShapes(previous, answer, kept)
-        for (shape in kept) assertEquals(encodeShape(checkNotNull(previous.layouts[shape])), encodeShape(checkNotNull(merged.layouts[shape])), shape.word)
-        for (shape in planShapes - kept) assertEquals(encodeShape(checkNotNull(answer.layouts[shape])), encodeShape(checkNotNull(merged.layouts[shape])), shape.word)
+        for (shape in kept) assertEquals(
+            encodeShape(checkNotNull(previous.layouts[shape])),
+            encodeShape(checkNotNull(merged.layouts[shape])),
+            shape.word
+        )
+        for (shape in planShapes - kept) assertEquals(
+            encodeShape(checkNotNull(answer.layouts[shape])),
+            encodeShape(checkNotNull(merged.layouts[shape])),
+            shape.word
+        )
         assertEquals(PlanType.ARCH, merged.type)
         assertEquals(TypeSet.POSTER, merged.typeSet)
         assertEquals(HeadlineAccent.FIRST_LINE, merged.headlineAccent)
         assertEquals("Next Name", merged.name)
         assertEquals("Next idea", merged.idea)
-        assertNotEquals(encodeShape(arch.layouts.tall), encodeShape(diagonal.layouts.tall), "the two plans differ, or this test shows nothing")
+        assertNotEquals(
+            encodeShape(arch.layouts.tall),
+            encodeShape(diagonal.layouts.tall),
+            "the two plans differ, or this test shows nothing"
+        )
     }
 }

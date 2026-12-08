@@ -15,7 +15,13 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 private fun build(template: String, formatId: String, content: CreativeContent, brand: ExampleBrand) =
-    buildDocument(builtInTemplate(template)!!, builtInFormats().single { it.id == formatId }, content, brand.tokens, exampleFonts)
+    buildDocument(
+        builtInTemplate(template)!!,
+        builtInFormats().single { it.id == formatId },
+        content,
+        brand.tokens,
+        exampleFonts
+    )
 
 /** The invariants the old ComposerTest held for the one composition, held here for every template and format (E.5). */
 @Tag("slow")
@@ -54,7 +60,12 @@ class LayoutEngineTest {
         }
         val x0 = corners.minOf { it.first }
         val y0 = corners.minOf { it.second }
-        return io.github.clacy44.creative.pipeline.render.Box(x0, y0, corners.maxOf { it.first } - x0, corners.maxOf { it.second } - y0)
+        return io.github.clacy44.creative.pipeline.render.Box(
+            x0,
+            y0,
+            corners.maxOf { it.first } - x0,
+            corners.maxOf { it.second } - y0
+        )
     }
 
     @Test
@@ -67,7 +78,10 @@ class LayoutEngineTest {
             assertTrue(logo.y >= story.height * 0.14, "${template.id} ${brand.id}: logo at ${logo.y}")
             doc.layers.filter { it is TextLayer || it is CtaLayer }.forEach {
                 val b = rendered.metrics.getValue(it.id).bounds
-                assertTrue(b.y + b.height <= story.height * 0.80 + 1.0, "${template.id} ${brand.id} ${it.id}: ends at ${b.y + b.height}")
+                assertTrue(
+                    b.y + b.height <= story.height * 0.80 + 1.0,
+                    "${template.id} ${brand.id} ${it.id}: ends at ${b.y + b.height}"
+                )
             }
         }
     }
@@ -78,8 +92,13 @@ class LayoutEngineTest {
         val long = "Good mornings start here, with golden pancakes for the whole family every weekend"
         for (template in templates) for (formatId in listOf("social-square", "social-portrait", "half-page")) {
             val base = brand.content(brand.products[0], "en")
-            val short = (build(template.id, formatId, base.copy(headline = "Hi"), brand) as Built).document.layers.single { it.id == "headline" } as TextLayer
-            val longer = (build(template.id, formatId, base.copy(headline = long), brand) as? Built)?.document?.layers?.single { it.id == "headline" } as? TextLayer
+            val short = (build(template.id, formatId, base.copy(headline = "Hi"), brand) as Built)
+                .document.layers
+                .single { it.id == "headline" } as TextLayer
+            val longer = (build(template.id, formatId, base.copy(headline = long), brand) as? Built)
+                ?.document
+                ?.layers
+                ?.single { it.id == "headline" } as? TextLayer
                 ?: continue // a headline this long may fail the format outright, which the next test covers
             assertTrue(longer.height > short.height || (longer.fit?.maxSize ?: longer.fontSize) < (short.fit?.maxSize ?: short.fontSize),
                 "${template.id} $formatId")
@@ -110,7 +129,11 @@ class LayoutEngineTest {
             assertTrue(result is Failed, "${template.id} $formatId: $result")
             val failure = (result as Failed).failure
             assertEquals("legal", failure.slot, "${template.id} $formatId")
-            assertEquals("the layout has no place for the legal line, which the brief marks required", failure.reason, "${template.id} $formatId")
+            assertEquals(
+                "the layout has no place for the legal line, which the brief marks required",
+                failure.reason,
+                "${template.id} $formatId"
+            )
         }
     }
 
@@ -119,13 +142,19 @@ class LayoutEngineTest {
         val brand = larkwell
         for (template in templates) for (formatId in stripFormats) {
             val content = brand.content(brand.products[0], "en").copy(
-                eyebrow = "Summer refresh", subheadline = "Small treats for long summer days.", legal = "Larkwell is a fictional brand.", legalRequired = false,
+                eyebrow = "Summer refresh",
+                subheadline = "Small treats for long summer days.",
+                legal = "Larkwell is a fictional brand.",
+                legalRequired = false
             )
             val doc = (build(template.id, formatId, content, brand) as Built).document
             val left = doc.origin!!.dropped.associate { it.slot to it.reason }
             for (slot in listOf("eyebrow", "subheadline", "legal")) {
                 assertTrue(doc.layers.none { it.slot == slot }, "${template.id} $formatId: $slot is not drawn")
-                assertTrue(left.getValue(slot).startsWith("this layout has no place for "), "${template.id} $formatId: $slot is recorded as left out: ${left[slot]}")
+                assertTrue(
+                    left.getValue(slot).startsWith("this layout has no place for "),
+                    "${template.id} $formatId: $slot is recorded as left out: ${left[slot]}"
+                )
             }
             assertEquals("this layout has no place for the legal line", left.getValue("legal"))
         }
@@ -144,25 +173,33 @@ class LayoutEngineTest {
     @Test
     fun `a badge whose words overflow even at the smallest size is left out as too small for its words`() {
         val brand = larkwell
-        val long = listOf("WWWWWWWWWWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWWWWWWWWWW") // three lines of 24 capital W: within the 24-character rule
+        // three lines of 24 capital W: within the 24-character rule
+        val long = listOf("WWWWWWWWWWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWWWWWWWWWW", "WWWWWWWWWWWWWWWWWWWWWWWW")
         for (template in templates) for (formatId in listOf("billboard", "large-mobile-banner")) {
             val content = brand.content(brand.products[0], "en")
             val tooLong = (build(template.id, formatId, content.copy(badge = long), brand) as Built).document
             assertTrue(tooLong.layers.none { it.slot == "badge" }, "${template.id} ${formatId}: the badge is not drawn")
             assertEquals(
-                "too small for its words", tooLong.origin!!.dropped.single { it.slot == "badge" }.reason, "${template.id} ${formatId}",
+                "too small for its words",
+                tooLong.origin!!.dropped.single { it.slot == "badge" }.reason,
+                "${template.id} ${formatId}"
             )
             // The control: short words in the same place are drawn and nothing is recorded for the badge.
             val short = (build(template.id, formatId, content.copy(badge = listOf("NEW")), brand) as Built).document
             assertTrue(short.layers.any { it.slot == "badge" }, "${template.id} ${formatId}: the short badge is drawn")
-            assertTrue(short.origin!!.dropped.none { it.slot == "badge" }, "${template.id} ${formatId}: ${short.origin!!.dropped}")
+            assertTrue(
+                short.origin!!.dropped.none { it.slot == "badge" },
+                "${template.id} ${formatId}: ${short.origin!!.dropped}"
+            )
         }
     }
 
     @Test
     fun `a slot the content does not have is not recorded as left out, and a slot the class has a place for is drawn`() {
         val brand = larkwell
-        val bare = brand.content(brand.products[0], "en").copy(eyebrow = null, subheadline = null, legal = null, badge = emptyList())
+        val bare = brand
+            .content(brand.products[0], "en")
+            .copy(eyebrow = null, subheadline = null, legal = null, badge = emptyList())
         val strip = (build("arch", "leaderboard", bare, brand) as Built).document
         assertTrue(strip.origin!!.dropped.isEmpty(), "nothing the content lacks is reported: ${strip.origin!!.dropped}")
         val story = (build("arch", "story", brand.content(brand.products[0], "en"), brand) as Built).document
@@ -172,10 +209,18 @@ class LayoutEngineTest {
 
     // ---- why a slot was left out: every drop carries its kind, written where the sentence is written
 
-    /** What the example brands say, plus every optional slot filled and a badge, so that small formats have something to give up. */
-    private fun richContent(brand: ExampleBrand, product: ExampleProduct, locale: String) = brand.content(product, locale).copy(
-        eyebrow = "Summer refresh", subheadline = "Small treats for long summer days.", legal = "Larkwell is a fictional brand.", badge = listOf("NEW"),
-    )
+    /**
+     * What the example brands say, plus every optional slot filled and a badge, so that small formats have something to
+     * give up.
+     */
+    private fun richContent(brand: ExampleBrand, product: ExampleProduct, locale: String) = brand
+        .content(product, locale)
+        .copy(
+            eyebrow = "Summer refresh",
+            subheadline = "Small treats for long summer days.",
+            legal = "Larkwell is a fictional brand.",
+            badge = listOf("NEW")
+        )
 
     @Test
     fun `every slot a built-in template leaves out on a built-in format has a kind, and the legacy mapper agrees with every producer`() {
@@ -192,7 +237,10 @@ class LayoutEngineTest {
         }
         assertTrue(missing.isEmpty(), "drops without a kind:\n" + missing.take(20).joinToString("\n"))
         assertTrue(produced.isNotEmpty(), "the sweep produced no drop at all, so it proves nothing")
-        assertTrue(DropKind.NOT_IN_LAYOUT in produced.values && DropKind.NO_ROOM in produced.values, "both common kinds were produced: $produced")
+        assertTrue(
+            DropKind.NOT_IN_LAYOUT in produced.values && DropKind.NO_ROOM in produced.values,
+            "both common kinds were produced: $produced"
+        )
         // The mapper for documents saved before kinds existed is pinned to what the producers write.
         produced.forEach { (reason, kind) -> assertEquals(kind, legacyDropKind(reason), "legacyDropKind(\"$reason\")") }
     }
@@ -214,7 +262,9 @@ class LayoutEngineTest {
     fun `the strip layout's legal line is not in the layout, and no hero is no hero`() {
         val brand = larkwell
         for (template in templates) for (formatId in stripFormats) {
-            val content = brand.content(brand.products[0], "en").copy(legal = "Larkwell is a fictional brand.", legalRequired = false)
+            val content = brand
+                .content(brand.products[0], "en")
+                .copy(legal = "Larkwell is a fictional brand.", legalRequired = false)
             val dropped = (build(template.id, formatId, content, brand) as Built).document.origin!!.dropped.single { it.slot == "legal" }
             assertEquals(DropKind.NOT_IN_LAYOUT, dropped.kind, "${template.id} $formatId")
         }

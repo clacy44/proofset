@@ -12,8 +12,9 @@ import java.awt.Color
 import java.util.Locale
 
 /**
- * The two colours a tinted photograph can be at its extremes: its tint colour over a black photograph and over a white one. A tinted picture is drawn in greys moved towards the tint
- * by [amount] percent (render/ImageTone.kt), so every point of it lies between these two, and words that read against both read against the whole photograph.
+ * The two colours a tinted photograph can be at its extremes: its tint colour over a black photograph and over a white
+ * one. A tinted picture is drawn in greys moved towards the tint by [amount] percent (render/ImageTone.kt), so every
+ * point of it lies between these two, and words that read against both read against the whole photograph.
  */
 internal fun tintExtremes(tint: Color, amount: Int): Pair<Color, Color> {
     fun at(grey: Int, channel: Int) = (grey * (100 - amount) + channel * amount + 50) / 100
@@ -22,16 +23,21 @@ internal fun tintExtremes(tint: Color, amount: Int): Pair<Color, Color> {
 }
 
 /**
- * Why words laid on a tinted photograph of [doc] cannot be read on it: for every visible text that meets the box of a tinted picture, the words must reach the contrast their size
- * and weight need ([neededContrast]) against the tint over black and against the tint over white, the worst cases of any photograph. A tint that is too light under light words, or too
- * dark under dark ones, or a mid tint under either, is told with the two ratios it has. One sentence for each text and tinted picture.
+ * Why words laid on a tinted photograph of [doc] cannot be read on it: for every visible text that meets the box of a
+ * tinted picture, the words must reach the contrast their size and weight need ([neededContrast]) against the tint over
+ * black and against the tint over white, the worst cases of any photograph. A tint that is too light under light words,
+ * or too dark under dark ones, or a mid tint under either, is told with the two ratios it has. One sentence for each
+ * text and tinted picture.
  */
 internal fun tintGroundProblems(doc: CreativeDocument, ctx: RenderContext): List<String> {
     val pictures = doc.layers.filterIsInstance<ImageLayer>().filter { it.visible && it.tone.mode == ToneMode.TINTED && it.tone.tint != null }
     if (pictures.isEmpty()) return emptyList()
     return doc.layers.filterIsInstance<TextLayer>().filter { it.visible }.flatMap { text ->
         pictures.filter { it.meets(text) }.mapNotNull { picture ->
-            val (overBlack, overWhite) = tintExtremes(resolveColor(checkNotNull(picture.tone.tint), ctx.tokens), picture.tone.amount.coerceIn(0, 100))
+            val (overBlack, overWhite) = tintExtremes(
+                resolveColor(checkNotNull(picture.tone.tint), ctx.tokens),
+                picture.tone.amount.coerceIn(0, 100)
+            )
             val words = resolveColor(text.color, ctx.tokens)
             val needed = neededContrast(text.fontSize, text.font.weight)
             val black = contrastRatio(words, overBlack)

@@ -30,17 +30,23 @@ private class Separation(
 )
 
 /**
- * The picture routes: removing the background of a library picture (POST /api/assets/{assetId}/cutout) and turning a product's one photograph
- * into a product and a backdrop (POST /api/campaigns/{campaignId}/products/{productId}/separate). The source file is never changed; both routes
- * make new assets.
+ * The picture routes: removing the background of a library picture (POST /api/assets/{assetId}/cutout) and turning a
+ * product's one photograph into a product and a backdrop (POST
+ * /api/campaigns/{campaignId}/products/{productId}/separate). The source file is never changed; both routes make new
+ * assets.
  */
 fun Route.pictureRoutes(app: StudioApp) {
     post("/assets/{assetId}/cutout") {
         val source = app.assets.require(call.assetId())
         val made = withContext(Dispatchers.IO) { keyed(app, source) }
         val draft = AssetDraft(
-            name = namedAfter(source.name, " cut-out"), kind = AssetKind.CUTOUT, brandId = source.brandId, campaignId = source.campaignId, productId = source.productId,
-            fileName = fileBase(source) + "-cutout.png", cutout = made.facts,
+            name = namedAfter(source.name, " cut-out"),
+            kind = AssetKind.CUTOUT,
+            brandId = source.brandId,
+            campaignId = source.campaignId,
+            productId = source.productId,
+            fileName = fileBase(source) + "-cutout.png",
+            cutout = made.facts
         )
         val asset = withContext(Dispatchers.IO) { app.assets.create(draft, made.cutoutPicture(), derivedProvenance(source, "Background removed from \"${source.name}\".")) }
         call.respond(HttpStatusCode.Created, asset)
@@ -61,24 +67,40 @@ fun Route.pictureRoutes(app: StudioApp) {
             val made = withContext(Dispatchers.IO) { keyed(app, hero) }
             val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) } ?: throw cannotCutOut(NO_BACKDROP)
             val cutoutDraft = AssetDraft(
-                name = "${product.name} alone".take(MAX_ASSET_NAME), kind = AssetKind.CUTOUT, brandId = campaign.brandId, campaignId = campaign.id, productId = product.id,
-                fileName = fileBase(hero) + "-cutout.png", cutout = made.facts,
+                name = "${product.name} alone".take(MAX_ASSET_NAME),
+                kind = AssetKind.CUTOUT,
+                brandId = campaign.brandId,
+                campaignId = campaign.id,
+                productId = product.id,
+                fileName = fileBase(hero) + "-cutout.png",
+                cutout = made.facts
             )
             val plateDraft = AssetDraft(
-                name = "${product.name} backdrop (from ${hero.name})".take(MAX_ASSET_NAME), kind = AssetKind.BACKGROUND, brandId = campaign.brandId, campaignId = campaign.id,
-                productId = product.id, fileName = fileBase(hero) + "-backdrop." + plate.extension,
+                name = "${product.name} backdrop (from ${hero.name})".take(MAX_ASSET_NAME),
+                kind = AssetKind.BACKGROUND,
+                brandId = campaign.brandId,
+                campaignId = campaign.id,
+                productId = product.id,
+                fileName = fileBase(hero) + "-backdrop." + plate.extension
             )
             var cutout: Asset? = null
             var backdrop: Asset? = null
             try {
                 cutout = withContext(Dispatchers.IO) { app.assets.create(cutoutDraft, made.cutoutPicture(), derivedProvenance(hero, "Background removed from \"${hero.name}\".")) }
                 backdrop = withContext(Dispatchers.IO) {
-                    app.assets.create(plateDraft, plate, derivedProvenance(hero, "The product taken out of \"${hero.name}\"; the ground drawn across the gap."))
+                    app.assets.create(
+                        plateDraft,
+                        plate,
+                        derivedProvenance(
+                            hero,
+                            "The product taken out of \"${hero.name}\"; the ground drawn across the gap."
+                        )
+                    )
                 }
                 before = campaign
                 val saved = campaign.copy(
                     media = campaign.media + (productId to media.copy(productAssetId = cutout.id, backdropAssetId = backdrop.id)),
-                    revision = campaign.revision + 1, updatedAt = nowIso(),
+                    revision = campaign.revision + 1, updatedAt = nowIso()
                 )
                 app.campaigns.write(saved)
                 Separation(saved, SeparatedProduct(cutout, backdrop))
@@ -93,7 +115,10 @@ fun Route.pictureRoutes(app: StudioApp) {
     }
 }
 
-/** Removes the background of the original of [source]; a picture the studio cannot cut out is a 422 with the sentence that says why. */
+/**
+ * Removes the background of the original of [source]; a picture the studio cannot cut out is a 422 with the sentence
+ * that says why.
+ */
 private fun keyed(app: StudioApp, source: Asset): CutOut = when (val outcome = cutOutOriginal(app.assets.readOriginal(source))) {
     is CutOut -> outcome
     is NotCut -> throw cannotCutOut(outcome.sentence)

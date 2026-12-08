@@ -15,12 +15,16 @@ import io.ktor.server.routing.route
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-private fun statusText(status: JobStatus) = studioJson.encodeToJsonElement(JobStatus.serializer(), status).toString().trim('"')
+private fun statusText(status: JobStatus) = studioJson
+    .encodeToJsonElement(JobStatus.serializer(), status)
+    .toString()
+    .trim('"')
 
 /**
- * G.2 jobs: a campaign's job list (without events), one job, its event stream and its cancellation. The stream is text/event-stream:
- * each event is "id: <seq>", "event: <type>", "data: <JobEvent JSON>"; a request with Last-Event-ID gets only the events after that
- * number; a comment line is sent whenever nothing happened for 15 seconds; "event: end" closes it after the job has ended.
+ * G.2 jobs: a campaign's job list (without events), one job, its event stream and its cancellation. The stream is
+ * text/event-stream: each event is "id: <seq>", "event: <type>", "data: <JobEvent JSON>"; a request with Last-Event-ID
+ * gets only the events after that number; a comment line is sent whenever nothing happened for 15 seconds; "event: end"
+ * closes it after the job has ended.
  */
 fun Route.jobRoutes(app: StudioApp) {
     val runner = app.jobRunner
@@ -39,7 +43,8 @@ fun Route.jobRoutes(app: StudioApp) {
         get("/events") {
             val jobId = requireJobId(call.parameters["jobId"])
             if (runner.find(jobId) == null) throw notFound("There is no such job.")
-            // The id of the last event the client holds, as the browser sends it on a reconnect; anything else means "from the start".
+            // The id of the last event the client holds, as the browser sends it on a reconnect; anything else means
+            // "from the start".
             val after = call.request.headers["Last-Event-ID"]?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
             call.response.header("Cache-Control", "no-cache")
             call.response.header("X-Accel-Buffering", "no")
@@ -50,7 +55,9 @@ fun Route.jobRoutes(app: StudioApp) {
                     when (item) {
                         is StreamItem.Event -> write("id: ${item.event.seq}\nevent: ${item.event.type}\ndata: ${studioJson.encodeToString(item.event)}\n\n")
                         StreamItem.KeepAlive -> write(": keep-alive\n\n")
-                        is StreamItem.End -> write("event: end\ndata: ${buildJsonObject { put("status", statusText(item.status)) }}\n\n")
+                        is StreamItem.End -> write(
+                            "event: end\ndata: ${buildJsonObject { put("status", statusText(item.status)) }}\n\n"
+                        )
                     }
                     flush()
                 }

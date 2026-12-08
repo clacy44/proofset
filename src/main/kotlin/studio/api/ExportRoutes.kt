@@ -15,8 +15,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * G.2 exports: start one (a job; 202 with its id), list a campaign's exports newest first, read one record, download its ZIP.
- * The ZIP is found from the record's own file name, which must be a plain name inside the export's folder.
+ * G.2 exports: start one (a job; 202 with its id), list a campaign's exports newest first, read one record, download
+ * its ZIP. The ZIP is found from the record's own file name, which must be a plain name inside the export's folder.
  */
 fun Route.exportRoutes(app: StudioApp) {
     route("/campaigns/{campaignId}/exports") {
@@ -45,7 +45,9 @@ fun Route.exportRoutes(app: StudioApp) {
                 val exportId = requireExportId(call.parameters["exportId"])
                 val record = app.exports.get(campaignId, exportId) ?: throw notFound("There is no such export.")
                 val name = record.zip
-                if (name.isEmpty() || name != Path.of(name).fileName.toString()) throw notFound("There is no ZIP for this export.")
+                if (name.isEmpty() || name != Path.of(name).fileName.toString()) throw notFound(
+                    "There is no ZIP for this export."
+                )
                 val zip = app.workspace.exportDir(campaignId, exportId).resolve(name)
                 if (!Files.isRegularFile(zip)) throw notFound("The ZIP of this export is no longer there.")
                 call.attachment(name)

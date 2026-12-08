@@ -36,14 +36,18 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 
 /**
- * The creative documents of a campaign: matrix, build, read, save, rebuild, delete (B.4, G.2). Every change to a campaign's documents
- * runs under that campaign's lock, so two requests cannot save over each other; reading and drawing take no lock.
- * Anything that changes a campaign hands the same operations to Propagation, which calls [rebuildKeys].
+ * The creative documents of a campaign: matrix, build, read, save, rebuild, delete (B.4, G.2). Every change to a
+ * campaign's documents runs under that campaign's lock, so two requests cannot save over each other; reading and
+ * drawing take no lock. Anything that changes a campaign hands the same operations to Propagation, which calls
+ * [rebuildKeys].
  */
 class DocumentService(private val app: StudioApp) {
     private val documents get() = app.documents
 
-    /** The stored document, or null; a file that cannot be read is a 422 (it was damaged outside the studio), not a crash. */
+    /**
+     * The stored document, or null; a file that cannot be read is a 422 (it was damaged outside the studio), not a
+     * crash.
+     */
     fun readDocument(campaignId: String, key: DocKey): CreativeDocument? = readable(key) { documents.read(campaignId, key) }
 
     /** The stored document with its stamp (revision and hash of its bytes), from one read; null when there is none. */
@@ -52,11 +56,17 @@ class DocumentService(private val app: StudioApp) {
     private fun <T> readable(key: DocKey, read: () -> T): T = try {
         read()
     } catch (e: SerializationException) {
-        throw invalid("The saved creative ${key} cannot be read.", listOf(e.message?.lineSequence()?.first() ?: "unreadable JSON"))
+        throw invalid(
+            "The saved creative ${key} cannot be read.",
+            listOf(e.message?.lineSequence()?.first() ?: "unreadable JSON")
+        )
     } catch (e: UnsafePathException) {
         throw e // a name that cannot be a file name is a bad request (400), not a damaged file
     } catch (e: IllegalArgumentException) {
-        throw invalid("The saved creative ${key} cannot be read.", listOf(e.message?.lineSequence()?.first() ?: "unreadable JSON"))
+        throw invalid(
+            "The saved creative ${key} cannot be read.",
+            listOf(e.message?.lineSequence()?.first() ?: "unreadable JSON")
+        )
     }
 
     fun requireDocument(campaignId: String, key: DocKey): CreativeDocument =
@@ -79,15 +89,20 @@ class DocumentService(private val app: StudioApp) {
         val brand = app.renderContexts.forBrand(c.brandId)
         val ctx = brand.context(key.locale)
         return DocumentView(
-            key.toString(), doc, doc.layers.associate { it.id to measureLayer(it, ctx) }, brand.seal, brand.meta.instance,
-            notShown = notShownOf(doc), restored = restored,
+            key.toString(),
+            doc,
+            doc.layers.associate { it.id to measureLayer(it, ctx) },
+            brand.seal,
+            brand.meta.instance,
+            notShown = notShownOf(doc),
+            restored = restored
         )
     }
 
     /**
-     * Every slot missing from [doc] and why: first the ones the person deleted (by slot), then the ones the layout left out (in the order it
-     * recorded them, once per slot, and only while the slot still has no layer). A deleted slot is said as deleted even when the layout
-     * also left it out.
+     * Every slot missing from [doc] and why: first the ones the person deleted (by slot), then the ones the layout left
+     * out (in the order it recorded them, once per slot, and only while the slot still has no layer). A deleted slot is
+     * said as deleted even when the layout also left it out.
      */
     private fun notShownOf(doc: CreativeDocument): List<NotShownSlot> {
         val deleted = doc.removedSlots.sorted().map { NotShownSlot(it, DropKind.DELETED) }
@@ -106,14 +121,17 @@ class DocumentService(private val app: StudioApp) {
     // ---- build
 
     /**
-     * POST .../documents/build. Mode "missing" builds the keys that have no document; "rebuild" also rebuilds the ones that have
-     * (merged with the user's edits, B.4). Keys the template cannot lay out are recorded as failures and returned; a key that
-     * fails keeps its old document.
+     * POST .../documents/build. Mode "missing" builds the keys that have no document; "rebuild" also rebuilds the ones
+     * that have (merged with the user's edits, B.4). Keys the template cannot lay out are recorded as failures and
+     * returned; a key that fails keeps its old document.
      */
     suspend fun build(campaignId: String, requested: List<String>?, mode: BuildMode): BuildDocumentsResponse {
         val c = app.campaigns.require(campaignId)
         val issues = briefIssues(c)
-        if (issues.isNotEmpty()) throw invalid("The creative brief is not complete, so nothing can be built yet.", issues)
+        if (issues.isNotEmpty()) throw invalid(
+            "The creative brief is not complete, so nothing can be built yet.",
+            issues
+        )
         val expected = app.campaignViews.expectedKeys(c)
         val keys = if (requested == null) expected else requested.map { text ->
             val asked = DocKey.parse(text) ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
@@ -149,12 +167,16 @@ class DocumentService(private val app: StudioApp) {
         return BuildDocumentsResponse(built, failed)
     }
 
-    /** Rebuilds the keys that already have a document (a campaign change reached them); used by Propagation and by the import of a finished run. */
+    /**
+     * Rebuilds the keys that already have a document (a campaign change reached them); used by Propagation and by the
+     * import of a finished run.
+     */
     fun rebuildKeys(c: Campaign, keys: List<DocKey>): BuildDocumentsResponse = buildKeys(c, keys, rebuild = true)
 
     /**
-     * Saves [next] unless it equals what is stored (a rebuild that changed nothing must not stale an approval). A document saved before the
-     * kind of a dropped slot existed is compared with its kinds filled in, because the rebuild always writes them.
+     * Saves [next] unless it equals what is stored (a rebuild that changed nothing must not stale an approval). A
+     * document saved before the kind of a dropped slot existed is compared with its kinds filled in, because the
+     * rebuild always writes them.
      */
     private fun store(
         campaignId: String,
@@ -171,23 +193,38 @@ class DocumentService(private val app: StudioApp) {
 
     // ---- save, rebuild, delete
 
-    /** PUT: the client's document, with overrides recorded and the box rules applied; 409 when it was not based on the current revision. */
-    suspend fun save(campaignId: String, key: DocKey, request: SaveDocumentRequest): DocumentView = app.computing(campaignId) {
+    /**
+     * PUT: the client's document, with overrides recorded and the box rules applied; 409 when it was not based on the
+     * current revision.
+     */
+    suspend fun save(campaignId: String, key: DocKey, request: SaveDocumentRequest): DocumentView = app.computing(
+        campaignId
+    ) {
         app.workspace.withCampaignLock(campaignId) {
             val c = app.campaigns.require(campaignId)
             val current = requireDocument(campaignId, key)
             if (request.baseRevision != current.revision) throw revisionConflict(current.revision)
             val problems = validateDocument(request.document) + slotProblems(request.document)
-            if (problems.isNotEmpty()) throw invalid("This creative has problems that must be fixed before it can be saved.", problems)
+            if (problems.isNotEmpty()) throw invalid(
+                "This creative has problems that must be fixed before it can be saved.",
+                problems
+            )
             val brand = app.renderContexts.forBrand(c.brandId)
-            // The client never sets the revision, and how a creative was built is the server's to say (rebuilds change it).
-            val sent = request.document.copy(schema = DOCUMENT_SCHEMA, revision = current.revision, origin = current.origin)
+            // The client never sets the revision, and how a creative was built is the server's to say (rebuilds change
+            // it).
+            val sent = request.document.copy(
+                schema = DOCUMENT_SCHEMA,
+                revision = current.revision,
+                origin = current.origin
+            )
             var next = clearOverrides(trackOverrides(current, sent), request.reset)
-            // A slot that has a layer in the saved document is not deleted any more (the person undid the deletion): it leaves removedSlots.
+            // A slot that has a layer in the saved document is not deleted any more (the person undid the deletion): it
+            // leaves removedSlots.
             val present = next.layers.mapNotNull { it.slot }.toSet()
             if (next.removedSlots.any { it in present }) next = next.copy(removedSlots = next.removedSlots - present)
             if (request.reset.isNotEmpty() && next.origin != null) next = returnToTemplate(c, key, next)
-            // Words that changed in this save are the words the columns must be laid out for; boxes the person changed in it stay theirs.
+            // Words that changed in this save are the words the columns must be laid out for; boxes the person changed
+            // in it stay theirs.
             if (next.origin != null && wordsOf(next) != wordsOf(current)) next = app.restackedDocument(c, key, next)
             next = normalise(next, brand.context(key.locale))
             val saved = documents.write(campaignId, key, next, request.baseRevision)
@@ -195,25 +232,39 @@ class DocumentService(private val app: StudioApp) {
         }
     }
 
-    /** POST D/rebuild: the creative laid out again from the template, keeping what was changed by hand. 422 with the failure when it does not fit. */
-    suspend fun rebuild(campaignId: String, key: DocKey, request: RebuildDocumentRequest): DocumentView = app.computing(campaignId) {
+    /**
+     * POST D/rebuild: the creative laid out again from the template, keeping what was changed by hand. 422 with the
+     * failure when it does not fit.
+     */
+    suspend fun rebuild(campaignId: String, key: DocKey, request: RebuildDocumentRequest): DocumentView = app.computing(
+        campaignId
+    ) {
         app.workspace.withCampaignLock(campaignId) {
             val c = app.campaigns.require(campaignId)
             val current = requireDocument(campaignId, key)
-            if (current.origin == null) throw badRequest("This creative was not built from a template, so it cannot be laid out again.")
-            // A made layout is looked up and the creative written under the layouts lock too, so it cannot be rejected between the two.
+            if (current.origin == null) throw badRequest(
+                "This creative was not built from a template, so it cannot be laid out again."
+            )
+            // A made layout is looked up and the creative written under the layouts lock too, so it cannot be rejected
+            // between the two.
             val saved = app.withLayoutChoice(request.templateId) {
-                // A made layout that is no choice of this campaign (another brand's, not accepted, or not for a legal line marked required) is refused before anything is built.
+                // A made layout that is no choice of this campaign (another brand's, not accepted, or not for a legal
+                // line marked required) is refused before anything is built.
                 request.templateId?.let { app.templateChosenFor(c, it) }
                 when (val result = app.rebuiltDocument(c, key, current, request.templateId, request.restoreSlots.toSet(), request.keep)) {
                     is Failed -> throw layoutFailure(result.failure)
                     is Built -> {
-                        if (key.toString() in documents.failures(campaignId)) documents.setFailure(campaignId, key, null)
+                        if (key.toString() in documents.failures(campaignId)) documents.setFailure(
+                            campaignId,
+                            key,
+                            null
+                        )
                         store(campaignId, key, current, result.document)
                     }
                 }
             }
-            // A Restore says, per slot, whether the layer is there now; for one that is not, the reason it is not shown.
+            // A Restore says, per slot, whether the layer is there now; for one that is not, the reason it is not
+            // shown.
             val restored = request.restoreSlots.takeIf { it.isNotEmpty() }?.map { slot ->
                 val shown = saved.layers.any { it.slot == slot }
                 RestoreOutcome(slot, shown, if (shown) null else notShownOf(saved).firstOrNull { it.slot == slot }?.kind)
@@ -222,7 +273,10 @@ class DocumentService(private val app: StudioApp) {
         }
     }
 
-    /** DELETE: the document goes, and with it its review and approval, so a later build cannot inherit an approval of other content. */
+    /**
+     * DELETE: the document goes, and with it its review and approval, so a later build cannot inherit an approval of
+     * other content.
+     */
     suspend fun delete(campaignId: String, key: DocKey) {
         app.campaigns.require(campaignId)
         app.workspace.withCampaignLock(campaignId) {
@@ -235,7 +289,10 @@ class DocumentService(private val app: StudioApp) {
 
     // ---- helpers
 
-    /** Hands the named properties back to the template: the overrides go, then a merge with the template's output fills them in. */
+    /**
+     * Hands the named properties back to the template: the overrides go, then a merge with the template's output fills
+     * them in.
+     */
     private fun returnToTemplate(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument =
         when (val fresh = app.freshDocument(c, key, doc.origin?.takeIf { it.templateOverridden }?.templateId ?: c.templateId, words = doc)) {
             is Failed -> throw layoutFailure(fresh.failure)

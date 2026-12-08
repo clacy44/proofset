@@ -30,7 +30,7 @@ internal fun frameOf(format: Format): Frame {
     val s = format.safeArea ?: defaultSafeArea(format.width, format.height)
     return Frame(
         format.width.toDouble(), format.height.toDouble(),
-        Box(s.left, s.top, format.width - s.left - s.right, format.height - s.top - s.bottom),
+        Box(s.left, s.top, format.width - s.left - s.right, format.height - s.top - s.bottom)
     )
 }
 
@@ -69,11 +69,12 @@ internal fun intersect(a: Box, b: Box): Box? {
 internal fun moveInside(box: Box, area: Box, aspect: Double? = null, anchor: Anchor = Anchor.CENTER): Box {
     val w = min(box.width, area.width)
     val h = min(box.height, area.height)
-    // When the box is as large as the area on an axis, rounding can leave the upper bound a hair below the lower one; the bound is then the lower one.
+    // When the box is as large as the area on an axis, rounding can leave the upper bound a hair below the lower one;
+    // the bound is then the lower one.
     val moved = Box(
         box.x.coerceIn(area.x, max(area.x, area.x + area.width - w)),
         box.y.coerceIn(area.y, max(area.y, area.y + area.height - h)),
-        w, h,
+        w, h
     )
     return if (aspect != null && (w < box.width || h < box.height)) shrinkToAspect(moved, aspect, anchor) else moved
 }

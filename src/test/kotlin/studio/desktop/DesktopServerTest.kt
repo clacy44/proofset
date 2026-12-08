@@ -65,8 +65,12 @@ class DesktopServerTest {
     @Test
     fun `no other address of the machine accepts a connection to the server's port`() {
         val others = outsideAddresses()
-        assumeTrue(others.isNotEmpty(), "this machine has no up interface with an address other than loopback; nothing to connect to")
-        // Positive control: a socket bound to every address of the machine does accept a connection at an address of this list.
+        assumeTrue(
+            others.isNotEmpty(),
+            "this machine has no up interface with an address other than loopback; nothing to connect to"
+        )
+        // Positive control: a socket bound to every address of the machine does accept a connection at an address of
+        // this list.
         ServerSocket(0).use { open ->
             Socket().use { it.connect(InetSocketAddress(others.first(), open.localPort), 2000) }
         }

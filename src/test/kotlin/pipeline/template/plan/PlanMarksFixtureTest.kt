@@ -39,25 +39,48 @@ private const val MARKS_PLAN = "src/test/resources/layout-plans/marks-every-word
 private const val MARKS_SHEETS = "build/contact-sheet/marks"
 
 /** The formats the five shapes are drawn at for the sizes a campaign is looked at, as the worked plans are tried. */
-private val markFormatIds = listOf("story", "half-page", "social-portrait", "social-square", "social-landscape", "wide-skyscraper", "skyscraper")
+private val markFormatIds = listOf(
+    "story",
+    "half-page",
+    "social-portrait",
+    "social-square",
+    "social-landscape",
+    "wide-skyscraper",
+    "skyscraper"
+)
 
 /**
- * The fixture plan that uses every new word (the eight marks and the two leans): it passes the plan rules, the proof and the picture rules for both example brands, in both of
- * their languages and with the photograph of each of their products, as a worked plan does, and its contact sheets are written for a person to look at.
+ * The fixture plan that uses every new word (the eight marks and the two leans): it passes the plan rules, the proof
+ * and the picture rules for both example brands, in both of their languages and with the photograph of each of their
+ * products, as a worked plan does, and its contact sheets are written for a person to look at.
  */
 @Tag("slow")
 class PlanMarksFixtureTest {
     private val plan: LayoutPlan by lazy { readPlan(MARKS_PLAN) }
 
     private val words = listOf(
-        PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS,
-        PanelShape.LEAN_RIGHT, PanelShape.LEAN_LEFT,
+        PanelShape.DOTS,
+        PanelShape.HATCH,
+        PanelShape.PERFORATION,
+        PanelShape.BARCODE,
+        PanelShape.RAYS,
+        PanelShape.RULE,
+        PanelShape.CORNER_MARKS,
+        PanelShape.CHEVRONS,
+        PanelShape.LEAN_RIGHT,
+        PanelShape.LEAN_LEFT
     )
 
     @Test
     fun `the fixture reads with the strict reader, is classic type, and names every one of the ten new words`() {
         assertEquals(TypeSet.CLASSIC, plan.typeSet)
-        assertEquals(words.toSet(), planShapes.flatMap { shape -> checkNotNull(plan.layouts[shape]).panels.map { it.shape } }.toSet().intersect(words.toSet()))
+        assertEquals(
+            words.toSet(),
+            planShapes
+                .flatMap { shape -> checkNotNull(plan.layouts[shape]).panels.map { it.shape } }
+                .toSet()
+                .intersect(words.toSet())
+        )
         assertTrue(plan.idea.isNotBlank())
     }
 
@@ -83,10 +106,17 @@ class PlanMarksFixtureTest {
     @Test
     fun `the fixture is accepted by the studio's reader and passes the proof for both example campaigns, in every language`() = runBlocking {
         val accepted = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(planText(MARKS_PLAN), "worked-marks-every-word")).value
-        for (brand in exampleBrands) assertEquals(emptyList(), proveTemplate(accepted.template, proofCampaignOf(brand)).problems, brand.id)
+        for (brand in exampleBrands) assertEquals(
+            emptyList(),
+            proveTemplate(accepted.template, proofCampaignOf(brand)).problems,
+            brand.id
+        )
     }
 
-    /** The photograph of each example product as the studio seeds it: measured, and a scene's can located where the live runs located it. */
+    /**
+     * The photograph of each example product as the studio seeds it: measured, and a scene's can located where the live
+     * runs located it.
+     */
     private fun seededFacts(product: ExampleProduct): PictureFacts =
         measurePicture(ImageIO.read(Path.of(product.picture).toFile())).let { if (product.id == "citrus-sparkling-water") it.locatedAt(Frac(0.415, 0.32, 0.17, 0.435)) else it }
 
@@ -96,11 +126,18 @@ class PlanMarksFixtureTest {
         for (brand in exampleBrands) for (product in brand.products) for (locale in proofCampaignOf(brand).copy.keys) {
             val pictures = listOf(LabelledFacts("product 1", "hero/${product.id}", seededFacts(product)))
             val fitted = fittedFor(design, brand, pictures, locale)
-            assertEquals(emptyList(), ruleSentences(fitted, brand, pictures = pictures, locale = locale), "${brand.id} ${product.id} $locale")
+            assertEquals(
+                emptyList(),
+                ruleSentences(fitted, brand, pictures = pictures, locale = locale),
+                "${brand.id} ${product.id} $locale"
+            )
         }
     }
 
-    /** The plan with its marks taken out: every panel that is a mark is dropped, and what is left is what the marks must not change. */
+    /**
+     * The plan with its marks taken out: every panel that is a mark is dropped, and what is left is what the marks must
+     * not change.
+     */
     private val withoutMarks: LayoutPlan by lazy {
         planShapes.fold(plan) { acc, shape -> acc.withShape(shape) { layout -> layout.copy(panels = layout.panels.filterNot { it.shape.isMark }) } }
     }
@@ -119,7 +156,11 @@ class PlanMarksFixtureTest {
             assertEquals(plainOrigin.dropped.map { it.slot }, origin.dropped.map { it.slot }, "$label leaves out")
             assertEquals(plainOrigin.squeezed.map { it.slot }, origin.squeezed.map { it.slot }, "$label squeezes")
             val allowed = if (format.id.endsWith("skyscraper")) setOf("badge") else emptySet()
-            assertEquals(emptySet(), origin.dropped.map { it.slot }.toSet() - allowed, "$label: only the badge of a skyscraper is left out")
+            assertEquals(
+                emptySet(),
+                origin.dropped.map { it.slot }.toSet() - allowed,
+                "$label: only the badge of a skyscraper is left out"
+            )
             if (origin.dropped.isNotEmpty()) extra += "$label drops ${origin.dropped.map { it.slot }} with or without marks"
         }
         println("MEASURED left out in the plan itself (not by the marks): $extra")
@@ -130,12 +171,23 @@ class PlanMarksFixtureTest {
         val withMarks = compiled(plan)
         val bare = compiled(withoutMarks)
         for (shape in planShapes) {
-            assertEquals(bare.layouts.getValue(shape).stacks, withMarks.layouts.getValue(shape).stacks, "${shape.word}: a mark beside the words does not move their edges in")
-            assertEquals(bare.layouts.getValue(shape).hero, withMarks.layouts.getValue(shape).hero, "${shape.word}: nor the picture")
+            assertEquals(
+                bare.layouts.getValue(shape).stacks,
+                withMarks.layouts.getValue(shape).stacks,
+                "${shape.word}: a mark beside the words does not move their edges in"
+            )
+            assertEquals(
+                bare.layouts.getValue(shape).hero,
+                withMarks.layouts.getValue(shape).hero,
+                "${shape.word}: nor the picture"
+            )
         }
     }
 
-    /** What each small shape of a mark in [document] lies on by more than half a pixel on both axes: a text layer, the button, the logo or the badge's turned box. */
+    /**
+     * What each small shape of a mark in [document] lies on by more than half a pixel on both axes: a text layer, the
+     * button, the logo or the badge's turned box.
+     */
     private fun marksOnTheWords(label: String, document: CreativeDocument): List<String> {
         val marks = document.layers.filterIsInstance<ShapeLayer>().filter { isMarkSlot(it.slot) }
         val named = document.layers.mapNotNull { layer ->
@@ -146,7 +198,9 @@ class PlanMarksFixtureTest {
                 else -> null
             }
         }
-        return marks.flatMap { mark -> named.filter { (_, box) -> overlapsBy(Box(mark.x, mark.y, mark.width, mark.height), box) }.map { (id, _) -> "$label: ${mark.slot} lies on $id" } }
+        return marks.flatMap { mark -> named
+            .filter { (_, box) -> overlapsBy(Box(mark.x, mark.y, mark.width, mark.height), box) }
+            .map { (id, _) -> "$label: ${mark.slot} lies on $id" } }
     }
 
     @Test
@@ -157,7 +211,10 @@ class PlanMarksFixtureTest {
         val problems = mutableListOf<String>()
         for (brand in exampleBrands) for (locale in listOf("en", "es-MX")) for (product in brand.products) for (format in builtInFormats()) {
             val label = "${brand.id} ${product.id} $locale ${format.id}"
-            val built = assertIs<Built>(buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts), label)
+            val built = assertIs<Built>(
+                buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts),
+                label
+            )
             marks += built.document.layers.count { it is ShapeLayer && isMarkSlot(it.slot) }
             badges += built.document.layers.count { it is BadgeLayer }
             problems += marksOnTheWords(label, built.document)
@@ -180,7 +237,10 @@ class PlanMarksFixtureTest {
                     when (val result = buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts)) {
                         is Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
                         is Built -> SheetTile(format, renderDocument(result.document, context, 1.0).image.also { image ->
-                            if (locale == "en") writeFlat(out.resolve("full/${brand.id}-${product.id}-${format.id}.png"), image)
+                            if (locale == "en") writeFlat(
+                                out.resolve("full/${brand.id}-${product.id}-${format.id}.png"),
+                                image
+                            )
                         }, "")
                     }
                 })

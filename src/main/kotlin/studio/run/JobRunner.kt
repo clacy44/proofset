@@ -34,8 +34,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 
 /**
- * A job failure whose message was written for the person reading it: it is shown as it is. Any other exception ends a job with a plain
- * sentence only, because its message may carry a file path or a name from the machine; its details go to the server log.
+ * A job failure whose message was written for the person reading it: it is shown as it is. Any other exception ends a
+ * job with a plain sentence only, because its message may carry a file path or a name from the machine; its details go
+ * to the server log.
  */
 open class JobFailure(
     message: String,
@@ -54,12 +55,23 @@ private fun clientMessage(e: Throwable): String = when (e) {
     }
 }
 
-/** What a job's block works with: a sink for its events and the check for a cancellation (which also cancels the block's coroutine). */
+/**
+ * What a job's block works with: a sink for its events and the check for a cancellation (which also cancels the block's
+ * coroutine).
+ */
 class JobContext internal constructor(private val live: LiveJob) {
     val jobId: String get() = live.id
 
-    /** Records one event (G.2: queued, started, stageStarted, creativeDone, ...) and sends it to everyone watching. [message] is one plain sentence. */
-    fun emit(type: String, message: String, stage: String? = null, data: JsonObject? = null) = live.emit(type, message, stage, data)
+    /**
+     * Records one event (G.2: queued, started, stageStarted, creativeDone, ...) and sends it to everyone watching.
+     * [message] is one plain sentence.
+     */
+    fun emit(type: String, message: String, stage: String? = null, data: JsonObject? = null) = live.emit(
+        type,
+        message,
+        stage,
+        data
+    )
 
     /** True once someone asked for the job to be cancelled; a block with no suspension points checks this itself. */
     val isCancelled: Boolean get() = live.cancelRequested
@@ -73,7 +85,9 @@ class JobContext internal constructor(private val live: LiveJob) {
 /** The work of a job: reports through the context and returns the job's result object (or null). */
 typealias JobBody = suspend (JobContext) -> JsonObject?
 
-/** One thing a watcher is sent: a recorded or live event, a keep-alive when nothing happened for a while, and the end. */
+/**
+ * One thing a watcher is sent: a recorded or live event, a keep-alive when nothing happened for a while, and the end.
+ */
 sealed interface StreamItem {
     data class Event(val event: JobEvent) : StreamItem
     data object KeepAlive : StreamItem
@@ -85,7 +99,10 @@ private const val SAVE_EVERY_EVENTS = 20
 /** The most jobs that may be queued or running at once; the next submission is refused with 429 busy. */
 const val MAX_ACTIVE_JOBS = 8
 
-/** The state of a job that is queued or running, in memory; the file under jobs/ is rewritten at every status change and every 20 events (F.1). */
+/**
+ * The state of a job that is queued or running, in memory; the file under jobs/ is rewritten at every status change and
+ * every 20 events (F.1).
+ */
 class LiveJob internal constructor(
     val id: String,
     private val kind: JobKind,
@@ -93,7 +110,7 @@ class LiveJob internal constructor(
     private val request: JsonObject,
     private val createdAt: String,
     private val store: JobStore,
-    private val scrub: (String) -> String = { it },
+    private val scrub: (String) -> String = { it }
 ) {
     private val lock = Any()
     private val events = ArrayList<JobEvent>()
@@ -103,13 +120,19 @@ class LiveJob internal constructor(
     private var result: JsonObject? = null
     private var error: String? = null
 
-    /** True from a save that was started until one has completed, so a refused save leaves it set and the job's file is older than the job. */
+    /**
+     * True from a save that was started until one has completed, so a refused save leaves it set and the job's file is
+     * older than the job.
+     */
     private var unsaved = false
 
     /** Set while one retry of the save of this ended job is running, so that reads start no second one. */
     internal val retrying = AtomicBoolean(false)
 
-    /** Bumped on every change, so a watcher can wait for "something new" without missing a change between reading and waiting. */
+    /**
+     * Bumped on every change, so a watcher can wait for "something new" without missing a change between reading and
+     * waiting.
+     */
     internal val version = MutableStateFlow(0)
 
     @Volatile var cancelRequested = false
@@ -121,7 +144,7 @@ class LiveJob internal constructor(
 
     private fun snapshotLocked(withEvents: Boolean) = Job(
         id, kind, campaignId, status, request, createdAt, startedAt, finishedAt,
-        if (withEvents) events.toList() else emptyList(), result, error,
+        if (withEvents) events.toList() else emptyList(), result, error
     )
 
     private fun addLocked(type: String, message: String, stage: String? = null, data: JsonObject? = null) {
@@ -154,7 +177,8 @@ class LiveJob internal constructor(
     /** Ends the job once; later calls change nothing. The final event and the status appear together. */
     internal fun finish(to: JobStatus, result: JsonObject? = null, error: String? = null): Boolean = synchronized(lock) {
         if (!status.isActive) return false
-        // Scrubbed before anything is changed, so a scrub that throws leaves the job active and the caller can still end it.
+        // Scrubbed before anything is changed, so a scrub that throws leaves the job active and the caller can still
+        // end it.
         val scrubbedResult = result?.mapStrings(scrub)
         val scrubbedError = error?.let(scrub)
         status = to
@@ -171,8 +195,9 @@ class LiveJob internal constructor(
     }
 
     /**
-     * Writes the job's file. A save made while the job runs (an event, a status change) that the bucket refuses is not fatal to the job, which goes on
-     * in memory and is saved again at the next change; the first save, when the job is queued, is: a job that cannot be recorded is not started.
+     * Writes the job's file. A save made while the job runs (an event, a status change) that the bucket refuses is not
+     * fatal to the job, which goes on in memory and is saved again at the next change; the first save, when the job is
+     * queued, is: a job that cannot be recorded is not started.
      */
     private fun save(required: Boolean = false) {
         unsaved = true
@@ -185,12 +210,15 @@ class LiveJob internal constructor(
         }
     }
 
-    /** True when the job must stay readable from memory: it has not ended, or it has and its file does not yet say so. */
+    /**
+     * True when the job must stay readable from memory: it has not ended, or it has and its file does not yet say so.
+     */
     internal fun heldInMemory(): Boolean = synchronized(lock) { status.isActive || unsaved }
 
     /**
-     * Saves the file of an ended job, which no longer changes: the snapshot is taken under the lock and written outside it, so that a slow store holds up
-     * no reader. True when the file now says what the job says; a failure is logged and false, and the save is tried again at a later read.
+     * Saves the file of an ended job, which no longer changes: the snapshot is taken under the lock and written outside
+     * it, so that a slow store holds up no reader. True when the file now says what the job says; a failure is logged
+     * and false, and the save is tried again at a later read.
      */
     internal fun saveEnded(): Boolean {
         val snapshot = synchronized(lock) {
@@ -214,28 +242,38 @@ class LiveJob internal constructor(
 }
 
 /**
- * The job queue (A.3): at most [maxConcurrent] jobs run at once, the rest wait in the order they came; each job is a suspend block given
- * a [JobContext]. Events are numbered from 1, kept with the job (and so replayable after the job ends and after a restart), and
- * streamed to watchers. A job found running at start-up belongs to a studio that stopped, and is marked failed.
+ * The job queue (A.3): at most [maxConcurrent] jobs run at once, the rest wait in the order they came; each job is a
+ * suspend block given a [JobContext]. Events are numbered from 1, kept with the job (and so replayable after the job
+ * ends and after a restart), and streamed to watchers. A job found running at start-up belongs to a studio that
+ * stopped, and is marked failed.
  */
 class JobRunner(
     private val store: JobStore,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     val maxConcurrent: Int = 2,
-    /** Applied to every message and error a job records: removes what must not leave the server (the folders of this machine). */
-    private val scrub: (String) -> String = { it },
+    /**
+     * Applied to every message and error a job records: removes what must not leave the server (the folders of this
+     * machine).
+     */
+    private val scrub: (String) -> String = { it }
 ) {
-    /** How long a watcher waits for news before it is sent a comment line to keep the connection open (15 s; shorter in tests). */
+    /**
+     * How long a watcher waits for news before it is sent a comment line to keep the connection open (15 s; shorter in
+     * tests).
+     */
     var keepAliveMs: Long = 15_000
 
-    /** How many streams are being sent at this moment; a stream whose client has gone is not counted once it has ended. */
+    /**
+     * How many streams are being sent at this moment; a stream whose client has gone is not counted once it has ended.
+     */
     val watchers = AtomicInteger()
 
     private val live = ConcurrentHashMap<String, LiveJob>()
 
     /**
-     * The jobs that ended and left [live] while their file still said queued or running, because the bucket refused the save at the end. Reads of
-     * them are answered from here, and each read tries the save again; a job leaves the map once its file is saved. A job in it is not active.
+     * The jobs that ended and left [live] while their file still said queued or running, because the bucket refused the
+     * save at the end. Reads of them are answered from here, and each read tries the save again; a job leaves the map
+     * once its file is saved. A job in it is not active.
      */
     private val ended = ConcurrentHashMap<String, LiveJob>()
     private val admission = Any()
@@ -249,9 +287,13 @@ class JobRunner(
         }
     }
 
-    /** Queues a job and returns it as stored (QUEUED, with its "queued" event); [body] starts when one of the slots is free. */
+    /**
+     * Queues a job and returns it as stored (QUEUED, with its "queued" event); [body] starts when one of the slots is
+     * free.
+     */
     fun submit(kind: JobKind, campaignId: String, request: JsonObject, body: JobBody): Job {
-        // The request is kept and served as it is read here, so it passes the same scrub as the events: whatever a request quotes, no job holds a key or a folder of this machine.
+        // The request is kept and served as it is read here, so it passes the same scrub as the events: whatever a
+        // request quotes, no job holds a key or a folder of this machine.
         val job = LiveJob(newId("job"), kind, campaignId, request.mapStrings(scrub), nowIso(), store, scrub)
         // Refused before anything is written: the ninth job of the queue leaves no file behind.
         synchronized(admission) {
@@ -263,7 +305,8 @@ class JobRunner(
         try {
             job.queued()
         } catch (e: Throwable) {
-            // The file could not be written: the job never started and never will, so it must not keep one of the places.
+            // The file could not be written: the job never started and never will, so it must not keep one of the
+            // places.
             live.remove(job.id)
             throw e
         }
@@ -278,7 +321,8 @@ class JobRunner(
                         else -> job.finish(JobStatus.FAILED, error = clientMessage(cause))
                     }
                 } catch (e: Exception) {
-                    // Not a storage error (those are kept in the job): the job still ends, as failed, unless it had already ended.
+                    // Not a storage error (those are kept in the job): the job still ends, as failed, unless it had
+                    // already ended.
                     serverLog.error("The end of job {} could not be recorded.", job.id, e)
                     job.finish(JobStatus.FAILED, error = SERVER_PROBLEM_SENTENCE)
                 } finally {
@@ -307,8 +351,9 @@ class JobRunner(
     }
 
     /**
-     * Takes a job out of [live]. One whose final save was refused is put in [ended] first, so that no read finds the file it never replaced; so is one that is
-     * still active here (its end could not be recorded at all), which is then read as it is in memory and not as its file says.
+     * Takes a job out of [live]. One whose final save was refused is put in [ended] first, so that no read finds the
+     * file it never replaced; so is one that is still active here (its end could not be recorded at all), which is then
+     * read as it is in memory and not as its file says.
      */
     private fun retire(job: LiveJob) {
         if (job.heldInMemory()) ended[job.id] = job
@@ -322,7 +367,10 @@ class JobRunner(
         return job
     }
 
-    /** Starts a try at saving an ended job's file, unless one is running; the read that asked does not wait for it. The job leaves [ended] when the file is saved. */
+    /**
+     * Starts a try at saving an ended job's file, unless one is running; the read that asked does not wait for it. The
+     * job leaves [ended] when the file is saved.
+     */
     private fun retrySave(job: LiveJob) {
         if (!job.retrying.compareAndSet(false, true)) return
         scope.launch {
@@ -334,12 +382,15 @@ class JobRunner(
         }
     }
 
-    /** The job with its events: the live one while it runs, one that ended unsaved, else the stored file; null when there is none. */
+    /**
+     * The job with its events: the live one while it runs, one that ended unsaved, else the stored file; null when
+     * there is none.
+     */
     fun find(jobId: String): Job? = (live[jobId] ?: endedJob(jobId))?.snapshot() ?: store.get(jobId)
 
     /**
-     * Cancels a job that is queued or running and returns it once it has stopped (waiting up to two seconds for a block that does not
-     * look at its cancellation). 404 for an unknown job, 409 job_finished for one that has ended.
+     * Cancels a job that is queued or running and returns it once it has stopped (waiting up to two seconds for a block
+     * that does not look at its cancellation). 404 for an unknown job, 409 job_finished for one that has ended.
      */
     suspend fun cancel(jobId: String): Job {
         val job = live[jobId] ?: ended[jobId]
@@ -347,7 +398,10 @@ class JobRunner(
             store.get(jobId) ?: throw notFound("There is no job $jobId.")
             throw conflict("job_finished", "That job has already finished.")
         }
-        if (!job.snapshot(withEvents = false).status.isActive) throw conflict("job_finished", "That job has already finished.")
+        if (!job.snapshot(withEvents = false).status.isActive) throw conflict(
+            "job_finished",
+            "That job has already finished."
+        )
         job.cancelRequested = true
         job.coroutine?.cancel()
         withTimeoutOrNull(2_000) { job.coroutine?.join() }
@@ -355,8 +409,9 @@ class JobRunner(
     }
 
     /**
-     * Sends [out] the recorded events after [afterSeq], then the live ones as they happen, a [StreamItem.KeepAlive] whenever [keepAliveMs]
-     * pass without news, and finally [StreamItem.End]. False when there is no such job. Returns when the job has ended or [out] fails.
+     * Sends [out] the recorded events after [afterSeq], then the live ones as they happen, a [StreamItem.KeepAlive]
+     * whenever [keepAliveMs] pass without news, and finally [StreamItem.End]. False when there is no such job. Returns
+     * when the job has ended or [out] fails.
      */
     suspend fun watch(jobId: String, afterSeq: Int, out: suspend (StreamItem) -> Unit): Boolean {
         watchers.incrementAndGet()
@@ -383,16 +438,22 @@ class JobRunner(
                 out(StreamItem.End(status))
                 return true
             }
-            if (withTimeoutOrNull(keepAliveMs) { job.version.first { it != version } } == null) out(StreamItem.KeepAlive)
+            if (withTimeoutOrNull(keepAliveMs) { job.version.first { it != version } } == null) out(
+                StreamItem.KeepAlive
+            )
         }
     }
 
-    /** True while the job [jobId] is queued or running. A job that is not live has finished, also one that ended unsaved (a restart ends the ones that were running), so no file is read. */
+    /**
+     * True while the job [jobId] is queued or running. A job that is not live has finished, also one that ended unsaved
+     * (a restart ends the ones that were running), so no file is read.
+     */
     fun isActive(jobId: String): Boolean = live[jobId]?.snapshot(withEvents = false)?.status?.isActive == true
 
     /**
-     * The jobs of a campaign, newest first, as the files hold them except that a job held in memory (live, or ended with its file not yet saved) is given as it is
-     * there. The jobs held are taken before the files are read, so a job that ends and is saved in between is not read from an older file.
+     * The jobs of a campaign, newest first, as the files hold them except that a job held in memory (live, or ended
+     * with its file not yet saved) is given as it is there. The jobs held are taken before the files are read, so a job
+     * that ends and is saved in between is not read from an older file.
      */
     fun forCampaign(campaignId: String): List<Job> {
         val held = ended.toMap() + live

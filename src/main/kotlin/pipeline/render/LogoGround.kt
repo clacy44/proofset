@@ -17,9 +17,10 @@ private val sampleRows = doubleArrayOf(0.2, 0.5, 0.8)
 private const val HIDES_BELOW = 0.999
 
 /**
- * The flat colours that [below] (the layers drawn before the logo, in drawing order) leaves under [box], one for each place of a grid of
- * points in the box where the colour differs, or null when a picture or a gradient lies under any of the points: then there is no flat
- * ground to judge the logo against. A panel and the page are flat; a shape with only an outline does not change what is under it.
+ * The flat colours that [below] (the layers drawn before the logo, in drawing order) leaves under [box], one for each
+ * place of a grid of points in the box where the colour differs, or null when a picture or a gradient lies under any of
+ * the points: then there is no flat ground to judge the logo against. A panel and the page are flat; a shape with only
+ * an outline does not change what is under it.
  */
 internal fun flatGroundsUnder(below: List<Layer>, box: Box, tokens: BrandTokens): List<Color>? {
     val grounds = LinkedHashMap<Int, Color>()
@@ -44,7 +45,10 @@ private fun groundAt(layers: List<Layer>, x: Double, y: Double, tokens: BrandTok
     return ground
 }
 
-/** The colour at a point after [layer]'s fill is drawn over [below]; null when the fill is a gradient, or lets through a ground that is not known. */
+/**
+ * The colour at a point after [layer]'s fill is drawn over [below]; null when the fill is a gradient, or lets through a
+ * ground that is not known.
+ */
 private fun under(layer: ShapeLayer, below: Color?, tokens: BrandTokens): Color? = when (val fill = layer.fill) {
     is SolidFill -> {
         val color = resolveColor(fill.color, tokens)
@@ -58,7 +62,7 @@ private fun under(layer: ShapeLayer, below: Color?, tokens: BrandTokens): Color?
 private fun mixed(top: Color, bottom: Color, alpha: Double) = Color(
     (top.red * alpha + bottom.red * (1 - alpha)).toInt().coerceIn(0, 255),
     (top.green * alpha + bottom.green * (1 - alpha)).toInt().coerceIn(0, 255),
-    (top.blue * alpha + bottom.blue * (1 - alpha)).toInt().coerceIn(0, 255),
+    (top.blue * alpha + bottom.blue * (1 - alpha)).toInt().coerceIn(0, 255)
 )
 
 /** Whether the point lies inside the shape, which may be turned about its centre. */
@@ -66,7 +70,9 @@ private fun covers(layer: ShapeLayer, x: Double, y: Double): Boolean {
     val box = Box(layer.x, layer.y, layer.width, layer.height)
     val point = Point2D.Double(x, y)
     if (layer.rotation != 0.0) {
-        AffineTransform.getRotateInstance(Math.toRadians(-layer.rotation), box.x + box.width / 2, box.y + box.height / 2).transform(point, point)
+        AffineTransform
+            .getRotateInstance(Math.toRadians(-layer.rotation), box.x + box.width / 2, box.y + box.height / 2)
+            .transform(point, point)
     }
     return shapePath(layer.shape, box, layer.cornerRadius, layer.points).contains(point.x, point.y)
 }

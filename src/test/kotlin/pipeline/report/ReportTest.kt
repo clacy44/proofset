@@ -34,29 +34,51 @@ internal fun sampleReport() = RunReport(
     imagesReused = 2,
     creatives = listOf(
         CreativeReport(
-            product = "citrus-sparkling-water", format = "social-square", size = "1080x1080", locale = "es-MX",
-            file = "citrus-sparkling-water/social-square/es-MX.png", document = "citrus-sparkling-water/social-square/es-MX.json",
-            template = "diagonal", heroShape = "1:1", heroSource = HeroSource.GENERATED_NOW,
+            product = "citrus-sparkling-water",
+            format = "social-square",
+            size = "1080x1080",
+            locale = "es-MX",
+            file = "citrus-sparkling-water/social-square/es-MX.png",
+            document = "citrus-sparkling-water/social-square/es-MX.json",
+            template = "diagonal",
+            heroShape = "1:1",
+            heroSource = HeroSource.GENERATED_NOW,
             messageSource = MessageSource.MACHINE_TRANSLATED,
             outcomes = listOf(
                 CheckOutcome("logo_present", Status.PASS, "Logo is unchanged."),
-                CheckOutcome("text_contrast", Status.WARNING, "The headline has contrast 3.1 to 1 and needs 4.5.", "headline", "3.1 to 1", "4.5 to 1"),
+                CheckOutcome(
+                    "text_contrast",
+                    Status.WARNING,
+                    "The headline has contrast 3.1 to 1 and needs 4.5.",
+                    "headline",
+                    "3.1 to 1",
+                    "4.5 to 1"
+                )
             ),
-            worst = Status.WARNING,
+            worst = Status.WARNING
         ),
         CreativeReport(
             product = "sea-salt-dark-chocolate", format = "story", size = "1080x1920", locale = "en",
             file = "sea-salt-dark-chocolate/story/en.png", document = "sea-salt-dark-chocolate/story/en.json",
             template = "diagonal", heroShape = "1:1", heroSource = HeroSource.SUPPLIED,
-            messageSource = MessageSource.SUPPLIED, outcomes = emptyList(), worst = Status.PASS,
-        ),
+            messageSource = MessageSource.SUPPLIED, outcomes = emptyList(), worst = Status.PASS
+        )
     ),
     legalFlags = listOf(LegalFlag("en", "cure", "A cure for thirst")),
     failures = listOf("no hero for tea"),
     warnings = listOf("placeholder used"),
     layoutFailures = listOf(
-        LayoutFailure("diagonal", "skyscraper", "citrus-sparkling-water", "en", "headline", "the headline needs 5 lines at the 14 px minimum; this column allows 3", 5.0, 3.0),
-    ),
+        LayoutFailure(
+            "diagonal",
+            "skyscraper",
+            "citrus-sparkling-water",
+            "en",
+            "headline",
+            "the headline needs 5 lines at the 14 px minimum; this column allows 3",
+            5.0,
+            3.0
+        )
+    )
 )
 
 class ReportTest {
@@ -75,7 +97,9 @@ class ReportTest {
     @Test
     fun `report json carries heroFromReference for every creative`() {
         val first = sampleReport().creatives.first()
-        val report = sampleReport().copy(creatives = listOf(first.copy(heroFromReference = true), sampleReport().creatives.last()))
+        val report = sampleReport().copy(
+            creatives = listOf(first.copy(heroFromReference = true), sampleReport().creatives.last())
+        )
         val json = reportJson(report)
         assertEquals(1, Regex("\"heroFromReference\": true").findAll(json).count())
         assertEquals(1, Regex("\"heroFromReference\": false").findAll(json).count())

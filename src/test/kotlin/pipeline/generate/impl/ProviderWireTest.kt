@@ -19,8 +19,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 /**
- * The bytes of every request body the providers are sent, and the one path of the locator that no other test reaches: the body of a call is
- * written here as the provider receives it, so that a change of how a body is built cannot change a byte without this test saying so.
+ * The bytes of every request body the providers are sent, and the one path of the locator that no other test reaches:
+ * the body of a call is written here as the provider receives it, so that a change of how a body is built cannot change
+ * a byte without this test saying so.
  */
 class ProviderWireTest {
     private val photograph = byteArrayOf(1, 2, 3)
@@ -28,13 +29,23 @@ class ProviderWireTest {
 
     @Test
     fun `a layout request with two pictures and a schema is these bytes`() {
-        val pictures = listOf(PromptPicture(byteArrayOf(1, 2, 3), "image/png", "a"), PromptPicture(byteArrayOf(4, 5, 6), "image/jpeg", "b"))
-        val body = geminiLayoutRequestBody("m", "S", "P", schema = buildJsonObject { put("type", "object") }, pictures = pictures, thinking = "high")
+        val pictures = listOf(
+            PromptPicture(byteArrayOf(1, 2, 3), "image/png", "a"),
+            PromptPicture(byteArrayOf(4, 5, 6), "image/jpeg", "b")
+        )
+        val body = geminiLayoutRequestBody(
+            "m",
+            "S",
+            "P",
+            schema = buildJsonObject { put("type", "object") },
+            pictures = pictures,
+            thinking = "high"
+        )
         assertEquals(
             """{"model":"m","system_instruction":"S","input":[{"type":"text","text":"P"},$photographBlock,{"type":"image","mime_type":"image/jpeg","data":"BAUG"}],""" +
                 """"store":false,"generation_config":{"thinking_level":"high","max_output_tokens":65536},""" +
                 """"response_format":{"type":"text","mime_type":"application/json","schema":{"type":"object"}}}""",
-            body,
+            body
         )
     }
 
@@ -43,7 +54,7 @@ class ProviderWireTest {
         assertEquals(
             """{"model":"m","system_instruction":"S","input":"P","store":false,"generation_config":{"thinking_level":"medium","max_output_tokens":65536},""" +
                 """"response_format":{"type":"text","mime_type":"application/json"}}""",
-            geminiLayoutRequestBody("m", "S", "P", schema = null),
+            geminiLayoutRequestBody("m", "S", "P", schema = null)
         )
     }
 
@@ -53,7 +64,7 @@ class ProviderWireTest {
             """{"model":"m","system_instruction":"You locate one product in one photograph for a layout program. Answer only JSON.",""" +
                 """"input":[{"type":"text","text":"P"},$photographBlock],"store":false,""" +
                 """"generation_config":{"thinking_level":"low","max_output_tokens":4096},"response_format":{"type":"text","mime_type":"application/json"}}""",
-            geminiLocateRequestBody("m", "P", photograph),
+            geminiLocateRequestBody("m", "P", photograph)
         )
     }
 
@@ -63,7 +74,7 @@ class ProviderWireTest {
             """{"model":"m","system_instruction":"You check finished advertising creatives for four visible faults. Answer only JSON.",""" +
                 """"input":[{"type":"text","text":"P"},$photographBlock],"store":false,""" +
                 """"generation_config":{"thinking_level":"low","max_output_tokens":8192},"response_format":{"type":"text","mime_type":"application/json"}}""",
-            geminiLookRequestBody("m", "P", listOf(PromptPicture(photograph, "image/png", "a"))),
+            geminiLookRequestBody("m", "P", listOf(PromptPicture(photograph, "image/png", "a")))
         )
     }
 
@@ -72,7 +83,7 @@ class ProviderWireTest {
         assertEquals(
             """{"model":"m","input":[{"type":"text","text":"P"},{"type":"image","mime_type":"image/jpeg","data":"AQID"}],""" +
                 """"response_format":{"type":"image","mime_type":"image/jpeg","aspect_ratio":"1:1","image_size":"2K"}}""",
-            geminiImageRequestBody("m", "P", AspectRatio.SQUARE, ReferenceImage(photograph, "image/jpeg")),
+            geminiImageRequestBody("m", "P", AspectRatio.SQUARE, ReferenceImage(photograph, "image/jpeg"))
         )
     }
 
@@ -80,13 +91,16 @@ class ProviderWireTest {
     fun `an image request with no reference photograph is these bytes`() {
         assertEquals(
             """{"model":"m","input":"P","response_format":{"type":"image","mime_type":"image/jpeg","aspect_ratio":"1:1","image_size":"2K"}}""",
-            geminiImageRequestBody("m", "P", AspectRatio.SQUARE),
+            geminiImageRequestBody("m", "P", AspectRatio.SQUARE)
         )
     }
 
     @Test
     fun `an OpenAI request is these bytes`() {
-        assertEquals("""{"model":"m","prompt":"P","size":"2048x2048","output_format":"jpeg"}""", openAiRequestBody("m", "P", AspectRatio.SQUARE))
+        assertEquals(
+            """{"model":"m","prompt":"P","size":"2048x2048","output_format":"jpeg"}""",
+            openAiRequestBody("m", "P", AspectRatio.SQUARE)
+        )
     }
 
     @Test
@@ -95,24 +109,30 @@ class ProviderWireTest {
         assertEquals(
             """{"model":"m","system_instruction":"S","input":"q\"b\\n\nt\t${"\u00e9\uD83D\uDE00\u2028"}","store":false,""" +
                 """"generation_config":{"thinking_level":"medium","max_output_tokens":65536},"response_format":{"type":"text","mime_type":"application/json"}}""",
-            geminiLayoutRequestBody("m", "S", prompt, schema = null),
+            geminiLayoutRequestBody("m", "S", prompt, schema = null)
         )
     }
 
-    // The schema grew by two things on 2026-12-07 and nothing else: the plan's optional "typeSet" key (classic, poster, editorial, kicker, caps), and ten more panel shape words
-    // (leanRight, leanLeft, dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons). The previous pin, 9b6c63fc..., is the digest of this very body with exactly those
-    // two additions taken out again (checked by removing them from the text of the merged body and hashing it), so every other byte is as it was.
-    // The schema then grew by one thing and nothing else: the optional "tone" key of a picture (none, mono, tinted), which is written once for each of the five shapes. The digest
-    // of the body with those five properties taken out again is the one pinned before, so every other byte is as it was.
+    // The schema grew by two things on 2026-12-07 and nothing else: the plan's optional "typeSet" key (classic, poster,
+    // editorial, kicker, caps), and ten more panel shape words (leanRight, leanLeft, dots, hatch, perforation, barcode,
+    // rays, rule, cornerMarks, chevrons). The previous pin, 9b6c63fc..., is the digest of this very body with exactly
+    // those two additions taken out again (checked by removing them from the text of the merged body and hashing it),
+    // so every other byte is as it was. The schema then grew by one thing and nothing else: the optional "tone" key of
+    // a picture (none, mono, tinted), which is written once for each of the five shapes. The digest of the body with
+    // those five properties taken out again is the one pinned before, so every other byte is as it was.
     @Test
     fun `a layout request with the plan's schema is the bytes it has always been, with the type set, the new panel words, the picture's tone and the button's straddle and circle`() {
         val body = geminiLayoutRequestBody("m", "S", "P", geminiPlanSchema())
-        fun digestOf(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        fun digestOf(text: String) = MessageDigest
+            .getInstance("SHA-256")
+            .digest(text.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
         val tone = ",\"tone\":{\"type\":\"string\",\"enum\":[\"none\",\"mono\",\"tinted\",\"deep\"]}"
         assertEquals(5, body.split(tone).size - 1, "the tone is a property of each of the five pictures")
         // The schema then grew by three things and nothing else: the plan's optional "banners" key (the devices of the wide and strip shapes) together with the picture tone's fourth word, "deep";
-        // the optional "straddle" key of a button (true or false), written once for each of the five shapes; and the button shape word circle, at the end of that list, five times.
-        // Taken out again with the tone, the body is the one pinned before, so every other byte is as it was.
+        // the optional "straddle" key of a button (true or false), written once for each of the five shapes; and the
+        // button shape word circle, at the end of that list, five times. Taken out again with the tone, the body is the
+        // one pinned before, so every other byte is as it was.
         val banners = ",\"banners\":" + geminiPlanSchema().getValue("properties").jsonObject.getValue("banners").toString()
         val straddle = ",\"straddle\":{\"type\":\"boolean\"}"
         val circle = "[\"pill\",\"rounded\",\"square\",\"circle\"]"
@@ -121,7 +141,13 @@ class ProviderWireTest {
         assertEquals(5, body.split(circle).size - 1, "the circle is a word of the shape of each of the five buttons")
         assertEquals(
             "11a7426deba857016b6beb73f6315f88f4c8717e63e43bd7ca03a9187ff1eb2a",
-            digestOf(body.replace(banners, "").replace(tone, "").replace(straddle, "").replace(circle, "[\"pill\",\"rounded\",\"square\"]")),
+            digestOf(
+                body
+                    .replace(banners, "")
+                    .replace(tone, "")
+                    .replace(straddle, "")
+                    .replace(circle, "[\"pill\",\"rounded\",\"square\"]")
+            )
         )
         assertEquals("0466d5be5a867eed42fd98fbf0901276be8d6d6f029e5ba6eef5098c78c0f0af", digestOf(body))
     }
@@ -149,7 +175,12 @@ class ProviderWireTest {
         }
         server.start()
         try {
-            val found = runBlocking { geminiSubjectLocator(key, "m", { false }, url = "http://127.0.0.1:${server.address.port}/").locate(photograph, "Can", "A can.") }
+            val found = runBlocking { geminiSubjectLocator(
+                key,
+                "m",
+                { false },
+                url = "http://127.0.0.1:${server.address.port}/"
+            ).locate(photograph, "Can", "A can.") }
             assertIs<SubjectNotFound>(found)
         } finally {
             server.stop(0)

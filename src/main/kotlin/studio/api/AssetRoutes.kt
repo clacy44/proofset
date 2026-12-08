@@ -63,16 +63,21 @@ internal const val MAX_ASSET_NAME = 120
 private const val MAX_TAGS = 20
 private const val MAX_TAG_LENGTH = 40
 private const val MAX_DESCRIPTION = 2000
-// Ktor also limits each multipart part, files included, from the part's declared length; this is far above the 25 MB rule so that
-// readLimited decides (and so a part that declares no length is still stopped while it streams).
+// Ktor also limits each multipart part, files included, from the part's declared length; this is far above the 25 MB
+// rule so that readLimited decides (and so a part that declares no length is still stopped while it streams).
 private const val PART_LIMIT = 1L shl 30
 
-/** 400 unless [asset] can be what [role] says: a cut-out for the product, a picture of a place for the backdrop; any picture can be the hero. */
+/**
+ * 400 unless [asset] can be what [role] says: a cut-out for the product, a picture of a place for the backdrop; any
+ * picture can be the hero.
+ */
 private fun requireFitsRole(role: AcceptRole, asset: Asset) {
     when (role) {
         AcceptRole.HERO -> {}
         AcceptRole.PRODUCT -> if (asset.kind != AssetKind.CUTOUT || asset.cutout == null) {
-            throw badRequest("Only a picture the studio cut out can be the product. Choose Remove background on it first.")
+            throw badRequest(
+                "Only a picture the studio cut out can be the product. Choose Remove background on it first."
+            )
         }
         AcceptRole.BACKDROP -> if (asset.kind !in backdropKinds) {
             throw badRequest("Only a background, hero, lifestyle or packshot picture can be the backdrop.")
@@ -82,7 +87,10 @@ private fun requireFitsRole(role: AcceptRole, asset: Asset) {
 
 private val backdropKinds = setOf(AssetKind.BACKGROUND, AssetKind.HERO, AssetKind.LIFESTYLE, AssetKind.PACKSHOT)
 
-/** A 64 x 64 picture of the brand's surface colour, filed as a background of [product]: what the product stands on until a person chooses a backdrop. */
+/**
+ * A 64 x 64 picture of the brand's surface colour, filed as a background of [product]: what the product stands on until
+ * a person chooses a backdrop.
+ */
 private suspend fun plainBackdrop(app: StudioApp, campaign: Campaign, product: Product, cutout: Asset): Asset {
     val colour = resolveColor("brand:surface", app.renderContexts.forBrandSuspending(campaign.brandId).tokens)
     val image = BufferedImage(PLAIN_BACKDROP_SIDE, PLAIN_BACKDROP_SIDE, BufferedImage.TYPE_INT_RGB)
@@ -92,11 +100,18 @@ private suspend fun plainBackdrop(app: StudioApp, campaign: Campaign, product: P
     g.dispose()
     val hex = "#%02X%02X%02X".format(colour.red, colour.green, colour.blue)
     val draft = AssetDraft(
-        name = "${product.name} plain backdrop".take(MAX_ASSET_NAME), kind = AssetKind.BACKGROUND, brandId = campaign.brandId, campaignId = campaign.id,
-        productId = product.id, fileName = "plain-backdrop.png",
+        name = "${product.name} plain backdrop".take(MAX_ASSET_NAME),
+        kind = AssetKind.BACKGROUND,
+        brandId = campaign.brandId,
+        campaignId = campaign.id,
+        productId = product.id,
+        fileName = "plain-backdrop.png"
     )
     val provenance = Provenance(
-        origin = AssetOrigin.DERIVED, derivedFrom = listOf(cutout.id), note = "A plain backdrop in $hex, made when the product was first shown alone.", createdAt = nowIso(),
+        origin = AssetOrigin.DERIVED,
+        derivedFrom = listOf(cutout.id),
+        note = "A plain backdrop in $hex, made when the product was first shown alone.",
+        createdAt = nowIso()
     )
     return app.assets.create(draft, inspectImage(encodePng(image)), provenance)
 }
@@ -140,7 +155,9 @@ private fun dependentsDetails(dependents: List<Dependent>): JsonObject = buildJs
 }
 
 private suspend fun ApplicationCall.receiveUpload(): Triple<ByteArray, String?, String?> {
-    if (!request.contentType().match(ContentType.MultiPart.FormData)) throw badRequest("An upload is a multipart/form-data request with a \"file\" part and a \"meta\" field.")
+    if (!request.contentType().match(ContentType.MultiPart.FormData)) throw badRequest(
+        "An upload is a multipart/form-data request with a \"file\" part and a \"meta\" field."
+    )
     var bytes: ByteArray? = null
     var fileName: String? = null
     var meta: String? = null
@@ -189,10 +206,12 @@ fun Route.assetRoutes(app: StudioApp) {
                 sort = when (val raw = params["sort"]) {
                     null, "newest" -> AssetSort.NEWEST
                     "name" -> AssetSort.NAME
-                    else -> throw badRequest("The \"sort\" parameter must be newest or name, but is \"${raw.take(20)}\".")
+                    else -> throw badRequest(
+                        "The \"sort\" parameter must be newest or name, but is \"${raw.take(20)}\"."
+                    )
                 },
                 cursor = params["cursor"],
-                limit = limit,
+                limit = limit
             )
             call.respond(app.assets.query(query))
         }
@@ -210,7 +229,7 @@ fun Route.assetRoutes(app: StudioApp) {
                 productId = meta.productId?.let { requireSlug("productId", it) },
                 tags = cleanTags(meta.tags),
                 description = cleanDescription(meta.description),
-                fileName = display,
+                fileName = display
             )
             val asset = withContext(Dispatchers.IO) {
                 app.assets.create(draft, image, Provenance(origin = AssetOrigin.UPLOADED, createdAt = nowIso()))
@@ -231,7 +250,7 @@ fun Route.assetRoutes(app: StudioApp) {
                         tags = patch.tags?.let { cleanTags(it) } ?: asset.tags,
                         description = patch.description?.let { cleanDescription(it) } ?: asset.description,
                         productId = when (val value = patch.productId) { null -> asset.productId; "" -> null; else -> requireSlug("productId", value) },
-                        campaignId = when (val value = patch.campaignId) { null -> asset.campaignId; "" -> null; else -> requireSlug("campaignId", value) },
+                        campaignId = when (val value = patch.campaignId) { null -> asset.campaignId; "" -> null; else -> requireSlug("campaignId", value) }
                     )
                 }
                 call.respond(updated)
@@ -241,7 +260,11 @@ fun Route.assetRoutes(app: StudioApp) {
                 val asset = app.assets.require(call.assetId())
                 val dependents = app.assetUsage.dependents(asset.id)
                 if (dependents.isNotEmpty()) {
-                    throw conflict("asset_in_use", "This asset is used by ${dependents.size} thing(s) and cannot be deleted.", dependentsDetails(dependents))
+                    throw conflict(
+                        "asset_in_use",
+                        "This asset is used by ${dependents.size} thing(s) and cannot be deleted.",
+                        dependentsDetails(dependents)
+                    )
                 }
                 app.assets.delete(asset.id)
                 call.respond(HttpStatusCode.NoContent)
@@ -249,7 +272,8 @@ fun Route.assetRoutes(app: StudioApp) {
 
             get("/thumbnail") {
                 val asset = app.assets.require(call.assetId())
-                // The asset store makes a missing thumbnail once, however many requests ask at the same time, and answers with its bytes.
+                // The asset store makes a missing thumbnail once, however many requests ask at the same time, and
+                // answers with its bytes.
                 val bytes = withContext(Dispatchers.IO) { app.assets.thumbnailBytes(asset) }
                 call.response.header(HttpHeaders.CacheControl, "public, max-age=31536000, immutable")
                 call.respondBytes(bytes, ContentType.Image.JPEG)
@@ -267,7 +291,7 @@ fun Route.assetRoutes(app: StudioApp) {
                 val image = withContext(Dispatchers.IO) { inspectImage(app.assets.readOriginal(source)) }
                 val draft = AssetDraft(
                     name = (source.name + " copy").take(MAX_ASSET_NAME), kind = source.kind, brandId = source.brandId, campaignId = source.campaignId,
-                    productId = source.productId, tags = source.tags, description = source.description, fileName = source.file.name,
+                    productId = source.productId, tags = source.tags, description = source.description, fileName = source.file.name
                 )
                 val provenance = Provenance(origin = AssetOrigin.DERIVED, derivedFrom = listOf(source.id), note = "Duplicate of \"${source.name}\".", createdAt = nowIso())
                 call.respond(HttpStatusCode.Created, withContext(Dispatchers.IO) { app.assets.create(draft, image, provenance) })
@@ -287,7 +311,9 @@ fun Route.assetRoutes(app: StudioApp) {
                 }
                 val role = if (request.useAsHeroFor != null) AcceptRole.HERO else request.useAs
                 val named = request.useAsHeroFor ?: request.forProduct
-                if ((role == null) != (named == null)) throw badRequest("\"useAs\" and \"forProduct\" go together: say what the picture is and which product it is for.")
+                if ((role == null) != (named == null)) throw badRequest(
+                    "\"useAs\" and \"forProduct\" go together: say what the picture is and which product it is for."
+                )
                 if (role == null || named == null) {
                     call.respond(app.assets.modify(id) { it.copy(status = AssetStatus.ACTIVE) })
                     return@post
@@ -302,23 +328,36 @@ fun Route.assetRoutes(app: StudioApp) {
                     val product = campaign.brief.products.firstOrNull { it.id == productId } ?: throw badRequest("There is no product \"$productId\" in this campaign.")
                     before = campaign
                     val current = campaign.media[productId] ?: ProductMedia()
-                    // The product alone and its backdrop are set together, in one save: a creative is split only when it has both.
+                    // The product alone and its backdrop are set together, in one save: a creative is split only when
+                    // it has both.
                     var plain: Asset? = null
                     val chosen = when (role) {
-                        // One photograph again: a hero picture holds the product in its scene, so the two layers of a split product are cleared in the same save.
-                        AcceptRole.HERO -> current.copy(heroAssetId = asset.id, productAssetId = null, backdropAssetId = null)
+                        // One photograph again: a hero picture holds the product in its scene, so the two layers of a
+                        // split product are cleared in the same save.
+                        AcceptRole.HERO -> current.copy(
+                            heroAssetId = asset.id,
+                            productAssetId = null,
+                            backdropAssetId = null
+                        )
                         AcceptRole.PRODUCT -> {
                             val backdrop = current.backdropAssetId?.takeIf { app.assets.get(it) != null }
                                 ?: withContext(Dispatchers.IO) { plainBackdrop(app, campaign, product, asset) }.also { plain = it }.id
                             current.copy(productAssetId = asset.id, backdropAssetId = backdrop)
                         }
                         AcceptRole.BACKDROP -> {
-                            if (current.productAssetId == null) throw conflict("not_separate", "This product is one photograph. Separate it into a product and a backdrop first.")
+                            if (current.productAssetId == null) throw conflict(
+                                "not_separate",
+                                "This product is one photograph. Separate it into a product and a backdrop first."
+                            )
                             current.copy(backdropAssetId = asset.id)
                         }
                     }
                     try {
-                        campaign.copy(media = campaign.media + (productId to chosen), revision = campaign.revision + 1, updatedAt = nowIso()).also { app.campaigns.write(it) }
+                        campaign.copy(
+                            media = campaign.media + (productId to chosen),
+                            revision = campaign.revision + 1,
+                            updatedAt = nowIso()
+                        ).also { app.campaigns.write(it) }
                     } catch (e: Exception) {
                         plain?.let { app.assets.delete(it.id) }
                         throw e

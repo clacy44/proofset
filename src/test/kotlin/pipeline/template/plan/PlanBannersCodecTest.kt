@@ -47,7 +47,10 @@ class PlanBannersCodecTest {
         }
         val text = encodePlan(basePlan.copy(banners = PlanBanners(wide = plain))).replace(Regex("\\s"), "")
         assertTrue("\"banners\":{\"wide\":{\"panels\":[{" in text, text)
-        assertFalse("familyDecor" in text || "\"button\"" in text.substringAfter("\"banners\""), "a choice at its default is not written: $text")
+        assertFalse(
+            "familyDecor" in text || "\"button\"" in text.substringAfter("\"banners\""),
+            "a choice at its default is not written: $text"
+        )
         val all = encodePlan(basePlan.copy(banners = PlanBanners(wide = full))).replace(Regex("\\s"), "")
         assertTrue("\"familyDecor\":\"drop\",\"button\":\"plan\",\"badge\":\"pill\"" in all, all)
         assertFalse("strip" in text.substringAfter("\"banners\""), "a shape left out is not written")
@@ -65,7 +68,10 @@ class PlanBannersCodecTest {
     fun `an unknown key, a missing panels key, a word that is not one of the words and a null are refused with sentences that name the object and what it may hold`() {
         val panel = """{"shape":"rule","area":{"x":10,"y":0,"w":1,"h":12},"color":"accent","opacity":100,"overPicture":false}"""
         val unknown = refusal(withBanners("""{"wide":{"panels":[$panel],"look":"loud"}}"""))
-        assertTrue(unknown.single().contains("look") && unknown.single().contains("panels, familyDecor, button, badge"), unknown.toString())
+        assertTrue(
+            unknown.single().contains("look") && unknown.single().contains("panels, familyDecor, button, badge"),
+            unknown.toString()
+        )
         val missing = refusal(withBanners("""{"strip":{"familyDecor":"drop"}}"""))
         assertTrue(missing.single().contains("panels"), missing.toString())
         val word = refusal(withBanners("""{"wide":{"panels":[$panel],"badge":"star"}}"""))
@@ -81,16 +87,45 @@ class PlanBannersCodecTest {
     @Test
     fun `the schema lists banners as a property of the plan that is not required, with its two shapes, their words and at most four panels for each`() {
         val properties = planSchema.getValue("properties").jsonObject
-        assertEquals(listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"), properties.keys.toList())
+        assertEquals(
+            listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"),
+            properties.keys.toList()
+        )
         assertFalse(planSchema.getValue("required").jsonArray.any { it.jsonPrimitive.content == "banners" })
         val banners = properties.getValue("banners").jsonObject
         assertEquals(listOf("wide", "strip"), banners.getValue("properties").jsonObject.keys.toList())
         for (shape in listOf("wide", "strip")) {
             val devices = banners.getValue("properties").jsonObject.getValue(shape).jsonObject
-            assertEquals(listOf("panels", "familyDecor", "button", "badge"), devices.getValue("properties").jsonObject.keys.toList(), shape)
-            assertEquals(listOf("panels"), devices.getValue("required").jsonArray.map { it.jsonPrimitive.content }, shape)
-            assertEquals(4, devices.getValue("properties").jsonObject.getValue("panels").jsonObject["maxItems"]?.jsonPrimitive?.content?.toInt(), shape)
-            fun words(key: String) = devices.getValue("properties").jsonObject.getValue(key).jsonObject.getValue("enum").jsonArray.map { it.jsonPrimitive.content }
+            assertEquals(
+                listOf("panels", "familyDecor", "button", "badge"),
+                devices.getValue("properties").jsonObject.keys.toList(),
+                shape
+            )
+            assertEquals(
+                listOf("panels"),
+                devices.getValue("required").jsonArray.map { it.jsonPrimitive.content },
+                shape
+            )
+            assertEquals(
+                4,
+                devices
+                    .getValue("properties")
+                    .jsonObject
+                    .getValue("panels")
+                    .jsonObject["maxItems"]
+                    ?.jsonPrimitive
+                    ?.content
+                    ?.toInt(),
+                shape
+            )
+            fun words(key: String) = devices
+                .getValue("properties")
+                .jsonObject
+                .getValue(key)
+                .jsonObject
+                .getValue("enum")
+                .jsonArray
+                .map { it.jsonPrimitive.content }
             assertEquals(listOf("keep", "drop"), words("familyDecor"))
             assertEquals(listOf("family", "plan"), words("button"))
             assertEquals(listOf("family", "none", "pill"), words("badge"))
@@ -98,7 +133,17 @@ class PlanBannersCodecTest {
         assertTrue("banners" in geminiPlanSchema().getValue("properties").jsonObject)
         assertFalse(geminiPlanSchema().getValue("required").jsonArray.any { it.jsonPrimitive.content == "banners" })
         // The panels of a shape of the plan still hold six at most.
-        val shapePanels = properties.getValue("layouts").jsonObject.getValue("properties").jsonObject.getValue("square").jsonObject.getValue("properties").jsonObject.getValue("panels").jsonObject
+        val shapePanels = properties
+            .getValue("layouts")
+            .jsonObject
+            .getValue("properties")
+            .jsonObject
+            .getValue("square")
+            .jsonObject
+            .getValue("properties")
+            .jsonObject
+            .getValue("panels")
+            .jsonObject
         assertEquals(6, shapePanels["maxItems"]?.jsonPrimitive?.content?.toInt())
     }
 

@@ -20,8 +20,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * logo_present expects the logo over the ground it is drawn on, not alone: a plate or panel that contrasts with the logo blends into its
- * soft edges, and that is not a change to the logo.
+ * logo_present expects the logo over the ground it is drawn on, not alone: a plate or panel that contrasts with the
+ * logo blends into its soft edges, and that is not a change to the logo.
  */
 class LogoPresentGroundTest {
     private data class Case(
@@ -30,27 +30,47 @@ class LogoPresentGroundTest {
         val formatId: String
     )
 
-    private val cases = listOf(Case("maison-orvane", "fullbleed", "social-landscape"), Case("strideon", "diagonal", "mobile-banner"))
+    private val cases = listOf(
+        Case("maison-orvane", "fullbleed", "social-landscape"),
+        Case("strideon", "diagonal", "mobile-banner")
+    )
 
     private fun documentOf(case: Case): Pair<CreativeDocument, RenderContext> {
         val brand = galleryBrands.first { it.id == case.brandId }
         val locale = brand.locales.first()
         val template = builtInTemplates().first { it.id == case.templateId }
         val format = builtInFormats().first { it.id == case.formatId }
-        val built = buildDocument(template, format, brand.content(brand.productIds.first(), locale), brand.tokens, exampleFonts)
+        val built = buildDocument(
+            template,
+            format,
+            brand.content(brand.productIds.first(), locale),
+            brand.tokens,
+            exampleFonts
+        )
         return (built as Built).document to brand.context(locale)
     }
 
     private fun logoPresent(doc: CreativeDocument, ctx: RenderContext, brandId: String): CheckOutcome {
         val brand = galleryBrands.first { it.id == brandId }
         val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
-        val outcomes = reviewCreative(doc, renderDocument(doc, ctx, 1.0), renderDocument(doc, ctx, 1.0, copy), ctx, brand.kit, CreativeFacts())
+        val outcomes = reviewCreative(
+            doc,
+            renderDocument(doc, ctx, 1.0),
+            renderDocument(doc, ctx, 1.0, copy),
+            ctx,
+            brand.kit,
+            CreativeFacts()
+        )
         return outcomes.single { it.check == "logo_present" }
     }
 
     private fun flipped(source: BufferedImage): BufferedImage {
         val out = BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
-        for (y in 0 until source.height) for (x in 0 until source.width) out.setRGB(source.width - 1 - x, y, source.getRGB(x, y))
+        for (y in 0 until source.height) for (x in 0 until source.width) out.setRGB(
+            source.width - 1 - x,
+            y,
+            source.getRGB(x, y)
+        )
         return out
     }
 
@@ -62,7 +82,10 @@ class LogoPresentGroundTest {
             assertEquals(Status.PASS, outcome.status, "$case: ${outcome.message}")
         }
         val (strideon, _) = documentOf(cases[1])
-        assertTrue(strideon.layers.any { it.id == "logo-plate" }, "the strideon banner is a plated logo, which is what this case is for")
+        assertTrue(
+            strideon.layers.any { it.id == "logo-plate" },
+            "the strideon banner is a plated logo, which is what this case is for"
+        )
     }
 
     @Test
@@ -72,7 +95,11 @@ class LogoPresentGroundTest {
         val (doc, ctx) = documentOf(case)
         val flippedLogo = flipped(brand.kit.logo)
         val images = ImageSource { ref -> if (ref == "logo/primary") flippedLogo else brand.images.image(ref) }
-        val outcome = logoPresent(doc, RenderContext(ctx.tokens, ctx.fonts, images, Locale.forLanguageTag(brand.locales.first())), case.brandId)
+        val outcome = logoPresent(
+            doc,
+            RenderContext(ctx.tokens, ctx.fonts, images, Locale.forLanguageTag(brand.locales.first())),
+            case.brandId
+        )
         assertEquals(Status.BLOCKING, outcome.status, outcome.message)
     }
 }

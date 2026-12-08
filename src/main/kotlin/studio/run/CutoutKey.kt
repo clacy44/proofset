@@ -15,16 +15,25 @@ private const val MEND_DROP = 0.08
 private const val MEND_KEEP = 0.02
 private const val MEND_KEY_LIKE = 64
 
-/** The least key share (how much of a kept pixel is the key colour) at which a pixel is the ground seen whole, an opening or perfectly clear glass, and becomes transparent. */
+/**
+ * The least key share (how much of a kept pixel is the key colour) at which a pixel is the ground seen whole, an
+ * opening or perfectly clear glass, and becomes transparent.
+ */
 private const val S_CLEAR = 0.85
 
-/** The least key share at which a pixel is see-through glass, not product with a little spill: from here its alpha falls and its colour loses the key's chroma in full. */
+/**
+ * The least key share at which a pixel is see-through glass, not product with a little spill: from here its alpha falls
+ * and its colour loses the key's chroma in full.
+ */
 private const val S_GLASS = 0.50
 
 /** The three key colours a generated product is shot on, by the hue a product picture must not lean to. */
 internal enum class KeyHue { MAGENTA, GREEN, BLUE }
 
-/** The hue of [ground] when it is a saturated key colour (its largest channel is at least [KEY_SATURATION] above its smallest and one hue leads by [KEY_LEAD]), else null: a photograph's cream or white has none. */
+/**
+ * The hue of [ground] when it is a saturated key colour (its largest channel is at least [KEY_SATURATION] above its
+ * smallest and one hue leads by [KEY_LEAD]), else null: a photograph's cream or white has none.
+ */
 internal fun keyHueOf(ground: Int): KeyHue? {
     val r = (ground shr 16) and 0xFF
     val g = (ground shr 8) and 0xFF
@@ -39,11 +48,13 @@ internal fun keyHueOf(ground: Int): KeyHue? {
 }
 
 /**
- * Takes a saturated key colour out of the edge and the body of a cut-out ([pixels], ARGB of [w] x [h], changed in place): first the rim of the old ground
- * is mended by [mendKeyEdge], then each pixel is either glass or opening ([showThrough], where its key share is at least [S_GLASS]) or has its spill
- * limited by [limitSpill]. A [ground] that is no key colour changes nothing. Returns the pixels that stay as glass (see-through but not gone).
- * A pixel that is the ground seen whole after the first mend is opened before the second, and the rim round it is mended again with it gone, so the edge inside an opening is mended as the outer edge is.
- * The glass is limited by [limitSpill] after the backdrop is let through, so that what the share rule leaves is no lean to the key.
+ * Takes a saturated key colour out of the edge and the body of a cut-out ([pixels], ARGB of [w] x [h], changed in
+ * place): first the rim of the old ground is mended by [mendKeyEdge], then each pixel is either glass or opening
+ * ([showThrough], where its key share is at least [S_GLASS]) or has its spill limited by [limitSpill]. A [ground] that
+ * is no key colour changes nothing. Returns the pixels that stay as glass (see-through but not gone). A pixel that is
+ * the ground seen whole after the first mend is opened before the second, and the rim round it is mended again with it
+ * gone, so the edge inside an opening is mended as the outer edge is. The glass is limited by [limitSpill] after the
+ * backdrop is let through, so that what the share rule leaves is no lean to the key.
  */
 internal fun removeKeySpill(pixels: IntArray, w: Int, h: Int, ground: Int): BooleanArray {
     if (keyHueOf(ground) == null) return BooleanArray(pixels.size)
@@ -68,17 +79,24 @@ internal fun removeKeySpill(pixels: IntArray, w: Int, h: Int, ground: Int): Bool
     return glass
 }
 
-/** The key share of the ARGB pixel [p] against [key] (its channels), with [z] the key's smallest channel and [leading] the channels it leads z by at least [KEY_LEAD]: the smallest of the pixel's leads over z divided by the key's, and 0 when negative. */
+/**
+ * The key share of the ARGB pixel [p] against [key] (its channels), with [z] the key's smallest channel and [leading]
+ * the channels it leads z by at least [KEY_LEAD]: the smallest of the pixel's leads over z divided by the key's, and 0
+ * when negative.
+ */
 private fun keyShare(p: Int, key: IntArray, z: Int, leading: List<Int>): Double =
     leading.minOfOrNull { (((p shr (16 - 8 * it)) and 0xFF) - ((p shr (16 - 8 * z)) and 0xFF)).toDouble() / (key[it] - key[z]) }?.coerceAtLeast(0.0) ?: 0.0
 
 /**
- * Lets the backdrop show through the pixels of [pixels] whose key share is [S_GLASS] or more, taking the place of [limitSpill] for them ([mended] is the
- * picture as it was before the spill was limited, ARGB of the same size; [pixels] is changed in place). The key share of a pixel is [keyShare] against the key's channels [key]: z is the
- * key's smallest channel and, for each other channel i where the key leads z by at least [KEY_LEAD], the pixel's lead (p_i - p_z) is divided by the
- * key's lead (k_i - k_z); the share is the smallest of those ratios, and 0 when negative. From [S_CLEAR] the pixel is the ground seen whole and is
- * dropped; between the two, its alpha is scaled by how far the share is below [S_CLEAR] (a full alpha at [S_GLASS], none at [S_CLEAR]) and each channel loses
- * share * (k_i - k_z), so the key's chroma is gone and the neutral glass with its highlights is left. Returns the pixels that were left as glass.
+ * Lets the backdrop show through the pixels of [pixels] whose key share is [S_GLASS] or more, taking the place of
+ * [limitSpill] for them ([mended] is the picture as it was before the spill was limited, ARGB of the same size;
+ * [pixels] is changed in place). The key share of a pixel is [keyShare] against the key's channels [key]: z is the
+ * key's smallest channel and, for each other channel i where the key leads z by at least [KEY_LEAD], the pixel's lead
+ * (p_i - p_z) is divided by the key's lead (k_i - k_z); the share is the smallest of those ratios, and 0 when negative.
+ * From [S_CLEAR] the pixel is the ground seen whole and is dropped; between the two, its alpha is scaled by how far the
+ * share is below [S_CLEAR] (a full alpha at [S_GLASS], none at [S_CLEAR]) and each channel loses share * (k_i - k_z),
+ * so the key's chroma is gone and the neutral glass with its highlights is left. Returns the pixels that were left as
+ * glass.
  */
 private fun showThrough(pixels: IntArray, mended: IntArray, key: IntArray, z: Int, leading: List<Int>): BooleanArray {
     val glass = BooleanArray(pixels.size)
@@ -104,20 +122,26 @@ private fun showThrough(pixels: IntArray, mended: IntArray, key: IntArray, z: In
 }
 
 /**
- * Mends the edge of a cut-out that was keyed from a saturated [ground]: the soft edge's alpha ramp reaches 1 after a small step, so with a key far from
- * the product's colours a pixel that is half key is still opaque and shows as a rim. Within [MEND_REACH] of the transparent part, a pixel that lies on the
- * line between the key and the product's colour just inside it (the nearest pixel that is not near the edge, taken with its neighbours) is given the
- * alpha that line says (the share of the way from the key to the product) and that product colour, which a unmixed colour at a small share is too noisy to
- * give; a pixel within [MEND_KEY_LIKE] of the key in every channel is the key itself and is dropped. A pixel that is not on that
- * line (within [MEND_OFF_LINE] in every channel), as an orange band at the edge of a dark body is not, is left alone, and so is one that is
- * no more than [MEND_KEEP] more transparent than it was. The edge only ever loses alpha.
+ * Mends the edge of a cut-out that was keyed from a saturated [ground]: the soft edge's alpha ramp reaches 1 after a
+ * small step, so with a key far from the product's colours a pixel that is half key is still opaque and shows as a rim.
+ * Within [MEND_REACH] of the transparent part, a pixel that lies on the line between the key and the product's colour
+ * just inside it (the nearest pixel that is not near the edge, taken with its neighbours) is given the alpha that line
+ * says (the share of the way from the key to the product) and that product colour, which a unmixed colour at a small
+ * share is too noisy to give; a pixel within [MEND_KEY_LIKE] of the key in every channel is the key itself and is
+ * dropped. A pixel that is not on that line (within [MEND_OFF_LINE] in every channel), as an orange band at the edge of
+ * a dark body is not, is left alone, and so is one that is no more than [MEND_KEEP] more transparent than it was. The
+ * edge only ever loses alpha.
  */
 internal fun mendKeyEdge(pixels: IntArray, w: Int, h: Int, ground: Int) {
     val gone = BooleanArray(pixels.size) { (pixels[it] ushr 24) < 128 }
     val near = dilated(gone, w, h, MEND_REACH)
     val inside = BooleanArray(pixels.size) { !near[it] && (pixels[it] ushr 24) == 255 }
     val source = pixels.copyOf()
-    val key = doubleArrayOf(((ground shr 16) and 0xFF).toDouble(), ((ground shr 8) and 0xFF).toDouble(), (ground and 0xFF).toDouble())
+    val key = doubleArrayOf(
+        ((ground shr 16) and 0xFF).toDouble(),
+        ((ground shr 8) and 0xFF).toDouble(),
+        (ground and 0xFF).toDouble()
+    )
     val product = DoubleArray(3)
     val span = DoubleArray(3)
     val colour = DoubleArray(3)
@@ -147,7 +171,10 @@ internal fun mendKeyEdge(pixels: IntArray, w: Int, h: Int, ground: Int) {
     }
 }
 
-/** Puts into [into] the mean colour of the [inside] pixels in the 3 x 3 around the one nearest to ([x], [y]) within [MEND_SEARCH]; false when there is none. */
+/**
+ * Puts into [into] the mean colour of the [inside] pixels in the 3 x 3 around the one nearest to ([x], [y]) within
+ * [MEND_SEARCH]; false when there is none.
+ */
 private fun insideColour(
     pixels: IntArray,
     inside: BooleanArray,
@@ -184,10 +211,13 @@ private fun insideColour(
 }
 
 /**
- * Takes the key colour's spill out of the cut-out's [pixels] (ARGB, changed in place), after the soft edge's colour clean-up: when [ground] is a saturated key
- * colour, every pixel that stays (alpha above 0) is limited so that it cannot lean to the key's hue (magenta: the pixel moves along the key's own red and blue
- * lead over green until one of its two leads is gone, so red and blue fall in the key's proportion and a lead over green that the key lacks is not invented; green: green is at most the larger of red and blue; blue: blue is at most the larger of red and green). Colours of other hues, such as an
- * orange on magenta, are not touched, and a [ground] that is no key colour changes nothing.
+ * Takes the key colour's spill out of the cut-out's [pixels] (ARGB, changed in place), after the soft edge's colour
+ * clean-up: when [ground] is a saturated key colour, every pixel that stays (alpha above 0) is limited so that it
+ * cannot lean to the key's hue (magenta: the pixel moves along the key's own red and blue lead over green until one of
+ * its two leads is gone, so red and blue fall in the key's proportion and a lead over green that the key lacks is not
+ * invented; green: green is at most the larger of red and blue; blue: blue is at most the larger of red and green).
+ * Colours of other hues, such as an orange on magenta, are not touched, and a [ground] that is no key colour changes
+ * nothing.
  */
 internal fun limitSpill(pixels: IntArray, ground: Int) {
     val hue = keyHueOf(ground) ?: return

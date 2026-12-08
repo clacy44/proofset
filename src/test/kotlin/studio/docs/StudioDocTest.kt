@@ -7,15 +7,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The documents name files and functions. This test fails when one of them does not exist, so the documents cannot drift from the code.
- * The documents are README.md and docs/ARCHITECTURE.md (which holds the trace map). Rules checked, for each of them:
+ * The documents name files and functions. This test fails when one of them does not exist, so the documents cannot
+ * drift from the code. The documents are README.md and docs/ARCHITECTURE.md (which holds the trace map). Rules checked,
+ * for each of them:
  *  1. every repository path written in backticks (src/, studio-web/, docs/, examples/, .github/, build.gradle.kts or settings.gradle.kts) exists,
  *     and none still names the old pipeline/ or studio/ folders, which the paths could not be checked against;
  *  2. in "path : name, name" pairs, each name is DEFINED in that file, not merely written in it: a function, property, class, object, interface,
  *     type alias or enum entry (Kotlin), a function, constant, class, interface, type or enum (TypeScript); for Class.member both parts are;
  *  3. every relative link and picture of the document points at a file that exists.
- * And for the documents as a whole: README.md has its seven section titles in order, ARCHITECTURE.md answers the twelve questions of the
- * specification in its trace map, and every Mermaid diagram has balanced brackets and quotes (no Mermaid parser runs here, so that is the check).
+ * And for the documents as a whole: README.md has its seven section titles in order, ARCHITECTURE.md answers the twelve
+ * questions of the specification in its trace map, and every Mermaid diagram has balanced brackets and quotes (no
+ * Mermaid parser runs here, so that is the check).
  */
 class StudioDocTest {
     private val root: Path = generateSequence(Path.of("").toAbsolutePath()) { it.parent }
@@ -32,10 +34,11 @@ class StudioDocTest {
     private val linkPattern = Regex("""!?\[[^\]]*]\(([^)\s]+)\)""")
 
     /**
-     * True when [source] (the text of [path]) defines [name]. A word that only appears in a comment, a call or a string is not a definition, so a
-     * function that was renamed no longer passes because its old name is still mentioned. Kotlin: fun, val, var, class, object, interface and
-     * typealias (data, sealed, enum, const and extension forms are covered by those words), and an enum entry written as NAME on its own line.
-     * TypeScript: function, const, let, var, class, interface, type and enum. Any other kind of file has no definition to look for and fails.
+     * True when [source] (the text of [path]) defines [name]. A word that only appears in a comment, a call or a string
+     * is not a definition, so a function that was renamed no longer passes because its old name is still mentioned.
+     * Kotlin: fun, val, var, class, object, interface and typealias (data, sealed, enum, const and extension forms are
+     * covered by those words), and an enum entry written as NAME on its own line. TypeScript: function, const, let,
+     * var, class, interface, type and enum. Any other kind of file has no definition to look for and fails.
      */
     private fun defines(source: String, path: String, name: String): Boolean {
         val word = Regex.escape(name)
@@ -58,13 +61,20 @@ class StudioDocTest {
             assertEquals(emptyList(), missing, "paths named in $document that do not exist")
         }
         val named = pathPattern.findAll(textOf(architecture)).map { it.groupValues[1] }.toSet()
-        assertTrue(named.size > 40, "$architecture should name many paths; found only ${named.size}, so the pattern may be wrong")
+        assertTrue(
+            named.size > 40,
+            "$architecture should name many paths; found only ${named.size}, so the pattern may be wrong"
+        )
     }
 
     @Test
     fun `no path in the documents names the old pipeline or studio folder`() {
         for (document in documents) {
-            assertEquals(emptyList(), oldFolderPattern.findAll(textOf(document)).map { it.value }.toList(), "paths in $document under folders that no longer exist")
+            assertEquals(
+                emptyList(),
+                oldFolderPattern.findAll(textOf(document)).map { it.value }.toList(),
+                "paths in $document under folders that no longer exist"
+            )
         }
     }
 
@@ -72,7 +82,10 @@ class StudioDocTest {
     fun `every function named next to a file is found in that file`() {
         for (document in documents) {
             val pairs = pairPattern.findAll(textOf(document)).toList()
-            if (document == architecture) assertTrue(pairs.size >= 25, "the trace map should have many path : name pairs; found ${pairs.size}")
+            if (document == architecture) assertTrue(
+                pairs.size >= 25,
+                "the trace map should have many path : name pairs; found ${pairs.size}"
+            )
             val missing = mutableListOf<String>()
             for (pair in pairs) {
                 val path = pair.groupValues[1]
@@ -107,8 +120,16 @@ class StudioDocTest {
     fun `the README has its seven sections, in order`() {
         val titles = textOf("README.md").lines().filter { it.startsWith("## ") }.map { it.removePrefix("## ").trim() }
         assertEquals(
-            listOf("What it is", "Run it", "A campaign from brief to export", "How it works", "Design decisions", "Limitations", "Tests"),
-            titles,
+            listOf(
+                "What it is",
+                "Run it",
+                "A campaign from brief to export",
+                "How it works",
+                "Design decisions",
+                "Limitations",
+                "Tests"
+            ),
+            titles
         )
     }
 
@@ -128,10 +149,21 @@ class StudioDocTest {
                     val text = body.toString()
                     diagrams++
                     val first = text.lineSequence().map { it.trim() }.first { it.isNotEmpty() && !it.startsWith("%%") }
-                    assertTrue(listOf("flowchart TD", "flowchart LR", "sequenceDiagram").any { first.startsWith(it) }, "a Mermaid block in $document is neither a flowchart nor a sequence diagram")
-                    assertEquals(0, text.count { it == '"' } % 2, "an odd number of quotes in a Mermaid block of $document")
+                    assertTrue(
+                        listOf("flowchart TD", "flowchart LR", "sequenceDiagram").any { first.startsWith(it) },
+                        "a Mermaid block in $document is neither a flowchart nor a sequence diagram"
+                    )
+                    assertEquals(
+                        0,
+                        text.count { it == '"' } % 2,
+                        "an odd number of quotes in a Mermaid block of $document"
+                    )
                     for ((open, close) in listOf('[' to ']', '(' to ')', '{' to '}')) {
-                        assertEquals(text.count { it == open }, text.count { it == close }, "unbalanced $open$close in a Mermaid block of $document")
+                        assertEquals(
+                            text.count { it == open },
+                            text.count { it == close },
+                            "unbalanced $open$close in a Mermaid block of $document"
+                        )
                     }
                 }
                 i++
@@ -144,10 +176,18 @@ class StudioDocTest {
     fun `the twelve questions of the specification are all answered`() {
         val text = textOf(architecture)
         val questions = listOf(
-            "Where campaign briefs enter the pipeline", "Where generation prompts are constructed", "Where Gemini API calls are made",
-            "Where OpenAI API calls are made", "Where provider responses are processed", "Where images and assets are persisted",
-            "Where compliance and quality checks occur", "Where creative documents are composed", "Where final advertisements are rendered",
-            "Where final output artifacts are exported", "How application state is persisted", "How the frontend talks to the backend",
+            "Where campaign briefs enter the pipeline",
+            "Where generation prompts are constructed",
+            "Where Gemini API calls are made",
+            "Where OpenAI API calls are made",
+            "Where provider responses are processed",
+            "Where images and assets are persisted",
+            "Where compliance and quality checks occur",
+            "Where creative documents are composed",
+            "Where final advertisements are rendered",
+            "Where final output artifacts are exported",
+            "How application state is persisted",
+            "How the frontend talks to the backend"
         )
         for (q in questions) {
             val row = text.lines().firstOrNull { it.startsWith("| $q |") }

@@ -12,8 +12,11 @@ data class ExportRecord(
     val format: ExportFormat,
     val items: List<ExportItem>,
     val zip: String,
-    /** Creatives that were asked for (or selected) and not written, each with the reason; empty for an export that wrote everything. */
-    val skipped: List<ExportSkipped> = emptyList(),
+    /**
+     * Creatives that were asked for (or selected) and not written, each with the reason; empty for an export that wrote
+     * everything.
+     */
+    val skipped: List<ExportSkipped> = emptyList()
 )
 
 /** A creative that is not in the export: [key] and a plain sentence saying why. */
@@ -36,5 +39,5 @@ data class ExportItem(
     val revision: Long,
     val worst: Status,
     val approved: Boolean,
-    val bytes: Long,
+    val bytes: Long
 )

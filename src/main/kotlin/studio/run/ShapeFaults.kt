@@ -11,28 +11,37 @@ import io.github.clacy44.creative.pipeline.template.plan.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.word
 
 /**
- * One fault the studio found in an answer, filed under the [shape] that has to mend it: null for a fault of the plan as a whole (its name, its idea, its family). Every stage of the
- * judging gives its faults in this form, so that a shape that has none of them from any stage can be kept as it is (see [keptShapes]).
+ * One fault the studio found in an answer, filed under the [shape] that has to mend it: null for a fault of the plan as
+ * a whole (its name, its idea, its family). Every stage of the judging gives its faults in this form, so that a shape
+ * that has none of them from any stage can be kept as it is (see [keptShapes]).
  */
 internal class Fault(
     val shape: AspectClass?,
     val sentence: String
 )
 
-/** The shape a sentence of the rules, the concept, the picture rules or the look is about: its first word, when that is the word of a shape. Null for a sentence about the plan as a whole. */
+/**
+ * The shape a sentence of the rules, the concept, the picture rules or the look is about: its first word, when that is
+ * the word of a shape. Null for a sentence about the plan as a whole.
+ */
 internal fun shapeOfSentence(sentence: String): AspectClass? =
     planShapes.firstOrNull { sentence.startsWith(it.word + " ") || sentence.startsWith(it.word + ":") }
 
 /** [sentences] as faults, each filed under the shape its first word names. */
 internal fun faultsOf(sentences: List<String>): List<Fault> = sentences.map { Fault(shapeOfSentence(it), it) }
 
-/** True for a sentence about the plan's name or idea: faults the model mends in those words and that leave every shape as judged. */
+/**
+ * True for a sentence about the plan's name or idea: faults the model mends in those words and that leave every shape
+ * as judged.
+ */
 private fun String.isNameOrIdea() = startsWith("name:") || startsWith("idea:")
 
 /**
- * The faults of the written rules in [plan], every shape judged on its own. [checkPlan] stops after the bounds of the numbers when any is wrong, so that one wrong number hides
- * the other shapes' faults; here the rules are asked about each shape with the other four replaced by the family's own known-good layouts, so that every shape's rules are
- * judged whatever the others hold. Nothing is reported twice, and a sentence that [checkPlan] gives for the plan and the shapes do not is kept.
+ * The faults of the written rules in [plan], every shape judged on its own. [checkPlan] stops after the bounds of the
+ * numbers when any is wrong, so that one wrong number hides the other shapes' faults; here the rules are asked about
+ * each shape with the other four replaced by the family's own known-good layouts, so that every shape's rules are
+ * judged whatever the others hold. Nothing is reported twice, and a sentence that [checkPlan] gives for the plan and
+ * the shapes do not is kept.
  */
 internal fun rulesFaults(plan: LayoutPlan): List<Fault> {
     val whole = checkPlan(plan)
@@ -57,8 +66,9 @@ private fun PlanLayouts.replacing(shape: AspectClass, layout: ShapeLayout): Plan
 }
 
 /**
- * The shapes every stage judged on this answer and found nothing in: those with no fault, when the plan compiled (the picture rules and the proof run only then) and when no
- * fault is about the plan as a whole other than its name or idea (a wrong family means every shape was judged against the wrong one). Empty otherwise.
+ * The shapes every stage judged on this answer and found nothing in: those with no fault, when the plan compiled (the
+ * picture rules and the proof run only then) and when no fault is about the plan as a whole other than its name or idea
+ * (a wrong family means every shape was judged against the wrong one). Empty otherwise.
  */
 internal fun keptShapes(faults: List<Fault>, compiled: Boolean): Set<AspectClass> {
     if (!compiled || faults.any { it.shape == null && !it.sentence.isNameOrIdea() }) return emptySet()
@@ -66,16 +76,20 @@ internal fun keptShapes(faults: List<Fault>, compiled: Boolean): Set<AspectClass
 }
 
 /**
- * [answer] with the shapes in [kept] taken from [previous] as they were, so that a change the model made to a shape that passed is ignored, and with its family, its type set and
- * its headline accent taken from [previous] too: the shapes that passed were judged under them. Name and idea are the answer's.
+ * [answer] with the shapes in [kept] taken from [previous] as they were, so that a change the model made to a shape
+ * that passed is ignored, and with its family, its type set and its headline accent taken from [previous] too: the
+ * shapes that passed were judged under them. Name and idea are the answer's.
  */
 internal fun keepShapes(previous: LayoutPlan, answer: LayoutPlan, kept: Set<AspectClass>): LayoutPlan {
     fun pick(shape: AspectClass): ShapeLayout = checkNotNull((if (shape in kept) previous else answer).layouts[shape]) { "a plan has the shape ${shape.word}" }
     return answer.copy(
         type = previous.type, typeSet = previous.typeSet, headlineAccent = previous.headlineAccent,
         layouts = PlanLayouts(
-            skyscraper = pick(AspectClass.SKYSCRAPER), tall = pick(AspectClass.TALL), portrait = pick(AspectClass.PORTRAIT), square = pick(AspectClass.SQUARE),
-            landscape = pick(AspectClass.LANDSCAPE),
-        ),
+            skyscraper = pick(AspectClass.SKYSCRAPER),
+            tall = pick(AspectClass.TALL),
+            portrait = pick(AspectClass.PORTRAIT),
+            square = pick(AspectClass.SQUARE),
+            landscape = pick(AspectClass.LANDSCAPE)
+        )
     )
 }

@@ -13,19 +13,30 @@ import kotlin.test.assertEquals
 
 /** What the review measures under words is the picture as it is drawn: toned. */
 class ToneReviewTest {
-    // White words of 14 px over the red half of the picture: 4.0 to 1 against the red itself, which is under the 4.5 that small words need, and 8.6 to 1 against the grey that red turns to.
+    // White words of 14 px over the red half of the picture: 4.0 to 1 against the red itself, which is under the 4.5
+    // that small words need, and 8.6 to 1 against the grey that red turns to.
     private fun contrastOver(tone: ImageTone) = review(
         doc(
             480, 320,
             imageLayer("hero", "redblue", 0.0, 0.0, 480.0, 320.0, tone = tone).copy(slot = "hero"),
-            textLayer("headline", "Good mornings", 20.0, 20.0, 160.0, 30.0, 14.0, color = "#FFFFFF").copy(slot = "headline"),
+            textLayer("headline", "Good mornings", 20.0, 20.0, 160.0, 30.0, 14.0, color = "#FFFFFF").copy(
+                slot = "headline"
+            )
         ),
-        migasolContext(fixtureImages), migasolKit,
+        migasolContext(fixtureImages), migasolKit
     ).of("text_contrast").single()
 
     @Test
     fun `words over a picture are judged against its greys when the picture is toned, and against its colours when it is not`() {
-        assertEquals(Status.WARNING, contrastOver(ImageTone()).status, "the red under the words is too bright for white")
-        assertEquals(Status.PASS, contrastOver(ImageTone(ToneMode.MONO)).status, "the grey that red turns to is dark enough")
+        assertEquals(
+            Status.WARNING,
+            contrastOver(ImageTone()).status,
+            "the red under the words is too bright for white"
+        )
+        assertEquals(
+            Status.PASS,
+            contrastOver(ImageTone(ToneMode.MONO)).status,
+            "the grey that red turns to is dark enough"
+        )
     }
 }

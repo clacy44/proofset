@@ -70,11 +70,17 @@ private const val ARN = "arn:aws:iam::123456789012:user/demo"
 private const val ACCOUNT = "123456789012"
 private const val REQUEST_ID = "4442587FB7D0A2F9"
 
-private val offline = ObjectStoreException(StoreProblem.OFFLINE, "AWS cannot be reached. Check the network connection and try again.")
+private val offline = ObjectStoreException(
+    StoreProblem.OFFLINE,
+    "AWS cannot be reached. Check the network connection and try again."
+)
 
 private const val OTHER_CAMPAIGN = "summer-refresh"
 
-/** The studio over an in-memory bucket: every file of the workspace must have an identical object, and the bucket must hold nothing else. */
+/**
+ * The studio over an in-memory bucket: every file of the workspace must have an identical object, and the bucket must
+ * hold nothing else.
+ */
 @Tag("slow")
 class S3ParityTest {
     @TempDir
@@ -82,20 +88,40 @@ class S3ParityTest {
 
     private val bucket = MemoryObjectStore()
 
-    /** The studio as it starts with a bucket: the workspace is opened by [openWorkspace] from the settings, and its folder is the working copy beside [folder]. */
+    /**
+     * The studio as it starts with a bucket: the workspace is opened by [openWorkspace] from the settings, and its
+     * folder is the working copy beside [folder].
+     */
     private fun appOn(folder: String): StudioApp {
         val root = dir.resolve(folder)
-        val ws = openWorkspace(root, mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX), openStore = { bucket })
+        val ws = openWorkspace(
+            root,
+            mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX),
+            openStore = { bucket }
+        )
         return StudioApp(StudioConfig(root, DEFAULT_PORT, null, examplesFolder), emptyMap(), workspace = ws)
     }
 
-    /** [appOn] with a Gemini key and a layout writer over [gemini], so that a request for layouts is accepted and nothing calls out. */
+    /**
+     * [appOn] with a Gemini key and a layout writer over [gemini], so that a request for layouts is accepted and
+     * nothing calls out.
+     */
     private fun appWithLayoutsOn(folder: String, gemini: ScriptedGemini): StudioApp {
         val root = dir.resolve(folder)
-        val ws = openWorkspace(root, mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX), openStore = { bucket })
+        val ws = openWorkspace(
+            root,
+            mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX),
+            openStore = { bucket }
+        )
         return StudioApp(
-            StudioConfig(root, DEFAULT_PORT, null, examplesFolder), mapOf("GEMINI_API_KEY" to FAKE_KEY), workspace = ws,
-            layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, retryWait = Duration.ZERO, thinking = thinking) { body -> gemini.send(body) } },
+            StudioConfig(root, DEFAULT_PORT, null, examplesFolder),
+            mapOf("GEMINI_API_KEY" to FAKE_KEY),
+            workspace = ws,
+            layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(
+                model,
+                retryWait = Duration.ZERO,
+                thinking = thinking
+            ) { body -> gemini.send(body) } }
         )
     }
 
@@ -110,14 +136,20 @@ class S3ParityTest {
     private fun assertParity(app: StudioApp, what: String) {
         val files = filesUnder(app.workspace.root)
         val held = objects()
-        assertTrue(held.keys.all { it.startsWith("$PREFIX/") }, "$what: the bucket holds only keys under the prefix: ${held.keys.filterNot { it.startsWith("$PREFIX/") }}")
+        assertTrue(
+            held.keys.all { it.startsWith("$PREFIX/") },
+            "$what: the bucket holds only keys under the prefix: ${held.keys.filterNot { it.startsWith("$PREFIX/") }}"
+        )
         val inBucket = held.mapKeys { it.key.removePrefix("$PREFIX/") }
         assertEquals(files.keys.sorted(), inBucket.keys.sorted(), "$what: the same set of files and objects")
         files.forEach { (key, bytes) -> assertContentEquals(inBucket.getValue(key), bytes, "$what: $key is identical") }
     }
 
     private suspend fun HttpClient.produceKeyless(app: StudioApp) {
-        val started = postJson("/api/campaigns/$GOLDEN/produce", "{\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}")
+        val started = postJson(
+            "/api/campaigns/$GOLDEN/produce",
+            "{\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}"
+        )
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -128,10 +160,16 @@ class S3ParityTest {
         val app = appOn("w1")
         bucket.delayMs = 3
         firstStart(app)
-        assertTrue(bucket.mostAtOnce in 2..8, "the seed production's documents are sent a few at a time: ${bucket.mostAtOnce} at once")
+        assertTrue(
+            bucket.mostAtOnce in 2..8,
+            "the seed production's documents are sent a few at a time: ${bucket.mostAtOnce} at once"
+        )
         bucket.delayMs = 0
         assertParity(app, "after the first start")
-        assertTrue(bucket.keys.any { it.startsWith("$PREFIX/assets/") && it.endsWith("/original.png") }, "the pictures are in the bucket")
+        assertTrue(
+            bucket.keys.any { it.startsWith("$PREFIX/assets/") && it.endsWith("/original.png") },
+            "the pictures are in the bucket"
+        )
         assertTrue(bucket.keys.any { it.startsWith("$PREFIX/jobs/") }, "the seed production's jobs are in the bucket")
         application { studioModule(app) }
 
@@ -140,24 +178,52 @@ class S3ParityTest {
         assertTrue(bucket.keys.none { it.contains("/runs/") }, "a production's own files are not written")
 
         val view = client.builtSquare()
-        val edited = client.save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "A new headline") })
+        val edited = client.save(
+            SQUARE_ES_PATH,
+            view,
+            view.document().changingLayer("headline") { it.withText("text", "A new headline") }
+        )
         assertEquals(HttpStatusCode.OK, edited.status, edited.bodyAsText())
         assertParity(app, "after an edit of a creative")
 
         val brand = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
-        val saved = client.putJson("/api/brands/larkwell", studioJson.encodeToString(UpdateBrandRequest(brand.meta.revision, brand.brand.copy(imageStyle = brand.brand.imageStyle + " Slightly warmer."), brand.meta)))
+        val saved = client.putJson(
+            "/api/brands/larkwell",
+            studioJson.encodeToString(
+                UpdateBrandRequest(
+                    brand.meta.revision,
+                    brand.brand.copy(imageStyle = brand.brand.imageStyle + " Slightly warmer."),
+                    brand.meta
+                )
+            )
+        )
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
         assertParity(app, "after a brand kit save")
 
-        val uploaded = client.upload(pngBytes(300, 200, 0x445566), "new-picture.png", uploadMeta(brandId = "larkwell", kind = "lifestyle"))
+        val uploaded = client.upload(
+            pngBytes(300, 200, 0x445566),
+            "new-picture.png",
+            uploadMeta(brandId = "larkwell", kind = "lifestyle")
+        )
         assertEquals(HttpStatusCode.Created, uploaded.status, uploaded.bodyAsText())
         assertParity(app, "after a picture upload")
         val assetId = uploaded.bodyAsText().obj().str("id")
-        assertTrue(bucket.keys.containsAll(listOf("$PREFIX/assets/$assetId/original.png", "$PREFIX/assets/$assetId/thumb.jpg", "$PREFIX/assets/$assetId/asset.json")))
+        assertTrue(
+            bucket.keys.containsAll(
+                listOf(
+                    "$PREFIX/assets/$assetId/original.png",
+                    "$PREFIX/assets/$assetId/thumb.jpg",
+                    "$PREFIX/assets/$assetId/asset.json"
+                )
+            )
+        )
 
         val deleted = client.delete("/api/campaigns/summer-refresh")
         assertEquals(HttpStatusCode.NoContent, deleted.status, deleted.bodyAsText())
-        assertTrue(bucket.keys.none { it.startsWith("$PREFIX/campaigns/summer-refresh/") }, "the deleted campaign's objects are gone")
+        assertTrue(
+            bucket.keys.none { it.startsWith("$PREFIX/campaigns/summer-refresh/") },
+            "the deleted campaign's objects are gone"
+        )
         assertParity(app, "after a campaign delete")
 
         client.build(GOLDEN, listOf(SQUARE_ES, "hot-cake-mix/leaderboard/es-MX"))
@@ -191,8 +257,16 @@ class S3ParityTest {
         // A start on the same folder again changes nothing and fetches nothing that matches.
         bucket.calls.clear()
         val third = appOn("w2")
-        assertEquals(second.workspace.root, third.workspace.root, "the same bucket and prefix make the same working copy")
-        assertEquals(emptyList(), bucket.calls.filter { it.startsWith("get ") }, "nothing that matches is fetched again")
+        assertEquals(
+            second.workspace.root,
+            third.workspace.root,
+            "the same bucket and prefix make the same working copy"
+        )
+        assertEquals(
+            emptyList(),
+            bucket.calls.filter { it.startsWith("get ") },
+            "nothing that matches is fetched again"
+        )
         assertParity(third, "after a second start")
     }
 
@@ -205,16 +279,27 @@ class S3ParityTest {
         val before = Files.readAllBytes(app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX"))
         val filesBefore = filesUnder(app.workspace.root)
         bucket.refusing = { operation, _ -> if (operation == "put") offline else null }
-        val refused = client.save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "Never saved") })
+        val refused = client.save(
+            SQUARE_ES_PATH,
+            view,
+            view.document().changingLayer("headline") { it.withText("text", "Never saved") }
+        )
         assertEquals(HttpStatusCode.ServiceUnavailable, refused.status)
         val error = refused.bodyAsText().obj()["error"]!!.jsonObject
         assertEquals("storage_unavailable", error.str("code"))
         assertEquals(offline.message, error.str("message"))
-        assertContentEquals(before, Files.readAllBytes(app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX")))
+        assertContentEquals(
+            before,
+            Files.readAllBytes(app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX"))
+        )
         val filesAfter = filesUnder(app.workspace.root)
         assertEquals(filesBefore.keys.sorted(), filesAfter.keys.sorted(), "no file was added, not even a temporary one")
         bucket.refusing = { _, _ -> null }
-        val retried = client.save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "Saved now") })
+        val retried = client.save(
+            SQUARE_ES_PATH,
+            view,
+            view.document().changingLayer("headline") { it.withText("text", "Saved now") }
+        )
         assertEquals(HttpStatusCode.OK, retried.status, retried.bodyAsText())
         assertParity(app, "after the retry")
     }
@@ -224,19 +309,28 @@ class S3ParityTest {
         val app = appOn("w1")
         firstStart(app)
         application { studioModule(app) }
-        val leaky = ObjectStoreException(StoreProblem.OTHER, "Denied for $ARN in account $ACCOUNT (Request ID: $REQUEST_ID)")
+        val leaky = ObjectStoreException(
+            StoreProblem.OTHER,
+            "Denied for $ARN in account $ACCOUNT (Request ID: $REQUEST_ID)"
+        )
         client.build(GOLDEN, listOf(SQUARE_ES))
         val view = client.builtSquare()
         bucket.refusing = { operation, _ -> if (operation == "put") leaky else null }
-        val answer = client.save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "x") }).bodyAsText()
+        val answer = client
+            .save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "x") })
+            .bodyAsText()
         assertContains(answer, "storage_unavailable")
         listOf(ARN, ACCOUNT, REQUEST_ID, "arn:aws").forEach { assertFalse(it in answer, "'$it' in the answer: $answer") }
         // A job that cannot even be recorded is refused with the reason, and nothing of the AWS text is in the answer.
-        val refusedStart = client.postJson("/api/campaigns/$GOLDEN/exports", "{\"selection\":\"all\",\"format\":\"png\"}")
+        val refusedStart = client.postJson(
+            "/api/campaigns/$GOLDEN/exports",
+            "{\"selection\":\"all\",\"format\":\"png\"}"
+        )
         assertEquals(HttpStatusCode.ServiceUnavailable, refusedStart.status)
         val text = refusedStart.bodyAsText()
         listOf(ARN, ACCOUNT, REQUEST_ID).forEach { assertFalse(it in text, "'$it' in: $text") }
-        // A job that is recorded and then cannot save its pictures fails, and its error and events carry the scrubbed text only.
+        // A job that is recorded and then cannot save its pictures fails, and its error and events carry the scrubbed
+        // text only.
         bucket.refusing = { operation, key -> if (operation == "put" && key.contains("/exports/")) leaky else null }
         val running = client.postJson("/api/campaigns/$GOLDEN/exports", "{\"selection\":\"all\",\"format\":\"png\"}")
         assertEquals(HttpStatusCode.Accepted, running.status, running.bodyAsText())
@@ -245,7 +339,10 @@ class S3ParityTest {
         assertTrue(job.error.orEmpty().isNotBlank(), "the job says why it failed")
         val seen = job.error.orEmpty() + job.events.joinToString("\n") { it.message + it.data }
         listOf(ARN, ACCOUNT, REQUEST_ID).forEach { assertFalse(it in seen, "'$it' in the job: $seen") }
-        assertTrue(bucket.keys.none { it.startsWith("$PREFIX/campaigns/$GOLDEN/exports/") }, "the failed export left no object: ${bucket.keys.filter { "/exports/" in it }}")
+        assertTrue(
+            bucket.keys.none { it.startsWith("$PREFIX/campaigns/$GOLDEN/exports/") },
+            "the failed export left no object: ${bucket.keys.filter { "/exports/" in it }}"
+        )
         val exportsFolder = app.workspace.resolve("campaigns", GOLDEN, "exports")
         assertEquals(emptyList(), if (Files.isDirectory(exportsFolder)) filesUnder(exportsFolder).keys.toList() else emptyList<String>(), "and no file on disk")
         assertEquals(app.scrubPaths(leaky.message!!), app.scrubPaths(app.scrubPaths(leaky.message!!)), "the scrub is stable")
@@ -258,8 +355,12 @@ class S3ParityTest {
         firstStart(app)
         application { studioModule(app) }
         val sentence = "There is no valid AWS sign-in. Sign in again (run aws login) and try again."
-        val refusal = ObjectStoreException(StoreProblem.OTHER, "$sentence\nDenied for $ARN in account $ACCOUNT (Request ID: $REQUEST_ID)")
-        // The bucket starts refusing once the jobs have started: the answer file cannot be saved, and neither can the files of the jobs.
+        val refusal = ObjectStoreException(
+            StoreProblem.OTHER,
+            "$sentence\nDenied for $ARN in account $ACCOUNT (Request ID: $REQUEST_ID)"
+        )
+        // The bucket starts refusing once the jobs have started: the answer file cannot be saved, and neither can the
+        // files of the jobs.
         val gate = CompletableDeferred<Unit>()
         val first = app.jobRunner.submit(JobKind.DESIGN_LAYOUT, GOLDEN, JsonObject(emptyMap())) { _ ->
             gate.await()
@@ -277,12 +378,19 @@ class S3ParityTest {
         val seen = ended.error.orEmpty() + ended.events.joinToString("\n") { it.message + it.data }
         listOf(ARN, ACCOUNT, REQUEST_ID, "Denied").forEach { assertFalse(it in seen, "'$it' in the job: $seen") }
         assertEquals(JobStatus.FAILED, app.awaitJob(other.id, seconds = 20).status)
-        assertEquals(JobStatus.RUNNING, app.jobs.get(first.id)!!.status, "positive control: the file of the job is still the one saved while it ran")
+        assertEquals(
+            JobStatus.RUNNING,
+            app.jobs.get(first.id)!!.status,
+            "positive control: the file of the job is still the one saved while it ran"
+        )
 
         val items = ArrayList<StreamItem>()
         assertTrue(app.jobRunner.watch(first.id, 0) { items += it })
         assertEquals(StreamItem.End(JobStatus.FAILED), items.last())
-        assertEquals(listOf("queued", "started", "failed"), items.filterIsInstance<StreamItem.Event>().map { it.event.type })
+        assertEquals(
+            listOf("queued", "started", "failed"),
+            items.filterIsInstance<StreamItem.Event>().map { it.event.type }
+        )
         assertFalse(app.jobRunner.isActive(first.id))
         assertEquals(emptyList(), app.jobRunner.active(GOLDEN).map { it.id })
         val listed = studioJson.decodeFromString<List<Job>>(client.getText("/api/campaigns/$GOLDEN/jobs")).first { it.id == first.id }
@@ -292,7 +400,8 @@ class S3ParityTest {
         assertEquals(HttpStatusCode.Conflict, client.postJson("/api/jobs/${first.id}/cancel", "{}").status, "an ended job is not cancelled")
         assertEquals(HttpStatusCode.NoContent, client.delete("/api/campaigns/$OTHER_CAMPAIGN").status, "a campaign whose only job has ended can be deleted")
 
-        // The campaign is free: the request is not refused as a conflict. Here the bucket still refuses the new job's file, so it is a 503.
+        // The campaign is free: the request is not refused as a conflict. Here the bucket still refuses the new job's
+        // file, so it is a 503.
         val refused = client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":1}")
         assertEquals(HttpStatusCode.ServiceUnavailable, refused.status, refused.bodyAsText())
 
@@ -315,7 +424,10 @@ class S3ParityTest {
         val e = assertFailsWith<StorageStartException> { runBlocking { seedIfNeeded(app) } }
         assertContains(e.message.orEmpty(), "s3://test-bucket/proofset could not be written during the start.")
         assertContains(e.message.orEmpty(), offline.message!!)
-        assertFalse(bucket.keys.contains("$PREFIX/workspace.json"), "the marker is written last, so the first start is not finished")
+        assertFalse(
+            bucket.keys.contains("$PREFIX/workspace.json"),
+            "the marker is written last, so the first start is not finished"
+        )
     }
 
     @Test
@@ -329,7 +441,11 @@ class S3ParityTest {
     @Test
     fun `with no bucket the studio keeps a folder, says so, and calls no object store`() = testApplication {
         val workspace = openWorkspace(dir.resolve("plain"), emptyMap(), openStore = { error("must not be opened") })
-        val app = StudioApp(StudioConfig(dir.resolve("plain"), DEFAULT_PORT, null, examplesFolder), emptyMap(), workspace = workspace)
+        val app = StudioApp(
+            StudioConfig(dir.resolve("plain"), DEFAULT_PORT, null, examplesFolder),
+            emptyMap(),
+            workspace = workspace
+        )
         runBlocking { seedIfNeeded(app) }
         assertNull(app.workspace.mirror)
         assertNull(app.storageLocation)

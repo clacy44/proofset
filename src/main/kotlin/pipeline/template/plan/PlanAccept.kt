@@ -9,8 +9,9 @@ class AcceptedPlan(
 )
 
 /**
- * Checks 1 to 9 in order for an answer's [text] (decode, then [checkPlan], then [compilePlan] under [id]); stops at the first step that has
- * something to say. What a stored plan goes through when it is read back, and what an answer goes through before it is proved.
+ * Checks 1 to 9 in order for an answer's [text] (decode, then [checkPlan], then [compilePlan] under [id]); stops at the
+ * first step that has something to say. What a stored plan goes through when it is read back, and what an answer goes
+ * through before it is proved.
  */
 fun acceptPlan(text: String, id: String): PlanResult<AcceptedPlan> {
     val plan = when (val decoded = decodePlan(text)) {

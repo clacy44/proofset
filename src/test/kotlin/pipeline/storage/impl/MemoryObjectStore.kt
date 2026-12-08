@@ -10,8 +10,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * A bucket held in memory, so that no test reaches AWS. It records every call ([calls]), can be made to refuse ([refusing]: a function from the
- * operation and key to the failure, or null to let it through) and measures how many puts ran at the same moment ([mostPutsAtOnce]).
+ * A bucket held in memory, so that no test reaches AWS. It records every call ([calls]), can be made to refuse
+ * ([refusing]: a function from the operation and key to the failure, or null to let it through) and measures how many
+ * puts ran at the same moment ([mostPutsAtOnce]).
  */
 class MemoryObjectStore(override val location: String = "s3://test-bucket") : ObjectStore {
     private val objects = ConcurrentHashMap<String, ByteArray>()
@@ -23,7 +24,10 @@ class MemoryObjectStore(override val location: String = "s3://test-bucket") : Ob
     /** How long each put, get and delete takes, in milliseconds, so that calls overlap in time. */
     @Volatile var delayMs = 0L
 
-    /** False gives every object an ETag that is not an MD5 (as a multipart upload or a bucket with its own encryption key does). */
+    /**
+     * False gives every object an ETag that is not an MD5 (as a multipart upload or a bucket with its own encryption
+     * key does).
+     */
     @Volatile var plainEtags = true
     private val now = AtomicInteger()
 

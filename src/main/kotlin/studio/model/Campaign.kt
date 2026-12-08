@@ -23,10 +23,14 @@ data class Campaign(
     val createdAt: String,
     val updatedAt: String,
     val designMode: DesignMode = DesignMode.STANDARD, // a file or a body without it reads as STANDARD
-    val designDirection: String? = null, // what the person wants of a design: trimmed, 1 to 200 characters, one line, no key
+    // what the person wants of a design: trimmed, 1 to 200 characters, one line, no key
+    val designDirection: String? = null
 )
 
-/** Who designs the creatives of a campaign: the model ([AI]) or one of the standard designs ([STANDARD], which is what a campaign without the field has). */
+/**
+ * Who designs the creatives of a campaign: the model ([AI]) or one of the standard designs ([STANDARD], which is what a
+ * campaign without the field has).
+ */
 @Serializable
 enum class DesignMode {
     @SerialName("ai") AI,
@@ -40,7 +44,7 @@ data class BriefFields(
     val audience: String,
     val message: String,
     val translations: Map<String, String> = emptyMap(),
-    val products: List<Product> = emptyList(),
+    val products: List<Product> = emptyList()
 )
 
 @Serializable
@@ -53,9 +57,10 @@ data class CampaignCopy(
     val legalRequired: Boolean = false,
     /**
      * The fields of this language that a model wrote and no person has confirmed or edited since, by the names the
-     * translator gives them ("headline", "eyebrow", "subheadline", "cta", "legal", "badge"). The review reports each such field as machine-translated. A file without it reads as none.
+     * translator gives them ("headline", "eyebrow", "subheadline", "cta", "legal", "badge"). The review reports each
+     * such field as machine-translated. A file without it reads as none.
      */
-    val machineTranslated: List<String> = emptyList(),
+    val machineTranslated: List<String> = emptyList()
 )
 
 @Serializable

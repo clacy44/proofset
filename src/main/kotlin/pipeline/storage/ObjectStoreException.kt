@@ -2,7 +2,10 @@ package io.github.clacy44.creative.pipeline.storage
 
 import java.io.IOException
 
-/** Why an object store could not do what was asked. Each one has its own sentence, written in the store's implementation. */
+/**
+ * Why an object store could not do what was asked. Each one has its own sentence, written in the store's
+ * implementation.
+ */
 enum class StoreProblem {
     /** The bucket does not exist, or not under the name given. */
     NO_BUCKET,
@@ -27,9 +30,9 @@ enum class StoreProblem {
 }
 
 /**
- * The store could not do what was asked. [message] is a sentence for a person and holds no account number, ARN or request id: it is
- * written by the store's implementation from the kind of failure, never copied from the store's own text. There is no cause on purpose,
- * because a cause's text would reach a log with a stack trace.
+ * The store could not do what was asked. [message] is a sentence for a person and holds no account number, ARN or
+ * request id: it is written by the store's implementation from the kind of failure, never copied from the store's own
+ * text. There is no cause on purpose, because a cause's text would reach a log with a stack trace.
  */
 class ObjectStoreException(
     val problem: StoreProblem,

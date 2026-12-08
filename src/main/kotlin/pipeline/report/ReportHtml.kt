@@ -29,7 +29,10 @@ h3 { margin-top: 1.2rem; font-size: 1rem; color: #555; }
 .status { font-weight: 600; }
 """
 
-/** The run as one self-contained HTML page, so a reviewer can see every creative and everything the review found without any tooling. */
+/**
+ * The run as one self-contained HTML page, so a reviewer can see every creative and everything the review found without
+ * any tooling.
+ */
 fun reportHtml(report: RunReport): String = """
 <!DOCTYPE html>
 <html lang="en">

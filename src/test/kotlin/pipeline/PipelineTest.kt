@@ -66,10 +66,11 @@ private fun png(size: Int): ByteArray {
  */
 private class FakeGenerator(
     private val failFor: String? = null,
-    override val usesReference: Boolean = false,
+    override val usesReference: Boolean = false
 ) : ImageGenerator {
     override val id = "fake"
-    val requests = CopyOnWriteArrayList<Pair<String, ReferenceImage?>>() // the pipeline calls generate from several threads at once
+    // the pipeline calls generate from several threads at once
+    val requests = CopyOnWriteArrayList<Pair<String, ReferenceImage?>>()
     val prompts get() = requests.map { it.first }
     val shapes = CopyOnWriteArrayList<AspectRatio>() // the shape each call was for
 
@@ -95,12 +96,21 @@ class PipelineTest {
         mode: HeroMode = HeroMode.SINGLE,
         formats: List<Format> = threeFormats,
         template: Template? = null,
-        events: (PipelineEvent) -> Unit = {},
+        events: (PipelineEvent) -> Unit = {}
     ): RunReport = runBlocking {
         val config = if (template == null) {
             PipelineConfig(exampleBrandKit, assets, output, generator, mode, formats = formats, events = events)
         } else {
-            PipelineConfig(exampleBrandKit, assets, output, generator, mode, template = template, formats = formats, events = events)
+            PipelineConfig(
+                exampleBrandKit,
+                assets,
+                output,
+                generator,
+                mode,
+                template = template,
+                formats = formats,
+                events = events
+            )
         }
         runPipeline(brief, config)
     }
@@ -109,7 +119,11 @@ class PipelineTest {
     private val everyShape = AspectRatio.entries.toSet()
 
     private fun outputFiles(): Set<String> = Files.walk(dir.resolve("output")).use { paths ->
-        paths.filter(Files::isRegularFile).map { dir.resolve("output").relativize(it).joinToString("/") }.toList().toSet()
+        paths
+            .filter(Files::isRegularFile)
+            .map { dir.resolve("output").relativize(it).joinToString("/") }
+            .toList()
+            .toSet()
     }
 
     @Test
@@ -169,7 +183,8 @@ class PipelineTest {
         val generator = FakeGenerator()
         val report = run(generator = generator, mode = HeroMode.PER_RATIO)
         val used = report.creatives.map { it.heroShape }.toSet()
-        // The three formats put the heroes of the diagonal template in two different shapes, so each product is generated twice.
+        // The three formats put the heroes of the diagonal template in two different shapes, so each product is
+        // generated twice.
         assertEquals(2, used.size, used.toString())
         assertEquals(used, generator.shapes.map { it.label }.toSet())
         assertEquals(2 * used.size, generator.prompts.size)
@@ -183,7 +198,7 @@ class PipelineTest {
         val events = CopyOnWriteArrayList<PipelineEvent>()
         val report = run(
             generator = generator, mode = HeroMode.PER_RATIO, template = templateNamed("orbit"),
-            formats = builtInFormats().filter { it.inDefaultSet }, events = { events += it },
+            formats = builtInFormats().filter { it.inDefaultSet }, events = { events += it }
         )
         assertEquals(2, generator.prompts.size)
         assertEquals(listOf(AspectRatio.SQUARE, AspectRatio.SQUARE), generator.shapes.toList())
@@ -197,7 +212,7 @@ class PipelineTest {
         val generator = FakeGenerator()
         val report = run(
             generator = generator, mode = HeroMode.PER_RATIO, template = templateNamed("diagonal"),
-            formats = builtInFormats().filter { it.inDefaultSet },
+            formats = builtInFormats().filter { it.inDefaultSet }
         )
         assertEquals(6, generator.prompts.size)
         assertEquals(everyShape.map { it.label }.toSet(), report.creatives.map { it.heroShape }.toSet())
@@ -206,14 +221,24 @@ class PipelineTest {
     @Test
     fun `a format list that needs one shape makes one generator call per product`() {
         val generator = FakeGenerator()
-        run(generator = generator, mode = HeroMode.PER_RATIO, template = templateNamed("orbit"), formats = threeFormats.take(1))
+        run(
+            generator = generator,
+            mode = HeroMode.PER_RATIO,
+            template = templateNamed("orbit"),
+            formats = threeFormats.take(1)
+        )
         assertEquals(2, generator.prompts.size)
     }
 
     @Test
     fun `single mode generates the square once per product whatever the template and formats`() {
         val single = FakeGenerator()
-        run(generator = single, mode = HeroMode.SINGLE, template = templateNamed("diagonal"), formats = builtInFormats().filter { it.inDefaultSet })
+        run(
+            generator = single,
+            mode = HeroMode.SINGLE,
+            template = templateNamed("diagonal"),
+            formats = builtInFormats().filter { it.inDefaultSet }
+        )
         assertEquals(listOf(AspectRatio.SQUARE, AspectRatio.SQUARE), single.shapes.toList())
     }
 
@@ -222,13 +247,26 @@ class PipelineTest {
         val formats = builtInFormats().filter { it.id in setOf("social-square", "leaderboard") }
         val first = FakeGenerator()
         // Orbit puts every hero in the square.
-        val firstReport = run(generator = first, mode = HeroMode.PER_RATIO, template = templateNamed("orbit"), formats = formats)
+        val firstReport = run(
+            generator = first,
+            mode = HeroMode.PER_RATIO,
+            template = templateNamed("orbit"),
+            formats = formats
+        )
         assertEquals(2, first.prompts.size)
         assertEquals(2, firstReport.imagesGenerated)
         val needed = heroShapesNeeded(templateNamed("arch"), formats, everyShape)
-        assertTrue(AspectRatio.SQUARE in needed && needed.size > 1, "this case needs arch to use the square and another shape here, but uses $needed")
+        assertTrue(
+            AspectRatio.SQUARE in needed && needed.size > 1,
+            "this case needs arch to use the square and another shape here, but uses $needed"
+        )
         val second = FakeGenerator()
-        val secondReport = run(generator = second, mode = HeroMode.PER_RATIO, template = templateNamed("arch"), formats = formats)
+        val secondReport = run(
+            generator = second,
+            mode = HeroMode.PER_RATIO,
+            template = templateNamed("arch"),
+            formats = formats
+        )
         val fresh = needed - AspectRatio.SQUARE
         assertEquals(2 * fresh.size, second.prompts.size)
         assertEquals(fresh.map { it.label }.toSet(), second.shapes.map { it.label }.toSet())
@@ -246,7 +284,8 @@ class PipelineTest {
         assertEquals(1, report.imagesReused)
         assertEquals(shapes, report.imagesGenerated)
         assertEquals(shapes, generator.prompts.size)
-        // A second run finds each generated file again: the supplied file and the generated ones, one count for each file.
+        // A second run finds each generated file again: the supplied file and the generated ones, one count for each
+        // file.
         assertEquals(1 + shapes, run(generator = FakeGenerator(), mode = HeroMode.PER_RATIO).imagesReused)
     }
 
@@ -288,7 +327,15 @@ class PipelineTest {
 
     @Test
     fun `every language the brief has text for is produced, English first, and one the market lacks says so`() {
-        val report = run(exampleBrief.copy(translations = linkedMapOf("es-MX" to "Refresca tu día", "fr-FR" to "Rafraîchis ton quotidien", "de-DE" to "Erfrische deinen Alltag")))
+        val report = run(
+            exampleBrief.copy(
+                translations = linkedMapOf(
+                    "es-MX" to "Refresca tu día",
+                    "fr-FR" to "Rafraîchis ton quotidien",
+                    "de-DE" to "Erfrische deinen Alltag"
+                )
+            )
+        )
         assertEquals(6 * 4, report.creatives.size)
         assertEquals(listOf("en", "es-MX", "fr-FR", "de-DE"), report.creatives.map { it.locale }.distinct())
         assertTrue(report.warnings.none { it.startsWith("no translation for") }, report.warnings.toString())
@@ -362,9 +409,15 @@ class PipelineTest {
         val (chocolatePrompt, chocolateReference) = generator.requests.single { "Sea Salt Dark Chocolate" in it.first }
         assertTrue(chocolatePrompt.startsWith(logoIntro), chocolatePrompt)
         assertFalse(chocolatePrompt.startsWith(referenceIntro), chocolatePrompt)
-        assertContentEquals(assertNotNull(logoReference(exampleBrandKit.logo)).bytes, assertNotNull(chocolateReference).bytes)
+        assertContentEquals(
+            assertNotNull(logoReference(exampleBrandKit.logo)).bytes,
+            assertNotNull(chocolateReference).bytes
+        )
         val (citrusPrompt, _) = generator.requests.single { "Citrus Sparkling Water" in it.first }
-        assertTrue(citrusPrompt.startsWith(referenceIntro), "the product with a photo keeps the photo prompt: $citrusPrompt")
+        assertTrue(
+            citrusPrompt.startsWith(referenceIntro),
+            "the product with a photo keeps the photo prompt: $citrusPrompt"
+        )
     }
 
     @Test
@@ -396,7 +449,9 @@ class PipelineTest {
         val second = run(generator = generator)
         assertEquals(2, generator.requests.size)
         assertTrue(second.creatives.filter { it.product == CITRUS }.all { it.heroFromReference })
-        assertTrue(second.creatives.filter { it.product == CITRUS }.all { it.heroSource == HeroSource.GENERATED_EARLIER })
+        assertTrue(
+            second.creatives.filter { it.product == CITRUS }.all { it.heroSource == HeroSource.GENERATED_EARLIER }
+        )
     }
 
     @Test
@@ -463,15 +518,32 @@ class PipelineTest {
         CHOCOLATE
     ).forEach { assets.write("$it/hero.png", png(2048)) }
         val report = run(generator = FakeGenerator())
-        assertTrue(report.creatives.none { c -> c.outcomes.any { it.status == Status.BLOCKING } }, report.creatives.flatMap { it.outcomes }.filter { it.status == Status.BLOCKING }.toString())
-        assertTrue(report.creatives.all { it.worst <= Status.INFO }, report.creatives.flatMap { it.outcomes }.filter { it.status > Status.INFO }.toString())
+        assertTrue(
+            report.creatives.none { c -> c.outcomes.any { it.status == Status.BLOCKING } },
+            report.creatives.flatMap { it.outcomes }.filter { it.status == Status.BLOCKING }.toString()
+        )
+        assertTrue(
+            report.creatives.all { it.worst <= Status.INFO },
+            report.creatives.flatMap { it.outcomes }.filter { it.status > Status.INFO }.toString()
+        )
     }
 
     @Test
     fun `every template makes every creative of the brief without a layout failure`() {
         builtInTemplates().forEach { template ->
             val report = runBlocking {
-                runPipeline(exampleBrief, PipelineConfig(exampleBrandKit, assets, output, PlaceholderImageGenerator(), HeroMode.SINGLE, template = template, formats = threeFormats))
+                runPipeline(
+                    exampleBrief,
+                    PipelineConfig(
+                        exampleBrandKit,
+                        assets,
+                        output,
+                        PlaceholderImageGenerator(),
+                        HeroMode.SINGLE,
+                        template = template,
+                        formats = threeFormats
+                    )
+                )
             }
             assertEquals(template.id, report.template)
             assertEquals(12, report.creatives.size, template.id)
@@ -504,11 +576,23 @@ class PipelineTest {
     @Test
     fun `a long message that the layout can squeeze makes creatives that say so, not failures`() {
         val events = CopyOnWriteArrayList<PipelineEvent>()
-        // A headline of thirty words needs a smaller size than the layouts ask for in the square and the story; it is set smaller, and says so.
+        // A headline of thirty words needs a smaller size than the layouts ask for in the square and the story; it is
+        // set smaller, and says so.
         val long = exampleBrief.copy(message = "refresh ".repeat(30))
         val roomy = threeFormats.filter { it.id in setOf("social-square", "story") }
         val report = runBlocking {
-            runPipeline(long, PipelineConfig(exampleBrandKit, assets, output, PlaceholderImageGenerator(), HeroMode.SINGLE, formats = roomy, events = { events += it }))
+            runPipeline(
+                long,
+                PipelineConfig(
+                    exampleBrandKit,
+                    assets,
+                    output,
+                    PlaceholderImageGenerator(),
+                    HeroMode.SINGLE,
+                    formats = roomy,
+                    events = { events += it }
+                )
+            )
         }
         assertEquals(emptyList(), report.failures)
         assertEquals(emptyList(), report.layoutFailures)
@@ -518,7 +602,9 @@ class PipelineTest {
         assertTrue(squeezed.isNotEmpty(), "the long headline is squeezed in at least one format")
         assertTrue(squeezed.all { origin -> origin.squeezed.all { it.slot == "headline" && it.size < it.minimum } })
         // The review says so, once per squeezed creative.
-        assertTrue(report.creatives.any { c -> c.outcomes.any { it.check == "text_squeezed" && it.status == Status.WARNING } })
+        assertTrue(
+            report.creatives.any { c -> c.outcomes.any { it.check == "text_squeezed" && it.status == Status.WARNING } }
+        )
     }
 
     @Test
@@ -526,7 +612,18 @@ class PipelineTest {
         val events = CopyOnWriteArrayList<PipelineEvent>()
         val long = exampleBrief.copy(message = "W".repeat(300))
         val report = runBlocking {
-            runPipeline(long, PipelineConfig(exampleBrandKit, assets, output, PlaceholderImageGenerator(), HeroMode.SINGLE, formats = threeFormats, events = { events += it }))
+            runPipeline(
+                long,
+                PipelineConfig(
+                    exampleBrandKit,
+                    assets,
+                    output,
+                    PlaceholderImageGenerator(),
+                    HeroMode.SINGLE,
+                    formats = threeFormats,
+                    events = { events += it }
+                )
+            )
         }
         assertEquals(6, report.layoutFailures.size)
         assertTrue(report.layoutFailures.all { it.slot == "headline" && it.locale == "en" })
@@ -539,7 +636,18 @@ class PipelineTest {
     fun `events tell the stages in order, each hero and each creative`() {
         val events = CopyOnWriteArrayList<PipelineEvent>()
         val report = runBlocking {
-            runPipeline(exampleBrief, PipelineConfig(exampleBrandKit, assets, output, FakeGenerator(), HeroMode.SINGLE, formats = threeFormats, events = { events += it }))
+            runPipeline(
+                exampleBrief,
+                PipelineConfig(
+                    exampleBrandKit,
+                    assets,
+                    output,
+                    FakeGenerator(),
+                    HeroMode.SINGLE,
+                    formats = threeFormats,
+                    events = { events += it }
+                )
+            )
         }
         val stages = events.filterIsInstance<StageStarted>().map { it.stage }
         assertEquals(Stage.entries, stages)
@@ -560,7 +668,18 @@ class PipelineTest {
         val events = CopyOnWriteArrayList<PipelineEvent>()
         val generator = FakeGenerator()
         runBlocking {
-            runPipeline(exampleBrief.copy(message = "Get it free"), PipelineConfig(exampleBrandKit, assets, output, generator, HeroMode.SINGLE, formats = threeFormats, events = { events += it }))
+            runPipeline(
+                exampleBrief.copy(message = "Get it free"),
+                PipelineConfig(
+                    exampleBrandKit,
+                    assets,
+                    output,
+                    generator,
+                    HeroMode.SINGLE,
+                    formats = threeFormats,
+                    events = { events += it }
+                )
+            )
         }
         assertEquals(1, events.filterIsInstance<LegalFlagged>().size)
         assertTrue(generator.prompts.isEmpty())
@@ -572,7 +691,18 @@ class PipelineTest {
     }
 
     private fun runWith(content: ContentSource, generator: ImageGenerator = FakeGenerator()): RunReport = runBlocking {
-        runPipeline(exampleBrief, PipelineConfig(exampleBrandKit, assets, output, generator, HeroMode.SINGLE, formats = threeFormats, content = content))
+        runPipeline(
+            exampleBrief,
+            PipelineConfig(
+                exampleBrandKit,
+                assets,
+                output,
+                generator,
+                HeroMode.SINGLE,
+                formats = threeFormats,
+                content = content
+            )
+        )
     }
 
     @Test
@@ -580,7 +710,7 @@ class PipelineTest {
         listOf(
             customContent(cta = "Get it free", legal = null) to "free",
             customContent(cta = null, legal = "A cure for all") to "cure",
-            customContent(cta = null, legal = null, eyebrow = "Guaranteed fresh") to "guaranteed",
+            customContent(cta = null, legal = null, eyebrow = "Guaranteed fresh") to "guaranteed"
         ).forEach { (content, word) ->
             val generator = FakeGenerator()
             val report = runWith(content, generator)
@@ -594,7 +724,10 @@ class PipelineTest {
     @Test
     fun `a locale with no call to action and no legal line is warned about once`() {
         val report = runWith(customContent(null, null))
-        assertEquals(listOf("en", "es-MX").map { "no call to action or legal line for $it: add adCopy[\"$it\"] to brand.json" }, report.warnings.filter { "no call to action" in it })
+        assertEquals(
+            listOf("en", "es-MX").map { "no call to action or legal line for $it: add adCopy[\"$it\"] to brand.json" },
+            report.warnings.filter { "no call to action" in it }
+        )
     }
 
     @Test
@@ -603,13 +736,20 @@ class PipelineTest {
         val config = PipelineConfig(
             exampleBrandKit, assets, output, FakeGenerator(), HeroMode.SINGLE, formats = threeFormats,
             heroRef = { productId, _, _ -> "asset-$productId" },
-            images = ImageSource { ref -> if (ref.startsWith("asset-")) own else null },
+            images = ImageSource { ref -> if (ref.startsWith("asset-")) own else null }
         )
         val report = runBlocking { runPipeline(exampleBrief, config) }
         assertEquals(12, report.creatives.size)
-        assertTrue(report.creatives.none { c -> c.outcomes.any { it.check == "missing_image" && it.status != Status.PASS } })
-        val doc = decodeDocument(Files.readString(dir.resolve("output/summer-refresh/${report.creatives.first().document}")))
-        assertEquals("asset-${report.creatives.first().product}", (doc.layers.single { it.id == "hero" } as io.github.clacy44.creative.pipeline.document.ImageLayer).asset)
+        assertTrue(
+            report.creatives.none { c -> c.outcomes.any { it.check == "missing_image" && it.status != Status.PASS } }
+        )
+        val doc = decodeDocument(
+            Files.readString(dir.resolve("output/summer-refresh/${report.creatives.first().document}"))
+        )
+        assertEquals(
+            "asset-${report.creatives.first().product}",
+            (doc.layers.single { it.id == "hero" } as io.github.clacy44.creative.pipeline.document.ImageLayer).asset
+        )
     }
 
     @Test

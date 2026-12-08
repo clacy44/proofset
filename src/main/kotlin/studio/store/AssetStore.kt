@@ -30,7 +30,7 @@ data class AssetDraft(
     val description: String = "",
     val status: AssetStatus = AssetStatus.ACTIVE,
     val fileName: String,
-    val cutout: CutoutFacts? = null,
+    val cutout: CutoutFacts? = null
 )
 
 /** The filters of GET /api/assets. [status] null means every status. */
@@ -43,7 +43,7 @@ data class AssetQuery(
     val q: String? = null,
     val sort: AssetSort = AssetSort.NEWEST,
     val cursor: String? = null,
-    val limit: Int = DEFAULT_ASSET_PAGE,
+    val limit: Int = DEFAULT_ASSET_PAGE
 )
 
 enum class AssetSort { NEWEST, NAME }
@@ -52,9 +52,9 @@ const val DEFAULT_ASSET_PAGE = 60
 const val MAX_ASSET_PAGE = 100
 
 /**
- * The asset library (F.1): assets/<id>/asset.json, original.png|jpg (written once, never rewritten) and thumb.jpg.
- * An asset exists once its asset.json does, which is written last. The index of asset.json files is read from disk on first
- * use and kept in memory; the server is a single process, so every change goes through here.
+ * The asset library (F.1): assets/<id>/asset.json, original.png|jpg (written once, never rewritten) and thumb.jpg. An
+ * asset exists once its asset.json does, which is written last. The index of asset.json files is read from disk on
+ * first use and kept in memory; the server is a single process, so every change goes through here.
  */
 class AssetStore(private val ws: Workspace) {
     private val log = LoggerFactory.getLogger(AssetStore::class.java)
@@ -62,8 +62,9 @@ class AssetStore(private val ws: Workspace) {
     private var loaded = false
 
     /**
-     * The sha256 of every picture this workspace has held as a stand-in, remembered after the asset is deleted (assets/standins.json): a
-     * stand-in is known by its bytes for the life of the workspace, so the same bytes uploaded again are a stand-in again.
+     * The sha256 of every picture this workspace has held as a stand-in, remembered after the asset is deleted
+     * (assets/standins.json): a stand-in is known by its bytes for the life of the workspace, so the same bytes
+     * uploaded again are a stand-in again.
      */
     private val standIns = ConcurrentHashMap.newKeySet<String>()
     private val ledger get() = ws.resolve("assets", "standins.json")
@@ -77,22 +78,30 @@ class AssetStore(private val ws: Workspace) {
                 val asset = try {
                     ws.readJson<Asset>(dir.resolve("asset.json"))
                 } catch (e: SerializationException) {
-                    log.warn("Skipping {}: asset.json is not valid ({})", dir.fileName, e.message?.lineSequence()?.first())
+                    log.warn(
+                        "Skipping {}: asset.json is not valid ({})",
+                        dir.fileName,
+                        e.message?.lineSequence()?.first()
+                    )
                     null
                 }
                 if (asset != null) index[asset.id] = asset
             }
             ws.readJson<StandInLedger>(ledger)?.let { standIns += it.sha256 }
             val judged = bringToStandInRule()
-            if (judged > 0) log.info("Marked {} picture(s) as stand-ins: the same bytes as, or made from, a stand-in.", judged)
+            if (judged > 0) log.info(
+                "Marked {} picture(s) as stand-ins: the same bytes as, or made from, a stand-in.",
+                judged
+            )
             loaded = true
         }
     }
 
     /**
-     * Done once, when the workspace is opened (never inside a request): the hashes of the stand-ins present are remembered, then every
-     * asset is judged by the rule of [standInFlagged], so a workspace written by an earlier build is right after one start. A stand-in whose
-     * original is gone and whose bytes were never remembered cannot be known. Returns how many assets were newly flagged.
+     * Done once, when the workspace is opened (never inside a request): the hashes of the stand-ins present are
+     * remembered, then every asset is judged by the rule of [standInFlagged], so a workspace written by an earlier
+     * build is right after one start. A stand-in whose original is gone and whose bytes were never remembered cannot be
+     * known. Returns how many assets were newly flagged.
      */
     private fun bringToStandInRule(): Int {
         val before = standIns.size
@@ -141,7 +150,11 @@ class AssetStore(private val ws: Workspace) {
         return index.values.toList()
     }
 
-    fun originalPath(asset: Asset): Path = ws.resolve("assets", asset.id, "original." + extensionOf(asset.file.mediaType))
+    fun originalPath(asset: Asset): Path = ws.resolve(
+        "assets",
+        asset.id,
+        "original." + extensionOf(asset.file.mediaType)
+    )
 
     fun thumbnailPath(asset: Asset): Path = ws.resolve("assets", asset.id, "thumb.jpg")
 
@@ -150,10 +163,11 @@ class AssetStore(private val ws: Workspace) {
     private val makingThumbnail = ConcurrentHashMap<String, Any>()
 
     /**
-     * The asset's thumbnail. It is disposable, so one that has gone missing is made again from the original, by ONE request: the others
-     * that ask meanwhile wait for it and read the finished file (the decoding goes through [ImageGate]; a thumbnail is also never replaced
-     * by two requests at once, which Windows refuses). The file appears whole or not at all, through [Workspace.writeBytes]. Blocking: call it on
-     * the IO dispatcher. No lock is held once the bytes are in hand.
+     * The asset's thumbnail. It is disposable, so one that has gone missing is made again from the original, by ONE
+     * request: the others that ask meanwhile wait for it and read the finished file (the decoding goes through
+     * [ImageGate]; a thumbnail is also never replaced by two requests at once, which Windows refuses). The file appears
+     * whole or not at all, through [Workspace.writeBytes]. Blocking: call it on the IO dispatcher. No lock is held once
+     * the bytes are in hand.
      */
     fun thumbnailBytes(asset: Asset): ByteArray {
         val path = thumbnailPath(asset)
@@ -166,7 +180,8 @@ class AssetStore(private val ws: Workspace) {
                 try {
                     ws.writeBytes(path, made)
                 } catch (e: ObjectStoreException) {
-                    // The thumbnail is disposable: a bucket that refuses it now does not stop the picture being shown, and it is made again the next time.
+                    // The thumbnail is disposable: a bucket that refuses it now does not stop the picture being shown,
+                    // and it is made again the next time.
                     log.warn("The thumbnail of {} was made but could not be saved: {}", asset.id, e.message)
                 }
                 return made
@@ -187,10 +202,11 @@ class AssetStore(private val ws: Workspace) {
     fun brandRelativePath(asset: Asset): String = "../../assets/${asset.id}/original.${extensionOf(asset.file.mediaType)}"
 
     /**
-     * The stand-in flag travels (a picture drawn by the placeholder generator is blocked in review until a real one replaces it): a new asset
-     * made from a flagged one (a duplicate, a picture generated from it as a reference) is flagged, and so is an upload whose bytes are the
-     * same as those of a stand-in this workspace has ever held (remembered by hash, also after that asset is deleted). Otherwise a copy of a
-     * stand-in would pass review as an ordinary picture.
+     * The stand-in flag travels (a picture drawn by the placeholder generator is blocked in review until a real one
+     * replaces it): a new asset made from a flagged one (a duplicate, a picture generated from it as a reference) is
+     * flagged, and so is an upload whose bytes are the same as those of a stand-in this workspace has ever held
+     * (remembered by hash, also after that asset is deleted). Otherwise a copy of a stand-in would pass review as an
+     * ordinary picture.
      */
     private fun standInFlagged(image: InspectedImage, given: Provenance): Provenance {
         if (given.placeholder) return given
@@ -200,7 +216,10 @@ class AssetStore(private val ws: Workspace) {
         return standInProvenance(given, madeFrom)
     }
 
-    /** Stores a new asset: the original (CREATE_NEW, so an existing id can never be overwritten), its thumbnail, then asset.json. */
+    /**
+     * Stores a new asset: the original (CREATE_NEW, so an existing id can never be overwritten), its thumbnail, then
+     * asset.json.
+     */
     fun create(draft: AssetDraft, image: InspectedImage, given: Provenance): Asset {
         ensureLoaded()
         val provenance = standInFlagged(image, given)
@@ -210,10 +229,28 @@ class AssetStore(private val ws: Workspace) {
             id = newId("ast")
         } while (index.containsKey(id) || Files.exists(ws.assetDir(id)))
         val asset = Asset(
-            id = id, name = draft.name, kind = draft.kind, brandId = draft.brandId, campaignId = draft.campaignId,
-            productId = draft.productId, tags = draft.tags, description = draft.description, status = draft.status,
-            file = AssetFile(draft.fileName, image.mediaType, image.width, image.height, image.bytes.size.toLong(), image.sha256, image.hasAlpha),
-            provenance = provenance, cutout = draft.cutout, createdAt = now, updatedAt = now,
+            id = id,
+            name = draft.name,
+            kind = draft.kind,
+            brandId = draft.brandId,
+            campaignId = draft.campaignId,
+            productId = draft.productId,
+            tags = draft.tags,
+            description = draft.description,
+            status = draft.status,
+            file = AssetFile(
+                draft.fileName,
+                image.mediaType,
+                image.width,
+                image.height,
+                image.bytes.size.toLong(),
+                image.sha256,
+                image.hasAlpha
+            ),
+            provenance = provenance,
+            cutout = draft.cutout,
+            createdAt = now,
+            updatedAt = now
         )
         val dir = ws.assetDir(id)
         try {
@@ -221,7 +258,8 @@ class AssetStore(private val ws: Workspace) {
             ws.createBytes(thumbnailPath(asset), image.thumbnail)
             ws.writeJsonAtomic(dir.resolve("asset.json"), asset)
         } catch (e: Exception) {
-            // What was stored of it goes again, from the bucket and from the folder; if that fails too, the first failure is the one that is thrown.
+            // What was stored of it goes again, from the bucket and from the folder; if that fails too, the first
+            // failure is the one that is thrown.
             try {
                 ws.deleteTree(dir)
             } catch (cleanup: Exception) {
@@ -244,7 +282,10 @@ class AssetStore(private val ws: Workspace) {
         return updated
     }
 
-    /** Reads the asset, applies [change] and saves it as one step, so two requests changing one asset cannot lose each other's edit. */
+    /**
+     * Reads the asset, applies [change] and saves it as one step, so two requests changing one asset cannot lose each
+     * other's edit.
+     */
     @Synchronized
     fun modify(id: String, change: (Asset) -> Asset): Asset = update(change(require(id)))
 
@@ -280,7 +321,10 @@ class AssetStore(private val ws: Workspace) {
             .plus(asset.tags)
             .any { it.lowercase().contains(needle) }
 
-    private fun encodeCursor(offset: Int): String = Base64.getUrlEncoder().withoutPadding().encodeToString("o:$offset".toByteArray())
+    private fun encodeCursor(offset: Int): String = Base64
+        .getUrlEncoder()
+        .withoutPadding()
+        .encodeToString("o:$offset".toByteArray())
 
     private fun decodeCursor(cursor: String?): Int {
         if (cursor.isNullOrEmpty()) return 0

@@ -15,14 +15,19 @@ import io.github.clacy44.creative.pipeline.render.ctaHugSize
 import kotlin.math.abs
 
 /**
- * What the server keeps true on every save and rebuild (B.1, B.4), after the overrides are recorded and so not counted as them:
- * a hugging button is as wide as its label needs, and a group's box is the union of its members' boxes.
+ * What the server keeps true on every save and rebuild (B.1, B.4), after the overrides are recorded and so not counted
+ * as them: a hugging button is as wide as its label needs, and a group's box is the union of its members' boxes.
  */
-fun normalise(doc: CreativeDocument, ctx: RenderContext): CreativeDocument = doc.copy(layers = withGroupBoxes(withHugWidths(doc.layers, ctx)))
+fun normalise(doc: CreativeDocument, ctx: RenderContext): CreativeDocument = doc.copy(
+    layers = withGroupBoxes(withHugWidths(doc.layers, ctx))
+)
 
 private const val EPSILON = 1e-6
 
-/** A CTA with hug = true gets the width its label, icon and padding need; the edge named by its anchor stays where it was. */
+/**
+ * A CTA with hug = true gets the width its label, icon and padding need; the edge named by its anchor stays where it
+ * was.
+ */
 private fun withHugWidths(layers: List<Layer>, ctx: RenderContext): List<Layer> = layers.map { layer ->
     if (layer !is CtaLayer || !layer.hug) return@map layer
     val width = ctaHugSize(layer, ctx).first
@@ -35,7 +40,9 @@ private fun withHugWidths(layers: List<Layer>, ctx: RenderContext): List<Layer> 
     layer.copy(x = x, width = width)
 }
 
-/** A group's box is the union of the boxes (unrotated, as stored) of its members; a group with no members keeps its box. */
+/**
+ * A group's box is the union of the boxes (unrotated, as stored) of its members; a group with no members keeps its box.
+ */
 private fun withGroupBoxes(layers: List<Layer>): List<Layer> {
     val members = layers.filter { it.groupId != null }.groupBy { it.groupId }
     return layers.map { layer ->
@@ -52,7 +59,9 @@ private fun withGroupBoxes(layers: List<Layer>): List<Layer> {
 
 private fun same(a: Double, b: Double) = abs(a - b) < EPSILON
 
-/** The layer with its overrides replaced; one branch per layer type because the layers are a sealed set of data classes. */
+/**
+ * The layer with its overrides replaced; one branch per layer type because the layers are a sealed set of data classes.
+ */
 fun Layer.withOverrides(overrides: Set<String>): Layer = when (this) {
     is TextLayer -> copy(overrides = overrides)
     is ShapeLayer -> copy(overrides = overrides)

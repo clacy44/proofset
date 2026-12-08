@@ -23,25 +23,42 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// The texture marks of the plan language: a panel of one of these words stands for many small shapes (dots, hatch lines, rays, chevrons) and not for one. The studio draws only
-// the marks that keep off the words, the button, the badge, the logo's corner and the product, and a mark is never a reason to refuse a plan (PlanRules.kt).
+// The texture marks of the plan language: a panel of one of these words stands for many small shapes (dots, hatch
+// lines, rays, chevrons) and not for one. The studio draws only the marks that keep off the words, the button, the
+// badge, the logo's corner and the product, and a mark is never a reason to refuse a plan (PlanRules.kt).
 
 /** The nine texture marks: dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush. */
 internal val MARK_WORDS: Set<PanelShape> = setOf(
-    PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS,
-    PanelShape.BRUSH,
+    PanelShape.DOTS,
+    PanelShape.HATCH,
+    PanelShape.PERFORATION,
+    PanelShape.BARCODE,
+    PanelShape.RAYS,
+    PanelShape.RULE,
+    PanelShape.CORNER_MARKS,
+    PanelShape.CHEVRONS,
+    PanelShape.BRUSH
 )
 
-/** True for a texture mark: it draws many small shapes, none of which may lie on the words or the product, and it never counts as covering the picture. */
+/**
+ * True for a texture mark: it draws many small shapes, none of which may lie on the words or the product, and it never
+ * counts as covering the picture.
+ */
 internal val PanelShape.isMark: Boolean get() = this in MARK_WORDS
 
-/** The most decoration shapes one shape layout may hold: the cap that the template check (Templates.kt) holds every layout to. */
+/**
+ * The most decoration shapes one shape layout may hold: the cap that the template check (Templates.kt) holds every
+ * layout to.
+ */
 internal const val MAX_LAYOUT_SHAPES = 32
 
 /** The most small shapes one mark panel is made of before the studio keeps off the words. */
 internal const val MAX_MARK_SHAPES = 16
 
-/** The widest a hairline can be drawn, in cells: 0.012u of an artboard whose short side is the cell's own side is 0.144 of a cell, and a pixel more at the smallest sizes. A mark's reach counts it. */
+/**
+ * The widest a hairline can be drawn, in cells: 0.012u of an artboard whose short side is the cell's own side is 0.144
+ * of a cell, and a pixel more at the smallest sizes. A mark's reach counts it.
+ */
 private const val LINE_CELLS = 0.16
 
 /** What rounding forgives, in cells, so that a box that ends on a cell's edge does not take the next cell. */
@@ -57,11 +74,17 @@ private const val RAY_WIDTH = 11.0
 /** The share of its own depth that the arm of a chevron is thick. */
 private const val CHEVRON_ARM = 0.55
 
-/** The strokes of a brush, and how far one stroke lies from the next as a multiple of a stroke's thickness (a little more than 1: the strokes do not touch). */
+/**
+ * The strokes of a brush, and how far one stroke lies from the next as a multiple of a stroke's thickness (a little
+ * more than 1: the strokes do not touch).
+ */
 private const val BRUSH_STROKES = 3
 private const val BRUSH_PITCH = 1.12
 
-/** Where each stroke of a brush starts along the bundle and how long it is, as shares of the bundle's length: the first is the longest, the others stand back from it. */
+/**
+ * Where each stroke of a brush starts along the bundle and how long it is, as shares of the bundle's length: the first
+ * is the longest, the others stand back from it.
+ */
 private val brushStarts = listOf(0.0, 0.06, 0.02)
 private val brushLengths = listOf(0.96, 0.88, 0.76)
 
@@ -69,16 +92,20 @@ private val brushLengths = listOf(0.96, 0.88, 0.76)
 private const val BRUSH_BUNDLE = 0.6
 
 /**
- * One stroke's outline in its own frame, along the stroke from 0 to 1 and across it from -1 to 1 (the stroke's edge when the brush is full): the upper edge from the start to
- * the end, a notch where the bristles part, and the lower edge back to the start. Fifteen points, one under the limit of a polygon (16).
+ * One stroke's outline in its own frame, along the stroke from 0 to 1 and across it from -1 to 1 (the stroke's edge
+ * when the brush is full): the upper edge from the start to the end, a notch where the bristles part, and the lower
+ * edge back to the start. Fifteen points, one under the limit of a polygon (16).
  */
 private val brushOutline: List<Pair<Double, Double>> = listOf(
     0.0 to -0.55, 0.12 to -0.95, 0.3 to -1.0, 0.5 to -0.9, 0.7 to -1.0, 0.88 to -0.8, 1.0 to -0.35,
     0.92 to -0.05, 1.0 to 0.25,
-    0.86 to 0.8, 0.66 to 1.0, 0.46 to 0.85, 0.26 to 1.0, 0.1 to 0.8, 0.0 to 0.5,
+    0.86 to 0.8, 0.66 to 1.0, 0.46 to 0.85, 0.26 to 1.0, 0.1 to 0.8, 0.0 to 0.5
 )
 
-/** How far the points of a stroke move from [brushOutline], along it and across it, at most, as shares of the stroke's length and of its half thickness. */
+/**
+ * How far the points of a stroke move from [brushOutline], along it and across it, at most, as shares of the stroke's
+ * length and of its half thickness.
+ */
 private const val BRUSH_JITTER_ALONG = 0.025
 private const val BRUSH_JITTER_ACROSS = 0.14
 
@@ -102,8 +129,9 @@ private data class MarkReach(
 )
 
 /**
- * One small shape of a mark before the studio decides to keep it: how it is drawn ([kind], [box], [points], [opacity] as a share of the panel's) and the [reach], the box in
- * cells that it lies in at every size of the shape. A hairline's reach counts the widest it can be drawn.
+ * One small shape of a mark before the studio decides to keep it: how it is drawn ([kind], [box], [points], [opacity]
+ * as a share of the panel's) and the [reach], the box in cells that it lies in at every size of the shape. A hairline's
+ * reach counts the widest it can be drawn.
  */
 private class MarkPart(
     val kind: ShapeKind,
@@ -114,8 +142,9 @@ private class MarkPart(
 )
 
 /**
- * The area of a mark panel as the geometry sees it: sizes are in cell heights, so that a square is a square, in the nominal artboard of the shape. [aspect] is the width of a cell
- * over its height there. A part is placed in the frame by [place], so it lies in the panel's area in cells whatever the size of the artboard; [line] is a hairline's width.
+ * The area of a mark panel as the geometry sees it: sizes are in cell heights, so that a square is a square, in the
+ * nominal artboard of the shape. [aspect] is the width of a cell over its height there. A part is placed in the frame
+ * by [place], so it lies in the panel's area in cells whatever the size of the artboard; [line] is a hairline's width.
  */
 private class MarkFrame(
     val area: Area,
@@ -128,12 +157,21 @@ private class MarkFrame(
     val short = min(width, height)
     val wide = width >= height
 
-    /** The reach, in cells, of the box that starts at [x], [y] (cell heights from the area's corner) and is [w] by [h] cell heights. */
+    /**
+     * The reach, in cells, of the box that starts at [x], [y] (cell heights from the area's corner) and is [w] by [h]
+     * cell heights.
+     */
     fun place(x: Double, y: Double, w: Double, h: Double) = MarkReach(area.x + x / aspect, area.y + y, w / aspect, h)
 }
 
 private fun cellBox(r: MarkReach, aspect: Double? = null) =
-    BoxSpec("${number(r.x / GRID)}w", "${number(r.y / GRID)}h", "${number(r.w / GRID)}w", "${number(r.h / GRID)}h", aspect)
+    BoxSpec(
+        "${number(r.x / GRID)}w",
+        "${number(r.y / GRID)}h",
+        "${number(r.w / GRID)}w",
+        "${number(r.h / GRID)}h",
+        aspect
+    )
 
 /** A length written as a sum of terms, as the template files write one. */
 private fun joinLength(terms: List<LengthTerm>): String = terms.withIndex().joinToString("") { (i, term) ->
@@ -145,7 +183,10 @@ private fun joinLength(terms: List<LengthTerm>): String = terms.withIndex().join
     }
 }
 
-/** [cells] twelfths of the artboard's [unit], moved by [times] widths of the line: 0 starts the line there, -0.5 centres it there and -1 ends it there. */
+/**
+ * [cells] twelfths of the artboard's [unit], moved by [times] widths of the line: 0 starts the line there, -0.5 centres
+ * it there and -1 ends it there.
+ */
 private fun lengthAt(cells: Double, unit: LengthUnit, line: String, times: Double): String {
     val moved = if (times == 0.0) emptyList() else parseLength(line).terms.map { LengthTerm(it.value * times, it.unit) }
     return joinLength(listOf(LengthTerm(cells / GRID, unit)) + moved)
@@ -164,21 +205,39 @@ private fun polygon(
 
 private fun bar(frame: MarkFrame, x: Double, y: Double, w: Double, h: Double): MarkPart = frame.place(x, y, w, h).let { MarkPart(ShapeKind.RECT, cellBox(it), it) }
 
-/** A round dot of [d] cell heights across with its centre at [cx], [cy]; the engine draws the largest circle in its box. */
+/**
+ * A round dot of [d] cell heights across with its centre at [cx], [cy]; the engine draws the largest circle in its box.
+ */
 private fun dot(frame: MarkFrame, cx: Double, cy: Double, d: Double): MarkPart =
     frame.place(cx - d / 2, cy - d / 2, d, d).let { MarkPart(ShapeKind.ELLIPSE, cellBox(it, aspect = 1.0), it) }
 
-/** A hairline [length] cell heights long that runs across the width, starting at [x] and lying at [y] by [anchor] (see [lengthAt]). */
+/**
+ * A hairline [length] cell heights long that runs across the width, starting at [x] and lying at [y] by [anchor] (see
+ * [lengthAt]).
+ */
 private fun hairAcross(frame: MarkFrame, x: Double, y: Double, length: Double, anchor: Double): MarkPart {
     val reach = frame.place(x, y + anchor * LINE_CELLS, length, LINE_CELLS)
-    val box = BoxSpec("${number(reach.x / GRID)}w", lengthAt(frame.area.y + y, LengthUnit.H, frame.line, anchor), "${number(reach.w / GRID)}w", frame.line)
+    val box = BoxSpec(
+        "${number(reach.x / GRID)}w",
+        lengthAt(frame.area.y + y, LengthUnit.H, frame.line, anchor),
+        "${number(reach.w / GRID)}w",
+        frame.line
+    )
     return MarkPart(ShapeKind.RECT, box, reach)
 }
 
-/** A hairline [length] cell heights long that runs down the height, starting at [y] and lying at [x] by [anchor] (see [lengthAt]). */
+/**
+ * A hairline [length] cell heights long that runs down the height, starting at [y] and lying at [x] by [anchor] (see
+ * [lengthAt]).
+ */
 private fun hairDown(frame: MarkFrame, x: Double, y: Double, length: Double, anchor: Double): MarkPart {
     val reach = frame.place(x + anchor * LINE_CELLS * frame.aspect, y, LINE_CELLS * frame.aspect, length)
-    val box = BoxSpec(lengthAt(frame.area.x + x / frame.aspect, LengthUnit.W, frame.line, anchor), "${number(reach.y / GRID)}h", frame.line, "${number(reach.h / GRID)}h")
+    val box = BoxSpec(
+        lengthAt(frame.area.x + x / frame.aspect, LengthUnit.W, frame.line, anchor),
+        "${number(reach.y / GRID)}h",
+        frame.line,
+        "${number(reach.h / GRID)}h"
+    )
     return MarkPart(ShapeKind.RECT, box, reach)
 }
 
@@ -197,8 +256,8 @@ private fun partsOf(word: PanelShape, frame: MarkFrame): List<MarkPart> = when (
 }
 
 /**
- * A halftone: round dots on a square grid, centred in the area, from 2 to 5 along the long side and from 1 to 3 across it, that grow along the long side from a small dot to one
- * nearly as wide as the pitch.
+ * A halftone: round dots on a square grid, centred in the area, from 2 to 5 along the long side and from 1 to 3 across
+ * it, that grow along the long side from a small dot to one nearly as wide as the pitch.
  */
 private fun dots(f: MarkFrame): List<MarkPart> {
     val along = f.long.roundToInt().coerceIn(2, 5)
@@ -216,7 +275,10 @@ private fun dots(f: MarkFrame): List<MarkPart> {
     }
 }
 
-/** From 4 to 10 parallelogram bars that lean right, from the left of the area to its right edge, each as high as the area. */
+/**
+ * From 4 to 10 parallelogram bars that lean right, from the left of the area to its right edge, each as high as the
+ * area.
+ */
 private fun hatch(f: MarkFrame): List<MarkPart> {
     val count = (f.width * 1.6).roundToInt().coerceIn(4, 10)
     val lean = min(f.height * 0.5774, 0.35 * f.width)
@@ -227,7 +289,9 @@ private fun hatch(f: MarkFrame): List<MarkPart> {
     return (0 until count).map { polygon(f, it * pitch, 0.0, whole, f.height, points) }
 }
 
-/** From 4 to 14 small round holes in a row along the area's long side, midway across it, like the tear line of a ticket. */
+/**
+ * From 4 to 14 small round holes in a row along the area's long side, midway across it, like the tear line of a ticket.
+ */
 private fun perforation(f: MarkFrame): List<MarkPart> {
     val count = (f.long / 0.55).roundToInt().coerceIn(4, 14)
     val pitch = f.long / count
@@ -238,7 +302,10 @@ private fun perforation(f: MarkFrame): List<MarkPart> {
     }
 }
 
-/** Twelve bars across the long side in the widths of [barcodeBars], one unit apart, each as long as the area's short side. */
+/**
+ * Twelve bars across the long side in the widths of [barcodeBars], one unit apart, each as long as the area's short
+ * side.
+ */
 private fun barcode(f: MarkFrame): List<MarkPart> {
     val unit = f.long / (barcodeBars.sum() + barcodeBars.size - 1)
     var at = 0.0
@@ -249,7 +316,10 @@ private fun barcode(f: MarkFrame): List<MarkPart> {
     }
 }
 
-/** Where a ray that leaves the middle of the bottom edge of a [width] by [height] box at [degrees] from straight up meets the box's edge. */
+/**
+ * Where a ray that leaves the middle of the bottom edge of a [width] by [height] box at [degrees] from straight up
+ * meets the box's edge.
+ */
 private fun rayEnd(degrees: Double, width: Double, height: Double): Pair<Double, Double> {
     val dx = sin(Math.toRadians(degrees))
     val dy = -cos(Math.toRadians(degrees))
@@ -259,10 +329,18 @@ private fun rayEnd(degrees: Double, width: Double, height: Double): Pair<Double,
     return width / 2 + dx * reach to height + dy * reach
 }
 
-/** The angle, in degrees from straight up, at which the point [x], [y] of a [width] by [height] box is seen from the middle of its bottom edge. */
-private fun angleOf(x: Double, y: Double, width: Double, height: Double): Double = Math.toDegrees(atan2(x - width / 2, height - y))
+/**
+ * The angle, in degrees from straight up, at which the point [x], [y] of a [width] by [height] box is seen from the
+ * middle of its bottom edge.
+ */
+private fun angleOf(x: Double, y: Double, width: Double, height: Double): Double = Math.toDegrees(
+    atan2(x - width / 2, height - y)
+)
 
-/** Eight narrow wedges that fan up from the middle of the bottom edge, 22.5 degrees apart, each as wide as 11 degrees; each is drawn in its own box. */
+/**
+ * Eight narrow wedges that fan up from the middle of the bottom edge, 22.5 degrees apart, each as wide as 11 degrees;
+ * each is drawn in its own box.
+ */
 private fun rays(f: MarkFrame): List<MarkPart> = (0 until 8).mapNotNull { k ->
     val low = -RAY_STEP * 3.5 + RAY_STEP * k - RAY_WIDTH / 2
     val high = low + RAY_WIDTH
@@ -288,29 +366,62 @@ private fun cornerMarks(f: MarkFrame): List<MarkPart> {
         hairAcross(f, 0.0, 0.0, arm, 0.0), hairDown(f, 0.0, 0.0, arm, 0.0),
         hairAcross(f, f.width - arm, 0.0, arm, 0.0), hairDown(f, f.width, 0.0, arm, -1.0),
         hairAcross(f, 0.0, f.height, arm, -1.0), hairDown(f, 0.0, f.height - arm, arm, 0.0),
-        hairAcross(f, f.width - arm, f.height, arm, -1.0), hairDown(f, f.width, f.height - arm, arm, -1.0),
+        hairAcross(f, f.width - arm, f.height, arm, -1.0), hairDown(f, f.width, f.height - arm, arm, -1.0)
     )
 }
 
-/** The six points of a chevron that points right in its box: the ends of its upper arm, the tip, the ends of its lower arm and the notch. */
-private val chevronRight: List<Pair<Double, Double>> = listOf(0.0 to 0.0, CHEVRON_ARM to 0.0, 1.0 to 0.5, CHEVRON_ARM to 1.0, 0.0 to 1.0, 1 - CHEVRON_ARM to 0.5)
+/**
+ * The six points of a chevron that points right in its box: the ends of its upper arm, the tip, the ends of its lower
+ * arm and the notch.
+ */
+private val chevronRight: List<Pair<Double, Double>> = listOf(
+    0.0 to 0.0,
+    CHEVRON_ARM to 0.0,
+    1.0 to 0.5,
+    CHEVRON_ARM to 1.0,
+    0.0 to 1.0,
+    1 - CHEVRON_ARM to 0.5
+)
 
-/** Three chevrons along the area's long side, pointing right when it is wide and up when it is tall, each more solid than the last. */
+/**
+ * Three chevrons along the area's long side, pointing right when it is wide and up when it is tall, each more solid
+ * than the last.
+ */
 private fun chevrons(f: MarkFrame): List<MarkPart> {
     val cell = f.long / 3
     val depth = min(cell * 0.9, 0.62 * f.short)
     return (0 until 3).map { k ->
         val centre = (k + 0.5) * cell
         if (f.wide) {
-            polygon(f, centre - depth / 2, 0.0, depth, f.height, chevronRight.map { (x, y) -> point(x, y) }, chevronOpacities[k])
+            polygon(
+                f,
+                centre - depth / 2,
+                0.0,
+                depth,
+                f.height,
+                chevronRight.map { (x, y) -> point(x, y) },
+                chevronOpacities[k]
+            )
         } else {
-            // Turned a quarter to the left, and counted from the bottom: the first chevron is the lowest and the faintest, the last the highest and the most solid.
-            polygon(f, 0.0, f.height - centre - depth / 2, f.width, depth, chevronRight.map { (x, y) -> point(y, 1 - x) }, chevronOpacities[k])
+            // Turned a quarter to the left, and counted from the bottom: the first chevron is the lowest and the
+            // faintest, the last the highest and the most solid.
+            polygon(
+                f,
+                0.0,
+                f.height - centre - depth / 2,
+                f.width,
+                depth,
+                chevronRight.map { (x, y) -> point(y, 1 - x) },
+                chevronOpacities[k]
+            )
         }
     }
 }
 
-/** A number from -1 to 1 that depends only on [seed] and [i]: the same ones every time, so that a brush is the same wherever and whenever it is drawn. */
+/**
+ * A number from -1 to 1 that depends only on [seed] and [i]: the same ones every time, so that a brush is the same
+ * wherever and whenever it is drawn.
+ */
 private fun wobble(seed: Int, i: Int): Double {
     var h = seed * 1_000_003 + i * 7919
     h = h xor (h ushr 13)
@@ -320,9 +431,11 @@ private fun wobble(seed: Int, i: Int): Double {
 }
 
 /**
- * Two or three ragged strokes, side by side and a little apart, that rise from left to right at the design's angle, as a dry brush leaves them: the bundle is centred in the area
- * and as long as the area and the angle allow, about half the area's short side wide. Each stroke is one polygon in its own box, so that the studio keeps the strokes that keep off
- * the words and leaves out the others; their edges and ends differ by the area's own numbers and by nothing that changes between runs.
+ * Two or three ragged strokes, side by side and a little apart, that rise from left to right at the design's angle, as
+ * a dry brush leaves them: the bundle is centred in the area and as long as the area and the angle allow, about half
+ * the area's short side wide. Each stroke is one polygon in its own box, so that the studio keeps the strokes that keep
+ * off the words and leaves out the others; their edges and ends differ by the area's own numbers and by nothing that
+ * changes between runs.
  */
 private fun brush(f: MarkFrame): List<MarkPart> {
     val angle = Math.toRadians(DIAGONAL_DEGREES.toDouble())
@@ -349,7 +462,8 @@ private fun brush(f: MarkFrame): List<MarkPart> {
     val top = all.minOf { it.second }
     val wide = all.maxOf { it.first } - left
     val high = all.maxOf { it.second } - top
-    // The edges jitter a little past the nominal bundle: one scale for every point keeps the angle and the bundle inside the area.
+    // The edges jitter a little past the nominal bundle: one scale for every point keeps the angle and the bundle
+    // inside the area.
     val fit = min(1.0, min(f.width / wide, f.height / high))
     val dx = (f.width - wide * fit) / 2
     val dy = (f.height - high * fit) / 2
@@ -363,16 +477,21 @@ private fun brush(f: MarkFrame): List<MarkPart> {
     }
 }
 
-/** How many small shapes the mark [panel] of a banner of [shape] is made of before the engine leaves out those that meet the copy; [line] is the width of a line. */
+/**
+ * How many small shapes the mark [panel] of a banner of [shape] is made of before the engine leaves out those that meet
+ * the copy; [line] is the width of a line.
+ */
 internal fun bannerMarkCount(panel: Panel, shape: AspectClass, line: String): Int = bannerParts(panel, shape, line).size
 
 private fun bannerParts(panel: Panel, shape: AspectClass, line: String): List<MarkPart> =
     partsOf(panel.shape, MarkFrame(panel.area, nominalAspect(shape), line)).filter { it.reach.onArtboard() }
 
 /**
- * The small shapes of the mark panel [number] of a banner of [shape]: what [markShapes] starts from, with nothing kept off the words, the button, the badge, the logo or the
- * product, because a banner is not a layout the plan wrote: the engine leaves out each shape that meets them when it builds the banner (LayoutEngine.kt). Slots are
- * "banner-[number]-m1" and on. At most [count] shapes are kept, thinned evenly, so that the banner stays within the layout's cap of shapes.
+ * The small shapes of the mark panel [number] of a banner of [shape]: what [markShapes] starts from, with nothing kept
+ * off the words, the button, the badge, the logo or the product, because a banner is not a layout the plan wrote: the
+ * engine leaves out each shape that meets them when it builds the banner (LayoutEngine.kt). Slots are
+ * "banner-[number]-m1" and on. At most [count] shapes are kept, thinned evenly, so that the banner stays within the
+ * layout's cap of shapes.
  */
 internal fun bannerMarkShapes(
     number: Int,
@@ -383,15 +502,28 @@ internal fun bannerMarkShapes(
 ): List<ShapeSpec> =
     thinned(bannerParts(panel, shape, line), count).mapIndexed { i, part ->
         ShapeSpec(
-            slot = "banner-$number-m${i + 1}", name = "Banner panel $number mark ${i + 1}", shape = part.kind, box = part.box, points = part.points,
-            fill = FillSpec(color = brand(panel.color)), aboveHero = panel.overPicture, opacity = round4(panel.opacity / 100.0 * part.opacity),
+            slot = "banner-$number-m${i + 1}",
+            name = "Banner panel $number mark ${i + 1}",
+            shape = part.kind,
+            box = part.box,
+            points = part.points,
+            fill = FillSpec(color = brand(panel.color)),
+            aboveHero = panel.overPicture,
+            opacity = round4(panel.opacity / 100.0 * part.opacity)
         )
     }
 
 /** The fewest parts of each word that still read as its motif; a mark left with fewer after keep-out is not drawn. */
 private val minimumParts: Map<PanelShape, Int> = mapOf(
-    PanelShape.DOTS to 3, PanelShape.HATCH to 3, PanelShape.PERFORATION to 4, PanelShape.BARCODE to 8, PanelShape.RAYS to 4, PanelShape.RULE to 1,
-    PanelShape.CORNER_MARKS to 4, PanelShape.CHEVRONS to 2, PanelShape.BRUSH to 2,
+    PanelShape.DOTS to 3,
+    PanelShape.HATCH to 3,
+    PanelShape.PERFORATION to 4,
+    PanelShape.BARCODE to 8,
+    PanelShape.RAYS to 4,
+    PanelShape.RULE to 1,
+    PanelShape.CORNER_MARKS to 4,
+    PanelShape.CHEVRONS to 2,
+    PanelShape.BRUSH to 2
 )
 
 /** The cells of the grid that [reach] touches by more than an edge. */
@@ -405,8 +537,9 @@ private fun MarkReach.cells(): List<Area> {
 private fun MarkReach.onArtboard(): Boolean = x >= -EDGE && y >= -EDGE && x + w <= GRID + EDGE && y + h <= GRID + EDGE
 
 /**
- * The cells the badge covers in [shape] at every size: its box turned by its tilt and moved into the safe area as the engine sets it (LayoutEngine.kt, badgeLayer), rounded out
- * to whole cells. They are the cells the badge is drawn on, which are not only the cells of its own area: a tilt widens the box and the safe area pushes it in.
+ * The cells the badge covers in [shape] at every size: its box turned by its tilt and moved into the safe area as the
+ * engine sets it (LayoutEngine.kt, badgeLayer), rounded out to whole cells. They are the cells the badge is drawn on,
+ * which are not only the cells of its own area: a tilt widens the box and the safe area pushes it in.
  */
 internal fun badgeCells(badge: Badge, shape: AspectClass): Area {
     val round = badge.shape == BadgeStyle.CIRCLE || badge.shape == BadgeStyle.BURST
@@ -422,26 +555,39 @@ internal fun badgeCells(badge: Badge, shape: AspectClass): Area {
         val turnedRaw = turned(raw, degrees)
         val inside = moveInside(turnedRaw, frame.safe)
         val placed = Box(raw.x + inside.x - turnedRaw.x, raw.y + inside.y - turnedRaw.y, raw.width, raw.height)
-        // A circle shows only its inscribed circle; the other shapes fill their box, so the turned box is what they cover.
+        // A circle shows only its inscribed circle; the other shapes fill their box, so the turned box is what they
+        // cover.
         val covered = if (badge.shape == BadgeStyle.CIRCLE) placed else turned(placed, degrees)
         x0 = min(x0, floor(covered.x / frame.width * GRID + EDGE).toInt())
         x1 = max(x1, ceil((covered.x + covered.width) / frame.width * GRID - EDGE).toInt())
         y0 = min(y0, floor(covered.y / frame.height * GRID + EDGE).toInt())
         y1 = max(y1, ceil((covered.y + covered.height) / frame.height * GRID - EDGE).toInt())
     }
-    return Area(x0.coerceIn(0, GRID - 1), y0.coerceIn(0, GRID - 1), (x1 - x0).coerceIn(1, GRID), (y1 - y0).coerceIn(1, GRID))
+    return Area(
+        x0.coerceIn(0, GRID - 1),
+        y0.coerceIn(0, GRID - 1),
+        (x1 - x0).coerceIn(1, GRID),
+        (y1 - y0).coerceIn(1, GRID)
+    )
 }
 
 /**
- * The areas that no mark may touch in [layout] of the family [type]: the words, the legal line, the button's own area, the badge's cells (where the engine draws it, see
- * [badgeCells]) and the logo's corner.
+ * The areas that no mark may touch in [layout] of the family [type]: the words, the legal line, the button's own area,
+ * the badge's cells (where the engine draws it, see [badgeCells]) and the logo's corner.
  */
 private fun keepOut(layout: ShapeLayout, type: PlanType, shape: AspectClass): List<Area> =
-    listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.let { badgeCells(it, shape) }, logoCells(type, shape, layout.logo))
+    listOfNotNull(
+        layout.text.area,
+        layout.legal.area,
+        layout.button.area,
+        layout.badge?.let { badgeCells(it, shape) },
+        logoCells(type, shape, layout.logo)
+    )
 
 /**
- * Whether the cell lies wholly under an opaque rect or rounded panel among [earlier] that is drawn over the picture, so that a mark drawn on top of it lies on that panel
- * and not on the photograph. The four corner cells of a rounded panel do not count, because its corners are cut away.
+ * Whether the cell lies wholly under an opaque rect or rounded panel among [earlier] that is drawn over the picture, so
+ * that a mark drawn on top of it lies on that panel and not on the photograph. The four corner cells of a rounded panel
+ * do not count, because its corners are cut away.
  */
 private fun covered(cell: Area, earlier: List<Panel>): Boolean = earlier.any { panel ->
     val plain = panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED
@@ -452,8 +598,9 @@ private fun covered(cell: Area, earlier: List<Panel>): Boolean = earlier.any { p
 }
 
 /**
- * Whether the mark of the panel at [index] of [layout] may draw [part]: its reach lies wholly on the artboard and shares no cell with an area of [keepOut], and, when the
- * mark is drawn over the picture, no cell of the picture's area that is not under an opaque panel drawn over the picture before it.
+ * Whether the mark of the panel at [index] of [layout] may draw [part]: its reach lies wholly on the artboard and
+ * shares no cell with an area of [keepOut], and, when the mark is drawn over the picture, no cell of the picture's area
+ * that is not under an opaque panel drawn over the picture before it.
  */
 private fun keeps(part: MarkPart, index: Int, layout: ShapeLayout, keepOut: List<Area>): Boolean {
     if (!part.reach.onArtboard()) return false
@@ -469,9 +616,10 @@ private fun keeps(part: MarkPart, index: Int, layout: ShapeLayout, keepOut: List
 private fun plainShapes(panels: List<Panel>): Int = panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
 
 /**
- * How many small shapes each mark may keep when [counts] are what each wants and [budget] shapes remain: no mark gets more than it wants, every mark that wants more than the
- * others gets the same share of the budget (the highest level the budget pays for), and the few shapes that level leaves go one each to the earliest marks that want more.
- * The sum is [budget], or everything the marks want when that is less.
+ * How many small shapes each mark may keep when [counts] are what each wants and [budget] shapes remain: no mark gets
+ * more than it wants, every mark that wants more than the others gets the same share of the budget (the highest level
+ * the budget pays for), and the few shapes that level leaves go one each to the earliest marks that want more. The sum
+ * is [budget], or everything the marks want when that is less.
  */
 internal fun shareOut(counts: List<Int>, budget: Int): List<Int> {
     var level = 0
@@ -487,7 +635,10 @@ internal fun shareOut(counts: List<Int>, budget: Int): List<Int> {
     return given
 }
 
-/** [parts] thinned to [count] of them, evenly along the list, so that both ends stay; the whole list when [count] is at least its size. */
+/**
+ * [parts] thinned to [count] of them, evenly along the list, so that both ends stay; the whole list when [count] is at
+ * least its size.
+ */
 private fun <T> thinned(parts: List<T>, count: Int): List<T> = when {
     count >= parts.size -> parts
     count <= 0 -> emptyList()
@@ -496,10 +647,12 @@ private fun <T> thinned(parts: List<T>, count: Int): List<T> = when {
 }
 
 /**
- * The small shapes of the mark panel [number] in the artboard shape [shape]: [panel]'s area filled with the pattern its word names, in [panel]'s colour and opacity, with
- * the ones that would touch the words, the button, the badge, the logo's corner or the product left out. [line] is the width of a line in the plan's type set; a rule and the arms
- * of cornerMarks are that thick. Every mark of [layout] is worked out together, so that the layout stays at [MAX_LAYOUT_SHAPES] shapes: a mark that would take more than its
- * share is thinned evenly. A [panel] that is not at place [number] of [layout] is taken as the last of the panels before it. The same arguments give the same shapes.
+ * The small shapes of the mark panel [number] in the artboard shape [shape]: [panel]'s area filled with the pattern its
+ * word names, in [panel]'s colour and opacity, with the ones that would touch the words, the button, the badge, the
+ * logo's corner or the product left out. [line] is the width of a line in the plan's type set; a rule and the arms of
+ * cornerMarks are that thick. Every mark of [layout] is worked out together, so that the layout stays at
+ * [MAX_LAYOUT_SHAPES] shapes: a mark that would take more than its share is thinned evenly. A [panel] that is not at
+ * place [number] of [layout] is taken as the last of the panels before it. The same arguments give the same shapes.
  */
 internal fun markShapes(
     number: Int,
@@ -524,8 +677,14 @@ internal fun markShapes(
     val mine = marks.indexOfFirst { it.index == own }
     return thinned(kept[mine], shares[mine]).mapIndexed { i, part ->
         ShapeSpec(
-            slot = markSlot(number, i + 1), name = "Panel $number mark ${i + 1}", shape = part.kind, box = part.box, points = part.points,
-            fill = FillSpec(color = brand(panel.color)), aboveHero = panel.overPicture, opacity = round4(panel.opacity / 100.0 * part.opacity),
+            slot = markSlot(number, i + 1),
+            name = "Panel $number mark ${i + 1}",
+            shape = part.kind,
+            box = part.box,
+            points = part.points,
+            fill = FillSpec(color = brand(panel.color)),
+            aboveHero = panel.overPicture,
+            opacity = round4(panel.opacity / 100.0 * part.opacity)
         )
     }
 }

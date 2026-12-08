@@ -65,7 +65,10 @@ class KeyRoutesTest {
 
     private fun body(key: String) = """{"key":"$key"}"""
 
-    private fun JsonObject.keyOf(provider: String): JsonObject = getValue("keys").jsonArray.map { it.jsonObject }.first { it.str("provider") == provider }
+    private fun JsonObject.keyOf(provider: String): JsonObject = getValue("keys")
+        .jsonArray
+        .map { it.jsonObject }
+        .first { it.str("provider") == provider }
 
     private suspend fun HttpResponse.ok(): JsonObject {
         val text = bodyAsText()
@@ -81,7 +84,11 @@ class KeyRoutesTest {
 
     @Test
     fun `the state of the keys holds no part of any key, names where each comes from, and every answer forbids keeping it`() = testApplication {
-        val studio = keyedStudio(dir, environment = mapOf("OPENAI_API_KEY" to KEY_TWO), settingsFile = settingsFileWith(settings, "GEMINI_API_KEY=$KEY_ONE\n"))
+        val studio = keyedStudio(
+            dir,
+            environment = mapOf("OPENAI_API_KEY" to KEY_TWO),
+            settingsFile = settingsFileWith(settings, "GEMINI_API_KEY=$KEY_ONE\n")
+        )
         application { studioModule(studio.app) }
         val answer = client.get("/api/settings/keys")
         assertEquals("no-store", answer.headers[HttpHeaders.CacheControl])
@@ -127,18 +134,30 @@ class KeyRoutesTest {
         assertFalse(app.hasRealProvider())
         assertTrue(client.get("/api/providers").bodyAsText().contains("\"id\":\"gemini\",\"available\":false"))
         assertEquals("", Files.readString(settings))
-        assertEquals(setOf(KEY_ONE, KEY_TWO), app.secretValues().toSet(), "a replaced and a removed key are both still cleaned from messages")
+        assertEquals(
+            setOf(KEY_ONE, KEY_TWO),
+            app.secretValues().toSet(),
+            "a replaced and a removed key are both still cleaned from messages"
+        )
     }
 
     @Test
     fun `a key that the environment sets is read-only - the save and the removal answer 409 and leave the file and the keys as they were`() = testApplication {
-        val studio = keyedStudio(dir, environment = mapOf("GEMINI_API_KEY" to KEY_TWO), settingsFile = settingsFileWith(settings, "GEMINI_API_KEY=$KEY_ONE\nA=1\n"))
+        val studio = keyedStudio(
+            dir,
+            environment = mapOf("GEMINI_API_KEY" to KEY_TWO),
+            settingsFile = settingsFileWith(settings, "GEMINI_API_KEY=$KEY_ONE\nA=1\n")
+        )
         application { studioModule(studio.app) }
         val before = bytes()
-        val save = assertError(client.putJson("/api/settings/keys/gemini", body("$KEY_ONE-other")), HttpStatusCode.Conflict, "key_from_environment")
+        val save = assertError(
+            client.putJson("/api/settings/keys/gemini", body("$KEY_ONE-other")),
+            HttpStatusCode.Conflict,
+            "key_from_environment"
+        )
         assertEquals(
             "Gemini's key comes from the environment variable GEMINI_API_KEY, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset.",
-            save.str("message"),
+            save.str("message")
         )
         assertError(client.delete("/api/settings/keys/gemini"), HttpStatusCode.Conflict, "key_from_environment")
         assertContentEquals(before, bytes())
@@ -156,7 +175,10 @@ class KeyRoutesTest {
             for (answer in listOf(client.putJson("/api/settings/keys/$segment", body(KEY_TWO)), client.delete("/api/settings/keys/$segment"), client.post("/api/settings/keys/$segment/check"))) {
                 val text = answer.bodyAsText()
                 assertEquals(HttpStatusCode.NotFound, answer.status, text)
-                assertEquals("There is no such provider. Keys can be set for gemini and openai.", text.obj()["error"]!!.jsonObject.str("message"))
+                assertEquals(
+                    "There is no such provider. Keys can be set for gemini and openai.",
+                    text.obj()["error"]!!.jsonObject.str("message")
+                )
                 assertFalse(text.contains(segment) && segment.length > 8, "the name is not repeated")
             }
         }
@@ -169,14 +191,25 @@ class KeyRoutesTest {
         application { studioModule(studio.app) }
         val before = bytes()
         val bodies = listOf(
-            """{"key": "$KEY_ONE""", """{"key": 12345678901234567890123}""", """{"key": ["$KEY_ONE"]}""", """{"key":"$KEY_ONE","extra":"$KEY_TWO"}""", """{"Key":"$KEY_ONE"}""",
-            """{"$KEY_ONE": "$KEY_TWO"}""", """$KEY_ONE""", "", "null", """["$KEY_ONE"]""",
+            """{"key": "$KEY_ONE""",
+            """{"key": 12345678901234567890123}""",
+            """{"key": ["$KEY_ONE"]}""",
+            """{"key":"$KEY_ONE","extra":"$KEY_TWO"}""",
+            """{"Key":"$KEY_ONE"}""",
+            """{"$KEY_ONE": "$KEY_TWO"}""",
+            """$KEY_ONE""",
+            "",
+            "null",
+            """["$KEY_ONE"]"""
         )
         for (sent in bodies) {
             val answer = client.putJson("/api/settings/keys/gemini", sent)
             val text = answer.bodyAsText()
             assertEquals(HttpStatusCode.BadRequest, answer.status, text)
-            assertEquals("The request body must be {\"key\": \"…\"} with the key as text.", text.obj()["error"]!!.jsonObject.str("message"))
+            assertEquals(
+                "The request body must be {\"key\": \"…\"} with the key as text.",
+                text.obj()["error"]!!.jsonObject.str("message")
+            )
             assertNoPiece(text, "the refusal", KEY_ONE, KEY_TWO)
         }
         assertUnchanged(studio, before)
@@ -196,7 +229,7 @@ class KeyRoutesTest {
             "\\u201c$KEY_ONE\\u201d" to "A key has no spaces, quotes or invisible characters, but this one has one, often from copying it. Paste it again.",
             "\\\"$KEY_ONE\\\"" to "A key has no spaces, quotes or invisible characters, but this one has one, often from copying it. Paste it again.",
             "short-key-19-chars-" to "A key is 20 to 512 characters long, but this one has 19.",
-            "k".repeat(513) to "A key is 20 to 512 characters long, but this one has 513.",
+            "k".repeat(513) to "A key is 20 to 512 characters long, but this one has 513."
         )
         for ((value, sentence) in values) {
             val answer = client.putJson("/api/settings/keys/gemini", body(value))
@@ -227,8 +260,16 @@ class KeyRoutesTest {
         for (origin in listOf("http://evil.example", "https://localhost", "http://localhost:1", "null", "http://127.0.0.1")) {
             assertError(client.put(url) { contentType(ContentType.Application.Json); setBody(body(KEY_ONE)); header(HttpHeaders.Origin, origin) }, HttpStatusCode.Forbidden, "forbidden")
         }
-        assertError(client.delete(url) { header(HttpHeaders.Origin, "http://evil.example") }, HttpStatusCode.Forbidden, "forbidden")
-        assertError(client.post("$url/check") { header(HttpHeaders.Origin, "http://evil.example") }, HttpStatusCode.Forbidden, "forbidden")
+        assertError(
+            client.delete(url) { header(HttpHeaders.Origin, "http://evil.example") },
+            HttpStatusCode.Forbidden,
+            "forbidden"
+        )
+        assertError(
+            client.post("$url/check") { header(HttpHeaders.Origin, "http://evil.example") },
+            HttpStatusCode.Forbidden,
+            "forbidden"
+        )
         assertError(client.putJson("$url?key=$KEY_ONE", body(KEY_ONE)), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/settings/keys?x=1"), HttpStatusCode.BadRequest, "bad_request")
         assertUnchanged(studio, before)
@@ -245,7 +286,7 @@ class KeyRoutesTest {
         val answers = listOf(
             client.get("/api/settings/keys/$KEY_ONE"),
             client.patch("/api/settings/keys/gemini"),
-            client.putJson("/api/settings/keys/gemini/$KEY_ONE", body(KEY_TWO)),
+            client.putJson("/api/settings/keys/gemini/$KEY_ONE", body(KEY_TWO))
         )
         for (answer in answers) {
             val text = answer.bodyAsText()
@@ -265,9 +306,13 @@ class KeyRoutesTest {
         val answers = listOf(
             client.options("/api/settings/keys/gemini") { header(HttpHeaders.Origin, "https://evil.example"); header("Access-Control-Request-Method", "PUT"); header("Access-Control-Request-Headers", "x-studio-request,content-type") },
             client.get("/api/settings/keys") { header(HttpHeaders.Origin, "https://evil.example") },
-            client.putJson("/api/settings/keys/gemini", body(KEY_ONE)),
+            client.putJson("/api/settings/keys/gemini", body(KEY_ONE))
         )
-        for (answer in answers) assertEquals(emptyList(), answer.headers.names().filter { it.startsWith("Access-Control-", ignoreCase = true) }, answer.status.toString())
+        for (answer in answers) assertEquals(
+            emptyList(),
+            answer.headers.names().filter { it.startsWith("Access-Control-", ignoreCase = true) },
+            answer.status.toString()
+        )
     }
 
     @Test
@@ -278,27 +323,52 @@ class KeyRoutesTest {
         assertNoPiece(shown.toString(), "the state", KEY_ONE)
         val gemini = shown.keyOf("gemini")
         assertFalse(gemini["editable"]!!.jsonPrimitive.boolean)
-        assertEquals("This studio was started without a settings file, so its keys cannot be changed here.", gemini.str("lockedReason"))
+        assertEquals(
+            "This studio was started without a settings file, so its keys cannot be changed here.",
+            gemini.str("lockedReason")
+        )
         assertTrue(gemini["configured"]!!.jsonPrimitive.boolean)
-        assertEquals("keys_fixed", assertError(client.putJson("/api/settings/keys/openai", body(KEY_TWO)), HttpStatusCode.Conflict, "keys_fixed").str("code"))
+        assertEquals(
+            "keys_fixed",
+            assertError(
+                client.putJson("/api/settings/keys/openai", body(KEY_TWO)),
+                HttpStatusCode.Conflict,
+                "keys_fixed"
+            ).str("code")
+        )
         assertError(client.delete("/api/settings/keys/gemini"), HttpStatusCode.Conflict, "keys_fixed")
         assertError(client.post("/api/settings/keys/gemini/check"), HttpStatusCode.Conflict, "provider_unavailable").also { assertEquals("This studio was not set up to check keys.", it.str("message")) }
         assertFalse(app.secretValues().contains(KEY_TWO))
     }
 
-    /** A studio with no key store over the stub catalogue, whose provider factories refuse to build a client: no test on it can reach a provider. */
+    /**
+     * A studio with no key store over the stub catalogue, whose provider factories refuse to build a client: no test on
+     * it can reach a provider.
+     */
     private fun appWithoutStore(settings: Map<String, String>): StudioApp = StudioApp(
-        StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), settings, catalog = testCatalog, tokensFor = ::stubTokens,
-        generatorFactory = { _, _ -> error("a key test builds no client") }, layoutWriterFactory = { _, _, _ -> error("a key test builds no client") },
+        StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder),
+        settings,
+        catalog = testCatalog,
+        tokensFor = ::stubTokens,
+        generatorFactory = { _, _ -> error("a key test builds no client") },
+        layoutWriterFactory = { _, _, _ -> error("a key test builds no client") }
     )
 
-    /** A studio whose settings file is [settingsFile], with the web folder [web] and the examples folder [examples], over the stub catalogue and provider factories that refuse to build a client. */
+    /**
+     * A studio whose settings file is [settingsFile], with the web folder [web] and the examples folder [examples],
+     * over the stub catalogue and provider factories that refuse to build a client.
+     */
     private fun studioWith(settingsFile: Path, web: Path, examples: Path): KeyedStudio {
         val store = KeyStore(KeyFile(settingsFile), emptyMap(), null)
         val config = StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, web, examples)
         val app = StudioApp(
-            config, store.start, catalog = testCatalog, tokensFor = ::stubTokens, keyStore = store,
-            generatorFactory = { _, _ -> error("a key test builds no client") }, layoutWriterFactory = { _, _, _ -> error("a key test builds no client") },
+            config,
+            store.start,
+            catalog = testCatalog,
+            tokensFor = ::stubTokens,
+            keyStore = store,
+            generatorFactory = { _, _ -> error("a key test builds no client") },
+            layoutWriterFactory = { _, _, _ -> error("a key test builds no client") }
         )
         return KeyedStudio(app, store, settingsFile, KeyRecorder(), CopyOnWriteArrayList())
     }
@@ -309,12 +379,23 @@ class KeyRoutesTest {
         assertLocked(label, studioWith(settingsFile, web, examples))
     }
 
-    /** Every check of a studio whose settings file is in a folder it stores: a save and a removal answer 409 settings_file_unsafe, no file is made, and the state says why. */
+    /**
+     * Every check of a studio whose settings file is in a folder it stores: a save and a removal answer 409
+     * settings_file_unsafe, no file is made, and the state says why.
+     */
     private suspend fun StudioTestApplication.assertLocked(label: String, studio: KeyedStudio) {
         val settingsFile = studio.settingsFile
         application { studioModule(studio.app) }
         val sentence = "Keys cannot be saved here: the settings file is inside a folder the studio stores, serves or starts from. Start the studio from another folder."
-        assertEquals(sentence, assertError(client.putJson("/api/settings/keys/gemini", body(KEY_ONE)), HttpStatusCode.Conflict, "settings_file_unsafe").str("message"), label)
+        assertEquals(
+            sentence,
+            assertError(
+                client.putJson("/api/settings/keys/gemini", body(KEY_ONE)),
+                HttpStatusCode.Conflict,
+                "settings_file_unsafe"
+            ).str("message"),
+            label
+        )
         assertError(client.delete("/api/settings/keys/gemini"), HttpStatusCode.Conflict, "settings_file_unsafe")
         val shown = client.get("/api/settings/keys").ok().keyOf("gemini")
         assertEquals(sentence, shown.str("lockedReason"))
@@ -327,15 +408,25 @@ class KeyRoutesTest {
     fun `a settings file inside the workspace folder is locked - nothing is written and the state says why`() = lockedUnder("the workspace", dir.resolve("workspace/.env"))
 
     @Test
-    fun `a settings file inside the examples folder is locked`() = lockedUnder("the examples", dir.resolve("examples-copy/deeper/.env"))
+    fun `a settings file inside the examples folder is locked`() = lockedUnder(
+        "the examples",
+        dir.resolve("examples-copy/deeper/.env")
+    )
 
     @Test
     fun `a settings file inside the web folder is locked`() = lockedUnder("the web folder", dir.resolve("web/.env"))
 
     @Test
     fun `in S3 mode a settings file inside the working copy of the bucket is locked, though that folder is not the configured workspace`() = testApplication {
-        val workspace = openWorkspace(dir.resolve("workspace"), mapOf("S3_BUCKET" to "my-bucket"), openStore = { MemoryObjectStore() })
-        assertFalse(workspace.root.startsWith(dir.resolve("workspace").toAbsolutePath().normalize()), "in S3 mode the working copy is beside the configured workspace, not in it")
+        val workspace = openWorkspace(
+            dir.resolve("workspace"),
+            mapOf("S3_BUCKET" to "my-bucket"),
+            openStore = { MemoryObjectStore() }
+        )
+        assertFalse(
+            workspace.root.startsWith(dir.resolve("workspace").toAbsolutePath().normalize()),
+            "in S3 mode the working copy is beside the configured workspace, not in it"
+        )
         val studio = keyedStudio(dir, settingsFile = workspace.root.resolve(".env"), workspace = workspace)
         assertLocked("the working copy of the bucket", studio)
     }
@@ -365,14 +456,21 @@ class KeyRoutesTest {
 
     @Test
     fun `a settings file that cannot be written leaves the file and the keys as they were, and the answer holds no part of the key or a path`() = testApplication {
-        val studio = keyedStudio(dir, settingsFile = settingsFileWith(settings, "A=1\n"), move = { _, _ -> throw IOException("cannot move to $settings with $KEY_ONE") })
+        val studio = keyedStudio(
+            dir,
+            settingsFile = settingsFileWith(settings, "A=1\n"),
+            move = { _, _ -> throw IOException("cannot move to $settings with $KEY_ONE") }
+        )
         application { studioModule(studio.app) }
         val before = bytes()
         val answer = client.putJson("/api/settings/keys/gemini", body(KEY_ONE))
         val text = answer.bodyAsText()
         assertEquals(HttpStatusCode.InternalServerError, answer.status, text)
         assertEquals("settings_not_saved", text.obj()["error"]!!.jsonObject.str("code"))
-        assertEquals("The key could not be saved: Proofset's settings file could not be written. Nothing was changed.", text.obj()["error"]!!.jsonObject.str("message"))
+        assertEquals(
+            "The key could not be saved: Proofset's settings file could not be written. Nothing was changed.",
+            text.obj()["error"]!!.jsonObject.str("message")
+        )
         assertNoPiece(text, "the answer", KEY_ONE)
         assertFalse(text.contains(dir.toString()))
         assertContentEquals(before, bytes())

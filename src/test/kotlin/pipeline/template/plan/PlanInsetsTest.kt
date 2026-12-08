@@ -16,8 +16,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The padding the compiler gives the words (PlanInsets.kt): a side of the text column, the legal line or a button's own area that lies inside the artboard and on
- * the same line as the edge of a panel or of the picture's window is moved in by a fifth of a cell, and nothing else about the compiled layout changes.
+ * The padding the compiler gives the words (PlanInsets.kt): a side of the text column, the legal line or a button's own
+ * area that lies inside the artboard and on the same line as the edge of a panel or of the picture's window is moved in
+ * by a fifth of a cell, and nothing else about the compiled layout changes.
  */
 class PlanInsetsTest {
     private val none = Insets(0.0, 0.0, 0.0, 0.0)
@@ -31,28 +32,37 @@ class PlanInsetsTest {
     ) =
         Panel(shape, area, color, opacity, overPicture)
 
-    /** The square layout of the example plan with the given panels, picture and areas; the button is accent so that it never sits on its own colour. */
+    /**
+     * The square layout of the example plan with the given panels, picture and areas; the button is accent so that it
+     * never sits on its own colour.
+     */
     private fun layout(
         panels: List<Panel>,
         text: Area,
         legal: Area,
         picture: Picture? = null,
         button: Area? = null,
-        background: Role = Role.SURFACE,
+        background: Role = Role.SURFACE
     ): ShapeLayout {
         val own = basePlan.layouts.square
         return own.copy(
             background = background, panels = panels, picture = picture, text = own.text.copy(area = text),
-            button = own.button.copy(area = button, color = FillRole.ACCENT), legal = LegalBlock(legal), badge = null,
+            button = own.button.copy(area = button, color = FillRole.ACCENT), legal = LegalBlock(legal), badge = null
         )
     }
 
     private fun window(area: Area) = Picture(area, PictureMask.NONE, PictureFocus.CENTER, 100)
 
     private fun stacksOf(layout: ShapeLayout): Map<String, StackSpec> =
-        compiled(basePlan.withShape(AspectClass.SQUARE) { layout }).layouts.getValue(AspectClass.SQUARE).stacks.associateBy { it.id }
+        compiled(basePlan.withShape(AspectClass.SQUARE) { layout })
+            .layouts
+            .getValue(AspectClass.SQUARE)
+            .stacks
+            .associateBy { it.id }
 
-    /** A compiled length of the plan's own writing: a number of the artboard's width or height, as [number] writes it. */
+    /**
+     * A compiled length of the plan's own writing: a number of the artboard's width or height, as [number] writes it.
+     */
     private fun fraction(length: String): Double = length.dropLast(1).toDouble()
 
     private fun assertBox(
@@ -69,8 +79,14 @@ class PlanInsetsTest {
         val tolerance = 0.000002
         assertTrue(abs(fraction(box.x) - x) < tolerance, "$message: x is ${box.x}, expected $x")
         assertTrue(abs(fraction(box.y) - y) < tolerance, "$message: y is ${box.y}, expected $y")
-        assertTrue(abs(fraction(box.x) + fraction(box.w) - (expected.x + expected.w - right) / GRID) < tolerance, "$message: the right edge is at ${box.x} + ${box.w}, expected ${expected.x + expected.w - right} twelfths")
-        assertTrue(abs(fraction(box.y) + fraction(box.h) - (expected.y + expected.h - bottom) / GRID) < tolerance, "$message: the bottom edge is at ${box.y} + ${box.h}, expected ${expected.y + expected.h - bottom} twelfths")
+        assertTrue(
+            abs(fraction(box.x) + fraction(box.w) - (expected.x + expected.w - right) / GRID) < tolerance,
+            "$message: the right edge is at ${box.x} + ${box.w}, expected ${expected.x + expected.w - right} twelfths"
+        )
+        assertTrue(
+            abs(fraction(box.y) + fraction(box.h) - (expected.y + expected.h - bottom) / GRID) < tolerance,
+            "$message: the bottom edge is at ${box.y} + ${box.h}, expected ${expected.y + expected.h - bottom} twelfths"
+        )
     }
 
     private val legalInside = Area(5, 10, 5, 1)
@@ -109,11 +125,26 @@ class PlanInsetsTest {
     fun `every side of an area on the edges of the panel under it moves in, and each side on its own`() {
         val text = Area(3, 2, 6, 6)
         // The panel is the area itself in the first case; then each side alone is made to lie on the panel's line.
-        assertEquals(Insets(TEXT_PADDING_CELLS, TEXT_PADDING_CELLS, TEXT_PADDING_CELLS, TEXT_PADDING_CELLS), areaInsets(layout(listOf(panel(text)), text, legalInside), text))
-        assertEquals(Insets(TEXT_PADDING_CELLS, 0.0, 0.0, 0.0), areaInsets(layout(listOf(panel(Area(3, 1, 8, 8))), text, legalInside), text))
-        assertEquals(Insets(0.0, TEXT_PADDING_CELLS, 0.0, 0.0), areaInsets(layout(listOf(panel(Area(2, 2, 8, 7))), text, legalInside), text))
-        assertEquals(Insets(0.0, 0.0, TEXT_PADDING_CELLS, 0.0), areaInsets(layout(listOf(panel(Area(2, 1, 7, 8))), text, legalInside), text))
-        assertEquals(Insets(0.0, 0.0, 0.0, TEXT_PADDING_CELLS), areaInsets(layout(listOf(panel(Area(2, 1, 8, 7))), text, legalInside), text))
+        assertEquals(
+            Insets(TEXT_PADDING_CELLS, TEXT_PADDING_CELLS, TEXT_PADDING_CELLS, TEXT_PADDING_CELLS),
+            areaInsets(layout(listOf(panel(text)), text, legalInside), text)
+        )
+        assertEquals(
+            Insets(TEXT_PADDING_CELLS, 0.0, 0.0, 0.0),
+            areaInsets(layout(listOf(panel(Area(3, 1, 8, 8))), text, legalInside), text)
+        )
+        assertEquals(
+            Insets(0.0, TEXT_PADDING_CELLS, 0.0, 0.0),
+            areaInsets(layout(listOf(panel(Area(2, 2, 8, 7))), text, legalInside), text)
+        )
+        assertEquals(
+            Insets(0.0, 0.0, TEXT_PADDING_CELLS, 0.0),
+            areaInsets(layout(listOf(panel(Area(2, 1, 7, 8))), text, legalInside), text)
+        )
+        assertEquals(
+            Insets(0.0, 0.0, 0.0, TEXT_PADDING_CELLS),
+            areaInsets(layout(listOf(panel(Area(2, 1, 8, 7))), text, legalInside), text)
+        )
     }
 
     @Test
@@ -128,7 +159,10 @@ class PlanInsetsTest {
     fun `the picture's window faces an area on each of the four sides, and only where the two overlap in the other direction`() {
         val text = Area(4, 4, 4, 4)
         val ground = Role.PRIMARY
-        fun insets(picture: Area) = areaInsets(layout(emptyList(), text, Area(1, 10, 5, 1), window(picture), background = ground), text)
+        fun insets(picture: Area) = areaInsets(
+            layout(emptyList(), text, Area(1, 10, 5, 1), window(picture), background = ground),
+            text
+        )
         assertEquals(Insets(TEXT_PADDING_CELLS, 0.0, 0.0, 0.0), insets(Area(0, 3, 4, 6)))
         assertEquals(Insets(0.0, 0.0, TEXT_PADDING_CELLS, 0.0), insets(Area(8, 3, 4, 6)))
         assertEquals(Insets(0.0, TEXT_PADDING_CELLS, 0.0, 0.0), insets(Area(3, 0, 6, 4)))
@@ -172,13 +206,27 @@ class PlanInsetsTest {
     fun `a fade moves a side in where its solid edge is, and not where its solid half ends`() {
         val ground = Role.SURFACE
         fun insets(shape: PanelShape, fade: Area, text: Area) =
-            areaInsets(layout(listOf(panel(fade, shape = shape, overPicture = true)), text, Area(1, 11, 4, 1), window(Area(0, 0, 12, 12)), background = ground), text)
-        // fadeFromLeft is solid from x 2 to the middle, 6 here: an area that begins at 2 starts on the solid edge, and one that ends at 6 stops in the middle of the panel.
-        assertEquals(Insets(TEXT_PADDING_CELLS, 0.0, 0.0, 0.0), insets(PanelShape.FADE_FROM_LEFT, Area(2, 0, 8, 12), Area(2, 3, 4, 4)))
+            areaInsets(
+                layout(
+                    listOf(panel(fade, shape = shape, overPicture = true)),
+                    text,
+                    Area(1, 11, 4, 1),
+                    window(Area(0, 0, 12, 12)),
+                    background = ground
+                ),
+                text
+            )
+        // fadeFromLeft is solid from x 2 to the middle, 6 here: an area that begins at 2 starts on the solid edge, and
+        // one that ends at 6 stops in the middle of the panel.
+        assertEquals(
+            Insets(TEXT_PADDING_CELLS, 0.0, 0.0, 0.0),
+            insets(PanelShape.FADE_FROM_LEFT, Area(2, 0, 8, 12), Area(2, 3, 4, 4))
+        )
         assertEquals(none, insets(PanelShape.FADE_FROM_LEFT, Area(0, 0, 10, 12), Area(1, 3, 4, 4)))
         assertEquals(none, insets(PanelShape.FADE_FROM_LEFT, Area(0, 0, 10, 12), Area(1, 3, 3, 4)))
         assertEquals(none, insets(PanelShape.FADE_FROM_LEFT, Area(0, 0, 10, 12), Area(0, 3, 3, 4)))
-        // fadeFromRight is solid from the middle, 7 here, to the right edge at 12; an area that begins at 7 begins in the middle of the panel.
+        // fadeFromRight is solid from the middle, 7 here, to the right edge at 12; an area that begins at 7 begins in
+        // the middle of the panel.
         assertEquals(none, insets(PanelShape.FADE_FROM_RIGHT, Area(2, 0, 10, 12), Area(7, 3, 4, 4)))
         assertEquals(none, insets(PanelShape.FADE_FROM_BOTTOM, Area(0, 0, 12, 10), Area(2, 5, 8, 4)))
         assertEquals(none, insets(PanelShape.FADE_FROM_TOP, Area(0, 2, 12, 8), Area(2, 3, 8, 3)))
@@ -187,7 +235,12 @@ class PlanInsetsTest {
     @Test
     fun `a fade under the words whose solid half ends where the text area ends leaves that side as it was`() {
         val text = Area(1, 3, 4, 4)
-        val layout = layout(listOf(panel(Area(0, 0, 10, 12), shape = PanelShape.FADE_FROM_LEFT, overPicture = true)), text, Area(1, 11, 4, 1), window(Area(0, 0, 12, 12)))
+        val layout = layout(
+            listOf(panel(Area(0, 0, 10, 12), shape = PanelShape.FADE_FROM_LEFT, overPicture = true)),
+            text,
+            Area(1, 11, 4, 1),
+            window(Area(0, 0, 12, 12))
+        )
         assertEquals(none, areaInsets(layout, text))
         assertEquals(box(text), stacksOf(layout).getValue("main").box)
     }
@@ -199,7 +252,14 @@ class PlanInsetsTest {
         val insets = areaInsets(layout, legal)
         assertEquals(Insets(TEXT_PADDING_CELLS, TEXT_PADDING_CELLS, 0.0, TEXT_PADDING_CELLS), insets)
         assertTrue(legal.h - insets.top - insets.bottom > 0.0, "the one-cell area keeps a positive height")
-        assertBox(legal, stacksOf(layout).getValue("legal").box, "legal line", left = TEXT_PADDING_CELLS, top = TEXT_PADDING_CELLS, bottom = TEXT_PADDING_CELLS)
+        assertBox(
+            legal,
+            stacksOf(layout).getValue("legal").box,
+            "legal line",
+            left = TEXT_PADDING_CELLS,
+            top = TEXT_PADDING_CELLS,
+            bottom = TEXT_PADDING_CELLS
+        )
     }
 
     @Test
@@ -213,7 +273,15 @@ class PlanInsetsTest {
     @Test
     fun `a texture mark on the line of the area does not move the words in, and an opaque panel of the same size does`() {
         val text = Area(4, 3, 6, 4)
-        fun insets(shape: PanelShape) = areaInsets(layout(listOf(panel(Area(0, 0, 4, 12), Role.INK, shape)), text, Area(5, 10, 5, 1), background = Role.PRIMARY), text)
+        fun insets(shape: PanelShape) = areaInsets(
+            layout(
+                listOf(panel(Area(0, 0, 4, 12), Role.INK, shape)),
+                text,
+                Area(5, 10, 5, 1),
+                background = Role.PRIMARY
+            ),
+            text
+        )
         assertEquals(Insets(TEXT_PADDING_CELLS, 0.0, 0.0, 0.0), insets(PanelShape.RECT))
         for (mark in MARK_WORDS) assertEquals(none, insets(mark), mark.name)
     }
@@ -236,8 +304,16 @@ class PlanInsetsTest {
         val button = Area(2, 6, 4, 1)
         val legal = Area(2, 7, 6, 1)
         val layout = layout(emptyList(), text, legal, button = button)
-        assertEquals(Insets(0.0, 0.0, 0.0, TEXT_PADDING_CELLS), areaInsets(layout, text), "the text column ends where the button begins")
-        assertEquals(Insets(0.0, TEXT_PADDING_CELLS, 0.0, TEXT_PADDING_CELLS), areaInsets(layout, button), "the button has the text above it and the legal line below it")
+        assertEquals(
+            Insets(0.0, 0.0, 0.0, TEXT_PADDING_CELLS),
+            areaInsets(layout, text),
+            "the text column ends where the button begins"
+        )
+        assertEquals(
+            Insets(0.0, TEXT_PADDING_CELLS, 0.0, TEXT_PADDING_CELLS),
+            areaInsets(layout, button),
+            "the button has the text above it and the legal line below it"
+        )
         assertEquals(none, areaInsets(layout, legal))
         val stacks = stacksOf(layout)
         assertBox(button, stacks.getValue("cta").box, "button", top = TEXT_PADDING_CELLS, bottom = TEXT_PADDING_CELLS)
@@ -257,15 +333,21 @@ class PlanInsetsTest {
         assertEquals(none, areaInsets(corner, text), "areas that meet at a corner share no side")
     }
 
-    // Recorded plans the studio refused for the same two areas of words being a few pixels apart (the proof's spacing rule).
+    // Recorded plans the studio refused for the same two areas of words being a few pixels apart (the proof's spacing
+    // rule).
 
     private fun answerPlan(name: String): LayoutPlan {
-        val text = Json.parseToJsonElement(planText("src/test/resources/layout-mend/${name}.json")).jsonObject.getValue("answer").jsonPrimitive.content
+        val text = Json
+            .parseToJsonElement(planText("src/test/resources/layout-mend/${name}.json"))
+            .jsonObject
+            .getValue("answer")
+            .jsonPrimitive.content
         return assertIs<PlanOk<LayoutPlan>>(decodePlan(text), name).value
     }
 
-    // Before the padding of words that touch words, the proof found the call to action and the legal line 6.4 px apart in the tall sizes of the first plan (four times: two languages and
-    // two lengths of copy) and 7.8 px apart in the second; the lines it wrote then are in the two recorded answers' own "problems".
+    // Before the padding of words that touch words, the proof found the call to action and the legal line 6.4 px apart
+    // in the tall sizes of the first plan (four times: two languages and two lengths of copy) and 7.8 px apart in the
+    // second; the lines it wrote then are in the two recorded answers' own "problems".
     @Test
     fun `the recorded plans refused for copy too close pass that rule now`() = runBlocking {
         val cases = mapOf("mend-copy-too-close-larkwell" to larkwell, "mend-copy-too-close-migasol" to migasol)

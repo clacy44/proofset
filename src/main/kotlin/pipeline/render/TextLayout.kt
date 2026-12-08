@@ -21,7 +21,10 @@ class TextLine(
     val width: Double
 )
 
-/** The text broken into lines at one size. [wordTooWide] is true when a word is wider than the line (words are never split). */
+/**
+ * The text broken into lines at one size. [wordTooWide] is true when a word is wider than the line (words are never
+ * split).
+ */
 class LaidOutText(
     val lines: List<TextLine>,
     val size: Double,
@@ -46,13 +49,13 @@ fun styledFont(font: Font, size: Double, letterSpacing: Double = 0.0): Font = fo
         TextAttribute.SIZE to size.toFloat(),
         TextAttribute.KERNING to TextAttribute.KERNING_ON,
         TextAttribute.LIGATURES to TextAttribute.LIGATURES_ON,
-        TextAttribute.TRACKING to letterSpacing.toFloat(),
-    ),
+        TextAttribute.TRACKING to letterSpacing.toFloat()
+    )
 )
 
 /**
- * Breaks [text] ("\n" forces a break) into lines no wider than [maxWidth] at [size] px, or null when a word is wider than
- * the column or more than [maxLines] lines are needed. Words are never split.
+ * Breaks [text] ("\n" forces a break) into lines no wider than [maxWidth] at [size] px, or null when a word is wider
+ * than the column or more than [maxLines] lines are needed. Words are never split.
  */
 fun layoutText(
     text: String,
@@ -61,7 +64,7 @@ fun layoutText(
     maxWidth: Double,
     letterSpacing: Double = 0.0,
     maxLines: Int? = null,
-    locale: Locale = Locale.ROOT,
+    locale: Locale = Locale.ROOT
 ): LaidOutText? {
     val laid = breakLines(text, font, size, maxWidth, letterSpacing, locale)
     return laid.takeIf { !it.wordTooWide && (maxLines == null || it.lines.size <= maxLines) }
@@ -82,7 +85,7 @@ fun fitText(
     height: Double? = null,
     lineHeight: Double = 1.15,
     letterSpacing: Double = 0.0,
-    locale: Locale = Locale.ROOT,
+    locale: Locale = Locale.ROOT
 ): LaidOutText? {
     fun at(size: Double): LaidOutText? = layoutText(text, font, size, width, letterSpacing, maxLines, locale)
         ?.takeIf { height == null || it.lines.size * size * lineHeight <= height + HEIGHT_TOLERANCE }
@@ -121,7 +124,7 @@ fun measureText(
     lineHeight: Double = 1.15,
     letterSpacing: Double = 0.0,
     maxLines: Int? = null,
-    transform: TextTransform = TextTransform.NONE,
+    transform: TextTransform = TextTransform.NONE
 ): TextExtent? {
     val font = ctx.fonts.resolve(fontRef, ctx.tokens).font
     val laid = layoutText(applyTransform(text, transform, ctx.locale), font, size, width, letterSpacing, maxLines, ctx.locale) ?: return null
@@ -131,9 +134,9 @@ fun measureText(
 /**
  * Like [layoutText] but always answers: an over-wide word gets a line of its own, flagged in [LaidOutText.wordTooWide].
  *
- * The lines are broken here and not by LineBreakMeasurer: with kerning on, that class counts the space after a word against the
- * line width, so a word that fits a column exactly is pushed to the next line. Line-break opportunities come from
- * BreakIterator; widths are summed per segment and then checked against the real layout of each line.
+ * The lines are broken here and not by LineBreakMeasurer: with kerning on, that class counts the space after a word
+ * against the line width, so a word that fits a column exactly is pushed to the next line. Line-break opportunities
+ * come from BreakIterator; widths are summed per segment and then checked against the real layout of each line.
  */
 internal fun breakLines(
     text: String,

@@ -18,9 +18,10 @@ data class LookFinding(
 )
 
 /**
- * What looking at the finished pictures of one design came to. Every case holds the call's own record, [facts], so that the caller can report the call. No case
- * holds a byte, a Base64 text, a path or an asset id of a picture, and none holds a word of the model's own: what the model said is read into [LookFinding]s
- * or into a sentence the studio wrote. The cases are plain classes, so that no text form of one can print more than its name.
+ * What looking at the finished pictures of one design came to. Every case holds the call's own record, [facts], so that
+ * the caller can report the call. No case holds a byte, a Base64 text, a path or an asset id of a picture, and none
+ * holds a word of the model's own: what the model said is read into [LookFinding]s or into a sentence the studio wrote.
+ * The cases are plain classes, so that no text form of one can print more than its name.
  */
 sealed interface LookResult {
     val facts: LayoutCallFacts
@@ -35,13 +36,19 @@ class LookFound(
     override val facts: LayoutCallFacts = LayoutCallFacts()
 ) : LookResult
 
-/** The answer was malformed, cut off, empty, or named a fault or a picture that is not on the list; [sentence] says which in one plain sentence. */
+/**
+ * The answer was malformed, cut off, empty, or named a fault or a picture that is not on the list; [sentence] says
+ * which in one plain sentence.
+ */
 class LookUnusable(
     val sentence: String,
     override val facts: LayoutCallFacts = LayoutCallFacts()
 ) : LookResult
 
-/** The call failed (nothing to look at, no reply, a status that is not 200 or 429, no answer in time); [sentence] says so in one plain sentence. */
+/**
+ * The call failed (nothing to look at, no reply, a status that is not 200 or 429, no answer in time); [sentence] says
+ * so in one plain sentence.
+ */
 class LookFailed(
     val sentence: String,
     override val facts: LayoutCallFacts = LayoutCallFacts()
@@ -51,8 +58,9 @@ class LookFailed(
 class LookRateLimited(override val facts: LayoutCallFacts = LayoutCallFacts()) : LookResult
 
 /**
- * The seam between the studio and any provider that looks at finished renders of a design for the faults of [LookFault], so that a provider is one new
- * file and tests need no network. [look] never throws (except to pass on the cancellation of its coroutine): whatever goes wrong is a [LookResult].
+ * The seam between the studio and any provider that looks at finished renders of a design for the faults of
+ * [LookFault], so that a provider is one new file and tests need no network. [look] never throws (except to pass on the
+ * cancellation of its coroutine): whatever goes wrong is a [LookResult].
  */
 interface DesignLooker {
     /** Names the provider in events and files, for example "gemini". */
@@ -65,8 +73,9 @@ interface DesignLooker {
     val thinkingLevel: String
 
     /**
-     * Looks at [pictures] (PNG), one for each of [sizes] in the same order, each size a one-line name of the picture's format and pixels, for example
-     * "Vertical story 1080x1920". Nothing but the pictures and the sizes goes to the provider.
+     * Looks at [pictures] (PNG), one for each of [sizes] in the same order, each size a one-line name of the picture's
+     * format and pixels, for example "Vertical story 1080x1920". Nothing but the pictures and the sizes goes to the
+     * provider.
      */
     suspend fun look(pictures: List<PromptPicture>, sizes: List<String>): LookResult
 }

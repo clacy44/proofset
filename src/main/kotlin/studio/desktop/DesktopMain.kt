@@ -36,15 +36,19 @@ private class Desktop(
     fun run() {
         val workspaceWillSeed = willSeed(Workspace(home.workspace))
         window.showStart(
-            if (workspaceWillSeed) "Preparing the two example campaigns. This happens on the first start only." else "Starting Proofset\u2026",
+            if (workspaceWillSeed) "Preparing the two example campaigns. This happens on the first start only." else "Starting Proofset\u2026"
         )
         thread(name = "studio-start", isDaemon = true) { startStudio() }
         window.run()
-        // The loop ended without a Close event (Windows logoff or shutdown: SWT disposes the display itself), so finish() never ran.
+        // The loop ended without a Close event (Windows logoff or shutdown: SWT disposes the display itself), so
+        // finish() never ran.
         shutDown(0, disposeWindow = false)
     }
 
-    /** On the thread "studio-start": opens the studio (seeding the first time), starts the server, then hands the result to the window's thread. */
+    /**
+     * On the thread "studio-start": opens the studio (seeding the first time), starts the server, then hands the result
+     * to the window's thread.
+     */
     private fun startStudio() {
         try {
             val web = appFolder().resolve("web")
@@ -81,7 +85,8 @@ private class Desktop(
     /** The person closed the window. */
     private fun onCloseRequested() {
         when (phase) {
-            // Nothing is shown yet and the first start may be seeding: an interrupted seed leaves a folder the next start refuses, so wait for it.
+            // Nothing is shown yet and the first start may be seeding: an interrupted seed leaves a folder the next
+            // start refuses, so wait for it.
             Phase.STARTING -> {
                 closing = true
                 window.hide()
@@ -103,7 +108,10 @@ private class Desktop(
         0
     }
 
-    /** Ends the program: window, server, lock. A watchdog halts the JVM if any of that hangs, so that no invisible process keeps the lock. */
+    /**
+     * Ends the program: window, server, lock. A watchdog halts the JVM if any of that hangs, so that no invisible
+     * process keeps the lock.
+     */
     private fun finish(exitCode: Int): Nothing = shutDown(exitCode, disposeWindow = true)
 
     /** The stop sequence; [disposeWindow] is false when the window is already gone. */

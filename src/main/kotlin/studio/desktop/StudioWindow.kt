@@ -34,7 +34,10 @@ private const val PAPER_BLUE = 0xe4
 /** How a [showNotice] box looks. */
 enum class NoticeKind { INFORMATION, ERROR }
 
-/** A native message box with one OK button, before there is a window (a usage mistake, a second start). Returns when the person closes it. */
+/**
+ * A native message box with one OK button, before there is a window (a usage mistake, a second start). Returns when the
+ * person closes it.
+ */
 fun showNotice(message: String, kind: NoticeKind) {
     val display = Display()
     try {
@@ -49,9 +52,9 @@ fun showNotice(message: String, kind: NoticeKind) {
 }
 
 /**
- * The one window: a Shell that shows a start screen, then the studio's pages in an Edge (WebView2) Browser, or an error screen.
- * [onCloseRequested] is told when the person closes the window; the window does not close by itself (the host decides, see DesktopMain).
- * Everything here must be called on the thread that made the window, except [post].
+ * The one window: a Shell that shows a start screen, then the studio's pages in an Edge (WebView2) Browser, or an error
+ * screen. [onCloseRequested] is told when the person closes the window; the window does not close by itself (the host
+ * decides, see DesktopMain). Everything here must be called on the thread that made the window, except [post].
  */
 class StudioWindow(private val onCloseRequested: () -> Unit) {
     private val display = Display()
@@ -107,8 +110,9 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     }
 
     /**
-     * Creates the Browser and navigates to the studio on [port]; the start screen stays over it until the page has loaded.
-     * Returns false after showing the error screen, when the browser cannot be made (the WebView2 runtime is missing).
+     * Creates the Browser and navigates to the studio on [port]; the start screen stays over it until the page has
+     * loaded. Returns false after showing the error screen, when the browser cannot be made (the WebView2 runtime is
+     * missing).
      */
     fun showPage(port: Int): Boolean {
         val origin = appOrigin(port)
@@ -126,7 +130,8 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         page.addTitleListener { event -> windowTitle(event.title)?.let { shell.text = it } }
         page.addLocationListener(topLevelNavigations(origin))
         page.addOpenWindowListener { event ->
-            // Required first: a request that no Browser answers would otherwise open as a free WebView2 popup that route() never sees.
+            // Required first: a request that no Browser answers would otherwise open as a free WebView2 popup that
+            // route() never sees.
             event.required = true
             try {
                 event.browser = newWindowHolder(origin)
@@ -167,8 +172,9 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     }
 
     /**
-     * What window.open and target=_blank get: SWT needs a Browser to hand the page, so it is a throw-away one in a Shell that is never
-     * opened. Everything it is asked to load is cancelled; the first real address is routed, and the holder is then disposed.
+     * What window.open and target=_blank get: SWT needs a Browser to hand the page, so it is a throw-away one in a
+     * Shell that is never opened. Everything it is asked to load is cancelled; the first real address is routed, and
+     * the holder is then disposed.
      */
     private fun newWindowHolder(origin: Origin): Browser {
         val home = Shell(display)
@@ -193,8 +199,10 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         when (decided) {
             Route.Stay -> {}
             is Route.DefaultBrowser ->
-                if (Program.launch(decided.address)) desktopLog.info("Handed to the default browser: {}", decided.address.take(LOGGED_ADDRESS))
-                else desktopLog.warn("The default browser could not be started for {}", decided.address.take(LOGGED_ADDRESS))
+                if (Program.launch(decided.address)) desktopLog
+                    .info("Handed to the default browser: {}", decided.address.take(LOGGED_ADDRESS))
+                else desktopLog
+                    .warn("The default browser could not be started for {}", decided.address.take(LOGGED_ADDRESS))
             is Route.Refused -> desktopLog.info("Refused to open {}: {}", address.take(LOGGED_ADDRESS), decided.reason)
         }
     }
@@ -220,8 +228,9 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     }
 
     /**
-     * Asks the page whether it holds changes that are not saved: SWT's Edge never sends the page its beforeunload on close, and the
-     * editor and the brand page rely on it. This is the only call the host makes into the page. An error counts as no.
+     * Asks the page whether it holds changes that are not saved: SWT's Edge never sends the page its beforeunload on
+     * close, and the editor and the brand page rely on it. This is the only call the host makes into the page. An error
+     * counts as no.
      */
     fun unsavedPage(): Boolean {
         val page = browser?.takeUnless { it.isDisposed } ?: return false
@@ -246,7 +255,10 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         if (!display.isDisposed) display.asyncExec { action() }
     }
 
-    /** The event loop. An exception thrown while handling an event is logged and the loop goes on. Returns when the window is disposed. */
+    /**
+     * The event loop. An exception thrown while handling an event is logged and the loop goes on. Returns when the
+     * window is disposed.
+     */
     fun run() {
         while (!shell.isDisposed) {
             try {

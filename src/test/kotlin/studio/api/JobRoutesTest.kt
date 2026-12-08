@@ -71,15 +71,18 @@ class JobRoutesTest {
         }
 
     /** The frames of an event stream as (id, event, data) triples; comments are returned with event "comment". */
-    private fun frames(text: String): List<Triple<String?, String, String>> = text.split("\n\n").filter { it.isNotBlank() }.map { block ->
-        val lines = block.lines()
-        if (lines.all { it.startsWith(":") }) Triple(null, "comment", lines.first())
-        else Triple(
-            lines.firstOrNull { it.startsWith("id: ") }?.removePrefix("id: "),
-            lines.firstOrNull { it.startsWith("event: ") }?.removePrefix("event: ") ?: "message",
-            lines.firstOrNull { it.startsWith("data: ") }?.removePrefix("data: ") ?: "",
-        )
-    }
+    private fun frames(text: String): List<Triple<String?, String, String>> = text
+        .split("\n\n")
+        .filter { it.isNotBlank() }
+        .map { block ->
+            val lines = block.lines()
+            if (lines.all { it.startsWith(":") }) Triple(null, "comment", lines.first())
+            else Triple(
+                lines.firstOrNull { it.startsWith("id: ") }?.removePrefix("id: "),
+                lines.firstOrNull { it.startsWith("event: ") }?.removePrefix("event: ") ?: "message",
+                lines.firstOrNull { it.startsWith("data: ") }?.removePrefix("data: ") ?: ""
+            )
+        }
 
     @Test
     fun `a third job waits while two run, and starts when a place is free`() = testApplication {
@@ -147,7 +150,10 @@ class JobRoutesTest {
         val got = client.getJson("/api/jobs/${job.id}")
         assertEquals("failed", got.str("status"))
         assertEquals("the provider said no", got.str("error"))
-        assertEquals(listOf("queued", "started", "warning", "failed"), got.getValue("events").jsonArray.map { it.jsonObject.str("type") })
+        assertEquals(
+            listOf("queued", "started", "warning", "failed"),
+            got.getValue("events").jsonArray.map { it.jsonObject.str("type") }
+        )
         assertError(client.get("/api/jobs/job_aaaaaaaaaaaa"), HttpStatusCode.NotFound, "not_found")
     }
 
@@ -159,8 +165,14 @@ class JobRoutesTest {
         val job = app.jobRunner.submit(JobKind.PRODUCE, campaign, request) { throw java.nio.file.NoSuchFileException("$where/campaigns/x/secret.json") }
         app.until(job.id, JobStatus.FAILED)
         val body = client.get("/api/jobs/${job.id}").bodyAsText()
-        assertEquals("The job could not finish because of a problem on the server. The details are in the server log.", body.obj().str("error"))
-        assertTrue(!body.contains("secret.json") && !body.contains(dir.fileName.toString()), "no part of the path reaches the client")
+        assertEquals(
+            "The job could not finish because of a problem on the server. The details are in the server log.",
+            body.obj().str("error")
+        )
+        assertTrue(
+            !body.contains("secret.json") && !body.contains(dir.fileName.toString()),
+            "no part of the path reaches the client"
+        )
         val file = java.nio.file.Files.readString(dir.resolve("workspace").resolve("jobs").resolve("${job.id}.json"))
         assertTrue(!file.contains("secret.json"), "nor the job file")
         // A message a job writes about itself is cleaned of this machine's folders as well.
@@ -172,7 +184,8 @@ class JobRoutesTest {
 
     @Test
     fun `a job whose file cannot be written is refused and gives its place back`() = testApplication {
-        val failures = java.util.concurrent.atomic.AtomicInteger(4) // the workspace retries a move three times before it gives up
+        // the workspace retries a move three times before it gives up
+        val failures = java.util.concurrent.atomic.AtomicInteger(4)
         val ws = io.github.clacy44.creative.studio.store.Workspace(dir.resolve("failing")) { from, to ->
             if (failures.getAndDecrement() > 0) throw java.io.IOException("the disk is full")
             java.nio.file.Files.move(from, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
@@ -198,11 +211,21 @@ class JobRoutesTest {
         assertEquals(HttpStatusCode.OK, all.status)
         assertTrue(all.headers["Content-Type"]!!.startsWith("text/event-stream"), all.headers["Content-Type"])
         val full = frames(all.bodyAsText()).filter { it.second != "comment" && it.third.isNotEmpty() }
-        assertEquals((1..8).map { it.toString() }, full.dropLast(1).map { it.first }, "queued, started, five steps, finished")
-        assertEquals(listOf("queued", "started") + List(5) { "creativeDone" } + "finished", full.dropLast(1).map { it.second })
+        assertEquals(
+            (1..8).map { it.toString() },
+            full.dropLast(1).map { it.first },
+            "queued, started, five steps, finished"
+        )
+        assertEquals(
+            listOf("queued", "started") + List(5) { "creativeDone" } + "finished",
+            full.dropLast(1).map { it.second }
+        )
         assertEquals("end", full.last().second)
         assertEquals("succeeded", full.last().third.obj().str("status"))
-        assertEquals(6, studioJson.decodeFromString<io.github.clacy44.creative.studio.model.JobEvent>(full[5].third).seq)
+        assertEquals(
+            6,
+            studioJson.decodeFromString<io.github.clacy44.creative.studio.model.JobEvent>(full[5].third).seq
+        )
 
         val resumed = frames(client.get("/api/jobs/${job.id}/events") { header("Last-Event-ID", "5") }.bodyAsText()).filter { it.second != "comment" && it.third.isNotEmpty() }
         assertEquals(listOf("6", "7", "8", null), resumed.map { it.first })
@@ -231,8 +254,11 @@ class JobRoutesTest {
             val reader = Thread {
                 val http = HttpClient.newHttpClient()
                 val response = http.send(
-                    HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/jobs/${job.id}/events")).header("Last-Event-ID", "1").build(),
-                    HttpResponse.BodyHandlers.ofLines(),
+                    HttpRequest
+                        .newBuilder(URI("http://127.0.0.1:$port/api/jobs/${job.id}/events"))
+                        .header("Last-Event-ID", "1")
+                        .build(),
+                    HttpResponse.BodyHandlers.ofLines()
                 )
                 response.body().forEach { lines.put(it) }
                 lines.put("<closed>")
@@ -268,7 +294,10 @@ class JobRoutesTest {
         assertEquals(48, app.jobs.get(job.id)!!.events.size)
         val second = app.fake(steps = 1)
         app.until(second.id, JobStatus.SUCCEEDED)
-        val list = client.get("/api/campaigns/$campaign/jobs").bodyAsText().let { studioJson.parseToJsonElement(it).jsonArray.map { j -> j.jsonObject } }
+        val list = client.get("/api/campaigns/$campaign/jobs").bodyAsText().let { studioJson
+            .parseToJsonElement(it)
+            .jsonArray
+            .map { j -> j.jsonObject } }
         assertEquals(listOf(second.id, job.id), list.map { it.str("id") })
         assertTrue(list.all { it.getValue("events").jsonArray.isEmpty() })
         assertEquals(HttpStatusCode.NotFound, client.get("/api/campaigns/no-such/jobs").status)

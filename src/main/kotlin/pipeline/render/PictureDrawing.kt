@@ -21,10 +21,14 @@ private const val HATCH_SPACING = 18.0
 private val HATCH_BACKGROUND = Color(0xE6, 0xE6, 0xE6)
 private val HATCH_LINE = Color(0xA8, 0xA8, 0xA8)
 
-// Halved copies of big pictures, so a large photograph drawn small is averaged, not point-sampled. Weak keys: they go with the picture.
+// Halved copies of big pictures, so a large photograph drawn small is averaged, not point-sampled. Weak keys: they go
+// with the picture.
 private val reductions = WeakHashMap<BufferedImage, MutableList<BufferedImage>>()
 
-/** [image] halved as many times as keeps the result at least [ratio] source pixels per device pixel (ratio under 2 gives the image itself). */
+/**
+ * [image] halved as many times as keeps the result at least [ratio] source pixels per device pixel (ratio under 2 gives
+ * the image itself).
+ */
 private fun reducedFor(image: BufferedImage, ratio: Double): BufferedImage {
     val levels = if (ratio < 2.0) 0 else (ln(ratio) / ln(2.0)).toInt()
     if (levels == 0) return image
@@ -59,8 +63,8 @@ private fun reduceStep(image: BufferedImage, width: Int, height: Int): BufferedI
 }
 
 /**
- * Draws the part of [image] given by the source window (sx, sy, sw, sh) into the destination box [dest], at [scale] device
- * pixels per user pixel. A picture much bigger than the destination is averaged down first.
+ * Draws the part of [image] given by the source window (sx, sy, sw, sh) into the destination box [dest], at [scale]
+ * device pixels per user pixel. A picture much bigger than the destination is averaged down first.
  */
 internal fun drawPicture(
     g: Graphics2D,
@@ -103,8 +107,9 @@ internal fun drawHatch(g: Graphics2D, box: Box) {
 }
 
 /**
- * Draws [content] into an offscreen copy of [box] and cuts it with an antialiased [mask] using DstIn, never Graphics2D.clip, which
- * leaves jagged edges. The mask is drawn into its own image because DstIn on a shape fill leaves pixels outside the shape untouched.
+ * Draws [content] into an offscreen copy of [box] and cuts it with an antialiased [mask] using DstIn, never
+ * Graphics2D.clip, which leaves jagged edges. The mask is drawn into its own image because DstIn on a shape fill leaves
+ * pixels outside the shape untouched.
  */
 internal fun drawThroughMask(g: Graphics2D, box: Box, mask: Shape, scale: Double, content: (Graphics2D) -> Unit) {
     val x0 = floor(box.x * scale - 1e-9).toInt()

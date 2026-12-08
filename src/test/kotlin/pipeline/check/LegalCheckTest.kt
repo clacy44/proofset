@@ -7,7 +7,16 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 private fun brand(words: List<String> = emptyList(), byLocale: Map<String, List<String>> = emptyMap()) =
-    Brand("Acme", "logo.png", "font.ttf", "#FFFFFF", "#000000", "bright", prohibitedWords = words, prohibitedWordsByLocale = byLocale)
+    Brand(
+        "Acme",
+        "logo.png",
+        "font.ttf",
+        "#FFFFFF",
+        "#000000",
+        "bright",
+        prohibitedWords = words,
+        prohibitedWordsByLocale = byLocale
+    )
 
 private fun flaggedLocales(messages: Map<String, String>, brand: Brand) =
     legalCheck(messages, brand).map { it.locale }
@@ -24,7 +33,7 @@ class LegalCheckTest {
     fun `a prohibited word is flagged with its locale, word and message`() =
         assertEquals(
             listOf(LegalFlag("en", "free", "Free shipping")),
-            legalCheck(mapOf("en" to "Free shipping"), brand(listOf("free"))),
+            legalCheck(mapOf("en" to "Free shipping"), brand(listOf("free")))
         )
 
     @Test
@@ -51,15 +60,15 @@ class LegalCheckTest {
             listOf("es-MX"),
             flaggedLocales(
                 mapOf("en" to "Gratis now", "es-MX" to "Gratis ahora"),
-                brand(byLocale = mapOf("es-MX" to listOf("gratis"))),
-            ),
+                brand(byLocale = mapOf("es-MX" to listOf("gratis")))
+            )
         )
 
     @Test
     fun `a global word flags every language's message`() =
         assertEquals(
             listOf("en", "es-MX"),
-            flaggedLocales(mapOf("en" to "Best ever", "es-MX" to "Best ever"), brand(listOf("best"))),
+            flaggedLocales(mapOf("en" to "Best ever", "es-MX" to "Best ever"), brand(listOf("best")))
         )
 
     @Test
@@ -78,7 +87,7 @@ class LegalCheckTest {
     fun `a word in both lists is flagged once`() =
         assertEquals(
             1,
-            legalCheck(mapOf("es-MX" to "Gratis"), brand(listOf("gratis"), mapOf("es-MX" to listOf("gratis")))).size,
+            legalCheck(mapOf("es-MX" to "Gratis"), brand(listOf("gratis"), mapOf("es-MX" to listOf("gratis")))).size
         )
 
     @Test
@@ -87,7 +96,7 @@ class LegalCheckTest {
             listOf("free", "gratis"),
             legalCheck(
                 mapOf("es-MX" to "gratis or free"),
-                brand(listOf("free"), mapOf("es-MX" to listOf("gratis"))),
-            ).map { it.word },
+                brand(listOf("free"), mapOf("es-MX" to listOf("gratis")))
+            ).map { it.word }
         )
 }

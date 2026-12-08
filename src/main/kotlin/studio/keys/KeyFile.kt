@@ -10,7 +10,10 @@ import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import kotlin.random.Random
 
-/** The settings file cannot be read or written; [notText] says it is not plain UTF-8 text, and [reason] names the kind of failure (never its message, which may quote what was being written). */
+/**
+ * The settings file cannot be read or written; [notText] says it is not plain UTF-8 text, and [reason] names the kind
+ * of failure (never its message, which may quote what was being written).
+ */
 class KeyFileException(
     val notText: Boolean,
     val reason: String
@@ -20,7 +23,10 @@ class KeyFileException(
 /** The most bytes a settings file may have for the studio to change it. */
 private const val MAX_FILE_BYTES = 1024 * 1024
 
-/** One line of the file: its [text] and the [ending] that followed it (empty for a last line the file does not end with a line break after). */
+/**
+ * One line of the file: its [text] and the [ending] that followed it (empty for a last line the file does not end with
+ * a line break after).
+ */
 private class FileLine(
     val text: String,
     val ending: String
@@ -40,7 +46,10 @@ private fun linesOf(text: String): List<FileLine> {
     return lines
 }
 
-/** True when the reader ([readEnvFile]) takes [line] as a setting called [name]: the same four tests in the same order, so the writer never claims a line the reader cannot see. */
+/**
+ * True when the reader ([readEnvFile]) takes [line] as a setting called [name]: the same four tests in the same order,
+ * so the writer never claims a line the reader cannot see.
+ */
 private fun setsName(line: String, name: String): Boolean {
     val trimmed = line.trim()
     return trimmed.isNotEmpty() && !trimmed.startsWith("#") && trimmed.contains("=") && trimmed.substringBefore("=").trim() == name
@@ -50,8 +59,9 @@ private fun setsName(line: String, name: String): Boolean {
 private fun breakOf(lines: List<FileLine>): String = if (lines.any { it.ending == "\r\n" }) "\r\n" else "\n"
 
 /**
- * The text of [lines] with [name] set to [value] (every line that sets it dropped, one line for it put where the first was, or at the end when there was none) or, for a null [value],
- * with every line that sets it dropped. Every other line keeps its text and its ending.
+ * The text of [lines] with [name] set to [value] (every line that sets it dropped, one line for it put where the first
+ * was, or at the end when there was none) or, for a null [value], with every line that sets it dropped. Every other
+ * line keeps its text and its ending.
  */
 private fun settingChanged(lines: List<FileLine>, name: String, value: String?): String {
     val out = StringBuilder()
@@ -74,9 +84,11 @@ private fun settingChanged(lines: List<FileLine>, name: String, value: String?):
 }
 
 /**
- * The settings file the studio reads at start (the desktop app's `.env` in its data folder, or the development server's) and the one place that changes it, a line at a time: every line
- * that sets the name is replaced or removed and every other line keeps its bytes. A change is written to a temporary file beside it, read back with [readEnvFile] and compared, then moved over the
- * file, so the file is whole before and after. [move] puts the temporary file in place; tests replace it to see a move fail.
+ * The settings file the studio reads at start (the desktop app's `.env` in its data folder, or the development
+ * server's) and the one place that changes it, a line at a time: every line that sets the name is replaced or removed
+ * and every other line keeps its bytes. A change is written to a temporary file beside it, read back with [readEnvFile]
+ * and compared, then moved over the file, so the file is whole before and after. [move] puts the temporary file in
+ * place; tests replace it to see a move fail.
  */
 class KeyFile(
     path: Path,
@@ -89,8 +101,8 @@ class KeyFile(
     fun read(): Map<String, String> = readEnvFile(path)
 
     /**
-     * Sets [name] to [value], or removes it when [value] is null; true when the file changed. Throws [KeyFileException] when the file is not plain UTF-8 text (and is left as it was) or
-     * cannot be written.
+     * Sets [name] to [value], or removes it when [value] is null; true when the file changed. Throws [KeyFileException]
+     * when the file is not plain UTF-8 text (and is left as it was) or cannot be written.
      */
     @Synchronized
     fun write(name: String, value: String?): Boolean {
@@ -112,18 +124,27 @@ class KeyFile(
         }
     }
 
-    /** The file's text, empty when there is no file; a file that is not plain UTF-8 text of a size the studio changes is a [KeyFileException]. */
+    /**
+     * The file's text, empty when there is no file; a file that is not plain UTF-8 text of a size the studio changes is
+     * a [KeyFileException].
+     */
     private fun currentText(): String {
         if (!Files.exists(path)) return ""
         val bytes = try {
-            if (!Files.isRegularFile(path) || Files.size(path) > MAX_FILE_BYTES) throw KeyFileException(true, "NotPlainFile")
+            if (!Files.isRegularFile(path) || Files.size(path) > MAX_FILE_BYTES) throw KeyFileException(
+                true,
+                "NotPlainFile"
+            )
             Files.readAllBytes(path)
         } catch (e: KeyFileException) {
             throw e
         } catch (e: Exception) {
             throw KeyFileException(false, e.javaClass.simpleName)
         }
-        val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+        val decoder = Charsets.UTF_8
+            .newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
         val text = try {
             decoder.decode(ByteBuffer.wrap(bytes)).toString()
         } catch (e: CharacterCodingException) {
@@ -133,9 +154,14 @@ class KeyFile(
         return text
     }
 
-    /** Writes [bytes] to a temporary file, reads it back and compares it with the file as it should be, moves it over the file and always removes the temporary file. */
+    /**
+     * Writes [bytes] to a temporary file, reads it back and compares it with the file as it should be, moves it over
+     * the file and always removes the temporary file.
+     */
     private fun replaceWith(name: String, value: String?, bytes: ByteArray) {
-        val temp = path.resolveSibling(path.fileName.toString() + "." + Random.nextInt().toUInt().toString(16).padStart(8, '0') + ".tmp")
+        val temp = path.resolveSibling(
+            path.fileName.toString() + "." + Random.nextInt().toUInt().toString(16).padStart(8, '0') + ".tmp"
+        )
         try {
             Files.createDirectories(path.parent)
             createPrivate(temp)
@@ -152,7 +178,10 @@ class KeyFile(
         }
     }
 
-    /** Creates [temp] with the permissions of the file (or owner-only for a new file) where the file system has POSIX permissions. */
+    /**
+     * Creates [temp] with the permissions of the file (or owner-only for a new file) where the file system has POSIX
+     * permissions.
+     */
     private fun createPrivate(temp: Path) {
         if ("posix" !in temp.fileSystem.supportedFileAttributeViews()) {
             Files.createFile(temp)

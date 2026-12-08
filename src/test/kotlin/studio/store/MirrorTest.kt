@@ -21,7 +21,10 @@ import kotlin.test.assertTrue
 import kotlinx.serialization.builtins.serializer
 import org.junit.jupiter.api.io.TempDir
 
-private val refusal = ObjectStoreException(StoreProblem.OFFLINE, "AWS cannot be reached. Check the network connection and try again.")
+private val refusal = ObjectStoreException(
+    StoreProblem.OFFLINE,
+    "AWS cannot be reached. Check the network connection and try again."
+)
 
 class MirrorTest {
     @TempDir
@@ -54,7 +57,11 @@ class MirrorTest {
         val fresh = ws.resolve("campaigns", "other", "campaign.json")
         assertFailsWith<ObjectStoreException> { ws.writeBytes(fresh, "x".toByteArray()) }
         assertFalse(Files.exists(fresh), "a file that is new is not created")
-        assertEquals(setOf("campaigns/summer/campaign.json"), filesOf(ws).keys, "nothing else, not even a temporary file or an empty folder's file")
+        assertEquals(
+            setOf("campaigns/summer/campaign.json"),
+            filesOf(ws).keys,
+            "nothing else, not even a temporary file or an empty folder's file"
+        )
     }
 
     @Test
@@ -78,7 +85,11 @@ class MirrorTest {
         assertFailsWith<ObjectStoreException> { ws.writeAll(listOf(a to "a-new".toByteArray(), b to "b-new".toByteArray()), inOrder = true) }
         assertEquals("a-old", Files.readString(a))
         assertFalse(Files.exists(b))
-        assertContentEquals("a-old".toByteArray(), bucket.bytes("proofset/brands/x/brand.json"), "brand.json was sent first and is put back")
+        assertContentEquals(
+            "a-old".toByteArray(),
+            bucket.bytes("proofset/brands/x/brand.json"),
+            "brand.json was sent first and is put back"
+        )
         assertNull(bucket.bytes("proofset/brands/x/kit.json"))
     }
 
@@ -127,11 +138,22 @@ class MirrorTest {
         bucket.refusing = { operation, _ -> if (operation == "delete" && deletes.incrementAndGet() == 3) refusal else null }
         assertFailsWith<ObjectStoreException> { ws.deleteTree(ws.campaignDir("ab")) }
         assertNull(bucket.bytes("proofset/campaigns/ab/campaign.json"), "the record file went first, on its own")
-        assertTrue(bucket.keys.any { it.startsWith("proofset/campaigns/ab/documents/") }, "the refused delete left some of the files")
-        assertEquals(files.toSet(), filesOf(ws).keys.filter { it != "workspace.json" }.toSet(), "nothing was removed from the folder")
+        assertTrue(
+            bucket.keys.any { it.startsWith("proofset/campaigns/ab/documents/") },
+            "the refused delete left some of the files"
+        )
+        assertEquals(
+            files.toSet(),
+            filesOf(ws).keys.filter { it != "workspace.json" }.toSet(),
+            "nothing was removed from the folder"
+        )
         bucket.refusing = { _, _ -> null }
         fillFromBucket(ws)
-        assertEquals(listOf("abc"), CampaignStore(ws).ids(), "the half deleted campaign is absent at the next start, and the other one is there")
+        assertEquals(
+            listOf("abc"),
+            CampaignStore(ws).ids(),
+            "the half deleted campaign is absent at the next start, and the other one is there"
+        )
     }
 
     @Test
@@ -164,7 +186,10 @@ class MirrorTest {
         bucket.refusing = { operation, _ -> if (operation == "put" && puts.incrementAndGet() == 4) refusal else null }
         assertFailsWith<ObjectStoreException> { ws.copyTree(ws.resolve("campaigns", "a", "documents"), ws.resolve("campaigns", "b", "documents")) }
         assertTrue(puts.get() >= 4, "the fourth put was reached: ${puts.get()}")
-        assertTrue(bucket.keys.none { it.startsWith("proofset/campaigns/b/") }, "the bucket holds nothing under the target: ${bucket.keys}")
+        assertTrue(
+            bucket.keys.none { it.startsWith("proofset/campaigns/b/") },
+            "the bucket holds nothing under the target: ${bucket.keys}"
+        )
         assertFalse(Files.exists(ws.campaignDir("b")), "no folder was made on disk")
         assertEquals(sources.map { "proofset/$it" }.toSet(), bucket.keys, "the source's objects are as they were")
         assertEquals(sources.toSet(), filesOf(ws).keys)
@@ -180,7 +205,10 @@ class MirrorTest {
         assertTrue(bucket.calls.none { it.startsWith("get") })
         listOf("en" to "first", "es" to "segundo").forEach { (locale, text) ->
             assertContentEquals(text.toByteArray(), bucket.bytes("proofset/campaigns/b/documents/p/f/$locale.json"))
-            assertContentEquals(text.toByteArray(), Files.readAllBytes(ws.root.resolve("campaigns/b/documents/p/f/$locale.json")))
+            assertContentEquals(
+                text.toByteArray(),
+                Files.readAllBytes(ws.root.resolve("campaigns/b/documents/p/f/$locale.json"))
+            )
         }
     }
 
@@ -192,11 +220,18 @@ class MirrorTest {
         ws.writeBytes(file, "old".toByteArray())
         locked = true
         assertFailsWith<IOException> { ws.writeBytes(file, "new".toByteArray()) }
-        assertContentEquals("old".toByteArray(), bucket.bytes("proofset/campaigns/summer/campaign.json"), "the bucket keeps the old bytes")
+        assertContentEquals(
+            "old".toByteArray(),
+            bucket.bytes("proofset/campaigns/summer/campaign.json"),
+            "the bucket keeps the old bytes"
+        )
         assertEquals("old", Files.readString(file))
         val fresh = ws.resolve("campaigns", "other", "campaign.json")
         assertFailsWith<IOException> { ws.writeBytes(fresh, "x".toByteArray()) }
-        assertNull(bucket.bytes("proofset/campaigns/other/campaign.json"), "a file that was never made on disk is not left in the bucket")
+        assertNull(
+            bucket.bytes("proofset/campaigns/other/campaign.json"),
+            "a file that was never made on disk is not left in the bucket"
+        )
         assertFalse(Files.exists(fresh))
     }
 
@@ -204,7 +239,10 @@ class MirrorTest {
     fun `text that is not valid Unicode is refused when it is encoded, not written with a question mark`() {
         val ws = Workspace(dir.resolve("plain"))
         assertFailsWith<CharacterCodingException> { ws.encodeJson("lone \ud800 surrogate", String.serializer()) }
-        assertContentEquals("\"caf\u00e9\"".toByteArray(Charsets.UTF_8), ws.encodeJson("caf\u00e9", String.serializer()))
+        assertContentEquals(
+            "\"caf\u00e9\"".toByteArray(Charsets.UTF_8),
+            ws.encodeJson("caf\u00e9", String.serializer())
+        )
     }
 
     @Test
@@ -216,7 +254,10 @@ class MirrorTest {
         bucket.refusing = { operation, _ -> if (operation == "put") refusal else null }
         assertFailsWith<ObjectStoreException> { ws.publish(part, ws.resolve("campaigns", "a", "exports", "e1", "a-e1.zip")) }
         assertFalse(Files.exists(ws.resolve("campaigns", "a", "exports", "e1", "a-e1.zip")), "the target was not made")
-        assertTrue(Files.exists(part), "the part file is the caller's to remove (the exporter removes the whole export folder)")
+        assertTrue(
+            Files.exists(part),
+            "the part file is the caller's to remove (the exporter removes the whole export folder)"
+        )
         assertTrue(bucket.keys.isEmpty())
     }
 
@@ -264,7 +305,11 @@ class MirrorTest {
 
     @Test
     fun `with no bucket set nothing calls an object store, and the workspace has no mirror`() {
-        val ws = openWorkspace(dir.resolve("plain"), mapOf("GEMINI_API_KEY" to "x"), openStore = { error("the bucket must not be opened") })
+        val ws = openWorkspace(
+            dir.resolve("plain"),
+            mapOf("GEMINI_API_KEY" to "x"),
+            openStore = { error("the bucket must not be opened") }
+        )
         assertNull(ws.mirror)
         ws.writeBytes(ws.resolve("a.json"), byteArrayOf(1))
         ws.deleteTree(ws.resolve("a.json").parent.resolve("none"))
@@ -277,12 +322,22 @@ class MirrorTest {
         val ws = openWorkspace(dir.resolve("a"), mapOf("S3_BUCKET" to "my-bucket"), openStore = { bucket })
         assertEquals("s3://test-bucket/proofset", ws.mirror?.location)
         assertEquals(listOf("check "), bucket.calls)
-        assertEquals("s3://test-bucket/demo/day1", openWorkspace(dir.resolve("b"), mapOf("S3_BUCKET" to "my-bucket", "S3_PREFIX" to "/demo/day1/"), openStore = { bucket }).mirror?.location)
+        assertEquals(
+            "s3://test-bucket/demo/day1",
+            openWorkspace(
+                dir.resolve("b"),
+                mapOf("S3_BUCKET" to "my-bucket", "S3_PREFIX" to "/demo/day1/"),
+                openStore = { bucket }
+            ).mirror?.location
+        )
     }
 
     @Test
     fun `a bucket that cannot be used stops the start with the reason, and does not fall back to the folder`() {
-        val missing = ObjectStoreException(StoreProblem.NO_BUCKET, "The bucket my-bucket was not found. Check the bucket name (S3_BUCKET) and the region.")
+        val missing = ObjectStoreException(
+            StoreProblem.NO_BUCKET,
+            "The bucket my-bucket was not found. Check the bucket name (S3_BUCKET) and the region."
+        )
         bucket.refusing = { operation, _ -> if (operation == "check") missing else null }
         val e = assertFailsWith<StorageStartException> { openWorkspace(dir.resolve("a"), mapOf("S3_BUCKET" to "my-bucket"), openStore = { bucket }) }
         assertContains(e.message.orEmpty(), "The bucket my-bucket was not found")

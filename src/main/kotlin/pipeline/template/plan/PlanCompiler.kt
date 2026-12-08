@@ -33,14 +33,20 @@ import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.json.Json
 
-/** The least share of its width the picture of a compiled strip, and of a compiled wide banner, is asked to take (BannerShare.kt). */
+/**
+ * The least share of its width the picture of a compiled strip, and of a compiled wide banner, is asked to take
+ * (BannerShare.kt).
+ */
 private const val STRIP_PICTURE_SHARE = 0.25
 private const val WIDE_PICTURE_SHARE = 0.30
 
 /** The order every list of a compiled template is written in, so that the same plan always gives the same bytes. */
 private val templateWriter = Json { prettyPrint = true; encodeDefaults = true }
 
-/** A compiled template as JSON text in the format of the built-in template files; the same plan and id always give the same text. */
+/**
+ * A compiled template as JSON text in the format of the built-in template files; the same plan and id always give the
+ * same text.
+ */
 fun encodeTemplate(template: Template): String = templateWriter.encodeToString(Template.serializer(), template)
 
 /** The width of a ring's line: the width of the orbit ring of the Orbit family. */
@@ -55,11 +61,12 @@ internal const val FRAME_WIDTH = "0.016u + 2px"
 private class Refusal(val sentence: String) : Exception(sentence)
 
 /**
- * Check 9: turns a plan that passed [checkPlan] into a template of the format the four built-in families use, or says why it cannot.
- * A pure function: the same [plan] and [id] give the same template, bit for bit. Nothing here takes a number from the plan that is not
- * a whole number of twelfths or a fixed word, so every length written is one this file chose. [id] must be a template id (lowercase letters
- * and digits joined by single hyphens). A plan that was not checked may be refused here with the sentence the check would have given,
- * and a plan that was never going to compile is refused with a sentence rather than an exception.
+ * Check 9: turns a plan that passed [checkPlan] into a template of the format the four built-in families use, or says
+ * why it cannot. A pure function: the same [plan] and [id] give the same template, bit for bit. Nothing here takes a
+ * number from the plan that is not a whole number of twelfths or a fixed word, so every length written is one this file
+ * chose. [id] must be a template id (lowercase letters and digits joined by single hyphens). A plan that was not
+ * checked may be refused here with the sentence the check would have given, and a plan that was never going to compile
+ * is refused with a sentence rather than an exception.
  */
 fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
     val base = builtInTemplate(plan.type.name.lowercase()) ?: return PlanRefused(listOf("compile: there is no built-in family \"${plan.type.name.lowercase()}\" to build on"))
@@ -73,13 +80,22 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
             } else compileShape(shape, layout, baseLayout, plan.type, plan.typeSet)
             withHeadlineAccent(withTypeSet(designed, plan.typeSet, shape), plan.headlineAccent)
         }
-        Template(id, plan.name, plan.idea.ifBlank { "A layout made from a plan on the ${base.name} family." }, base.categories, layouts, virtualFrame = true)
+        Template(
+            id,
+            plan.name,
+            plan.idea.ifBlank { "A layout made from a plan on the ${base.name} family." },
+            base.categories,
+            layouts,
+            virtualFrame = true
+        )
     } catch (e: Refusal) {
         return PlanRefused(listOf(e.sentence))
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        return PlanRefused(listOf("compile: the plan could not be turned into a template (${e.message ?: e::class.simpleName})"))
+        return PlanRefused(
+            listOf("compile: the plan could not be turned into a template (${e.message ?: e::class.simpleName})")
+        )
     }
     val problems = templateProblems(template)
     return if (problems.isEmpty()) PlanOk(template) else PlanRefused(problems.map { "compile: $it" })
@@ -99,17 +115,36 @@ private fun compileShape(
     val buttonOn = if (buttonArea == null) textOn else underColour(where, "button area", if (layout.button.straddle) layout.onGroundSide() else layout, buttonArea)
     if (buttonOn.name == layout.button.color.name) throw Refusal("$where button: its colour, ${layout.button.color.name.lowercase()}, is the colour it sits on; use the other colour")
     val main = StackSpec(
-        "main", paddedBox(layout.text.area, areaInsets(layout, layout.text.area)), layout.text.align.toHAlign(), layout.text.valign.toVAlign(),
+        "main",
+        paddedBox(layout.text.area, areaInsets(layout, layout.text.area)),
+        layout.text.align.toHAlign(),
+        layout.text.valign.toVAlign(),
         listOf(
             eyebrowItem(where, base, layout.text, textOn),
             headlineItem(where, base, layout.text, textOn),
-            textItem(where, base, "subheadline", textOn),
-        ) + if (buttonArea == null) listOf(buttonItem(where, base, layout.button)) else emptyList(),
+            textItem(where, base, "subheadline", textOn)
+        ) + if (buttonArea == null) listOf(buttonItem(where, base, layout.button)) else emptyList()
     )
     val stacks = buildList {
         add(main)
-        if (buttonArea != null) add(StackSpec("cta", paddedBox(buttonArea, areaInsets(layout, buttonArea)), layout.text.align.toHAlign(), VAlign.MIDDLE, listOf(buttonItem(where, base, layout.button))))
-        add(StackSpec("legal", paddedBox(layout.legal.area, areaInsets(layout, layout.legal.area)), layout.text.align.toHAlign(), VAlign.BOTTOM, listOf(textItem(where, base, "legal", legalOn))))
+        if (buttonArea != null) add(
+            StackSpec(
+                "cta",
+                paddedBox(buttonArea, areaInsets(layout, buttonArea)),
+                layout.text.align.toHAlign(),
+                VAlign.MIDDLE,
+                listOf(buttonItem(where, base, layout.button))
+            )
+        )
+        add(
+            StackSpec(
+                "legal",
+                paddedBox(layout.legal.area, areaInsets(layout, layout.legal.area)),
+                layout.text.align.toHAlign(),
+                VAlign.BOTTOM,
+                listOf(textItem(where, base, "legal", legalOn))
+            )
+        )
     }
     return ClassLayout(
         background = brand(layout.background),
@@ -120,7 +155,7 @@ private fun compileShape(
         logo = logoBox(base, layout.logo),
         stacks = stacks,
         badge = layout.badge?.let { badgeSpec(it, base) },
-        dropOrder = listOf("badge", "subheadline", "eyebrow", "legal"),
+        dropOrder = listOf("badge", "subheadline", "eyebrow", "legal")
     )
 }
 
@@ -132,7 +167,10 @@ private fun underColour(where: String, what: String, layout: ShapeLayout, area: 
 
 internal fun brand(role: Role) = "brand:${role.name.lowercase()}"
 
-/** The colour of text on [role]: the brand's own text colour for its primary and accent, its ink on its surface and the reverse. */
+/**
+ * The colour of text on [role]: the brand's own text colour for its primary and accent, its ink on its surface and the
+ * reverse.
+ */
 private fun textColour(role: Role): String = when (role) {
     Role.PRIMARY -> "brand:onPrimary"
     Role.ACCENT -> "brand:onAccent"
@@ -153,7 +191,8 @@ private fun TextValign.toVAlign() = when (this) {
     TextValign.BOTTOM -> VAlign.BOTTOM
 }
 
-// Numbers and lengths. A length is written only from whole twelfths or from a base family's own terms scaled by a fixed factor.
+// Numbers and lengths. A length is written only from whole twelfths or from a base family's own terms scaled by a fixed
+// factor.
 
 internal fun number(value: Double): String {
     val text = String.format(Locale.ROOT, "%.6f", value).trimEnd('0').trimEnd('.')
@@ -185,20 +224,37 @@ private fun baseItem(where: String, base: ClassLayout, slot: String): ItemSpec =
 private fun textItem(where: String, base: ClassLayout, slot: String, on: Role): ItemSpec =
     baseItem(where, base, slot).let { it.copy(style = it.style.copy(color = textColour(on))) }
 
-private fun eyebrowItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(where, base, "eyebrow").let {
+private fun eyebrowItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(
+    where,
+    base,
+    "eyebrow"
+).let {
     val transform = if (text.eyebrow == EyebrowCase.UPPER) TextTransform.UPPERCASE else TextTransform.NONE
     it.copy(style = it.style.copy(color = textColour(on), transform = transform))
 }
 
-private fun headlineItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(where, base, "headline").let {
-    // The size word scales the headline's minimum by [factor], and its maximum by the next step up: what a word's ceiling was is the next word's, so that "regular" reaches what "large" did
-    // and "large" has room above it. The fit walks the old sizes still (FitItem.headroom), so that a headline is never set smaller than the word used to allow.
+private fun headlineItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(
+    where,
+    base,
+    "headline"
+).let {
+    // The size word scales the headline's minimum by [factor], and its maximum by the next step up: what a word's
+    // ceiling was is the next word's, so that "regular" reaches what "large" did and "large" has room above it. The fit
+    // walks the old sizes still (FitItem.headroom), so that a headline is never set smaller than the word used to
+    // allow.
     val (factor, ceiling) = when (text.size) {
         HeadlineSize.SMALL -> 0.85 to 1.0
         HeadlineSize.REGULAR -> 1.0 to 1.15
         HeadlineSize.LARGE -> 1.15 to 1.30
     }
-    it.copy(style = it.style.copy(color = textColour(on), maxSize = scaled(it.style.maxSize, ceiling), minSize = scaled(it.style.minSize, factor), headroom = ceiling / factor))
+    it.copy(
+        style = it.style.copy(
+            color = textColour(on),
+            maxSize = scaled(it.style.maxSize, ceiling),
+            minSize = scaled(it.style.minSize, factor),
+            headroom = ceiling / factor
+        )
+    )
 }
 
 private fun buttonItem(where: String, base: ClassLayout, button: Button): ItemSpec {
@@ -219,13 +275,23 @@ private fun buttonItem(where: String, base: ClassLayout, button: Button): ItemSp
     }
     return item.copy(
         style = item.style.copy(color = label),
-        cta = CtaStyleSpec(fill = brand(fill), textColor = label, stroke = null, radius = radius, padX = spec.padX, padY = spec.padY, icon = icon),
+        cta = CtaStyleSpec(
+            fill = brand(fill),
+            textColor = label,
+            stroke = null,
+            radius = radius,
+            padX = spec.padX,
+            padY = spec.padY,
+            icon = icon
+        )
     )
 }
 
 /**
- * The look the plan's [button] gives the button of a banner: [baseCta], the family's own button style there, with the corner radius and the icon of the plan's button for the
- * landscape. The fill, the label colour and the padding stay the banner's own. The same mapping as [buttonItem] makes for a shape of the plan, written out here so that this does not touch it.
+ * The look the plan's [button] gives the button of a banner: [baseCta], the family's own button style there, with the
+ * corner radius and the icon of the plan's button for the landscape. The fill, the label colour and the padding stay
+ * the banner's own. The same mapping as [buttonItem] makes for a shape of the plan, written out here so that this does
+ * not touch it.
  */
 internal fun planCtaLook(baseCta: CtaStyleSpec, button: Button): CtaStyleSpec {
     val radius = when (button.shape) {
@@ -243,8 +309,9 @@ internal fun planCtaLook(baseCta: CtaStyleSpec, button: Button): CtaStyleSpec {
 }
 
 /**
- * The box-relative points of a slantUp or slantDown: a rectangle whose top edge alone is slanted, by 0.18 of its height (about a fifth), rising from left to right for
- * slantUp and falling for slantDown; no other edge slants. Empty for every other word.
+ * The box-relative points of a slantUp or slantDown: a rectangle whose top edge alone is slanted, by 0.18 of its height
+ * (about a fifth), rising from left to right for slantUp and falling for slantDown; no other edge slants. Empty for
+ * every other word.
  */
 internal fun slantPoints(shape: PanelShape): List<Point> = when (shape) {
     PanelShape.SLANT_UP -> listOf(Point(0.0, 0.18), Point(1.0, 0.0), Point(1.0, 1.0), Point(0.0, 1.0))
@@ -261,7 +328,8 @@ internal fun panelShape(number: Int, panel: Panel, line: String): ShapeSpec {
         else -> error("a ${panel.shape.word} is compiled by decorShapes")
     }
     val points = slantPoints(panel.shape)
-    // A circle and a ring are true circles: the engine shrinks their box to the largest square in the area, centred (BoxSpec.aspect).
+    // A circle and a ring are true circles: the engine shrinks their box to the largest square in the area, centred
+    // (BoxSpec.aspect).
     val round = panel.shape == PanelShape.CIRCLE || panel.shape == PanelShape.RING
     val ring = panel.shape == PanelShape.RING
     return ShapeSpec(
@@ -269,11 +337,14 @@ internal fun panelShape(number: Int, panel: Panel, line: String): ShapeSpec {
         cornerRadius = if (panel.shape == PanelShape.ROUNDED) "0.03u" else null,
         fill = if (ring) null else FillSpec(color = brand(panel.color)),
         stroke = if (ring) StrokeSpec(brand(panel.color), line) else null,
-        aboveHero = panel.overPicture, opacity = panel.opacity / 100.0,
+        aboveHero = panel.overPicture, opacity = panel.opacity / 100.0
     )
 }
 
-/** The colour of a picture window's outline: the brand's primary, or its accent where the primary would not show against the [background]. */
+/**
+ * The colour of a picture window's outline: the brand's primary, or its accent where the primary would not show against
+ * the [background].
+ */
 private fun outlineColour(background: Role): String = brand(if (background == Role.PRIMARY || background == Role.INK) Role.ACCENT else Role.PRIMARY)
 
 /** The tone a picture is drawn in: tinted takes the background colour of its shape as its tint. */
@@ -285,8 +356,9 @@ private fun toneOf(tone: PictureTone, background: Role): ImageTone = when (tone)
 }
 
 /**
- * This layout with its picture in the tone of the picture of [landscape], the plan's own wide layout, so that the wide and strip sizes, which the family draws, are toned as the
- * plan's other sizes are. The layout itself is returned when the landscape keeps its colours or has no picture, so that a plan without a tone compiles to the bytes it always did.
+ * This layout with its picture in the tone of the picture of [landscape], the plan's own wide layout, so that the wide
+ * and strip sizes, which the family draws, are toned as the plan's other sizes are. The layout itself is returned when
+ * the landscape keeps its colours or has no picture, so that a plan without a tone compiles to the bytes it always did.
  */
 private fun ClassLayout.inToneOf(landscape: ShapeLayout): ClassLayout {
     val picture = landscape.picture ?: return this
@@ -316,13 +388,13 @@ private fun heroSpec(picture: Picture, background: Role, outline: String): HeroS
             outlined -> StrokeSpec(outlineColour(background), outline)
             picture.mask == PictureMask.FRAMED -> StrokeSpec(brand(if (background == Role.SURFACE) Role.INK else Role.SURFACE), FRAME_WIDTH)
             else -> null
-        },
+        }
     )
 }
 
 /**
- * The logo box: the base family's width and its height times 0.8, 1 or 1.25, set against the chosen corner of the artboard and anchored
- * there. The engine shrinks the box to the logo's own shape and moves it into the safe area.
+ * The logo box: the base family's width and its height times 0.8, 1 or 1.25, set against the chosen corner of the
+ * artboard and anchored there. The engine shrinks the box to the logo's own shape and moves it into the safe area.
  */
 internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
     val factor = when (logo.size) {
@@ -332,8 +404,11 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
     }
     val width = parseLength(base.logo.w).terms
     val height = parseLength(scaled(base.logo.h, factor)).terms
-    // Where the box starts so that it ends at an edge, or is centred: the artboard's far edge (or its middle) less the box's own length.
-    fun far(edge: LengthTerm, length: List<LengthTerm>, share: Double) = lengthOf(listOf(edge) + length.map { LengthTerm(-it.value * share, it.unit) })
+    // Where the box starts so that it ends at an edge, or is centred: the artboard's far edge (or its middle) less the
+    // box's own length.
+    fun far(edge: LengthTerm, length: List<LengthTerm>, share: Double) = lengthOf(
+        listOf(edge) + length.map { LengthTerm(-it.value * share, it.unit) }
+    )
     val x = when (logo.place) {
         LogoCorner.TOP_LEFT, LogoCorner.BOTTOM_LEFT -> "0w"
         LogoCorner.TOP, LogoCorner.BOTTOM -> far(LengthTerm(0.5, LengthUnit.W), width, 0.5)
@@ -341,7 +416,11 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
     }
     val y = when (logo.place) {
         LogoCorner.TOP_LEFT, LogoCorner.TOP, LogoCorner.TOP_RIGHT -> "0h"
-        LogoCorner.BOTTOM_LEFT, LogoCorner.BOTTOM, LogoCorner.BOTTOM_RIGHT -> far(LengthTerm(1.0, LengthUnit.H), height, 1.0)
+        LogoCorner.BOTTOM_LEFT, LogoCorner.BOTTOM, LogoCorner.BOTTOM_RIGHT -> far(
+            LengthTerm(1.0, LengthUnit.H),
+            height,
+            1.0
+        )
     }
     val anchor = when (logo.place) {
         LogoCorner.TOP_LEFT -> Anchor.TOP_LEFT
@@ -366,7 +445,8 @@ private fun badgeSpec(badge: Badge, base: ClassLayout): BadgeSpec {
     return BadgeSpec(
         box = box(badge.area, if (round) 1.0 else null), shape = shape, fill = brand(fill), textColor = textColour(fill),
         font = "brand:text", weight = 800, maxSize = base.badge?.maxSize ?: "0.045u", rotation = badge.tilt.toDouble(),
-        // A pill is as large as its words need, not as large as the area the plan gives it (a one-word badge in a wide area would be a lozenge).
-        hug = badge.shape == BadgeStyle.PILL,
+        // A pill is as large as its words need, not as large as the area the plan gives it (a one-word badge in a wide
+        // area would be a lozenge).
+        hug = badge.shape == BadgeStyle.PILL
     )
 }

@@ -38,7 +38,7 @@ internal fun place(
     lineHeight: Double,
     align: HAlign,
     vertical: VAlign,
-    font: FontBox,
+    font: FontBox
 ): Placement {
     val pitch = laid.size * lineHeight
     val contentHeight = laid.lines.size * pitch
@@ -79,8 +79,8 @@ internal fun inkBounds(laid: LaidOutText, placement: Placement, spread: Double):
 }
 
 /**
- * The text of a text layer set in its box: at fontSize, or, when the layer has a fit, at the largest size from fit.maxSize
- * down to fit.minSize that wraps within the allowed lines and the box height.
+ * The text of a text layer set in its box: at fontSize, or, when the layer has a fit, at the largest size from
+ * fit.maxSize down to fit.minSize that wraps within the allowed lines and the box height.
  */
 internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
     val box = layerBox(layer)
@@ -111,16 +111,21 @@ internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
             lineWidths = laid.lines.map { it.width },
             overflow = overflow,
             missingGlyphs = resolved.font.canDisplayUpTo(text.replace("\n", "")) != -1,
-            fontFallback = resolved.fallback,
-        ),
+            fontFallback = resolved.fallback
+        )
     )
     return LayerPlan(metrics, shadow) { g, _ ->
         if (outline != null && outlineColor != null) {
-            // The stroke is centred on the glyph edge and the fill covers its inner half, so twice the width shows [width] outside.
+            // The stroke is centred on the glyph edge and the fill covers its inner half, so twice the width shows
+            // [width] outside.
             g.color = outlineColor
             g.stroke = BasicStroke((outline.width * 2).toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
             laid.lines.forEachIndexed { i, line ->
-                if (line.width > 0.0) g.draw(line.layout.getOutline(AffineTransform.getTranslateInstance(placement.lefts[i], placement.baselines[i])))
+                if (line.width > 0.0) g.draw(
+                    line.layout.getOutline(
+                        AffineTransform.getTranslateInstance(placement.lefts[i], placement.baselines[i])
+                    )
+                )
             }
         }
         g.color = fill
@@ -133,7 +138,10 @@ internal fun planText(layer: TextLayer, ctx: RenderContext): LayerPlan {
     }
 }
 
-/** The line [line] names among the lines that have words ([widths] > 0), or null when fewer than two lines have words: a text on one line is drawn in one colour. */
+/**
+ * The line [line] names among the lines that have words ([widths] > 0), or null when fewer than two lines have words: a
+ * text on one line is drawn in one colour.
+ */
 internal fun accentLineIndex(widths: List<Double>, line: AccentLine): Int? {
     val worded = widths.indices.filter { widths[it] > 0.0 }
     if (worded.size < 2) return null
@@ -151,8 +159,20 @@ private fun chooseLayout(
     val fit = layer.fit
     if (fit == null) return breakLines(text, font, layer.fontSize, box.width, layer.letterSpacing, locale)
     val minSize = min(fit.minSize, fit.maxSize)
-    return fitText(text, font, fit.maxSize, minSize, box.width, allowed, box.height, layer.lineHeight, layer.letterSpacing, locale)
-        // Nothing fits: draw at the smallest size, as the contract says text is never clipped, and let overflow report it.
+    return fitText(
+        text,
+        font,
+        fit.maxSize,
+        minSize,
+        box.width,
+        allowed,
+        box.height,
+        layer.lineHeight,
+        layer.letterSpacing,
+        locale
+    )
+        // Nothing fits: draw at the smallest size, as the contract says text is never clipped, and let overflow report
+        // it.
         ?: breakLines(text, font, minSize, box.width, layer.letterSpacing, locale)
 }
 

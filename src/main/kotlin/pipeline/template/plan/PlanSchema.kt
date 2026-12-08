@@ -13,10 +13,12 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * The JSON schema of a layout plan, for a provider that can be asked to answer to one. It is read off the plan's own types, so the keys,
- * the words and the nesting cannot drift from what [decodePlan] accepts. It uses only type, properties, required, enum, items, minItems,
- * maxItems and nullable; the ranges of the numbers are left to [checkPlan], so a request does not depend on keywords a provider may not
- * take. required names the keys the reader requires (PlanStrict.kt); a key with a default is a property but not required. Type names are written in lower case; a provider that wants them in capitals changes them on the way out.
+ * The JSON schema of a layout plan, for a provider that can be asked to answer to one. It is read off the plan's own
+ * types, so the keys, the words and the nesting cannot drift from what [decodePlan] accepts. It uses only type,
+ * properties, required, enum, items, minItems, maxItems and nullable; the ranges of the numbers are left to
+ * [checkPlan], so a request does not depend on keywords a provider may not take. required names the keys the reader
+ * requires (PlanStrict.kt); a key with a default is a property but not required. Type names are written in lower case;
+ * a provider that wants them in capitals changes them on the way out.
  */
 val planSchema: JsonObject by lazy { schemaOf(LayoutPlan.serializer().descriptor) }
 
@@ -29,7 +31,10 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
         StructureKind.CLASS -> {
             put("type", "object")
             put("properties", buildJsonObject {
-                for (i in 0 until descriptor.elementsCount) put(descriptor.getElementName(i), elementSchema(descriptor, i))
+                for (i in 0 until descriptor.elementsCount) put(
+                    descriptor.getElementName(i),
+                    elementSchema(descriptor, i)
+                )
             })
             put("required", JsonArray((0 until descriptor.elementsCount).filter { !descriptor.isElementOptional(it) }.map { JsonPrimitive(descriptor.getElementName(it)) }))
         }
@@ -39,7 +44,10 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
         }
         SerialKind.ENUM -> {
             put("type", "string")
-            put("enum", JsonArray((0 until descriptor.elementsCount).map { JsonPrimitive(descriptor.getElementName(it)) }))
+            put(
+                "enum",
+                JsonArray((0 until descriptor.elementsCount).map { JsonPrimitive(descriptor.getElementName(it)) })
+            )
         }
         PrimitiveKind.STRING -> put("type", "string")
         PrimitiveKind.INT -> put("type", "integer")
@@ -48,7 +56,9 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
     }
 }
 
-/** One property of a class: its schema, [nullable] when the type is, and with the limit on a list that the plan states. */
+/**
+ * One property of a class: its schema, [nullable] when the type is, and with the limit on a list that the plan states.
+ */
 @OptIn(ExperimentalSerializationApi::class)
 private fun elementSchema(parent: SerialDescriptor, index: Int): JsonElement {
     val element = parent.getElementDescriptor(index)

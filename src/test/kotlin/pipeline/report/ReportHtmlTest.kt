@@ -11,7 +11,12 @@ import kotlin.test.assertTrue
 
 class ReportHtmlTest {
     private val report = sampleReport()
-    private val bare = report.copy(legalFlags = emptyList(), failures = emptyList(), warnings = emptyList(), layoutFailures = emptyList())
+    private val bare = report.copy(
+        legalFlags = emptyList(),
+        failures = emptyList(),
+        warnings = emptyList(),
+        layoutFailures = emptyList()
+    )
 
     @Test
     fun `the page names every creative's file`() {
@@ -49,7 +54,10 @@ class ReportHtmlTest {
     fun `the header names the template and counts creatives by their worst status`() {
         val html = reportHtml(report)
         assertContains(html, "Template: diagonal")
-        assertContains(html, "2 creatives: <span class=\"blocking\">0 blocking</span>, <span class=\"warning\">1 with warnings</span>")
+        assertContains(
+            html,
+            "2 creatives: <span class=\"blocking\">0 blocking</span>, <span class=\"warning\">1 with warnings</span>"
+        )
     }
 
     @Test
@@ -57,16 +65,23 @@ class ReportHtmlTest {
         val two = report.creatives.first().let {
             it.copy(
                 outcomes = it.outcomes + CheckOutcome("safe_area", Status.WARNING, "Outside the safe area."),
-                worst = Status.WARNING,
+                worst = Status.WARNING
             )
         }
         val blocking = report.creatives.last().copy(
-            outcomes = listOf(CheckOutcome("placeholder_image", Status.BLOCKING, "x"), CheckOutcome("missing_image", Status.BLOCKING, "y")), worst = Status.BLOCKING,
+            outcomes = listOf(
+                CheckOutcome("placeholder_image", Status.BLOCKING, "x"),
+                CheckOutcome("missing_image", Status.BLOCKING, "y")
+            ),
+            worst = Status.BLOCKING
         )
         val counted = report.copy(creatives = listOf(two, blocking))
         assertEquals(1, counted.count(Status.WARNING))
         assertEquals(1, counted.count(Status.BLOCKING))
-        assertContains(reportHtml(counted), "2 creatives: <span class=\"blocking\">1 blocking</span>, <span class=\"warning\">1 with warnings</span>")
+        assertContains(
+            reportHtml(counted),
+            "2 creatives: <span class=\"blocking\">1 blocking</span>, <span class=\"warning\">1 with warnings</span>"
+        )
     }
 
     @Test
@@ -97,7 +112,14 @@ class ReportHtmlTest {
 
     @Test
     fun `cards come in the order the creatives were made`() {
-        val html = reportHtml(report.copy(creatives = listOf(report.creatives[0], report.creatives[0].copy(format = "story", file = "a/story/es-MX.png"))))
+        val html = reportHtml(
+            report.copy(
+                creatives = listOf(
+                    report.creatives[0],
+                    report.creatives[0].copy(format = "story", file = "a/story/es-MX.png")
+                )
+            )
+        )
         assertTrue(html.indexOf("social-square | ") < html.indexOf("story | "))
     }
 
@@ -121,7 +143,7 @@ class ReportHtmlTest {
     fun `a layout failure is listed with its format, its slot in plain words and its reason`() {
         assertContains(
             reportHtml(report),
-            "citrus-sparkling-water skyscraper en (diagonal): the headline: the headline needs 5 lines at the 14 px minimum; this column allows 3",
+            "citrus-sparkling-water skyscraper en (diagonal): the headline: the headline needs 5 lines at the 14 px minimum; this column allows 3"
         )
     }
 

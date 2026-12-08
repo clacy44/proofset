@@ -9,18 +9,37 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** The contract the type sets, the texture marks and the corrections are built on: the new words are read, checked and compiled, and a plan that does not use them is as it was. */
+/**
+ * The contract the type sets, the texture marks and the corrections are built on: the new words are read, checked and
+ * compiled, and a plan that does not use them is as it was.
+ */
 class PlanContractTest {
-    private val marks = listOf(PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS, PanelShape.BRUSH)
+    private val marks = listOf(
+        PanelShape.DOTS,
+        PanelShape.HATCH,
+        PanelShape.PERFORATION,
+        PanelShape.BARCODE,
+        PanelShape.RAYS,
+        PanelShape.RULE,
+        PanelShape.CORNER_MARKS,
+        PanelShape.CHEVRONS,
+        PanelShape.BRUSH
+    )
     private val leans = listOf(PanelShape.LEAN_RIGHT, PanelShape.LEAN_LEFT)
 
-    /** The first window of [cols] by [rows] cells that shares no cell with the words, the legal line, the button or the badge of [layout]. */
+    /**
+     * The first window of [cols] by [rows] cells that shares no cell with the words, the legal line, the button or the
+     * badge of [layout].
+     */
     private fun freeWindow(layout: ShapeLayout, cols: Int, rows: Int): Area {
         val taken = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
         return (0..GRID - rows).flatMap { y -> (0..GRID - cols).map { x -> Area(x, y, cols, rows) } }.first { window -> taken.none { it.shares(window) } }
     }
 
-    /** The example plan in the poster type set with nine marks over the words and the picture and two leans in free places, one panel of each new word. */
+    /**
+     * The example plan in the poster type set with nine marks over the words and the picture and two leans in free
+     * places, one panel of each new word.
+     */
     private val markedPlan: LayoutPlan by lazy {
         val shapes = planShapes
         var plan = basePlan.copy(typeSet = TypeSet.POSTER)
@@ -29,7 +48,7 @@ class PlanContractTest {
                 val picture = checkNotNull(layout.picture).area
                 layout.copy(panels = layout.panels + listOfNotNull(
                     Panel(pair[0], layout.text.area, Role.ACCENT, 100, false),
-                    pair.getOrNull(1)?.let { Panel(it, picture, Role.PRIMARY, 100, true) },
+                    pair.getOrNull(1)?.let { Panel(it, picture, Role.PRIMARY, 100, true) }
                 ))
             }
         }
@@ -50,13 +69,17 @@ class PlanContractTest {
         val without = compiled(read.copy(layouts = basePlan.layouts))
         for ((shape, layout) in without.layouts) {
             val marked = withMarks.layouts.getValue(shape)
-            // The shapes of the plan without them come first and are the same; what follows is only the small shapes of the marks and the leans.
+            // The shapes of the plan without them come first and are the same; what follows is only the small shapes of
+            // the marks and the leans.
             assertEquals(layout.shapes, marked.shapes.take(layout.shapes.size), "${shape.word}: the shapes of the panels that were there")
             assertTrue(marked.shapes.drop(layout.shapes.size).all { isMarkSlot(it.slot) || it.slot.matches(Regex("panel-\\d+")) }, "${shape.word}: what is added is marks and leans")
             assertEquals(layout.hero, marked.hero, shape.word)
             assertEquals(layout.stacks, marked.stacks, "${shape.word}: the columns of words, boxes included")
         }
-        assertTrue(withMarks.layouts.values.sumOf { it.shapes.size } > without.layouts.values.sumOf { it.shapes.size }, "the marks are drawn")
+        assertTrue(
+            withMarks.layouts.values.sumOf { it.shapes.size } > without.layouts.values.sumOf { it.shapes.size },
+            "the marks are drawn"
+        )
     }
 
     @Test
@@ -72,7 +95,10 @@ class PlanContractTest {
         assertFalse("typeSet" in encodePlan(basePlan))
         assertFalse("typeSet" in encodePlan(basePlan.copy(typeSet = TypeSet.CLASSIC)))
         assertTrue("typeSet" in encodePlan(basePlan.copy(typeSet = TypeSet.CAPS)))
-        assertEquals(listOf("classic", "poster", "editorial", "kicker", "caps", "script"), TypeSet.serializer().descriptor.let { d -> (0 until d.elementsCount).map { d.getElementName(it) } })
+        assertEquals(
+            listOf("classic", "poster", "editorial", "kicker", "caps", "script"),
+            TypeSet.serializer().descriptor.let { d -> (0 until d.elementsCount).map { d.getElementName(it) } }
+        )
     }
 
     @Test
@@ -80,7 +106,8 @@ class PlanContractTest {
         assertEquals(basePlan to emptyList(), mendPlan(basePlan))
         assertEquals(17, PROMPT_VERSION)
         assertEquals(TypeSet.entries, fittingTypeSets(checkNotNull(builtInTemplate("arch")), proofCampaignOf(migasol)))
-        // The concepts are no longer classic: each candidate is given a type set of its own (the first slice that gives concepts type sets).
+        // The concepts are no longer classic: each candidate is given a type set of its own (the first slice that gives
+        // concepts type sets).
         assertTrue(conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens).none { it.typeSet == TypeSet.CLASSIC })
     }
 }

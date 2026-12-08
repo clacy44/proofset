@@ -26,9 +26,10 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * R5-4: no answer, job event or stored record written by the server carries an absolute path of the machine. The workspace is in a folder
- * with a recognisable name; every failure that can be reached is driven, and then every answer, every job and every file the workspace holds is
- * searched for that name (which no relative path, and no label, contains) and for the folder the machine's home is in.
+ * R5-4: no answer, job event or stored record written by the server carries an absolute path of the machine. The
+ * workspace is in a folder with a recognisable name; every failure that can be reached is driven, and then every
+ * answer, every job and every file the workspace holds is searched for that name (which no relative path, and no label,
+ * contains) and for the folder the machine's home is in.
  */
 @Tag("slow")
 class MachinePathTest {
@@ -45,21 +46,35 @@ class MachinePathTest {
 
     private suspend fun HttpClient.see(url: String): String = get(url).bodyAsText().also { seen += it }
 
-    private suspend fun HttpClient.seePost(url: String, body: String = "{}"): String = postJson(url, body).bodyAsText().also { seen += it }
+    private suspend fun HttpClient.seePost(url: String, body: String = "{}"): String = postJson(url, body)
+        .bodyAsText()
+        .also { seen += it }
 
     private fun spellings(app: StudioApp): List<String> {
         val absolute = app.workspace.root.toString()
-        return listOf(needle, absolute, absolute.replace('\\', '/'), absolute.replace("\\", "\\\\"), System.getProperty("user.home").replace("\\", "\\\\"))
+        return listOf(
+            needle,
+            absolute,
+            absolute.replace('\\', '/'),
+            absolute.replace("\\", "\\\\"),
+            System.getProperty("user.home").replace("\\", "\\\\")
+        )
     }
 
     private fun assertClean(app: StudioApp, extra: List<String> = emptyList()) {
         val forms = spellings(app)
-        for (text in seen + extra) for (form in forms) assertFalse(text.contains(form), "an answer carries $form: $text")
+        for (text in seen + extra) for (form in forms) assertFalse(
+            text.contains(form),
+            "an answer carries $form: $text"
+        )
         // Every file the workspace holds, the stored jobs among them.
         Files.walk(app.workspace.root).use { files ->
             files.filter { Files.isRegularFile(it) && !it.toString().endsWith(".png") && !it.toString().endsWith(".jpg") && !it.toString().endsWith(".ttf") }.forEach { file ->
                 val text = Files.readString(file)
-                for (form in forms) assertFalse(text.contains(form), "${app.workspace.root.relativize(file)} carries $form")
+                for (form in forms) assertFalse(
+                    text.contains(form),
+                    "${app.workspace.root.relativize(file)} carries $form"
+                )
             }
         }
     }
@@ -105,12 +120,18 @@ class MachinePathTest {
         app.renderContexts.invalidate("migasol")
         problems += client.see("/api/brands/migasol")
         problems += client.see("$SQUARE_ES_PATH/render.png")
-        Files.writeString(brandFile, brandText.replace(Regex("\"logo\"\\s*:\\s*\"[^\"]*\""), "\"logo\": \"../nowhere/logo.png\""))
+        Files.writeString(
+            brandFile,
+            brandText.replace(Regex("\"logo\"\\s*:\\s*\"[^\"]*\""), "\"logo\": \"../nowhere/logo.png\"")
+        )
         app.renderContexts.invalidate("migasol")
         problems += client.see("/api/brands/migasol")
         assertClean(app)
         // The words are still there to be of use: a person can tell which file, from the label.
-        assertTrue(problems.any { it.contains("[workspace]") }, "the loader's problems name the file relative to a label: ${problems.take(3)}")
+        assertTrue(
+            problems.any { it.contains("[workspace]") },
+            "the loader's problems name the file relative to a label: ${problems.take(3)}"
+        )
     }
 
     @Test
@@ -140,7 +161,10 @@ class MachinePathTest {
         val c = app.campaigns.require("summer-refresh")
         val run = client.seePost("/api/campaigns/summer-refresh/produce", "{\"provider\":\"gemini\"}")
         runCatching { jobs += jobText(app.awaitJob(run.obj().str("jobId"))) }
-        val hero = client.seePost("/api/campaigns/$GOLDEN/generations", "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}")
+        val hero = client.seePost(
+            "/api/campaigns/$GOLDEN/generations",
+            "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}"
+        )
         runCatching { jobs += jobText(app.awaitJob(hero.obj().str("jobId"))) }
         assertTrue(jobs.isNotEmpty(), "at least one job ended and was read: $c.id")
         for (job in app.jobs.all()) seen += jobText(job)

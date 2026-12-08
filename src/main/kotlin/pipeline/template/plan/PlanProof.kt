@@ -28,11 +28,16 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
- * At most [MAX_PROOF_NOTES] of the proof's [notes], picked one shape at a time ([firstOfEachShape], each note names its shape in its place: "(square, en, limit copy)") and kept in their own order, so that the
- * several sizes of one shape (the story is a square size) do not hide the notes of the shapes that follow them.
+ * At most [MAX_PROOF_NOTES] of the proof's [notes], picked one shape at a time ([firstOfEachShape], each note names its
+ * shape in its place: "(square, en, limit copy)") and kept in their own order, so that the several sizes of one shape
+ * (the story is a square size) do not hide the notes of the shapes that follow them.
  */
 private fun notesOf(notes: List<String>): List<String> =
-    firstOfEachShape(notes, { note -> AspectClass.entries.firstOrNull { "(${it.word}," in note } ?: AspectClass.SQUARE }, MAX_PROOF_NOTES)
+    firstOfEachShape(
+        notes,
+        { note -> AspectClass.entries.firstOrNull { "(${it.word}," in note } ?: AspectClass.SQUARE },
+        MAX_PROOF_NOTES
+    )
 
 /** The most notes a proof keeps; [PlanProof.dropped] and [PlanProof.squeezed] count all of them. */
 const val MAX_PROOF_NOTES = 10
@@ -43,25 +48,28 @@ private const val PROOF_HERO = "hero/proof"
 private const val TIMES = "\u00D7"
 
 /**
- * What a proof is run against: one campaign as the pipeline sees it. [copy] holds the words of the campaign's first product for each of
- * [locales]; [customFormats] are the campaign's own sizes, proved besides the seventeen presets.
+ * What a proof is run against: one campaign as the pipeline sees it. [copy] holds the words of the campaign's first
+ * product for each of [locales]; [customFormats] are the campaign's own sizes, proved besides the seventeen presets.
  */
 class ProofCampaign(
     val tokens: BrandTokens,
     val fonts: FontRegistry,
     val locales: List<String>,
     val customFormats: List<Format>,
-    val copy: Map<String, CreativeContent>,
+    val copy: Map<String, CreativeContent>
 )
 
 /**
- * What a proof found. [problems] are sentences in the form "<format name> <w>x<h> (<shape>, <languages>, <campaign|limit|campaign and limit> copy): <slot>: <reason>"
- * and the layout is refused when there is one. Every size, language and copy case is built, so the list is whole: a fault that differs between two builds only by language or
- * copy case is one sentence, naming each. [faults] are the same sentences, each filed under the shape of the plan that has to mend it (the wide and strip sizes take the
- * landscape layout's colours, so theirs are filed under landscape). [notes] (at most [MAX_PROOF_NOTES]) say what the layout leaves out or squeezes; they are not failures.
- * [engineErrors] are the exceptions the engine threw, for a log and never for a person: each problem sentence says only that the engine stopped.
- * [campaignDropped] and [campaignSqueezed] count, of [dropped] and [squeezed], only the items left out or squeezed with the campaign's own words
- * (not the copy at the limits): what the person will see. They are for choosing between candidates that passed, which all faced the same limit copy.
+ * What a proof found. [problems] are sentences in the form "<format name> <w>x<h> (<shape>, <languages>,
+ * <campaign|limit|campaign and limit> copy): <slot>: <reason>" and the layout is refused when there is one. Every size,
+ * language and copy case is built, so the list is whole: a fault that differs between two builds only by language or
+ * copy case is one sentence, naming each. [faults] are the same sentences, each filed under the shape of the plan that
+ * has to mend it (the wide and strip sizes take the landscape layout's colours, so theirs are filed under landscape).
+ * [notes] (at most [MAX_PROOF_NOTES]) say what the layout leaves out or squeezes; they are not failures. [engineErrors]
+ * are the exceptions the engine threw, for a log and never for a person: each problem sentence says only that the
+ * engine stopped. [campaignDropped] and [campaignSqueezed] count, of [dropped] and [squeezed], only the items left out
+ * or squeezed with the campaign's own words (not the copy at the limits): what the person will see. They are for
+ * choosing between candidates that passed, which all faced the same limit copy.
  */
 class PlanProof(
     val problems: List<String>,
@@ -74,31 +82,39 @@ class PlanProof(
     val engineErrors: List<String> = emptyList(),
     val campaignDropped: Int = 0,
     val campaignSqueezed: Int = 0,
-    val faults: List<ProofFault> = problems.map { ProofFault(null, it) },
+    val faults: List<ProofFault> = problems.map { ProofFault(null, it) }
 ) {
     val passed: Boolean = problems.isEmpty()
 }
 
-/** One sentence of a proof and the shape that has to mend it: null for a fault of the campaign (a language it has no copy for) and not of a size. */
+/**
+ * One sentence of a proof and the shape that has to mend it: null for a fault of the campaign (a language it has no
+ * copy for) and not of a size.
+ */
 class ProofFault(
     val shape: AspectClass?,
     val sentence: String
 )
 
-/** The copy cases the proof builds. Every built-in template keeps its copy apart at the limits too (PlanProofTest), so the overlap rules apply to both. */
+/**
+ * The copy cases the proof builds. Every built-in template keeps its copy apart at the limits too (PlanProofTest), so
+ * the overlap rules apply to both.
+ */
 private enum class CopyCase(val word: String) {
     CAMPAIGN("campaign"),
     LIMIT("limit"),
 }
 
 /**
- * Check 10: the bar the built-in templates meet in the tests (LayoutGuaranteeTest), applied to one campaign's brand and words. Every
- * preset size and every size in [ProofCampaign.customFormats], in each language, with the campaign's own copy and with copy at the limits
- * of the interface, is built; each build must succeed, be a valid document, set no text or button label outside its box or in a glyph the
- * font lacks, and keep its copy apart (OverlapRules.kt). Items the layout leaves out or squeezes are notes. The proof runs to the end whatever it finds, so that
- * one answer tells every fault at once, and a fault that is the same in two languages or two copy cases is one sentence ([PlanProof.problems]). The fonts the campaign has are
- * the fonts proved; the tests prove the built-ins under every font case. It builds and measures, never renders, and checks that its caller
- * is still active between builds, so cancelling it stops it within one build.
+ * Check 10: the bar the built-in templates meet in the tests (LayoutGuaranteeTest), applied to one campaign's brand and
+ * words. Every preset size and every size in [ProofCampaign.customFormats], in each language, with the campaign's own
+ * copy and with copy at the limits of the interface, is built; each build must succeed, be a valid document, set no
+ * text or button label outside its box or in a glyph the font lacks, and keep its copy apart (OverlapRules.kt). Items
+ * the layout leaves out or squeezes are notes. The proof runs to the end whatever it finds, so that one answer tells
+ * every fault at once, and a fault that is the same in two languages or two copy cases is one sentence
+ * ([PlanProof.problems]). The fonts the campaign has are the fonts proved; the tests prove the built-ins under every
+ * font case. It builds and measures, never renders, and checks that its caller is still active between builds, so
+ * cancelling it stops it within one build.
  */
 suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProof = withContext(Dispatchers.Default) {
     val formats = (builtInFormats() + campaign.customFormats).distinctBy { it.id }
@@ -111,7 +127,9 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
     var campaignDropped = 0
     var campaignSqueezed = 0
     val missing = campaign.locales.filter { it !in campaign.copy }
-    val campaignFaults = missing.map { "There is no copy for the language $it, so the layout cannot be proved in it" }.toMutableList()
+    val campaignFaults = missing
+        .map { "There is no copy for the language $it, so the layout cannot be proved in it" }
+        .toMutableList()
     val languages = campaign.locales - missing.toSet()
     for (format in formats) for (locale in languages) for (case in CopyCase.entries) {
         ensureActive()
@@ -129,12 +147,24 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
     if (builds == 0 && campaignFaults.isEmpty()) campaignFaults += "The campaign has no language to prove the layout in"
     val faults = campaignFaults.map { ProofFault(null, it) } + mergedFaults(builtFaults, languages)
     PlanProof(
-        faults.map { it.sentence }, notesOf(notes), builds, formats.size, languages.size, dropped, squeezed, engineErrors.take(MAX_PROOF_NOTES),
-        campaignDropped, campaignSqueezed, faults,
+        faults.map { it.sentence },
+        notesOf(notes),
+        builds,
+        formats.size,
+        languages.size,
+        dropped,
+        squeezed,
+        engineErrors.take(MAX_PROOF_NOTES),
+        campaignDropped,
+        campaignSqueezed,
+        faults
     )
 }
 
-/** One fault found in one build: the size, the language, the copy case and the reason, which begins with the slot it names. */
+/**
+ * One fault found in one build: the size, the language, the copy case and the reason, which begins with the slot it
+ * names.
+ */
 private class BuildFault(
     val format: Format,
     val locale: String,
@@ -143,8 +173,9 @@ private class BuildFault(
 )
 
 /**
- * The [builtFaults] as sentences, in the order the sizes and faults were first met: one sentence for each size and reason, which names every language and every copy case it was
- * found in, filed under the shape of its size (the wide and strip sizes under landscape, whose colours their banners take).
+ * The [builtFaults] as sentences, in the order the sizes and faults were first met: one sentence for each size and
+ * reason, which names every language and every copy case it was found in, filed under the shape of its size (the wide
+ * and strip sizes under landscape, whose colours their banners take).
  */
 private fun mergedFaults(builtFaults: List<BuildFault>, languages: List<String>): List<ProofFault> =
     builtFaults.groupBy { it.format.id to it.reason }.values.map { group ->
@@ -166,19 +197,28 @@ private class Found(
     val engineErrors: List<String> = emptyList()
 )
 
-/** One build and everything measured of it. An engine that throws is a problem in a fixed sentence, not an exception, and the exception is kept in [PlanProof.engineErrors]: a made layout must never take a job down, and what a person reads never quotes the engine. */
+/**
+ * One build and everything measured of it. An engine that throws is a problem in a fixed sentence, not an exception,
+ * and the exception is kept in [PlanProof.engineErrors]: a made layout must never take a job down, and what a person
+ * reads never quotes the engine.
+ */
 private fun buildAndMeasure(
     template: Template,
     format: Format,
     content: CreativeContent,
     campaign: ProofCampaign,
-    locale: String,
+    locale: String
 ): Found = try {
     when (val result = buildDocument(template, format, content, campaign.tokens, campaign.fonts)) {
         is Failed -> Found(listOf("${result.failure.slot}: ${result.failure.reason}"), emptyList(), emptyList())
         is Built -> {
             val doc = result.document
-            val ctx = RenderContext(campaign.tokens, campaign.fonts, ImageSource { null }, Locale.forLanguageTag(locale))
+            val ctx = RenderContext(
+                campaign.tokens,
+                campaign.fonts,
+                ImageSource { null },
+                Locale.forLanguageTag(locale)
+            )
             val problems = mutableListOf<String>()
             validateDocument(doc).forEach { problems += "the layout is not a valid document: $it" }
             for (layer in doc.layers) when (layer) {
@@ -200,12 +240,17 @@ private fun buildAndMeasure(
             Found(
                 problems,
                 origin.dropped.map { "${it.slot} is left out: ${it.reason}" },
-                origin.squeezed.map { "${it.slot} is squeezed to ${"%.1f".format(Locale.ROOT, it.size)} px, below its ${"%.1f".format(Locale.ROOT, it.minimum)} px minimum" },
+                origin.squeezed.map { "${it.slot} is squeezed to ${"%.1f".format(Locale.ROOT, it.size)} px, below its ${"%.1f".format(Locale.ROOT, it.minimum)} px minimum" }
             )
         }
     }
 } catch (e: CancellationException) {
     throw e
 } catch (e: Exception) {
-    Found(listOf("the layout engine stopped before it could build this size"), emptyList(), emptyList(), listOf("${e::class.qualifiedName}: ${e.message}"))
+    Found(
+        listOf("the layout engine stopped before it could build this size"),
+        emptyList(),
+        emptyList(),
+        listOf("${e::class.qualifiedName}: ${e.message}")
+    )
 }

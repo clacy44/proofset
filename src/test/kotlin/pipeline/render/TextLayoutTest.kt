@@ -8,7 +8,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // The seven cases of the old MessageLayoutTest, against layoutText and fitText.
-private val font = testFonts.resolve(io.github.clacy44.creative.pipeline.document.FontRef("Inter", 600), migasolTokens).font
+private val font = testFonts
+    .resolve(io.github.clacy44.creative.pipeline.document.FontRef("Inter", 600), migasolTokens)
+    .font
 private const val SHORT_MESSAGE = "Hi"
 private val longMessage = "word ".repeat(30).trim()
 
@@ -66,9 +68,25 @@ class TextLayoutTest {
     @Test
     fun `measureText applies the transform and reports lines and height`() {
         val ctx = migasolContext()
-        val extent = assertNotNull(measureText("hola mundo", io.github.clacy44.creative.pipeline.document.FontRef("Inter", 700), 40.0, 2000.0, ctx, lineHeight = 1.0,
-            transform = io.github.clacy44.creative.pipeline.document.TextTransform.UPPERCASE))
-        val lower = assertNotNull(measureText("hola mundo", io.github.clacy44.creative.pipeline.document.FontRef("Inter", 700), 40.0, 2000.0, ctx, lineHeight = 1.0))
+        val extent = assertNotNull(measureText(
+            "hola mundo",
+            io.github.clacy44.creative.pipeline.document.FontRef("Inter", 700),
+            40.0,
+            2000.0,
+            ctx,
+            lineHeight = 1.0,
+            transform = io.github.clacy44.creative.pipeline.document.TextTransform.UPPERCASE
+        ))
+        val lower = assertNotNull(
+            measureText(
+                "hola mundo",
+                io.github.clacy44.creative.pipeline.document.FontRef("Inter", 700),
+                40.0,
+                2000.0,
+                ctx,
+                lineHeight = 1.0
+            )
+        )
         assertEquals(1, extent.lines)
         assertEquals(40.0, extent.height)
         assertTrue(extent.width > lower.width)

@@ -13,7 +13,12 @@ private const val FILL_DIR = "src/test/resources/layout-fill-plans/"
 
 /** The six plans the live model wrote, one file each: the plans the fill is measured on. */
 private val fillFixtures = listOf(
-    "live1-1-arch.json", "live1-2-red-geometric.json", "live1-3-orbit.json", "live2-1-orbit.json", "live2-2-arch.json", "live2-3-diagonal-flash-script.json",
+    "live1-1-arch.json",
+    "live1-2-red-geometric.json",
+    "live1-3-orbit.json",
+    "live2-1-orbit.json",
+    "live2-2-arch.json",
+    "live2-3-diagonal-flash-script.json"
 ).map { FILL_DIR + it }
 
 private fun acceptedOf(plan: LayoutPlan): AcceptedPlan = AcceptedPlan(plan, compiled(plan))
@@ -34,13 +39,22 @@ class PlanFillTest {
         val before = plan.shape(AspectClass.TALL)
         val after = filled.accepted.plan.shape(AspectClass.TALL)
         assertTrue(AspectClass.TALL in filled.shapes, filled.mends.toString())
-        assertTrue(after.legal.area.y > before.legal.area.y, "the legal line moved down from row ${before.legal.area.y} to ${after.legal.area.y}")
-        assertTrue(after.text.area.h > before.text.area.h, "the words grew from ${before.text.area.h} rows to ${after.text.area.h}")
+        assertTrue(
+            after.legal.area.y > before.legal.area.y,
+            "the legal line moved down from row ${before.legal.area.y} to ${after.legal.area.y}"
+        )
+        assertTrue(
+            after.text.area.h > before.text.area.h,
+            "the words grew from ${before.text.area.h} rows to ${after.text.area.h}"
+        )
         assertEquals(before.panels, after.panels)
         assertEquals(before.background, after.background)
         assertEquals(plan.name, filled.accepted.plan.name)
         assertEquals(filled.shapes.size, filled.mends.size)
-        assertTrue(filled.mends.all { it.kind == MendKind.FILL && it.sentence.startsWith(it.shape!!.word + ":") }, filled.mends.toString())
+        assertTrue(
+            filled.mends.all { it.kind == MendKind.FILL && it.sentence.startsWith(it.shape!!.word + ":") },
+            filled.mends.toString()
+        )
     }
 
     @Test
@@ -81,8 +95,10 @@ class PlanFillTest {
         val plan = readPlan(FILL_DIR + "live2-1-orbit.json").withShape(AspectClass.PORTRAIT) { layout ->
             // The photograph below the words and the legal line between them: the legal line must not stay there.
             layout.copy(
-                picture = layout.picture?.copy(area = Area(1, 8, 10, 3)), text = layout.text.copy(area = Area(1, 1, 10, 4)),
-                legal = layout.legal.copy(area = Area(1, 6, 10, 1)), panels = layout.panels.filter { it.shape != PanelShape.RECT },
+                picture = layout.picture?.copy(area = Area(1, 8, 10, 3)),
+                text = layout.text.copy(area = Area(1, 1, 10, 4)),
+                legal = layout.legal.copy(area = Area(1, 6, 10, 1)),
+                panels = layout.panels.filter { it.shape != PanelShape.RECT }
             )
         }
         if (checkPlan(plan).isNotEmpty()) return // the rules refuse this arrangement: nothing to mend
@@ -90,7 +106,10 @@ class PlanFillTest {
         val legal = after.legal.area
         val picture = checkNotNull(after.picture).area
         val text = after.text.area
-        assertTrue(!(legal.y >= text.y + text.h && legal.y + legal.h <= picture.y), "the legal line is still between the words and the picture: $legal")
+        assertTrue(
+            !(legal.y >= text.y + text.h && legal.y + legal.h <= picture.y),
+            "the legal line is still between the words and the picture: $legal"
+        )
     }
 
     @Test
@@ -113,7 +132,10 @@ class PlanFillTest {
                 val legal = filled.accepted.plan.shape(shape).legal.area
                 val onEdge = legal.y + legal.h == GRID || legal.y == 0 || legal.x == 0 || legal.x + legal.w == GRID
                 val refused = filled.refusals.any { it.shape == shape && it.step == FillStep.LEGAL }
-                assertTrue(onEdge || refused, "$file ${shape.word}: legal $legal is off the edge and no refusal was recorded")
+                assertTrue(
+                    onEdge || refused,
+                    "$file ${shape.word}: legal $legal is off the edge and no refusal was recorded"
+                )
             }
         }
     }
@@ -124,7 +146,10 @@ class PlanFillTest {
             val filled = fillPlan(acceptedOf(readPlan(file)))
             val picture = filled.accepted.plan.shape(AspectClass.TALL).picture ?: continue
             val refused = filled.refusals.filter { it.shape == AspectClass.TALL && (it.step == FillStep.PICTURE || it.step == FillStep.MEET) }
-            assertTrue(picture.area.visibleCells() >= 50 || refused.isNotEmpty(), "$file: the tall picture holds ${picture.area.visibleCells()} cells and nothing says why")
+            assertTrue(
+                picture.area.visibleCells() >= 50 || refused.isNotEmpty(),
+                "$file: the tall picture holds ${picture.area.visibleCells()} cells and nothing says why"
+            )
         }
     }
 
@@ -135,7 +160,11 @@ class PlanFillTest {
             val airy = airyProblems(filled.accepted.plan)
             for (shape in planShapes) {
                 val free = freeCells(filled.accepted.plan.shape(shape)).size
-                assertEquals(free > AIRY_CELLS, airy.any { it.startsWith(shape.word + ":") }, "$file ${shape.word}: $free free cells, airy sentences $airy")
+                assertEquals(
+                    free > AIRY_CELLS,
+                    airy.any { it.startsWith(shape.word + ":") },
+                    "$file ${shape.word}: $free free cells, airy sentences $airy"
+                )
             }
         }
     }
@@ -144,7 +173,7 @@ class PlanFillTest {
     fun `the airy sentence says the share, the empty rows and what to do with them`() {
         val plan = readPlan(FILL_DIR + "live2-1-orbit.json")
         val layout = plan.shape(AspectClass.TALL).copy(
-            picture = null, text = plan.shape(AspectClass.TALL).text.copy(area = Area(1, 0, 10, 4)), legal = LegalBlock(Area(1, 4, 10, 1)),
+            picture = null, text = plan.shape(AspectClass.TALL).text.copy(area = Area(1, 0, 10, 4)), legal = LegalBlock(Area(1, 4, 10, 1))
         )
         val sentence = airyProblems(plan.copy(layouts = plan.layouts.copy(tall = layout))).first { it.startsWith("tall:") }
         assertEquals("tall: 65% of the grid holds nothing; rows 5 to 11 are empty: give them to the picture or the words.", sentence)

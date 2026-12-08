@@ -3,14 +3,14 @@ package io.github.clacy44.creative.pipeline.generate
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 
 /**
- * Raised when a provider cannot produce an image, or a layout plan (a [LayoutWriter] throws it too). Its message is what the report shows
- * for that product, so it says what the provider said and never contains the API key.
+ * Raised when a provider cannot produce an image, or a layout plan (a [LayoutWriter] throws it too). Its message is
+ * what the report shows for that product, so it says what the provider said and never contains the API key.
  */
 open class ImageGenerationException(message: String) : Exception(message)
 
 /**
- * A photo of the real product, given to a generator so that the picture it makes shows that product.
- * [mimeType] is "image/png" or "image/jpeg". A plain class, because a byte array has no value equality to give a data class.
+ * A photo of the real product, given to a generator so that the picture it makes shows that product. [mimeType] is
+ * "image/png" or "image/jpeg". A plain class, because a byte array has no value equality to give a data class.
  */
 class ReferenceImage(
     val bytes: ByteArray,
@@ -22,7 +22,9 @@ interface ImageGenerator {
     /** Names the generator in the report, for example "gemini" or "placeholder". */
     val id: String
 
-    /** The provider's model name, which the studio records with each image it makes; null when the generator has none. */
+    /**
+     * The provider's model name, which the studio records with each image it makes; null when the generator has none.
+     */
     val model: String? get() = null
 
     /** True only for stand-in output, which must never be saved to the asset library. */

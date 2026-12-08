@@ -40,7 +40,7 @@ data class HeroStarted(
     val shape: String,
     val generator: String,
     val prompt: String,
-    val withReference: Boolean,
+    val withReference: Boolean
 ) : PipelineEvent
 
 @Serializable
@@ -51,7 +51,7 @@ data class HeroResolved(
     val source: HeroSource,
     val fromReference: Boolean,
     val key: String?,
-    val ms: Long,
+    val ms: Long
 ) : PipelineEvent
 
 @Serializable
@@ -71,7 +71,7 @@ data class CreativeDone(
     val locale: String,
     val file: String,
     val worst: Status,
-    @Transient val document: CreativeDocument? = null,
+    @Transient val document: CreativeDocument? = null
 ) : PipelineEvent
 
 @Serializable

@@ -30,7 +30,15 @@ class DesktopHomeTest {
 
     @Test
     fun `an unknown flag, a stray word and a missing value are usage mistakes`() {
-        listOf(arrayOf("--bogus"), arrayOf("--bogus=1"), arrayOf("stray"), arrayOf("--data"), arrayOf("--data="), arrayOf("--data", " "), arrayOf("--data", "x", "--port", "1")).forEach { args ->
+        listOf(
+            arrayOf("--bogus"),
+            arrayOf("--bogus=1"),
+            arrayOf("stray"),
+            arrayOf("--data"),
+            arrayOf("--data="),
+            arrayOf("--data", " "),
+            arrayOf("--data", "x", "--port", "1")
+        ).forEach { args ->
             assertFailsWith<DesktopUsageException>(args.joinToString(" ")) { parseDesktopArgs(args) }
         }
     }
@@ -55,7 +63,15 @@ class DesktopHomeTest {
     fun `everything the program writes is under the data folder`() {
         val home = DesktopHome(dir.resolve("data"))
         home.create()
-        listOf(home.workspace, home.envFile, home.logs, home.logFile, home.previousLogFile, home.webView2, home.lockFile).forEach {
+        listOf(
+            home.workspace,
+            home.envFile,
+            home.logs,
+            home.logFile,
+            home.previousLogFile,
+            home.webView2,
+            home.lockFile
+        ).forEach {
             assertTrue(it.startsWith(home.data), "$it is not under ${home.data}")
         }
         assertTrue(Files.isDirectory(home.logs))

@@ -14,7 +14,8 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
 /**
- * G.2 review and approval. A review is of the saved revision and is stored with it; GET shows the stored result and marks it stale
+ * G.2 review and approval. A review is of the saved revision and is stored with it; GET shows the stored result and
+ * marks it stale
  * when the creative has changed since. An approval is refused (409) for another revision than the current one, for a creative not
  * reviewed at this revision, and for one with a blocking outcome in that review.
  */
@@ -26,8 +27,14 @@ fun Route.reviewRoutes(app: StudioApp) {
             val request = call.receiveBodyOr { ReviewCampaignRequest() }
             val campaign = app.campaigns.require(campaignId)
             val keys = request.keys?.map { asked ->
-                val spelled = app.askedKey(campaign, asked, "\"${asked.take(80)}\" is not a creative key (product/format/locale).")
-                if (!app.documents.exists(campaignId, spelled)) throw notFound("There is no creative $spelled in this campaign; create it first.")
+                val spelled = app.askedKey(
+                    campaign,
+                    asked,
+                    "\"${asked.take(80)}\" is not a creative key (product/format/locale)."
+                )
+                if (!app.documents.exists(campaignId, spelled)) throw notFound(
+                    "There is no creative $spelled in this campaign; create it first."
+                )
                 spelled
             } ?: app.documents.keys(campaignId)
             call.respond(ReviewCampaignResponse(reviews.reviewKeys(campaignId, keys)))

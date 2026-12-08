@@ -72,7 +72,10 @@ class LocalStorageTest {
 
     @Test
     fun `locationOf is the absolute path of the key inside the root`() {
-        assertEquals(dir.resolve("citrus/hero.png").toAbsolutePath().toString(), storage().locationOf("citrus/hero.png"))
+        assertEquals(
+            dir.resolve("citrus/hero.png").toAbsolutePath().toString(),
+            storage().locationOf("citrus/hero.png")
+        )
     }
 
     @Test

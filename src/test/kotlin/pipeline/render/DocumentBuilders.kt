@@ -28,12 +28,16 @@ import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.TextTransform
 import io.github.clacy44.creative.pipeline.document.VAlign
 
-// Short builders for tests and the gallery: every layer property that matters has a parameter, the rest takes the default.
+// Short builders for tests and the gallery: every layer property that matters has a parameter, the rest takes the
+// default.
 
 internal fun solid(color: String): Fill = SolidFill(color)
 
 internal fun doc(width: Int, height: Int, vararg layers: Layer, background: String? = null) =
-    CreativeDocument(artboard = Artboard(width, height, background, Insets(0.0, 0.0, 0.0, 0.0)), layers = layers.toList())
+    CreativeDocument(
+        artboard = Artboard(width, height, background, Insets(0.0, 0.0, 0.0, 0.0)),
+        layers = layers.toList()
+    )
 
 internal fun textLayer(
     id: String,
@@ -58,12 +62,31 @@ internal fun textLayer(
     rotation: Double = 0.0,
     opacity: Double = 1.0,
     groupId: String? = null,
-    visible: Boolean = true,
+    visible: Boolean = true
 ) = TextLayer(
-    id = id, name = id, x = x, y = y, width = width, height = height, text = text, font = FontRef(family, weight), fontSize = size,
-    fit = fit, lineHeight = lineHeight, letterSpacing = letterSpacing, align = align, verticalAlign = verticalAlign, color = color,
-    transform = transform, maxLines = maxLines, shadow = shadow, outline = stroke, rotation = rotation, opacity = opacity,
-    groupId = groupId, visible = visible,
+    id = id,
+    name = id,
+    x = x,
+    y = y,
+    width = width,
+    height = height,
+    text = text,
+    font = FontRef(family, weight),
+    fontSize = size,
+    fit = fit,
+    lineHeight = lineHeight,
+    letterSpacing = letterSpacing,
+    align = align,
+    verticalAlign = verticalAlign,
+    color = color,
+    transform = transform,
+    maxLines = maxLines,
+    shadow = shadow,
+    outline = stroke,
+    rotation = rotation,
+    opacity = opacity,
+    groupId = groupId,
+    visible = visible
 )
 
 internal fun shapeLayer(
@@ -79,10 +102,22 @@ internal fun shapeLayer(
     points: List<Point> = emptyList(),
     rotation: Double = 0.0,
     opacity: Double = 1.0,
-    groupId: String? = null,
+    groupId: String? = null
 ) = ShapeLayer(
-    id = id, name = id, x = x, y = y, width = width, height = height, shape = shape, cornerRadius = cornerRadius, points = points,
-    fill = fill, stroke = stroke, rotation = rotation, opacity = opacity, groupId = groupId,
+    id = id,
+    name = id,
+    x = x,
+    y = y,
+    width = width,
+    height = height,
+    shape = shape,
+    cornerRadius = cornerRadius,
+    points = points,
+    fill = fill,
+    stroke = stroke,
+    rotation = rotation,
+    opacity = opacity,
+    groupId = groupId
 )
 
 internal fun imageLayer(
@@ -99,10 +134,23 @@ internal fun imageLayer(
     rotation: Double = 0.0,
     opacity: Double = 1.0,
     shadow: Shadow? = null,
-    tone: ImageTone = ImageTone(),
+    tone: ImageTone = ImageTone()
 ) = ImageLayer(
-    id = id, name = id, x = x, y = y, width = width, height = height, asset = asset, fit = fit, crop = crop, mask = mask,
-    stroke = stroke, rotation = rotation, opacity = opacity, shadow = shadow, tone = tone,
+    id = id,
+    name = id,
+    x = x,
+    y = y,
+    width = width,
+    height = height,
+    asset = asset,
+    fit = fit,
+    crop = crop,
+    mask = mask,
+    stroke = stroke,
+    rotation = rotation,
+    opacity = opacity,
+    shadow = shadow,
+    tone = tone
 )
 
 internal fun ctaLayer(
@@ -123,11 +171,27 @@ internal fun ctaLayer(
     family: String = "Outfit",
     paddingX: Double = size * 1.4,
     shadow: Shadow? = null,
-    transform: TextTransform = TextTransform.NONE,
+    transform: TextTransform = TextTransform.NONE
 ) = CtaLayer(
-    id = id, name = id, x = x, y = y, width = width, height = height, text = text, font = FontRef(family, weight), fontSize = size,
-    textColor = textColor, fill = fill, stroke = stroke, cornerRadius = cornerRadius, paddingX = paddingX, paddingY = size * 0.7,
-    icon = icon, hug = hug, shadow = shadow, transform = transform,
+    id = id,
+    name = id,
+    x = x,
+    y = y,
+    width = width,
+    height = height,
+    text = text,
+    font = FontRef(family, weight),
+    fontSize = size,
+    textColor = textColor,
+    fill = fill,
+    stroke = stroke,
+    cornerRadius = cornerRadius,
+    paddingX = paddingX,
+    paddingY = size * 0.7,
+    icon = icon,
+    hug = hug,
+    shadow = shadow,
+    transform = transform
 )
 
 internal fun badgeLayer(
@@ -144,10 +208,22 @@ internal fun badgeLayer(
     stroke: Stroke? = null,
     rotation: Double = 0.0,
     family: String = "Outfit",
-    weight: Int = 800,
+    weight: Int = 800
 ) = BadgeLayer(
-    id = id, name = id, x = x, y = y, width = width, height = height, shape = shape, lines = lines, font = FontRef(family, weight),
-    fontSize = size, textColor = textColor, fill = fill, stroke = stroke, rotation = rotation,
+    id = id,
+    name = id,
+    x = x,
+    y = y,
+    width = width,
+    height = height,
+    shape = shape,
+    lines = lines,
+    font = FontRef(family, weight),
+    fontSize = size,
+    textColor = textColor,
+    fill = fill,
+    stroke = stroke,
+    rotation = rotation
 )
 
 internal fun groupLayer(

@@ -49,7 +49,10 @@ class RunHelpersTest {
             val wide = cta.copy(anchor = anchor, width = cta.width + 100)
             val fixed = normalise(built.document.copy(layers = built.document.layers.map { if (it.id == cta.id) wide else it }), ctx)
                 .layers.filterIsInstance<CtaLayer>().single()
-            assertTrue(Math.abs(fixed.width - cta.width) < 0.01, "$anchor: width ${fixed.width} should be the label's ${cta.width}")
+            assertTrue(
+                Math.abs(fixed.width - cta.width) < 0.01,
+                "$anchor: width ${fixed.width} should be the label's ${cta.width}"
+            )
             val edge = when (anchor) {
                 HAlign.LEFT -> fixed.x to wide.x
                 HAlign.RIGHT -> fixed.x + fixed.width to wide.x + wide.width
@@ -60,7 +63,11 @@ class RunHelpersTest {
         val once = normalise(built.document, ctx)
         assertEquals(once, normalise(once, ctx))
         val fixedSize = cta.copy(hug = false, width = 500.0)
-        assertEquals(500.0, normalise(built.document.copy(layers = listOf(fixedSize)), ctx).layers.single().width, "a fixed button is left alone")
+        assertEquals(
+            500.0,
+            normalise(built.document.copy(layers = listOf(fixedSize)), ctx).layers.single().width,
+            "a fixed button is left alone"
+        )
     }
 
     @Test
@@ -72,9 +79,14 @@ class RunHelpersTest {
             ShapeLayer(id = id, name = id, x = x, y = y, width = w, height = h, shape = ShapeKind.RECT, groupId = group)
         val group = GroupLayer(id = "g", name = "g", x = 0.0, y = 0.0, width = 1.0, height = 1.0)
         val empty = GroupLayer(id = "e", name = "e", x = 7.0, y = 8.0, width = 9.0, height = 10.0)
-        val doc = base.copy(layers = listOf(group, box("a", 10.0, 20.0, 30.0, 40.0, "g"), box("b", -5.0, 100.0, 20.0, 20.0, "g"), empty))
+        val doc = base.copy(
+            layers = listOf(group, box("a", 10.0, 20.0, 30.0, 40.0, "g"), box("b", -5.0, 100.0, 20.0, 20.0, "g"), empty)
+        )
         val fixed = normalise(doc, ctx).layers.filterIsInstance<GroupLayer>().associateBy { it.id }
-        assertEquals(listOf(-5.0, 20.0, 45.0, 100.0), fixed.getValue("g").let { listOf(it.x, it.y, it.width, it.height) })
+        assertEquals(
+            listOf(-5.0, 20.0, 45.0, 100.0),
+            fixed.getValue("g").let { listOf(it.x, it.y, it.width, it.height) }
+        )
         assertEquals(listOf(7.0, 8.0, 9.0, 10.0), fixed.getValue("e").let { listOf(it.x, it.y, it.width, it.height) })
     }
 
@@ -82,11 +94,17 @@ class RunHelpersTest {
     fun `a JPEG is flattened on white and a PNG keeps its transparency`() {
         val image = BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB)
         val jpeg = ImageIO.read(encodeJpeg(image).inputStream())
-        assertTrue(Color(jpeg.getRGB(2, 2)).let { it.red > 240 && it.green > 240 && it.blue > 240 }, "transparent became white")
+        assertTrue(
+            Color(jpeg.getRGB(2, 2)).let { it.red > 240 && it.green > 240 && it.blue > 240 },
+            "transparent became white"
+        )
         val png = ImageIO.read(encodePng(image).inputStream())
         assertEquals(0, png.getRGB(2, 2) ushr 24)
         assertNotEquals(encodePng(image).size, 0)
-        assertEquals("c_p_f_1080x1080_es-MX.png", exportFileName("c", DocKey("p", "f", "es-MX"), 1080, 1080, jpeg = false))
+        assertEquals(
+            "c_p_f_1080x1080_es-MX.png",
+            exportFileName("c", DocKey("p", "f", "es-MX"), 1080, 1080, jpeg = false)
+        )
         assertEquals("c_p_f_320x50_en.jpg", exportFileName("c", DocKey("p", "f", "en"), 320, 50, jpeg = true))
     }
 
@@ -104,7 +122,10 @@ class RunHelpersTest {
         assertEquals("9x16", ratioFolder(160, 600))
         assertEquals("1x1", ratioFolder(300, 250))
         assertEquals("16x9", ratioFolder(1200, 628))
-        assertEquals("p/1x1/c_p_f_1080x1080_en.png", exportRelativePath(DocKey("p", "f", "en"), 1080, 1080, "c_p_f_1080x1080_en.png"))
+        assertEquals(
+            "p/1x1/c_p_f_1080x1080_en.png",
+            exportRelativePath(DocKey("p", "f", "en"), 1080, 1080, "c_p_f_1080x1080_en.png")
+        )
     }
 
     @Test

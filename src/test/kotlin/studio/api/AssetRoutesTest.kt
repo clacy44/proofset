@@ -74,7 +74,11 @@ class AssetRoutesTest {
         val app = testApp(dir)
         application { studioModule(app) }
         val gif = "GIF89a".toByteArray() + ByteArray(40)
-        assertError(client.upload(gif, "party.gif", uploadMeta(), "image/gif"), HttpStatusCode.UnsupportedMediaType, "unsupported_media")
+        assertError(
+            client.upload(gif, "party.gif", uploadMeta(), "image/gif"),
+            HttpStatusCode.UnsupportedMediaType,
+            "unsupported_media"
+        )
         assertTrue(app.assets.all().isEmpty())
         assertFalse(Files.exists(app.workspace.root.resolve("assets")) && Files.list(app.workspace.root.resolve("assets")).use { it.findAny().isPresent })
     }
@@ -82,8 +86,26 @@ class AssetRoutesTest {
     @Test
     fun `SVG and WebP are refused with 415`() = testApplication {
         application { studioModule(testApp(dir)) }
-        assertError(client.upload("<svg xmlns='http://www.w3.org/2000/svg'/>".toByteArray(), "logo.svg", uploadMeta(), "image/svg+xml"), HttpStatusCode.UnsupportedMediaType, "unsupported_media")
-        assertError(client.upload("RIFF\u0000\u0000\u0000\u0000WEBPVP8 ".toByteArray(), "photo.webp", uploadMeta(), "image/webp"), HttpStatusCode.UnsupportedMediaType, "unsupported_media")
+        assertError(
+            client.upload(
+                "<svg xmlns='http://www.w3.org/2000/svg'/>".toByteArray(),
+                "logo.svg",
+                uploadMeta(),
+                "image/svg+xml"
+            ),
+            HttpStatusCode.UnsupportedMediaType,
+            "unsupported_media"
+        )
+        assertError(
+            client.upload(
+                "RIFF\u0000\u0000\u0000\u0000WEBPVP8 ".toByteArray(),
+                "photo.webp",
+                uploadMeta(),
+                "image/webp"
+            ),
+            HttpStatusCode.UnsupportedMediaType,
+            "unsupported_media"
+        )
     }
 
     @Test
@@ -91,7 +113,11 @@ class AssetRoutesTest {
         val app = testApp(dir)
         application { studioModule(app) }
         val big = pngBytes(8, 8).copyOf(30 * 1024 * 1024) // a valid PNG start padded to 30 MB
-        assertError(client.upload(big, "huge.png", uploadMeta(), "image/png"), HttpStatusCode.PayloadTooLarge, "too_large")
+        assertError(
+            client.upload(big, "huge.png", uploadMeta(), "image/png"),
+            HttpStatusCode.PayloadTooLarge,
+            "too_large"
+        )
         assertTrue(app.assets.all().isEmpty())
     }
 
@@ -100,7 +126,13 @@ class AssetRoutesTest {
         val thirtyMb = ByteArray(30 * 1024 * 1024)
         val e = kotlin.test.assertFailsWith<ApiException> { readLimited(io.ktor.utils.io.ByteReadChannel(thirtyMb), io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES) }
         assertEquals(HttpStatusCode.PayloadTooLarge, e.status)
-        assertEquals(25 * 1024 * 1024, readLimited(io.ktor.utils.io.ByteReadChannel(ByteArray(25 * 1024 * 1024)), io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES).size)
+        assertEquals(
+            25 * 1024 * 1024,
+            readLimited(
+                io.ktor.utils.io.ByteReadChannel(ByteArray(25 * 1024 * 1024)),
+                io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES
+            ).size
+        )
     }
 
     @Test
@@ -129,21 +161,33 @@ class AssetRoutesTest {
     @Test
     fun `text inside a file named png is refused with 415`() = testApplication {
         application { studioModule(testApp(dir)) }
-        assertError(client.upload("this is not a picture".toByteArray(), "fake.png", uploadMeta(), "image/png"), HttpStatusCode.UnsupportedMediaType, "unsupported_media")
+        assertError(
+            client.upload("this is not a picture".toByteArray(), "fake.png", uploadMeta(), "image/png"),
+            HttpStatusCode.UnsupportedMediaType,
+            "unsupported_media"
+        )
     }
 
     @Test
     fun `a PNG start with nothing after it is 422, not a crash`() = testApplication {
         application { studioModule(testApp(dir)) }
         val truncated = pngBytes(50, 50).copyOf(30)
-        assertError(client.upload(truncated, "cut.png", uploadMeta(), "image/png"), HttpStatusCode.UnprocessableEntity, "invalid")
+        assertError(
+            client.upload(truncated, "cut.png", uploadMeta(), "image/png"),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
     }
 
     @Test
     fun `a picture 10000 px wide is refused with 422 and the limit in the message`() = testApplication {
         val app = testApp(dir)
         application { studioModule(app) }
-        val error = assertError(client.upload(pngBytes(10000, 10), "wide.png", uploadMeta(), "image/png"), HttpStatusCode.UnprocessableEntity, "invalid")
+        val error = assertError(
+            client.upload(pngBytes(10000, 10), "wide.png", uploadMeta(), "image/png"),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertTrue(error["message"]!!.jsonPrimitive.content.contains("10000 x 10"))
         assertEquals(1, error["details"]!!.jsonObject["problems"]!!.jsonArray.size)
         assertTrue(app.assets.all().isEmpty())
@@ -153,17 +197,33 @@ class AssetRoutesTest {
     fun `more than 40 megapixels is refused with 422 though each side is within 8192`() = testApplication {
         application { studioModule(testApp(dir)) }
         val gray = pngBytes(8000, 5200, 0x808080, BufferedImage.TYPE_BYTE_GRAY) // 41.6 MP
-        assertError(client.upload(gray, "mega.png", uploadMeta(), "image/png"), HttpStatusCode.UnprocessableEntity, "invalid")
+        assertError(
+            client.upload(gray, "mega.png", uploadMeta(), "image/png"),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
     }
 
     @Test
     fun `an upload needs a meta field with a valid kind and a brand id, and is multipart`() = testApplication {
         application { studioModule(testApp(dir)) }
         val png = pngBytes(10, 10)
-        assertError(client.upload(png, "a.png", """{"brandId":"larkwell","kind":"selfie"}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.upload(png, "a.png", """{"brandId":"larkwell","kind":"selfie"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.upload(png, "a.png", """{"kind":"hero"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.upload(png, "a.png", """{"brandId":"Larkwell","kind":"hero"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.upload(png, "a.png", """{"brandId":"larkwell","kind":"hero","surprise":1}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.upload(png, "a.png", """{"brandId":"Larkwell","kind":"hero"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.upload(png, "a.png", """{"brandId":"larkwell","kind":"hero","surprise":1}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.postJson("/api/assets", "{}"), HttpStatusCode.BadRequest, "bad_request")
     }
 
@@ -194,7 +254,9 @@ class AssetRoutesTest {
         assertEquals(320, image.width)
         assertEquals(160, image.height)
         val small = client.uploadOk(pngBytes(100, 60), "small.png")
-        val smallImage = ImageIO.read(ByteArrayInputStream(client.get("/api/assets/${small.id}/thumbnail").bodyAsBytes()))
+        val smallImage = ImageIO.read(
+            ByteArrayInputStream(client.get("/api/assets/${small.id}/thumbnail").bodyAsBytes())
+        )
         assertEquals(100, smallImage.width, "a small picture is not enlarged")
     }
 
@@ -235,18 +297,40 @@ class AssetRoutesTest {
         assertError(client.get("/api/assets?brandId=Bad_Brand"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets?brandId=nul"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets"), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.get("/api/assets?brandId=larkwell&campaignId=..%2Fx"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.get("/api/assets?brandId=larkwell&campaignId=..%2Fx"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.get("/api/assets?brandId=larkwell&productId=A"), HttpStatusCode.BadRequest, "bad_request")
     }
 
     @Test
     fun `the library lists by brand with filters, search, sort and pages`() = testApplication {
         application { studioModule(testApp(dir)) }
-        val a = client.uploadOk(pngBytes(10, 10), "b.png", uploadMeta(kind = "hero", extra = ",'name':'Banana','tags':['fruit'],'productId':'alpha'"))
-        val b = client.uploadOk(pngBytes(10, 10), "a.png", uploadMeta(kind = "logo", extra = ",'name':'Apple','description':'red fruit'"))
-        val c = client.uploadOk(pngBytes(10, 10), "c.png", uploadMeta(kind = "hero", extra = ",'name':'Cherry','campaignId':'spring'"))
-        client.uploadOk(pngBytes(10, 10), "d.png", uploadMeta(brandId = "other", kind = "hero", extra = ",'name':'Date'"))
-        suspend fun names(query: String): List<String> = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=larkwell$query")).items.map { it.name }
+        val a = client.uploadOk(
+            pngBytes(10, 10),
+            "b.png",
+            uploadMeta(kind = "hero", extra = ",'name':'Banana','tags':['fruit'],'productId':'alpha'")
+        )
+        val b = client.uploadOk(
+            pngBytes(10, 10),
+            "a.png",
+            uploadMeta(kind = "logo", extra = ",'name':'Apple','description':'red fruit'")
+        )
+        val c = client.uploadOk(
+            pngBytes(10, 10),
+            "c.png",
+            uploadMeta(kind = "hero", extra = ",'name':'Cherry','campaignId':'spring'")
+        )
+        client.uploadOk(
+            pngBytes(10, 10),
+            "d.png",
+            uploadMeta(brandId = "other", kind = "hero", extra = ",'name':'Date'")
+        )
+        suspend fun names(query: String): List<String> = studioJson.decodeFromString<AssetPage>(
+            client.getText("/api/assets?brandId=larkwell$query")
+        ).items.map { it.name }
 
         assertEquals(setOf("Banana", "Apple", "Cherry"), names("").toSet())
         assertEquals(listOf("Apple", "Banana", "Cherry"), names("&sort=name"))
@@ -255,13 +339,20 @@ class AssetRoutesTest {
         assertEquals(listOf("Cherry"), names("&campaignId=spring"))
         assertEquals(listOf("Apple", "Banana"), names("&q=FRUIT&sort=name"))
         assertEquals(emptyList(), names("&q=zzz"))
-        val first = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=larkwell&sort=name&limit=2"))
+        val first = studioJson.decodeFromString<AssetPage>(
+            client.getText("/api/assets?brandId=larkwell&sort=name&limit=2")
+        )
         assertEquals(listOf("Apple", "Banana"), first.items.map { it.name })
-        val second = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=larkwell&sort=name&limit=2&cursor=${first.nextCursor}"))
+        val second = studioJson.decodeFromString<AssetPage>(
+            client.getText("/api/assets?brandId=larkwell&sort=name&limit=2&cursor=${first.nextCursor}")
+        )
         assertEquals(listOf("Cherry"), second.items.map { it.name })
         assertNull(second.nextCursor)
         // newest first by default
-        assertEquals(c.id, studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=larkwell")).items.first().id)
+        assertEquals(
+            c.id,
+            studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=larkwell")).items.first().id
+        )
 
         assertError(client.get("/api/assets?brandId=larkwell&limit=101"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets?brandId=larkwell&limit=0"), HttpStatusCode.BadRequest, "bad_request")
@@ -277,25 +368,42 @@ class AssetRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val generated = app.assets.all().first { it.provenance.pipelineKey?.startsWith("maple") == true }
-        app.assets.update(generated.copy(provenance = generated.provenance.copy(prompt = "a bottle of treacle syrup on a wooden table")))
+        app.assets.update(
+            generated.copy(
+                provenance = generated.provenance.copy(prompt = "a bottle of treacle syrup on a wooden table")
+            )
+        )
         val hits = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&q=TREACLE+syrup")).items
         assertEquals(listOf(generated.id), hits.map { it.id })
 
         assertEquals(HttpStatusCode.OK, client.post("/api/assets/${generated.id}/reject").status)
-        assertEquals(emptyList(), studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&q=treacle")).items)
-        val all = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&q=treacle&status=all")).items
+        assertEquals(
+            emptyList(),
+            studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&q=treacle")).items
+        )
+        val all = studioJson
+            .decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&q=treacle&status=all"))
+            .items
         assertEquals(listOf(AssetStatus.REJECTED), all.map { it.status })
-        val rejected = studioJson.decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&status=rejected")).items
+        val rejected = studioJson
+            .decodeFromString<AssetPage>(client.getText("/api/assets?brandId=migasol&status=rejected"))
+            .items
         assertEquals(listOf(generated.id), rejected.map { it.id })
     }
 
     @Test
     fun `patch changes only what it names and an empty product or campaign clears it`() = testApplication {
         application { studioModule(testApp(dir)) }
-        val asset = client.uploadOk(pngBytes(10, 10), "a.png", uploadMeta(extra = ",'productId':'alpha','campaignId':'spring','tags':['x']"))
+        val asset = client.uploadOk(
+            pngBytes(10, 10),
+            "a.png",
+            uploadMeta(extra = ",'productId':'alpha','campaignId':'spring','tags':['x']")
+        )
         val patched = studioJson.decodeFromString<Asset>(client.patch("/api/assets/${asset.id}") {
             contentType(ContentType.Application.Json)
-            setBody("""{"name":"  New name ","kind":"packshot","tags":["b","a","b"],"description":"d","productId":""}""")
+            setBody(
+                """{"name":"  New name ","kind":"packshot","tags":["b","a","b"],"description":"d","productId":""}"""
+            )
         }.bodyAsText())
         assertEquals("New name", patched.name)
         assertEquals(AssetKind.PACKSHOT, patched.kind)
@@ -340,7 +448,10 @@ class AssetRoutesTest {
         assertEquals("campaignHero", dependents[0].type)
         assertEquals("summer-refresh", dependents[0].campaignId)
         assertTrue(Files.isDirectory(app.workspace.root.resolve("assets/$hero")))
-        assertEquals(dependents, studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/$hero/usage")))
+        assertEquals(
+            dependents,
+            studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/$hero/usage"))
+        )
     }
 
     @Test
@@ -354,11 +465,16 @@ class AssetRoutesTest {
         assertError(client.delete("/api/assets/$logo"), HttpStatusCode.Conflict, "asset_in_use")
 
         val pack = app.campaigns.require("migasol-golden-mornings").media.getValue("hot-cake-mix")
-        val packDeps = studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${pack.heroAssetId}/usage"))
+        val packDeps = studioJson.decodeFromString<List<Dependent>>(
+            client.getText("/api/assets/${pack.heroAssetId}/usage")
+        )
         assertEquals(setOf("campaignHero", "campaignReference"), packDeps.map { it.type }.toSet())
 
         val loose = client.uploadOk(pngBytes(10, 10), "loose.png")
-        assertEquals(emptyList(), studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${loose.id}/usage")))
+        assertEquals(
+            emptyList(),
+            studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${loose.id}/usage"))
+        )
         val key = DocKey("citrus-sparkling-water", "social-square", "en")
         val document = documentReferencing(loose.id)
         app.documents.write("summer-refresh", key, document)
@@ -392,7 +508,11 @@ class AssetRoutesTest {
         assertEquals("social-square", creative.formatId)
         assertEquals(app.formats.all().first { it.id == "social-square" }.name, creative.formatName)
         assertEquals("en", creative.locale)
-        assertEquals(DocKey(creative.productId!!, creative.formatId!!, creative.locale!!).toString(), creative.key, "the key is the three fields joined")
+        assertEquals(
+            DocKey(creative.productId!!, creative.formatId!!, creative.locale!!).toString(),
+            creative.key,
+            "the key is the three fields joined"
+        )
         assertEquals(productName, creative.productName)
         assertEquals(summer.name, creative.campaignName)
         // Every row of the 409 is the row of the usage route.
@@ -401,7 +521,9 @@ class AssetRoutesTest {
 
         // A reference photo of a product is its own role.
         val pack = app.campaigns.require("migasol-golden-mornings").media.getValue("hot-cake-mix")
-        val packRows = studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${pack.referenceAssetId}/usage"))
+        val packRows = studioJson.decodeFromString<List<Dependent>>(
+            client.getText("/api/assets/${pack.referenceAssetId}/usage")
+        )
         assertEquals(UsageRole.REFERENCE, packRows.first { it.type == "campaignReference" }.role)
 
         // A brand's logo says which brand, by name; its reference photos are role other.
@@ -412,7 +534,11 @@ class AssetRoutesTest {
         assertNull(logoRow.campaignId)
         val reference = client.uploadOk(pngBytes(10, 10), "pack.png")
         val meta = app.brands.readMeta("larkwell")!!
-        app.brands.write("larkwell", app.brands.readBrand("larkwell")!!, meta.copy(packagingReferences = listOf(reference.id)))
+        app.brands.write(
+            "larkwell",
+            app.brands.readBrand("larkwell")!!,
+            meta.copy(packagingReferences = listOf(reference.id))
+        )
         val brandRef = studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${reference.id}/usage")).single()
         assertEquals("brandReference" to UsageRole.OTHER, brandRef.type to brandRef.role)
         assertEquals(meta.name, brandRef.brandName)
@@ -427,7 +553,9 @@ class AssetRoutesTest {
         val loose = client.uploadOk(pngBytes(10, 10), "loose.png")
         // A creative of a size that is not in the list any more, of a product that has left the brief.
         app.documents.write(summer.id, DocKey(productId, "custom-gone", "en"), documentReferencing(loose.id))
-        app.campaigns.write(summer.copy(brief = summer.brief.copy(products = summer.brief.products.filter { it.id != productId })))
+        app.campaigns.write(
+            summer.copy(brief = summer.brief.copy(products = summer.brief.products.filter { it.id != productId }))
+        )
         val row = studioJson.decodeFromString<List<Dependent>>(client.getText("/api/assets/${loose.id}/usage")).single()
         assertEquals(UsageRole.CREATIVE, row.role)
         assertEquals(productId, row.productId)
@@ -458,7 +586,7 @@ class AssetRoutesTest {
         val saved = mutableListOf<Pair<Campaign?, Campaign>>()
         app.hooks.campaignSaved = { before, after -> saved += before to after }
         val candidate = studioJson.decodeFromString<Asset>(
-            client.upload(pngBytes(10, 10), "new-hero.png", uploadMeta(extra = ",'name':'Candidate'")).bodyAsText(),
+            client.upload(pngBytes(10, 10), "new-hero.png", uploadMeta(extra = ",'name':'Candidate'")).bodyAsText()
         )
         app.assets.update(app.assets.require(candidate.id).copy(status = AssetStatus.CANDIDATE))
 
@@ -466,7 +594,10 @@ class AssetRoutesTest {
         assertEquals(AssetStatus.ACTIVE, plain.status)
         assertTrue(saved.isEmpty())
 
-        val response = client.postJson("/api/assets/${candidate.id}/accept", """{"campaignId":"summer-refresh","useAsHeroFor":"citrus-sparkling-water"}""")
+        val response = client.postJson(
+            "/api/assets/${candidate.id}/accept",
+            """{"campaignId":"summer-refresh","useAsHeroFor":"citrus-sparkling-water"}"""
+        )
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         val campaign = app.campaigns.require("summer-refresh")
         assertEquals(candidate.id, campaign.media.getValue("citrus-sparkling-water").heroAssetId)
@@ -475,11 +606,37 @@ class AssetRoutesTest {
         assertEquals(0L, saved[0].first!!.revision)
         assertEquals(candidate.id, saved[0].second.media.getValue("citrus-sparkling-water").heroAssetId)
 
-        assertError(client.postJson("/api/assets/${candidate.id}/accept", """{"campaignId":"summer-refresh","useAsHeroFor":"nope"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/assets/${candidate.id}/accept", """{"useAsHeroFor":"citrus-sparkling-water"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/assets/${candidate.id}/accept", """{"campaignId":"migasol-golden-mornings","useAsHeroFor":"hot-cake-mix"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/assets/${candidate.id}/accept", """{"campaignId":"ghost","useAsHeroFor":"x"}"""), HttpStatusCode.NotFound, "not_found")
-        assertError(client.postJson("/api/assets/${candidate.id}/accept", """{"surprise":true}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson(
+                "/api/assets/${candidate.id}/accept",
+                """{"campaignId":"summer-refresh","useAsHeroFor":"nope"}"""
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/assets/${candidate.id}/accept", """{"useAsHeroFor":"citrus-sparkling-water"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson(
+                "/api/assets/${candidate.id}/accept",
+                """{"campaignId":"migasol-golden-mornings","useAsHeroFor":"hot-cake-mix"}"""
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/assets/${candidate.id}/accept", """{"campaignId":"ghost","useAsHeroFor":"x"}"""),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.postJson("/api/assets/${candidate.id}/accept", """{"surprise":true}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
     @Test

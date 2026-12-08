@@ -23,25 +23,33 @@ internal class FontCase(
 private fun withFonts(base: BrandTokens, display: FontRef, text: FontRef) =
     BrandTokens(base.colors, display, text, base.logos, base.logoAspects, base.revision)
 
-/** The derived default (Inter SemiBold as family "brand", exactly as FontRegistry.registerBrandFont does) and each bundled family at its heaviest weight, alone. */
+/**
+ * The derived default (Inter SemiBold as family "brand", exactly as FontRegistry.registerBrandFont does) and each
+ * bundled family at its heaviest weight, alone.
+ */
 internal val guaranteeFontCases: List<FontCase> by lazy {
     val bundled = bundledFonts()
     val heaviest = bundled.brandFamilies().filter { it.source == "bundled" }.map { it.family to it.weights.max() }
     check(heaviest.size >= 4) { "expected the four bundled families, found $heaviest" }
     val derived = FontCase("derived default (Inter 600)", DerivedFont(migasol).fonts) { brand -> DerivedFont(brand).tokens }
-    // Every family at its lightest and at its heaviest weight for both faces, with all of its weights registered, so that the
-    // weight a brand names is shifted onto the template's weights and snapped to what the family has (the engine fits what it writes).
+    // Every family at its lightest and at its heaviest weight for both faces, with all of its weights registered, so
+    // that the weight a brand names is shifted onto the template's weights and snapped to what the family has (the
+    // engine fits what it writes).
     val pairings = typographyPairings.map { pairing -> FontCase("typography ${pairing.name}", exampleFonts) { brand -> brand.under(pairing) } }
     listOf(derived) + pairings + heaviest.map { (family, weight) ->
         val face = bundled.resolve(FontRef(family, weight), migasol.tokens)
         check(!face.fallback) { "bundled font $family $weight is missing" }
-        // Only the heaviest face is registered, so every slot of every template is set in it whatever weight it asks for.
+        // Only the heaviest face is registered, so every slot of every template is set in it whatever weight it asks
+        // for.
         val registry = FontRegistry().also { it.register(family, weight, false, face.font, "bundled") }
         FontCase("$family $weight", registry) { brand -> withFonts(brand.tokens, FontRef(family, weight), FontRef(family, weight)) }
     }
 }
 
-/** [guaranteed]: a failure fails the test; otherwise it is only listed, because the copy is wider than the smallest formats can hold. */
+/**
+ * [guaranteed]: a failure fails the test; otherwise it is only listed, because the copy is wider than the smallest
+ * formats can hold.
+ */
 internal class CopyCase(
     val name: String,
     val guaranteed: Boolean,
@@ -50,10 +58,12 @@ internal class CopyCase(
 
 internal val guaranteeCopyCases = listOf(
     CopyCase("example copy", true) { brand, product, locale -> brand.content(product, locale) },
-    // The limits of the interface: headline 40, subheadline 80, button label 18 characters, in the widest letters of ordinary words.
+    // The limits of the interface: headline 40, subheadline 80, button label 18 characters, in the widest letters of
+    // ordinary words.
     CopyCase("limit copy", true) { brand, product, locale -> limitCopy(brand.content(product, locale), capitals = true) },
-    // The same limits in nothing but capital M and W: wider than a 120 px column can show at the 8 px floor, so listed, not asserted.
-    CopyCase("limit copy in capital M and W", false) { brand, product, locale -> limitCopy(brand.content(product, locale), capitals = false) },
+    // The same limits in nothing but capital M and W: wider than a 120 px column can show at the 8 px floor, so listed,
+    // not asserted.
+    CopyCase("limit copy in capital M and W", false) { brand, product, locale -> limitCopy(brand.content(product, locale), capitals = false) }
 )
 
 /** What one run of the guarantee found; every list holds sentences that begin with where the build was. */
@@ -64,13 +74,13 @@ internal class GuaranteeRun(
     val notGuaranteed: List<String>,
     val problems: List<String>,
     val squeezed: List<String>,
-    val dropped: List<String>,
+    val dropped: List<String>
 )
 
 /**
- * Builds every one of [templates] at every one of [formats] under every font case and copy case, for both example brands and
- * both locales, and measures what comes out. [overlapCases] names the copy cases whose documents must also keep their copy apart
- * (OverlapRules.kt); none, for the run the built-in templates have always had.
+ * Builds every one of [templates] at every one of [formats] under every font case and copy case, for both example
+ * brands and both locales, and measures what comes out. [overlapCases] names the copy cases whose documents must also
+ * keep their copy apart (OverlapRules.kt); none, for the run the built-in templates have always had.
  */
 internal fun runGuarantee(
     templates: List<Template>,

@@ -30,7 +30,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
-/** A job whose candidate carries a design system, answered by a scripted writer: the system's signature is checked, repaired, and a copy of its plan is no new design. */
+/**
+ * A job whose candidate carries a design system, answered by a scripted writer: the system's signature is checked,
+ * repaired, and a copy of its plan is no new design.
+ */
 @Tag("slow")
 class SystemReplayTest {
     @TempDir
@@ -46,9 +49,10 @@ class SystemReplayTest {
     private val devicesMissing = everyShape(flash.copy(name = "Script Without Marks")) { it.copy(panels = it.panels.filter { panel -> panel.shape.name != "BRUSH" && panel.shape.name != "BAND_UP" }) }
 
     /**
-     * The system's plan adapted a little, as the model is asked to: the strokes lighter, in every shape. Everything else is read from the system file as it is, so that the file passes the picture
-     * rules on its own (SystemPicturesTest) and this adaptation differs from it only in the strokes' opacity: it is no copy of the file (the digest differs), and every device, the type set and the
-     * colours are the system's.
+     * The system's plan adapted a little, as the model is asked to: the strokes lighter, in every shape. Everything
+     * else is read from the system file as it is, so that the file passes the picture rules on its own
+     * (SystemPicturesTest) and this adaptation differs from it only in the strokes' opacity: it is no copy of the file
+     * (the digest differs), and every device, the type set and the colours are the system's.
      */
     private val adapted = flash.copy(name = "Script Adapted").let { base ->
         everyShape(base) { layout -> layout.copy(panels = layout.panels.map { if (it.shape.name == "BRUSH") it.copy(opacity = 80) else it }) }
@@ -58,7 +62,10 @@ class SystemReplayTest {
 
     private fun replyFor(plan: LayoutPlan) = modelReply(encodePlan(plan))
 
-    /** Candidate 1 (an arch) is answered with the recorded good arch; candidate 2 (the diagonal that carries the script system) with [first] and then, for the repair, [second]. */
+    /**
+     * Candidate 1 (an arch) is answered with the recorded good arch; candidate 2 (the diagonal that carries the script
+     * system) with [first] and then, for the repair, [second].
+     */
     private fun scripted(first: LayoutPlan, second: LayoutPlan) = ScriptedGemini { _, input, _ ->
         when {
             candidateOf(input) == 1 -> goodAnswerFor(input)
@@ -79,9 +86,23 @@ class SystemReplayTest {
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
 
         val started = job.events("candidateStarted")
-        assertEquals(listOf(null, "flash-script"), started.sortedBy { it.number("index") }.map { it.data!!["system"]?.jsonPrimitive?.content }, "only the diagonal candidate is told as a system")
-        assertEquals("flash-script-2", started.single { it.number("index") == 2 }.data!!.getValue("concept").jsonPrimitive.content, "the system and the position")
-        assertTrue(started.single { it.number("index") == 2 }.message.startsWith("Layout 2 is the flash-script system on a diagonal design with the words on accent."), started.toString())
+        assertEquals(
+            listOf(null, "flash-script"),
+            started.sortedBy { it.number("index") }.map { it.data!!["system"]?.jsonPrimitive?.content },
+            "only the diagonal candidate is told as a system"
+        )
+        assertEquals(
+            "flash-script-2",
+            started.single { it.number("index") == 2 }.data!!.getValue("concept").jsonPrimitive.content,
+            "the system and the position"
+        )
+        assertTrue(
+            started
+                .single { it.number("index") == 2 }
+                .message
+                .startsWith("Layout 2 is the flash-script system on a diagonal design with the words on accent."),
+            started.toString()
+        )
 
         val signature = "system flash-script: this candidate is the \"flash-script\" system and the answer is missing its devices; use 1 of bandUp, brush in square, portrait and landscape, as in the system's plan."
         assertEquals(1, job.refusals().size, job.refusals().joinToString("\n") { it.data.toString() })
@@ -89,7 +110,10 @@ class SystemReplayTest {
         assertTrue(signature in refusal.problems(), refusal.problems().toString())
         val inputs = scripted.inputs.filter { candidateOf(it) == 2 }
         assertEquals(2, inputs.size)
-        assertTrue("system: \"flash-script\" (" in inputs[0] && "The studio's \"flash-script\" system, as a plan" in inputs[0], inputs[0])
+        assertTrue(
+            "system: \"flash-script\" (" in inputs[0] && "The studio's \"flash-script\" system, as a plan" in inputs[0],
+            inputs[0]
+        )
         assertTrue("1. $signature" in inputs[1] || signature in inputs[1], "the repair carries the sentence")
 
         val saved = job.events("layoutSaved").map { it.data!!.getValue("layoutId").jsonPrimitive.content }
@@ -98,12 +122,19 @@ class SystemReplayTest {
         val diagonal = made.single { it.type == PlanType.DIAGONAL }
         assertEquals(TypeSet.SCRIPT, diagonal.typeSet)
         assertNotEquals(flash.layouts, diagonal.layouts, "it is an adaptation, not the system's plan")
-        assertEquals(flash.layouts.landscape.panels.map { it.shape }, diagonal.layouts.landscape.panels.map { it.shape }, "the devices are the system's")
+        assertEquals(
+            flash.layouts.landscape.panels.map { it.shape },
+            diagonal.layouts.landscape.panels.map { it.shape },
+            "the devices are the system's"
+        )
     }
 
     @Test
     fun `a verbatim copy of the system plan is refused as the same design, whatever its name, and the adapted plan is then saved`() = testApplication {
-        val scripted = scripted(flash.copy(name = "Flash Script Again", idea = "Another idea of the same plan."), adapted)
+        val scripted = scripted(
+            flash.copy(name = "Flash Script Again", idea = "Another idea of the same plan."),
+            adapted
+        )
         val app = layoutApp(dir, scripted, designSystems = systemPlanIds)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":2}"))
@@ -135,6 +166,9 @@ class SystemReplayTest {
         val context = runBlocking { app.layoutContext(GOLDEN) }
         val look = runBlocking { app.designLook(context, send = false) }
         assertEquals(PictureKind.PACK_SHOT, look.kind)
-        assertEquals(listOf(null, "flash-script"), conceptsFor(2, look.kind, context.proof.tokens, 0, TypeSet.entries, systemSpecs).map { it.system })
+        assertEquals(
+            listOf(null, "flash-script"),
+            conceptsFor(2, look.kind, context.proof.tokens, 0, TypeSet.entries, systemSpecs).map { it.system }
+        )
     }
 }

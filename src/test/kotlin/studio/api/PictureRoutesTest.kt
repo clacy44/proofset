@@ -66,13 +66,19 @@ class PictureRoutesTest {
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val made = studioJson.decodeFromString(Asset.serializer(), response.bodyAsText())
         assertEquals(AssetKind.CUTOUT, made.kind); assertEquals(AssetStatus.ACTIVE, made.status)
-        assertEquals(source.brandId, made.brandId); assertEquals(source.campaignId, made.campaignId); assertEquals(source.productId, made.productId)
+        assertEquals(source.brandId, made.brandId); assertEquals(source.campaignId, made.campaignId); assertEquals(
+            source.productId,
+            made.productId
+        )
         assertEquals("${source.name} cut-out", made.name)
         assertEquals("image/png", made.file.mediaType); assertTrue(made.file.hasAlpha)
         val facts = assertNotNull(made.cutout)
         assertEquals(1254, facts.canvasWidth); assertEquals(1254, facts.canvasHeight)
         assertEquals(made.file.width, decode(app.assets.readOriginal(made)).width)
-        assertEquals(AssetOrigin.DERIVED, made.provenance.origin); assertEquals(listOf(source.id), made.provenance.derivedFrom)
+        assertEquals(AssetOrigin.DERIVED, made.provenance.origin); assertEquals(
+            listOf(source.id),
+            made.provenance.derivedFrom
+        )
         assertEquals("Background removed from \"${source.name}\".", made.provenance.note)
         assertTrue(before.contentEquals(app.assets.readOriginal(source)), "the source file is never changed")
         assertNull(app.assets.require(source.id).cutout)
@@ -83,16 +89,34 @@ class PictureRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val given = Provenance(
-            origin = AssetOrigin.GENERATED, derivedFrom = listOf("ast_aaaaaaaaaaaa"), provider = "gemini", model = "fake-model", prompt = "the full prompt", creativePrompt = "the creative part",
-            shape = "1:1", placeholder = false, createdAt = "2026-01-01T00:00:00Z",
+            origin = AssetOrigin.GENERATED,
+            derivedFrom = listOf("ast_aaaaaaaaaaaa"),
+            provider = "gemini",
+            model = "fake-model",
+            prompt = "the full prompt",
+            creativePrompt = "the creative part",
+            shape = "1:1",
+            placeholder = false,
+            createdAt = "2026-01-01T00:00:00Z"
         )
         val source = app.assets.create(
-            AssetDraft("A block", AssetKind.HERO, "migasol", GOLDEN, packShot, fileName = "block.png"), inspectImage(blockPicture()), given,
+            AssetDraft("A block", AssetKind.HERO, "migasol", GOLDEN, packShot, fileName = "block.png"),
+            inspectImage(blockPicture()),
+            given
         )
-        val made = studioJson.decodeFromString(Asset.serializer(), client.post("/api/assets/${source.id}/cutout").bodyAsText())
+        val made = studioJson.decodeFromString(
+            Asset.serializer(),
+            client.post("/api/assets/${source.id}/cutout").bodyAsText()
+        )
         val p = made.provenance
-        assertEquals(AssetOrigin.GENERATED, p.origin); assertEquals("gemini", p.provider); assertEquals("fake-model", p.model)
-        assertEquals("the full prompt", p.prompt); assertEquals("the creative part", p.creativePrompt); assertEquals("1:1", p.shape)
+        assertEquals(AssetOrigin.GENERATED, p.origin); assertEquals("gemini", p.provider); assertEquals(
+            "fake-model",
+            p.model
+        )
+        assertEquals("the full prompt", p.prompt); assertEquals("the creative part", p.creativePrompt); assertEquals(
+            "1:1",
+            p.shape
+        )
         assertEquals(given.derivedFrom, p.derivedFrom); assertEquals(false, p.placeholder)
         assertNotNull(made.cutout, "the cut-out has facts")
     }
@@ -104,7 +128,11 @@ class PictureRoutesTest {
         assertError(client.post("/api/assets/ast_aaaaaaaaaaaa/cutout"), HttpStatusCode.NotFound, "not_found")
         val scene = app.assets.all().first { it.productId == "citrus-sparkling-water" }
         val assetsBefore = app.assets.all().size
-        val error = assertError(client.post("/api/assets/${scene.id}/cutout"), HttpStatusCode.UnprocessableEntity, "cannot_cut_out")
+        val error = assertError(
+            client.post("/api/assets/${scene.id}/cutout"),
+            HttpStatusCode.UnprocessableEntity,
+            "cannot_cut_out"
+        )
         assertEquals(NOT_PLAIN, error.getValue("message").jsonPrimitive.content)
         assertEquals(assetsBefore, app.assets.all().size, "a refused picture makes no asset")
     }
@@ -140,7 +168,10 @@ class PictureRoutesTest {
         assertEquals(listOf(hero.id), product.provenance.derivedFrom); assertEquals(listOf(hero.id), backdrop.provenance.derivedFrom)
         assertEquals(AssetOrigin.DERIVED, backdrop.provenance.origin)
         assertTrue(before.contentEquals(app.assets.readOriginal(hero)), "the photograph is never changed")
-        assertEquals(1, seen.size); assertEquals(campaign.revision, seen.single().first!!.revision); assertEquals(saved.revision, seen.single().second.revision)
+        assertEquals(1, seen.size); assertEquals(campaign.revision, seen.single().first!!.revision); assertEquals(
+            saved.revision,
+            seen.single().second.revision
+        )
     }
 
     @Test
@@ -150,20 +181,39 @@ class PictureRoutesTest {
         val path = "/api/campaigns/$GOLDEN/products/$packShot/separate"
         val seeded = app.campaigns.require(GOLDEN)
         val again = assertError(client.post(path), HttpStatusCode.Conflict, "already_separate")
-        assertEquals("This product is already shown as a product and a backdrop.", again.getValue("message").jsonPrimitive.content)
+        assertEquals(
+            "This product is already shown as a product and a backdrop.",
+            again.getValue("message").jsonPrimitive.content
+        )
 
-        assertError(client.post("/api/campaigns/$GOLDEN/products/no-such-product/separate"), HttpStatusCode.NotFound, "not_found")
-        assertError(client.post("/api/campaigns/no-such-campaign/products/$packShot/separate"), HttpStatusCode.NotFound, "not_found")
+        assertError(
+            client.post("/api/campaigns/$GOLDEN/products/no-such-product/separate"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.post("/api/campaigns/no-such-campaign/products/$packShot/separate"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
 
         val c = app.campaigns.require(GOLDEN)
         assertEquals(seeded, c, "the refused separations changed nothing")
         app.campaigns.write(c.copy(media = c.media + ("maple-style-syrup" to ProductMedia())))
-        val none = assertError(client.post("/api/campaigns/$GOLDEN/products/maple-style-syrup/separate"), HttpStatusCode.Conflict, "no_hero")
+        val none = assertError(
+            client.post("/api/campaigns/$GOLDEN/products/maple-style-syrup/separate"),
+            HttpStatusCode.Conflict,
+            "no_hero"
+        )
         assertEquals("This product has no photograph to separate yet.", none.getValue("message").jsonPrimitive.content)
 
         val larkwell = app.campaigns.require("summer-refresh")
         val assetsBefore = app.assets.all().size
-        val refused = assertError(client.post("/api/campaigns/summer-refresh/products/citrus-sparkling-water/separate"), HttpStatusCode.UnprocessableEntity, "cannot_cut_out")
+        val refused = assertError(
+            client.post("/api/campaigns/summer-refresh/products/citrus-sparkling-water/separate"),
+            HttpStatusCode.UnprocessableEntity,
+            "cannot_cut_out"
+        )
         assertEquals(NOT_PLAIN, refused.getValue("message").jsonPrimitive.content)
         assertEquals(larkwell, app.campaigns.require("summer-refresh"), "a refused separation changes nothing")
         assertEquals(assetsBefore, app.assets.all().size, "and makes no asset")

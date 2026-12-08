@@ -66,9 +66,10 @@ class RenderService(private val app: StudioApp) {
     /** The saved creative at [scale], or 304-style "no body" when [ifNoneMatch] already names this revision. */
     suspend fun documentPng(campaignId: String, key: DocKey, scale: Double, ifNoneMatch: String?): DocumentPng = app.computing(campaignId) {
         val c = app.campaigns.require(campaignId)
-        // The document and the hash of its bytes come from one read, and the kit is taken once: the picture is drawn from these and the
-        // validator says exactly these. A creative deleted and built again with other words is at revision 1 once more, and a kit made again
-        // under the same id is at revision 0 once more, so the revision numbers alone would name two different pictures.
+        // The document and the hash of its bytes come from one read, and the kit is taken once: the picture is drawn
+        // from these and the validator says exactly these. A creative deleted and built again with other words is at
+        // revision 1 once more, and a kit made again under the same id is at revision 0 once more, so the revision
+        // numbers alone would name two different pictures.
         val (doc, stamp) = app.documentService.readStamped(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
         val brand = app.renderContexts.forBrand(c.brandId)
         val etag = pictureEtag(doc.revision, stamp.sha256, brand.stamp, scale)
@@ -81,14 +82,17 @@ class RenderService(private val app: StudioApp) {
     }
 
     /** G.4: the creative at export size from the saved revision; the file name and the bytes. */
-    suspend fun download(campaignId: String, key: DocKey, jpeg: Boolean): Pair<String, ByteArray> = app.computing(campaignId) {
+    suspend fun download(campaignId: String, key: DocKey, jpeg: Boolean): Pair<String, ByteArray> = app.computing(
+        campaignId
+    ) {
         val c = app.campaigns.require(campaignId)
         exportCreative(c, key, app.documentService.requireDocument(campaignId, key), jpeg)
     }
 
     /**
-     * G.4: [doc] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened on white as a JPEG at
-     * 0.92; the file name and the bytes. A transparent PNG stays transparent only where the document draws no background.
+     * G.4: [doc] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened on
+     * white as a JPEG at 0.92; the file name and the bytes. A transparent PNG stays transparent only where the document
+     * draws no background.
      */
     fun exportCreative(
         c: Campaign,
@@ -102,11 +106,18 @@ class RenderService(private val app: StudioApp) {
         return exportFileName(c.id, key, doc.artboard.width, doc.artboard.height, jpeg) to bytes
     }
 
-    /** "Compare layouts": what the creative would look like built now (and with [templateId] when given), saved or not. */
-    suspend fun preview(campaignId: String, key: DocKey, templateId: String?, scale: Double): ByteArray = app.computing(campaignId) {
+    /**
+     * "Compare layouts": what the creative would look like built now (and with [templateId] when given), saved or not.
+     */
+    suspend fun preview(campaignId: String, key: DocKey, templateId: String?, scale: Double): ByteArray = app.computing(
+        campaignId
+    ) {
         val c = app.campaigns.require(campaignId)
         val issues = briefIssues(c)
-        if (issues.isNotEmpty()) throw invalid("The creative brief is not complete, so nothing can be laid out yet.", issues)
+        if (issues.isNotEmpty()) throw invalid(
+            "The creative brief is not complete, so nothing can be laid out yet.",
+            issues
+        )
         templateId?.let { app.templateChosenFor(c, it, allowCandidate = true) }
         val current = app.documentService.readDocument(campaignId, key)
         val result = when {
@@ -135,8 +146,8 @@ class RenderService(private val app: StudioApp) {
     }
 
     /**
-     * D.4: one layer, as the client has it, drawn alone on transparent. A group has no picture (null). The layer is checked as it
-     * would be inside a document, so a bad colour is a 422 and never an exception from the renderer.
+     * D.4: one layer, as the client has it, drawn alone on transparent. A group has no picture (null). The layer is
+     * checked as it would be inside a document, so a bad colour is a 422 and never an exception from the renderer.
      */
     suspend fun sprite(campaignId: String, request: RenderLayerRequest): SpriteAnswer? = app.computing(campaignId) {
         val started = System.nanoTime()
@@ -160,20 +171,30 @@ class RenderService(private val app: StudioApp) {
     }
 
     private fun checkLayerAlone(layer: Layer, request: RenderLayerRequest) {
-        // A member of a group is checked beside a stand-in for the group, because a groupId must name a group of the document.
+        // A member of a group is checked beside a stand-in for the group, because a groupId must name a group of the
+        // document.
         val stand = layer.groupId?.let { GroupLayer(id = it, name = it, x = 0.0, y = 0.0, width = 1.0, height = 1.0) }
-        val problems = validateDocument(CreativeDocument(artboard = request.artboard, layers = listOfNotNull(stand, layer)))
+        val problems = validateDocument(
+            CreativeDocument(artboard = request.artboard, layers = listOfNotNull(stand, layer))
+        )
         if (problems.isNotEmpty()) throw invalid("This layer cannot be drawn.", problems)
     }
 
     private fun requireSize(width: Double, height: Double) {
-        if (ceil(width).toLong() * ceil(height).toLong() > MAX_OUTPUT_PIXELS) throw tooLarge("That picture would be more than 16 megapixels.")
+        if (ceil(width).toLong() * ceil(height).toLong() > MAX_OUTPUT_PIXELS) throw tooLarge(
+            "That picture would be more than 16 megapixels."
+        )
     }
 
     private fun spriteKey(r: RenderLayerRequest, brandId: String, brand: BrandStamp): String {
         val text = listOf(
-            documentJson.encodeToString(Layer.serializer(), r.layer), documentJson.encodeToString(Artboard.serializer(), r.artboard),
-            scaleText(r.scale), r.locale, brandId, brand.instance, brand.revision.toString(),
+            documentJson.encodeToString(Layer.serializer(), r.layer),
+            documentJson.encodeToString(Artboard.serializer(), r.artboard),
+            scaleText(r.scale),
+            r.locale,
+            brandId,
+            brand.instance,
+            brand.revision.toString()
         ).joinToString("\u0000")
         return sha256Hex(text.toByteArray())
     }
@@ -182,8 +203,9 @@ class RenderService(private val app: StudioApp) {
 private fun elapsedMs(startedNanos: Long) = (System.nanoTime() - startedNanos) / 1_000_000
 
 /**
- * The ETag (and the cache key) of a saved creative's picture: the document's revision and the hash of its saved bytes, the brand kit's
- * instance and revision, and the scale. Each of the first four can come back to a value it had before, and then means other content.
+ * The ETag (and the cache key) of a saved creative's picture: the document's revision and the hash of its saved bytes,
+ * the brand kit's instance and revision, and the scale. Each of the first four can come back to a value it had before,
+ * and then means other content.
  */
 internal fun pictureEtag(revision: Long, documentHash: String, brand: BrandStamp, scale: Double): String =
     "\"$revision-${documentHash.take(12)}-${brand.instance.replace("-", "").take(12)}-${brand.revision}-${scaleText(scale)}\""
@@ -198,12 +220,18 @@ internal fun matches(header: String, etag: String): Boolean =
 private fun round(v: Double) = (v * 1000.0).roundToLong() / 1000.0
 private fun round(b: Box) = Box(round(b.x), round(b.y), round(b.width), round(b.height))
 
-/** The metrics for the header: base64url (no padding) of their JSON, numbers to three decimals to keep the header short (a long text has many baselines). */
+/**
+ * The metrics for the header: base64url (no padding) of their JSON, numbers to three decimals to keep the header short
+ * (a long text has many baselines).
+ */
 fun metricsHeader(m: LayerMetrics): String {
     val t = m.text
     val rounded = m.copy(
         bounds = round(m.bounds), sprite = m.sprite,
-        text = t?.let { TextMetrics(round(it.fontSize), it.lines, round(it.contentHeight), it.baselines.map(::round), it.lineWidths.map(::round), it.overflow, it.missingGlyphs, it.fontFallback) },
+        text = t?.let { TextMetrics(round(it.fontSize), it.lines, round(it.contentHeight), it.baselines.map(::round), it.lineWidths.map(::round), it.overflow, it.missingGlyphs, it.fontFallback) }
     )
-    return Base64.getUrlEncoder().withoutPadding().encodeToString(studioJson.encodeToString(LayerMetrics.serializer(), rounded).toByteArray())
+    return Base64
+        .getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(studioJson.encodeToString(LayerMetrics.serializer(), rounded).toByteArray())
 }

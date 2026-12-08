@@ -15,7 +15,7 @@ private const val SPANISH = "Aquí empiezan las buenas mañanas"
 
 class FontsTest {
     private val manifest = Json.parseToJsonElement(
-        FontsTest::class.java.getResourceAsStream("/fonts/fonts.json")!!.readBytes().decodeToString(),
+        FontsTest::class.java.getResourceAsStream("/fonts/fonts.json")!!.readBytes().decodeToString()
     ).jsonObject["fonts"]!!.jsonArray.map { it.jsonObject }
 
     @Test
@@ -78,7 +78,9 @@ class FontsTest {
 
     @Test
     fun `a brand without typography registers its own font as the family brand`() {
-        val kit = io.github.clacy44.creative.pipeline.model.loadBrandKit(java.nio.file.Path.of("examples/larkwell/brand.json"))
+        val kit = io.github.clacy44.creative.pipeline.model.loadBrandKit(
+            java.nio.file.Path.of("examples/larkwell/brand.json")
+        )
         val plain = BrandKit(kit.brand.copy(typography = null), kit.logo, kit.font, kit.textColor, kit.accentColor)
         val tokens = brandTokens(plain)
         val registry = bundledFonts()

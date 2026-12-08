@@ -60,28 +60,57 @@ class PipelineRunnerTest {
 
         val stages = listOf("localize", "legalCheck", "resolveHeroes", "composeAndCheck", "report")
         val seen = job.events.filter { it.type == "stageStarted" || it.type == "stageFinished" }.map { it.type to it.stage }
-        assertEquals(stages.flatMap { listOf("stageStarted" to it, "stageFinished" to it) }, seen.take(10), "the pipeline's five stages, each started then finished, in order")
-        assertEquals(listOf("stageStarted" to "import", "stageFinished" to "import", "stageStarted" to "review", "stageFinished" to "review"), seen.drop(10))
+        assertEquals(
+            stages.flatMap { listOf("stageStarted" to it, "stageFinished" to it) },
+            seen.take(10),
+            "the pipeline's five stages, each started then finished, in order"
+        )
+        assertEquals(
+            listOf(
+                "stageStarted" to "import",
+                "stageFinished" to "import",
+                "stageStarted" to "review",
+                "stageFinished" to "review"
+            ),
+            seen.drop(10)
+        )
 
         val campaign = app.campaigns.require(summer)
         val expected = campaign.brief.products.flatMap { p -> listOf("social-square", "leaderboard").flatMap { f -> app.campaignViews.locales(campaign).map { "${p.id}/$f/$it" } } }
         assertEquals(8, expected.size)
         val done = job.events.filter { it.type == "creativeDone" && it.stage == "composeAndCheck" }.mapNotNull { it.field("key") }
         assertEquals(expected.sorted(), done.sorted(), "creativeDone for every key, once")
-        assertEquals(expected.sorted(), app.documents.keys(summer).map { it.toString() }.sorted(), "every creative was imported")
+        assertEquals(
+            expected.sorted(),
+            app.documents.keys(summer).map { it.toString() }.sorted(),
+            "every creative was imported"
+        )
         expected.forEach { text ->
             val key = DocKey.parse(text)!!
             val doc = app.documents.read(summer, key)!!
-            assertEquals(doc.revision, app.reviews.readReview(summer, key)?.revision, "$text is reviewed at its saved revision")
+            assertEquals(
+                doc.revision,
+                app.reviews.readReview(summer, key)?.revision,
+                "$text is reviewed at its saved revision"
+            )
         }
-        assertTrue(job.events.none { it.type == "providerCall" }, "every product has a hero, so no generator was called")
+        assertTrue(
+            job.events.none { it.type == "providerCall" },
+            "every product has a hero, so no generator was called"
+        )
         assertEquals(assetsBefore, app.assets.all().size, "and no picture was made")
         assertTrue(job.events.filter { it.type == "heroResolved" }.all { it.field("source") in setOf("supplied", "generatedEarlier") })
         val result = job.result!!
         assertEquals(8, result.getValue("built").toString().toInt())
         val runId = result.str("runId")
-        assertFalse(Files.exists(app.workspace.runDir(summer, runId)), "the run's own files (report, pictures) are not kept: nothing reads them")
-        assertFalse(Files.exists(app.workspace.resolve("campaigns", summer, "runs")), "and there is no runs folder at all")
+        assertFalse(
+            Files.exists(app.workspace.runDir(summer, runId)),
+            "the run's own files (report, pictures) are not kept: nothing reads them"
+        )
+        assertFalse(
+            Files.exists(app.workspace.resolve("campaigns", summer, "runs")),
+            "and there is no runs folder at all"
+        )
         // The job file on disk carries the same events, and the campaign lists the job.
         assertEquals(job.events.size, app.jobs.get(job.id)!!.events.size)
         assertEquals(listOf(job.id), app.jobs.forCampaign(summer).map { it.id })
@@ -96,8 +125,12 @@ class PipelineRunnerTest {
         assertEquals(JobStatus.SUCCEEDED, real.status, real.error)
         assertEquals(4, real.result!!.getValue("built").toString().toInt())
         assertEquals(0, real.result!!.getValue("blocked").toString().toInt())
-        assertEquals("Reviewed 4 creatives: 0 to fix.", real.events.single { it.type == "stageFinished" && it.stage == "review" }.message)
-        // One product has none: the placeholder makes it, and the creatives drawn from it (one per language) are blocked.
+        assertEquals(
+            "Reviewed 4 creatives: 0 to fix.",
+            real.events.single { it.type == "stageFinished" && it.stage == "review" }.message
+        )
+        // One product has none: the placeholder makes it, and the creatives drawn from it (one per language) are
+        // blocked.
         val c = app.campaigns.require(summer)
         app.campaigns.write(c.copy(media = c.media - "citrus-sparkling-water"))
         val job = app.awaitJob(client.produce(summer, "{\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId"))
@@ -109,7 +142,11 @@ class PipelineRunnerTest {
         val reviewedBlocked = app.documents.keys(summer).count { key ->
             app.reviews.readReview(summer, key)?.outcomes.orEmpty().any { it.check == "placeholder_image" && it.status == Status.BLOCKING }
         }
-        assertEquals(blocked, reviewedBlocked, "the number the run says is the number of creatives whose review is blocked by the stand-in")
+        assertEquals(
+            blocked,
+            reviewedBlocked,
+            "the number the run says is the number of creatives whose review is blocked by the stand-in"
+        )
     }
 
     @Test
@@ -121,24 +158,34 @@ class PipelineRunnerTest {
         assertError(client.produce(summer, "{\"provider\":\"placeholder\"}"), HttpStatusCode.Conflict, "conflict")
         app.awaitJob(first.bodyAsText().obj().str("jobId"))
 
-        // A product without a hero image, no provider named and no key set: nothing could make it, so the request is refused.
+        // A product without a hero image, no provider named and no key set: nothing could make it, so the request is
+        // refused.
         val c = app.campaigns.require(summer)
         app.campaigns.write(c.copy(media = c.media - "citrus-sparkling-water"))
         val refused = assertError(client.produce(summer, "{}"), HttpStatusCode.Conflict, "no_hero_source")
         assertEquals(
             "No hero picture exists for Citrus Sparkling Water and no image provider is set up. Upload a photo, or add a provider key and restart the studio.",
-            refused.str("message"), "the sentence names the product, not its id",
+            refused.str("message"), "the sentence names the product, not its id"
         )
         assertEquals(listOf("citrus-sparkling-water"), refused.getValue("details").jsonObject.getValue("productIds").jsonArray.map { it.toString().trim('"') })
         // A product subset that does not include it is fine.
         val ok = client.produce(summer, "{\"productIds\":[\"sea-salt-dark-chocolate\"],$twoFormats}")
         assertEquals(HttpStatusCode.Accepted, ok.status, ok.bodyAsText())
         assertEquals(JobStatus.SUCCEEDED, app.awaitJob(ok.bodyAsText().obj().str("jobId")).status)
-        // A provider that needs a key it has not got, a provider that does not exist, a product or format outside the campaign.
-        assertError(client.produce(summer, "{\"provider\":\"gemini\"}"), HttpStatusCode.Conflict, "provider_unavailable")
+        // A provider that needs a key it has not got, a provider that does not exist, a product or format outside the
+        // campaign.
+        assertError(
+            client.produce(summer, "{\"provider\":\"gemini\"}"),
+            HttpStatusCode.Conflict,
+            "provider_unavailable"
+        )
         assertError(client.produce(summer, "{\"provider\":\"midjourney\"}"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.produce(summer, "{\"productIds\":[\"nope\"]}"), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.produce(summer, "{\"formatIds\":[\"billboard-xl\"]}"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.produce(summer, "{\"formatIds\":[\"billboard-xl\"]}"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.produce("no-such-campaign", "{}"), HttpStatusCode.NotFound, "not_found")
     }
 
@@ -148,7 +195,8 @@ class PipelineRunnerTest {
         val app = providerApp(dir) { gemini }
         application { studioModule(app) }
         val c = app.campaigns.require(summer)
-        app.campaigns.write(c.copy(media = c.media - "citrus-sparkling-water")) // it has a reference photo, not a chosen hero, in the example
+        // it has a reference photo, not a chosen hero, in the example
+        app.campaigns.write(c.copy(media = c.media - "citrus-sparkling-water"))
         val body = "{\"productIds\":[\"citrus-sparkling-water\"],$twoFormats,\"provider\":\"gemini\"}"
         val job = app.awaitJob(client.produce(summer, body).bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -163,8 +211,16 @@ class PipelineRunnerTest {
         assertEquals("gemini", made.provenance.provider); assertEquals("fake-image-model", made.provenance.model)
         assertEquals(gemini.prompts.single(), made.provenance.prompt); assertEquals(job.id, made.provenance.jobId)
         assertEquals(AssetStatus.ACTIVE, made.status)
-        assertEquals(made.id, app.campaigns.require(summer).media.getValue("citrus-sparkling-water").heroAssetId, "the product now has the picture as its chosen hero")
-        val hero = app.documents.read(summer, DocKey.parse("citrus-sparkling-water/social-square/en")!!)!!.layers.filterIsInstance<io.github.clacy44.creative.pipeline.document.ImageLayer>().single { it.slot == "hero" }
+        assertEquals(
+            made.id,
+            app.campaigns.require(summer).media.getValue("citrus-sparkling-water").heroAssetId,
+            "the product now has the picture as its chosen hero"
+        )
+        val hero = app.documents
+            .read(summer, DocKey.parse("citrus-sparkling-water/social-square/en")!!)!!
+            .layers
+            .filterIsInstance<io.github.clacy44.creative.pipeline.document.ImageLayer>()
+            .single { it.slot == "hero" }
         assertEquals(made.id, hero.asset, "the document shows the asset, not a path inside the run")
         assertTrue(app.reviews.readReview(summer, DocKey.parse("citrus-sparkling-water/social-square/en")!!)!!.outcomes.any { it.check == "generated_lettering" }, "a generated picture is flagged for a person to look at")
 
@@ -203,7 +259,9 @@ class PipelineRunnerTest {
         application { studioModule(app) }
         val c = app.campaigns.require(summer)
         app.campaigns.write(c.copy(copy = c.copy.mapValues { (_, v) -> v.copy(cta = "Free shipping today") }))
-        val job = app.awaitJob(client.produce(summer, "{$twoFormats,\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId"))
+        val job = app.awaitJob(
+            client.produce(summer, "{$twoFormats,\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId")
+        )
         assertEquals(JobStatus.FAILED, job.status)
         assertTrue(job.error!!.contains("free", ignoreCase = true) && job.error!!.contains("stopped"), job.error)
         assertTrue(job.events.any { it.type == "legalFlag" })
@@ -218,7 +276,11 @@ class PipelineRunnerTest {
         application { studioModule(app) }
         val c = app.campaigns.require(summer)
         app.campaigns.write(c.copy(media = c.media - "citrus-sparkling-water"))
-        val id = client.produce(summer, "{\"productIds\":[\"citrus-sparkling-water\"],\"provider\":\"gemini\"}").bodyAsText().obj().str("jobId")
+        val id = client
+            .produce(summer, "{\"productIds\":[\"citrus-sparkling-water\"],\"provider\":\"gemini\"}")
+            .bodyAsText()
+            .obj()
+            .str("jobId")
         app.awaitEvent(id, "heroStarted")
         delay(200)
         val cancelled = app.jobRunner.cancel(id)
@@ -232,15 +294,33 @@ class PipelineRunnerTest {
         val app = providerApp(dir, keys = false) { error("never") }
         application { studioModule(app) }
         val body = "{\"productIds\":[\"citrus-sparkling-water\"],\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}"
-        assertEquals(JobStatus.SUCCEEDED, app.awaitJob(client.produce(summer, body).bodyAsText().obj().str("jobId")).status)
+        assertEquals(
+            JobStatus.SUCCEEDED,
+            app.awaitJob(client.produce(summer, body).bodyAsText().obj().str("jobId")).status
+        )
         val path = "/api/campaigns/$summer/documents/citrus-sparkling-water/social-square/en"
         val view = client.getJson(path)
-        val saved = client.save(path, view, view.document().changingLayer("headline") { it.withText("text", "Edited by a person") })
+        val saved = client.save(
+            path,
+            view,
+            view.document().changingLayer("headline") { it.withText("text", "Edited by a person") }
+        )
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
         val editedRevision = saved.bodyAsText().obj().document().long("revision")
-        assertEquals(JobStatus.SUCCEEDED, app.awaitJob(client.produce(summer, body).bodyAsText().obj().str("jobId")).status)
+        assertEquals(
+            JobStatus.SUCCEEDED,
+            app.awaitJob(client.produce(summer, body).bodyAsText().obj().str("jobId")).status
+        )
         val after = client.getJson(path).document()
-        assertEquals("Edited by a person", after.layer("headline").str("text"), "the edit is an override, so the run keeps it")
-        assertEquals(editedRevision, after.long("revision"), "and a run that changes nothing writes nothing, so an approval of it would still count")
+        assertEquals(
+            "Edited by a person",
+            after.layer("headline").str("text"),
+            "the edit is an override, so the run keeps it"
+        )
+        assertEquals(
+            editedRevision,
+            after.long("revision"),
+            "and a run that changes nothing writes nothing, so an approval of it would still count"
+        )
     }
 }

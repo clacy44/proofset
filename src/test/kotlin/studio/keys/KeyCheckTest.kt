@@ -46,11 +46,17 @@ class KeyCheckTest {
     fun `a model list is an accepted key, for each provider, with its sentence`() {
         val gemini = gemini(200, """{"models": [{"name": "models/a"}]}""")
         assertEquals(KeyCheckOutcome.ACCEPTED, gemini.outcome)
-        assertEquals("Gemini accepted this key. The check asked Gemini which models the key can use; nothing was made.", gemini.sentence)
+        assertEquals(
+            "Gemini accepted this key. The check asked Gemini which models the key can use; nothing was made.",
+            gemini.sentence
+        )
         assertEquals("gemini", gemini.provider)
         val openai = openai(200, """{"object": "list", "data": []}""")
         assertEquals(KeyCheckOutcome.ACCEPTED, openai.outcome)
-        assertEquals("OpenAI accepted this key. The check asked OpenAI which models the key can use; nothing was made.", openai.sentence)
+        assertEquals(
+            "OpenAI accepted this key. The check asked OpenAI which models the key can use; nothing was made.",
+            openai.sentence
+        )
     }
 
     @Test
@@ -58,7 +64,10 @@ class KeyCheckTest {
         for (body in listOf("", "not json", "[]", """{"models": "none"}""", """{"data": []}""")) {
             val view = gemini(200, body)
             assertEquals(KeyCheckOutcome.UNANSWERED, view.outcome, body)
-            assertEquals("Gemini answered in a form Proofset does not read, so the key was not checked. It is saved.", view.sentence)
+            assertEquals(
+                "Gemini answered in a form Proofset does not read, so the key was not checked. It is saved.",
+                view.sentence
+            )
         }
         assertEquals(KeyCheckOutcome.UNANSWERED, openai(200, """{"models": []}""").outcome)
     }
@@ -68,52 +77,81 @@ class KeyCheckTest {
         val invalid = """{"error": {"code": 400, "status": "INVALID_ARGUMENT", "message": "API key not valid. Please pass a valid API key.", "details": [{"@type": "x", "reason": "API_KEY_INVALID"}]}}"""
         gemini(400, invalid).let {
             assertEquals(KeyCheckOutcome.REFUSED, it.outcome)
-            assertEquals("Gemini refused this key (API_KEY_INVALID). It is saved: replace it or remove it.", it.sentence)
+            assertEquals(
+                "Gemini refused this key (API_KEY_INVALID). It is saved: replace it or remove it.",
+                it.sentence
+            )
         }
-        assertEquals("Gemini refused this key (PERMISSION_DENIED). It is saved: replace it or remove it.", gemini(403, """{"error": {"status": "PERMISSION_DENIED"}}""").sentence)
+        assertEquals(
+            "Gemini refused this key (PERMISSION_DENIED). It is saved: replace it or remove it.",
+            gemini(403, """{"error": {"status": "PERMISSION_DENIED"}}""").sentence
+        )
         assertEquals(KeyCheckOutcome.REFUSED, gemini(401, "{}").outcome)
         assertEquals("Gemini refused this key. It is saved: replace it or remove it.", gemini(401, "not json").sentence)
         assertEquals(KeyCheckOutcome.UNANSWERED, gemini(400, """{"error": {"status": "INVALID_ARGUMENT"}}""").outcome, "a 400 that is not an invalid key tells nothing")
         openai(401, """{"error": {"message": "Incorrect API key provided", "type": "invalid_request_error", "code": "invalid_api_key"}}""").let {
             assertEquals(KeyCheckOutcome.REFUSED, it.outcome)
-            assertEquals("OpenAI refused this key (invalid_api_key). It is saved: replace it or remove it.", it.sentence)
+            assertEquals(
+                "OpenAI refused this key (invalid_api_key). It is saved: replace it or remove it.",
+                it.sentence
+            )
         }
-        assertEquals("OpenAI refused this key (invalid_request_error). It is saved: replace it or remove it.", openai(401, """{"error": {"code": null, "type": "invalid_request_error"}}""").sentence)
-        assertEquals(KeyCheckOutcome.UNANSWERED, openai(403, "{}").outcome, "a restricted but valid key can get a 403 from OpenAI")
+        assertEquals(
+            "OpenAI refused this key (invalid_request_error). It is saved: replace it or remove it.",
+            openai(401, """{"error": {"code": null, "type": "invalid_request_error"}}""").sentence
+        )
+        assertEquals(
+            KeyCheckOutcome.UNANSWERED,
+            openai(403, "{}").outcome,
+            "a restricted but valid key can get a 403 from OpenAI"
+        )
     }
 
     @Test
     fun `a limit and another status each say what was and was not learned`() {
         assertEquals(
             "Gemini is limiting this account right now (HTTP 429, RESOURCE_EXHAUSTED), so the key was not checked. It is saved.",
-            gemini(429, """{"error": {"status": "RESOURCE_EXHAUSTED"}}""").sentence,
+            gemini(429, """{"error": {"status": "RESOURCE_EXHAUSTED"}}""").sentence
         )
-        assertEquals("OpenAI is limiting this account right now (HTTP 429), so the key was not checked. It is saved.", openai(429, "").sentence)
+        assertEquals(
+            "OpenAI is limiting this account right now (HTTP 429), so the key was not checked. It is saved.",
+            openai(429, "").sentence
+        )
         assertEquals(
             "Gemini answered HTTP 503 (UNAVAILABLE), so this check could not tell whether the key works. It is saved.",
-            gemini(503, """{"error": {"status": "UNAVAILABLE"}}""").sentence,
+            gemini(503, """{"error": {"status": "UNAVAILABLE"}}""").sentence
         )
-        assertEquals("OpenAI answered HTTP 403, so this check could not tell whether the key works. It is saved.", openai(403, "{}").sentence)
+        assertEquals(
+            "OpenAI answered HTTP 403, so this check could not tell whether the key works. It is saved.",
+            openai(403, "{}").sentence
+        )
     }
 
     @Test
     fun `no reply, a timeout and a reply that is too large each have their own sentence and none counts as a refusal`() {
         assertEquals(
             "Gemini could not be reached, so the key was not checked. It is saved. Check the internet connection.",
-            check { _, _ -> HttpReply(0, "connection refused") }.sentence,
+            check { _, _ -> HttpReply(0, "connection refused") }.sentence
         )
         assertEquals(KeyCheckOutcome.UNANSWERED, check { _, _ -> HttpReply(0, "x") }.outcome)
-        assertEquals("OpenAI did not answer in 10 s, so the key was not checked. It is saved.", check(ProviderKey.OPENAI) { _, _ -> throw HttpTimeoutException("request timed out") }.sentence)
+        assertEquals(
+            "OpenAI did not answer in 10 s, so the key was not checked. It is saved.",
+            check(ProviderKey.OPENAI) { _, _ -> throw HttpTimeoutException("request timed out") }.sentence
+        )
         assertEquals(
             "Gemini answered in a form Proofset does not read, so the key was not checked. It is saved.",
-            check { _, _ -> throw ImageGenerationException("Gemini sent a reply of more than 256 KB, which is not read") }.sentence,
+            check { _, _ -> throw ImageGenerationException("Gemini sent a reply of more than 256 KB, which is not read") }.sentence
         )
-        assertEquals("Gemini could not be reached, so the key was not checked. It is saved. Check the internet connection.", check { _, _ -> throw IllegalStateException("boom $KEY_ONE") }.sentence)
+        assertEquals(
+            "Gemini could not be reached, so the key was not checked. It is saved. Check the internet connection.",
+            check { _, _ -> throw IllegalStateException("boom $KEY_ONE") }.sentence
+        )
     }
 
     @Test
     fun `a provider that does not answer within the time is a timeout sentence and does not hold the check open`() {
-        // The hard bound is withTimeoutOrNull over the 10 s of KEY_CHECK_TIMEOUT; this probe waits for ever, so the test takes those 10 s.
+        // The hard bound is withTimeoutOrNull over the 10 s of KEY_CHECK_TIMEOUT; this probe waits for ever, so the
+        // test takes those 10 s.
         val view = check { _, _ -> awaitCancellation() }
         assertEquals(KeyCheckOutcome.UNANSWERED, view.outcome)
         assertEquals("Gemini did not answer in 10 s, so the key was not checked. It is saved.", view.sentence)
@@ -125,13 +163,16 @@ class KeyCheckTest {
             """{"error": {"message": "Incorrect API key provided: $KEY_ONE. See $link", "code": "invalid_api_key"}}""",
             """{"error": {"message": "Incorrect API key provided: test-key****one-test-key-one. You can find your API key at $link.", "code": "invalid_api_key"}}""",
             """{"error": {"message": "key ending in ...key-one", "code": "$KEY_ONE"}}""",
-            """{"error": {"message": "x", "status": "$link", "details": [{"reason": "${KEY_ONE.replace("-", "_")}"}]}}""",
+            """{"error": {"message": "x", "status": "$link", "details": [{"reason": "${KEY_ONE.replace("-", "_")}"}]}}"""
         )
         for (body in echoes) {
             for (key in ProviderKey.entries) {
                 val view = check(key, listOf(KEY_ONE)) { _, _ -> HttpReply(401, body) }
                 assertNoPiece(view.sentence, "the check sentence", KEY_ONE)
-                assertFalse(view.sentence.contains("http") || view.sentence.contains("example.invalid"), "no link: ${view.sentence}")
+                assertFalse(
+                    view.sentence.contains("http") || view.sentence.contains("example.invalid"),
+                    "no link: ${view.sentence}"
+                )
                 assertEquals(KeyCheckOutcome.REFUSED, view.outcome)
             }
         }
@@ -139,9 +180,18 @@ class KeyCheckTest {
 
     @Test
     fun `a code word that is not letters and underscores only is left out, and one of a held key is removed`() {
-        assertEquals("Gemini refused this key. It is saved: replace it or remove it.", gemini(401, """{"error": {"status": "see https://example.invalid/x"}}""").sentence)
-        assertEquals("Gemini refused this key. It is saved: replace it or remove it.", gemini(401, """{"error": {"status": "AB"}}""").sentence)
-        assertEquals("Gemini refused this key. It is saved: replace it or remove it.", gemini(401, """{"error": {"status": "${"A".repeat(41)}"}}""").sentence)
+        assertEquals(
+            "Gemini refused this key. It is saved: replace it or remove it.",
+            gemini(401, """{"error": {"status": "see https://example.invalid/x"}}""").sentence
+        )
+        assertEquals(
+            "Gemini refused this key. It is saved: replace it or remove it.",
+            gemini(401, """{"error": {"status": "AB"}}""").sentence
+        )
+        assertEquals(
+            "Gemini refused this key. It is saved: replace it or remove it.",
+            gemini(401, """{"error": {"status": "${"A".repeat(41)}"}}""").sentence
+        )
     }
 
     @Test
@@ -158,12 +208,25 @@ class KeyCheckTest {
     @Test
     fun `there is nothing to check without a key, without a usable key or without a probe`() = runBlocking {
         val none = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, _ -> HttpReply(200, "{}") }
-        assertEquals("no_key", assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.let { it.code })
-        assertEquals("There is no OpenAI key to check. Save one first.", assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.message)
-        val unusable = KeyStore(null, mapOf(ProviderKey.GEMINI.setting to "has a space in it, copied wrongly"), { _, _ -> HttpReply(200, "{}") })
+        assertEquals(
+            "no_key",
+            assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.let { it.code }
+        )
+        assertEquals(
+            "There is no OpenAI key to check. Save one first.",
+            assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.message
+        )
+        val unusable = KeyStore(
+            null,
+            mapOf(ProviderKey.GEMINI.setting to "has a space in it, copied wrongly"),
+            { _, _ -> HttpReply(200, "{}") }
+        )
         val e = assertFailsWith<ApiException> { checkKey(unusable, ProviderKey.GEMINI, emptyList()) }
         assertEquals("key_unusable", e.code)
-        assertEquals("The Gemini key has a character a key cannot have, so it cannot be sent to check it. Replace it.", e.message)
+        assertEquals(
+            "The Gemini key has a character a key cannot have, so it cannot be sent to check it. Replace it.",
+            e.message
+        )
         val noProbe = KeyStore(null, mapOf(ProviderKey.GEMINI.setting to KEY_ONE), null)
         val p = assertFailsWith<ApiException> { checkKey(noProbe, ProviderKey.GEMINI, emptyList()) }
         assertEquals("provider_unavailable", p.code)

@@ -28,7 +28,10 @@ import kotlinx.coroutines.runBlocking
 
 private val candidates = listOf("brand:accent", "brand:secondary")
 
-/** The colour the words of a template item sit on, read from the colour the compiler gives words on it (a copy of the rule of plan/PlanAccent.kt, so that this file stands by itself). */
+/**
+ * The colour the words of a template item sit on, read from the colour the compiler gives words on it (a copy of the
+ * rule of plan/PlanAccent.kt, so that this file stands by itself).
+ */
 private fun groundOf(words: String): String = when (words) {
     "brand:onPrimary" -> "brand:primary"
     "brand:onAccent" -> "brand:accent"
@@ -37,16 +40,21 @@ private fun groundOf(words: String): String = when (words) {
     else -> error("no ground for " + words)
 }
 
-/** [template] with its headline asking for [line]: the brand's accent, then its secondary colour, on [ground] or on what the words sit on. */
+/**
+ * [template] with its headline asking for [line]: the brand's accent, then its secondary colour, on [ground] or on what
+ * the words sit on.
+ */
 private fun Template.withAccent(line: AccentLine, ground: String? = null): Template = copy(
     layouts = layouts.mapValues { (_, layout) ->
         layout.copy(stacks = layout.stacks.map { stack ->
             stack.copy(items = stack.items.map { item ->
                 if (item.slot != "headline") item
-                else item.copy(style = item.style.copy(accent = AccentSpec(line, candidates, ground ?: groundOf(item.style.color))))
+                else item.copy(
+                    style = item.style.copy(accent = AccentSpec(line, candidates, ground ?: groundOf(item.style.color)))
+                )
             })
         })
-    },
+    }
 )
 
 private fun formatOf(width: Int, height: Int): Format = builtInFormats().firstOrNull { it.width == width && it.height == height } ?: customFormat(width, height)
@@ -94,7 +102,8 @@ class HeadlineAccentTest {
     @Test
     fun `where neither the accent nor the secondary colour stands out the headline is drawn in one colour and every size is still built`() {
         val plain = builtInTemplate("arch")!!
-        // The words are claimed to sit on the accent colour itself: no colour of the brand stands out against that, whatever the template really draws.
+        // The words are claimed to sit on the accent colour itself: no colour of the brand stands out against that,
+        // whatever the template really draws.
         val accented = plain.withAccent(AccentLine.LAST, ground = "brand:accent")
         for (format in builtInFormats()) {
             val with = build(accented, format)
@@ -154,7 +163,12 @@ class HeadlineAccentTest {
     @Test
     fun `the last line of the accented diagonal headline is drawn in the accent colour in three sizes and the first line is not`() {
         val accented = builtInTemplate("diagonal")!!.withAccent(AccentLine.LAST)
-        val ctx = RenderContext(migasol.tokens, exampleFonts, flatHeroes(migasol, Color(0x80, 0x80, 0x80)), Locale.forLanguageTag("en"))
+        val ctx = RenderContext(
+            migasol.tokens,
+            exampleFonts,
+            flatHeroes(migasol, Color(0x80, 0x80, 0x80)),
+            Locale.forLanguageTag("en")
+        )
         val target = Color(0xEE, 0xA3, 0x2E)
         fun near(c: Color) = abs(c.red - target.red) <= 40 && abs(c.green - target.green) <= 40 && abs(c.blue - target.blue) <= 40
         for (format in sizes) {

@@ -9,7 +9,10 @@ private const val PLATE_GLOW = 6
 private const val PLATE_FADE_LEAST = 5
 private const val PLATE_SMOOTH = 32
 
-/** The ARGB pixel of the product at a pixel of colour [c] and alpha [a], with the colour of [below] (the ground that shows through) taken out. */
+/**
+ * The ARGB pixel of the product at a pixel of colour [c] and alpha [a], with the colour of [below] (the ground that
+ * shows through) taken out.
+ */
 internal fun colourOf(c: Int, below: Int?, a: Float): Int {
     fun channel(shift: Int): Int {
         val seen = (c shr shift) and 0xFF
@@ -21,10 +24,11 @@ internal fun colourOf(c: Int, below: Int?, a: Float): Int {
 }
 
 /**
- * The source with the product and its shadow drawn over with the ground. The pixels to draw are [filled], the fading edge of the shadow (pixels of
- * [groundOnly] below row [fromRow] that are slightly darker than [ground] and reached from [filled] without a step), and [PLATE_GLOW] pixels more on
- * each side of every run, which hold the light edge of the product. Each horizontal run takes a straight line between the nearest pixels left and
- * right of it, or copies the one side that exists at the edge of the picture (the colour of [ground] for a row that is all run); the rows are then
+ * The source with the product and its shadow drawn over with the ground. The pixels to draw are [filled], the fading
+ * edge of the shadow (pixels of [groundOnly] below row [fromRow] that are slightly darker than [ground] and reached
+ * from [filled] without a step), and [PLATE_GLOW] pixels more on each side of every run, which hold the light edge of
+ * the product. Each horizontal run takes a straight line between the nearest pixels left and right of it, or copies the
+ * one side that exists at the edge of the picture (the colour of [ground] for a row that is all run); the rows are then
  * averaged along each column of the filled area, so that the noise of the ground does not draw lines in it.
  */
 internal fun plateOf(
@@ -91,7 +95,10 @@ internal fun plateOf(
 private fun darkerThan(p: Int, ground: Int): Boolean =
     ((p shr 16) and 0xFF) <= ((ground shr 16) and 0xFF) && ((p shr 8) and 0xFF) <= ((ground shr 8) and 0xFF) && (p and 0xFF) <= (ground and 0xFF)
 
-/** Replaces each pixel of [area] by the mean of the [PLATE_SMOOTH] pixels above and below it that belong to the same column's run of [area]. */
+/**
+ * Replaces each pixel of [area] by the mean of the [PLATE_SMOOTH] pixels above and below it that belong to the same
+ * column's run of [area].
+ */
 private fun averageDown(pixels: IntArray, w: Int, h: Int, area: BooleanArray) {
     val before = pixels.copyOf()
     for (x in 0 until w) {

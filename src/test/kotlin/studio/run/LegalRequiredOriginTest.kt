@@ -15,7 +15,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.junit.jupiter.api.io.TempDir
 
-/** The copy's legalRequired mark reaches the document's origin on every path that builds or rebuilds a creative, so the review's rule follows the brief. */
+/**
+ * The copy's legalRequired mark reaches the document's origin on every path that builds or rebuilds a creative, so the
+ * review's rule follows the brief.
+ */
 class LegalRequiredOriginTest {
     @TempDir
     lateinit var dir: Path

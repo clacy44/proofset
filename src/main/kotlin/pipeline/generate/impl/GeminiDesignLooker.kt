@@ -31,15 +31,19 @@ const val LOOK_MAX_OUTPUT_TOKENS = 8_192
 /** The most faults an answer may name. */
 const val MAX_LOOK_FAULTS = 8
 
-/** The version of the look's instructions, which are [LOOK_SYSTEM] and [lookPrompt]; a look's answer file says which asked. */
+/**
+ * The version of the look's instructions, which are [LOOK_SYSTEM] and [lookPrompt]; a look's answer file says which
+ * asked.
+ */
 const val LOOK_PROMPT_VERSION = 1
 
 /** What the model is told: the standing instructions of every look, word for word. */
 const val LOOK_SYSTEM = "You check finished advertising creatives for four visible faults. Answer only JSON."
 
 /**
- * What the model is asked of the pictures of one design: the text of the contract word for word, with the count and the one-line [sizes] filled in (each
- * is a built-in format's name and its pixels; no word of the campaign goes in). Pictures are named by their number in the order they are sent.
+ * What the model is asked of the pictures of one design: the text of the contract word for word, with the count and the
+ * one-line [sizes] filled in (each is a built-in format's name and its pixels; no word of the campaign goes in).
+ * Pictures are named by their number in the order they are sent.
  */
 fun lookPrompt(sizes: List<String>): String {
     val named = sizes.mapIndexed { i, size -> "picture ${i + 1} is ${size.onOneLine()}" }
@@ -59,34 +63,37 @@ private val LOOK_PROMPT = listOf(
     "These are not faults: shapes that run off the edge of the picture; a badge that overlaps the edge of the photograph but not the product; a slanted, curved, arched or round window; a tinted photograph; the colours; the typeface; the words; the grey boxes; anything that is a matter of taste.",
     "",
     "Most designs have none of these faults. Name a fault only when you can see it plainly in that picture; when you are unsure, leave it out.",
-    "Answer {\"faults\": []} when there is none. Otherwise answer one entry for each fault you see, naming the picture by its number, for example {\"faults\": [{\"picture\": 1, \"fault\": \"emptyEnd\"}]}. Use only the four fault words above, at most 8 entries, and nothing else.",
+    "Answer {\"faults\": []} when there is none. Otherwise answer one entry for each fault you see, naming the picture by its number, for example {\"faults\": [{\"picture\": 1, \"fault\": \"emptyEnd\"}]}. Use only the four fault words above, at most 8 entries, and nothing else."
 ).joinToString("\n")
 
 /**
- * Asks the Gemini Interactions API to look at the finished pictures of one design and name the faults of the closed list of four. The HTTP call is
- * the function [send], so tests give it scripted replies and never touch the network; [geminiDesignLooker] builds the one wired to the real service.
- * A call is sent and timed out as the layout writer's is ([sendTextRequest], [timeout]). The pictures are sent as the PNGs they are, as one inline
- * image each after the text; nothing of them is in any result.
+ * Asks the Gemini Interactions API to look at the finished pictures of one design and name the faults of the closed
+ * list of four. The HTTP call is the function [send], so tests give it scripted replies and never touch the network;
+ * [geminiDesignLooker] builds the one wired to the real service. A call is sent and timed out as the layout writer's is
+ * ([sendTextRequest], [timeout]). The pictures are sent as the PNGs they are, as one inline image each after the text;
+ * nothing of them is in any result.
  */
 class GeminiDesignLooker(
     override val model: String = DEFAULT_GEMINI_LAYOUT_MODEL,
     private val retryWait: Duration = DEFAULT_RETRY_WAIT,
     private val timeout: Duration = LOOK_CALL_TIMEOUT,
-    private val send: Send,
+    private val send: Send
 ) : DesignLooker {
     override val id = "gemini"
 
     override val thinkingLevel: String get() = LOOK_THINKING
 
     override suspend fun look(pictures: List<PromptPicture>, sizes: List<String>): LookResult {
-        if (pictures.isEmpty() || sizes.size != pictures.size || pictures.size > MAX_LOOK_PICTURES) return LookFailed("There is nothing to look at.")
+        if (pictures.isEmpty() || sizes.size != pictures.size || pictures.size > MAX_LOOK_PICTURES) return LookFailed(
+            "There is nothing to look at."
+        )
         val body = geminiLookRequestBody(model, lookPrompt(sizes), pictures)
         return askForAnswer(
             send, body, retryWait, timeout,
             answer = { text, facts -> readFaults(text, facts, pictures.size) },
             unusable = ::LookUnusable,
             failed = ::LookFailed,
-            rateLimited = ::LookRateLimited,
+            rateLimited = ::LookRateLimited
         )
     }
 }
@@ -94,18 +101,25 @@ class GeminiDesignLooker(
 /** The most pictures a look is given: the three sizes. */
 private const val MAX_LOOK_PICTURES = 3
 
-/** Builds the looker for the real service ([url] is the service's, and another only in a test); the [apiKey] only ever travels in a request header. */
+/**
+ * Builds the looker for the real service ([url] is the service's, and another only in a test); the [apiKey] only ever
+ * travels in a request header.
+ */
 fun geminiDesignLooker(apiKey: String, model: String, url: String = GEMINI_URL): GeminiDesignLooker =
     GeminiDesignLooker(model, send = geminiTextSend(apiKey, url))
 
-/** Builds the request JSON: the model, [LOOK_SYSTEM], the [prompt] and then each picture as one inline PNG block, thinking [LOOK_THINKING], at most [LOOK_MAX_OUTPUT_TOKENS] tokens, JSON as the answer's type and no schema. */
+/**
+ * Builds the request JSON: the model, [LOOK_SYSTEM], the [prompt] and then each picture as one inline PNG block,
+ * thinking [LOOK_THINKING], at most [LOOK_MAX_OUTPUT_TOKENS] tokens, JSON as the answer's type and no schema.
+ */
 internal fun geminiLookRequestBody(model: String, prompt: String, pictures: List<PromptPicture>): String =
     geminiTextRequest(model, LOOK_SYSTEM, prompt, pictures, LOOK_THINKING, LOOK_MAX_OUTPUT_TOKENS).toJson()
 
 /**
- * The answer's text as the faults it names: total, whatever the text is. The form is {"faults": [{"picture": 1, "fault": "emptyEnd"}]}, at most [MAX_LOOK_FAULTS]
- * entries, each picture a whole number from 1 to [pictures] and each fault one of the four words, the case counting. A word that is not on the list spoils the whole
- * answer (the list is closed), and so does any key that is not named. Nothing of the text is kept in the result.
+ * The answer's text as the faults it names: total, whatever the text is. The form is {"faults": [{"picture": 1,
+ * "fault": "emptyEnd"}]}, at most [MAX_LOOK_FAULTS] entries, each picture a whole number from 1 to [pictures] and each
+ * fault one of the four words, the case counting. A word that is not on the list spoils the whole answer (the list is
+ * closed), and so does any key that is not named. Nothing of the text is kept in the result.
  */
 internal fun readFaults(text: String, facts: LayoutCallFacts, pictures: Int): LookResult =
     readShortAnswer(text, { LookUnusable(it, facts) }) { faultsIn(it, facts, pictures) }
@@ -118,7 +132,10 @@ private fun faultsIn(root: JsonElement, facts: LayoutCallFacts, pictures: Int): 
         val picture = fields?.get("picture")?.let { wholeNumber(it) }?.takeIf { it in 1..pictures }
         val word = fields?.get("fault").stringOrNull()
         val fault = word?.let { lookFaultOf(it) }
-        if (picture == null || fault == null) return LookUnusable("The answer named a fault or a picture that is not on the list.", facts)
+        if (picture == null || fault == null) return LookUnusable(
+            "The answer named a fault or a picture that is not on the list.",
+            facts
+        )
         LookFinding(picture, fault)
     }.distinct()
     return if (findings.isEmpty()) LookClean(facts) else LookFound(findings, facts)

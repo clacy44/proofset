@@ -23,7 +23,9 @@ class GoldenTest {
         assertEquals(emptyList(), io.github.clacy44.creative.pipeline.document.validateDocument(document))
         val rendered = renderDocument(document, migasolContext(), 1.0)
         writeGolden("gallery.png", rendered.image)
-        val broken = rendered.metrics.filterValues { it.text?.let { t -> t.overflow || t.missingGlyphs || t.fontFallback } == true }.keys
+        val broken = rendered.metrics
+            .filterValues { it.text?.let { t -> t.overflow || t.missingGlyphs || t.fontFallback } == true }
+            .keys
         assertEquals(emptySet(), broken.filter { it.startsWith("cap-") }.toSet(), "captions fit")
     }
 

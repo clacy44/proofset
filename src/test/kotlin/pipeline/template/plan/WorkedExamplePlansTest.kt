@@ -24,20 +24,40 @@ import org.junit.jupiter.api.Tag
 
 private const val WORKED_FOLDER = "src/main/resources/layouts/worked"
 
-/** The worked examples the model is shown beside the built-in ones: the file of each, whatever families have one, and the family its name says. */
+/**
+ * The worked examples the model is shown beside the built-in ones: the file of each, whatever families have one, and
+ * the family its name says.
+ */
 private val workedPlanFiles: Map<String, PlanType> = Files.list(Path.of(WORKED_FOLDER)).use { files ->
     files.map { it.toString().replace('\\', '/') }.filter { it.endsWith(".json") }.sorted().toList()
 }.associateWith { file -> PlanType.entries.single { planTypeWord(it) == Path.of(file).fileName.toString().removeSuffix(".json") } }
 
-/** The formats the five shapes are drawn at for the sizes a campaign is looked at; the medium and large rectangles are square-shaped but too small for a legal line. */
-private val workedFormatIds = listOf("story", "half-page", "social-portrait", "social-square", "social-landscape", "wide-skyscraper", "skyscraper")
+/**
+ * The formats the five shapes are drawn at for the sizes a campaign is looked at; the medium and large rectangles are
+ * square-shaped but too small for a legal line.
+ */
+private val workedFormatIds = listOf(
+    "story",
+    "half-page",
+    "social-portrait",
+    "social-square",
+    "social-landscape",
+    "wide-skyscraper",
+    "skyscraper"
+)
 
-/** The worked plans, whichever families have one: each passes every check, the proof and the picture rules for both example brands, with the seeded photograph of each of its products. */
+/**
+ * The worked plans, whichever families have one: each passes every check, the proof and the picture rules for both
+ * example brands, with the seeded photograph of each of its products.
+ */
 @Tag("slow")
 class WorkedExamplePlansTest {
     private val formats = builtInFormats()
 
-    private fun accepted(file: String) = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(planText(file), "worked-" + Path.of(file).fileName.toString().removeSuffix(".json")), file).value
+    private fun accepted(file: String) = assertIs<PlanOk<AcceptedPlan>>(
+        acceptPlan(planText(file), "worked-" + Path.of(file).fileName.toString().removeSuffix(".json")),
+        file
+    ).value
 
     @Test
     fun `each worked plan reads with the strict reader, is of its own family and names a second headline colour`() {
@@ -69,7 +89,10 @@ class WorkedExamplePlansTest {
         }
     }
 
-    /** The photograph of each example product as the studio seeds it: measured, and a scene's can located where the live runs located it. */
+    /**
+     * The photograph of each example product as the studio seeds it: measured, and a scene's can located where the live
+     * runs located it.
+     */
     private fun seededFacts(product: ExampleProduct): PictureFacts =
         measurePicture(ImageIO.read(Path.of(product.picture).toFile())).let { if (product.id == "citrus-sparkling-water") it.locatedAt(Frac(0.415, 0.32, 0.17, 0.435)) else it }
 
@@ -81,7 +104,11 @@ class WorkedExamplePlansTest {
             for (brand in exampleBrands) for (product in brand.products) for (locale in proofCampaignOf(brand).copy.keys) {
                 val pictures = listOf(LabelledFacts("product 1", "hero/${product.id}", seededFacts(product)))
                 val fitted = fittedFor(design, brand, pictures, locale)
-                assertEquals(emptyList(), ruleSentences(fitted, brand, pictures = pictures, locale = locale), "$file ${brand.id} ${product.id} $locale")
+                assertEquals(
+                    emptyList(),
+                    ruleSentences(fitted, brand, pictures = pictures, locale = locale),
+                    "$file ${brand.id} ${product.id} $locale"
+                )
             }
         }
     }
@@ -99,12 +126,24 @@ class WorkedExamplePlansTest {
                 val campaign = proofCampaignOf(brand)
                 assertEquals(emptyList(), proveTemplate(template, campaign).problems, "$file ${brand.id}")
                 for ((locale, copy) in campaign.copy) for (format in formats.filter { it.id in workedFormatIds }) {
-                    val built = assertIs<Built>(buildDocument(template, format, copy, brand.tokens, exampleFonts), "$file ${brand.id} $locale ${format.id}")
+                    val built = assertIs<Built>(
+                        buildDocument(template, format, copy, brand.tokens, exampleFonts),
+                        "$file ${brand.id} $locale ${format.id}"
+                    )
                     val origin = checkNotNull(built.document.origin)
-                    // No skyscraper has a badge, in any family, so the campaign's badge is the one thing a skyscraper leaves out.
+                    // No skyscraper has a badge, in any family, so the campaign's badge is the one thing a skyscraper
+                    // leaves out.
                     val allowed = if (aspectClassOf(format) == AspectClass.SKYSCRAPER) setOf("badge") else emptySet()
-                    assertEquals(emptySet(), origin.dropped.map { it.slot }.toSet() - allowed, "$file ${brand.id} $locale ${format.id} leaves out")
-                    assertEquals(emptyList(), origin.squeezed.map { it.slot }, "$file ${brand.id} $locale ${format.id} squeezes")
+                    assertEquals(
+                        emptySet(),
+                        origin.dropped.map { it.slot }.toSet() - allowed,
+                        "$file ${brand.id} $locale ${format.id} leaves out"
+                    )
+                    assertEquals(
+                        emptyList(),
+                        origin.squeezed.map { it.slot },
+                        "$file ${brand.id} $locale ${format.id} squeezes"
+                    )
                 }
             }
         }
@@ -112,7 +151,10 @@ class WorkedExamplePlansTest {
 
     @Test
     fun `the folder holds at least the arch and orbit examples, and a family's file is named by the family's word`() {
-        assertTrue(workedPlanFiles.values.containsAll(listOf(PlanType.ARCH, PlanType.ORBIT)), workedPlanFiles.toString())
+        assertTrue(
+            workedPlanFiles.values.containsAll(listOf(PlanType.ARCH, PlanType.ORBIT)),
+            workedPlanFiles.toString()
+        )
     }
 
     @Test
@@ -124,7 +166,11 @@ class WorkedExamplePlansTest {
         }
         for (type in listOf(PlanType.ARCH, PlanType.ORBIT)) {
             val concept = conceptsFor(4, PictureKind.PACK_SHOT, exampleBrands.first().tokens).single { it.family == type }
-            assertNotEquals(builtInPlan(planTypeWord(type)), workedPlanFor(concept), "the worked plan of $type is not its built-in plan")
+            assertNotEquals(
+                builtInPlan(planTypeWord(type)),
+                workedPlanFor(concept),
+                "the worked plan of $type is not its built-in plan"
+            )
             assertEquals(readPlan("$WORKED_FOLDER/${planTypeWord(type)}.json"), workedPlanFor(concept), type.toString())
         }
     }
@@ -145,7 +191,10 @@ class WorkedExamplePlansTest {
     @Test
     fun `a worked file that is not a plan fails with the path of the file`() {
         val failure = assertFailsWith<IllegalStateException> { readWorkedPlans { path -> if (path == "/layouts/worked/arch.json") "not json" else null } }
-        assertTrue(failure.message.orEmpty().startsWith("the worked plan /layouts/worked/arch.json cannot be read"), failure.message)
+        assertTrue(
+            failure.message.orEmpty().startsWith("the worked plan /layouts/worked/arch.json cannot be read"),
+            failure.message
+        )
     }
 
     @Test
@@ -156,18 +205,31 @@ class WorkedExamplePlansTest {
         assertTrue(failure.message.orEmpty().startsWith("the worked plan /layouts/worked/arch.json "), failure.message)
     }
 
-    /** The words that end a block of colour that lies below the photograph: a slant, or a corner whose slanted edge is its upper one. */
-    private val endsBlockBelow = setOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN, PanelShape.CORNER_BOTTOM_LEFT, PanelShape.CORNER_BOTTOM_RIGHT)
+    /**
+     * The words that end a block of colour that lies below the photograph: a slant, or a corner whose slanted edge is
+     * its upper one.
+     */
+    private val endsBlockBelow = setOf(
+        PanelShape.SLANT_UP,
+        PanelShape.SLANT_DOWN,
+        PanelShape.CORNER_BOTTOM_LEFT,
+        PanelShape.CORNER_BOTTOM_RIGHT
+    )
 
     @Test
     fun `in skyscraper, tall and portrait, where the worked diagonal's block lies below the photograph, a bottom corner in the block's colour lies over the photograph's last rows with overPicture true`() {
         val layouts = readPlan("$WORKED_FOLDER/diagonal.json").layouts
         val below = listOf(AspectClass.SKYSCRAPER, AspectClass.TALL, AspectClass.PORTRAIT)
-        // The sentence is about the shapes where the words lie below the photograph: those are these three, and in square and landscape the block lies beside it.
+        // The sentence is about the shapes where the words lie below the photograph: those are these three, and in
+        // square and landscape the block lies beside it.
         for (shape in planShapes) {
             val layout = layouts[shape]!!
             val picture = layout.picture!!.area
-            assertEquals(shape in below, layout.text.area.y >= picture.y + picture.h, "the words lie below the photograph in ${shape.word}")
+            assertEquals(
+                shape in below,
+                layout.text.area.y >= picture.y + picture.h,
+                "the words lie below the photograph in ${shape.word}"
+            )
         }
         for (shape in below) {
             val layout = layouts[shape]!!
@@ -177,8 +239,15 @@ class WorkedExamplePlansTest {
             assertEquals(PanelShape.CORNER_BOTTOM_RIGHT, end.shape, shape.word)
             assertTrue(end.area.h >= 2, "${shape.word}: the corner is at least two rows high")
             assertTrue(end.area.y >= picture.y, "${shape.word}: the corner starts inside the photograph")
-            assertEquals(picture.y + picture.h, end.area.y + end.area.h, "${shape.word}: the corner's last row is the photograph's last row")
-            assertTrue(end.area.x < picture.x + picture.w && end.area.x + end.area.w > picture.x, "${shape.word}: the corner shares columns with the photograph")
+            assertEquals(
+                picture.y + picture.h,
+                end.area.y + end.area.h,
+                "${shape.word}: the corner's last row is the photograph's last row"
+            )
+            assertTrue(
+                end.area.x < picture.x + picture.w && end.area.x + end.area.w > picture.x,
+                "${shape.word}: the corner shares columns with the photograph"
+            )
         }
     }
 }

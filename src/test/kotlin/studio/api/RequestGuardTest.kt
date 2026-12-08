@@ -43,8 +43,9 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Who can call the server (S1): a page from another origin cannot make this studio do anything, whether it reads the answer or not.
- * The test client (client) sends the header the front end sends; bare does not, which is what a request from another page looks like.
+ * Who can call the server (S1): a page from another origin cannot make this studio do anything, whether it reads the
+ * answer or not. The test client (client) sends the header the front end sends; bare does not, which is what a request
+ * from another page looks like.
  */
 @Tag("slow")
 class RequestGuardTest {
@@ -53,7 +54,10 @@ class RequestGuardTest {
 
     private val campaign = "summer-refresh"
 
-    /** Every file of the workspace with its size and time, so that a refused request can be shown to have left nothing changed. */
+    /**
+     * Every file of the workspace with its size and time, so that a refused request can be shown to have left nothing
+     * changed.
+     */
     private fun snapshot(app: StudioApp): Map<String, String> = Files.walk(app.workspace.root).use { paths ->
         paths.filter { Files.isRegularFile(it) }.toList().associate {
             app.workspace.root.relativize(it).toString() to (Files.size(it).toString() + "/" + Files.getLastModifiedTime(it).toMillis())
@@ -67,7 +71,10 @@ class RequestGuardTest {
         return web
     }
 
-    private fun appWithWeb(web: Path?) = StudioApp(StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, web, dir.resolve("examples")), emptyMap())
+    private fun appWithWeb(web: Path?) = StudioApp(
+        StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, web, dir.resolve("examples")),
+        emptyMap()
+    )
 
     @Test
     fun `a request that changes something is refused without the studio header, whatever its content type, and leaves no file behind`() = testApplication {
@@ -85,13 +92,19 @@ class RequestGuardTest {
         answers += bare.upload(pngBytes(40, 40), "logo.png", uploadMeta(), "image/png")
         for (answer in answers) assertError(answer, HttpStatusCode.Forbidden, "forbidden")
         assertEquals(before, snapshot(app), "no file was written, changed or removed")
-        assertTrue(app.jobRunner.active(campaign).isEmpty() && app.jobRunner.active(GOLDEN).isEmpty(), "and no job was queued")
+        assertTrue(
+            app.jobRunner.active(campaign).isEmpty() && app.jobRunner.active(GOLDEN).isEmpty(),
+            "and no job was queued"
+        )
         // DELETE and PUT are changing requests too.
         assertError(bare.delete("/api/campaigns/$campaign"), HttpStatusCode.Forbidden, "forbidden")
         assertEquals(before, snapshot(app))
     }
 
-    /** Sends [path] exactly as written (a query after "?" is kept), which the client's own url parsing would otherwise reinterpret ("//api" as a host). */
+    /**
+     * Sends [path] exactly as written (a query after "?" is kept), which the client's own url parsing would otherwise
+     * reinterpret ("//api" as a host).
+     */
     private suspend fun io.ktor.client.HttpClient.spelled(path: String, site: String?): HttpResponse = request("") {
         method = io.ktor.http.HttpMethod.Get
         url {
@@ -114,7 +127,8 @@ class RequestGuardTest {
         // Past the guard the answer is the route's own: no review exists, so no approval.
         val approval = client.post("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/approval") { contentType(ContentType.Application.Json); setBody("{\"revision\":1}") }
         assertTrue(approval.status != HttpStatusCode.Forbidden, approval.bodyAsText())
-        // Asking what a brand-kit save would do is a POST: it needs the header, and with it the answer is the route's own.
+        // Asking what a brand-kit save would do is a POST: it needs the header, and with it the answer is the route's
+        // own.
         val check = client.post("/api/brands/larkwell/save-check") { contentType(ContentType.Application.Json); setBody("{}") }
         assertTrue(check.status != HttpStatusCode.Forbidden, check.bodyAsText())
         // Reading needs no header.
@@ -129,9 +143,25 @@ class RequestGuardTest {
         val asset = app.assets.all().first().id
         val before = snapshot(app)
         for (url in listOf(
-            "/api/health", "/api/campaigns", "/api/campaigns/$campaign", "/api/campaigns/$GOLDEN/matrix", "/api/campaigns/$campaign/reviews",
-            "/api/brands", "/api/brands/migasol", "/api/assets", "/api/assets/$asset", "/api/assets/$asset/original", "/api/assets/$asset/usage",
-            "/api/providers", "/api/formats", "/api/templates", "/api/fonts", "/api/fonts/Inter/400", "/api/jobs", "/api/campaigns/$campaign/exports", "/api/campaigns/$campaign/brief.json",
+            "/api/health",
+            "/api/campaigns",
+            "/api/campaigns/$campaign",
+            "/api/campaigns/$GOLDEN/matrix",
+            "/api/campaigns/$campaign/reviews",
+            "/api/brands",
+            "/api/brands/migasol",
+            "/api/assets",
+            "/api/assets/$asset",
+            "/api/assets/$asset/original",
+            "/api/assets/$asset/usage",
+            "/api/providers",
+            "/api/formats",
+            "/api/templates",
+            "/api/fonts",
+            "/api/fonts/Inter/400",
+            "/api/jobs",
+            "/api/campaigns/$campaign/exports",
+            "/api/campaigns/$campaign/brief.json"
         )) {
             val answer = bare.get(url)
             assertTrue(answer.status.value < 500, "${url}: ${answer.status}")
@@ -146,8 +176,16 @@ class RequestGuardTest {
         for (host in listOf("evil.example", "evil.example:7191", "127.0.0.1.evil.example", "localhost.evil.example:7191", "10.0.0.5:7191", "[::2]:7191", "192.168.1.9")) {
             assertError(bare.get("/api/health") { header(HttpHeaders.Host, host) }, HttpStatusCode.Forbidden, "forbidden")
             assertError(bare.get("/") { header(HttpHeaders.Host, host) }, HttpStatusCode.Forbidden, "forbidden")
-            assertError(bare.get("/campaigns/golden") { header(HttpHeaders.Host, host) }, HttpStatusCode.Forbidden, "forbidden")
-            assertError(bare.get("/api/fonts/Inter/400") { header(HttpHeaders.Host, host) }, HttpStatusCode.Forbidden, "forbidden")
+            assertError(
+                bare.get("/campaigns/golden") { header(HttpHeaders.Host, host) },
+                HttpStatusCode.Forbidden,
+                "forbidden"
+            )
+            assertError(
+                bare.get("/api/fonts/Inter/400") { header(HttpHeaders.Host, host) },
+                HttpStatusCode.Forbidden,
+                "forbidden"
+            )
         }
         for (host in listOf("127.0.0.1", "127.0.0.1:7191", "localhost", "LOCALHOST:3000", "[::1]", "[::1]:7191")) {
             assertEquals(HttpStatusCode.OK, bare.get("/api/health") { header(HttpHeaders.Host, host) }.status, host)
@@ -242,13 +280,19 @@ class RequestGuardTest {
     fun `a request under api that the browser marks as from another page is refused before any picture is drawn, and web files are still served`() = testApplication {
         val app = io.github.clacy44.creative.studio.realApp(dir)
         application { studioModule(app) }
-        val built = client.postJson("/api/campaigns/$GOLDEN/documents/build", "{\"keys\":[\"hot-cake-mix/social-square/es-MX\"],\"mode\":\"missing\"}")
+        val built = client.postJson(
+            "/api/campaigns/$GOLDEN/documents/build",
+            "{\"keys\":[\"hot-cake-mix/social-square/es-MX\"],\"mode\":\"missing\"}"
+        )
         assertEquals(HttpStatusCode.OK, built.status, built.bodyAsText())
         val picture = "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/render.png?scale=2"
         for (site in listOf("cross-site", "same-site", "Cross-Site")) {
             val refused = bare.get(picture) { header("Sec-Fetch-Site", site); header(HttpHeaders.Origin, "https://evil.example") }
             val error = assertError(refused, HttpStatusCode.Forbidden, "forbidden")
-            assertEquals("The studio's data is served only to its own pages.", error.getValue("message").toString().trim('"'))
+            assertEquals(
+                "The studio's data is served only to its own pages.",
+                error.getValue("message").toString().trim('"')
+            )
         }
         assertError(bare.get("/api/campaigns") { header("Sec-Fetch-Site", "cross-site") }, HttpStatusCode.Forbidden, "forbidden")
         assertError(bare.post("/api/campaigns/summer-refresh/archive") { header("Sec-Fetch-Site", "cross-site"); header(STUDIO_REQUEST_HEADER, "1") }, HttpStatusCode.Forbidden, "forbidden")
@@ -272,23 +316,48 @@ class RequestGuardTest {
     fun `a path that can be spelled two ways is a 404 on every route, so the page-origin rule cannot be skipped by the spelling`() = testApplication {
         val app = io.github.clacy44.creative.studio.realApp(dir)
         application { studioModule(app) }
-        val built = client.postJson("/api/campaigns/$GOLDEN/documents/build", "{\"keys\":[\"hot-cake-mix/social-square/es-MX\"],\"mode\":\"missing\"}")
+        val built = client.postJson(
+            "/api/campaigns/$GOLDEN/documents/build",
+            "{\"keys\":[\"hot-cake-mix/social-square/es-MX\"],\"mode\":\"missing\"}"
+        )
         assertEquals(HttpStatusCode.OK, built.status, built.bodyAsText())
         val render = "api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/render.png?scale=2"
         val plain = listOf("/api/health", "/$render", "/api/fonts/Inter/400")
-        // The plain spellings are answered, with the header that makes them a cross-site request refused (the positive control).
+        // The plain spellings are answered, with the header that makes them a cross-site request refused (the positive
+        // control).
         for (path in plain) {
             assertEquals(HttpStatusCode.OK, bare.get(path).status, path)
-            assertError(bare.get(path) { header("Sec-Fetch-Site", "cross-site") }, HttpStatusCode.Forbidden, "forbidden")
+            assertError(
+                bare.get(path) { header("Sec-Fetch-Site", "cross-site") },
+                HttpStatusCode.Forbidden,
+                "forbidden"
+            )
         }
         val spellings = listOf(
-            "//api/health", "/api//health", "///api/health", "/%61pi/health", "/api/%68ealth", "/%41pi/health", "/api/health%2e", "/api/%2e/health", "//api/fonts/Inter/400", "/api//fonts/Inter/400", "/api/fonts/Inter/%34%30%30", "/./api/health", "/x/../api/health",            "//$render", "/api//$render.substring(4)", "/%61pi/$render.substring(4)", "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/render%2epng?scale=2",
+            "//api/health",
+            "/api//health",
+            "///api/health",
+            "/%61pi/health",
+            "/api/%68ealth",
+            "/%41pi/health",
+            "/api/health%2e",
+            "/api/%2e/health",
+            "//api/fonts/Inter/400",
+            "/api//fonts/Inter/400",
+            "/api/fonts/Inter/%34%30%30",
+            "/./api/health",
+            "/x/../api/health",
+            "//$render",
+            "/api//$render.substring(4)",
+            "/%61pi/$render.substring(4)",
+            "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/render%2epng?scale=2"
         )
         for (path in spellings) for (site in listOf(null, "cross-site", "same-site", "same-origin")) {
             val answer = bare.spelled(path, site)
             assertEquals(HttpStatusCode.NotFound, answer.status, "$path with Sec-Fetch-Site $site")
         }
-        // An encoded reserved character keeps its meaning and is not refused by this rule (it reaches the route, which rejects the id itself).
+        // An encoded reserved character keeps its meaning and is not refused by this rule (it reaches the route, which
+        // rejects the id itself).
         assertError(client.get("/api/campaigns/no%20such"), HttpStatusCode.BadRequest, "bad_request")
     }
 

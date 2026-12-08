@@ -15,8 +15,9 @@ data class Job(
     val startedAt: String? = null,
     val finishedAt: String? = null,
     val events: List<JobEvent> = emptyList(),
-    val result: JsonObject? = null, // GENERATE_HERO {"assetIds"}; PRODUCE {"runId","built","failed"}; EXPORT {"exportId"}
-    val error: String? = null,
+    // GENERATE_HERO {"assetIds"}; PRODUCE {"runId","built","failed"}; EXPORT {"exportId"}
+    val result: JsonObject? = null,
+    val error: String? = null
 )
 
 @Serializable
@@ -46,5 +47,5 @@ data class JobEvent(
     val type: String,
     val stage: String? = null,
     val message: String,
-    val data: JsonObject? = null,
+    val data: JsonObject? = null
 )

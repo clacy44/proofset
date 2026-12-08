@@ -12,7 +12,7 @@ data class AssetUploadMeta(
     val campaignId: String? = null,
     val productId: String? = null,
     val tags: List<String> = emptyList(),
-    val description: String = "",
+    val description: String = ""
 )
 
 /** PATCH body: an absent field is left alone; for productId and campaignId an empty string clears the value. */
@@ -23,10 +23,13 @@ data class AssetPatch(
     val tags: List<String>? = null,
     val description: String? = null,
     val productId: String? = null,
-    val campaignId: String? = null,
+    val campaignId: String? = null
 )
 
-/** What an accepted picture becomes for a product: its one photograph, the product alone (a cut-out), or the backdrop behind the product. */
+/**
+ * What an accepted picture becomes for a product: its one photograph, the product alone (a cut-out), or the backdrop
+ * behind the product.
+ */
 @Serializable
 enum class AcceptRole {
     @SerialName("hero") HERO,
@@ -35,8 +38,8 @@ enum class AcceptRole {
 }
 
 /**
- * POST /api/assets/{id}/accept. Empty, or with a campaign only: the asset becomes active. [useAsHeroFor] X means [useAs] hero with [forProduct] X;
- * [useAs] and [forProduct] go together, and neither goes with [useAsHeroFor].
+ * POST /api/assets/{id}/accept. Empty, or with a campaign only: the asset becomes active. [useAsHeroFor] X means
+ * [useAs] hero with [forProduct] X; [useAs] and [forProduct] go together, and neither goes with [useAsHeroFor].
  */
 @Serializable
 data class AcceptAssetRequest(

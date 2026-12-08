@@ -49,40 +49,78 @@ private fun refuse(
 ): Nothing =
     throw badRequest(message, InputProblem(field, kind, message, key = key, limit = limit, actual = actual))
 
-/** The refusal of a made layout that is no choice of this campaign's brand (it does not exist, is not accepted, or is another brand's): an id that names nothing. */
-internal fun refuseUnknownTemplate(templateId: String): Nothing = refuse("templateId", ProblemKind.UNKNOWN, "There is no template \"$templateId\".")
+/**
+ * The refusal of a made layout that is no choice of this campaign's brand (it does not exist, is not accepted, or is
+ * another brand's): an id that names nothing.
+ */
+internal fun refuseUnknownTemplate(templateId: String): Nothing = refuse(
+    "templateId",
+    ProblemKind.UNKNOWN,
+    "There is no template \"$templateId\"."
+)
 
 /**
- * A made layout was proved on the content of the campaign it was made for, and no layout passes that proof with the legal line marked required, so a
- * campaign that marks it required in any of its languages names none: the same kind of refusal as an unknown template, on the field `templateId`.
+ * A made layout was proved on the content of the campaign it was made for, and no layout passes that proof with the
+ * legal line marked required, so a campaign that marks it required in any of its languages names none: the same kind of
+ * refusal as an unknown template, on the field `templateId`.
  */
 internal fun checkLegalLine(app: StudioApp, c: Campaign) {
-    if (isMadeLayoutId(c.templateId) && app.marksLegalRequired(c)) refuse("templateId", ProblemKind.INVALID, LAYOUT_LEGAL_REQUIRED_SENTENCE)
+    if (isMadeLayoutId(c.templateId) && app.marksLegalRequired(c)) refuse(
+        "templateId",
+        ProblemKind.INVALID,
+        LAYOUT_LEGAL_REQUIRED_SENTENCE
+    )
 }
 
-/** Everything the server can check about a campaign without the brief being complete; a failure is a 400 naming the field. */
+/**
+ * Everything the server can check about a campaign without the brief being complete; a failure is a 400 naming the
+ * field.
+ */
 internal fun checkCampaign(app: StudioApp, c: Campaign) {
     requireCampaignSlug("id", c.id)
     nameProblem(c.name)?.let { throw badRequest(it.message, it) }
     requireCampaignSlug("brandId", c.brandId)
     app.requireBrand(c.brandId)
-    if (c.formatIds.isEmpty()) refuse("formatIds", ProblemKind.TOO_FEW, "A campaign needs at least one format.", limit = 1, actual = 0)
-    if (c.formatIds.toSet().size != c.formatIds.size) refuse("formatIds", ProblemKind.DUPLICATE, "The formats of a campaign must not repeat.")
+    if (c.formatIds.isEmpty()) refuse(
+        "formatIds",
+        ProblemKind.TOO_FEW,
+        "A campaign needs at least one format.",
+        limit = 1,
+        actual = 0
+    )
+    if (c.formatIds.toSet().size != c.formatIds.size) refuse(
+        "formatIds",
+        ProblemKind.DUPLICATE,
+        "The formats of a campaign must not repeat."
+    )
     val known = app.formats.all().map { it.id }.toSet()
     c.formatIds.firstOrNull { it !in known }?.let { refuse("formatIds", ProblemKind.UNKNOWN, "There is no format \"$it\".", key = it) }
     val templates = app.catalog.templates().map { it.id }
-    // A layout a model or a person made is a choice once it is accepted, and only for the brand it was made for: another brand's is no template.
+    // A layout a model or a person made is a choice once it is accepted, and only for the brand it was made for:
+    // another brand's is no template.
     if (templates.isNotEmpty() && c.templateId !in templates + app.layoutLibrary.acceptedTemplates(c.brandId).map { it.id }) refuseUnknownTemplate(c.templateId)
     c.copy.keys.forEach { requireCampaignLocale("copy locale", "copy", it, key = it) }
-    // A locale becomes a file name, so it must be a plain tag even while the brief is a draft; a blank one is a brief problem instead.
+    // A locale becomes a file name, so it must be a plain tag even while the brief is a draft; a blank one is a brief
+    // problem instead.
     c.brief.market.locale.takeIf { it.isNotBlank() }?.let { requireCampaignLocale("locale", "market.locale", it, key = null) }
     c.brief.translations.keys.filter { it.isNotBlank() }.forEach { requireCampaignLocale("locale", "translations", it, key = it) }
     val productIds = c.brief.products.map { it.id }.toSet()
     c.media.forEach { (productId, media) ->
-        if (productId !in productIds) refuse("media", ProblemKind.UNKNOWN, "The media entry \"$productId\" is not a product of this campaign.", key = productId)
-        // A product is shown as a product and a backdrop only when it has both, so a media entry never holds one without the other.
+        if (productId !in productIds) refuse(
+            "media",
+            ProblemKind.UNKNOWN,
+            "The media entry \"$productId\" is not a product of this campaign.",
+            key = productId
+        )
+        // A product is shown as a product and a backdrop only when it has both, so a media entry never holds one
+        // without the other.
         if ((media.productAssetId == null) != (media.backdropAssetId == null)) {
-            refuse("media", ProblemKind.INVALID, "The media entry \"$productId\" needs a product picture and a backdrop together, or neither.", key = productId)
+            refuse(
+                "media",
+                ProblemKind.INVALID,
+                "The media entry \"$productId\" needs a product picture and a backdrop together, or neither.",
+                key = productId
+            )
         }
         listOfNotNull(media.heroAssetId, media.referenceAssetId, media.productAssetId, media.backdropAssetId).forEach { assetId ->
             if (!isPrefixedId(assetId, "ast")) refuse("media", ProblemKind.INVALID, parameterProblem("media asset", assetId), key = productId)
@@ -95,12 +133,15 @@ internal fun checkCampaign(app: StudioApp, c: Campaign) {
     checkLegalLine(app, c)
 }
 
-/** The design direction is sent to the model and kept in every design made from it: at most 200 characters, one line, and no key. [direction] is already trimmed. */
+/**
+ * The design direction is sent to the model and kept in every design made from it: at most 200 characters, one line,
+ * and no key. [direction] is already trimmed.
+ */
 private fun checkDesignDirection(app: StudioApp, direction: String) {
     when (directionFault(direction, app.secretValues())) {
         DirectionFault.TOO_LONG -> refuse(
             "designDirection", ProblemKind.TOO_LONG, "The design direction must be at most $MAX_DIRECTION_LENGTH characters, but has ${direction.length}.",
-            limit = MAX_DIRECTION_LENGTH, actual = direction.length,
+            limit = MAX_DIRECTION_LENGTH, actual = direction.length
         )
         DirectionFault.NOT_ONE_LINE -> refuse("designDirection", ProblemKind.INVALID, "The design direction must be one line of plain text.")
         DirectionFault.HOLDS_KEY -> refuse("designDirection", ProblemKind.INVALID, "The design direction holds something that looks like a secret key.")

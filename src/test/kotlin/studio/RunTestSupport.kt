@@ -31,7 +31,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** A studio over a workspace seeded from the repository's examples, with the real renderer, templates and brand tokens (no stubs). */
+/**
+ * A studio over a workspace seeded from the repository's examples, with the real renderer, templates and brand tokens
+ * (no stubs).
+ */
 fun realApp(dir: Path, settings: Map<String, String> = emptyMap()): StudioApp =
     StudioApp(StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), settings).also { runBlocking { seedIfNeeded(it) } }
 

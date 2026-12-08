@@ -9,9 +9,9 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 
 /**
- * Who designs a campaign and what a design is. GET design says whether the model designs the campaign, whether it could be asked now, what the
- * next production would do and what the last one did; GET designs/{templateId} describes one design of the campaign's brand, a standard one or a made one.
- * Neither changes anything and neither calls a provider.
+ * Who designs a campaign and what a design is. GET design says whether the model designs the campaign, whether it could
+ * be asked now, what the next production would do and what the last one did; GET designs/{templateId} describes one
+ * design of the campaign's brand, a standard one or a made one. Neither changes anything and neither calls a provider.
  */
 fun Route.designRoutes(app: StudioApp) {
     route("/campaigns/{campaignId}") {

@@ -23,7 +23,10 @@ import org.junit.jupiter.api.Tag
 private const val FLOOR = 16.0
 private val defaultFormats = builtInFormats().filter { it.inDefaultSet }
 
-/** The migasol brand with a logo of the given shape, and a mark variant when asked; it has no logo colours, so only the floor is in play. */
+/**
+ * The migasol brand with a logo of the given shape, and a mark variant when asked; it has no logo colours, so only the
+ * floor is in play.
+ */
 private fun tokensWithLogo(aspect: Double, mark: Boolean = false): BrandTokens {
     val base = migasol.tokens
     val logos = mutableMapOf(LogoVariant.PRIMARY to "logo/primary")
@@ -38,7 +41,10 @@ private fun tokensWithLogo(aspect: Double, mark: Boolean = false): BrandTokens {
 private fun build(template: Template, format: Format, tokens: BrandTokens): BuildResult =
     buildDocument(template, format, migasol.content(migasol.products.first(), "en"), tokens, exampleFonts)
 
-/** The box the engine gave the logo before the floor was changed: the template's box in the logo's own shape, moved into the safe area. */
+/**
+ * The box the engine gave the logo before the floor was changed: the template's box in the logo's own shape, moved into
+ * the safe area.
+ */
 private fun templateBox(template: Template, format: Format, aspect: Double): Box {
     val spec = template.layouts.getValue(aspectClassOf(format.width, format.height)).logo
     val frame = frameOf(format)
@@ -49,7 +55,10 @@ private fun Built.logo() = document.layers.filterIsInstance<LogoLayer>().single(
 
 private fun LogoLayer.box() = Box(x, y, width, height)
 
-/** Every layer box of the example brands on every standard design at every default size, as the engine laid them out before the logo floor and the logo plate. */
+/**
+ * Every layer box of the example brands on every standard design at every default size, as the engine laid them out
+ * before the logo floor and the logo plate.
+ */
 @Tag("slow")
 class LogoFloorTest {
     @Test
@@ -65,7 +74,10 @@ class LogoFloorTest {
         val before = readLogoFloorGolden()
         val after = exampleBoxSnapshot()
         assertEquals(before.size, after.size)
-        assertTrue(before.none { "REFUSED" in it }, "the example brands were never refused, so the file holds no refusal")
+        assertTrue(
+            before.none { "REFUSED" in it },
+            "the example brands were never refused, so the file holds no refusal"
+        )
         val changed = before.indices.filter { before[it] != after[it] }.map { "before: ${before[it]}\nafter:  ${after[it]}" }
         assertEquals(emptyList<String>(), changed.take(3), "${changed.size} of ${before.size} builds changed")
     }
@@ -145,7 +157,10 @@ class LogoFloorTest {
         val old = templateBox(template, format, 200.0)
         val failed = assertIs<Failed>(build(template, format, tokensWithLogo(200.0)))
         assertEquals("logo", failed.failure.slot)
-        assertEquals("the logo would be ${old.height.roundToInt()} px tall; the minimum is 16 px", failed.failure.reason)
+        assertEquals(
+            "the logo would be ${old.height.roundToInt()} px tall; the minimum is 16 px",
+            failed.failure.reason
+        )
         assertEquals(FLOOR, failed.failure.neededPx)
         assertEquals(old.height, failed.failure.availablePx!!, 1e-9)
     }
@@ -154,7 +169,15 @@ class LogoFloorTest {
     fun `a widened logo that leaves the copy too little room is set against the top of its box`() {
         val brand = galleryBrands.single { it.id == "zoomy-loops" }
         val format = defaultFormats.single { it.id == "large-mobile-banner" }
-        val built = assertIs<Built>(buildDocument(builtInTemplate("diagonal")!!, format, brand.content(brand.productIds.first(), "en"), brand.tokens, exampleFonts))
+        val built = assertIs<Built>(
+            buildDocument(
+                builtInTemplate("diagonal")!!,
+                format,
+                brand.content(brand.productIds.first(), "en"),
+                brand.tokens,
+                exampleFonts
+            )
+        )
         val logo = built.logo()
         assertEquals(FLOOR, logo.height, 1e-6)
         assertEquals(frameOf(format).safe.y, logo.y, 1e-6, "the logo sits at the top of the safe area")
@@ -168,13 +191,21 @@ class LogoFloorTest {
         val brand = galleryBrands.single { it.id == "strideon" }
         val format = defaultFormats.single { it.id == "mobile-banner" }
         val content = limitCopy(brand.content(brand.productIds.first(), "en"))
-        val built = assertIs<Built>(buildDocument(builtInTemplate("diagonal")!!, format, content, brand.tokens, exampleFonts))
+        val built = assertIs<Built>(
+            buildDocument(builtInTemplate("diagonal")!!, format, content, brand.tokens, exampleFonts)
+        )
         val logo = built.logo()
         val headline = built.text("headline")
-        assertTrue(headline.x >= logo.x + logo.width + SIDE_CLEARANCE * frameOf(format).u, "the headline starts at ${headline.x}, the logo ends at ${logo.x + logo.width}")
+        assertTrue(
+            headline.x >= logo.x + logo.width + SIDE_CLEARANCE * frameOf(format).u,
+            "the headline starts at ${headline.x}, the logo ends at ${logo.x + logo.width}"
+        )
         val logoTop = logo.y
         val logoBottom = logo.y + logo.height
-        assertTrue(headline.y < logoBottom && logoTop < headline.y + headline.height, "the headline lies beside the logo, not under it")
+        assertTrue(
+            headline.y < logoBottom && logoTop < headline.y + headline.height,
+            "the headline lies beside the logo, not under it"
+        )
         assertTrue(headline.fontSize >= 10.0, "the headline keeps its 10 px minimum: ${headline.fontSize}")
         assertEquals(emptyList<String>(), overlapProblems(built.document, brand.context("en"), format))
     }
@@ -184,17 +215,30 @@ class LogoFloorTest {
         val brand = galleryBrands.single { it.id == "happy-haystack" }
         val content = limitCopy(brand.content(brand.productIds.first(), "en"))
         val strip = defaultFormats.single { it.id == "mobile-banner" }
-        val built = assertIs<Built>(buildDocument(builtInTemplate("diagonal")!!, strip, content, brand.tokens, exampleFonts))
+        val built = assertIs<Built>(
+            buildDocument(builtInTemplate("diagonal")!!, strip, content, brand.tokens, exampleFonts)
+        )
         val headline = built.text("headline")
-        assertTrue(headline.fontSize >= 8.0 && headline.fontSize < 10.0, "the headline is set at ${headline.fontSize} px")
+        assertTrue(
+            headline.fontSize >= 8.0 && headline.fontSize < 10.0,
+            "the headline is set at ${headline.fontSize} px"
+        )
         assertTrue("headline" in built.document.origin?.squeezed.orEmpty().map { it.slot }, "the squeeze is reported")
         assertEquals(emptyList<String>(), overlapProblems(built.document, brand.context("en"), strip))
         val leaderboard = defaultFormats.single { it.id == "leaderboard" }
-        val wide = assertIs<Built>(buildDocument(builtInTemplate("diagonal")!!, leaderboard, content, brand.tokens, exampleFonts))
-        assertTrue(wide.text("headline").fontSize >= 10.0, "a strip 90 px tall keeps the 10 px minimum: ${wide.text("headline").fontSize}")
+        val wide = assertIs<Built>(
+            buildDocument(builtInTemplate("diagonal")!!, leaderboard, content, brand.tokens, exampleFonts)
+        )
+        assertTrue(
+            wide.text("headline").fontSize >= 10.0,
+            "a strip 90 px tall keeps the 10 px minimum: ${wide.text("headline").fontSize}"
+        )
         val wideClass = customFormat(150, 50)
         assertEquals(AspectClass.WIDE, aspectClassOf(wideClass))
         val narrow = buildDocument(builtInTemplate("diagonal")!!, wideClass, content, brand.tokens, exampleFonts)
-        if (narrow is Built) assertTrue(narrow.text("headline").fontSize >= 10.0, "a wide class format under 60 px tall keeps the 10 px minimum: ${narrow.text("headline").fontSize}")
+        if (narrow is Built) assertTrue(
+            narrow.text("headline").fontSize >= 10.0,
+            "a wide class format under 60 px tall keeps the 10 px minimum: ${narrow.text("headline").fontSize}"
+        )
     }
 }

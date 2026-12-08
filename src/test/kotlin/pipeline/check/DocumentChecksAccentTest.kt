@@ -23,7 +23,10 @@ import kotlin.test.assertTrue
 private const val ALL_READABLE = "All copy is readable against its background."
 
 private fun headline(text: String, width: Double, accent: TextAccent?) =
-    textLayer("headline", text, 20.0, 20.0, width, 260.0, 40.0, weight = 700, color = "#000000").copy(slot = "headline", accent = accent)
+    textLayer("headline", text, 20.0, 20.0, width, 260.0, 40.0, weight = 700, color = "#000000").copy(
+        slot = "headline",
+        accent = accent
+    )
 
 private fun onWhite(vararg layers: Layer): CreativeDocument =
     doc(480, 320, shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 480.0, 320.0, fill = solid("#FFFFFF")), *layers)
@@ -41,7 +44,10 @@ class DocumentChecksAccentTest {
         val document = onWhite(headline(words, 200.0, TextAccent(AccentLine.LAST, "#FFE000")))
         val (rendered, _) = renderPair(document, migasolContext())
         assertTrue(rendered.metrics.getValue("headline").text!!.lines >= 3, "precondition: three lines or more")
-        val ratio = contrastRatio(resolveColor("#FFE000", migasolContext().tokens), resolveColor("#FFFFFF", migasolContext().tokens))
+        val ratio = contrastRatio(
+            resolveColor("#FFE000", migasolContext().tokens),
+            resolveColor("#FFFFFF", migasolContext().tokens)
+        )
         val needed = neededContrast(40.0, 700)
         assertTrue(ratio < needed)
         val found = outcomes(document)
@@ -50,7 +56,7 @@ class DocumentChecksAccentTest {
         assertEquals("headline", found.single().layerId)
         assertEquals(
             "The accent line of \"headline\" has contrast ${one(ratio)} to 1 against what it sits on and needs ${one(needed)}: change the accent colour or remove the accent.",
-            found.single().message,
+            found.single().message
         )
     }
 

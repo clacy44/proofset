@@ -10,9 +10,9 @@ import io.github.clacy44.creative.studio.review.creativeState
 import io.github.clacy44.creative.studio.store.UnsafePathException
 
 /**
- * The matrix of a campaign (G.2): the products and formats as rows and columns, the locales, and one cell for every expected creative
- * (products x formats x locales) whether or not it has been built. A review counts only for the revision it was made on, and an
- * approval of another revision is shown as stale.
+ * The matrix of a campaign (G.2): the products and formats as rows and columns, the locales, and one cell for every
+ * expected creative (products x formats x locales) whether or not it has been built. A review counts only for the
+ * revision it was made on, and an approval of another revision is shown as stale.
  */
 fun StudioApp.matrixOf(c: Campaign): Matrix {
     val failures = documents.failures(c.id)
@@ -26,11 +26,16 @@ fun StudioApp.matrixOf(c: Campaign): Matrix {
         val review = if (revision == null) null else reviews.readReview(c.id, key)?.takeIf { it.countsFor(now) }
         val approval = approvals[text]
         MatrixCell(
-            key = text, productId = key.productId, formatId = key.formatId, locale = key.locale, exists = revision != null,
-            revision = revision, worst = review?.worst,
+            key = text,
+            productId = key.productId,
+            formatId = key.formatId,
+            locale = key.locale,
+            exists = revision != null,
+            revision = revision,
+            worst = review?.worst,
             approved = revision != null && approval.countsFor(now),
             approvalStale = revision != null && approval != null && !approval.countsFor(now),
-            failure = failures[text],
+            failure = failures[text]
         )
     }
     val known = formats.all().associateBy { it.id }

@@ -17,7 +17,10 @@ class ServerTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun app(web: Path? = null) = StudioApp(StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, web, dir.resolve("examples")), emptyMap())
+    private fun app(web: Path? = null) = StudioApp(
+        StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, web, dir.resolve("examples")),
+        emptyMap()
+    )
 
     private fun frontEnd(): Path {
         val web = dir.resolve("web")

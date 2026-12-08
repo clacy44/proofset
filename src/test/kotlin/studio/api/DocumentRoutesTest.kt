@@ -71,7 +71,10 @@ class DocumentRoutesTest {
     }
 
     private fun group(id: String): JsonObject = buildJsonObject {
-        put("type", "group"); put("id", id); put("name", id); put("x", 0.0); put("y", 0.0); put("width", 1.0); put("height", 1.0)
+        put("type", "group"); put("id", id); put("name", id); put("x", 0.0); put("y", 0.0); put("width", 1.0); put(
+            "height",
+            1.0
+        )
     }
 
     @Test
@@ -84,7 +87,9 @@ class DocumentRoutesTest {
         assertEquals(listOf("en", "es-MX"), locales)
         assertEquals(2, products)
         assertEquals(products * formats * locales.size, before.getValue("cells").jsonArray.size)
-        assertTrue(before.getValue("cells").jsonArray.none { it.jsonObject.getValue("exists").jsonPrimitive.content == "true" })
+        assertTrue(
+            before.getValue("cells").jsonArray.none { it.jsonObject.getValue("exists").jsonPrimitive.content == "true" }
+        )
 
         client.builtSquare()
         val after = client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.map { it.jsonObject }
@@ -102,8 +107,8 @@ class DocumentRoutesTest {
         val first = client.build(GOLDEN, null).bodyAsText().obj()
         val cells = client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray
         assertEquals(cells.size, first.getValue("built").jsonArray.size + first.getValue("failed").jsonArray.size)
-        // The layout engine's own failures (a button label that does not fit a skyscraper column) are reported, never swallowed:
-        // each one is on its cell, and its creative simply has no document.
+        // The layout engine's own failures (a button label that does not fit a skyscraper column) are reported, never
+        // swallowed: each one is on its cell, and its creative simply has no document.
         val failed = first.getValue("failed").jsonArray.map { it.jsonObject }
         assertTrue(failed.size < cells.size / 4, "only a few creatives fail to lay out, but ${failed.size} did")
         val matrix = client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.map { it.jsonObject }
@@ -111,22 +116,45 @@ class DocumentRoutesTest {
         assertTrue(failed.all { f -> matrix.first { it.str("key") == "${f.str("productId")}/${f.str("formatId")}/${f.str("locale")}" }.getValue("exists").jsonPrimitive.content == "false" })
         val again = client.build(GOLDEN, null).bodyAsText().obj()
         assertEquals(0, again.getValue("built").jsonArray.size, "a second build of missing documents builds none")
-        assertEquals(failed.size, again.getValue("failed").jsonArray.size, "the creatives that did not fit are tried again")
+        assertEquals(
+            failed.size,
+            again.getValue("failed").jsonArray.size,
+            "the creatives that did not fit are tried again"
+        )
         val rebuilt = client.build(GOLDEN, null, "rebuild").bodyAsText().obj()
         assertEquals(first.getValue("built").jsonArray.size, rebuilt.getValue("built").jsonArray.size)
         // Nothing differed, so no revision moved and no approval can have gone stale.
-        assertTrue(client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.mapNotNull { it.jsonObject["revision"] }.all { it.jsonPrimitive.content == "1" })
+        assertTrue(
+            client
+                .getJson("/api/campaigns/$GOLDEN/matrix")
+                .getValue("cells")
+                .jsonArray
+                .mapNotNull { it.jsonObject["revision"] }
+                .all { it.jsonPrimitive.content == "1" }
+        )
     }
 
     @Test
     fun `build refuses keys outside the campaign and an incomplete brief`() = testApplication {
         application { studioModule(realApp(dir)) }
         // A locale the campaign does not have is a 404 (S4); a product or format that is not part of it stays a 400.
-        assertError(client.build(GOLDEN, listOf("hot-cake-mix/social-square/fr-FR")), HttpStatusCode.NotFound, "not_found")
-        assertError(client.build(GOLDEN, listOf("hot-cake-mix/no-such-format/es-MX")), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.build(GOLDEN, listOf("hot-cake-mix/social-square/fr-FR")),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.build(GOLDEN, listOf("hot-cake-mix/no-such-format/es-MX")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.build(GOLDEN, listOf("../../x/y")), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.build(GOLDEN, listOf("not-a-key")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns/$GOLDEN/documents/build", """{"mode":"sometimes"}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson("/api/campaigns/$GOLDEN/documents/build", """{"mode":"sometimes"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         val draft = """{"id":"draft-one","name":"Draft","brandId":"migasol","brief":{"market":{"region":"Mexico","locale":"es-MX"},
             "audience":"Adults","message":"Hello","translations":{"es-MX":"Hola"},
             "products":[{"id":"only","name":"Only","description":"One product is not enough"}]}}"""
@@ -146,8 +174,15 @@ class DocumentRoutesTest {
         assertEquals(view.document().layers().map { it.str("id") }, metrics.keys.toList())
         assertEquals(app.brands.readMeta("migasol")!!.revision, view.long("brandRevision"))
         assertEquals("Dale un toque dorado a tus mañanas", view.document().layer("headline").str("text"))
-        assertNotNull(metrics.getValue("headline").jsonObject["text"], "a text layer's metrics carry the text measurements")
-        assertError(client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en"), HttpStatusCode.NotFound, "not_found")
+        assertNotNull(
+            metrics.getValue("headline").jsonObject["text"],
+            "a text layer's metrics carry the text measurements"
+        )
+        assertError(
+            client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
     }
 
     @Test
@@ -202,7 +237,10 @@ class DocumentRoutesTest {
         // A plain rebuild does not bring it back.
         val rebuilt = client.postJson("$SQUARE_ES_PATH/rebuild", "").bodyAsText().obj()
         assertNull(rebuilt.document().layerOrNull("subheadline"))
-        val restored = client.postJson("$SQUARE_ES_PATH/rebuild", """{"restoreSlots":["subheadline"]}""").bodyAsText().obj()
+        val restored = client
+            .postJson("$SQUARE_ES_PATH/rebuild", """{"restoreSlots":["subheadline"]}""")
+            .bodyAsText()
+            .obj()
         assertNotNull(restored.document().layerOrNull("subheadline"))
         assertEquals(emptyList(), restored.document().strings("removedSlots"))
     }
@@ -243,11 +281,18 @@ class DocumentRoutesTest {
         val restored = client.postJson("$path/rebuild", """{"restoreSlots":["legal","hero"]}""").bodyAsText().obj()
         val legal = restored.getValue("restored").jsonArray.map { it.jsonObject }.first { it.str("slot") == "legal" }
         assertEquals("false" to "notInLayout", legal.getValue("shown").jsonPrimitive.content to legal.str("kind"))
-        // The campaign has no text for the slot: nothing was laid out and nothing was dropped, so there is no kind to say.
+        // The campaign has no text for the slot: nothing was laid out and nothing was dropped, so there is no kind to
+        // say.
         val c = app.campaigns.require(GOLDEN)
         app.campaigns.write(c.copy(copy = c.copy.mapValues { it.value.copy(eyebrow = null) }))
-        assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf("hot-cake-mix/social-square/en"), mode = "rebuild").status)
-        val square = client.postJson("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en/rebuild", """{"restoreSlots":["eyebrow"]}""").bodyAsText().obj()
+        assertEquals(
+            HttpStatusCode.OK,
+            client.build(GOLDEN, listOf("hot-cake-mix/social-square/en"), mode = "rebuild").status
+        )
+        val square = client.postJson(
+            "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en/rebuild",
+            """{"restoreSlots":["eyebrow"]}"""
+        ).bodyAsText().obj()
         val eyebrow = square.getValue("restored").jsonArray.single().jsonObject
         assertEquals("false", eyebrow.getValue("shown").jsonPrimitive.content)
         assertFalse("kind" in eyebrow, "no text for the slot: no kind")
@@ -264,8 +309,11 @@ class DocumentRoutesTest {
             layers = stored.layers.filter { it.slot != "legal" && it.slot != "badge" },
             removedSlots = setOf("legal"),
             origin = stored.origin!!.copy(
-                dropped = listOf(DroppedSlot("legal", "not enough room at 300 x 45 px", DropKind.NO_ROOM), DroppedSlot("badge", "a badge line is longer than 24 characters", DropKind.TOO_LONG)),
-            ),
+                dropped = listOf(
+                    DroppedSlot("legal", "not enough room at 300 x 45 px", DropKind.NO_ROOM),
+                    DroppedSlot("badge", "a badge line is longer than 24 characters", DropKind.TOO_LONG)
+                )
+            )
         )
         app.documents.write(GOLDEN, key, both)
         val shown = client.getJson(SQUARE_ES_PATH).getValue("notShown").jsonArray.map { it.jsonObject }
@@ -287,9 +335,10 @@ class DocumentRoutesTest {
                 dropped = listOf(
                     DroppedSlot("legal", "not enough room at 300 x 45 px", DropKind.NO_ROOM),
                     DroppedSlot("badge", "a badge line is longer than 24 characters"), // written before kinds existed
-                    DroppedSlot("legal", "listed twice"), DroppedSlot("headline", "stale record of a slot that is shown"),
-                ),
-            ),
+                    DroppedSlot("legal", "listed twice"),
+                    DroppedSlot("headline", "stale record of a slot that is shown")
+                )
+            )
         )
         app.documents.write(GOLDEN, key, without)
         val shown = client.getJson(SQUARE_ES_PATH).getValue("notShown").jsonArray.map { it.jsonObject }
@@ -311,14 +360,17 @@ class DocumentRoutesTest {
             relabelled.layers() + listOf(
                 group("g1"),
                 shape("s1", 10.0, 20.0, 100.0, 50.0).with("groupId" to JsonPrimitive("g1")),
-                shape("s2", 300.0, 400.0, 80.0, 60.0).with("groupId" to JsonPrimitive("g1")),
-            ),
+                shape("s2", 300.0, 400.0, 80.0, 60.0).with("groupId" to JsonPrimitive("g1"))
+            )
         )
         val saved = client.save(SQUARE_ES_PATH, view, longer)
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
         val after = saved.bodyAsText().obj().document()
         val hugged = after.layer("cta")
-        assertTrue(hugged.num("width") > cta.num("width") + 30, "the button grew with its label: ${cta.num("width")} -> ${hugged.num("width")}")
+        assertTrue(
+            hugged.num("width") > cta.num("width") + 30,
+            "the button grew with its label: ${cta.num("width")} -> ${hugged.num("width")}"
+        )
         assertEquals(cta.str("anchor"), hugged.str("anchor"))
         if (cta.str("anchor") == "left") assertEquals(cta.num("x"), hugged.num("x"))
         // The server's width is not an override; the label, which the client changed, is.
@@ -345,9 +397,21 @@ class DocumentRoutesTest {
         val twinError = assertError(client.save(SQUARE_ES_PATH, view, twin), HttpStatusCode.UnprocessableEntity, "invalid")
         assertTrue(twinError.getValue("details").jsonObject.getValue("problems").jsonArray.any { "headline" in it.jsonPrimitive.content })
         assertEquals(1L, client.getJson(SQUARE_ES_PATH).document().long("revision"))
-        assertError(client.save(SQUARE_ES_PATH, view, reset = resetOf("no-such-layer", "x")), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.putJson(SQUARE_ES_PATH, """{"baseRevision":1,"document":{"nonsense":true}}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.save("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en", view), HttpStatusCode.NotFound, "not_found")
+        assertError(
+            client.save(SQUARE_ES_PATH, view, reset = resetOf("no-such-layer", "x")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.putJson(SQUARE_ES_PATH, """{"baseRevision":1,"document":{"nonsense":true}}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.save("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en", view),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
     }
 
     @Test
@@ -355,7 +419,10 @@ class DocumentRoutesTest {
         application { studioModule(realApp(dir)) }
         val view = client.builtSquare()
         val doc = view.document()
-        val tampered = doc.with("revision" to JsonPrimitive(99), "origin" to doc.getValue("origin").jsonObject.with("templateId" to JsonPrimitive("orbit")))
+        val tampered = doc.with(
+            "revision" to JsonPrimitive(99),
+            "origin" to doc.getValue("origin").jsonObject.with("templateId" to JsonPrimitive("orbit"))
+        )
         val saved = client.save(SQUARE_ES_PATH, view, tampered).bodyAsText().obj().document()
         assertEquals(2L, saved.long("revision"))
         assertEquals("arch", saved.getValue("origin").jsonObject.str("templateId"))
@@ -371,12 +438,24 @@ class DocumentRoutesTest {
         assertEquals("orbit", origin.str("templateId"))
         assertEquals("true", origin.getValue("templateOverridden").jsonPrimitive.content)
         // A later plain rebuild keeps the document's own template.
-        val plain = client.postJson("$SQUARE_ES_PATH/rebuild", "{}").bodyAsText().obj().document().getValue("origin").jsonObject
+        val plain = client
+            .postJson("$SQUARE_ES_PATH/rebuild", "{}")
+            .bodyAsText()
+            .obj()
+            .document()
+            .getValue("origin")
+            .jsonObject
         assertEquals("orbit", plain.str("templateId"))
-        assertError(client.postJson("$SQUARE_ES_PATH/rebuild", """{"templateId":"nope"}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson("$SQUARE_ES_PATH/rebuild", """{"templateId":"nope"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
-    /** The square with its headline moved and reworded by hand, saved: x and text are overrides. Returns the saved view. */
+    /**
+     * The square with its headline moved and reworded by hand, saved: x and text are overrides. Returns the saved view.
+     */
     private suspend fun io.ktor.client.HttpClient.editedSquare(): JsonObject {
         val view = builtSquare()
         val moved = view.document().layer("headline").num("x") + 37.0
@@ -405,7 +484,12 @@ class DocumentRoutesTest {
         // The position is the new template's own: what an unedited document switched to the same template has.
         val englishPath = "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en"
         client.build(GOLDEN, listOf("hot-cake-mix/social-square/en"))
-        val fresh = client.postJson("$englishPath/rebuild", """{"templateId":"orbit"}""").bodyAsText().obj().document().layer("headline")
+        val fresh = client
+            .postJson("$englishPath/rebuild", """{"templateId":"orbit"}""")
+            .bodyAsText()
+            .obj()
+            .document()
+            .layer("headline")
         assertEquals(fresh.num("x"), headline.num("x"))
         assertEquals(fresh.num("width"), headline.num("width"))
     }
@@ -422,7 +506,8 @@ class DocumentRoutesTest {
         val same = headlineAfter("""{"templateId":"arch"}""")   // the template it already has
         assertEquals(edited.num("x"), same.num("x"), "naming the template the document has is not a switch")
         assertEquals(edited.strings("overrides").toSet(), same.strings("overrides").toSet())
-        val all = headlineAfter("""{"templateId":"orbit","keep":"all"}""")   // a switch, but the person asked to keep everything
+        // a switch, but the person asked to keep everything
+        val all = headlineAfter("""{"templateId":"orbit","keep":"all"}""")
         assertEquals(edited.num("x"), all.num("x"))
         assertEquals(setOf("text", "x"), all.strings("overrides").toSet())
         // keep content on its own, with no template named, drops what is not words or pictures.
@@ -436,8 +521,15 @@ class DocumentRoutesTest {
     fun `an unknown keep value is a 400 and a rebuild stays as it was`() = testApplication {
         application { studioModule(realApp(dir)) }
         client.editedSquare()
-        assertError(client.postJson("$SQUARE_ES_PATH/rebuild", """{"keep":"some"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertEquals(setOf("text", "x"), client.getJson(SQUARE_ES_PATH).document().layer("headline").strings("overrides").toSet())
+        assertError(
+            client.postJson("$SQUARE_ES_PATH/rebuild", """{"keep":"some"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertEquals(
+            setOf("text", "x"),
+            client.getJson(SQUARE_ES_PATH).document().layer("headline").strings("overrides").toSet()
+        )
     }
 
     @Test
@@ -447,13 +539,24 @@ class DocumentRoutesTest {
         client.builtSquare()
         // A campaign message far too long for any column: the documents on disk stay, the rebuild says why it cannot.
         val campaign = app.campaigns.require(GOLDEN)
-        app.campaigns.write(campaign.copy(brief = campaign.brief.copy(translations = mapOf("es-MX" to "Muy largo ".repeat(120)))))
-        val error = assertError(client.postJson("$SQUARE_ES_PATH/rebuild", ""), HttpStatusCode.UnprocessableEntity, "invalid")
+        app.campaigns.write(
+            campaign.copy(brief = campaign.brief.copy(translations = mapOf("es-MX" to "Muy largo ".repeat(120))))
+        )
+        val error = assertError(
+            client.postJson("$SQUARE_ES_PATH/rebuild", ""),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertEquals("headline", error.getValue("details").jsonObject.getValue("failure").jsonObject.str("slot"))
         val outcome = client.build(GOLDEN, listOf(SQUARE_ES), "rebuild").bodyAsText().obj()
         assertEquals(0, outcome.getValue("built").jsonArray.size)
         assertEquals("headline", outcome.getValue("failed").jsonArray.single().jsonObject.str("slot"))
-        val cell = client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.map { it.jsonObject }.first { it.str("key") == SQUARE_ES }
+        val cell = client
+            .getJson("/api/campaigns/$GOLDEN/matrix")
+            .getValue("cells")
+            .jsonArray
+            .map { it.jsonObject }
+            .first { it.str("key") == SQUARE_ES }
         assertEquals("true", cell.getValue("exists").jsonPrimitive.content, "the old document is kept")
         assertEquals("headline", cell.getValue("failure").jsonObject.str("slot"))
     }
@@ -473,7 +576,17 @@ class DocumentRoutesTest {
         // Deleting again is harmless; building brings back a new revision 1 with no approval.
         assertEquals(HttpStatusCode.NoContent, client.delete(SQUARE_ES_PATH).status)
         client.builtSquare()
-        assertFalse(client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.map { it.jsonObject }.first { it.str("key") == SQUARE_ES }.getValue("approved").jsonPrimitive.content.toBoolean())
+        assertFalse(
+            client
+                .getJson("/api/campaigns/$GOLDEN/matrix")
+                .getValue("cells")
+                .jsonArray
+                .map { it.jsonObject }
+                .first { it.str("key") == SQUARE_ES }
+                .getValue("approved")
+                .jsonPrimitive.content
+                .toBoolean()
+        )
     }
 
     @Test
@@ -486,14 +599,20 @@ class DocumentRoutesTest {
             "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/en_US",
             "/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/..",
             "/api/campaigns/CON/documents/hot-cake-mix/social-square/en",
-            "/api/campaigns/..%2f..%2fx/matrix",
+            "/api/campaigns/..%2f..%2fx/matrix"
         )) {
             val response = client.get(path)
             assertEquals(HttpStatusCode.BadRequest, response.status, path + " -> " + response.bodyAsText())
         }
         // An encoded dot is a spelling the guard refuses before any identifier is looked at (R1).
-        assertEquals(HttpStatusCode.NotFound, client.get("/api/campaigns/$GOLDEN/documents/%2e%2e/social-square/en").status)
-        assertEquals(HttpStatusCode.BadRequest, client.delete("/api/campaigns/$GOLDEN/documents/con/social-square/en").status)
+        assertEquals(
+            HttpStatusCode.NotFound,
+            client.get("/api/campaigns/$GOLDEN/documents/%2e%2e/social-square/en").status
+        )
+        assertEquals(
+            HttpStatusCode.BadRequest,
+            client.delete("/api/campaigns/$GOLDEN/documents/con/social-square/en").status
+        )
         assertEquals(HttpStatusCode.BadRequest, client.get("$SQUARE_ES_PATH/render.png?scale=3").status)
         assertEquals(HttpStatusCode.BadRequest, client.get("$SQUARE_ES_PATH/download?format=gif").status)
         assertTrue(app.workspace.root.parent.toFile().listFiles().orEmpty().none { it.name == "x" })

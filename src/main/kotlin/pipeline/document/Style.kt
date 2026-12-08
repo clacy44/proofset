@@ -6,7 +6,9 @@ import kotlinx.serialization.Serializable
 /** "#RRGGBB", "#RRGGBBAA", or "brand:<token>" (primary, secondary, accent, surface, ink, onPrimary, onAccent). */
 typealias ColorRef = String
 
-/** A family in the font registry ("Inter", "Oswald", "Playfair Display", "Outfit") or "brand:display" / "brand:text". */
+/**
+ * A family in the font registry ("Inter", "Oswald", "Playfair Display", "Outfit") or "brand:display" / "brand:text".
+ */
 @Serializable
 data class FontRef(
     val family: String,
@@ -25,7 +27,7 @@ data class SolidFill(val color: ColorRef) : Fill()
 @SerialName("linear")
 data class LinearFill(
     val angle: Double, // degrees: 0 runs left to right, 90 top to bottom
-    val stops: List<GradientStop>, // 2..8, offsets ascending in 0..1
+    val stops: List<GradientStop> // 2..8, offsets ascending in 0..1
 ) : Fill()
 
 @Serializable
@@ -42,7 +44,10 @@ data class Stroke(
     val width: Double
 )
 
-/** One line of a text in another colour: the first or the last of the lines with words that the text is set in (DrawText.kt, accentLineIndex). */
+/**
+ * One line of a text in another colour: the first or the last of the lines with words that the text is set in
+ * (DrawText.kt, accentLineIndex).
+ */
 @Serializable
 data class TextAccent(
     val line: AccentLine,
@@ -65,8 +70,9 @@ data class Shadow(
 )
 
 /**
- * How a picture is toned before it is drawn: none leaves its colours, mono turns it to greys, tinted lays a colour over the greys, deep turns it to greys that are darker and
- * stronger in contrast than mono's, so that a light backdrop reads as a dark photograph (ImageTone.kt in the renderer).
+ * How a picture is toned before it is drawn: none leaves its colours, mono turns it to greys, tinted lays a colour over
+ * the greys, deep turns it to greys that are darker and stronger in contrast than mono's, so that a light backdrop
+ * reads as a dark photograph (ImageTone.kt in the renderer).
  */
 @Serializable
 enum class ToneMode {
@@ -79,7 +85,10 @@ enum class ToneMode {
 /** The share, in 100, of the tint colour that a tinted picture shows over its greys when the tone does not say. */
 const val DEFAULT_TONE_AMOUNT = 70
 
-/** The tone of a picture. [tint] is the colour a tinted picture is laid over with, [amount] its share in 100 (0 to 100); a mono or a plain picture has no use for either. */
+/**
+ * The tone of a picture. [tint] is the colour a tinted picture is laid over with, [amount] its share in 100 (0 to 100);
+ * a mono or a plain picture has no use for either.
+ */
 @Serializable
 data class ImageTone(
     val mode: ToneMode = ToneMode.NONE,
@@ -108,7 +117,10 @@ data class TextFit(
     val maxLines: Int
 )
 
-/** ARCH: the box with its top edge replaced by a semicircle whose diameter is the box width (a top half-ellipse when the box is shorter than half its width). */
+/**
+ * ARCH: the box with its top edge replaced by a semicircle whose diameter is the box width (a top half-ellipse when the
+ * box is shorter than half its width).
+ */
 @Serializable
 enum class ShapeKind {
     @SerialName("rect") RECT,

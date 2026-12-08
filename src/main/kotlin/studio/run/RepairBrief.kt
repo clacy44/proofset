@@ -21,9 +21,11 @@ private const val PLAN_HEADING = "plan"
 internal fun wordsOf(words: List<String>): String = if (words.size <= 1) words.joinToString() else words.dropLast(1).joinToString(", ") + " and " + words.last()
 
 /**
- * What the next request says about the answer the studio has judged: the plan as the studio corrected it ([plan], compact text), the corrections it made ([mends]), the
- * shapes that passed every check and are kept as they are ([kept]), what is wrong with the others ([faults]), and the pieces the picture rules add: the shapes whose zoom and focus
- * the studio set ([fitted]), the smallest windows ([windows]) and the ranges of a window's width over its height ([ranges]). [first] is the first request, which it repeats.
+ * What the next request says about the answer the studio has judged: the plan as the studio corrected it ([plan],
+ * compact text), the corrections it made ([mends]), the shapes that passed every check and are kept as they are
+ * ([kept]), what is wrong with the others ([faults]), and the pieces the picture rules add: the shapes whose zoom and
+ * focus the studio set ([fitted]), the smallest windows ([windows]) and the ranges of a window's width over its height
+ * ([ranges]). [first] is the first request, which it repeats.
  */
 internal class RepairBrief(
     val first: String,
@@ -33,12 +35,18 @@ internal class RepairBrief(
     val faults: List<Fault>,
     val fitted: List<String> = emptyList(),
     val windows: List<String> = emptyList(),
-    val ranges: List<String> = emptyList(),
+    val ranges: List<String> = emptyList()
 ) {
-    /** The faults the request tells: distinct sentences, at most [MAX_FAULTS_PER_SHAPE] for a shape and [MAX_FAULTS_IN_BRIEF] in all, taken one shape at a time so that every shape that failed is named. */
+    /**
+     * The faults the request tells: distinct sentences, at most [MAX_FAULTS_PER_SHAPE] for a shape and
+     * [MAX_FAULTS_IN_BRIEF] in all, taken one shape at a time so that every shape that failed is named.
+     */
     val shown: List<Fault> = shownFaults(faults)
 
-    /** The request: the first request again, the answer as corrected, the corrections, the shapes that are kept, and the faults of the others shape by shape. */
+    /**
+     * The request: the first request again, the answer as corrected, the corrections, the shapes that are kept, and the
+     * faults of the others shape by shape.
+     */
     fun text(): String = buildString {
         append(first)
         appendLine()
@@ -59,9 +67,12 @@ internal class RepairBrief(
             group.second.forEachIndexed { i, fault -> appendLine("${i + 1}. ${fault.sentence.take(MAX_REASON_LENGTH)}") }
         }
         if (shown.size < faults.distinctBy { it.shape to it.sentence.take(MAX_REASON_LENGTH) }.size) {
-            appendLine("Faults beyond these are left out of the list; the studio judges every check again on your answer.")
+            appendLine(
+                "Faults beyond these are left out of the list; the studio judges every check again on your answer."
+            )
         }
-        // The faults measure the plan the studio fitted, not the answer as it was written: say which shapes were fitted, so that zoom and focus are not the model's to change.
+        // The faults measure the plan the studio fitted, not the answer as it was written: say which shapes were
+        // fitted, so that zoom and focus are not the model's to change.
         if (fitted.isNotEmpty()) appendLine("The studio set zoom and focus of the photograph in ${wordsOf(fitted)}; change the windows, not zoom or focus.")
         if (windows.isNotEmpty()) {
             appendLine()
@@ -78,24 +89,38 @@ internal class RepairBrief(
     }
 }
 
-/** A correction as a line of a request: its sentence, with the shape in front of it unless the sentence already begins with it. */
+/**
+ * A correction as a line of a request: its sentence, with the shape in front of it unless the sentence already begins
+ * with it.
+ */
 private fun mendLine(mend: Mend): String {
     val shape = mend.shape?.word ?: return mend.sentence
     return if (mend.sentence.startsWith("$shape ") || mend.sentence.startsWith("$shape:")) mend.sentence else "$shape: ${mend.sentence}"
 }
 
-/** The faults grouped under their heading, the plan's own first and then the shapes in the order of [planShapes]; each group keeps its faults in the order they came. */
+/**
+ * The faults grouped under their heading, the plan's own first and then the shapes in the order of [planShapes]; each
+ * group keeps its faults in the order they came.
+ */
 private fun groupsOf(faults: List<Fault>): List<Pair<String, List<Fault>>> =
     (listOf<AspectClass?>(null) + planShapes).mapNotNull { shape ->
         faults.filter { it.shape == shape }.takeIf { it.isNotEmpty() }?.let { (shape?.word ?: PLAN_HEADING) to it }
     }
 
-/** The faults a request tells out of [faults]: [spreadFaults] with [MAX_FAULTS_PER_SHAPE] for a shape and [MAX_FAULTS_IN_BRIEF] in all. */
-internal fun shownFaults(faults: List<Fault>): List<Fault> = spreadFaults(faults, MAX_FAULTS_PER_SHAPE, MAX_FAULTS_IN_BRIEF)
+/**
+ * The faults a request tells out of [faults]: [spreadFaults] with [MAX_FAULTS_PER_SHAPE] for a shape and
+ * [MAX_FAULTS_IN_BRIEF] in all.
+ */
+internal fun shownFaults(faults: List<Fault>): List<Fault> = spreadFaults(
+    faults,
+    MAX_FAULTS_PER_SHAPE,
+    MAX_FAULTS_IN_BRIEF
+)
 
 /**
- * At most [total] of [faults], and at most [perShape] under one shape, distinct sentences only, taken in rounds (the first of each shape, then the second of each) so that a list cut
- * short still names every shape that failed. They come back in the order of [faults].
+ * At most [total] of [faults], and at most [perShape] under one shape, distinct sentences only, taken in rounds (the
+ * first of each shape, then the second of each) so that a list cut short still names every shape that failed. They come
+ * back in the order of [faults].
  */
 internal fun spreadFaults(faults: List<Fault>, perShape: Int, total: Int): List<Fault> {
     val distinct = faults.distinctBy { it.shape to it.sentence.take(MAX_REASON_LENGTH) }
@@ -111,7 +136,10 @@ internal fun spreadFaults(faults: List<Fault>, perShape: Int, total: Int): List<
     return distinct.filter { it in picked }
 }
 
-/** The request after an answer that is no plan (not JSON, cut off, a key in it): the first request again, the answer as it was and the reasons. */
+/**
+ * The request after an answer that is no plan (not JSON, cut off, a key in it): the first request again, the answer as
+ * it was and the reasons.
+ */
 internal fun answerRepairText(first: String, answer: String, reasons: List<String>): String = buildString {
     append(first)
     appendLine()
@@ -128,7 +156,10 @@ internal fun answerRepairText(first: String, answer: String, reasons: List<Strin
 /** The most reasons a request for an answer that is no plan tells. */
 private const val MAX_REPAIR_REASONS = 16
 
-/** The first request again, then the answer that passed, the faults the look saw in the studio's own words, and what is asked of the mended answer. */
+/**
+ * The first request again, then the answer that passed, the faults the look saw in the studio's own words, and what is
+ * asked of the mended answer.
+ */
 internal fun lookRepairText(
     first: String,
     answer: String,

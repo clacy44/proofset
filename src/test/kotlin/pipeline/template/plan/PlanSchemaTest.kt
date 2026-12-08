@@ -18,7 +18,16 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PlanSchemaTest {
-    private val allowedKeywords = setOf("type", "properties", "required", "enum", "items", "minItems", "maxItems", "nullable")
+    private val allowedKeywords = setOf(
+        "type",
+        "properties",
+        "required",
+        "enum",
+        "items",
+        "minItems",
+        "maxItems",
+        "nullable"
+    )
 
     private fun JsonObject.path(vararg keys: String): JsonObject = keys.fold(this) { node, key ->
         (node.getValue("properties").jsonObject.getValue(key)).jsonObject
@@ -31,7 +40,10 @@ class PlanSchemaTest {
         schema["items"]?.let { addAll(nodes(it.jsonObject)) }
     }
 
-    /** The one rule set the schema states, applied by hand to a value: kind, required keys, no other keys, enum, list length, null. */
+    /**
+     * The one rule set the schema states, applied by hand to a value: kind, required keys, no other keys, enum, list
+     * length, null.
+     */
     private fun problems(value: JsonElement, schema: JsonObject, where: String = "plan"): List<String> {
         if (value is JsonNull) return if (schema["nullable"]?.jsonPrimitive?.booleanOrNull == true) emptyList() else listOf("$where: null")
         return when (schema.getValue("type").jsonPrimitive.content) {
@@ -63,14 +75,17 @@ class PlanSchemaTest {
     @Test
     fun `the schema is an object with the four top keys, all required, and the five shapes and no others`() {
         assertEquals("object", planSchema.getValue("type").jsonPrimitive.content)
-        assertEquals(listOf("name", "idea", "type", "layouts"), planSchema.getValue("required").jsonArray.map { it.jsonPrimitive.content })
         assertEquals(
-            listOf("skyscraper", "tall", "portrait", "square", "landscape"),
-            planSchema.path("layouts").getValue("properties").jsonObject.keys.toList(),
+            listOf("name", "idea", "type", "layouts"),
+            planSchema.getValue("required").jsonArray.map { it.jsonPrimitive.content }
         )
         assertEquals(
             listOf("skyscraper", "tall", "portrait", "square", "landscape"),
-            planSchema.path("layouts").getValue("required").jsonArray.map { it.jsonPrimitive.content },
+            planSchema.path("layouts").getValue("properties").jsonObject.keys.toList()
+        )
+        assertEquals(
+            listOf("skyscraper", "tall", "portrait", "square", "landscape"),
+            planSchema.path("layouts").getValue("required").jsonArray.map { it.jsonPrimitive.content }
         )
     }
 
@@ -82,8 +97,10 @@ class PlanSchemaTest {
     @Test
     fun `every object lists all of its properties as required`() {
         for (node in nodes(planSchema).filter { it["type"]?.jsonPrimitive?.content == "object" }) {
-            // The keys that may be left out are properties and not among the required keys: at the top headlineAccent, typeSet and banners; in banners its two shapes; in a banner shape
-            // its familyDecor, button and badge; the tone of a picture; and the straddle of a button. Each set is named by the object it belongs to, so a missing key anywhere else is still found.
+            // The keys that may be left out are properties and not among the required keys: at the top headlineAccent,
+            // typeSet and banners; in banners its two shapes; in a banner shape its familyDecor, button and badge; the
+            // tone of a picture; and the straddle of a button. Each set is named by the object it belongs to, so a
+            // missing key anywhere else is still found.
             val keys = node.getValue("properties").jsonObject.keys.toList()
             val optional = when {
                 "layouts" in keys -> setOf("headlineAccent", "typeSet", "banners")
@@ -91,7 +108,10 @@ class PlanSchemaTest {
                 "familyDecor" in keys -> setOf("familyDecor", "button", "badge")
                 else -> setOf("tone", "straddle")
             }
-            assertEquals(keys.filter { it !in optional }, node.getValue("required").jsonArray.map { it.jsonPrimitive.content })
+            assertEquals(
+                keys.filter { it !in optional },
+                node.getValue("required").jsonArray.map { it.jsonPrimitive.content }
+            )
         }
     }
 
@@ -110,10 +130,16 @@ class PlanSchemaTest {
         assertEquals(listOf("primary", "accent"), words("button", "color"))
         assertEquals(listOf("pill", "rounded", "square", "circle"), words("button", "shape"))
         assertEquals(listOf("arrow", "chevron", "none"), words("button", "icon"))
-        assertEquals(listOf("topLeft", "top", "topRight", "bottomLeft", "bottom", "bottomRight"), words("logo", "place"))
+        assertEquals(
+            listOf("topLeft", "top", "topRight", "bottomLeft", "bottom", "bottomRight"),
+            words("logo", "place")
+        )
         assertEquals(listOf("small", "regular", "large"), words("logo", "size"))
         assertEquals(listOf("circle", "burst", "pill", "ribbon"), words("badge", "shape"))
-        assertEquals(listOf("diagonal", "orbit", "arch", "fullbleed"), planSchema.path("type").getValue("enum").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            listOf("diagonal", "orbit", "arch", "fullbleed"),
+            planSchema.path("type").getValue("enum").jsonArray.map { it.jsonPrimitive.content }
+        )
     }
 
     @Test
@@ -122,20 +148,33 @@ class PlanSchemaTest {
         assertEquals(true, shape.path("picture")["nullable"]?.jsonPrimitive?.booleanOrNull)
         assertEquals(true, shape.path("badge")["nullable"]?.jsonPrimitive?.booleanOrNull)
         assertEquals(true, shape.path("button", "area")["nullable"]?.jsonPrimitive?.booleanOrNull)
-        assertEquals(18, nodes(planSchema).count { it["nullable"] != null }, "fifteen before; the three more are the plan's banners and its two shapes, wide and strip")
+        assertEquals(
+            18,
+            nodes(planSchema).count { it["nullable"] != null },
+            "fifteen before; the three more are the plan's banners and its two shapes, wide and strip"
+        )
         assertEquals(6, shape.path("panels")["maxItems"]?.jsonPrimitive?.intOrNull)
         assertEquals(0, shape.path("panels")["minItems"]?.jsonPrimitive?.intOrNull)
     }
 
     @Test
     fun `every good plan satisfies the schema, and a plan with something the schema forbids does not`() {
-        for (file in goodPlanFiles) assertEquals(emptyList(), problems(Json.parseToJsonElement(planText(file)), planSchema), file)
+        for (file in goodPlanFiles) assertEquals(
+            emptyList(),
+            problems(Json.parseToJsonElement(planText(file)), planSchema),
+            file
+        )
         val plan = Json.parseToJsonElement(planText(goodPlanFiles.first())).jsonObject
         assertTrue(problems(JsonObject(plan + ("extra" to JsonPrimitive(1))), planSchema).isNotEmpty())
         assertTrue(problems(JsonObject(plan + ("type" to JsonPrimitive("glass"))), planSchema).isNotEmpty())
         assertTrue(problems(JsonObject(plan - "name"), planSchema).isNotEmpty())
         val layouts = plan.getValue("layouts").jsonObject
-        assertTrue(problems(JsonObject(plan + ("layouts" to JsonObject(layouts + ("wide" to layouts.getValue("square"))))), planSchema).isNotEmpty())
+        assertTrue(
+            problems(
+                JsonObject(plan + ("layouts" to JsonObject(layouts + ("wide" to layouts.getValue("square"))))),
+                planSchema
+            ).isNotEmpty()
+        )
     }
 
     @Test

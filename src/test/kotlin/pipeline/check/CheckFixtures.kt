@@ -29,7 +29,7 @@ internal fun builtCreative(
     locale: String = "en",
     product: Int = 0,
     templateId: String = brand.kit.brand.template,
-    withBadge: Boolean = true,
+    withBadge: Boolean = true
 ): BuiltCreative {
     val format = builtInFormats().single { it.id == formatId }
     val content = brand.content(brand.products[product], locale).let { if (withBadge) it else it.copy(badge = emptyList()) }

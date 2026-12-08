@@ -80,7 +80,11 @@ class PropagationTest {
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES, en, leaderboard)).status)
         // The person rewrote the square's headline by hand, so its text is an override.
         val square = client.doc(SQUARE_ES)
-        client.save(path(SQUARE_ES), square, square.document().changingLayer("headline") { it.withText("text", "Mi propio titular") })
+        client.save(
+            path(SQUARE_ES),
+            square,
+            square.document().changingLayer("headline") { it.withText("text", "Mi propio titular") }
+        )
         val before = client.doc(leaderboard)
         assertEquals("Dale un toque dorado a tus mañanas", before.document().layer("headline").str("text"))
 
@@ -89,13 +93,25 @@ class PropagationTest {
                 .set(listOf("copy", "es-MX", "cta"), JsonPrimitive("Compra hoy"))
         }
         val leader = client.doc(leaderboard)
-        assertEquals("Despierta con sabor", leader.document().layer("headline").str("text"), "an untouched creative follows the campaign")
+        assertEquals(
+            "Despierta con sabor",
+            leader.document().layer("headline").str("text"),
+            "an untouched creative follows the campaign"
+        )
         assertEquals("Compra hoy", leader.document().layer("cta").str("text"))
         assertEquals(2L, leader.document().long("revision"))
         val edited = client.doc(SQUARE_ES)
-        assertEquals("Mi propio titular", edited.document().layer("headline").str("text"), "the edited text is left alone")
+        assertEquals(
+            "Mi propio titular",
+            edited.document().layer("headline").str("text"),
+            "the edited text is left alone"
+        )
         assertEquals(listOf("text"), edited.document().layer("headline").strings("overrides"))
-        assertEquals("Compra hoy", edited.document().layer("cta").str("text"), "the rest of that creative still follows")
+        assertEquals(
+            "Compra hoy",
+            edited.document().layer("cta").str("text"),
+            "the rest of that creative still follows"
+        )
         // English has its own copy: its headline is the English message, which did not change.
         val english = client.doc(en)
         assertEquals("Make mornings golden", english.document().layer("headline").str("text"))
@@ -107,9 +123,15 @@ class PropagationTest {
         val app = realApp(dir)
         application { studioModule(app) }
         // English has no button text of its own (it follows the brand), Spanish has one.
-        client.changeCampaign(GOLDEN) { c -> c.set(listOf("copy", "en", "cta"), JsonPrimitive("")).set(listOf("copy", "es-MX", "cta"), JsonPrimitive("Mi propio botón")) }
+        client.changeCampaign(GOLDEN) { c -> c
+            .set(listOf("copy", "en", "cta"), JsonPrimitive(""))
+            .set(listOf("copy", "es-MX", "cta"), JsonPrimitive("Mi propio botón")) }
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES, en), mode = "rebuild").status)
-        assertEquals("Find a store", client.doc(en).document().layer("cta").str("text"), "the brand's own text is drawn")
+        assertEquals(
+            "Find a store",
+            client.doc(en).document().layer("cta").str("text"),
+            "the brand's own text is drawn"
+        )
         assertEquals("Mi propio botón", client.doc(SQUARE_ES).document().layer("cta").str("text"))
         val campaignFile = app.workspace.root.resolve("campaigns/$GOLDEN/campaign.json")
         val campaignBefore = java.nio.file.Files.readAllBytes(campaignFile)
@@ -119,20 +141,47 @@ class PropagationTest {
         val meta = brand.getValue("meta").jsonObject
         val adCopy = JsonObject(mapOf(
             "en" to JsonObject(mapOf("cta" to JsonPrimitive("Shop the range"), "legal" to JsonPrimitive("A fictional brand."))),
-            "es-MX" to JsonObject(mapOf("cta" to JsonPrimitive("Compra la gama"), "legal" to JsonPrimitive("Una marca ficticia."))),
+            "es-MX" to JsonObject(mapOf("cta" to JsonPrimitive("Compra la gama"), "legal" to JsonPrimitive("Una marca ficticia.")))
         ))
-        val body = JsonObject(mapOf("baseRevision" to meta.getValue("revision"), "brand" to brand.getValue("brand").jsonObject.with("adCopy" to adCopy), "meta" to meta)).toString()
+        val body = JsonObject(
+            mapOf(
+                "baseRevision" to meta.getValue("revision"),
+                "brand" to brand.getValue("brand").jsonObject.with("adCopy" to adCopy),
+                "meta" to meta
+            )
+        ).toString()
         val saved = client.putJson("/api/brands/migasol", body)
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
 
-        assertEquals("Shop the range", client.doc(en).document().layer("cta").str("text"), "the creative that follows the brand follows the new text")
-        assertEquals("Mi propio botón", client.doc(SQUARE_ES).document().layer("cta").str("text"), "a creative with its own text keeps it")
-        assertEquals(spanishRevision, client.doc(SQUARE_ES).document().long("revision"), "and comes out the same, so it is not saved again")
-        assertTrue(campaignBefore.contentEquals(java.nio.file.Files.readAllBytes(campaignFile)), "campaign.json is byte for byte what it was")
+        assertEquals(
+            "Shop the range",
+            client.doc(en).document().layer("cta").str("text"),
+            "the creative that follows the brand follows the new text"
+        )
+        assertEquals(
+            "Mi propio botón",
+            client.doc(SQUARE_ES).document().layer("cta").str("text"),
+            "a creative with its own text keeps it"
+        )
+        assertEquals(
+            spanishRevision,
+            client.doc(SQUARE_ES).document().long("revision"),
+            "and comes out the same, so it is not saved again"
+        )
+        assertTrue(
+            campaignBefore.contentEquals(java.nio.file.Files.readAllBytes(campaignFile)),
+            "campaign.json is byte for byte what it was"
+        )
         // A save that changes no default text rebuilds nothing.
         val after = client.getJson("/api/brands/migasol").getValue("meta").jsonObject
         val revision = client.doc(en).document().long("revision")
-        val again = JsonObject(mapOf("baseRevision" to after.getValue("revision"), "brand" to client.getJson("/api/brands/migasol").getValue("brand").jsonObject, "meta" to after.with("voice" to JsonPrimitive("Plain")))).toString()
+        val again = JsonObject(
+            mapOf(
+                "baseRevision" to after.getValue("revision"),
+                "brand" to client.getJson("/api/brands/migasol").getValue("brand").jsonObject,
+                "meta" to after.with("voice" to JsonPrimitive("Plain"))
+            )
+        ).toString()
         assertEquals(HttpStatusCode.OK, client.putJson("/api/brands/migasol", again).status)
         assertEquals(revision, client.doc(en).document().long("revision"))
     }
@@ -148,10 +197,22 @@ class PropagationTest {
         client.changeCampaign("fresh-one") { c ->
             c.set(listOf("brief", "products"), buildJsonArray {
                 add(c.getValue("brief").jsonObject.getValue("products").jsonArray.first())
-                add(JsonObject(mapOf("id" to JsonPrimitive("second"), "name" to JsonPrimitive("Second"), "description" to JsonPrimitive("The second product"))))
+                add(
+                    JsonObject(
+                        mapOf(
+                            "id" to JsonPrimitive("second"),
+                            "name" to JsonPrimitive("Second"),
+                            "description" to JsonPrimitive("The second product")
+                        )
+                    )
+                )
             })
         }
-        assertEquals(emptyList(), app.documents.keys("fresh-one"), "the brief is complete now, and still nothing is built")
+        assertEquals(
+            emptyList(),
+            app.documents.keys("fresh-one"),
+            "the brief is complete now, and still nothing is built"
+        )
         assertEquals(HttpStatusCode.OK, client.build("fresh-one", null).status)
         assertTrue(app.documents.keys("fresh-one").isNotEmpty())
     }
@@ -184,13 +245,19 @@ class PropagationTest {
         val oldHero = client.doc(SQUARE_ES).document().layer("hero").str("asset")
         assertNotEquals(newHero, oldHero)
         client.changeCampaign(GOLDEN) { c ->
-            c.set(listOf("media", "hot-cake-mix", "heroAssetId"), JsonPrimitive(newHero)).set(listOf("templateId"), JsonPrimitive("fullbleed"))
+            c
+                .set(listOf("media", "hot-cake-mix", "heroAssetId"), JsonPrimitive(newHero))
+                .set(listOf("templateId"), JsonPrimitive("fullbleed"))
         }
         val square = client.doc(SQUARE_ES).document()
         assertEquals(newHero, square.layer("hero").str("asset"))
         assertEquals("fullbleed", square.getValue("origin").jsonObject.str("templateId"))
         val own = client.doc(en).document()
-        assertEquals("orbit", own.getValue("origin").jsonObject.str("templateId"), "a document with a template of its own keeps it")
+        assertEquals(
+            "orbit",
+            own.getValue("origin").jsonObject.str("templateId"),
+            "a document with a template of its own keeps it"
+        )
         assertEquals(newHero, own.layer("hero").str("asset"), "but follows the campaign's hero")
     }
 
@@ -222,7 +289,11 @@ class PropagationTest {
         assertEquals(2L, logoAfter.document().long("revision"))
         val box = logoAfter.document().layer("logo")
         // A 6:1 logo is a much wider and flatter picture than the 1:1 or so one it replaced.
-        assertNotEquals(logoBefore.num("width") / logoBefore.num("height"), box.num("width") / box.num("height"), "the logo's box follows its shape")
+        assertNotEquals(
+            logoBefore.num("width") / logoBefore.num("height"),
+            box.num("width") / box.num("height"),
+            "the logo's box follows its shape"
+        )
     }
 
     @Test
@@ -236,10 +307,19 @@ class PropagationTest {
         assertTrue(built.origin!!.dropped.all { it.kind != null }, "a build writes the kind of every drop")
         // Control: a rebuild of a document written with kinds changes nothing.
         app.documentService.rebuildKeys(app.campaigns.require(GOLDEN), listOf(key))
-        assertEquals(built.revision, app.documents.read(GOLDEN, key)!!.revision, "control: a document with kinds is kept")
+        assertEquals(
+            built.revision,
+            app.documents.read(GOLDEN, key)!!.revision,
+            "control: a document with kinds is kept"
+        )
 
         // The same creative as an older studio stored it: every drop without a kind.
-        app.documents.write(GOLDEN, key, built.copy(origin = built.origin!!.copy(dropped = built.origin!!.dropped.map { it.copy(kind = null) })), built.revision)
+        app.documents.write(
+            GOLDEN,
+            key,
+            built.copy(origin = built.origin!!.copy(dropped = built.origin!!.dropped.map { it.copy(kind = null) })),
+            built.revision
+        )
         val legacy = app.documents.read(GOLDEN, key)!!
         assertTrue(legacy.origin!!.dropped.all { it.kind == null }, "stored as an older studio stored it")
         app.reviews.writeReview(GOLDEN, key, app.reviewOf(GOLDEN, key, Status.PASS))

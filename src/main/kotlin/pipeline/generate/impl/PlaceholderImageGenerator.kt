@@ -13,7 +13,9 @@ import javax.imageio.ImageIO
 private const val STRIPE_SPACING = 120
 private const val STRIPE_WIDTH = 30f
 
-/** An offline generator for runs without an API key: a gradient with stripes, so it is never mistaken for a photograph. */
+/**
+ * An offline generator for runs without an API key: a gradient with stripes, so it is never mistaken for a photograph.
+ */
 class PlaceholderImageGenerator : ImageGenerator {
     override val id = "placeholder"
     override val isPlaceholder = true
@@ -34,7 +36,8 @@ class PlaceholderImageGenerator : ImageGenerator {
         g.fillRect(0, 0, width, height)
         g.color = Color(255, 255, 255, 40)
         g.stroke = BasicStroke(STRIPE_WIDTH)
-        // Each stripe falls at 45 degrees down-left from the top edge; starts up to width + height reach the bottom-right corner.
+        // Each stripe falls at 45 degrees down-left from the top edge; starts up to width + height reach the
+        // bottom-right corner.
         for (x in 0 until width + height step STRIPE_SPACING) {
             g.drawLine(x, 0, x - height, height)
         }

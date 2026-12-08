@@ -5,8 +5,9 @@ import io.github.clacy44.creative.studio.model.ResetOverride
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 
 /**
- * Takes the named properties of the named layers out of their overrides (the "reset" of a save, B.4); the caller then merges with
- * the template's output so that they take the template's value again. A layer id the creative does not have is a 400.
+ * Takes the named properties of the named layers out of their overrides (the "reset" of a save, B.4); the caller then
+ * merges with the template's output so that they take the template's value again. A layer id the creative does not have
+ * is a 400.
  */
 fun clearOverrides(doc: CreativeDocument, reset: List<ResetOverride>): CreativeDocument {
     if (reset.isEmpty()) return doc
@@ -19,7 +20,10 @@ fun clearOverrides(doc: CreativeDocument, reset: List<ResetOverride>): CreativeD
     })
 }
 
-/** A template slot belongs to one layer; a copy of a slot layer must have its slot cleared by the client (it is then a layer the user added). */
+/**
+ * A template slot belongs to one layer; a copy of a slot layer must have its slot cleared by the client (it is then a
+ * layer the user added).
+ */
 fun slotProblems(doc: CreativeDocument): List<String> =
     doc.layers.mapNotNull { it.slot }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         .map { "template slot \"$it\" is used by more than one layer; a copy of a template layer must have no slot" }

@@ -62,9 +62,12 @@ class ReviewServiceTest {
     fun `a prohibited word in the brand's default legal line is blocking in the review of a creative that has no legal line of its own`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
-        // The campaign has no legal line in Spanish, so the creative draws the brand's default one, which has a word the kit prohibits there.
+        // The campaign has no legal line in Spanish, so the creative draws the brand's default one, which has a word
+        // the kit prohibits there.
         val campaign = app.campaigns.require(GOLDEN)
-        app.campaigns.write(campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null))))
+        app.campaigns.write(
+            campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null)))
+        )
         val brand = app.brands.readBrand("migasol")!!
         app.brands.write("migasol", brand.copy(adCopy = brand.adCopy + ("es-MX" to AdCopy(cta = "Compra ahora", legal = "Oferta gratis mientras duren las existencias."))), app.brands.readMeta("migasol")!!)
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
@@ -81,7 +84,9 @@ class ReviewServiceTest {
         val app = realApp(dir)
         application { studioModule(app) }
         val campaign = app.campaigns.require(GOLDEN)
-        app.campaigns.write(campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null))))
+        app.campaigns.write(
+            campaign.copy(copy = campaign.copy + ("es-MX" to campaign.copy.getValue("es-MX").copy(legal = null)))
+        )
         val brand = app.brands.readBrand("migasol")!!
         app.brands.write("migasol", brand.copy(adCopy = brand.adCopy + ("es-MX" to AdCopy(cta = "Compra ahora", legal = "Oferta gratis mientras duren las existencias."))), app.brands.readMeta("migasol")!!)
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
@@ -89,8 +94,15 @@ class ReviewServiceTest {
         val reviewed = client.postJson("$SQUARE_ES_PATH/review", "").bodyAsText().obj()
         val blocking = reviewed.getValue("outcomes").jsonArray.map { it.jsonObject }.filter { it.str("status") == "blocking" }
         assertEquals(2, blocking.size, "the headline and the legal line each hold the prohibited word")
-        val refused = assertError(client.postJson("$SQUARE_ES_PATH/approval", approval(revision)), HttpStatusCode.Conflict, "blocking_issues")
-        assertEquals("This creative has 2 things to fix and cannot be approved yet: ${blocking.first().str("message")}", refused.str("message"))
+        val refused = assertError(
+            client.postJson("$SQUARE_ES_PATH/approval", approval(revision)),
+            HttpStatusCode.Conflict,
+            "blocking_issues"
+        )
+        assertEquals(
+            "This creative has 2 things to fix and cannot be approved yet: ${blocking.first().str("message")}",
+            refused.str("message")
+        )
         assertEquals(2, refused.getValue("details").jsonObject.getValue("outcomes").jsonArray.size)
     }
 
@@ -116,7 +128,11 @@ class ReviewServiceTest {
         assertEquals(badRevision, reviewed.long("revision"))
         val legal = reviewed.getValue("outcomes").jsonArray.map { it.jsonObject }.single { it.str("check") == "legal_prohibited_word" && it.str("status") == "blocking" }
         assertEquals("headline", legal.str("layerId"))
-        val refused = assertError(client.postJson(approvalPath, approval(badRevision)), HttpStatusCode.Conflict, "blocking_issues")
+        val refused = assertError(
+            client.postJson(approvalPath, approval(badRevision)),
+            HttpStatusCode.Conflict,
+            "blocking_issues"
+        )
         val listed = refused.getValue("details").jsonObject.getValue("outcomes").jsonArray.map { it.jsonObject }
         assertTrue(listed.isNotEmpty() && listed.all { it.str("status") == "blocking" } && listed.any { it.str("check") == "legal_prohibited_word" })
         assertEquals("This creative has 1 thing to fix and cannot be approved yet: ${listed.single().str("message")}", refused.str("message"))
@@ -137,7 +153,11 @@ class ReviewServiceTest {
         // Withdrawing it.
         assertEquals(HttpStatusCode.NoContent, client.delete(approvalPath).status)
         assertFalse(client.cell().getValue("approved").jsonPrimitive.content.toBoolean())
-        assertEquals(HttpStatusCode.NoContent, client.delete(approvalPath).status, "withdrawing what is not there is not an error")
+        assertEquals(
+            HttpStatusCode.NoContent,
+            client.delete(approvalPath).status,
+            "withdrawing what is not there is not an error"
+        )
     }
 
     @Test
@@ -150,18 +170,32 @@ class ReviewServiceTest {
         assertTrue(client.cell()["worst"] != null, "the matrix shows the status of the reviewed revision")
         assertEquals(HttpStatusCode.OK, client.postJson("$SQUARE_ES_PATH/approval", approval(revision)).status)
 
-        // An edit: the old result is still there, says it is stale, and the matrix does not show it as the creative's status.
+        // An edit: the old result is still there, says it is stale, and the matrix does not show it as the creative's
+        // status.
         val edited = client.say("Mañanas doradas con MigaSol")
         val newRevision = edited.document().long("revision")
         assertEquals(revision + 1, newRevision)
         val old = client.getJson("$SQUARE_ES_PATH/review")
-        assertEquals(revision, old.long("revision")); assertTrue(old.getValue("stale").jsonPrimitive.content.toBoolean())
+        assertEquals(revision, old.long("revision")); assertTrue(
+            old.getValue("stale").jsonPrimitive.content.toBoolean()
+        )
         val cell = client.cell()
-        assertTrue(cell["worst"] == null || cell["worst"]!!.jsonPrimitive.content == "null", "no status for a revision that was not reviewed: $cell")
+        assertTrue(
+            cell["worst"] == null || cell["worst"]!!.jsonPrimitive.content == "null",
+            "no status for a revision that was not reviewed: $cell"
+        )
         assertFalse(cell.getValue("approved").jsonPrimitive.content.toBoolean())
         assertTrue(cell.getValue("approvalStale").jsonPrimitive.content.toBoolean())
-        assertError(client.postJson("$SQUARE_ES_PATH/approval", approval(newRevision)), HttpStatusCode.Conflict, "not_reviewed")
-        assertError(client.postJson("$SQUARE_ES_PATH/approval", approval(revision)), HttpStatusCode.Conflict, "revision_conflict")
+        assertError(
+            client.postJson("$SQUARE_ES_PATH/approval", approval(newRevision)),
+            HttpStatusCode.Conflict,
+            "not_reviewed"
+        )
+        assertError(
+            client.postJson("$SQUARE_ES_PATH/approval", approval(revision)),
+            HttpStatusCode.Conflict,
+            "revision_conflict"
+        )
         client.postJson("$SQUARE_ES_PATH/review", "")
         assertFalse(client.getJson("$SQUARE_ES_PATH/review").getValue("stale").jsonPrimitive.content.toBoolean())
         assertEquals(HttpStatusCode.OK, client.postJson("$SQUARE_ES_PATH/approval", approval(newRevision)).status)
@@ -192,12 +226,29 @@ class ReviewServiceTest {
         val key = DocKey.parse(SQUARE_ES)!!
         val doc = app.documents.read(GOLDEN, key)!!
         val origin = doc.origin!!
-        app.documents.write(GOLDEN, key, doc.copy(origin = origin.copy(squeezed = listOf(SqueezedSlot("headline", 12.0, 14.0)), dropped = listOf(DroppedSlot("legal", "no room below the button")))), revision)
+        app.documents.write(
+            GOLDEN,
+            key,
+            doc.copy(
+                origin = origin.copy(
+                    squeezed = listOf(SqueezedSlot("headline", 12.0, 14.0)),
+                    dropped = listOf(DroppedSlot("legal", "no room below the button"))
+                )
+            ),
+            revision
+        )
         val result = client.postJson("$SQUARE_ES_PATH/review", "").bodyAsText().obj()
         val outcomes = result.getValue("outcomes").jsonArray.map { it.jsonObject }
         val squeezed = outcomes.single { it.str("check") == "text_squeezed" && it.str("status") == "warning" }
-        assertEquals("headline", squeezed.str("layerId")); assertTrue(squeezed.str("measured").startsWith("12") && squeezed.str("limit").startsWith("14"), squeezed.toString())
-        assertEquals(1, outcomes.count { it.str("check") == "text_squeezed" }, "one outcome, not a copy from the studio as well")
+        assertEquals("headline", squeezed.str("layerId")); assertTrue(
+            squeezed.str("measured").startsWith("12") && squeezed.str("limit").startsWith("14"),
+            squeezed.toString()
+        )
+        assertEquals(
+            1,
+            outcomes.count { it.str("check") == "text_squeezed" },
+            "one outcome, not a copy from the studio as well"
+        )
         assertEquals("info", outcomes.single { it.str("check") == "layout_dropped" }.str("status"))
         assertEquals(0, outcomes.count { it.str("check") == "layout_squeezed" })
         assertTrue(result.str("worst") != "blocking", result.toString())

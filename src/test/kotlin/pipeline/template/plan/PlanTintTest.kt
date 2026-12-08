@@ -20,12 +20,25 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
-/** The contrast rule for words on a tinted photograph (PlanTint.kt): they must read against the tint over black and over white, the worst cases of any photograph. */
+/**
+ * The contrast rule for words on a tinted photograph (PlanTint.kt): they must read against the tint over black and over
+ * white, the worst cases of any photograph.
+ */
 class PlanTintTest {
-    private val tintedField: Template by lazy { assertIs<PlanOk<AcceptedPlan>>(acceptPlan(planText("src/main/resources/layouts/systems/tinted-field.json"), "system-tinted-field")).value.template }
+    private val tintedField: Template by lazy { assertIs<PlanOk<AcceptedPlan>>(
+        acceptPlan(planText("src/main/resources/layouts/systems/tinted-field.json"), "system-tinted-field")
+    ).value.template }
 
     private fun tokensWith(primary: Color, onPrimary: Color): BrandTokens = migasol.tokens.let {
-        BrandTokens(it.colors + ("primary" to primary) + ("onPrimary" to onPrimary), it.display, it.text, it.logos, it.logoAspects, it.revision, it.logoInks)
+        BrandTokens(
+            it.colors + ("primary" to primary) + ("onPrimary" to onPrimary),
+            it.display,
+            it.text,
+            it.logos,
+            it.logoAspects,
+            it.revision,
+            it.logoInks
+        )
     }
 
     private fun context(tokens: BrandTokens) = RenderContext(tokens, exampleFonts, ImageSource { null }, Locale.ENGLISH)
@@ -44,7 +57,11 @@ class PlanTintTest {
     fun `the two extremes of a tint are the tint over black and over white, moved by the amount of the tone`() {
         assertEquals(Color(51, 27, 18) to Color(128, 104, 95), tintExtremes(Color(73, 39, 26), 70))
         assertEquals(Color.BLACK to Color.WHITE, tintExtremes(Color(73, 39, 26), 0), "no tint, the photograph itself")
-        assertEquals(Color(73, 39, 26) to Color(73, 39, 26), tintExtremes(Color(73, 39, 26), 100), "all tint, one colour")
+        assertEquals(
+            Color(73, 39, 26) to Color(73, 39, 26),
+            tintExtremes(Color(73, 39, 26), 100),
+            "all tint, one colour"
+        )
     }
 
     @Test
@@ -95,7 +112,13 @@ class PlanTintTest {
         assertEquals(emptyList(), ok.problems)
         val mid = tokensWith(Color(110, 110, 110), Color.WHITE)
         val campaign = proofCampaignOf(migasol)
-        val refused = proveTemplate(tintedField, ProofCampaign(mid, campaign.fonts, campaign.locales, campaign.customFormats, campaign.copy))
-        assertTrue(refused.problems.any { "its words lie on a tinted photograph whose tint is too near their colour" in it }, refused.problems.toString())
+        val refused = proveTemplate(
+            tintedField,
+            ProofCampaign(mid, campaign.fonts, campaign.locales, campaign.customFormats, campaign.copy)
+        )
+        assertTrue(
+            refused.problems.any { "its words lie on a tinted photograph whose tint is too near their colour" in it },
+            refused.problems.toString()
+        )
     }
 }

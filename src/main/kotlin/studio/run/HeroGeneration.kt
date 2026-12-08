@@ -64,7 +64,10 @@ import kotlinx.serialization.json.JsonPrimitive
 private const val MAX_AT_ONCE = 2
 private const val MAX_COUNT = 4
 
-/** The frame a generated product picture is saved as having stood in: the cut-out's height is this share of the canvas height... */
+/**
+ * The frame a generated product picture is saved as having stood in: the cut-out's height is this share of the canvas
+ * height...
+ */
 private const val PRODUCT_FRAME_HEIGHT = 0.66
 
 /** ...unless that would make it wider than this share of the canvas width, when its width is this share; */
@@ -74,10 +77,11 @@ private const val PRODUCT_FRAME_WIDTH = 0.80
 private const val PRODUCT_FRAME_BASE = 0.86
 
 /**
- * The standard frame of a generated product picture of [width] x [height] pixels for [shape]: where the product stood in the frame is whatever the
- * model happened to draw and means nothing, so the facts saved with the cut-out describe a frame of the requested shape in which it is centred
- * across, as tall as [PRODUCT_FRAME_HEIGHT] (or as wide as [PRODUCT_FRAME_WIDTH] when it is wide) and standing on [PRODUCT_FRAME_BASE]. The canvas is
- * in the cut-out's own pixels, so the file is not scaled. [ground] is the colour that was keyed out.
+ * The standard frame of a generated product picture of [width] x [height] pixels for [shape]: where the product stood
+ * in the frame is whatever the model happened to draw and means nothing, so the facts saved with the cut-out describe a
+ * frame of the requested shape in which it is centred across, as tall as [PRODUCT_FRAME_HEIGHT] (or as wide as
+ * [PRODUCT_FRAME_WIDTH] when it is wide) and standing on [PRODUCT_FRAME_BASE]. The canvas is in the cut-out's own
+ * pixels, so the file is not scaled. [ground] is the colour that was keyed out.
  */
 private fun standardFrame(shape: AspectRatio, width: Int, height: Int, ground: String?): CutoutFacts {
     val aspect = shape.width.toDouble() / shape.height
@@ -85,13 +89,20 @@ private fun standardFrame(shape: AspectRatio, width: Int, height: Int, ground: S
     if (width > PRODUCT_FRAME_WIDTH * canvasHeight * aspect) canvasHeight = width / (PRODUCT_FRAME_WIDTH * aspect)
     val frameHeight = canvasHeight.roundToInt()
     val frameWidth = (canvasHeight * aspect).roundToInt()
-    return CutoutFacts(frameWidth, frameHeight, ((frameWidth - width) / 2.0).roundToInt(), (PRODUCT_FRAME_BASE * frameHeight).roundToInt() - height, ground)
+    return CutoutFacts(
+        frameWidth,
+        frameHeight,
+        ((frameWidth - width) / 2.0).roundToInt(),
+        (PRODUCT_FRAME_BASE * frameHeight).roundToInt() - height,
+        ground
+    )
 }
 
 /**
- * What a generated picture is for: a hero picture of a product, an empty backdrop behind a creative's words, or the product alone on one flat colour
- * (which the studio removes, so the picture saved is a cut-out). [noun] is what a picture is called in the job's sentences; [kind] and [label] give the
- * candidate's asset kind and the word in its name.
+ * What a generated picture is for: a hero picture of a product, an empty backdrop behind a creative's words, or the
+ * product alone on one flat colour (which the studio removes, so the picture saved is a cut-out). [noun] is what a
+ * picture is called in the job's sentences; [kind] and [label] give the candidate's asset kind and the word in its
+ * name.
  */
 private enum class Purpose(
     val word: String,
@@ -104,7 +115,10 @@ private enum class Purpose(
     PRODUCT("product", "product picture", AssetKind.CUTOUT, "alone"),
 }
 
-/** A flat colour the product alone may be drawn on: the studio removes it afterwards, so it must be one the product does not use. */
+/**
+ * A flat colour the product alone may be drawn on: the studio removes it afterwards, so it must be one the product does
+ * not use.
+ */
 private class KeyColour(
     val word: String,
     val hex: String
@@ -121,7 +135,11 @@ private class KeyColour(
 }
 
 /** The colours a product is asked for on, in the order of preference when the product's own colours say nothing. */
-private val keyColours = listOf(KeyColour("green", "#00B140"), KeyColour("blue", "#0047BB"), KeyColour("magenta", "#E6007E"))
+private val keyColours = listOf(
+    KeyColour("green", "#00B140"),
+    KeyColour("blue", "#0047BB"),
+    KeyColour("magenta", "#E6007E")
+)
 
 /** The purpose a request names; left out it is a hero picture. */
 private fun purposeOf(word: String?): Purpose =
@@ -142,7 +160,7 @@ private class GenerationPlan(
     val reference: Pair<String, ReferenceImage>?,
     val logo: ReferenceImage?,
     val request: GenerateHeroRequest,
-    val purpose: Purpose,
+    val purpose: Purpose
 ) {
     /** The image sent with each call: the chosen photograph, else the brand's logo, else none. */
     val attached: ReferenceImage? = reference?.second ?: logo
@@ -153,14 +171,18 @@ private class GenerationPlan(
 }
 
 /**
- * Hero image generation (H.1): a GENERATE_HERO job that asks a provider for [GenerateHeroRequest.count] pictures, at most two at once,
- * and saves each as a CANDIDATE asset the moment it arrives, so a cancelled job keeps what had finished. The prompt is the pipeline's
- * (hero/HeroPrompt.kt: [heroPromptFrom] of the creative part, which the person may edit); the generator is the pipeline's
- * (generate/Generators.kt chooseGenerator, through [StudioApp.generatorFor]); the calls are the pipeline's generators' own. Every call
- * is reported with a providerCall event holding its real elapsed time.
+ * Hero image generation (H.1): a GENERATE_HERO job that asks a provider for [GenerateHeroRequest.count] pictures, at
+ * most two at once, and saves each as a CANDIDATE asset the moment it arrives, so a cancelled job keeps what had
+ * finished. The prompt is the pipeline's (hero/HeroPrompt.kt: [heroPromptFrom] of the creative part, which the person
+ * may edit); the generator is the pipeline's (generate/Generators.kt chooseGenerator, through
+ * [StudioApp.generatorFor]); the calls are the pipeline's generators' own. Every call is reported with a providerCall
+ * event holding its real elapsed time.
  */
 class HeroGeneration(private val app: StudioApp) {
-    /** GET .../prompt: the creative part (the brand's prompt template filled in for the product) and the full prompt a provider would be sent. */
+    /**
+     * GET .../prompt: the creative part (the brand's prompt template filled in for the product) and the full prompt a
+     * provider would be sent.
+     */
     suspend fun prompt(
         campaignId: String,
         productId: String,
@@ -174,7 +196,8 @@ class HeroGeneration(private val app: StudioApp) {
         val product = productOf(c, productId)
         val creative = defaultCreativePrompt(c, product, kind)
         val ratio = shapeOf(shape)
-        // Only a provider that is named and takes a reference can be sent the brand's logo, so a request that names none is asked for the prompt without one.
+        // Only a provider that is named and takes a reference can be sent the brand's logo, so a request that names
+        // none is asked for the prompt without one.
         val name = provider?.let { parseProvider(it) }
         val takesReference = name != null && try {
             app.generatorFor(name).usesReference
@@ -197,11 +220,16 @@ class HeroGeneration(private val app: StudioApp) {
         val c = app.campaigns.require(campaignId)
         val product = productOf(c, requireSlug("productId", request.productId))
         val shape = shapeOf(request.shape)
-        if (request.count !in 1..MAX_COUNT) throw badRequest("The \"count\" must be 1 to $MAX_COUNT, but is ${request.count}.")
+        if (request.count !in 1..MAX_COUNT) throw badRequest(
+            "The \"count\" must be 1 to $MAX_COUNT, but is ${request.count}."
+        )
         val purpose = purposeOf(request.purpose)
-        // The prompt is kept in the picture's provenance and sent to the provider: a typed key is refused here, as every other typed text that goes to a provider is.
+        // The prompt is kept in the picture's provenance and sent to the provider: a typed key is refused here, as
+        // every other typed text that goes to a provider is.
         request.creativePrompt?.let { typed ->
-            if (holdsKey(typed, app.secretValues())) throw badRequest("The \"creativePrompt\" holds something that looks like a secret key.")
+            if (holdsKey(typed, app.secretValues())) throw badRequest(
+                "The \"creativePrompt\" holds something that looks like a secret key."
+            )
         }
         val generator = app.generatorFor(parseProvider(request.provider))
         if (purpose == Purpose.PRODUCT && generator.isPlaceholder) {
@@ -216,10 +244,23 @@ class HeroGeneration(private val app: StudioApp) {
             id to ReferenceImage(app.assets.readOriginal(asset), asset.file.mediaType)
         }
         val creative = request.creativePrompt?.trim()?.takeIf { it.isNotEmpty() } ?: defaultCreativePrompt(c, product, purpose)
-        // With no photograph chosen, a provider that takes a reference is given the brand's logo to print on the product's packaging.
+        // With no photograph chosen, a provider that takes a reference is given the brand's logo to print on the
+        // product's packaging.
         val logo = if (reference == null && generator.usesReference) kitLogo(c.brandId, purpose) else null
         val key = if (purpose == Purpose.PRODUCT) keyColourFor(c.media[product.id], logo) else keyColours.first()
-        return GenerationPlan(c, product, shape, request.count, generator, creative, promptFor(purpose, creative, shape, referenceOf(reference != null, logo), key), reference, logo, request, purpose)
+        return GenerationPlan(
+            c,
+            product,
+            shape,
+            request.count,
+            generator,
+            creative,
+            promptFor(purpose, creative, shape, referenceOf(reference != null, logo), key),
+            reference,
+            logo,
+            request,
+            purpose
+        )
     }
 
     private fun referenceOf(photo: Boolean, logo: ReferenceImage?): PromptReference = when {
@@ -241,7 +282,10 @@ class HeroGeneration(private val app: StudioApp) {
         Purpose.PRODUCT -> productAlonePromptFrom(creative, key.word, key.hex, reference)
     }
 
-    /** The brand kit's primary logo as a reference image for a [purpose] that shows a product; null for a backdrop, or when the kit has no readable logo. */
+    /**
+     * The brand kit's primary logo as a reference image for a [purpose] that shows a product; null for a backdrop, or
+     * when the kit has no readable logo.
+     */
     private fun kitLogo(brandId: String, purpose: Purpose): ReferenceImage? {
         if (purpose == Purpose.BACKGROUND) return null
         val asset = app.brands.readMeta(brandId)?.logoAssets?.get(LogoVariant.PRIMARY)?.let { app.assets.get(it) } ?: return null
@@ -253,9 +297,10 @@ class HeroGeneration(private val app: StudioApp) {
     }
 
     /**
-     * The colour the product is asked for on: of green, blue and magenta the one furthest from every colour of the product's own picture (the
-     * reference photograph, else the hero) and of the [logo] when the brand's logo is the reference, which is printed on the product, so that removing
-     * the colour cannot take part of the product; green when there is no picture.
+     * The colour the product is asked for on: of green, blue and magenta the one furthest from every colour of the
+     * product's own picture (the reference photograph, else the hero) and of the [logo] when the brand's logo is the
+     * reference, which is printed on the product, so that removing the colour cannot take part of the product; green
+     * when there is no picture.
      */
     private suspend fun keyColourFor(media: ProductMedia?, logo: ReferenceImage? = null): KeyColour {
         val picture = (media?.referenceAssetId ?: media?.heroAssetId)?.let { app.assets.get(it) }?.let { asset ->
@@ -276,7 +321,10 @@ class HeroGeneration(private val app: StudioApp) {
     private fun defaultCreativePrompt(c: Campaign, product: Product, purpose: Purpose = Purpose.HERO): String {
         val brand = app.brands.readBrand(c.brandId) ?: throw missingBrandKit(c.brandId)
         val problems = briefProblems(c)
-        if (problems.isNotEmpty()) throw invalid("The creative brief is not complete, so no prompt can be written yet.", problems)
+        if (problems.isNotEmpty()) throw invalid(
+            "The creative brief is not complete, so no prompt can be written yet.",
+            problems
+        )
         return when (purpose) {
             Purpose.BACKGROUND -> backdropCreative(product, toBrief(c), brand)
             Purpose.PRODUCT -> productCreative(product)
@@ -291,7 +339,7 @@ class HeroGeneration(private val app: StudioApp) {
         val started = TimeSource.Monotonic.markNow()
         ctx.emit(
             "stageStarted", "Asking ${plan.generator.id} for $calls ${plan.noun}" + (if (calls == 1) "" else "s") + " of ${plan.product.name} (${plan.shape.label}).", "generate",
-            buildJsonObject { put("count", calls); put("provider", plan.generator.id); plan.generator.model?.let { put("model", it) } },
+            buildJsonObject { put("count", calls); put("provider", plan.generator.id); plan.generator.model?.let { put("model", it) } }
         )
         if (calls < plan.count) ctx.emit("warning", "The placeholder draws the same picture every time, so one is made instead of ${plan.count}.", "generate")
         ctx.emit(
@@ -300,7 +348,7 @@ class HeroGeneration(private val app: StudioApp) {
                 put("productId", plan.product.id); put("shape", plan.shape.label); put("generator", plan.generator.id)
                 put("prompt", plan.prompt); put("withReference", plan.attached != null)
                 if (plan.purpose != Purpose.HERO) put("purpose", plan.purpose.word)
-            },
+            }
         )
         val limit = Semaphore(MAX_AT_ONCE)
         val failures = AtomicInteger()
@@ -319,7 +367,12 @@ class HeroGeneration(private val app: StudioApp) {
                         } catch (e: Exception) {
                             val reason = (e as? ApiException)?.message ?: providerFailureMessage(plan.generator, e, app.secretValues())
                             failures.incrementAndGet(); lastFailure.set(reason)
-                            ctx.emit("warning", "${plan.nounCapitalised} $index of $calls was not made: $reason", "generate", buildJsonObject { put("index", index) })
+                            ctx.emit(
+                                "warning",
+                                "${plan.nounCapitalised} $index of $calls was not made: $reason",
+                                "generate",
+                                buildJsonObject { put("index", index) }
+                            )
                             null
                         }
                     }
@@ -332,9 +385,10 @@ class HeroGeneration(private val app: StudioApp) {
     }
 
     /**
-     * Saves one picture as a CANDIDATE asset (a hero picture, a backdrop, or a product's cut-out) with its whole provenance, and announces it. A
-     * product alone is saved as the cut-out of what the provider drew, with the facts of a standard frame ([standardFrame]), not of where the model drew it; a picture that cannot be cut out is not saved
-     * and the call fails with the sentence that says why. Returns the asset id.
+     * Saves one picture as a CANDIDATE asset (a hero picture, a backdrop, or a product's cut-out) with its whole
+     * provenance, and announces it. A product alone is saved as the cut-out of what the provider drew, with the facts
+     * of a standard frame ([standardFrame]), not of where the model drew it; a picture that cannot be cut out is not
+     * saved and the call fails with the sentence that says why. Returns the asset id.
      */
     private suspend fun save(
         ctx: JobContext,
@@ -354,19 +408,33 @@ class HeroGeneration(private val app: StudioApp) {
         }
         val image = withContext(Dispatchers.IO) { keyed?.cutoutPicture() ?: inspectImage(bytes) }
         val provenance = Provenance(
-            origin = AssetOrigin.GENERATED, derivedFrom = listOfNotNull(plan.reference?.first), provider = plan.generator.id, model = plan.generator.model,
-            prompt = plan.prompt, creativePrompt = plan.creativePrompt, shape = plan.shape.label, jobId = ctx.jobId,
-            placeholder = plan.generator.isPlaceholder, durationMs = callMs, createdAt = nowIso(),
+            origin = AssetOrigin.GENERATED,
+            derivedFrom = listOfNotNull(plan.reference?.first),
+            provider = plan.generator.id,
+            model = plan.generator.model,
+            prompt = plan.prompt,
+            creativePrompt = plan.creativePrompt,
+            shape = plan.shape.label,
+            jobId = ctx.jobId,
+            placeholder = plan.generator.isPlaceholder,
+            durationMs = callMs,
+            createdAt = nowIso()
         )
         val name = "${plan.product.name} ${plan.purpose.label} (${plan.shape.label}) candidate $index"
         val draft = AssetDraft(
-            name, plan.purpose.kind, plan.campaign.brandId, plan.campaign.id, plan.product.id, status = AssetStatus.CANDIDATE,
-            fileName = "candidate-${ctx.jobId}-$index.${image.extension}", cutout = keyed?.let { standardFrame(plan.shape, it.cutout.width, it.cutout.height, it.facts.ground) },
+            name,
+            plan.purpose.kind,
+            plan.campaign.brandId,
+            plan.campaign.id,
+            plan.product.id,
+            status = AssetStatus.CANDIDATE,
+            fileName = "candidate-${ctx.jobId}-$index.${image.extension}",
+            cutout = keyed?.let { standardFrame(plan.shape, it.cutout.width, it.cutout.height, it.facts.ground) }
         )
         val asset = withContext(Dispatchers.IO) { app.assets.create(draft, image, provenance) }
         ctx.emit(
             "candidateSaved", "${plan.nounCapitalised} $index of $calls is saved as a candidate.", "generate",
-            buildJsonObject { put("assetId", asset.id); put("index", index); put("productId", plan.product.id); put("shape", plan.shape.label); put("placeholder", asset.provenance.placeholder) },
+            buildJsonObject { put("assetId", asset.id); put("index", index); put("productId", plan.product.id); put("shape", plan.shape.label); put("placeholder", asset.provenance.placeholder) }
         )
         return asset.id
     }

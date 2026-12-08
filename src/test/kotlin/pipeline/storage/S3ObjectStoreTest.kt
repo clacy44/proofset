@@ -44,7 +44,10 @@ private const val ARN_TEXT = "arn:aws:iam::123456789012:user/demo"
 private const val REQUEST_ID = "4442587FB7D0A2F9"
 private const val EXTENDED_ID = "azQ3k2d9Pq0xYV7r5lFhJt1m8sW+uN4c6BgE0oA/iZ2yHnKfLvCwTb3dRe9XjUaM="
 
-/** A bucket held in memory behind the SDK's client interface; [failure] is thrown by every call when it is set; listings come [pageSize] objects at a time. */
+/**
+ * A bucket held in memory behind the SDK's client interface; [failure] is thrown by every call when it is set; listings
+ * come [pageSize] objects at a time.
+ */
 private class FakeBucketClient(
     var failure: SdkException? = null,
     val pageSize: Int = 1000
@@ -99,7 +102,12 @@ private class FakeBucketClient(
 }
 
 private fun service(status: Int, code: String, message: String): SdkException =
-    S3Exception.builder().statusCode(status).awsErrorDetails(AwsErrorDetails.builder().errorCode(code).errorMessage(message).build()).message(message).build() as SdkException
+    S3Exception
+        .builder()
+        .statusCode(status)
+        .awsErrorDetails(AwsErrorDetails.builder().errorCode(code).errorMessage(message).build())
+        .message(message)
+        .build() as SdkException
 
 class S3ObjectStoreTest {
     private val fake = FakeBucketClient()
@@ -114,7 +122,11 @@ class S3ObjectStoreTest {
         assertTrue(store.exists("proofset/a/c.png"))
         assertEquals(listOf("proofset/a/b.json", "proofset/a/c.png"), store.list("proofset/").map { it.key })
         assertEquals(listOf(3L, 1L), store.list("proofset/").map { it.size })
-        assertEquals("etag-proofset/a/b.json", store.list("proofset/").first().etag, "the quotes around an ETag are removed")
+        assertEquals(
+            "etag-proofset/a/b.json",
+            store.list("proofset/").first().etag,
+            "the quotes around an ETag are removed"
+        )
         assertEquals("application/json", fake.contentTypeByKey["proofset/a/b.json"])
         assertEquals("image/png", fake.contentTypeByKey["proofset/a/c.png"])
         store.delete("proofset/a/b.json")
@@ -132,7 +144,7 @@ class S3ObjectStoreTest {
             "x.json" to "application/json",
             "x.html" to "text/html; charset=utf-8",
             "x.bin" to "application/octet-stream",
-            "noextension" to "application/octet-stream",
+            "noextension" to "application/octet-stream"
         ).forEach { (key, contentType) ->
             store.put(key, byteArrayOf(1, 2, 3))
             assertEquals(contentType, fake.contentTypeByKey[key], key)
@@ -175,7 +187,13 @@ class S3ObjectStoreTest {
 
     @Test
     fun `each kind of failure has its own sentence`() {
-        val noBucket = failing(NoSuchBucketException.builder().statusCode(404).message("The specified bucket does not exist: $ARN_TEXT").build() as SdkException) { store.check() }
+        val noBucket = failing(
+            NoSuchBucketException
+                .builder()
+                .statusCode(404)
+                .message("The specified bucket does not exist: $ARN_TEXT")
+                .build() as SdkException
+        ) { store.check() }
         assertEquals(StoreProblem.NO_BUCKET, noBucket.problem)
         assertContains(noBucket.message.orEmpty(), "my-bucket was not found")
         assertNoAwsNames(noBucket)
@@ -190,10 +208,17 @@ class S3ObjectStoreTest {
 
     @Test
     fun `a failure that fits no kind carries the service's error code and status only, and a failure of the client carries our own sentence and none of its text`() {
-        val slow = failing(service(503, "SlowDown", "Please reduce your request rate. $REQUEST_ID $EXTENDED_ID $ARN_TEXT")) { store.put("x", byteArrayOf()) }
+        val slow = failing(
+            service(503, "SlowDown", "Please reduce your request rate. $REQUEST_ID $EXTENDED_ID $ARN_TEXT")
+        ) { store.put("x", byteArrayOf()) }
         assertEquals(StoreProblem.OTHER, slow.problem)
         assertEquals("Amazon S3 refused the request (error SlowDown, status 503).", slow.message)
-        val odd = failing(SdkClientException.builder().message("Something odd with $ARN_TEXT in account $ACCOUNT, Request ID: $REQUEST_ID").build()) { store.get("x") }
+        val odd = failing(
+            SdkClientException
+                .builder()
+                .message("Something odd with $ARN_TEXT in account $ACCOUNT, Request ID: $REQUEST_ID")
+                .build()
+        ) { store.get("x") }
         assertEquals(StoreProblem.OTHER, odd.problem)
         assertNoAwsNames(odd)
         assertEquals("Amazon S3 could not be used because of a problem in the AWS client.", odd.message)
@@ -202,10 +227,14 @@ class S3ObjectStoreTest {
 
     @Test
     fun `the sentences about the region name the environment variable and the AWS settings file, not a line of the env file`() {
-        val noRegion = failing(SdkClientException.builder().message("Unable to load region from any of the providers in the chain").build()) { store.check() }
+        val noRegion = failing(
+            SdkClientException.builder().message("Unable to load region from any of the providers in the chain").build()
+        ) { store.check() }
         assertContains(noRegion.message.orEmpty(), "AWS_REGION environment variable")
         assertContains(noRegion.message.orEmpty(), "~/.aws/config")
-        val wrongRegion = failing(service(301, "PermanentRedirect", "The bucket must be addressed using the specified endpoint.")) { store.check() }
+        val wrongRegion = failing(
+            service(301, "PermanentRedirect", "The bucket must be addressed using the specified endpoint.")
+        ) { store.check() }
         assertContains(wrongRegion.message.orEmpty(), "AWS_REGION environment variable")
         assertContains(wrongRegion.message.orEmpty(), "~/.aws/config")
     }

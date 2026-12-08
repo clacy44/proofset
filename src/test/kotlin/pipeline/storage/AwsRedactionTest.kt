@@ -25,7 +25,10 @@ class AwsRedactionTest {
 
     @Test
     fun `the x-amz headers of a response are removed`() {
-        assertEquals("[aws-header] and [aws-header]", redactAws("x-amz-id-2: AbCdEf+gh/12= and x-amz-request-id: 0123456789ABCDEF"))
+        assertEquals(
+            "[aws-header] and [aws-header]",
+            redactAws("x-amz-id-2: AbCdEf+gh/12= and x-amz-request-id: 0123456789ABCDEF")
+        )
     }
 
     @Test
@@ -36,7 +39,7 @@ class AwsRedactionTest {
             "It took 12345678901 bytes and the request identifier is shown elsewhere.",
             "s3://my-bucket/proofset/campaigns/summer/campaign.json",
             "Call 180012345678 today",
-            "The request id should appear",
+            "The request id should appear"
         ).forEach { assertEquals(it, redactAws(it)) }
     }
 }

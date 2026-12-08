@@ -31,8 +31,13 @@ class BriefMappingTest {
         locale: String = "es-MX",
         translations: Map<String, String> = mapOf("es-MX" to "Hola")
     ) = Campaign(
-        id = id, name = "Mapping", brandId = "larkwell", brief = BriefFields(Market("Mexico", locale), "Everyone", message, translations, products),
-        formatIds = listOf("story"), createdAt = "t", updatedAt = "t",
+        id = id,
+        name = "Mapping",
+        brandId = "larkwell",
+        brief = BriefFields(Market("Mexico", locale), "Everyone", message, translations, products),
+        formatIds = listOf("story"),
+        createdAt = "t",
+        updatedAt = "t"
     )
 
     @Test
@@ -52,7 +57,11 @@ class BriefMappingTest {
         briefProblems(campaign())
     )
         assertEquals(listOf("message must not be blank, but is \"\""), briefProblems(campaign(message = "")))
-        assertTrue(briefProblems(campaign(id = "Bad Id")).single().startsWith("campaignId must be lowercase letters, digits and single hyphens"))
+        assertTrue(
+            briefProblems(campaign(id = "Bad Id"))
+                .single()
+                .startsWith("campaignId must be lowercase letters, digits and single hyphens")
+        )
         val oneProduct = campaign().let { it.copy(brief = it.brief.copy(products = products.take(1))) }
         assertEquals(listOf("at least two products are required, but the brief has 1"), briefProblems(oneProduct))
     }
@@ -86,8 +95,8 @@ class BriefMappingTest {
         val c = campaign().copy(
             copy = mapOf(
                 "en" to CampaignCopy(eyebrow = "Eyebrow", subheadline = "Sub", cta = "Go", legal = "Legal", badge = listOf("New", " "), legalRequired = true),
-                "es-MX" to CampaignCopy(eyebrow = " ", cta = "Ir"),
-            ),
+                "es-MX" to CampaignCopy(eyebrow = " ", cta = "Ir")
+            )
         )
         val en = campaignContent(c, products[0], "en", LocalizedMessage("Hello", MessageSource.SUPPLIED))
         assertEquals("alpha", en.productId)
@@ -114,7 +123,11 @@ class BriefMappingTest {
 
     @Test
     fun `the brand's default button text and legal line stand in for the ones the campaign leaves out, for the same locale only`() {
-        val brand = mapOf("en" to AdCopy(cta = "Brand go", legal = "Brand legal"), "es-MX" to AdCopy(cta = "Marca ir"), "es" to AdCopy(cta = "Solo es", legal = "Solo es legal"))
+        val brand = mapOf(
+            "en" to AdCopy(cta = "Brand go", legal = "Brand legal"),
+            "es-MX" to AdCopy(cta = "Marca ir"),
+            "es" to AdCopy(cta = "Solo es", legal = "Solo es legal")
+        )
         val message = LocalizedMessage("Hello", MessageSource.SUPPLIED)
         // The campaign's own text wins.
         val own = campaign().copy(copy = mapOf("en" to CampaignCopy(cta = "Own go", legal = "Own legal")))
@@ -130,7 +143,8 @@ class BriefMappingTest {
         val neither = campaignContent(campaign(), products[0], "fr", message, brand)
         assertNull(neither.cta)
         assertNull(neither.legal)
-        // Copy without a legal line takes the brand's legal line for that locale, and the brand's "es" does not serve es-MX.
+        // Copy without a legal line takes the brand's legal line for that locale, and the brand's "es" does not serve
+        // es-MX.
         val partial = campaign().copy(copy = mapOf("es-MX" to CampaignCopy(cta = "Ir")))
         val es = campaignContent(partial, products[1], "es-MX", LocalizedMessage("Hola", MessageSource.SUPPLIED), brand)
         assertEquals("Ir", es.cta)

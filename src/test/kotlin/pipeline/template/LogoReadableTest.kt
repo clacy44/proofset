@@ -35,7 +35,13 @@ private fun Layer.box() = Box(x, y, width, height)
 private fun format(id: String): Format = defaultFormats.single { it.id == id }
 
 private fun GalleryBrand.build(templateId: String, formatId: String, tokens: BrandTokens = this.tokens): BuildResult =
-    buildDocument(builtInTemplate(templateId)!!, format(formatId), content(productIds.first(), locales.first()), tokens, exampleFonts)
+    buildDocument(
+        builtInTemplate(templateId)!!,
+        format(formatId),
+        content(productIds.first(), locales.first()),
+        tokens,
+        exampleFonts
+    )
 
 private fun GalleryBrand.built(templateId: String, formatId: String, tokens: BrandTokens = this.tokens) = assertIs<Built>(build(templateId, formatId, tokens))
 
@@ -57,8 +63,13 @@ private fun BrandTokens.withVariant(variant: LogoVariant, color: Color): BrandTo
     val image = wordmark(color)
     val ink: LogoInk = assertNotNull(logoInkOf(image))
     return BrandTokens(
-        colors, display, text, logos + (variant to "logo/${variant.name.lowercase()}"), logoAspects + (variant to image.width.toDouble() / image.height),
-        revision, logoInks + (variant to ink),
+        colors,
+        display,
+        text,
+        logos + (variant to "logo/${variant.name.lowercase()}"),
+        logoAspects + (variant to image.width.toDouble() / image.height),
+        revision,
+        logoInks + (variant to ink)
     )
 }
 
@@ -70,7 +81,11 @@ class LogoReadableTest {
             val doc = brand.built("diagonal", "social-square").document
             val plate = assertIs<ShapeLayer>(doc.layers.single { it.id == PLATE }, brand.id)
             val logo = doc.layers.single { it.id == "logo" } as LogoLayer
-            assertEquals(doc.layers.indexOf(plate) + 1, doc.layers.indexOf(logo), "${brand.id}: the plate is directly under the logo")
+            assertEquals(
+                doc.layers.indexOf(plate) + 1,
+                doc.layers.indexOf(logo),
+                "${brand.id}: the plate is directly under the logo"
+            )
             val color = (plate.fill as SolidFill).color
             assertTrue(color == "brand:surface" || color == "brand:ink", "${brand.id}: $color")
             val ink = brand.tokens.logoInks.getValue(logo.variant)
@@ -78,8 +93,16 @@ class LogoReadableTest {
             assertTrue(seen > 0.5, "${brand.id}: the logo is seen on its plate: $seen")
             val p = plate.box()
             val l = logo.box()
-            assertTrue(p.x <= l.x && p.y <= l.y && p.x + p.width >= l.x + l.width && p.y + p.height >= l.y + l.height, "${brand.id}: the plate holds the logo")
-            assertEquals(p.height / 2, plate.cornerRadius, 1e-6, "${brand.id}: Diagonal's button is a pill, so the plate is")
+            assertTrue(
+                p.x <= l.x && p.y <= l.y && p.x + p.width >= l.x + l.width && p.y + p.height >= l.y + l.height,
+                "${brand.id}: the plate holds the logo"
+            )
+            assertEquals(
+                p.height / 2,
+                plate.cornerRadius,
+                1e-6,
+                "${brand.id}: Diagonal's button is a pill, so the plate is"
+            )
         }
     }
 
@@ -96,7 +119,15 @@ class LogoReadableTest {
     fun `the example brands never get a plate or another logo variant on any standard design at any default size`() {
         var built = 0
         for (brand in exampleBrands) for (template in builtInTemplates()) for (format in defaultFormats) for (locale in exampleLocales) {
-            val doc = assertIs<Built>(buildDocument(template, format, brand.content(brand.products.first(), locale), brand.tokens, exampleFonts)).document
+            val doc = assertIs<Built>(
+                buildDocument(
+                    template,
+                    format,
+                    brand.content(brand.products.first(), locale),
+                    brand.tokens,
+                    exampleFonts
+                )
+            ).document
             built++
             assertNull(doc.layers.firstOrNull { it.id == PLATE }, "${brand.id} ${template.id} ${format.id}")
             assertEquals(LogoVariant.PRIMARY, (doc.layers.single { it.id == "logo" } as LogoLayer).variant)
@@ -110,10 +141,18 @@ class LogoReadableTest {
         for (brand in galleryBrands) for (template in builtInTemplates()) for (format in defaultFormats) {
             val with = brand.build(template.id, format.id)
             val without = brand.build(template.id, format.id, brand.tokens.withoutInks())
-            assertEquals(without is Built, with is Built, "${brand.id} ${template.id} ${format.id}: the plate decides nothing about whether a size builds")
+            assertEquals(
+                without is Built,
+                with is Built,
+                "${brand.id} ${template.id} ${format.id}: the plate decides nothing about whether a size builds"
+            )
             if (with !is Built || without !is Built) continue
             if (with.document.layers.any { it.id == PLATE }) plated++
-            assertEquals(without.document.layers, with.document.layers.filter { it.id != PLATE }, "${brand.id} ${template.id} ${format.id}")
+            assertEquals(
+                without.document.layers,
+                with.document.layers.filter { it.id != PLATE },
+                "${brand.id} ${template.id} ${format.id}"
+            )
             assertEquals(without.document.origin, with.document.origin)
         }
         assertTrue(plated > 100, "plates set: $plated")
@@ -142,7 +181,11 @@ class LogoReadableTest {
         assertEquals(LogoVariant.LIGHT, (doc.layers.single { it.id == "logo" } as LogoLayer).variant)
         assertNull(doc.layers.firstOrNull { it.id == PLATE })
         val onPage = brand.built("arch", "social-square", tokens).document
-        assertEquals(LogoVariant.PRIMARY, (onPage.layers.single { it.id == "logo" } as LogoLayer).variant, "on a ground it can be read on, the primary stays")
+        assertEquals(
+            LogoVariant.PRIMARY,
+            (onPage.layers.single { it.id == "logo" } as LogoLayer).variant,
+            "on a ground it can be read on, the primary stays"
+        )
     }
 
     @Test
@@ -163,15 +206,21 @@ class LogoReadableTest {
 
     @Test
     fun `the thresholds sit in the measured gap between a logo that vanishes and one that shows`() {
-        // Measured on the gallery: the share of a logo's ink that stands out by 3 to 1 is at most 0.27 on the brand's primary colour (the
-        // panel it vanishes on) and at least 0.73 on its surface colour (the ground it shows on); the limit of one half lies between.
+        // Measured on the gallery: the share of a logo's ink that stands out by 3 to 1 is at most 0.27 on the brand's
+        // primary colour (the panel it vanishes on) and at least 0.73 on its surface colour (the ground it shows on);
+        // the limit of one half lies between.
         for (brand in galleryBrands) {
             val ink = brand.tokens.logoInks.getValue(LogoVariant.PRIMARY)
             assertTrue(!ink.carriesGround, brand.id)
-            fun seen(role: String) = ink.shares.filter { contrast(it.color, brand.tokens.colors.getValue(role)) >= 3.0 }.sumOf { it.share }
+            fun seen(role: String) = ink.shares
+                .filter { contrast(it.color, brand.tokens.colors.getValue(role)) >= 3.0 }
+                .sumOf { it.share }
             assertTrue(seen("primary") <= 0.3, "${brand.id} on primary: ${seen("primary")}")
             assertTrue(seen("surface") >= 0.7, "${brand.id} on surface: ${seen("surface")}")
         }
-        for (brand in exampleBrands) assertTrue(brand.tokens.logoInks.getValue(LogoVariant.PRIMARY).carriesGround, "${brand.id}'s logo is a badge with its own ground")
+        for (brand in exampleBrands) assertTrue(
+            brand.tokens.logoInks.getValue(LogoVariant.PRIMARY).carriesGround,
+            "${brand.id}'s logo is a badge with its own ground"
+        )
     }
 }

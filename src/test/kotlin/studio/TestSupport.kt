@@ -54,9 +54,10 @@ val examplesFolder: Path = Path.of("examples")
 private val studioPictureFiles = setOf("cutout.png", "backdrop.jpg", "pictures.json")
 
 /**
- * The examples with each product's photographs only, without the studio's own pictures (cutout.png, backdrop.jpg, pictures.json): a seed from it gives every product
- * one photograph, and the hot cake mix is separated from its photograph. For the tests whose subject is a campaign of photographs (the designer, the picture rules,
- * the routes that separate a photograph). Read only; one copy for each test JVM, in the build folder.
+ * The examples with each product's photographs only, without the studio's own pictures (cutout.png, backdrop.jpg,
+ * pictures.json): a seed from it gives every product one photograph, and the hot cake mix is separated from its
+ * photograph. For the tests whose subject is a campaign of photographs (the designer, the picture rules, the routes
+ * that separate a photograph). Read only; one copy for each test JVM, in the build folder.
  */
 val photographExamples: Path by lazy {
     val target = Files.createTempDirectory(Files.createDirectories(Path.of("build")), "photograph-examples")
@@ -75,35 +76,49 @@ val testCatalog = CatalogSources(
     templates = {
         listOf("diagonal", "orbit", "arch", "fullbleed").map { TemplateInfo(it, it.replaceFirstChar(Char::uppercase), "The $it family.", listOf("retail promotion")) }
     },
-    fonts = { listOf(FontFamilyInfo("Inter", listOf(400, 600, 800), "bundled")) },
+    fonts = { listOf(FontFamilyInfo("Inter", listOf(400, 600, 800), "bundled")) }
 )
 
-/** Brand tokens without the renderer: the palette from brand.json where it gives one, else the two colours it always has. */
+/**
+ * Brand tokens without the renderer: the palette from brand.json where it gives one, else the two colours it always
+ * has.
+ */
 fun stubTokens(kit: BrandKit, revision: Long): BrandTokens {
     val c = kit.brand.colors
     fun color(hex: String?, fallback: Color) = hex?.let(::parseHexColor) ?: fallback
     val colors = mapOf(
-        "primary" to color(c?.primary, kit.textColor), "secondary" to color(c?.secondary, kit.accentColor), "accent" to kit.accentColor,
-        "surface" to color(c?.surface, Color.WHITE), "ink" to color(c?.ink, Color.BLACK), "onPrimary" to kit.textColor, "onAccent" to color(c?.onAccent, Color.BLACK),
+        "primary" to color(c?.primary, kit.textColor),
+        "secondary" to color(c?.secondary, kit.accentColor),
+        "accent" to kit.accentColor,
+        "surface" to color(c?.surface, Color.WHITE),
+        "ink" to color(c?.ink, Color.BLACK),
+        "onPrimary" to kit.textColor,
+        "onAccent" to color(c?.onAccent, Color.BLACK)
     )
     val typography = kit.brand.typography
     return BrandTokens(
         colors, typography?.display ?: FontRef("brand", 600), typography?.text ?: FontRef("brand", 600),
-        mapOf(LogoVariant.PRIMARY to "logo/primary"), mapOf(LogoVariant.PRIMARY to 1.0), revision,
+        mapOf(LogoVariant.PRIMARY to "logo/primary"), mapOf(LogoVariant.PRIMARY to 1.0), revision
     )
 }
 
 /** A studio over an empty workspace folder inside [dir], with the stub catalogue and tokens. */
 fun testApp(dir: Path, settings: Map<String, String> = emptyMap(), examples: Path = examplesFolder): StudioApp =
-    StudioApp(StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examples), settings, catalog = testCatalog, tokensFor = ::stubTokens)
+    StudioApp(
+        StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examples),
+        settings,
+        catalog = testCatalog,
+        tokensFor = ::stubTokens
+    )
 
 /** A studio whose workspace has been seeded from the repository's examples. */
 fun seededApp(dir: Path, settings: Map<String, String> = emptyMap(), examples: Path = examplesFolder): StudioApp =
     testApp(dir, settings, examples).also { app -> runBlocking { seedIfNeeded(app) } }
 
 /**
- * The seed shows the hot cake mix as a product and a backdrop (two pictures); this makes it one photograph again, as an uploaded photograph is
- * (the hero stays). For a test of the one-photograph path, which stays supported; call it before anything is built.
+ * The seed shows the hot cake mix as a product and a backdrop (two pictures); this makes it one photograph again, as an
+ * uploaded photograph is (the hero stays). For a test of the one-photograph path, which stays supported; call it before
+ * anything is built.
  */
 fun StudioApp.unsplit(campaignId: String = GOLDEN, productId: String = "hot-cake-mix") {
     val c = campaigns.require(campaignId)
@@ -164,8 +179,8 @@ suspend fun HttpClient.putJson(url: String, body: String): HttpResponse = put(ur
 fun documentReferencing(assetId: String): CreativeDocument = CreativeDocument(
     artboard = Artboard(1080, 1080, null, Insets(64.8, 64.8, 64.8, 64.8)),
     layers = listOf(
-        ImageLayer(id = "hero", name = "Hero", x = 0.0, y = 0.0, width = 1080.0, height = 1080.0, asset = assetId),
-    ),
+        ImageLayer(id = "hero", name = "Hero", x = 0.0, y = 0.0, width = 1080.0, height = 1080.0, asset = assetId)
+    )
 )
 
 /** POST /api/assets as the browser sends it: the file part, then the "meta" field holding JSON text. */
@@ -174,7 +189,7 @@ suspend fun HttpClient.upload(
     fileName: String,
     meta: String,
     contentType: String = "application/octet-stream",
-    url: String = "/api/assets",
+    url: String = "/api/assets"
 ): HttpResponse = submitFormWithBinaryData(
     url = url,
     formData = formData {
@@ -183,7 +198,7 @@ suspend fun HttpClient.upload(
             append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
         })
         append("meta", meta)
-    },
+    }
 )
 
 fun uploadMeta(brandId: String = "larkwell", kind: String = "lifestyle", extra: String = ""): String =
@@ -200,8 +215,9 @@ fun campaignJson(id: String, brandId: String = "larkwell", name: String = "Test 
 """.trimIndent()
 
 /**
- * The test application of this studio: [client] is a page of the studio's own, so it sends [STUDIO_REQUEST_HEADER] on every request;
- * [bare] is a client that sends nothing the page does not (what a request from another origin looks like).
+ * The test application of this studio: [client] is a page of the studio's own, so it sends [STUDIO_REQUEST_HEADER] on
+ * every request; [bare] is a client that sends nothing the page does not (what a request from another origin looks
+ * like).
  */
 /** Sends Host: localhost unless the request names its own Host (defaultRequest would add a second one beside it). */
 private val hostOfThisMachine = createClientPlugin("HostOfThisMachine") {
@@ -217,8 +233,9 @@ class StudioTestApplication(private val builder: ApplicationTestBuilder) {
 }
 
 /**
- * Ktor's own testApplication stops a test after one minute. A test that runs whole productions over the real renderer can take longer than that when the test JVMs share a busy machine,
- * so this one runs the same application under the same real-time runner with a limit of [TEST_LIMIT].
+ * Ktor's own testApplication stops a test after one minute. A test that runs whole productions over the real renderer
+ * can take longer than that when the test JVMs share a busy machine, so this one runs the same application under the
+ * same real-time runner with a limit of [TEST_LIMIT].
  */
 fun testApplication(block: suspend StudioTestApplication.() -> Unit) =
     runTestWithRealTime(timeout = TEST_LIMIT) { runTestApplication { StudioTestApplication(this).block() } }
@@ -227,33 +244,49 @@ fun testApplication(block: suspend StudioTestApplication.() -> Unit) =
 private val TEST_LIMIT = 5.minutes
 
 /**
- * A review result as the studio's own review stores it: bound to the creative as it is now (its saved document and its brand kit).
- * [revision] overrides the revision only, to make a result of an older revision.
+ * A review result as the studio's own review stores it: bound to the creative as it is now (its saved document and its
+ * brand kit). [revision] overrides the revision only, to make a result of an older revision.
  */
 fun StudioApp.reviewOf(
     campaignId: String,
     key: io.github.clacy44.creative.studio.store.DocKey,
     worst: io.github.clacy44.creative.pipeline.check.Status,
     outcomes: List<io.github.clacy44.creative.pipeline.check.CheckOutcome> = emptyList(),
-    revision: Long? = null,
+    revision: Long? = null
 ): io.github.clacy44.creative.studio.model.ReviewResult {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
     val brandStamp = io.github.clacy44.creative.studio.review.brandStampOf(brands, campaigns.require(campaignId).brandId)!!
     return io.github.clacy44.creative.studio.model.ReviewResult(
-        key.toString(), revision ?: stamp.revision, "2026-01-01T00:00:00Z", worst, outcomes, documentHash = stamp.sha256, brandRevision = brandStamp.revision, brandInstance = brandStamp.instance,
+        key.toString(),
+        revision ?: stamp.revision,
+        "2026-01-01T00:00:00Z",
+        worst,
+        outcomes,
+        documentHash = stamp.sha256,
+        brandRevision = brandStamp.revision,
+        brandInstance = brandStamp.instance
     )
 }
 
-/** An approval as the studio's own approval stores it: bound to the creative as it is now; [revision] overrides the revision only. */
+/**
+ * An approval as the studio's own approval stores it: bound to the creative as it is now; [revision] overrides the
+ * revision only.
+ */
 fun StudioApp.approvalOf(
     campaignId: String,
     key: io.github.clacy44.creative.studio.store.DocKey,
     revision: Long? = null,
-    note: String = "",
+    note: String = ""
 ): io.github.clacy44.creative.studio.model.Approval {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
     val brandStamp = io.github.clacy44.creative.studio.review.brandStampOf(brands, campaigns.require(campaignId).brandId)!!
     return io.github.clacy44.creative.studio.model.Approval(
-        key.toString(), revision ?: stamp.revision, "2026-01-01T00:00:00Z", note, documentHash = stamp.sha256, brandRevision = brandStamp.revision, brandInstance = brandStamp.instance,
+        key.toString(),
+        revision ?: stamp.revision,
+        "2026-01-01T00:00:00Z",
+        note,
+        documentHash = stamp.sha256,
+        brandRevision = brandStamp.revision,
+        brandInstance = brandStamp.instance
     )
 }

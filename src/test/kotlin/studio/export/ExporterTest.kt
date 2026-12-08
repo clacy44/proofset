@@ -68,7 +68,7 @@ class ExporterTest {
             put("selection", JsonPrimitive(selection))
             if (keys != null) put("keys", JsonArray(keys.map { JsonPrimitive(it) }))
             if (format != null) put("format", JsonPrimitive(format))
-        },
+        }
     ).toString()
 
     /** Starts an export, waits for its job to end and returns the job as stored. */
@@ -87,9 +87,16 @@ class ExporterTest {
     }
 
     /** [revision] is the creative's revision when approved; any other number makes an approval of an older revision. */
-    private fun approve(app: StudioApp, key: String, revision: Long? = null) = app.reviews.approve(GOLDEN, app.approvalOf(GOLDEN, DocKey.parse(key)!!, revision))
+    private fun approve(app: StudioApp, key: String, revision: Long? = null) = app.reviews.approve(
+        GOLDEN,
+        app.approvalOf(GOLDEN, DocKey.parse(key)!!, revision)
+    )
     private fun review(app: StudioApp, key: String, revision: Long?, worst: Status, outcomes: List<CheckOutcome>) =
-        app.reviews.writeReview(GOLDEN, DocKey.parse(key)!!, app.reviewOf(GOLDEN, DocKey.parse(key)!!, worst, outcomes, revision))
+        app.reviews.writeReview(
+            GOLDEN,
+            DocKey.parse(key)!!,
+            app.reviewOf(GOLDEN, DocKey.parse(key)!!, worst, outcomes, revision)
+        )
 
     @Test
     fun `files are named as G4, the ZIP holds exactly the record's items and a manifest, and the job ends with the exportId`() = testApplication {
@@ -103,7 +110,13 @@ class ExporterTest {
         val types = job.getValue("events").jsonArray.map { it.jsonObject.str("type") }
         assertEquals(3, types.count { it == "creativeDone" }, "one event per creative written: $types")
         assertEquals("finished", types.last())
-        val done = job.getValue("events").jsonArray.map { it.jsonObject }.first { it.str("type") == "creativeDone" }.getValue("data").jsonObject
+        val done = job
+            .getValue("events")
+            .jsonArray
+            .map { it.jsonObject }
+            .first { it.str("type") == "creativeDone" }
+            .getValue("data")
+            .jsonObject
         assertEquals(setOf("key", "file", "revision", "bytes", "index", "total"), done.keys)
 
         val record = client.getJson("$exports/$exportId")
@@ -113,7 +126,10 @@ class ExporterTest {
         assertEquals(setOf(SQUARE_ES, en, leaderboard), items.map { it.str("key") }.toSet())
         val square = items.first { it.str("key") == SQUARE_ES }
         assertEquals("hot-cake-mix/1x1/${GOLDEN}_hot-cake-mix_social-square_1080x1080_es-MX.png", square.str("file"))
-        assertEquals("hot-cake-mix/16x9/${GOLDEN}_hot-cake-mix_leaderboard_728x90_es-MX.png", items.first { it.str("key") == leaderboard }.str("file"))
+        assertEquals(
+            "hot-cake-mix/16x9/${GOLDEN}_hot-cake-mix_leaderboard_728x90_es-MX.png",
+            items.first { it.str("key") == leaderboard }.str("file")
+        )
         assertEquals(1L, square.long("revision"))
         assertEquals("notChecked", square.str("worst"))
 
@@ -123,34 +139,74 @@ class ExporterTest {
         assertEquals("nosniff", response.headers["X-Content-Type-Options"])
         assertEquals("attachment; filename=$GOLDEN-$exportId.zip", response.headers["Content-Disposition"])
         val files = entries(zip)
-        assertEquals(items.map { it.str("file") }.toSet() + "manifest.json", files.keys, "the ZIP's entries equal the record's items")
+        assertEquals(
+            items.map { it.str("file") }.toSet() + "manifest.json",
+            files.keys,
+            "the ZIP's entries equal the record's items"
+        )
         items.forEach { item ->
             assertEquals(item.long("bytes"), files.getValue(item.str("file")).size.toLong())
         }
         val image = decodePng(files.getValue(square.str("file")))
         assertEquals(1080, image.width); assertEquals(1080, image.height)
-        assertEquals(255, image.getRGB(0, 0) ushr 24, "a template document draws its own background, so the PNG is opaque")
+        assertEquals(
+            255,
+            image.getRGB(0, 0) ushr 24,
+            "a template document draws its own background, so the PNG is opaque"
+        )
         // The images are written with the default compression: smaller than the fast setting the sprites use.
         val fast = client.getBytes("/api/campaigns/$GOLDEN/documents/$SQUARE_ES/render.png").second
-        assertTrue(files.getValue(square.str("file")).size < fast.size, "export ${files.getValue(square.str("file")).size} bytes against sprite setting ${fast.size}")
+        assertTrue(
+            files.getValue(square.str("file")).size < fast.size,
+            "export ${files.getValue(square.str("file")).size} bytes against sprite setting ${fast.size}"
+        )
 
-        val list = client.get(exports).bodyAsText().let { io.github.clacy44.creative.studio.studioJson.parseToJsonElement(it).jsonArray }
+        val list = client.get(exports).bodyAsText().let { io.github.clacy44.creative.studio.studioJson
+            .parseToJsonElement(it)
+            .jsonArray }
         assertEquals(listOf(exportId), list.map { it.jsonObject.str("id") })
-        // On disk: the folder holds one folder per product, the manifest, the ZIP and export.json, and nothing else; the files sit as <product>/<ratio>/<file>.
+        // On disk: the folder holds one folder per product, the manifest, the ZIP and export.json, and nothing else;
+        // the files sit as <product>/<ratio>/<file>.
         val folder = app.workspace.exportDir(GOLDEN, exportId)
         assertEquals(
             items.map { it.str("file").substringBefore('/') }.toSet() + setOf("manifest.json", "$GOLDEN-$exportId.zip", "export.json"),
-            Files.list(folder).use { s -> s.map { it.fileName.toString() }.toList().toSet() },
+            Files.list(folder).use { s -> s.map { it.fileName.toString() }.toList().toSet() }
         )
-        val onDisk = Files.walk(folder).use { s -> s.filter { Files.isRegularFile(it) }.map { folder.relativize(it).joinToString("/") }.toList().toSet() }
-        assertEquals(items.map { it.str("file") }.toSet() + setOf("manifest.json", "$GOLDEN-$exportId.zip", "export.json"), onDisk)
+        val onDisk = Files.walk(folder).use { s -> s
+            .filter { Files.isRegularFile(it) }
+            .map { folder.relativize(it).joinToString("/") }
+            .toList()
+            .toSet() }
+        assertEquals(
+            items.map { it.str("file") }.toSet() + setOf("manifest.json", "$GOLDEN-$exportId.zip", "export.json"),
+            onDisk
+        )
         assertTrue(items.all { it.str("file").split('/').size == 3 }, "every file is <product>/<ratio>/<name>")
-        assertEquals(setOf("manifest.json"), files.keys.filter { '/' !in it }.toSet(), "only the manifest is at the root of the ZIP")
+        assertEquals(
+            setOf("manifest.json"),
+            files.keys.filter { '/' !in it }.toSet(),
+            "only the manifest is at the root of the ZIP"
+        )
         val manifest = Files.readString(folder.resolve("manifest.json")).obj()
-        assertEquals(items.map { it.str("file") }, manifest.getValue("items").jsonArray.map { it.jsonObject.str("file") }, "the manifest lists the relative paths")
+        assertEquals(
+            items.map { it.str("file") },
+            manifest.getValue("items").jsonArray.map { it.jsonObject.str("file") },
+            "the manifest lists the relative paths"
+        )
         // A second export lists first.
-        val second = client.exportAndWait(app, body("keys", listOf(en), "png")).getValue("result").jsonObject.str("exportId")
-        assertEquals(listOf(second, exportId), client.get(exports).bodyAsText().let { io.github.clacy44.creative.studio.studioJson.parseToJsonElement(it).jsonArray }.map { it.jsonObject.str("id") })
+        val second = client
+            .exportAndWait(app, body("keys", listOf(en), "png"))
+            .getValue("result")
+            .jsonObject
+            .str("exportId")
+        assertEquals(
+            listOf(second, exportId),
+            client
+                .get(exports)
+                .bodyAsText()
+                .let { io.github.clacy44.creative.studio.studioJson.parseToJsonElement(it).jsonArray }
+                .map { it.jsonObject.str("id") }
+        )
     }
 
     @Test
@@ -159,12 +215,22 @@ class ExporterTest {
         app.unsplit()
         application { studioModule(app) }
         client.build(GOLDEN, listOf(SQUARE_ES, en, leaderboard))
-        review(app, SQUARE_ES, null, Status.WARNING, listOf(CheckOutcome("contrast", Status.WARNING, "Make the headline darker.", "headline", "3.1", "4.5")))
-        review(app, en, 7, Status.BLOCKING, listOf(CheckOutcome("legal", Status.BLOCKING, "Old finding.")))   // a review of an older revision
+        review(
+            app,
+            SQUARE_ES,
+            null,
+            Status.WARNING,
+            listOf(CheckOutcome("contrast", Status.WARNING, "Make the headline darker.", "headline", "3.1", "4.5"))
+        )
+        // a review of an older revision
+        review(app, en, 7, Status.BLOCKING, listOf(CheckOutcome("legal", Status.BLOCKING, "Old finding.")))
         approve(app, SQUARE_ES)
         val job = client.exportAndWait(app, body("keys", listOf(SQUARE_ES, en, leaderboard, unbuilt)))
         val exportId = job.getValue("result").jsonObject.str("exportId")
-        val manifest = entries(client.getBytes("$exports/$exportId/zip").second).getValue("manifest.json").decodeToString().obj()
+        val manifest = entries(client.getBytes("$exports/$exportId/zip").second)
+            .getValue("manifest.json")
+            .decodeToString()
+            .obj()
         val items = manifest.getValue("items").jsonArray.map { it.jsonObject }.associateBy { it.str("key") }
 
         val reviewed = items.getValue(SQUARE_ES)
@@ -180,7 +246,11 @@ class ExporterTest {
             assertNull(item["outcomes"], "a review of another revision is not this creative's review")
             assertEquals(false, item.getValue("approved").jsonPrimitive.content.toBoolean())
         }
-        val heroAsset = client.getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES").document().layer("hero").str("asset")
+        val heroAsset = client
+            .getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES")
+            .document()
+            .layer("hero")
+            .str("asset")
         val hero = reviewed.getValue("hero").jsonObject
         assertEquals(heroAsset, hero.str("assetId"))
         assertEquals("seeded", hero.getValue("provenance").jsonObject.str("origin"))
@@ -192,7 +262,10 @@ class ExporterTest {
         assertTrue(skipped.str("reason").contains("does not exist"))
         assertEquals(skipped, manifest.getValue("skipped").jsonArray.single().jsonObject)
         assertEquals(3, record.getValue("items").jsonArray.size)
-        assertTrue(job.getValue("events").jsonArray.any { it.jsonObject.str("type") == "warning" }, "and the job said so while it ran")
+        assertTrue(
+            job.getValue("events").jsonArray.any { it.jsonObject.str("type") == "warning" },
+            "and the job said so while it ran"
+        )
     }
 
     @Test
@@ -205,7 +278,14 @@ class ExporterTest {
         approve(app, SQUARE_ES); approve(app, en); approve(app, leaderboard)
         // The square is edited after it was approved: its approval is stale and does not count.
         val view = client.getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES")
-        assertEquals(HttpStatusCode.OK, client.save("/api/campaigns/$GOLDEN/documents/$SQUARE_ES", view, view.document().changingLayer("headline") { it.with("text" to JsonPrimitive("Another headline")) }).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.save(
+                "/api/campaigns/$GOLDEN/documents/$SQUARE_ES",
+                view,
+                view.document().changingLayer("headline") { it.with("text" to JsonPrimitive("Another headline")) }
+            ).status
+        )
         assertEquals(2L, client.getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES").document().long("revision"))
         val job = client.exportAndWait(app, body("approved", format = "jpeg"))
         val exportId = job.getValue("result").jsonObject.str("exportId")
@@ -219,7 +299,12 @@ class ExporterTest {
         assertError(client.postJson(exports, body("approved")), HttpStatusCode.BadRequest, "bad_request")
         // JPEG files: .jpg, a JPEG, flattened (no alpha).
         val files = entries(client.getBytes("$exports/$exportId/zip").second)
-        val jpg = record.getValue("items").jsonArray.map { it.jsonObject.str("file") }.onEach { assertTrue(it.endsWith(".jpg"), it) }.first()
+        val jpg = record
+            .getValue("items")
+            .jsonArray
+            .map { it.jsonObject.str("file") }
+            .onEach { assertTrue(it.endsWith(".jpg"), it) }
+            .first()
         assertEquals(listOf(0xFF.toByte(), 0xD8.toByte()), files.getValue(jpg).take(2))
         assertEquals(false, decodePng(files.getValue(jpg)).colorModel.hasAlpha())
     }
@@ -231,9 +316,16 @@ class ExporterTest {
         client.build(GOLDEN, listOf(SQUARE_ES))
         val view = client.getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES")
         val bareDoc = view.document().changingLayer("background") { it.with("visible" to JsonPrimitive(false)) }
-        assertEquals(HttpStatusCode.OK, client.save("/api/campaigns/$GOLDEN/documents/$SQUARE_ES", view, bareDoc).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.save("/api/campaigns/$GOLDEN/documents/$SQUARE_ES", view, bareDoc).status
+        )
         for ((format, expectAlpha) in listOf("png" to 0, "jpeg" to 255)) {
-            val exportId = client.exportAndWait(app, body("keys", listOf(SQUARE_ES), format)).getValue("result").jsonObject.str("exportId")
+            val exportId = client
+                .exportAndWait(app, body("keys", listOf(SQUARE_ES), format))
+                .getValue("result")
+                .jsonObject
+                .str("exportId")
             val files = entries(client.getBytes("$exports/$exportId/zip").second)
             val image = decodePng(files.entries.first { it.key != "manifest.json" }.value)
             assertEquals(expectAlpha, image.getRGB(0, 0) ushr 24, format)
@@ -245,17 +337,30 @@ class ExporterTest {
     fun `bad requests are 400 and unknown things are 404`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
-        assertError(client.postJson(exports, body("all")), HttpStatusCode.BadRequest, "bad_request")      // no creatives yet
+        // no creatives yet
+        assertError(client.postJson(exports, body("all")), HttpStatusCode.BadRequest, "bad_request")
         client.build(GOLDEN, listOf(SQUARE_ES))
         for (bad in listOf(
-            body("keys"), body("keys", emptyList()), body("keys", listOf("not-a-key")), body("keys", listOf("a/b/c/d")), body("keys", listOf("../x/y/en")),
+            body("keys"),
+            body("keys", emptyList()),
+            body("keys", listOf("not-a-key")),
+            body("keys", listOf("a/b/c/d")),
+            body("keys", listOf("../x/y/en")),
             body("keys", listOf(unbuilt)),                              // none of them exists
-            body("all", listOf(SQUARE_ES)), body("some"), body("all", format = "gif"), "{}", "not json",
+            body("all", listOf(SQUARE_ES)), body("some"), body("all", format = "gif"), "{}", "not json"
         )) assertError(client.postJson(exports, bad), HttpStatusCode.BadRequest, "bad_request")
         // A locale the campaign does not have is a 404 in the build route's words, whatever the case it was written in.
-        val noLocale = assertError(client.postJson(exports, body("keys", listOf("hot-cake-mix/story/fr-CA"))), HttpStatusCode.NotFound, "not_found")
+        val noLocale = assertError(
+            client.postJson(exports, body("keys", listOf("hot-cake-mix/story/fr-CA"))),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
         assertEquals("This campaign has no \"fr-CA\" version.", noLocale.getValue("message").jsonPrimitive.content)
-        assertError(client.postJson("/api/campaigns/no-such/exports", body("all")), HttpStatusCode.NotFound, "not_found")
+        assertError(
+            client.postJson("/api/campaigns/no-such/exports", body("all")),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
         assertError(client.postJson("/api/campaigns/NO/exports", body("all")), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("$exports/exp_aaaaaaaaaaaa"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("$exports/exp_aaaaaaaaaaaa/zip"), HttpStatusCode.NotFound, "not_found")
@@ -286,6 +391,9 @@ class ExporterTest {
         val folder = app.workspace.resolve("campaigns", "summer-refresh", "exports")
         val left = if (Files.isDirectory(folder)) Files.walk(folder).use { s -> s.filter { Files.isRegularFile(it) }.map { it.fileName.toString() }.toList() } else emptyList()
         assertEquals(emptyList(), left, "no image, ZIP, manifest or record is left behind")
-        assertTrue(!Files.isDirectory(folder) || Files.walk(folder).use { s -> s.noneMatch { it != folder } }, "no product or ratio folder is left behind")
+        assertTrue(
+            !Files.isDirectory(folder) || Files.walk(folder).use { s -> s.noneMatch { it != folder } },
+            "no product or ratio folder is left behind"
+        )
     }
 }

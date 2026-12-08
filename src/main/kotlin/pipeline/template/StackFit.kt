@@ -10,7 +10,14 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Absolute floors in pixels, applied after a template's own minimum is evaluated (C.5). */
-internal val sizeFloors = mapOf("eyebrow" to 9.0, "headline" to 14.0, "subheadline" to 10.0, "cta" to 10.0, "legal" to 8.0, "badge" to 10.0)
+internal val sizeFloors = mapOf(
+    "eyebrow" to 9.0,
+    "headline" to 14.0,
+    "subheadline" to 10.0,
+    "cta" to 10.0,
+    "legal" to 8.0,
+    "badge" to 10.0
+)
 
 private const val SCALE_STEP = 0.05
 
@@ -24,7 +31,10 @@ private const val HEIGHT_TOLERANCE = 0.01
 /** What one item needs at one size: its width and height, or why it cannot be set in the column at that size. */
 sealed interface ItemFit
 
-/** [inkAbove] and [inkBelow] say how far the drawn ink reaches above the item's top and below its bottom, in px; negative when it stays inside. */
+/**
+ * [inkAbove] and [inkBelow] say how far the drawn ink reaches above the item's top and below its bottom, in px;
+ * negative when it stays inside.
+ */
 class ItemFits(
     val width: Double,
     val height: Double,
@@ -33,8 +43,8 @@ class ItemFits(
 ) : ItemFit
 
 /**
- * Why an item does not fit; [describe] runs only when the answer is used, because the fit tries many sizes. The numbers are
- * in px along the axis that failed.
+ * Why an item does not fit; [describe] runs only when the answer is used, because the fit tries many sizes. The numbers
+ * are in px along the axis that failed.
  */
 class ItemMisfit(describe: () -> Misfit) : ItemFit {
     private val detail by lazy(describe)
@@ -50,8 +60,9 @@ class Misfit(
 )
 
 /**
- * One item of a stack: [measure] answers for a size in px. [maxSize] and [minSize] already include the floors. A required item
- * may be squeezed below its [minSize], down to [squeezeFloor], when it cannot be set at its minimum (the default: no squeeze).
+ * One item of a stack: [measure] answers for a size in px. [maxSize] and [minSize] already include the floors. A
+ * required item may be squeezed below its [minSize], down to [squeezeFloor], when it cannot be set at its minimum (the
+ * default: no squeeze).
  */
 class FitItem(
     val slot: String,
@@ -59,23 +70,40 @@ class FitItem(
     val minSize: Double,
     val maxSize: Double,
     val squeezeFloor: Double = minSize,
-    /** True: the item is kept only while it costs the others little (see [YIELD_TOLERANCE]); a required legal line never yields. */
+    /**
+     * True: the item is kept only while it costs the others little (see [YIELD_TOLERANCE]); a required legal line never
+     * yields.
+     */
     val yields: Boolean = false,
     /**
-     * How far above its usual maximum this item may be set: [maxSize] is [walkBase] times [headroom], and 1.0 (every item of a built-in family) means none. The walk of [shrinkTogether] starts at
-     * the headroom and steps down by [SCALE_STEP] to 1.0, where it is the walk of an item with none, so that every size such an item could be set at without the headroom is still tried, in the
-     * same order after the larger ones: what fitted before fits now at a size at least as large.
+     * How far above its usual maximum this item may be set: [maxSize] is [walkBase] times [headroom], and 1.0 (every
+     * item of a built-in family) means none. The walk of [shrinkTogether] starts at the headroom and steps down by
+     * [SCALE_STEP] to 1.0, where it is the walk of an item with none, so that every size such an item could be set at
+     * without the headroom is still tried, in the same order after the larger ones: what fitted before fits now at a
+     * size at least as large.
      */
     val headroom: Double = 1.0,
-    val measure: (size: Double) -> ItemFit,
+    val measure: (size: Double) -> ItemFit
 ) {
-    /** The maximum the scale of 1.0 stands for: the size of the walk's step 1.0, below which the item is set as it always was. */
+    /**
+     * The maximum the scale of 1.0 stands for: the size of the walk's step 1.0, below which the item is set as it
+     * always was.
+     */
     internal val walkBase: Double get() = maxSize / headroom
 
     internal fun isFinite() = gapBefore.isFinite() && minSize.isFinite() && maxSize.isFinite() && squeezeFloor.isFinite()
 
     /** The same item with a lower minimum: what a squeeze changes. */
-    internal fun withMinimum(size: Double) = FitItem(slot, gapBefore, size, max(maxSize, size), squeezeFloor, yields, headroom, measure)
+    internal fun withMinimum(size: Double) = FitItem(
+        slot,
+        gapBefore,
+        size,
+        max(maxSize, size),
+        squeezeFloor,
+        yields,
+        headroom,
+        measure
+    )
 }
 
 /** An item as placed: its [size], extent, and [y] from the top of the stack box. */
@@ -105,16 +133,18 @@ class StackFailed(
 ) : StackFit
 
 /**
- * How much smaller than they would be without it the other items of a stack may be set to keep an item that [FitItem.yields]:
- * a legal line on a small banner is not worth a headline 30 percent smaller, on a large one a few percent is.
+ * How much smaller than they would be without it the other items of a stack may be set to keep an item that
+ * [FitItem.yields]: a legal line on a small banner is not worth a headline 30 percent smaller, on a large one a few
+ * percent is.
  */
 internal const val YIELD_TOLERANCE = 0.15
 
 /**
- * Fits the items of one column of [width] x [height] px (C.5). An item that [FitItem.yields] (and is not a required legal line) is
- * put in only when the others lose at most [YIELD_TOLERANCE] of their size and none of them is left out for it; otherwise it is
- * left out for room, and the others are fitted as if it were not there. A positive [clearance] (px) widens a gap between two items
- * whose ink would otherwise come closer than that; it never narrows one, and a clearance of 0 leaves every gap as the layout gives it.
+ * Fits the items of one column of [width] x [height] px (C.5). An item that [FitItem.yields] (and is not a required
+ * legal line) is put in only when the others lose at most [YIELD_TOLERANCE] of their size and none of them is left out
+ * for it; otherwise it is left out for room, and the others are fitted as if it were not there. A positive [clearance]
+ * (px) widens a gap between two items whose ink would otherwise come closer than that; it never narrows one, and a
+ * clearance of 0 leaves every gap as the layout gives it.
  */
 fun fitStack(
     width: Double,
@@ -123,10 +153,15 @@ fun fitStack(
     dropOrder: List<String>,
     valign: VAlign,
     legalRequired: Boolean = false,
-    clearance: Double = 0.0,
+    clearance: Double = 0.0
 ): StackFit {
     items.firstOrNull { !it.isFinite() }?.let {
-        return StackFailed(it.slot, "a size or a gap of the layout is not finite, so the text cannot be fitted", null, null)
+        return StackFailed(
+            it.slot,
+            "a size or a gap of the layout is not finite, so the text cannot be fitted",
+            null,
+            null
+        )
     }
     val soft = items.filter { it.yields && !(it.slot == "legal" && legalRequired) }
     if (soft.isEmpty()) return fitAll(width, height, items, dropOrder, valign, legalRequired, clearance)
@@ -141,7 +176,8 @@ fun fitStack(
 
 private fun keepsTheOthers(with: StackFitted, without: StackFitted, soft: List<FitItem>, core: List<FitItem>): Boolean {
     if (with.items.size != without.items.size + soft.size || with.dropped.map { it.slot } != without.dropped.map { it.slot }) return false
-    // An item's headroom is no loss to measure the soft item's cost against: the size it would have had without any is what the others lose at most [YIELD_TOLERANCE] of.
+    // An item's headroom is no loss to measure the soft item's cost against: the size it would have had without any is
+    // what the others lose at most [YIELD_TOLERANCE] of.
     return without.items.all { base ->
         val usual = min(base.size, core.firstOrNull { it.slot == base.slot }?.walkBase ?: base.size)
         with.items.firstOrNull { it.slot == base.slot }?.let { it.size >= usual * (1 - YIELD_TOLERANCE) - 0.01 } == true
@@ -149,10 +185,10 @@ private fun keepsTheOthers(with: StackFitted, without: StackFitted, soft: List<F
 }
 
 /**
- * Fits the items of one column of [width] x [height] px (C.5). One scale shrinks every item together, from 1.00 in steps of
- * 0.05 until each is at its minimum, which keeps the hierarchy; when even that does not fit, the first slot of [dropOrder]
- * that is still in the stack is dropped and the fit starts again from full size. [legalRequired] makes the legal line
- * undroppable. When nothing is left to drop the result names the item that falls shortest.
+ * Fits the items of one column of [width] x [height] px (C.5). One scale shrinks every item together, from 1.00 in
+ * steps of 0.05 until each is at its minimum, which keeps the hierarchy; when even that does not fit, the first slot of
+ * [dropOrder] that is still in the stack is dropped and the fit starts again from full size. [legalRequired] makes the
+ * legal line undroppable. When nothing is left to drop the result names the item that falls shortest.
  */
 private fun fitAll(
     width: Double,
@@ -161,7 +197,7 @@ private fun fitAll(
     dropOrder: List<String>,
     valign: VAlign,
     legalRequired: Boolean,
-    clearance: Double,
+    clearance: Double
 ): StackFit {
     var live = items
     val dropped = mutableListOf<DroppedSlot>()
@@ -182,7 +218,11 @@ private fun fitAll(
             return failure(squeezed.first, squeezed.second, height)
         }
         live = live.filter { it.slot != victim }
-        dropped += DroppedSlot(victim, "not enough room at ${width.roundToInt()} x ${height.roundToInt()} px", DropKind.NO_ROOM)
+        dropped += DroppedSlot(
+            victim,
+            "not enough room at ${width.roundToInt()} x ${height.roundToInt()} px",
+            DropKind.NO_ROOM
+        )
     }
     return StackFitted(emptyList(), dropped)
 }
@@ -193,7 +233,7 @@ private fun fitted(
     attempt: Attempt,
     height: Double,
     valign: VAlign,
-    dropped: List<DroppedSlot>,
+    dropped: List<DroppedSlot>
 ): StackFitted {
     val placed = place(placedItems, attempt, height, valign)
     val squeezed = placed.mapNotNull { item ->
@@ -204,9 +244,9 @@ private fun fitted(
 }
 
 /**
- * An item that cannot be set in the column at its minimum (its label is too wide, its lines too many) and may be squeezed gets the
- * largest size, at most 0.5 px steps below its minimum, at which it can; giving up other slots would not help it. Returns the items
- * with their new minimums and the fit of them.
+ * An item that cannot be set in the column at its minimum (its label is too wide, its lines too many) and may be
+ * squeezed gets the largest size, at most 0.5 px steps below its minimum, at which it can; giving up other slots would
+ * not help it. Returns the items with their new minimums and the fit of them.
  */
 private fun squeezeMisfits(
     items: List<FitItem>,
@@ -229,7 +269,10 @@ private fun squeezeMisfits(
     return lowered to shrinkTogether(lowered, height, clearance)
 }
 
-/** Required items that are tall in total shrink below their minimums one step at a time: the headline first, then the button. */
+/**
+ * Required items that are tall in total shrink below their minimums one step at a time: the headline first, then the
+ * button.
+ */
 private fun squeezeForHeight(items: List<FitItem>, height: Double, clearance: Double): Pair<List<FitItem>, Attempt> {
     var current = items
     var attempt = shrinkTogether(current, height, clearance)
@@ -272,7 +315,8 @@ private fun gapBetween(gap: Double, upper: ItemFits, lower: ItemFits, clearance:
     if (clearance <= 0.0) gap else max(gap, clearance + upper.inkBelow + lower.inkAbove + INK_MARGIN)
 
 private fun shrinkTogether(items: List<FitItem>, height: Double, clearance: Double): Attempt {
-    // The steps above 1.0, for items with headroom: from the largest headroom down by SCALE_STEP while above 1.0, then the walk every item has had, 1.00 down to 0.00.
+    // The steps above 1.0, for items with headroom: from the largest headroom down by SCALE_STEP while above 1.0, then
+    // the walk every item has had, 1.00 down to 0.00.
     val top = items.maxOf { it.headroom }
     val above = if (top <= 1.0 + 1e-9) 0 else ceil((top - 1.0) / SCALE_STEP - 1e-9).toInt()
     var step = 0
@@ -320,6 +364,6 @@ private fun failure(items: List<FitItem>, attempt: Attempt, height: Double): Sta
     return StackFailed(
         slot,
         "the stack needs ${needed.roundToInt()} px of height at the smallest sizes; this column allows ${height.roundToInt()} px",
-        needed, height,
+        needed, height
     )
 }

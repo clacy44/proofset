@@ -63,14 +63,18 @@ private fun archPath(box: Box): Shape {
     return path
 }
 
-/** The paint for [fill] over [box]: a flat colour, or a linear gradient laid across the box at the fill's angle (0 = left to right, 90 = top to bottom). */
+/**
+ * The paint for [fill] over [box]: a flat colour, or a linear gradient laid across the box at the fill's angle (0 =
+ * left to right, 90 = top to bottom).
+ */
 internal fun paintOf(fill: Fill, box: Box, ctx: RenderContext): Paint = when (fill) {
     is SolidFill -> resolveColor(fill.color, ctx.tokens)
     is LinearFill -> {
         val angle = Math.toRadians(fill.angle)
         val dx = cos(angle)
         val dy = sin(angle)
-        // CSS rule: the gradient line is as long as the box is deep along the direction, so the corners get the end colours.
+        // CSS rule: the gradient line is as long as the box is deep along the direction, so the corners get the end
+        // colours.
         val length = abs(box.width * dx) + abs(box.height * dy)
         val cx = box.x + box.width / 2
         val cy = box.y + box.height / 2
@@ -82,7 +86,7 @@ internal fun paintOf(fill: Fill, box: Box, ctx: RenderContext): Paint = when (fi
             stops.map { stop ->
                 val c = resolveColor(stop.color, ctx.tokens)
                 Color(c.red, c.green, c.blue, (c.alpha * stop.opacity.coerceIn(0.0, 1.0)).toInt())
-            }.toTypedArray(),
+            }.toTypedArray()
         )
     }
 }
@@ -99,7 +103,12 @@ private fun increasing(offsets: List<Double>): FloatArray {
     return out
 }
 
-internal fun strokeOf(stroke: Stroke) = BasicStroke(stroke.width.toFloat(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f)
+internal fun strokeOf(stroke: Stroke) = BasicStroke(
+    stroke.width.toFloat(),
+    BasicStroke.CAP_BUTT,
+    BasicStroke.JOIN_MITER,
+    10f
+)
 
 /** Strokes [path] with [stroke] (centred on the edge). */
 internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, ctx: RenderContext) {

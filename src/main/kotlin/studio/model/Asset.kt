@@ -18,10 +18,13 @@ data class Asset(
     val provenance: Provenance,
     val cutout: CutoutFacts? = null,
     val createdAt: String,
-    val updatedAt: String,
+    val updatedAt: String
 )
 
-/** The asset's file is a trimmed cut-out; [x], [y] are its top-left corner in the canvas it was cut from; [ground] is "#RRGGBB" of the colour removed, or null when the source was already transparent. */
+/**
+ * The asset's file is a trimmed cut-out; [x], [y] are its top-left corner in the canvas it was cut from; [ground] is
+ * "#RRGGBB" of the colour removed, or null when the source was already transparent.
+ */
 @Serializable
 data class CutoutFacts(
     val canvasWidth: Int,
@@ -39,7 +42,7 @@ data class AssetFile(
     val height: Int,
     val bytes: Long,
     val sha256: String,
-    val hasAlpha: Boolean,
+    val hasAlpha: Boolean
 )
 
 @Serializable
@@ -87,5 +90,5 @@ data class Provenance(
     val placeholder: Boolean = false,
     val durationMs: Long? = null,
     val note: String? = null,
-    val createdAt: String,
+    val createdAt: String
 )

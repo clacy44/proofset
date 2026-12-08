@@ -11,8 +11,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * GET /api/storage: where the studio keeps what it saves. {"mode":"s3","location":"s3://bucket/prefix"} when a bucket is set, else
- * {"mode":"local","location":null}. The location is always present, null included, so that the pages can rely on the shape.
+ * GET /api/storage: where the studio keeps what it saves. {"mode":"s3","location":"s3://bucket/prefix"} when a bucket
+ * is set, else {"mode":"local","location":null}. The location is always present, null included, so that the pages can
+ * rely on the shape.
  */
 fun Route.storageRoutes(app: StudioApp) {
     get("/storage") {

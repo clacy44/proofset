@@ -34,7 +34,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.io.TempDir
 
-/** F7: every route that meets a campaign whose brand kit is gone answers with a plain sentence (409 or 422), never a 500. */
+/**
+ * F7: every route that meets a campaign whose brand kit is gone answers with a plain sentence (409 or 422), never a
+ * 500.
+ */
 class MissingBrandKitTest {
     @TempDir
     lateinit var dir: Path
@@ -43,10 +46,16 @@ class MissingBrandKitTest {
 
     private suspend fun HttpResponse.assertPlainRefusal(what: String) {
         val text = bodyAsText()
-        assertTrue(status == HttpStatusCode.Conflict || status == HttpStatusCode.UnprocessableEntity, "$what: $status $text")
+        assertTrue(
+            status == HttpStatusCode.Conflict || status == HttpStatusCode.UnprocessableEntity,
+            "$what: $status $text"
+        )
         val message = text.obj().getValue("error").jsonObject.str("message")
         assertTrue(message.contains("brand kit"), "$what: $message")
-        assertTrue(!Regex("Exception|\\bat [a-z]+\\.|kotlin|java\\.").containsMatchIn(message), "$what: no class names or stack in $message")
+        assertTrue(
+            !Regex("Exception|\\bat [a-z]+\\.|kotlin|java\\.").containsMatchIn(message),
+            "$what: no class names or stack in $message"
+        )
     }
 
     @Test
@@ -57,7 +66,8 @@ class MissingBrandKitTest {
         app.reviews.writeReview(GOLDEN, key, app.reviewOf(GOLDEN, key, Status.PASS))
         app.reviews.approve(GOLDEN, app.approvalOf(GOLDEN, key))
         val campaign = client.getJson("/api/campaigns/$GOLDEN").getValue("campaign").jsonObject
-        app.brands.delete("migasol") // the gap that is left on purpose: a campaign created while its kit was being deleted
+        // the gap that is left on purpose: a campaign created while its kit was being deleted
+        app.brands.delete("migasol")
 
         // Reading what is stored still works: the matrix and the campaign say the approval does not count.
         assertEquals(HttpStatusCode.OK, client.get("/api/campaigns/$GOLDEN/matrix").status)
@@ -69,9 +79,17 @@ class MissingBrandKitTest {
         client.postJson("$SQUARE_ES_PATH/review", "{}").assertPlainRefusal("review")
         client.postJson("$SQUARE_ES_PATH/approval", "{\"revision\":1}").assertPlainRefusal("approval")
         client.build(GOLDEN, listOf(SQUARE_ES), mode = "rebuild").assertPlainRefusal("build")
-        client.postJson("/api/campaigns/$GOLDEN/produce", "{\"provider\":\"placeholder\"}").assertPlainRefusal("production run")
-        client.postJson("/api/campaigns/$GOLDEN/generations", "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}").assertPlainRefusal("hero generation")
-        client.putJson("/api/campaigns/$GOLDEN", buildJsonObject { put("baseRevision", campaign.getValue("revision")); put("campaign", campaign) }.toString()).assertPlainRefusal("saving the campaign")
+        client.postJson("/api/campaigns/$GOLDEN/produce", "{\"provider\":\"placeholder\"}").assertPlainRefusal(
+            "production run"
+        )
+        client.postJson(
+            "/api/campaigns/$GOLDEN/generations",
+            "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}"
+        ).assertPlainRefusal("hero generation")
+        client.putJson(
+            "/api/campaigns/$GOLDEN",
+            buildJsonObject { put("baseRevision", campaign.getValue("revision")); put("campaign", campaign) }.toString()
+        ).assertPlainRefusal("saving the campaign")
         // An export is a job: it is accepted and then ends FAILED with a sentence, with no creative written.
         val started = client.postJson("/api/campaigns/$GOLDEN/exports", "{\"selection\":\"all\"}")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
@@ -89,7 +107,12 @@ class MissingBrandKitTest {
         assertTrue(stored >= 2, "the control: several creatives are stored ($stored)")
         app.reviews.writeReview(GOLDEN, key, app.reviewOf(GOLDEN, key, Status.PASS))
         app.reviews.approve(GOLDEN, app.approvalOf(GOLDEN, key))
-        fun documents(view: kotlinx.serialization.json.JsonObject) = view.getValue("counts").jsonObject.getValue("documents").toString().toInt()
+        fun documents(view: kotlinx.serialization.json.JsonObject) = view
+            .getValue("counts")
+            .jsonObject
+            .getValue("documents")
+            .toString()
+            .toInt()
         val before = client.getJson("/api/campaigns/$GOLDEN")
         assertEquals(stored, documents(before))
         assertEquals(1, before.getValue("counts").jsonObject.getValue("approved").toString().toInt())
@@ -97,16 +120,26 @@ class MissingBrandKitTest {
 
         val after = client.getJson("/api/campaigns/$GOLDEN")
         assertEquals(stored, documents(after), "the counts say what is stored, not what can be drawn")
-        assertEquals(0, after.getValue("counts").jsonObject.getValue("approved").toString().toInt(), "and an approval does not count without its kit")
+        assertEquals(
+            0,
+            after.getValue("counts").jsonObject.getValue("approved").toString().toInt(),
+            "and an approval does not count without its kit"
+        )
         val review = client.get("$SQUARE_ES_PATH/review")
         assertEquals(HttpStatusCode.OK, review.status, review.bodyAsText())
         val body = review.bodyAsText().obj()
         assertEquals("true", body.getValue("stale").toString())
         assertEquals("brandKitChanged", body.str("staleReason"))
         // A creative that does not exist is still not found.
-        assertEquals(HttpStatusCode.NotFound, client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/leaderboard/xx-XX/review").status)
+        assertEquals(
+            HttpStatusCode.NotFound,
+            client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/leaderboard/xx-XX/review").status
+        )
         // Duplicating it would make one more campaign that can draw nothing.
-        val copy = client.postJson("/api/campaigns/$GOLDEN/duplicate", "{\"id\":\"golden-copy\",\"name\":\"Golden copy\"}")
+        val copy = client.postJson(
+            "/api/campaigns/$GOLDEN/duplicate",
+            "{\"id\":\"golden-copy\",\"name\":\"Golden copy\"}"
+        )
         assertEquals(HttpStatusCode.Conflict, copy.status, copy.bodyAsText())
         assertEquals("brand_kit_missing", copy.bodyAsText().obj().getValue("error").jsonObject.str("code"))
         assertTrue(!app.campaigns.exists("golden-copy"), "no campaign was written")
@@ -134,11 +167,26 @@ class MissingBrandKitTest {
     fun `deleting a campaign takes its finished jobs with it, and a later campaign under the same id lists none of them`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
-        assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns", campaignJson("short-lived", "larkwell")).status)
-        app.jobs.put(io.github.clacy44.creative.studio.model.Job(id = "job_aaaaaaaaaaaa", kind = io.github.clacy44.creative.studio.model.JobKind.EXPORT, campaignId = "short-lived", status = io.github.clacy44.creative.studio.model.JobStatus.SUCCEEDED, request = kotlinx.serialization.json.JsonObject(emptyMap()), createdAt = "2026-01-01T00:00:00Z"))
+        assertEquals(
+            HttpStatusCode.Created,
+            client.postJson("/api/campaigns", campaignJson("short-lived", "larkwell")).status
+        )
+        app.jobs.put(
+            io.github.clacy44.creative.studio.model.Job(
+                id = "job_aaaaaaaaaaaa",
+                kind = io.github.clacy44.creative.studio.model.JobKind.EXPORT,
+                campaignId = "short-lived",
+                status = io.github.clacy44.creative.studio.model.JobStatus.SUCCEEDED,
+                request = kotlinx.serialization.json.JsonObject(emptyMap()),
+                createdAt = "2026-01-01T00:00:00Z"
+            )
+        )
         assertEquals(1, app.jobs.forCampaign("short-lived").size)
         assertEquals(HttpStatusCode.NoContent, client.delete("/api/campaigns/short-lived").status)
-        assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns", campaignJson("short-lived", "larkwell")).status)
+        assertEquals(
+            HttpStatusCode.Created,
+            client.postJson("/api/campaigns", campaignJson("short-lived", "larkwell")).status
+        )
         assertEquals(emptyList(), app.jobs.forCampaign("short-lived"))
         assertEquals("[]", client.get("/api/campaigns/short-lived/jobs").bodyAsText())
     }

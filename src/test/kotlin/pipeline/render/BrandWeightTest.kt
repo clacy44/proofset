@@ -5,10 +5,19 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** The weight a layout writes for a brand's typography: the shift, the clamp and the snap to the family's own weights. */
+/**
+ * The weight a layout writes for a brand's typography: the shift, the clamp and the snap to the family's own weights.
+ */
 class BrandWeightTest {
     private fun tokens(display: FontRef, text: FontRef) =
-        BrandTokens(migasolTokens.colors, display, text, migasolTokens.logos, migasolTokens.logoAspects, migasolTokens.revision)
+        BrandTokens(
+            migasolTokens.colors,
+            display,
+            text,
+            migasolTokens.logos,
+            migasolTokens.logoAspects,
+            migasolTokens.revision
+        )
 
     private val reference = tokens(FontRef("Outfit", 800), FontRef("Outfit", 500))
 
@@ -55,7 +64,8 @@ class BrandWeightTest {
         assertEquals(800, testFonts.snapWeight("outfit", 800)) // the family is found whatever its case
         assertEquals(700, testFonts.snapWeight("Playfair Display", 600)) // 400, 700 and 900: 600 is nearer 700
         assertEquals(900, testFonts.snapWeight("Playfair Display", 800)) // a tie between 700 and 900
-        assertEquals(700, testFonts.snapWeight("No Such Family", 650)) // Inter has every hundred; 650 ties and goes heavier
+        // Inter has every hundred; 650 ties and goes heavier
+        assertEquals(700, testFonts.snapWeight("No Such Family", 650))
         assertEquals(650, FontRegistry().snapWeight("Outfit", 650))
     }
 
@@ -66,7 +76,7 @@ class BrandWeightTest {
             assertEquals(
                 testFonts.resolve(FontRef(family.family, snapped), migasolTokens).font.fontName,
                 testFonts.resolve(FontRef(family.family, wanted), migasolTokens).font.fontName,
-                "${family.family} $wanted",
+                "${family.family} $wanted"
             )
         }
     }
@@ -74,7 +84,17 @@ class BrandWeightTest {
     @Test
     fun `a brand at the reference weights is written with the weight its family draws, never one the family lacks`() {
         // Outfit has 500, 700 and 800: what the template names is snapped to them, a tie going to the heavier one.
-        val expected = mapOf(100 to 500, 400 to 500, 500 to 500, 600 to 700, 650 to 700, 700 to 700, 750 to 800, 800 to 800, 900 to 800)
+        val expected = mapOf(
+            100 to 500,
+            400 to 500,
+            500 to 500,
+            600 to 700,
+            650 to 700,
+            700 to 700,
+            750 to 800,
+            800 to 800,
+            900 to 800
+        )
         for ((weight, drawn) in expected) {
             assertEquals(drawn, brandedWeight("brand:display", weight, reference, testFonts), "display $weight")
             assertEquals(drawn, brandedWeight("brand:text", weight, reference, testFonts), "text $weight")
@@ -86,7 +106,8 @@ class BrandWeightTest {
         val brand = tokens(FontRef("Inter", 900), FontRef("Inter", 400))
         assertEquals(900, brandedWeight("brand:display", 800, brand, testFonts))
         assertEquals(700, brandedWeight("brand:display", 600, brand, testFonts))
-        assertEquals(500, brandedWeight("brand:text", 600, brand, testFonts)) // eyebrow, button, legal one step lighter ...
+        // eyebrow, button, legal one step lighter ...
+        assertEquals(500, brandedWeight("brand:text", 600, brand, testFonts))
         assertEquals(400, brandedWeight("brand:text", 500, brand, testFonts)) // ... than the body, the hierarchy kept
         assertEquals(600, brandedWeight("brand:text", 700, brand, testFonts))
     }
@@ -97,13 +118,16 @@ class BrandWeightTest {
         assertEquals(900, brandedWeight("brand:display", 900, heavy, testFonts)) // 1000 is clamped to 900
         assertEquals(900, brandedWeight("brand:text", 800, heavy, testFonts)) // 1200 is clamped to 900
         val light = tokens(FontRef("Inter", 100), FontRef("Inter", 100))
-        assertEquals(400, brandedWeight("brand:display", 400, light, testFonts)) // -300 is clamped to 100, Inter's lightest is 400
-        assertEquals(400, brandedWeight("brand:text", 300, light, testFonts)) // -100 is clamped to 100, then snapped up to 400
+        // -300 is clamped to 100, Inter's lightest is 400
+        assertEquals(400, brandedWeight("brand:display", 400, light, testFonts))
+        // -100 is clamped to 100, then snapped up to 400
+        assertEquals(400, brandedWeight("brand:text", 300, light, testFonts))
     }
 
     @Test
     fun `a family that lacks the shifted weight is drawn in the nearest one it has`() {
-        // Outfit has 500, 700 and 800 only: a body at text 400 asks for 400 and is drawn in 500; a display at 600 asks for 600 and is drawn in 700.
+        // Outfit has 500, 700 and 800 only: a body at text 400 asks for 400 and is drawn in 500; a display at 600 asks
+        // for 600 and is drawn in 700.
         val brand = tokens(FontRef("Outfit", 600), FontRef("Outfit", 400))
         assertEquals(500, brandedWeight("brand:text", 500, brand, testFonts))
         assertEquals(500, brandedWeight("brand:text", 600, brand, testFonts)) // asks 500

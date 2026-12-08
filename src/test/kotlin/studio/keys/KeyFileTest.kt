@@ -27,7 +27,10 @@ class KeyFileTest {
 
     private fun fileWith(text: String): Path = fileWith(text.toByteArray(Charsets.UTF_8))
 
-    private fun leftovers(): List<String> = Files.list(file().parent).use { s -> s.map { it.fileName.toString() }.toList().filter { it.endsWith(".tmp") } }
+    private fun leftovers(): List<String> = Files.list(file().parent).use { s -> s
+        .map { it.fileName.toString() }
+        .toList()
+        .filter { it.endsWith(".tmp") } }
 
     @Test
     fun `a missing file, and its folder, are made when a key is saved`() {
@@ -68,10 +71,16 @@ class KeyFileTest {
     fun `a commented line for the name is left alone, and saving the value the file already has changes nothing`() {
         fileWith("# $name=a-key-in-a-comment-0123456789\n$name=$value\n")
         assertFalse(KeyFile(file()).write(name, value), "the value is already there")
-        assertContentEquals("# $name=a-key-in-a-comment-0123456789\n$name=$value\n".toByteArray(), Files.readAllBytes(file()))
+        assertContentEquals(
+            "# $name=a-key-in-a-comment-0123456789\n$name=$value\n".toByteArray(),
+            Files.readAllBytes(file())
+        )
         fileWith("# $name=a-key-in-a-comment-0123456789\n")
         assertTrue(KeyFile(file()).write(name, value))
-        assertContentEquals("# $name=a-key-in-a-comment-0123456789\n$name=$value\n".toByteArray(), Files.readAllBytes(file()))
+        assertContentEquals(
+            "# $name=a-key-in-a-comment-0123456789\n$name=$value\n".toByteArray(),
+            Files.readAllBytes(file())
+        )
     }
 
     @Test
@@ -118,7 +127,10 @@ class KeyFileTest {
         fileWith("\uFEFF$name=hidden-hidden-hidden-hidden\nA=1\n")
         KeyFile(file()).write(name, value)
         assertEquals(value, readEnvFile(file())[name], "the line the reader sees is the new one")
-        assertTrue(Files.readString(file()).startsWith("\uFEFF$name=hidden"), "the first line, which the reader cannot see, is not touched")
+        assertTrue(
+            Files.readString(file()).startsWith("\uFEFF$name=hidden"),
+            "the first line, which the reader cannot see, is not touched"
+        )
     }
 
     @Test
@@ -130,7 +142,10 @@ class KeyFileTest {
         val failing = KeyFile(file()) { _, _ -> throw IOException("the move failed while moving $value") }
         val refusal = assertFailsWith<KeyFileException> { failing.write(name, KEY_TWO) }
         assertFalse(refusal.notText)
-        assertFalse((refusal.message.orEmpty() + refusal.reason).contains(KEY_TWO), "the failure carries no part of the value")
+        assertFalse(
+            (refusal.message.orEmpty() + refusal.reason).contains(KEY_TWO),
+            "the failure carries no part of the value"
+        )
         assertFalse((refusal.message.orEmpty() + refusal.reason).contains(value))
         assertContentEquals(before, Files.readAllBytes(file()))
         assertEquals(emptyList(), leftovers())
@@ -149,7 +164,10 @@ class KeyFileTest {
 
     @Test
     fun `a new file is private to its owner where the file system has permissions, and a replaced file keeps its own`() {
-        assumeTrue("posix" in file().fileSystem.supportedFileAttributeViews(), "this file system has no POSIX permissions")
+        assumeTrue(
+            "posix" in file().fileSystem.supportedFileAttributeViews(),
+            "this file system has no POSIX permissions"
+        )
         KeyFile(file()).write(name, value)
         assertEquals(PosixFilePermissions.fromString("rw-------"), Files.getPosixFilePermissions(file()))
         Files.setPosixFilePermissions(file(), PosixFilePermissions.fromString("rw-r-----"))

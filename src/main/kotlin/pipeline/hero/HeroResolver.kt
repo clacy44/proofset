@@ -23,8 +23,8 @@ private val pngSignature = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.cod
 enum class HeroMode { SINGLE, PER_RATIO }
 
 /**
- * The shape to generate for an output ratio when every ratio is generated as such: the square in single mode, the ratio itself in
- * per-ratio mode. The pipeline's per-ratio runs instead generate the shapes the template and formats use
+ * The shape to generate for an output ratio when every ratio is generated as such: the square in single mode, the ratio
+ * itself in per-ratio mode. The pipeline's per-ratio runs instead generate the shapes the template and formats use
  * ([io.github.clacy44.creative.pipeline.template.heroShapesNeeded]), and pass them to resolveHeroes.
  */
 fun generationShape(output: AspectRatio, mode: HeroMode): AspectRatio = when (mode) {
@@ -43,46 +43,53 @@ enum class HeroSource {
 
 /**
  * A hero image and where it came from. [fromReference] is true for a generated image that was made from the product's
- * reference photo. [key] is the storage key the image was read from or written to, such as "citrus-sparkling-water/hero.png",
- * and null for a placeholder, which is never saved. A plain class, because a BufferedImage has no value equality to give a data class.
+ * reference photo. [key] is the storage key the image was read from or written to, such as
+ * "citrus-sparkling-water/hero.png", and null for a placeholder, which is never saved. A plain class, because a
+ * BufferedImage has no value equality to give a data class.
  */
 class Hero(
     val image: BufferedImage,
     val source: HeroSource,
     val fromReference: Boolean = false,
-    val key: String? = null,
+    val key: String? = null
 )
 
 /**
- * The brand's [logo] as a reference image for a generator, encoded as PNG so that any transparency is kept; null when it cannot be encoded.
- * Handed to [resolveHeroes] for a product that has no photograph of its own.
+ * The brand's [logo] as a reference image for a generator, encoded as PNG so that any transparency is kept; null when
+ * it cannot be encoded. Handed to [resolveHeroes] for a product that has no photograph of its own.
  */
 fun logoReference(logo: BufferedImage): ReferenceImage? {
     val png = ByteArrayOutputStream()
     return if (ImageIO.write(logo, "png", png)) ReferenceImage(png.toByteArray(), "image/png") else null
 }
 
-/** The product's reference photo from [assets], the first of reference.png, .jpg and .jpeg that exists, or null when it has none. */
+/**
+ * The product's reference photo from [assets], the first of reference.png, .jpg and .jpeg that exists, or null when it
+ * has none.
+ */
 private fun findReference(product: Product, assets: Storage): ReferenceImage? {
     val key = referenceKeys(product).firstOrNull(assets::exists) ?: return null
     return ReferenceImage(assets.read(key), if (key.endsWith(".png")) "image/png" else "image/jpeg")
 }
 
-/** True when [product] has a reference photo in [assets]. It only asks the storage whether one exists and reads nothing. */
+/**
+ * True when [product] has a reference photo in [assets]. It only asks the storage whether one exists and reads nothing.
+ */
 fun hasReference(product: Product, assets: Storage): Boolean = referenceKeys(product).any(assets::exists)
 
 private fun referenceKeys(product: Product) = referenceNames.map { "${product.id}/$it" }
 
 /**
- * Finds or makes the hero image for [product] in one generation [shape]: a supplied asset wins, then an image
- * generated on an earlier run for the same shape and [prompt], and only then a call to [generator].
- * [withReference] means the prompt was written for the product's reference photo. The photo is then read from
- * [assets] and handed to the generator, but only after the supplied-hero check, so a supplied hero never reads it.
- * A generated image is saved to [assets] unless the generator is a placeholder. Its name hashes the prompt and then
- * the photo's bytes, so with no reference it is the name earlier runs used, and a different photo gives a different
- * name and so generates again. An image generated with a reference photo, now or earlier, has [Hero.fromReference] set.
- * [logo] is the brand's logo, attached as the reference when no photo is attached; the prompt was then written for the logo. Such an image names itself by the prompt and the logo's bytes, and has [Hero.fromReference]
- * clear, since no photograph of the product was used.
+ * Finds or makes the hero image for [product] in one generation [shape]: a supplied asset wins, then an image generated
+ * on an earlier run for the same shape and [prompt], and only then a call to [generator]. [withReference] means the
+ * prompt was written for the product's reference photo. The photo is then read from [assets] and handed to the
+ * generator, but only after the supplied-hero check, so a supplied hero never reads it. A generated image is saved to
+ * [assets] unless the generator is a placeholder. Its name hashes the prompt and then the photo's bytes, so with no
+ * reference it is the name earlier runs used, and a different photo gives a different name and so generates again. An
+ * image generated with a reference photo, now or earlier, has [Hero.fromReference] set. [logo] is the brand's logo,
+ * attached as the reference when no photo is attached; the prompt was then written for the logo. Such an image names
+ * itself by the prompt and the logo's bytes, and has [Hero.fromReference] clear, since no photograph of the product was
+ * used.
  */
 suspend fun resolveHero(
     product: Product,
@@ -91,14 +98,16 @@ suspend fun resolveHero(
     assets: Storage,
     generator: ImageGenerator,
     withReference: Boolean = false,
-    logo: ReferenceImage? = null,
+    logo: ReferenceImage? = null
 ): Hero {
     val supplied = suppliedNames.map { "${product.id}/$it" }.firstOrNull(assets::exists)
     if (supplied != null) return Hero(decode(assets.read(supplied), supplied), HeroSource.SUPPLIED, key = supplied)
     val photo = if (withReference) findReference(product, assets) else null
     val fromReference = photo != null
     val reference = photo ?: logo
-    val earlier = listOf("png", "jpg").map { generatedKey(product, shape, prompt, reference, it) }.firstOrNull(assets::exists)
+    val earlier = listOf("png", "jpg")
+        .map { generatedKey(product, shape, prompt, reference, it) }
+        .firstOrNull(assets::exists)
     if (earlier != null) {
         return Hero(decode(assets.read(earlier), earlier), HeroSource.GENERATED_EARLIER, fromReference, earlier)
     }

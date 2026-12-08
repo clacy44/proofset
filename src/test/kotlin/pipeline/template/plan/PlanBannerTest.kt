@@ -40,10 +40,13 @@ private val ownColours = mapOf(
     "diagonal" to (Role.PRIMARY to FillRole.ACCENT),
     "orbit" to (Role.SURFACE to FillRole.PRIMARY),
     "arch" to (Role.SURFACE to FillRole.ACCENT),
-    "fullbleed" to (Role.PRIMARY to FillRole.ACCENT),
+    "fullbleed" to (Role.PRIMARY to FillRole.ACCENT)
 )
 
-/** Every ground and button colour a landscape may pair, with the family's own pair left out: a button in the text column is never the colour it sits on; a button with its own area is covered by the test below. */
+/**
+ * Every ground and button colour a landscape may pair, with the family's own pair left out: a button in the text column
+ * is never the colour it sits on; a button with its own area is covered by the test below.
+ */
 private fun recolourings(family: String): List<Pair<Role, FillRole>> =
     grounds.flatMap { ground -> buttons.map { ground to it } }.filter { (ground, button) -> ground != button.toRole() && ground to button != ownColours.getValue(family) }
 
@@ -59,15 +62,26 @@ private fun textOn(role: Role) = when (role) {
     Role.SECONDARY -> error("no text colour")
 }
 
-/** The built-in plan of [family] with its landscape layout set on [ground] with a button of [button]: nothing under the words but the ground itself. */
+/**
+ * The built-in plan of [family] with its landscape layout set on [ground] with a button of [button]: nothing under the
+ * words but the ground itself.
+ */
 private fun planOn(family: String, ground: Role, button: FillRole, badge: Badge? = null): LayoutPlan {
     val plan = checkNotNull(builtInPlan(family))
     return plan.withShape(AspectClass.LANDSCAPE) {
-        it.copy(background = ground, panels = emptyList(), picture = null, button = it.button.copy(color = button), badge = badge ?: it.badge)
+        it.copy(
+            background = ground,
+            panels = emptyList(),
+            picture = null,
+            button = it.button.copy(color = button),
+            badge = badge ?: it.badge
+        )
     }
 }
 
-private fun familyLayout(family: String, shape: AspectClass): ClassLayout = checkNotNull(builtInTemplate(family)).layouts.getValue(shape)
+private fun familyLayout(family: String, shape: AspectClass): ClassLayout = checkNotNull(builtInTemplate(family))
+    .layouts
+    .getValue(shape)
 
 private fun ClassLayout.colours(): List<String> = buildList {
     add(background)
@@ -95,9 +109,17 @@ class PlanBannerTest {
         for (family in planFamilyIds) {
             val (ground, button) = ownColours.getValue(family)
             val template = compiled(planOn(family, ground, button))
-            for (shape in bannerShapes) assertOwnWithPicture(familyLayout(family, shape), template.layouts.getValue(shape), "$family ${shape.word}")
+            for (shape in bannerShapes) assertOwnWithPicture(
+                familyLayout(family, shape),
+                template.layouts.getValue(shape),
+                "$family ${shape.word}"
+            )
             for ((otherGround, otherButton) in recolourings(family)) {
-                for (shape in bannerShapes) assertNotEquals(familyLayout(family, shape), compiled(planOn(family, otherGround, otherButton)).layouts.getValue(shape), "$family ${shape.word} ${otherGround.name.lowercase()} ${otherButton.name.lowercase()}")
+                for (shape in bannerShapes) assertNotEquals(
+                    familyLayout(family, shape),
+                    compiled(planOn(family, otherGround, otherButton)).layouts.getValue(shape),
+                    "$family ${shape.word} ${otherGround.name.lowercase()} ${otherButton.name.lowercase()}"
+                )
             }
         }
     }
@@ -106,7 +128,11 @@ class PlanBannerTest {
     fun `a plan with the family's colours compiles its wide and strip layouts to the same text as the family's, whatever else the plan writes`() {
         val plan = checkNotNull(builtInPlan("orbit")).withShape(AspectClass.LANDSCAPE) { it.copy(badge = null, text = it.text.copy(align = TextAlign.CENTER)) }
         val template = compiled(plan)
-        for (shape in bannerShapes) assertOwnWithPicture(familyLayout("orbit", shape), template.layouts.getValue(shape), shape.word)
+        for (shape in bannerShapes) assertOwnWithPicture(
+            familyLayout("orbit", shape),
+            template.layouts.getValue(shape),
+            shape.word
+        )
     }
 
     @Test
@@ -144,12 +170,31 @@ class PlanBannerTest {
                 own.shapes.zip(layout.shapes).forEach { (before, after) ->
                     fun expected(colour: String) = if (colour == own2) brandRef(ground) else brandRef(button.toRole())
                     assertEquals(before.fill?.color?.let(::expected), after.fill?.color, "$where ${before.slot} fill")
-                    assertEquals(before.fill?.gradient?.stops?.map { expected(it.color) }, after.fill?.gradient?.stops?.map { it.color }, "$where ${before.slot} gradient")
-                    assertEquals(before.fill?.gradient?.stops?.map { it.opacity }, after.fill?.gradient?.stops?.map { it.opacity }, "$where ${before.slot} stop opacities")
-                    assertEquals(before.stroke?.let { expected(it.color) }, after.stroke?.color, "$where ${before.slot} stroke")
+                    assertEquals(
+                        before.fill?.gradient?.stops?.map { expected(it.color) },
+                        after.fill?.gradient?.stops?.map { it.color },
+                        "$where ${before.slot} gradient"
+                    )
+                    assertEquals(
+                        before.fill?.gradient?.stops?.map { it.opacity },
+                        after.fill?.gradient?.stops?.map { it.opacity },
+                        "$where ${before.slot} stop opacities"
+                    )
+                    assertEquals(
+                        before.stroke?.let { expected(it.color) },
+                        after.stroke?.color,
+                        "$where ${before.slot} stroke"
+                    )
                 }
-                assertEquals(own.hero?.stroke?.let { brandRef(button.toRole()) }, layout.hero?.stroke?.color, "$where picture outline")
-                assertTrue(layout.colours().all { it == brandRef(ground) || it == brandRef(button.toRole()) }, "$where colours ${layout.colours()}")
+                assertEquals(
+                    own.hero?.stroke?.let { brandRef(button.toRole()) },
+                    layout.hero?.stroke?.color,
+                    "$where picture outline"
+                )
+                assertTrue(
+                    layout.colours().all { it == brandRef(ground) || it == brandRef(button.toRole()) },
+                    "$where colours ${layout.colours()}"
+                )
             }
         }
     }
@@ -162,7 +207,11 @@ class PlanBannerTest {
                 val own = familyLayout(family, shape)
                 val layout = template.layouts.getValue(shape)
                 val where = "$family ${shape.word} on ${ground.name.lowercase()} with a ${button.name.lowercase()} button"
-                assertEquals(own.shapes.map { it.copy(fill = null, stroke = null) }, layout.shapes.map { it.copy(fill = null, stroke = null) }, "$where shapes")
+                assertEquals(
+                    own.shapes.map { it.copy(fill = null, stroke = null) },
+                    layout.shapes.map { it.copy(fill = null, stroke = null) },
+                    "$where shapes"
+                )
                 assertEquals(own.hero?.copy(stroke = null), layout.hero?.copy(stroke = null), "$where picture")
                 assertEquals(own.logo, layout.logo, "$where logo")
                 assertEquals(own.dropOrder, layout.dropOrder, "$where drop order")
@@ -170,7 +219,7 @@ class PlanBannerTest {
                 assertEquals(
                     own.stacks.map { stack -> stack.copy(items = stack.items.map { it.copy(style = it.style.copy(color = ""), cta = it.cta?.copy(fill = "", textColor = "")) }) },
                     layout.stacks.map { stack -> stack.copy(items = stack.items.map { it.copy(style = it.style.copy(color = ""), cta = it.cta?.copy(fill = "", textColor = "")) }) },
-                    "$where stacks",
+                    "$where stacks"
                 )
             }
         }
@@ -180,11 +229,17 @@ class PlanBannerTest {
     fun `the badge of a recoloured wide takes the landscape badge's colour, the button's colour when there is none, and the other colour when it is the ground`() {
         val badge = Badge(Area(9, 0, 3, 3), BadgeStyle.CIRCLE, FillRole.PRIMARY, 0)
         // The ground is the badge's own colour: it switches to the other one, with that one's text colour.
-        val onPrimary = compiled(planOn("diagonal", Role.PRIMARY, FillRole.ACCENT, badge)).layouts.getValue(AspectClass.WIDE).badge
+        val onPrimary = compiled(planOn("diagonal", Role.PRIMARY, FillRole.ACCENT, badge))
+            .layouts
+            .getValue(AspectClass.WIDE)
+            .badge
         assertEquals(brandRef(Role.ACCENT), assertNotNull(onPrimary).fill)
         assertEquals(textOn(Role.ACCENT), onPrimary.textColor)
         // The badge's colour is not the ground: it keeps it.
-        val onSurface = compiled(planOn("diagonal", Role.SURFACE, FillRole.ACCENT, badge)).layouts.getValue(AspectClass.WIDE).badge
+        val onSurface = compiled(planOn("diagonal", Role.SURFACE, FillRole.ACCENT, badge))
+            .layouts
+            .getValue(AspectClass.WIDE)
+            .badge
         assertEquals(brandRef(Role.PRIMARY), assertNotNull(onSurface).fill)
         assertEquals(textOn(Role.PRIMARY), onSurface.textColor)
         // No badge in the landscape: the button's colour, and none where the ground is that colour.
@@ -193,13 +248,19 @@ class PlanBannerTest {
         assertEquals(brandRef(Role.ACCENT), assertNotNull(ofButton).fill)
         assertEquals(textOn(Role.ACCENT), ofButton.textColor)
         // The strip has no badge in any family.
-        for (family in planFamilyIds) assertEquals(null, compiled(planOn(family, Role.INK, FillRole.ACCENT, badge)).layouts.getValue(AspectClass.STRIP).badge, family)
+        for (family in planFamilyIds) assertEquals(
+            null,
+            compiled(planOn(family, Role.INK, FillRole.ACCENT, badge)).layouts.getValue(AspectClass.STRIP).badge,
+            family
+        )
     }
 
     @Test
     fun `a landscape whose words sit on the secondary colour, which has no text colour, leaves the family's layout as it is`() {
         for (family in planFamilyIds) for (shape in bannerShapes) {
-            val landscape = checkNotNull(builtInPlan(family)).layouts.landscape.copy(background = Role.SECONDARY, panels = emptyList(), picture = null)
+            val landscape = checkNotNull(builtInPlan(family))
+                .layouts.landscape
+                .copy(background = Role.SECONDARY, panels = emptyList(), picture = null)
             val own = familyLayout(family, shape)
             assertSame(own, bannerLayout(own, landscape), "$family ${shape.word}")
         }
@@ -211,7 +272,11 @@ class PlanBannerTest {
         assertEquals(encodeTemplate(compiled(plan, "made-a")), encodeTemplate(compiled(plan, "made-a")))
         val family = checkNotNull(builtInPlan("fullbleed"))
         assertNotEquals(encodeTemplate(compiled(family, "made-a")), encodeTemplate(compiled(plan, "made-a")))
-        for (shape in bannerShapes) assertNotEquals(familyLayout("fullbleed", shape), compiled(plan).layouts.getValue(shape), shape.word)
+        for (shape in bannerShapes) assertNotEquals(
+            familyLayout("fullbleed", shape),
+            compiled(plan).layouts.getValue(shape),
+            shape.word
+        )
     }
 
     @Test
@@ -221,20 +286,39 @@ class PlanBannerTest {
         var builds = 0
         for (family in planFamilyIds) for ((ground, button) in recolourings(family)) {
             val template = compiled(planOn(family, ground, button))
-            assertEquals(emptyList(), templateProblems(template), "$family ${ground.name.lowercase()} ${button.name.lowercase()}")
+            assertEquals(
+                emptyList(),
+                templateProblems(template),
+                "$family ${ground.name.lowercase()} ${button.name.lowercase()}"
+            )
             for (brand in listOf(migasol, larkwell)) for (locale in listOf("en", "es-MX")) for (format in formats) {
                 val copy = limitCopy(brand.content(brand.products.first(), locale).copy(hero = "hero/proof"))
                 val where = "$family ${ground.name.lowercase()} ${button.name.lowercase()} ${brand.id} $locale ${format.id}"
                 val document = assertIs<Built>(buildDocument(template, format, copy, brand.tokens, exampleFonts), where).document
                 builds++
                 for (layer in document.layers) when (layer) {
-                    is TextLayer -> if (layer.slot != null) assertEquals(textOn(ground), layer.color, "$where ${layer.id}")
+                    is TextLayer -> if (layer.slot != null) assertEquals(
+                        textOn(ground),
+                        layer.color,
+                        "$where ${layer.id}"
+                    )
                     is CtaLayer -> {
                         assertEquals(textOn(button.toRole()), layer.textColor, "$where ${layer.id} label")
-                        assertEquals(brandRef(button.toRole()), (layer.fill as SolidFill).color, "$where ${layer.id} fill")
+                        assertEquals(
+                            brandRef(button.toRole()),
+                            (layer.fill as SolidFill).color,
+                            "$where ${layer.id} fill"
+                        )
                     }
-                    is BadgeLayer -> assertEquals((layer.fill as SolidFill).color.let { textOn(roleOf(it)) }, layer.textColor, "$where ${layer.id}")
-                    is ShapeLayer -> assertTrue(layer.colours().all { it == brandRef(ground) || it == brandRef(button.toRole()) }, "$where ${layer.id}")
+                    is BadgeLayer -> assertEquals(
+                        (layer.fill as SolidFill).color.let { textOn(roleOf(it)) },
+                        layer.textColor,
+                        "$where ${layer.id}"
+                    )
+                    is ShapeLayer -> assertTrue(
+                        layer.colours().all { it == brandRef(ground) || it == brandRef(button.toRole()) },
+                        "$where ${layer.id}"
+                    )
                     else -> {}
                 }
             }
@@ -256,7 +340,7 @@ class PlanBannerTest {
                     background = rest,
                     picture = null,
                     panels = listOf(Panel(PanelShape.RECT, it.text.area, ground, MAX_OPACITY, false)),
-                    button = it.button.copy(color = x, area = Area(6, 10, 3, 1)),
+                    button = it.button.copy(color = x, area = Area(6, 10, 3, 1))
                 )
             }
             assertEquals(emptyList(), checkPlan(plan), "$where plan")
@@ -276,15 +360,33 @@ class PlanBannerTest {
                 fun expected(colour: String) = if (colour == own.background) brandRef(ground) else brandRef(rest)
                 own.shapes.zip(layout.shapes).forEach { (before, after) ->
                     assertEquals(before.fill?.color?.let(::expected), after.fill?.color, "$at ${before.slot} fill")
-                    assertEquals(before.fill?.gradient?.stops?.map { expected(it.color) }, after.fill?.gradient?.stops?.map { it.color }, "$at ${before.slot} gradient")
-                    assertEquals(before.stroke?.let { expected(it.color) }, after.stroke?.color, "$at ${before.slot} stroke")
+                    assertEquals(
+                        before.fill?.gradient?.stops?.map { expected(it.color) },
+                        after.fill?.gradient?.stops?.map { it.color },
+                        "$at ${before.slot} gradient"
+                    )
+                    assertEquals(
+                        before.stroke?.let { expected(it.color) },
+                        after.stroke?.color,
+                        "$at ${before.slot} stroke"
+                    )
                 }
-                assertEquals(own.hero?.stroke?.let { brandRef(rest) }, layout.hero?.stroke?.color, "$at picture outline")
-                assertTrue(layout.colours().all { it == brandRef(ground) || it == brandRef(rest) }, "$at colours ${layout.colours()}")
+                assertEquals(
+                    own.hero?.stroke?.let { brandRef(rest) },
+                    layout.hero?.stroke?.color,
+                    "$at picture outline"
+                )
+                assertTrue(
+                    layout.colours().all { it == brandRef(ground) || it == brandRef(rest) },
+                    "$at colours ${layout.colours()}"
+                )
             }
             for (brand in listOf(migasol, larkwell)) for (locale in listOf("en", "es-MX")) for (format in formats) {
                 val copy = limitCopy(brand.content(brand.products.first(), locale).copy(hero = "hero/proof"))
-                assertIs<Built>(buildDocument(template, format, copy, brand.tokens, exampleFonts), "$where ${brand.id} $locale ${format.id}")
+                assertIs<Built>(
+                    buildDocument(template, format, copy, brand.tokens, exampleFonts),
+                    "$where ${brand.id} $locale ${format.id}"
+                )
                 builds++
             }
         }
@@ -296,7 +398,11 @@ class PlanBannerTest {
         for (family in planFamilyIds) for ((ground, button) in recolourings(family)) {
             val template = compiled(planOn(family, ground, button))
             for (brand in listOf(migasol, larkwell)) {
-                assertEquals(emptyList(), proveTemplate(template, proofCampaignOf(brand)).problems, "$family ${ground.name.lowercase()} ${button.name.lowercase()} ${brand.id}")
+                assertEquals(
+                    emptyList(),
+                    proveTemplate(template, proofCampaignOf(brand)).problems,
+                    "$family ${ground.name.lowercase()} ${button.name.lowercase()} ${brand.id}"
+                )
             }
         }
     }

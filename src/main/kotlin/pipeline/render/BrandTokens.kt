@@ -18,17 +18,31 @@ class BrandTokens(
     val text: FontRef,
     val logos: Map<LogoVariant, String>, // image refs; PRIMARY always present; a missing variant falls back to PRIMARY
     val logoAspects: Map<LogoVariant, Double>,
-    val revision: Long, // the studio's brand kit revision (a run of the pipeline on its own: 0); part of every cache key
-    val logoInks: Map<LogoVariant, LogoInk> = emptyMap(), // the colours each variant is drawn in; a variant missing here is not judged for readability
+    // the studio's brand kit revision (a run of the pipeline on its own: 0); part of every cache key
+    val revision: Long,
+    // the colours each variant is drawn in; a variant missing here is not judged for readability
+    val logoInks: Map<LogoVariant, LogoInk> = emptyMap()
 ) {
-    /** The same brand with other image references for its logos (the studio draws a logo from the kit's own asset); everything else is kept, the logo inks too. */
-    fun withLogos(logos: Map<LogoVariant, String>) = BrandTokens(colors, display, text, logos, logoAspects, revision, logoInks)
+    /**
+     * The same brand with other image references for its logos (the studio draws a logo from the kit's own asset);
+     * everything else is kept, the logo inks too.
+     */
+    fun withLogos(logos: Map<LogoVariant, String>) = BrandTokens(
+        colors,
+        display,
+        text,
+        logos,
+        logoAspects,
+        revision,
+        logoInks
+    )
 }
 
 /**
- * The pairing the templates are drawn against: display faces at weight 800, text faces at weight 500 (Outfit 800 and Outfit 500, the
- * example brands). A brand whose typography names another weight for a face moves every layer set in that face by the difference, so
- * the weight a brand kit gives is the weight the creative is drawn in (see [brandedWeight]).
+ * The pairing the templates are drawn against: display faces at weight 800, text faces at weight 500 (Outfit 800 and
+ * Outfit 500, the example brands). A brand whose typography names another weight for a face moves every layer set in
+ * that face by the difference, so the weight a brand kit gives is the weight the creative is drawn in (see
+ * [brandedWeight]).
  */
 const val REFERENCE_DISPLAY_WEIGHT = 800
 const val REFERENCE_TEXT_WEIGHT = 500
@@ -37,16 +51,21 @@ const val REFERENCE_TEXT_WEIGHT = 500
 private const val LIGHTEST_WEIGHT = 100
 private const val HEAVIEST_WEIGHT = 900
 
-/** [templateWeight] moved by [shift] (the brand's weight minus the reference weight of the face), kept within 100..900. */
-fun shiftedWeight(templateWeight: Int, shift: Int): Int = (templateWeight + shift).coerceIn(LIGHTEST_WEIGHT, HEAVIEST_WEIGHT)
+/**
+ * [templateWeight] moved by [shift] (the brand's weight minus the reference weight of the face), kept within 100..900.
+ */
+fun shiftedWeight(templateWeight: Int, shift: Int): Int = (templateWeight + shift).coerceIn(
+    LIGHTEST_WEIGHT,
+    HEAVIEST_WEIGHT
+)
 
 /**
- * The weight a layout writes into a layer whose template asks for [templateWeight] in [family]. For "brand:display" and "brand:text"
- * it is the weight that will be drawn: the template's weight moved by the difference between the brand's weight for that face and
- * the reference weight, kept within 100..900, then snapped to the nearest weight the brand's family has (a tie goes to the heavier
- * one), so the document never names a weight its family lacks. The shift is zero for a brand at the reference weights and for a
- * brand without typography (its own font file is family "brand", which has the one weight it was registered with). A family that
- * is not a brand reference is written as the template says.
+ * The weight a layout writes into a layer whose template asks for [templateWeight] in [family]. For "brand:display" and
+ * "brand:text" it is the weight that will be drawn: the template's weight moved by the difference between the brand's
+ * weight for that face and the reference weight, kept within 100..900, then snapped to the nearest weight the brand's
+ * family has (a tie goes to the heavier one), so the document never names a weight its family lacks. The shift is zero
+ * for a brand at the reference weights and for a brand without typography (its own font file is family "brand", which
+ * has the one weight it was registered with). A family that is not a brand reference is written as the template says.
  */
 internal fun brandedWeight(family: String, templateWeight: Int, tokens: BrandTokens, fonts: FontRegistry): Int {
     val (named, reference) = when (family) {
@@ -75,9 +94,10 @@ fun brandTokens(kit: BrandKit, logoRefs: Map<LogoVariant, String> = defaultLogoR
         "surface" to (given?.let { parseHexColor(it.surface) } ?: hsl(hueOf(accent), 0.35, 0.95)),
         "ink" to ink,
         "onPrimary" to onPrimary,
-        "onAccent" to (given?.let { parseHexColor(it.onAccent) } ?: moreContrasting(accent, Color.WHITE, ink)),
+        "onAccent" to (given?.let { parseHexColor(it.onAccent) } ?: moreContrasting(accent, Color.WHITE, ink))
     )
-    // The kit's own font file is registered as family "brand" by FontRegistry.registerBrandFont when no typography is given.
+    // The kit's own font file is registered as family "brand" by FontRegistry.registerBrandFont when no typography is
+    // given.
     val typography = kit.brand.typography
     val brandFont = FontRef(BRAND_FAMILY, 600)
     val others = kit.logos.keys.filter { it != LogoVariant.PRIMARY }
@@ -95,14 +115,17 @@ fun brandTokens(kit: BrandKit, logoRefs: Map<LogoVariant, String> = defaultLogoR
         logoInks = variants.mapNotNull { variant ->
             val image = if (variant == LogoVariant.PRIMARY) kit.logo else kit.logos.getValue(variant)
             logoInkOf(image)?.let { variant to it }
-        }.toMap(),
+        }.toMap()
     )
 }
 
 private val hexRef = Regex("#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?")
 private val tokenNames = setOf("primary", "secondary", "accent", "surface", "ink", "onPrimary", "onAccent")
 
-/** The colour a ColorRef names: #RRGGBB, #RRGGBBAA, or a brand:<token> looked up in [tokens]. Throws IllegalArgumentException for anything else. */
+/**
+ * The colour a ColorRef names: #RRGGBB, #RRGGBBAA, or a brand:<token> looked up in [tokens]. Throws
+ * IllegalArgumentException for anything else.
+ */
 fun resolveColor(ref: ColorRef, tokens: BrandTokens): Color {
     if (ref.startsWith("brand:")) {
         val name = ref.removePrefix("brand:")

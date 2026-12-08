@@ -81,7 +81,11 @@ class KeyStoreTest {
         assertFalse(removed.configured)
         assertEquals(3, removed.version)
         assertNull(store.current()[gemini])
-        assertEquals(3, store.remove(ProviderKey.GEMINI).version, "removing what is not there changes nothing and counts nothing")
+        assertEquals(
+            3,
+            store.remove(ProviderKey.GEMINI).version,
+            "removing what is not there changes nothing and counts nothing"
+        )
         assertEquals(0, store.version(ProviderKey.OPENAI))
     }
 
@@ -112,19 +116,33 @@ class KeyStoreTest {
         val store = store("A=1\n")
         val before = Files.readAllBytes(file)
         val refused = listOf(
-            "", "   ", "$KEY_ONE with a space", "$KEY_ONE\"quoted", "$KEY_ONE'quoted", "\u201c$KEY_ONE\u201d", "$KEY_ONE\nnext", "$KEY_ONE\u200b",
-            "a".repeat(MIN_KEY_LENGTH - 1), "b".repeat(MAX_KEY_LENGTH + 1),
+            "",
+            "   ",
+            "$KEY_ONE with a space",
+            "$KEY_ONE\"quoted",
+            "$KEY_ONE'quoted",
+            "\u201c$KEY_ONE\u201d",
+            "$KEY_ONE\nnext",
+            "$KEY_ONE\u200b",
+            "a".repeat(MIN_KEY_LENGTH - 1),
+            "b".repeat(MAX_KEY_LENGTH + 1)
         )
         for (value in refused) {
             val e = refusal { store.save(ProviderKey.GEMINI, value) }
             assertEquals(HttpStatusCode.BadRequest, e.status)
             assertEquals("bad_request", e.code)
-            for (piece in piecesOf(value)) assertFalse(e.message.orEmpty().contains(piece), "the sentence quotes part of the value")
+            for (piece in piecesOf(value)) assertFalse(
+                e.message.orEmpty().contains(piece),
+                "the sentence quotes part of the value"
+            )
         }
         assertEquals(emptyList<String>(), store.held())
         assertContentEquals(before, Files.readAllBytes(file))
         assertNull(store.current()[gemini])
-        assertEquals("A key is $MIN_KEY_LENGTH to $MAX_KEY_LENGTH characters long, but this one has 19.", refusal { store.save(ProviderKey.GEMINI, "a".repeat(19)) }.message)
+        assertEquals(
+            "A key is $MIN_KEY_LENGTH to $MAX_KEY_LENGTH characters long, but this one has 19.",
+            refusal { store.save(ProviderKey.GEMINI, "a".repeat(19)) }.message
+        )
     }
 
     @Test
@@ -162,7 +180,10 @@ class KeyStoreTest {
         val e = refusal { store.save(ProviderKey.GEMINI, KEY_TWO) }
         assertEquals(HttpStatusCode.InternalServerError, e.status)
         assertEquals("settings_not_saved", e.code)
-        assertEquals("The key could not be saved: Proofset's settings file could not be written. Nothing was changed.", e.message)
+        assertEquals(
+            "The key could not be saved: Proofset's settings file could not be written. Nothing was changed.",
+            e.message
+        )
         assertContentEquals(before, Files.readAllBytes(file))
         assertNull(store.current()[gemini])
         assertEquals(0, store.version(ProviderKey.GEMINI))
@@ -170,7 +191,10 @@ class KeyStoreTest {
         assertEquals(emptyList(), Files.list(file.parent).use { s -> s.map { it.fileName.toString() }.toList().filter { it.endsWith(".tmp") } })
     }
 
-    /** Runs [change] on a store over [text]; the caller is cancelled after the file was replaced and before the change returned. The store is returned once the change has ended. */
+    /**
+     * Runs [change] on a store over [text]; the caller is cancelled after the file was replaced and before the change
+     * returned. The store is returned once the change has ended.
+     */
     private fun cancelledAfterReplace(text: String, change: suspend (KeyStore) -> Unit): KeyStore {
         val replaced = CountDownLatch(1)
         val release = CountDownLatch(1)

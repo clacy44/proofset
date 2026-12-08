@@ -30,7 +30,7 @@ internal class ShadowSpec(
 internal class LayerPlan(
     val metrics: LayerMetrics,
     val shadow: ShadowSpec?,
-    val paint: (Graphics2D, Double) -> Unit,
+    val paint: (Graphics2D, Double) -> Unit
 )
 
 internal fun layerBox(layer: Layer) = Box(layer.x, layer.y, layer.width, layer.height)
@@ -59,7 +59,9 @@ internal fun shadowSpec(shadow: Shadow?, ctx: RenderContext): ShadowSpec? = shad
 internal fun metricsFor(layer: Layer, bounds: Box, shadow: ShadowSpec?, text: TextMetrics? = null): LayerMetrics {
     var area = bounds.union(layerBox(layer))
     if (shadow != null) {
-        area = area.union(Box(bounds.x + shadow.dx, bounds.y + shadow.dy, bounds.width, bounds.height).grow(shadow.blur))
+        area = area.union(
+            Box(bounds.x + shadow.dx, bounds.y + shadow.dy, bounds.width, bounds.height).grow(shadow.blur)
+        )
     }
     return LayerMetrics(layer.id, bounds, area.roundedOut(), text)
 }
@@ -67,7 +69,8 @@ internal fun metricsFor(layer: Layer, bounds: Box, shadow: ShadowSpec?, text: Te
 internal fun createGraphics(image: BufferedImage): Graphics2D {
     val g = image.createGraphics()
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON) // greyscale, not LCD
+    // greyscale, not LCD
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
     g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON)
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
     g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
@@ -76,7 +79,9 @@ internal fun createGraphics(image: BufferedImage): Graphics2D {
     return g
 }
 
-/** The layer alone, unrotated, at opacity 1 on transparent, covering [LayerMetrics.sprite]; the shadow is part of it. */
+/**
+ * The layer alone, unrotated, at opacity 1 on transparent, covering [LayerMetrics.sprite]; the shadow is part of it.
+ */
 internal fun spriteImage(plan: LayerPlan, scale: Double): BufferedImage {
     val sprite = plan.metrics.sprite
     val width = max(1, ceil(sprite.width * scale - 1e-9).toInt())
@@ -96,7 +101,10 @@ internal fun spriteImage(plan: LayerPlan, scale: Double): BufferedImage {
     return result
 }
 
-/** Draws [image], whose top-left corner is the user-space point (originX, originY) at [scale] device pixels per user pixel, into a graphics already in user space. */
+/**
+ * Draws [image], whose top-left corner is the user-space point (originX, originY) at [scale] device pixels per user
+ * pixel, into a graphics already in user space.
+ */
 internal fun blit(
     g: Graphics2D,
     image: BufferedImage,
@@ -106,9 +114,15 @@ internal fun blit(
     opacity: Double = 1.0
 ) {
     val previous = g.composite
-    if (opacity < 1.0) g.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity.toFloat().coerceIn(0f, 1f))
+    if (opacity < 1.0) g.composite = AlphaComposite.getInstance(
+        AlphaComposite.SRC_OVER,
+        opacity.toFloat().coerceIn(0f, 1f)
+    )
     val hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION)
-    if (isPixelAligned(g.transform, originX, originY, scale)) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+    if (isPixelAligned(g.transform, originX, originY, scale)) g.setRenderingHint(
+        RenderingHints.KEY_INTERPOLATION,
+        RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
+    )
     g.drawImage(image, AffineTransform(1.0 / scale, 0.0, 0.0, 1.0 / scale, originX, originY), null)
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint)
     g.composite = previous

@@ -28,7 +28,15 @@ private const val SURFACE_PANEL = "#F4EBDD"
 
 private fun logo() = LogoLayer(id = "logo", name = "Logo", x = 40.0, y = 40.0, width = 160.0, height = 40.0)
 
-private fun backdrop(color: String) = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 480.0, 320.0, fill = solid(color))
+private fun backdrop(color: String) = shapeLayer(
+    "background",
+    ShapeKind.RECT,
+    0.0,
+    0.0,
+    480.0,
+    320.0,
+    fill = solid(color)
+)
 
 private fun on(vararg layers: Layer): CreativeDocument =
     doc(480, 320, *layers).let { it.copy(artboard = it.artboard.copy(safeArea = Insets(0.0, 0.0, 0.0, 0.0))) }
@@ -36,14 +44,20 @@ private fun on(vararg layers: Layer): CreativeDocument =
 private fun readable(document: CreativeDocument, ctx: RenderContext = coffee.context("en")): List<CheckOutcome> =
     review(document, ctx, coffee.kit).of("logo_readable")
 
-/** The check that warns when a logo cannot be read on the flat colour under it (DocumentChecks.kt, next to the minimum size). */
+/**
+ * The check that warns when a logo cannot be read on the flat colour under it (DocumentChecks.kt, next to the minimum
+ * size).
+ */
 class DocumentChecksLogoReadableTest {
     @Test
     fun `a wordmark on a panel of its own colour warns with a plain sentence, the layer, and what was measured`() {
         val warning = readable(on(backdrop(PRIMARY_PANEL), logo())).single()
         assertEquals(Status.WARNING, warning.status)
         assertEquals("logo", warning.layerId)
-        assertTrue(warning.message.startsWith("The logo is drawn in nearly the same colour as what it sits on"), warning.message)
+        assertTrue(
+            warning.message.startsWith("The logo is drawn in nearly the same colour as what it sits on"),
+            warning.message
+        )
         assertEquals("27 percent of the logo shows", warning.measured)
         assertEquals("more than 50 percent", warning.limit)
     }
@@ -56,7 +70,16 @@ class DocumentChecksLogoReadableTest {
 
     @Test
     fun `a plate in the page colour under the logo makes it pass`() {
-        val plate = shapeLayer("logo-plate", ShapeKind.RECT, 30.0, 30.0, 180.0, 60.0, fill = solid("brand:surface"), cornerRadius = 30.0)
+        val plate = shapeLayer(
+            "logo-plate",
+            ShapeKind.RECT,
+            30.0,
+            30.0,
+            180.0,
+            60.0,
+            fill = solid("brand:surface"),
+            cornerRadius = 30.0
+        )
         assertEquals(Status.PASS, readable(on(backdrop(PRIMARY_PANEL), plate, logo())).single().status)
     }
 
@@ -71,7 +94,13 @@ class DocumentChecksLogoReadableTest {
         val picture = imageLayer("hero", "hero/slow-mornings", 0.0, 0.0, 480.0, 320.0)
         assertTrue(readable(on(backdrop(PRIMARY_PANEL), picture, logo())).isEmpty())
         val gradient = shapeLayer(
-            "fade", ShapeKind.RECT, 0.0, 0.0, 480.0, 320.0, fill = LinearFill(90.0, listOf(GradientStop(0.0, PRIMARY_PANEL), GradientStop(1.0, SURFACE_PANEL))),
+            "fade",
+            ShapeKind.RECT,
+            0.0,
+            0.0,
+            480.0,
+            320.0,
+            fill = LinearFill(90.0, listOf(GradientStop(0.0, PRIMARY_PANEL), GradientStop(1.0, SURFACE_PANEL)))
         )
         assertTrue(readable(on(backdrop(PRIMARY_PANEL), gradient, logo())).isEmpty())
     }
@@ -86,7 +115,12 @@ class DocumentChecksLogoReadableTest {
     @Test
     fun `a kit whose logo colours are not known is not measured`() {
         val t = coffee.tokens
-        val blind = RenderContext(BrandTokens(t.colors, t.display, t.text, t.logos, t.logoAspects, t.revision), coffee.context("en").fonts, coffee.images, coffee.context("en").locale)
+        val blind = RenderContext(
+            BrandTokens(t.colors, t.display, t.text, t.logos, t.logoAspects, t.revision),
+            coffee.context("en").fonts,
+            coffee.images,
+            coffee.context("en").locale
+        )
         assertTrue(readable(on(backdrop(PRIMARY_PANEL), logo()), blind).isEmpty())
     }
 

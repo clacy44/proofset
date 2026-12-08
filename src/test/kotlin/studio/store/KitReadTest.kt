@@ -37,7 +37,10 @@ import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
-/** R5-3: a read of a kit writes nothing, waits for the decode gate without holding a thread, and finds a deleted kit missing. */
+/**
+ * R5-3: a read of a kit writes nothing, waits for the decode gate without holding a thread, and finds a deleted kit
+ * missing.
+ */
 @Tag("slow")
 class KitReadTest {
     @TempDir
@@ -54,7 +57,8 @@ class KitReadTest {
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
         app.renderContexts.invalidate("migasol") // the next read loads the kit
         val before = tree(app.workspace.root)
-        // Every change under the workspace, however short-lived, is seen by the watch on the kit's folder (a snapshot file beside brand.json was one).
+        // Every change under the workspace, however short-lived, is seen by the watch on the kit's folder (a snapshot
+        // file beside brand.json was one).
         val kitFolder = app.workspace.resolve("brands", "migasol")
         val watch = kitFolder.fileSystem.newWatchService()
         kitFolder.register(watch, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE)
@@ -98,7 +102,8 @@ class KitReadTest {
                 val ms = (System.nanoTime() - started) / 1_000_000
                 assertTrue(ms < 2_000, "health, a picture and the matrix took $ms ms while 48 kit views were waiting")
                 assertTrue(views.none { it.isCompleted }, "the kit views are still waiting for a permit")
-                // The cause, not only the symptom: no thread of the process is blocked waiting for a permit (the two holders are inside the gate, not waiting for it).
+                // The cause, not only the symptom: no thread of the process is blocked waiting for a permit (the two
+                // holders are inside the gate, not waiting for it).
                 val blocked = Thread.getAllStackTraces().filterValues { frames ->
                     frames.any { it.className.endsWith("ImageGate") && it.methodName == "decoding" } && frames.none { it.methodName == "counted" }
                 }.size
@@ -147,18 +152,36 @@ class KitReadTest {
         app.documents.write(c.id, key, documentReferencing("ast_k2m9q4x1c8p7"))
         val file = app.brands.dir("migasol").resolve("kit.json")
         // As an older studio wrote it: a revision, and no seal revision.
-        app.brands.write("migasol", app.brands.readBrand("migasol")!!, app.brands.readMeta("migasol")!!.copy(revision = 4, sealRevision = 4))
+        app.brands.write(
+            "migasol",
+            app.brands.readBrand("migasol")!!,
+            app.brands.readMeta("migasol")!!.copy(revision = 4, sealRevision = 4)
+        )
         app.reviews.writeReview(c.id, key, app.reviewOf(c.id, key, Status.PASS))
         app.reviews.approve(c.id, app.approvalOf(c.id, key))
-        Files.writeString(file, Files.readString(file).lines().filterNot { it.contains("sealRevision") }.joinToString("\n").replace(Regex(",\\s*\\}\\s*$"), "\n}"))
+        Files.writeString(
+            file,
+            Files.readString(file).lines().filterNot { it.contains("sealRevision") }.joinToString("\n").replace(
+                Regex(",\\s*\\}\\s*$"),
+                "\n}"
+            )
+        )
         assertEquals(null, app.brands.readMeta("migasol")!!.sealRevision, "the file has no seal revision")
         assertEquals(4L, app.brands.readMeta("migasol")!!.seal, "and reads as its revision")
         assertEquals(1, app.campaignViews.counts(c).approved, "an approval sealed before the change counts")
         // A read does not write it; opening the workspace does, once.
         assertEquals(null, app.brands.readMeta("migasol")!!.sealRevision)
         val opened = StudioApp(StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), emptyMap())
-        assertEquals(4L, opened.brands.readMeta("migasol")!!.sealRevision, "the file now holds sealRevision == revision")
+        assertEquals(
+            4L,
+            opened.brands.readMeta("migasol")!!.sealRevision,
+            "the file now holds sealRevision == revision"
+        )
         assertEquals(4L, opened.brands.readMeta("migasol")!!.revision)
-        assertEquals(1, opened.campaignViews.counts(opened.campaigns.require(GOLDEN)).approved, "and the approval still counts")
+        assertEquals(
+            1,
+            opened.campaignViews.counts(opened.campaigns.require(GOLDEN)).approved,
+            "and the approval still counts"
+        )
     }
 }

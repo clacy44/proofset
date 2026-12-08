@@ -21,15 +21,18 @@ private const val LOGO_INTRO = "The attached image is the brand's logo. " +
 private const val LOGO_NO_TEXT = "Add no other text, lettering or watermarks."
 
 /**
- * What the image attached to a request shows, which decides the opening and closing sentences of a prompt: nothing is attached, a
- * photograph of the product, or the brand's logo to print on the product's packaging.
+ * What the image attached to a request shows, which decides the opening and closing sentences of a prompt: nothing is
+ * attached, a photograph of the product, or the brand's logo to print on the product's packaging.
  */
 enum class PromptReference { NONE, PHOTO, LOGO }
 
 /** The reference for a caller that knows only whether a photograph of the product is attached. */
 private fun photoReference(attached: Boolean): PromptReference = if (attached) PromptReference.PHOTO else PromptReference.NONE
 
-/** The opening, creative, composition and closing sentences of a prompt for the product, in order, for what [reference] shows. */
+/**
+ * The opening, creative, composition and closing sentences of a prompt for the product, in order, for what [reference]
+ * shows.
+ */
 private fun sentences(reference: PromptReference, creative: String, composition: String): List<String> = when (reference) {
     PromptReference.NONE -> listOf(creative, composition, NO_TEXT)
     PromptReference.PHOTO -> listOf(REFERENCE_INTRO, creative, composition, REFERENCE_NO_TEXT)
@@ -43,17 +46,18 @@ private fun sentences(reference: PromptReference, creative: String, composition:
  * cannot remove them.
  *
  * With [withReference] the prompt tells the model that an attached photograph shows the product, and the closing
- * sentence allows the lettering already on that product. A product photo carries its own lettering, which must be
- * kept, so "no text anywhere" would contradict it. Without a reference the text is exactly the original, because
- * changing any character would change every saved image's name. With a [PromptReference.LOGO] reference the attached image is the brand's logo,
- * which the prompt asks to be printed once on the product's packaging, and the closing sentence forbids any other text.
+ * sentence allows the lettering already on that product. A product photo carries its own lettering, which must be kept,
+ * so "no text anywhere" would contradict it. Without a reference the text is exactly the original, because changing any
+ * character would change every saved image's name. With a [PromptReference.LOGO] reference the attached image is the
+ * brand's logo, which the prompt asks to be printed once on the product's packaging, and the closing sentence forbids
+ * any other text.
  */
 fun heroPrompt(
     product: Product,
     brief: Brief,
     brand: Brand,
     shape: AspectRatio,
-    withReference: Boolean = false,
+    withReference: Boolean = false
 ): String = heroPrompt(product, brief, brand, shape, photoReference(withReference))
 
 /** [heroPrompt] for what the attached image shows. */
@@ -61,8 +65,8 @@ fun heroPrompt(product: Product, brief: Brief, brand: Brand, shape: AspectRatio,
     heroPromptFrom(fillPromptTemplate(product, brief, brand), shape, reference)
 
 /**
- * The creative part of the prompt, the brand's promptTemplate filled in for [product]: the only part of a prompt a person may
- * edit. [heroPromptFrom] adds the framing and no-text sentences to it.
+ * The creative part of the prompt, the brand's promptTemplate filled in for [product]: the only part of a prompt a
+ * person may edit. [heroPromptFrom] adds the framing and no-text sentences to it.
  */
 fun fillPromptTemplate(product: Product, brief: Brief, brand: Brand): String {
     val values = mapOf(
@@ -70,16 +74,16 @@ fun fillPromptTemplate(product: Product, brief: Brief, brand: Brand): String {
         "description" to product.description,
         "style" to brand.imageStyle,
         "audience" to brief.audience,
-        "region" to brief.market.region,
+        "region" to brief.market.region
     )
     // One pass, so text that was just inserted is never scanned again for braces.
     return promptPlaceholderPattern.replace(brand.promptTemplate) { values[it.groupValues[1]] ?: it.value }
 }
 
 /**
- * The full prompt for a [creative] part that is already written (the filled template, or what a person made of it). The sentences
- * about composition, text and the reference photo are added here, so editing the creative part cannot remove them. For the filled
- * template the result is byte-identical to [heroPrompt], which is what the saved image names hash.
+ * The full prompt for a [creative] part that is already written (the filled template, or what a person made of it). The
+ * sentences about composition, text and the reference photo are added here, so editing the creative part cannot remove
+ * them. For the filled template the result is byte-identical to [heroPrompt], which is what the saved image names hash.
  */
 fun heroPromptFrom(creative: String, shape: AspectRatio, withReference: Boolean = false): String =
     heroPromptFrom(creative, shape, photoReference(withReference))
@@ -98,11 +102,11 @@ fun heroPromptFrom(creative: String, shape: AspectRatio, reference: PromptRefere
 }
 
 /**
- * The creative part of a backdrop's prompt when the person has not written one: the brand's image style, then what the picture is
- * for. A style that already ends in a full stop is not given a second one. The style opens the prompt with a capital letter, unless
- * its first word already has a capital after its first letter (iPhone-shot, eBay, HDR), which is kept as written. The audience is
- * inserted as the brief has it, apart from a trailing full stop or space, so the sentence ends in one full stop.
- * Unlike [heroPrompt], nothing names a saved image by this text, so it may be tidied.
+ * The creative part of a backdrop's prompt when the person has not written one: the brand's image style, then what the
+ * picture is for. A style that already ends in a full stop is not given a second one. The style opens the prompt with a
+ * capital letter, unless its first word already has a capital after its first letter (iPhone-shot, eBay, HDR), which is
+ * kept as written. The audience is inserted as the brief has it, apart from a trailing full stop or space, so the
+ * sentence ends in one full stop. Unlike [heroPrompt], nothing names a saved image by this text, so it may be tidied.
  */
 fun backdropCreative(product: Product, brief: Brief, brand: Brand): String {
     val style = brand.imageStyle.trim().trimEnd('.')
@@ -112,12 +116,14 @@ fun backdropCreative(product: Product, brief: Brief, brand: Brand): String {
 }
 
 /**
- * The full prompt for a backdrop, a picture that sits behind the words of a creative: the [creative] part, then the sentence that
- * asks for an empty, evenly detailed image, then the no-text sentence. A backdrop has no product to place, so the composition does
- * not depend on [shape]; the shape reaches the provider as the picture's proportions, not as words.
+ * The full prompt for a backdrop, a picture that sits behind the words of a creative: the [creative] part, then the
+ * sentence that asks for an empty, evenly detailed image, then the no-text sentence. A backdrop has no product to
+ * place, so the composition does not depend on [shape]; the shape reaches the provider as the picture's proportions,
+ * not as words.
  *
- * With [withReference] an attached photograph shows the product in its setting, and the prompt asks for that setting with the product taken away,
- * in the photograph's own framing; the sentence about even detail, which would ask for a different picture, is left out.
+ * With [withReference] an attached photograph shows the product in its setting, and the prompt asks for that setting
+ * with the product taken away, in the photograph's own framing; the sentence about even detail, which would ask for a
+ * different picture, is left out.
  */
 @Suppress("UNUSED_PARAMETER")
 fun backdropPromptFrom(creative: String, shape: AspectRatio, withReference: Boolean = false): String =
@@ -128,8 +134,8 @@ fun backdropPromptFrom(creative: String, shape: AspectRatio, withReference: Bool
     }
 
 /**
- * The creative part of the prompt for the product alone, which a person may edit: the product's name and its description, each ending in one full
- * stop (a name that already ends in one is not given a second).
+ * The creative part of the prompt for the product alone, which a person may edit: the product's name and its
+ * description, each ending in one full stop (a name that already ends in one is not given a second).
  */
 fun productCreative(product: Product): String {
     val name = product.name.trim().trimEnd('.')
@@ -139,10 +145,10 @@ fun productCreative(product: Product): String {
 }
 
 /**
- * The full prompt for the product alone on one flat colour, [colourWord] and [colourHex] being the colour (the studio then removes it, see
- * studio/run/Cutout.kt). Its composition sentence is its own and does not depend on the shape of the picture: the hero's sentences keep the
- * product small, and a small product would be a small, coarse cut-out. The framing, no-text and reference sentences are added here, so editing the
- * creative part cannot remove them.
+ * The full prompt for the product alone on one flat colour, [colourWord] and [colourHex] being the colour (the studio
+ * then removes it, see studio/run/Cutout.kt). Its composition sentence is its own and does not depend on the shape of
+ * the picture: the hero's sentences keep the product small, and a small product would be a small, coarse cut-out. The
+ * framing, no-text and reference sentences are added here, so editing the creative part cannot remove them.
  */
 fun productAlonePromptFrom(
     creative: String,
@@ -152,7 +158,10 @@ fun productAlonePromptFrom(
 ): String =
     productAlonePromptFrom(creative, colourWord, colourHex, photoReference(withReference))
 
-/** [productAlonePromptFrom] for what the attached image shows: nothing, a photograph of the product, or the brand's logo. */
+/**
+ * [productAlonePromptFrom] for what the attached image shows: nothing, a photograph of the product, or the brand's
+ * logo.
+ */
 fun productAlonePromptFrom(
     creative: String,
     colourWord: String,

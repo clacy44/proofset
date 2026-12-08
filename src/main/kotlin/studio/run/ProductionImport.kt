@@ -15,16 +15,20 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * After a run (E.2 stage 7 for the studio): the documents the pipeline made are stored under the campaign lock, so no save of the
- * editor can fall between reading a creative and writing it.
+ * After a run (E.2 stage 7 for the studio): the documents the pipeline made are stored under the campaign lock, so no
+ * save of the editor can fall between reading a creative and writing it.
  *
- * - A creative that does not exist yet is stored as the run made it (normalised as every stored document is, DocumentNormalise.kt).
- * - One built from a template is merged with the stored one by mergeRebuild (B.4): what the person changed by hand stays.
+ * - A creative that does not exist yet is stored as the run made it (normalised as every stored document is,
+ *   DocumentNormalise.kt).
+ * - One built from a template is merged with the stored one by mergeRebuild (B.4): what the person changed by hand
+ *   stays.
  * - One built by hand, or whose template was chosen for it alone, is left exactly as it is.
- * - A product that had no real hero image gets the picture the run found or made as its chosen hero (F.4); a stand-in picture
+ * - A product that had no real hero image gets the picture the run found or made as its chosen hero (F.4); a stand-in
+ *   picture
  *   is replaced the first time a real one exists. Chosen heroes are never replaced, and a product shown as a product and a backdrop gets none.
  * - Creatives the layout could not place are recorded as failures; ones that now fit clear theirs.
- * - Last, every imported key is built again from the campaign as it is now, so a campaign edit made while the run was going is not
+ * - Last, every imported key is built again from the campaign as it is now, so a campaign edit made while the run was
+ *   going is not
  *   lost to the older copy the run used. When nothing changed this writes nothing and so does not stale an approval.
  *
  * Returns the keys the run made, in order.
@@ -35,7 +39,7 @@ suspend fun importRun(
     campaignId: String,
     runDocs: Map<DocKey, CreativeDocument>,
     heroAssets: Map<String, String>,
-    report: RunReport,
+    report: RunReport
 ): List<DocKey> {
     ctx.emit("stageStarted", "Saving the creatives.", "import")
     var created = 0
@@ -46,7 +50,8 @@ suspend fun importRun(
             var c = app.campaigns.require(campaignId)
             val media = c.media.toMutableMap()
             for ((productId, assetId) in heroAssets) {
-                // A product shown as a product and a backdrop keeps no hero: the picture the run found for it is its backdrop.
+                // A product shown as a product and a backdrop keeps no hero: the picture the run found for it is its
+                // backdrop.
                 if (app.assets.splitPictures(media[productId]) != null) continue
                 val chosen = media[productId]?.heroAssetId?.let(app.assets::get)
                 if (chosen == null || chosen.provenance.placeholder) media[productId] = (media[productId] ?: ProductMedia()).copy(heroAssetId = assetId)
@@ -57,7 +62,8 @@ suspend fun importRun(
             }
             val brand = app.renderContexts.forBrand(c.brandId)
             val failures = app.documents.failures(c.id)
-            // Each creative is judged on its own; what is to be saved is collected and saved together, so that the bucket gets the documents a few at a time.
+            // Each creative is judged on its own; what is to be saved is collected and saved together, so that the
+            // bucket gets the documents a few at a time.
             val pending = ArrayList<DocumentStore.Pending>()
             for ((key, runDoc) in runDocs.entries.sortedBy { it.key.toString() }) {
                 val current = app.documentService.readDocument(c.id, key)
@@ -67,9 +73,11 @@ suspend fun importRun(
                     current.origin == null || current.origin?.templateOverridden == true -> kept++
                     else -> {
                         val merged = mergeRebuild(runDoc, current).let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
-                        // The run laid its columns out for the campaign's words; the words a person wrote into the creative are laid out for, as a rebuild does.
+                        // The run laid its columns out for the campaign's words; the words a person wrote into the
+                        // creative are laid out for, as a rebuild does.
                         val next = normalise(app.restackedDocument(c, key, merged), drawing)
-                        // The same rule as DocumentService.store: a document saved before drop kinds existed is the same creative with them filled in.
+                        // The same rule as DocumentService.store: a document saved before drop kinds existed is the
+                        // same creative with them filled in.
                         val same = next.copy(revision = current.revision)
                         if (same == current || same == current.withLegacyDropKinds()) kept++ else { pending += DocumentStore.Pending(key, next, current.revision); updated++ }
                     }
@@ -83,7 +91,7 @@ suspend fun importRun(
     }
     ctx.emit(
         "stageFinished", "Saved ${runDocs.size} creative" + (if (runDocs.size == 1) "" else "s") + ": $created new, $updated updated, $kept left as they were.", "import",
-        buildJsonObject { put("created", created); put("updated", updated); put("kept", kept) },
+        buildJsonObject { put("created", created); put("updated", updated); put("kept", kept) }
     )
     return runDocs.keys.sortedBy { it.toString() }
 }

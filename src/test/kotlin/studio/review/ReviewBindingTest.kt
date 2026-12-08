@@ -47,7 +47,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
-/** S2: a review and an approval hold for the creative as it is now (its saved bytes and its brand kit), not for its revision number alone. */
+/**
+ * S2: a review and an approval hold for the creative as it is now (its saved bytes and its brand kit), not for its
+ * revision number alone.
+ */
 @Tag("slow")
 class ReviewBindingTest {
     @TempDir
@@ -71,7 +74,11 @@ class ReviewBindingTest {
     /** Saves the brand kit with [word] added to its prohibited words, as the editor does. */
     private suspend fun HttpClient.prohibit(word: String) {
         val view = studioJson.decodeFromString(BrandView.serializer(), get("/api/brands/migasol").bodyAsText())
-        val request = UpdateBrandRequest(view.meta.revision, view.brand.copy(prohibitedWords = view.brand.prohibitedWords + word), view.meta)
+        val request = UpdateBrandRequest(
+            view.meta.revision,
+            view.brand.copy(prohibitedWords = view.brand.prohibitedWords + word),
+            view.meta
+        )
         val saved = putJson("/api/brands/migasol", studioJson.encodeToString(UpdateBrandRequest.serializer(), request))
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
     }
@@ -93,14 +100,28 @@ class ReviewBindingTest {
         val cell = client.cell()
         assertFalse(cell.getValue("approved").jsonPrimitive.content.toBoolean(), cell.toString())
         assertTrue(cell.getValue("approvalStale").jsonPrimitive.content.toBoolean(), cell.toString())
-        assertTrue(cell["worst"] == null || cell["worst"] is JsonNull, "no status is shown for a result that was drawn for another brand kit: $cell")
+        assertTrue(
+            cell["worst"] == null || cell["worst"] is JsonNull,
+            "no status is shown for a result that was drawn for another brand kit: $cell"
+        )
         val review = client.getJson("$SQUARE_ES_PATH/review")
         assertTrue(review.getValue("stale").jsonPrimitive.content.toBoolean())
         assertEquals("brandKitChanged", review.str("staleReason"))
         assertEquals(revision, review.long("revision"), "the creative itself did not change")
-        assertTrue(review["approval"] == null || review["approval"] is JsonNull, "an approval that no longer counts is not shown")
-        assertError(client.postJson(approvedExport, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("$SQUARE_ES_PATH/approval", "{\"revision\":$revision}"), HttpStatusCode.Conflict, "not_reviewed")
+        assertTrue(
+            review["approval"] == null || review["approval"] is JsonNull,
+            "an approval that no longer counts is not shown"
+        )
+        assertError(
+            client.postJson(approvedExport, "{\"selection\":\"approved\"}"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("$SQUARE_ES_PATH/approval", "{\"revision\":$revision}"),
+            HttpStatusCode.Conflict,
+            "not_reviewed"
+        )
         // A new review draws it with the new kit: the headline now holds a prohibited word, so it cannot be approved.
         val again = client.postJson("$SQUARE_ES_PATH/review", "").bodyAsText().obj()
         assertEquals("blocking", again.str("worst"))
@@ -115,7 +136,11 @@ class ReviewBindingTest {
         client.approveCurrent()
         client.prohibit("zzzz")
         val view = client.getJson(SQUARE_ES_PATH)
-        client.save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "Mañanas doradas") })
+        client.save(
+            SQUARE_ES_PATH,
+            view,
+            view.document().changingLayer("headline") { it.withText("text", "Mañanas doradas") }
+        )
         assertEquals("creativeChanged", client.getJson("$SQUARE_ES_PATH/review").str("staleReason"))
     }
 
@@ -126,15 +151,23 @@ class ReviewBindingTest {
         client.builtSquare()
         client.approveCurrent()
         assertTrue(client.cell().getValue("approved").jsonPrimitive.content.toBoolean())
-        // The delete is asked for with another spelling of the locale; it takes the review and the approval of the creative all the same.
-        assertEquals(HttpStatusCode.NoContent, client.delete("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/ES-mx").status)
+        // The delete is asked for with another spelling of the locale; it takes the review and the approval of the
+        // creative all the same.
+        assertEquals(
+            HttpStatusCode.NoContent,
+            client.delete("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/ES-mx").status
+        )
         assertNull(app.reviews.readReview(GOLDEN, key))
         assertTrue(app.reviews.approvals(GOLDEN).isEmpty(), "the approval went with the creative")
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
         val cell = client.cell()
         assertFalse(cell.getValue("approved").jsonPrimitive.content.toBoolean(), cell.toString())
         assertFalse(cell.getValue("approvalStale").jsonPrimitive.content.toBoolean(), cell.toString())
-        assertError(client.postJson(approvedExport, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson(approvedExport, "{\"selection\":\"approved\"}"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.get("$SQUARE_ES_PATH/review"), HttpStatusCode.NotFound, "not_found")
     }
 
@@ -144,13 +177,30 @@ class ReviewBindingTest {
         application { studioModule(app) }
         client.builtSquare()
         val doc = app.documents.read(GOLDEN, key)!!
-        app.reviews.writeReview(GOLDEN, key, io.github.clacy44.creative.studio.model.ReviewResult(SQUARE_ES, doc.revision, "2026-01-01T00:00:00Z", Status.PASS, emptyList()))
-        app.reviews.approve(GOLDEN, io.github.clacy44.creative.studio.model.Approval(SQUARE_ES, doc.revision, "2026-01-01T00:00:00Z"))
+        app.reviews.writeReview(
+            GOLDEN,
+            key,
+            io.github.clacy44.creative.studio.model.ReviewResult(
+                SQUARE_ES,
+                doc.revision,
+                "2026-01-01T00:00:00Z",
+                Status.PASS,
+                emptyList()
+            )
+        )
+        app.reviews.approve(
+            GOLDEN,
+            io.github.clacy44.creative.studio.model.Approval(SQUARE_ES, doc.revision, "2026-01-01T00:00:00Z")
+        )
         val cell = client.cell()
         assertFalse(cell.getValue("approved").jsonPrimitive.content.toBoolean())
         assertTrue(cell["worst"] == null || cell["worst"] is JsonNull)
         assertTrue(client.getJson("$SQUARE_ES_PATH/review").getValue("stale").jsonPrimitive.content.toBoolean())
-        assertError(client.postJson(approvedExport, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson(approvedExport, "{\"selection\":\"approved\"}"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
     @Test
@@ -170,7 +220,10 @@ class ReviewBindingTest {
         client.delete("$SQUARE_ES_PATH/approval")
         assertTrue(client.getJson("$SQUARE_ES_PATH/review")["approval"] == null)
         client.approveCurrent()
-        assertEquals(setOf("revision", "approvedAt"), client.getJson("$SQUARE_ES_PATH/review").getValue("approval").jsonObject.keys)
+        assertEquals(
+            setOf("revision", "approvedAt"),
+            client.getJson("$SQUARE_ES_PATH/review").getValue("approval").jsonObject.keys
+        )
     }
 
     @Test
@@ -178,14 +231,24 @@ class ReviewBindingTest {
         val app = realApp(dir)
         application { studioModule(app) }
         client.build(GOLDEN, listOf(SQUARE_ES, "hot-cake-mix/social-square/en", "hot-cake-mix/leaderboard/es-MX"))
-        assertEquals(emptyList(), client.getJson("/api/campaigns/$GOLDEN/reviews").getValue("results").jsonArray.toList(), "nothing is reviewed yet")
-        // A result with a time nothing could make up now: it comes back with that time, so the checks were not run again.
+        assertEquals(
+            emptyList(),
+            client.getJson("/api/campaigns/$GOLDEN/reviews").getValue("results").jsonArray.toList(),
+            "nothing is reviewed yet"
+        )
+        // A result with a time nothing could make up now: it comes back with that time, so the checks were not run
+        // again.
         val en = DocKey("hot-cake-mix", "social-square", "en")
         app.reviews.writeReview(GOLDEN, en, app.reviewOf(GOLDEN, en, Status.WARNING))
         client.postJson("$SQUARE_ES_PATH/review", "")
         client.approveCurrent("fine")
         val before = app.reviews.readReview(GOLDEN, key)!!.reviewedAt
-        val results = client.getJson("/api/campaigns/$GOLDEN/reviews").getValue("results").jsonArray.map { it.jsonObject }.associateBy { it.str("key") }
+        val results = client
+            .getJson("/api/campaigns/$GOLDEN/reviews")
+            .getValue("results")
+            .jsonArray
+            .map { it.jsonObject }
+            .associateBy { it.str("key") }
         assertEquals(setOf(SQUARE_ES, en.toString()), results.keys, "the creative with no stored result is absent")
         assertEquals("2026-01-01T00:00:00Z", results.getValue(en.toString()).str("reviewedAt"))
         assertEquals(before, results.getValue(SQUARE_ES).str("reviewedAt"))
@@ -208,16 +271,36 @@ class ReviewBindingTest {
         client.approveCurrent("Looks right")
         val view = studioJson.decodeFromString(BrandView.serializer(), client.get("/api/brands/migasol").bodyAsText())
         val unchanged = UpdateBrandRequest(view.meta.revision, view.brand, view.meta)
-        val sent = client.putJson("/api/brands/migasol", studioJson.encodeToString(UpdateBrandRequest.serializer(), unchanged))
+        val sent = client.putJson(
+            "/api/brands/migasol",
+            studioJson.encodeToString(UpdateBrandRequest.serializer(), unchanged)
+        )
         assertEquals(HttpStatusCode.OK, sent.status, sent.bodyAsText())
         assertEquals(view.meta.revision, app.brands.readMeta("migasol")!!.revision, "the revision did not move")
         assertEquals(view.meta.updatedAt, app.brands.readMeta("migasol")!!.updatedAt, "nothing was written")
-        assertTrue(client.cell().getValue("approved").jsonPrimitive.content.toBoolean(), "the approval still counts in the matrix")
-        assertEquals(1L, client.getJson("/api/campaigns/$GOLDEN").getValue("counts").jsonObject.long("approved"), "and in the campaign's counts")
+        assertTrue(
+            client.cell().getValue("approved").jsonPrimitive.content.toBoolean(),
+            "the approval still counts in the matrix"
+        )
+        assertEquals(
+            1L,
+            client.getJson("/api/campaigns/$GOLDEN").getValue("counts").jsonObject.long("approved"),
+            "and in the campaign's counts"
+        )
         assertFalse(client.getJson("$SQUARE_ES_PATH/review").getValue("stale").jsonPrimitive.content.toBoolean())
-        // A save that changes a field nothing draws or reviews moves the revision and not the seal: the approval still counts.
-        val styled = UpdateBrandRequest(view.meta.revision, view.brand.copy(imageStyle = view.brand.imageStyle + ", one more word"), view.meta)
-        assertEquals(HttpStatusCode.OK, client.putJson("/api/brands/migasol", studioJson.encodeToString(UpdateBrandRequest.serializer(), styled)).status)
+        // A save that changes a field nothing draws or reviews moves the revision and not the seal: the approval still
+        // counts.
+        val styled = UpdateBrandRequest(
+            view.meta.revision,
+            view.brand.copy(imageStyle = view.brand.imageStyle + ", one more word"),
+            view.meta
+        )
+        assertEquals(
+            HttpStatusCode.OK,
+            client
+                .putJson("/api/brands/migasol", studioJson.encodeToString(UpdateBrandRequest.serializer(), styled))
+                .status
+        )
         assertEquals(view.meta.revision + 1, app.brands.readMeta("migasol")!!.revision)
         assertEquals(view.meta.seal, app.brands.readMeta("migasol")!!.seal, "the seal did not move")
         assertTrue(client.cell().getValue("approved").jsonPrimitive.content.toBoolean())
@@ -225,7 +308,12 @@ class ReviewBindingTest {
         // A save that changes a field that is drawn moves both, and takes the approval away.
         val now = studioJson.decodeFromString(BrandView.serializer(), client.get("/api/brands/migasol").bodyAsText())
         val changed = UpdateBrandRequest(now.meta.revision, now.brand.copy(accentColor = "#00AA55"), now.meta)
-        assertEquals(HttpStatusCode.OK, client.putJson("/api/brands/migasol", studioJson.encodeToString(UpdateBrandRequest.serializer(), changed)).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client
+                .putJson("/api/brands/migasol", studioJson.encodeToString(UpdateBrandRequest.serializer(), changed))
+                .status
+        )
         assertEquals(now.meta.revision + 1, app.brands.readMeta("migasol")!!.revision)
         assertEquals(now.meta.seal + 1, app.brands.readMeta("migasol")!!.seal)
         assertFalse(client.cell().getValue("approved").jsonPrimitive.content.toBoolean())
@@ -240,7 +328,11 @@ class ReviewBindingTest {
         // While the review is being drawn the brand kit is saved and a review sealed with the new kit is stored.
         app.reviewService.beforeStoring = {
             val meta = app.brands.readMeta("migasol")!!
-            app.brands.write("migasol", app.brands.readBrand("migasol")!!, meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1))
+            app.brands.write(
+                "migasol",
+                app.brands.readBrand("migasol")!!,
+                meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1)
+            )
             app.reviews.writeReview(GOLDEN, key, app.reviewOf(GOLDEN, key, Status.WARNING))
         }
         val answer = client.postJson("$SQUARE_ES_PATH/review", "").bodyAsText().obj()

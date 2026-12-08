@@ -7,11 +7,11 @@ import java.nio.file.Path
 import kotlinx.serialization.SerializationException
 
 /**
- * Thrown when a brief or brand kit cannot be used. It carries every problem found, so the user can fix them all at once.
- * [source] is a short noun such as "brief" or "brand kit". The message is a heading followed by one indented line per
- * problem, for example "The brief is invalid:" then "  - message must not be blank, but is \" \"".
- * [issues] are the same problems with a field and a kind, for the studio; when both are given they are parallel, and the
- * message is still built from [problems] only, so every line of the message is unchanged.
+ * Thrown when a brief or brand kit cannot be used. It carries every problem found, so the user can fix them all at
+ * once. [source] is a short noun such as "brief" or "brand kit". The message is a heading followed by one indented line
+ * per problem, for example "The brief is invalid:" then "  - message must not be blank, but is \" \"". [issues] are the
+ * same problems with a field and a kind, for the studio; when both are given they are parallel, and the message is
+ * still built from [problems] only, so every line of the message is unchanged.
  */
 class InvalidInputException(
     val source: String,

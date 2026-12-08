@@ -17,10 +17,16 @@ import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException
 
-/** How long one try of one call to S3 may take, in seconds, before the SDK gives up on that try (and tries again, within [S3_CALL_TIMEOUT_SECONDS]). */
+/**
+ * How long one try of one call to S3 may take, in seconds, before the SDK gives up on that try (and tries again, within
+ * [S3_CALL_TIMEOUT_SECONDS]).
+ */
 const val S3_ATTEMPT_TIMEOUT_SECONDS = 10L
 
-/** How long one call to S3 may take in all, tries and pauses included, in seconds: a network that stops answering fails a save with "cannot be reached" after this, not after minutes. */
+/**
+ * How long one call to S3 may take in all, tries and pauses included, in seconds: a network that stops answering fails
+ * a save with "cannot be reached" after this, not after minutes.
+ */
 const val S3_CALL_TIMEOUT_SECONDS = 30L
 
 /** The start of every address that names an S3 bucket. */
@@ -30,16 +36,16 @@ private const val NOT_FOUND = 404
 private const val FORBIDDEN = 403
 private val signedOutCodes = setOf(
     "ExpiredToken", "ExpiredTokenException", "InvalidToken", "InvalidAccessKeyId", "InvalidClientTokenId", "SignatureDoesNotMatch",
-    "TokenRefreshRequired", "RequestExpired", "MissingAuthenticationToken",
+    "TokenRefreshRequired", "RequestExpired", "MissingAuthenticationToken"
 )
 private val wrongRegionCodes = setOf("PermanentRedirect", "AuthorizationHeaderMalformed", "IllegalLocationConstraintException")
 private val safeCode = Regex("[A-Za-z0-9._-]{1,60}")
 
 /**
- * An S3 bucket as an [ObjectStore]. Keys are whole object keys: the caller puts its own prefix in front. The client is the SDK's blocking
- * one; region and credentials come from the SDK's default chain. Every failure of the SDK is turned into an
- * [ObjectStoreException] whose sentence is written here from the kind of failure, so that nothing the SDK says (an ARN, an account
- * number, a request id) is passed on.
+ * An S3 bucket as an [ObjectStore]. Keys are whole object keys: the caller puts its own prefix in front. The client is
+ * the SDK's blocking one; region and credentials come from the SDK's default chain. Every failure of the SDK is turned
+ * into an [ObjectStoreException] whose sentence is written here from the kind of failure, so that nothing the SDK says
+ * (an ARN, an account number, a request id) is passed on.
  */
 class S3ObjectStore(
     private val s3: S3Client,
@@ -93,7 +99,10 @@ class S3ObjectStore(
     /** Raised inside [inBucket] for an object that is not there; [get] and [exists] answer it, nothing else sees it. */
     private class MissingObject : Exception()
 
-    /** Runs [action] and turns what the SDK throws into an [ObjectStoreException]; an object that is not there is a [MissingObject]. */
+    /**
+     * Runs [action] and turns what the SDK throws into an [ObjectStoreException]; an object that is not there is a
+     * [MissingObject].
+     */
     private fun <T> inBucket(bucketLevel: Boolean = false, action: () -> T): T =
         try {
             action()
@@ -104,7 +113,10 @@ class S3ObjectStore(
         }
 }
 
-/** The client settings that bound a call: [S3_ATTEMPT_TIMEOUT_SECONDS] for one try and [S3_CALL_TIMEOUT_SECONDS] for the whole call. */
+/**
+ * The client settings that bound a call: [S3_ATTEMPT_TIMEOUT_SECONDS] for one try and [S3_CALL_TIMEOUT_SECONDS] for the
+ * whole call.
+ */
 internal fun s3TimeoutSettings(): ClientOverrideConfiguration =
     ClientOverrideConfiguration.builder()
         .apiCallAttemptTimeout(Duration.ofSeconds(S3_ATTEMPT_TIMEOUT_SECONDS))
@@ -112,8 +124,9 @@ internal fun s3TimeoutSettings(): ClientOverrideConfiguration =
         .build()
 
 /**
- * Opens the bucket named [bucket] with the SDK's client, whose region and credentials come from the default chain and whose calls are bounded by
- * [s3TimeoutSettings]; a client that cannot be made (no region, say) is an [ObjectStoreException].
+ * Opens the bucket named [bucket] with the SDK's client, whose region and credentials come from the default chain and
+ * whose calls are bounded by [s3TimeoutSettings]; a client that cannot be made (no region, say) is an
+ * [ObjectStoreException].
  */
 fun openS3ObjectStore(bucket: String): S3ObjectStore {
     try {
@@ -123,7 +136,10 @@ fun openS3ObjectStore(bucket: String): S3ObjectStore {
     }
 }
 
-/** What went wrong with [e], as a [StoreProblem]. A failure of a call about the whole bucket ([bucketLevel]) that says "not found" means the bucket is not there. */
+/**
+ * What went wrong with [e], as a [StoreProblem]. A failure of a call about the whole bucket ([bucketLevel]) that says
+ * "not found" means the bucket is not there.
+ */
 internal fun problemOf(e: SdkException, bucketLevel: Boolean): StoreProblem {
     if (e is AwsServiceException) {
         val code = e.awsErrorDetails()?.errorCode().orEmpty()
@@ -156,9 +172,10 @@ private fun causedByNetwork(e: Throwable): Boolean {
 }
 
 /**
- * The [ObjectStoreException] for [e]: the sentence of its [StoreProblem], written here. Only a failure of the service that fits no problem carries anything
- * of what the SDK said, and then only the service's error code (when it is a plain name) and status, which hold no names. A failure inside the client has a
- * sentence of ours and none of the client's text. The SDK's exception is not kept as the cause.
+ * The [ObjectStoreException] for [e]: the sentence of its [StoreProblem], written here. Only a failure of the service
+ * that fits no problem carries anything of what the SDK said, and then only the service's error code (when it is a
+ * plain name) and status, which hold no names. A failure inside the client has a sentence of ours and none of the
+ * client's text. The SDK's exception is not kept as the cause.
  */
 internal fun storeFailure(e: SdkException, bucket: String, bucketLevel: Boolean): ObjectStoreException {
     val problem = problemOf(e, bucketLevel)
@@ -174,7 +191,10 @@ internal fun storeFailure(e: SdkException, bucket: String, bucketLevel: Boolean)
     return ObjectStoreException(problem, sentence)
 }
 
-/** The sentence for a failure that fits no other problem: the service's error code and status, or, for a failure inside the client, one sentence of ours with none of the client's text. */
+/**
+ * The sentence for a failure that fits no other problem: the service's error code and status, or, for a failure inside
+ * the client, one sentence of ours with none of the client's text.
+ */
 private fun otherSentence(e: SdkException): String {
     if (e is AwsServiceException) {
         val code = e.awsErrorDetails()?.errorCode()?.takeIf { safeCode.matches(it) }
@@ -186,7 +206,10 @@ private fun otherSentence(e: SdkException): String {
 /** What a person is told when the AWS client itself fails in a way that has no sentence of its own. */
 private const val CLIENT_FAILURE_SENTENCE = "Amazon S3 could not be used because of a problem in the AWS client."
 
-/** The content type an object is stored with, from the extension of its [key]: it is what lets a browser show the object instead of downloading it. */
+/**
+ * The content type an object is stored with, from the extension of its [key]: it is what lets a browser show the object
+ * instead of downloading it.
+ */
 internal fun contentTypeOf(key: String): String =
     when (key.substringAfterLast('.').lowercase()) {
         "png" -> "image/png"

@@ -11,8 +11,8 @@ import javax.imageio.ImageIO
 import javax.imageio.ImageWriteParam
 
 /**
- * A PNG of [image]. With [fast] the writer is told to deflate as little as possible (D.4: on localhost latency matters more than
- * size), which is what a sprite or a preview wants; an export wants the default.
+ * A PNG of [image]. With [fast] the writer is told to deflate as little as possible (D.4: on localhost latency matters
+ * more than size), which is what a sprite or a preview wants; an export wants the default.
  */
 fun encodePng(image: BufferedImage, fast: Boolean = false): ByteArray {
     val writer = ImageIO.getImageWritersByFormatName("png").next()
@@ -61,8 +61,15 @@ fun encodeJpeg(image: BufferedImage, quality: Float = 0.92f): ByteArray {
 fun exportFileName(campaignId: String, key: DocKey, width: Int, height: Int, jpeg: Boolean): String =
     "${campaignId}_${key.productId}_${key.formatId}_${width}x${height}_${key.locale}." + if (jpeg) "jpg" else "png"
 
-/** The engine's ratio folder ("1x1", "9x16" or "16x9") of the hero shape nearest this size, the same choice the engine makes for a format's hero, so every export has at most three ratio folders per product and the file name keeps the exact size. */
+/**
+ * The engine's ratio folder ("1x1", "9x16" or "16x9") of the hero shape nearest this size, the same choice the engine
+ * makes for a format's hero, so every export has at most three ratio folders per product and the file name keeps the
+ * exact size.
+ */
 fun ratioFolder(width: Int, height: Int): String = heroShapeFor(width.toDouble() / height, AspectRatio.entries.toSet()).folder
 
-/** The path of one exported creative inside an export: `<productId>/<ratio folder>/<file name>`, with "/" between the parts (also inside the ZIP). */
+/**
+ * The path of one exported creative inside an export: `<productId>/<ratio folder>/<file name>`, with "/" between the
+ * parts (also inside the ZIP).
+ */
 fun exportRelativePath(key: DocKey, width: Int, height: Int, fileName: String): String = "${key.productId}/${ratioFolder(width, height)}/$fileName"

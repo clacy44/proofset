@@ -31,12 +31,14 @@ const val THUMBNAIL_SIDE = 320
 private const val THUMBNAIL_QUALITY = 0.85f
 
 /**
- * The one place that decodes pictures for the studio's own use (uploads, duplicates, generated heroes, library storage, thumbnails,
- * palette suggestion, brand kits): at most [LIMIT] decodes at a time in the whole process, however many requests arrive. A decoded picture of
- * 40 megapixels is about 160 MB, so an unbounded number of them is a way to exhaust the heap. A caller that is on a request thread (or on a
- * thread of the shared compute pool) must not wait for a permit there: it uses [decodingOffThread], which waits as a suspended coroutine,
- * holding no thread, and decodes on the IO dispatcher. [decoding] waits by blocking, for a caller that is already on a thread of its own
- * (the IO dispatcher, a test). Both take permits from the same count. [peak] is the most decodes ever in flight at once (read by the tests).
+ * The one place that decodes pictures for the studio's own use (uploads, duplicates, generated heroes, library storage,
+ * thumbnails, palette suggestion, brand kits): at most [LIMIT] decodes at a time in the whole process, however many
+ * requests arrive. A decoded picture of 40 megapixels is about 160 MB, so an unbounded number of them is a way to
+ * exhaust the heap. A caller that is on a request thread (or on a thread of the shared compute pool) must not wait for
+ * a permit there: it uses [decodingOffThread], which waits as a suspended coroutine, holding no thread, and decodes on
+ * the IO dispatcher. [decoding] waits by blocking, for a caller that is already on a thread of its own (the IO
+ * dispatcher, a test). Both take permits from the same count. [peak] is the most decodes ever in flight at once (read
+ * by the tests).
  */
 object ImageGate {
     const val LIMIT = 2
@@ -86,20 +88,31 @@ class InspectedImage(
     val height: Int,
     val hasAlpha: Boolean,
     val sha256: String,
-    /** The library thumbnail, made from the decoded picture inside the same permit as the decoding (see [ImageGate]). */
-    val thumbnail: ByteArray,
+    /**
+     * The library thumbnail, made from the decoded picture inside the same permit as the decoding (see [ImageGate]).
+     */
+    val thumbnail: ByteArray
 ) {
     /** "png" or "jpg": the extension of original.* in the library. */
     val extension: String get() = extensionOf(mediaType)
 }
 
-/** "png" for the media type "image/png", else "jpg": the extension of the file a picture of this [mediaType] is kept in. */
+/**
+ * "png" for the media type "image/png", else "jpg": the extension of the file a picture of this [mediaType] is kept in.
+ */
 fun extensionOf(mediaType: String): String = if (mediaType == "image/png") "png" else "jpg"
 
 private fun unsupported(): ApiException =
-    ApiException(HttpStatusCode.UnsupportedMediaType, "unsupported_media", "Only PNG and JPEG pictures can be uploaded. SVG, GIF, WebP and other files are not supported.")
+    ApiException(
+        HttpStatusCode.UnsupportedMediaType,
+        "unsupported_media",
+        "Only PNG and JPEG pictures can be uploaded. SVG, GIF, WebP and other files are not supported."
+    )
 
-/** PNG or JPEG by magic bytes alone; null for anything else. The file name and the declared content type are never consulted. */
+/**
+ * PNG or JPEG by magic bytes alone; null for anything else. The file name and the declared content type are never
+ * consulted.
+ */
 fun sniffMediaType(bytes: ByteArray): String? = when {
     bytes.size >= 4 && bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() && bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte() -> "image/png"
     bytes.size >= 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte() -> "image/jpeg"
@@ -107,14 +120,18 @@ fun sniffMediaType(bytes: ByteArray): String? = when {
 }
 
 /**
- * Applies the upload rules of G.3 to [bytes]: size at most 25 MB (413 happens while streaming, but is checked here too),
- * type by magic bytes (415), dimensions read with an ImageReader before any decoding and limited to 8192 px a side and
- * 40 megapixels (422), then decoded once to prove the picture is readable (422).
+ * Applies the upload rules of G.3 to [bytes]: size at most 25 MB (413 happens while streaming, but is checked here
+ * too), type by magic bytes (415), dimensions read with an ImageReader before any decoding and limited to 8192 px a
+ * side and 40 megapixels (422), then decoded once to prove the picture is readable (422).
  */
 fun inspectImage(bytes: ByteArray): InspectedImage = ImageGate.decoding { inspect(bytes) }
 
 private fun inspect(bytes: ByteArray): InspectedImage {
-    if (bytes.size > MAX_UPLOAD_BYTES) throw ApiException(HttpStatusCode.PayloadTooLarge, "too_large", "That file is larger than 25 MB.")
+    if (bytes.size > MAX_UPLOAD_BYTES) throw ApiException(
+        HttpStatusCode.PayloadTooLarge,
+        "too_large",
+        "That file is larger than 25 MB."
+    )
     val mediaType = sniffMediaType(bytes) ?: throw unsupported()
     val formatName = if (mediaType == "image/png") "png" else "jpeg"
     val unreadable = "That picture could not be read; it may be damaged or use a colour mode the studio does not support."
@@ -145,7 +162,15 @@ private fun inspect(bytes: ByteArray): InspectedImage {
                 throw invalid(unreadable, listOf(unreadable))
             } ?: throw invalid(unreadable, listOf(unreadable))
             val digest = sha256Hex(bytes)
-            return InspectedImage(bytes, mediaType, width, height, image.colorModel.hasAlpha(), digest, thumbnailOf(image))
+            return InspectedImage(
+                bytes,
+                mediaType,
+                width,
+                height,
+                image.colorModel.hasAlpha(),
+                digest,
+                thumbnailOf(image)
+            )
         } finally {
             reader.dispose()
         }
@@ -154,7 +179,8 @@ private fun inspect(bytes: ByteArray): InspectedImage {
 
 /**
  * A JPEG whose longest side is at most [THUMBNAIL_SIDE] px (the picture is never enlarged), quality 0.85. Transparent
- * areas are shown on a light checkerboard so a white logo can still be seen. It takes no permit: the caller already holds one.
+ * areas are shown on a light checkerboard so a white logo can still be seen. It takes no permit: the caller already
+ * holds one.
  */
 private fun thumbnailOf(source: BufferedImage): ByteArray {
     val scale = minOf(1.0, THUMBNAIL_SIDE.toDouble() / max(source.width, source.height))
@@ -215,7 +241,9 @@ private fun resample(source: BufferedImage, width: Int, height: Int): BufferedIm
     return target
 }
 
-/** A file name as shown to people: control characters and any folder part removed, at most 120 characters, never empty. */
+/**
+ * A file name as shown to people: control characters and any folder part removed, at most 120 characters, never empty.
+ */
 fun displayName(raw: String?): String {
     val base = (raw ?: "").substringAfterLast('/').substringAfterLast('\\')
     val cleaned = base.filterNot { Character.isISOControl(it) }.trim().take(120).trim()

@@ -34,15 +34,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal fun Brand.toInput() = BrandInput(
-    name, textColor, accentColor, imageStyle, promptTemplate, prohibitedWords, prohibitedWordsByLocale, colors, typography, template, formats, adCopy,
+    name,
+    textColor,
+    accentColor,
+    imageStyle,
+    promptTemplate,
+    prohibitedWords,
+    prohibitedWordsByLocale,
+    colors,
+    typography,
+    template,
+    formats,
+    adCopy
 )
 
 private fun hex(color: Color) = "#%02X%02X%02X".format(color.red, color.green, color.blue)
 
 /** The brand as the editor shows it: its fields, its kit data, the colours after derivation and the two typefaces. */
 suspend fun brandView(app: StudioApp, id: String): BrandView {
-    // The content and the revision are read as one saved pair (their bytes, under the pair lock); the kit is parsed and its logo decoded
-    // after the lock is released, through the decode gate, from the text that was read.
+    // The content and the revision are read as one saved pair (their bytes, under the pair lock); the kit is parsed and
+    // its logo decoded after the lock is released, through the decode gate, from the text that was read.
     val stored = app.brands.readPair(id) ?: throw notFound("There is no brand kit $id.")
     val meta = stored.meta
     val text = stored.brandText ?: throw notFound("There is no brand kit $id.")
@@ -78,9 +89,20 @@ fun Route.brandRoutes(app: StudioApp) {
             val request = call.receiveBody<CreateBrandRequest>()
             val id = requireSlug("id", request.id)
             val now = nowIso()
-            val meta = request.meta.copy(id = id, name = request.meta.name.ifBlank { request.brand.name }, revision = 0, sealRevision = 0, instance = newInstance(), createdAt = now, updatedAt = now)
+            val meta = request.meta.copy(
+                id = id,
+                name = request.meta.name.ifBlank { request.brand.name },
+                revision = 0,
+                sealRevision = 0,
+                instance = newInstance(),
+                createdAt = now,
+                updatedAt = now
+            )
             app.workspace.withCampaignLock(brandLockName(id)) {
-                if (app.brands.exists(id) || Files.exists(app.brands.dir(id))) throw conflict("conflict", "A brand kit with the id \"$id\" already exists.")
+                if (app.brands.exists(id) || Files.exists(app.brands.dir(id))) throw conflict(
+                    "conflict",
+                    "A brand kit with the id \"$id\" already exists."
+                )
                 withContext(Dispatchers.IO) { saveBrand(app, id, request.brand, meta, create = true) }
             }
             app.hooks.brandSaved(null, meta)
@@ -99,9 +121,10 @@ fun Route.brandRoutes(app: StudioApp) {
                 val saved = app.workspace.withCampaignLock(brandLockName(id)) {
                     val plan = planSave(app, id, request)
                     before = plan.current
-                    // A save that changes nothing writes nothing: every save moves the revision, and a save that changes what drawing or review
-                    // reads also moves the seal, which takes away every approval and review of the brand, so a kit sent back as it was read
-                    // must not do that (documents follow the same rule).
+                    // A save that changes nothing writes nothing: every save moves the revision, and a save that
+                    // changes what drawing or review reads also moves the seal, which takes away every approval and
+                    // review of the brand, so a kit sent back as it was read must not do that (documents follow the
+                    // same rule).
                     if (withContext(Dispatchers.IO) { unchanged(app, id, request.brand, plan.meta, plan.current) }) return@withCampaignLock null
                     storedCopy = plan.stored?.adCopy
                     storedLook = plan.stored?.let(::lookOf)
@@ -110,15 +133,19 @@ fun Route.brandRoutes(app: StudioApp) {
                 }
                 if (saved != null) {
                     app.hooks.brandSaved(before, saved)
-                    // The brand's default button text and legal line are drawn into creatives that have none of their own (they are built in).
+                    // The brand's default button text and legal line are drawn into creatives that have none of their
+                    // own (they are built in).
                     if (storedCopy != request.brand.adCopy) app.hooks.brandCopyChanged(id)
-                    // Colours are kept in a creative as references and follow by themselves, but what a creative draws with them and with the faces (weights, widths, the accent that stands out) is chosen when it is built.
+                    // Colours are kept in a creative as references and follow by themselves, but what a creative draws
+                    // with them and with the faces (weights, widths, the accent that stands out) is chosen when it is
+                    // built.
                     if (storedLook != lookOf(request.brand)) app.hooks.brandLookChanged(id)
                 }
                 call.respond(brandView(app, id))
             }
 
-            // What a save would do, asked before it is made: the same checks as the PUT, nothing written, no hook, no propagation.
+            // What a save would do, asked before it is made: the same checks as the PUT, nothing written, no hook, no
+            // propagation.
             post("/save-check") {
                 val id = call.slug("brandId")
                 val request = call.receiveBody<UpdateBrandRequest>()
@@ -139,7 +166,7 @@ fun Route.brandRoutes(app: StudioApp) {
                     if (users.isNotEmpty()) {
                         throw conflict(
                             "brand_in_use", "This brand kit is used by: ${users.joinToString { it.name }}.",
-                            detailsOf("campaignIds", users.map { it.id }),
+                            detailsOf("campaignIds", users.map { it.id })
                         )
                     }
                     app.brands.delete(id)
@@ -155,7 +182,10 @@ fun Route.brandRoutes(app: StudioApp) {
                 val colors = withContext(Dispatchers.IO) {
                     suggestPalette(ImageGate.decoding { ImageIO.read(app.assets.originalPath(asset).toFile()) })
                 }
-                if (colors.isEmpty()) throw invalid("That picture has no opaque pixels to take colours from.", listOf("the picture is fully transparent"))
+                if (colors.isEmpty()) throw invalid(
+                    "That picture has no opaque pixels to take colours from.",
+                    listOf("the picture is fully transparent")
+                )
                 call.respond(PaletteSuggestion(colors, "k-means on opaque pixels"))
             }
         }

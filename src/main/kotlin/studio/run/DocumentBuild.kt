@@ -25,9 +25,11 @@ import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.studio.store.UnsafePathException
 
 /**
- * What the template makes now for [key], from the campaign's words and its chosen hero (C.4, C.9), before it is merged with anything
- * saved. Throws 404 when the product, format or locale is not part of the campaign and 400 for a template that does not exist (a made layout that is only a candidate is a 409 unless [allowCandidate], which a preview sets).
- * The words a person wrote into [words] (the text of a layer that is one of its overrides) are the words the columns are laid out for, as they are the words drawn.
+ * What the template makes now for [key], from the campaign's words and its chosen hero (C.4, C.9), before it is merged
+ * with anything saved. Throws 404 when the product, format or locale is not part of the campaign and 400 for a template
+ * that does not exist (a made layout that is only a candidate is a 409 unless [allowCandidate], which a preview sets).
+ * The words a person wrote into [words] (the text of a layer that is one of its overrides) are the words the columns
+ * are laid out for, as they are the words drawn.
  */
 fun StudioApp.freshDocument(
     c: Campaign,
@@ -42,7 +44,8 @@ fun StudioApp.freshDocument(
     format ?: throw notFound("\"${key.formatId}\" is not one of this campaign's formats.")
     val template = templateFor(templateId, c.brandId, allowCandidate)
     val brand = renderContexts.forBrand(c.brandId)
-    // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as it does in a production run.
+    // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as it
+    // does in a production run.
     val split = splitPictures(c, product.id)
     val content = campaignContent(c, product, key.locale, message, brand.kit.brand.adCopy).copy(hero = c.media[product.id]?.heroAssetId ?: split?.second).withSplit(split)
     return buildDocument(template, format, if (words == null) content else content.withWordsOf(words), brand.tokens, brand.fonts)
@@ -55,29 +58,37 @@ internal fun Layer.words(): String? = when (this) {
     else -> null
 }
 
-/** The words of the five slots that have words of their own in [doc], by slot: what a save that changes them has to lay the columns out for. */
+/**
+ * The words of the five slots that have words of their own in [doc], by slot: what a save that changes them has to lay
+ * the columns out for.
+ */
 internal fun wordsOf(doc: CreativeDocument): Map<String, String?> =
     doc.layers.filter { it.slot in wordSlots }.associate { it.slot!! to it.words() }
 
 private val wordSlots = setOf("eyebrow", "headline", "subheadline", "cta", "legal")
 
 /**
- * [this] with the words a person wrote into [doc] in place of the campaign's, for the slots that have words in the campaign: a slot layer whose text is one
- * of its overrides draws those words, so the column is laid out for them. Words that are blank stay the campaign's, and a slot the campaign leaves out stays out.
+ * [this] with the words a person wrote into [doc] in place of the campaign's, for the slots that have words in the
+ * campaign: a slot layer whose text is one of its overrides draws those words, so the column is laid out for them.
+ * Words that are blank stay the campaign's, and a slot the campaign leaves out stays out.
  */
 private fun CreativeContent.withWordsOf(doc: CreativeDocument): CreativeContent {
     fun written(slot: String, campaign: String?): String? =
         if (campaign == null) null else doc.layers.firstOrNull { it.slot == slot && "text" in it.overrides }?.words()?.trim()?.takeIf { it.isNotEmpty() } ?: campaign
     return copy(
-        headline = written("headline", headline) ?: headline, eyebrow = written("eyebrow", eyebrow), subheadline = written("subheadline", subheadline),
-        cta = written("cta", cta), legal = written("legal", legal),
+        headline = written("headline", headline) ?: headline,
+        eyebrow = written("eyebrow", eyebrow),
+        subheadline = written("subheadline", subheadline),
+        cta = written("cta", cta),
+        legal = written("legal", legal)
     )
 }
 
 /**
- * [doc] with its text columns laid out again for the words it holds: what the template makes of those words, merged with what the person changed by hand,
- * so a box moved or resized by hand stays where the person put it. The design is the one the creative was built with. A creative that no template
- * built, a design that is gone or a layout that fails for the words is returned as it is: the review then says what is wrong.
+ * [doc] with its text columns laid out again for the words it holds: what the template makes of those words, merged
+ * with what the person changed by hand, so a box moved or resized by hand stays where the person put it. The design is
+ * the one the creative was built with. A creative that no template built, a design that is gone or a layout that fails
+ * for the words is returned as it is: the review then says what is wrong.
  */
 fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument {
     val origin = doc.origin ?: return doc
@@ -88,12 +99,15 @@ fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeDocument)
     }
     if (fresh !is Built) return doc
     val merged = mergeRebuild(fresh.document, doc)
-    return normalise(merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden)), renderContexts.forBrand(c.brandId).context(key.locale))
+    return normalise(
+        merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden)),
+        renderContexts.forBrand(c.brandId).context(key.locale)
+    )
 }
 
 /**
- * [key] spelled as the campaign spells its locale. A locale is accepted in any letter case, but a creative has one spelling (its
- * file name, its review and its approval are keyed by it); a locale the campaign does not have is a 404.
+ * [key] spelled as the campaign spells its locale. A locale is accepted in any letter case, but a creative has one
+ * spelling (its file name, its review and its approval are keyed by it); a locale the campaign does not have is a 404.
  */
 fun StudioApp.canonicalKey(campaignId: String, key: DocKey): DocKey = canonicalKey(campaigns.require(campaignId), key)
 
@@ -103,8 +117,9 @@ fun StudioApp.canonicalKey(c: Campaign, key: DocKey): DocKey {
 }
 
 /**
- * The creative that [text] names in the body of a request, "productId/formatId/locale": each part is checked as the routes check them, and the locale is
- * spelled as the campaign [c] spells it. Text of any other form is a 400 saying [notAKey].
+ * The creative that [text] names in the body of a request, "productId/formatId/locale": each part is checked as the
+ * routes check them, and the locale is spelled as the campaign [c] spells it. Text of any other form is a 400 saying
+ * [notAKey].
  */
 fun StudioApp.askedKey(c: Campaign, text: String, notAKey: String): DocKey {
     val key = DocKey.parse(text) ?: throw badRequest(notAKey)
@@ -112,7 +127,10 @@ fun StudioApp.askedKey(c: Campaign, text: String, notAKey: String): DocKey {
     return canonicalKey(c, key)
 }
 
-/** [asked] spelled as the campaign spells it; a name Windows cannot create is a 400, and a locale the campaign does not have is a 404. */
+/**
+ * [asked] spelled as the campaign spells it; a name Windows cannot create is a 400, and a locale the campaign does not
+ * have is a 404.
+ */
 fun StudioApp.canonicalLocale(c: Campaign, asked: String): String {
     if (isWindowsDeviceName(asked)) throw UnsafePathException("not a plain name: \"${asked.take(40)}\"")
     return campaignViews.locales(c).firstOrNull { it.equals(asked, ignoreCase = true) } ?: throw notFound("This campaign has no \"$asked\" version.")
@@ -125,20 +143,25 @@ fun StudioApp.newDocument(c: Campaign, key: DocKey): BuildResult =
         is Built -> Built(normalise(fresh.document, renderContexts.forBrand(c.brandId).context(key.locale)))
     }
 
-/** [doc] with only the content overrides left on its slot layers: what a different design can still use of the user's edits (the merge itself does the same for a switch). */
+/**
+ * [doc] with only the content overrides left on its slot layers: what a different design can still use of the user's
+ * edits (the merge itself does the same for a switch).
+ */
 private fun withContentOverridesOnly(doc: CreativeDocument): CreativeDocument = doc.copy(layers = doc.layers.map { layer ->
     if (layer.slot == null || layer.overrides.all { it in contentOverrides }) layer else layer.withOverrides(layer.overrides.filter { it in contentOverrides }.toSet())
 })
 
 /**
- * [current] rebuilt from the template (B.4): the template's output merged with what the user changed by hand. The template is
- * [templateId] when given (and then the document keeps it from now on), else the document's own when it chose one, else the campaign's.
- * [restore] slots leave removedSlots first. A switch is decided by mergeRebuild, where both documents are known: the fresh document was made by
- * another template than the one the document was built with, whether [templateId] was asked for or the campaign's template changed. A switch
- * keeps only the content (text, lines, asset) and lays the slot layers in the fresh order, because a position or a stacking set for one
- * layout means nothing in another. [keep] says which overrides survive: by default all of them for the same template and the content for a
- * switch; [KeepOverrides.CONTENT] keeps only the content either way, and [KeepOverrides.ALL] keeps every property even on a switch (the order
- * is the fresh one all the same). The result has [current]'s revision; the store adds one when it is saved.
+ * [current] rebuilt from the template (B.4): the template's output merged with what the user changed by hand. The
+ * template is [templateId] when given (and then the document keeps it from now on), else the document's own when it
+ * chose one, else the campaign's. [restore] slots leave removedSlots first. A switch is decided by mergeRebuild, where
+ * both documents are known: the fresh document was made by another template than the one the document was built with,
+ * whether [templateId] was asked for or the campaign's template changed. A switch keeps only the content (text, lines,
+ * asset) and lays the slot layers in the fresh order, because a position or a stacking set for one layout means nothing
+ * in another. [keep] says which overrides survive: by default all of them for the same template and the content for a
+ * switch; [KeepOverrides.CONTENT] keeps only the content either way, and [KeepOverrides.ALL] keeps every property even
+ * on a switch (the order is the fresh one all the same). The result has [current]'s revision; the store adds one when
+ * it is saved.
  */
 fun StudioApp.rebuiltDocument(
     c: Campaign,
@@ -147,12 +170,13 @@ fun StudioApp.rebuiltDocument(
     templateId: String? = null,
     restore: Set<String> = emptySet(),
     keep: KeepOverrides? = null,
-    allowCandidate: Boolean = false,
+    allowCandidate: Boolean = false
 ): BuildResult {
     val origin = current.origin
     val own = origin?.takeIf { it.templateOverridden }?.templateId
     val design = templateId ?: own ?: c.templateId
-    // The columns are laid out for the words the creative draws; when they do not fit that way, for the campaign's, and the review says that the person's do not.
+    // The columns are laid out for the words the creative draws; when they do not fit that way, for the campaign's, and
+    // the review says that the person's do not.
     val fresh = freshDocument(c, key, design, allowCandidate, words = current).takeIf { it is Built } ?: freshDocument(c, key, design, allowCandidate)
     if (fresh !is Built) return fresh
     val base = current.copy(removedSlots = current.removedSlots - restore).let { if (keep == KeepOverrides.CONTENT) withContentOverridesOnly(it) else it }

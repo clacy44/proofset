@@ -27,17 +27,29 @@ private const val LIVE_ARCH = "src/test/resources/layout-live-batch/live-batch-a
 private const val LIVE_ORBIT = "src/test/resources/layout-live-batch/live-batch-orbit-product-too-small-in-tall-portrait-and-square.json"
 
 /**
- * The recorded answers the corrections are tried on: each was written by the model and refused for the fault its name gives, and is kept as it was recorded. They are kept in
- * src/test/resources/layout-mend and not among the answers of layout-answers: a plan that is faulty on purpose is the input of a test, not a design on file that the rules must leave alone.
+ * The recorded answers the corrections are tried on: each was written by the model and refused for the fault its name
+ * gives, and is kept as it was recorded. They are kept in src/test/resources/layout-mend and not among the answers of
+ * layout-answers: a plan that is faulty on purpose is the input of a test, not a design on file that the rules must
+ * leave alone.
  */
 private val recorded = listOf(
-    "mend-idea-too-long", "mend-crossing-behind-panel", "mend-crossing-trim-one-cell", "mend-crossing-trim-two-cells", "mend-crossing-move-band",
-    "mend-crossing-panel-holds-words", "mend-cover-over-half", "mend-cover-by-fade-that-holds-words",
+    "mend-idea-too-long",
+    "mend-crossing-behind-panel",
+    "mend-crossing-trim-one-cell",
+    "mend-crossing-trim-two-cells",
+    "mend-crossing-move-band",
+    "mend-crossing-panel-holds-words",
+    "mend-cover-over-half",
+    "mend-cover-by-fade-that-holds-words"
 )
 
 /** The plan a recorded answer holds, read as the studio reads an answer. */
 private fun answerPlan(name: String): LayoutPlan {
-    val text = Json.parseToJsonElement(planText("src/test/resources/layout-mend/${name}.json")).jsonObject.getValue("answer").jsonPrimitive.content
+    val text = Json
+        .parseToJsonElement(planText("src/test/resources/layout-mend/${name}.json"))
+        .jsonObject
+        .getValue("answer")
+        .jsonPrimitive.content
     return assertIs<PlanOk<LayoutPlan>>(decodePlan(text), name).value
 }
 
@@ -50,9 +62,14 @@ private fun Area.holds(other: Area) = x <= other.x && y <= other.y && x + w >= o
 /** What a panel is, apart from where it lies and which layer it is in: a correction never changes this. */
 private fun Panel.kind() = Triple(shape, color, opacity)
 
-/** The studio's corrections of the near misses of the written rules (PlanMend.kt), each tried on the answer the model gave when it made that fault. */
+/**
+ * The studio's corrections of the near misses of the written rules (PlanMend.kt), each tried on the answer the model
+ * gave when it made that fault.
+ */
 class PlanMendTest {
-    private val pictures = listOf(LabelledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile()))))
+    private val pictures = listOf(
+        LabelledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile())))
+    )
     private val copy = proofCampaignOf(migasol).copy.getValue("en")
     private val formats = builtInFormats()
 
@@ -77,7 +94,11 @@ class PlanMendTest {
     @Test
     fun `every stored plan that passes comes back as it is, with no corrections`() {
         val files = listOf("src/main/resources/layouts", "src/test/resources/layout-plans").flatMap { root ->
-            Files.walk(Path.of(root)).use { walk -> walk.filter { it.toString().endsWith(".json") }.map { it.toString().replace('\\', '/') }.sorted().toList() }
+            Files.walk(Path.of(root)).use { walk -> walk
+                .filter { it.toString().endsWith(".json") }
+                .map { it.toString().replace('\\', '/') }
+                .sorted()
+                .toList() }
         }
         assertTrue(files.size >= 20, "the stored plans were found: ${files.size}")
         var judged = 0
@@ -114,7 +135,10 @@ class PlanMendTest {
                     val moved = if (a.w == b.w && a.h == b.h) abs(b.x - a.x) + abs(b.y - a.y)
                     else abs(b.x - a.x) + abs((b.x + b.w) - (a.x + a.w)) + abs(b.y - a.y) + abs((b.y + b.h) - (a.y + a.h))
                     assertTrue(moved <= 2, "$name ${shape.word}: panel moved $moved cells")
-                    for (word in words) assertTrue(cellsShared(b, word) == 0, "$name ${shape.word}: panel at $b is on the words at $word")
+                    for (word in words) assertTrue(
+                        cellsShared(b, word) == 0,
+                        "$name ${shape.word}: panel at $b is on the words at $word"
+                    )
                 }
             }
         }
@@ -132,7 +156,11 @@ class PlanMendTest {
             for (shape in planShapes) {
                 val before = checkNotNull(plan.layouts[shape])
                 val after = checkNotNull(mended.layouts[shape])
-                assertEquals(before.panels.map { it.kind() }.sortedBy { it.toString() }, after.panels.map { it.kind() }.sortedBy { it.toString() }, "${name} ${shape.word} panels")
+                assertEquals(
+                    before.panels.map { it.kind() }.sortedBy { it.toString() },
+                    after.panels.map { it.kind() }.sortedBy { it.toString() },
+                    "${name} ${shape.word} panels"
+                )
                 assertEquals(before.picture, after.picture, "${name} ${shape.word} picture")
                 assertEquals(before.text, after.text, "${name} ${shape.word} text")
                 assertEquals(before.legal, after.legal, "${name} ${shape.word} legal")
@@ -155,8 +183,14 @@ class PlanMendTest {
     @Test
     fun `every correction says in one sentence which shape it was made in and what was changed`() {
         for (name in recorded) for (mend in mendPlan(answerPlan(name)).second) {
-            assertTrue(mend.sentence.isNotBlank() && "\n" !in mend.sentence && mend.sentence.endsWith("."), "${name}: ${mend.sentence}")
-            if (mend.kind != MendKind.NAME) assertTrue(mend.sentence.startsWith(checkNotNull(mend.shape).word + ": "), "${name}: ${mend.sentence}")
+            assertTrue(
+                mend.sentence.isNotBlank() && "\n" !in mend.sentence && mend.sentence.endsWith("."),
+                "${name}: ${mend.sentence}"
+            )
+            if (mend.kind != MendKind.NAME) assertTrue(
+                mend.sentence.startsWith(checkNotNull(mend.shape).word + ": "),
+                "${name}: ${mend.sentence}"
+            )
         }
     }
 
@@ -168,7 +202,10 @@ class PlanMendTest {
         assertEquals(listOf("idea: has 121 characters; use at most 120, on one line"), checkPlan(plan))
         val (mended, mends) = mendPlan(plan)
         assertTrue(mended.idea.length <= MAX_IDEA_LENGTH, mended.idea)
-        assertTrue(plan.idea.startsWith(mended.idea) && plan.idea[mended.idea.length] == ' ', "the idea is cut where a word ends: ${mended.idea}")
+        assertTrue(
+            plan.idea.startsWith(mended.idea) && plan.idea[mended.idea.length] == ' ',
+            "the idea is cut where a word ends: ${mended.idea}"
+        )
         assertEquals(emptyList(), checkPlan(mended))
         assertEquals(plan.copy(idea = mended.idea), mended, "nothing but the idea changed")
         assertEquals(listOf(MendKind.NAME), mends.map { it.kind })
@@ -185,7 +222,11 @@ class PlanMendTest {
         assertEquals(listOf(MendKind.NAME), mends.map { it.kind })
         val word = basePlan.copy(name = "A".repeat(40))
         assertEquals("A".repeat(MAX_NAME_LENGTH), mendPlan(word).first.name)
-        assertEquals("Fresh", cutAtWord("Fresh & Tasty Things To Eat Every Day Now", 12), "the signs that join words are not left at the end")
+        assertEquals(
+            "Fresh",
+            cutAtWord("Fresh & Tasty Things To Eat Every Day Now", 12),
+            "the signs that join words are not left at the end"
+        )
         assertEquals("Short", cutAtWord("Short", MAX_NAME_LENGTH))
     }
 
@@ -203,15 +244,25 @@ class PlanMendTest {
         val layout = basePlan.layouts.square.copy(background = Role.PRIMARY, panels = emptyList(), picture = null)
         val sits = layout.copy(button = layout.button.copy(color = FillRole.PRIMARY))
         val plan = basePlan.withShape(AspectClass.SQUARE) { sits }
-        assertEquals(listOf("square button: its colour, primary, is the colour it sits on; use the other colour"), problemsOf(plan, AspectClass.SQUARE).filter { "button" in it })
+        assertEquals(
+            listOf("square button: its colour, primary, is the colour it sits on; use the other colour"),
+            problemsOf(plan, AspectClass.SQUARE).filter { "button" in it }
+        )
         val (mended, mends) = mendPlan(plan)
         assertEquals(FillRole.ACCENT, mended.layouts.square.button.color)
         assertEquals(emptyList(), problemsOf(mended, AspectClass.SQUARE).filter { "button" in it })
         assertEquals(listOf(MendKind.BUTTON_COLOUR to AspectClass.SQUARE), mends.map { it.kind to it.shape })
-        assertEquals(plan.layouts.square.copy(button = sits.button.copy(color = FillRole.ACCENT)), mended.layouts.square, "only the button's colour changed")
+        assertEquals(
+            plan.layouts.square.copy(button = sits.button.copy(color = FillRole.ACCENT)),
+            mended.layouts.square,
+            "only the button's colour changed"
+        )
         // The same on an accent ground gives primary.
         val onAccent = layout.copy(background = Role.ACCENT, button = layout.button.copy(color = FillRole.ACCENT))
-        assertEquals(FillRole.PRIMARY, mendPlan(basePlan.withShape(AspectClass.SQUARE) { onAccent }).first.layouts.square.button.color)
+        assertEquals(
+            FillRole.PRIMARY,
+            mendPlan(basePlan.withShape(AspectClass.SQUARE) { onAccent }).first.layouts.square.button.color
+        )
     }
 
     @Test
@@ -226,15 +277,26 @@ class PlanMendTest {
     @Test
     fun `a panel that crosses the text area, with a plain panel holding the whole area under it, is listed just before that panel so that it passes behind it`() {
         val plan = answerPlan("mend-crossing-behind-panel")
-        assertEquals(listOf("tall text area: panel 3 crosses it; the panel must cover all of the area or none of it"), checkPlan(plan).map { it.substringBefore(';') + "; the panel must cover all of the area or none of it" })
+        assertEquals(
+            listOf("tall text area: panel 3 crosses it; the panel must cover all of the area or none of it"),
+            checkPlan(plan).map { it.substringBefore(';') + "; the panel must cover all of the area or none of it" }
+        )
         val before = plan.layouts.tall.panels
         val (mended, mends) = mendPlan(plan)
         val after = mended.layouts.tall.panels
-        assertEquals(listOf(before[0], before[2], before[1], before[3], before[4]), after, "panel 3 now comes before panel 2, in panel 2's layer")
+        assertEquals(
+            listOf(before[0], before[2], before[1], before[3], before[4]),
+            after,
+            "panel 3 now comes before panel 2, in panel 2's layer"
+        )
         assertEquals(before[1].overPicture, after[1].overPicture)
         assertEquals(emptyList(), checkPlan(mended))
         assertEquals(listOf(MendKind.DECOR_CROSSES_WORDS to AspectClass.TALL), mends.map { it.kind to it.shape })
-        for (shape in planShapes - AspectClass.TALL) assertEquals(plan.layouts[shape], mended.layouts[shape], shape.word)
+        for (shape in planShapes - AspectClass.TALL) assertEquals(
+            plan.layouts[shape],
+            mended.layouts[shape],
+            shape.word
+        )
     }
 
     @Test
@@ -242,8 +304,15 @@ class PlanMendTest {
         val plan = answerPlan("mend-crossing-trim-one-cell")
         val (mended, mends) = mendPlan(plan)
         assertEquals(Area(4, 0, 8, 5), plan.layouts.tall.panels[1].area)
-        assertEquals(Area(4, 0, 8, 4), mended.layouts.tall.panels[1].area, "the bottom edge of the oval is a row higher, so it ends where the text area begins")
-        assertEquals(plan.layouts.tall.panels.map { it.copy(area = Area(0, 0, 0, 0)) }, mended.layouts.tall.panels.map { it.copy(area = Area(0, 0, 0, 0)) })
+        assertEquals(
+            Area(4, 0, 8, 4),
+            mended.layouts.tall.panels[1].area,
+            "the bottom edge of the oval is a row higher, so it ends where the text area begins"
+        )
+        assertEquals(
+            plan.layouts.tall.panels.map { it.copy(area = Area(0, 0, 0, 0)) },
+            mended.layouts.tall.panels.map { it.copy(area = Area(0, 0, 0, 0)) }
+        )
         assertEquals(emptyList(), checkPlan(mended))
         assertEquals(listOf(MendKind.DECOR_CROSSES_WORDS), mends.map { it.kind })
         assertTrue("1 cell" in mends.single().sentence, mends.single().sentence)
@@ -254,7 +323,11 @@ class PlanMendTest {
         val plan = answerPlan("mend-crossing-trim-two-cells")
         val (mended, mends) = mendPlan(plan)
         assertEquals(Area(8, 3, 4, 3), plan.layouts.tall.panels[2].area)
-        assertEquals(Area(10, 3, 2, 3), mended.layouts.tall.panels[2].area, "the left edge of the triangle outline moves in by two cells, to where the text area ends")
+        assertEquals(
+            Area(10, 3, 2, 3),
+            mended.layouts.tall.panels[2].area,
+            "the left edge of the triangle outline moves in by two cells, to where the text area ends"
+        )
         assertEquals(emptyList(), checkPlan(mended))
         assertTrue("2 cells" in mends.single().sentence, mends.single().sentence)
     }
@@ -269,7 +342,11 @@ class PlanMendTest {
         val moved = mended.layouts.portrait.panels[3]
         assertEquals(band.area.w, moved.area.w)
         assertEquals(band.area.h, moved.area.h)
-        assertEquals(Area(6, 7, 6, 3), moved.area, "the band is moved down by the one row it crossed the legal line by, and keeps its size")
+        assertEquals(
+            Area(6, 7, 6, 3),
+            moved.area,
+            "the band is moved down by the one row it crossed the legal line by, and keeps its size"
+        )
         assertEquals(null, bandProblem(AspectClass.PORTRAIT, 4, moved))
         assertEquals(emptyList(), checkPlan(mended))
         assertTrue("moved 1 cell" in mends.single().sentence, mends.single().sentence)
@@ -294,7 +371,11 @@ class PlanMendTest {
         assertEquals(PanelShape.RECT, square.panels[2].shape)
         assertTrue(square.panels[2].area.holds(square.text.area) && square.panels[2].area.shares(square.legal.area) && !square.panels[2].area.holds(square.legal.area))
         val (mended, mends) = mendPlan(plan)
-        assertEquals(square, mended.layouts.square, "the block the words sit on crosses the legal line, and is left where the model put it")
+        assertEquals(
+            square,
+            mended.layouts.square,
+            "the block the words sit on crosses the legal line, and is left where the model put it"
+        )
         assertTrue(mends.none { it.shape == AspectClass.SQUARE }, mends.toString())
         assertTrue(problemsOf(mended, AspectClass.SQUARE).any { "crosses it" in it })
     }
@@ -304,16 +385,26 @@ class PlanMendTest {
     @Test
     fun `panels over the picture that cover more than half of it and keep off the words are put behind it, one at a time, until the fault is gone`() {
         val plan = answerPlan("mend-cover-over-half")
-        assertEquals(listOf("portrait picture: opaque panels over it cover 56 percent of it; keep that to 50 or less"), problemsOf(plan, AspectClass.PORTRAIT))
+        assertEquals(
+            listOf("portrait picture: opaque panels over it cover 56 percent of it; keep that to 50 or less"),
+            problemsOf(plan, AspectClass.PORTRAIT)
+        )
         val (mended, mends) = mendPlan(plan)
         val before = plan.layouts.portrait
         val after = mended.layouts.portrait
         val flipped = before.panels.indices.filter { before.panels[it].overPicture != after.panels[it].overPicture }
         assertEquals(1, flipped.size, "the cover is cleared by one panel")
         assertTrue(before.panels[flipped.single()].overPicture && !after.panels[flipped.single()].overPicture)
-        assertEquals(before.panels.map { it.copy(overPicture = false) }, after.panels.map { it.copy(overPicture = false) }, "nothing but the layer of that panel changed")
+        assertEquals(
+            before.panels.map { it.copy(overPicture = false) },
+            after.panels.map { it.copy(overPicture = false) },
+            "nothing but the layer of that panel changed"
+        )
         val words = listOf(before.text.area, before.legal.area)
-        assertTrue(words.none { it.shares(before.panels[flipped.single()].area) }, "the panel shares no cell with the words")
+        assertTrue(
+            words.none { it.shares(before.panels[flipped.single()].area) },
+            "the panel shares no cell with the words"
+        )
         assertEquals(emptyList(), problemsOf(mended, AspectClass.PORTRAIT))
         assertEquals(listOf(MendKind.DECOR_OVER_PICTURE to AspectClass.PORTRAIT), mends.map { it.kind to it.shape })
     }
@@ -329,9 +420,23 @@ class PlanMendTest {
 
     // The pictures.
 
-    private fun fitted(plan: LayoutPlan): AcceptedPlan = fitPlan(AcceptedPlan(plan, compiled(plan)), formats, copy, migasol.tokens, exampleFonts, pictures).accepted
+    private fun fitted(plan: LayoutPlan): AcceptedPlan = fitPlan(
+        AcceptedPlan(plan, compiled(plan)),
+        formats,
+        copy,
+        migasol.tokens,
+        exampleFonts,
+        pictures
+    ).accepted
 
-    private fun findings(of: AcceptedPlan) = pictureFindings(of.template, formats, copy, migasol.tokens, exampleFonts, pictures)
+    private fun findings(of: AcceptedPlan) = pictureFindings(
+        of.template,
+        formats,
+        copy,
+        migasol.tokens,
+        exampleFonts,
+        pictures
+    )
 
     private fun mendPictures(of: AcceptedPlan) = mendPictures(of, formats, copy, migasol.tokens, exampleFonts, pictures)
 
@@ -339,8 +444,14 @@ class PlanMendTest {
     fun `a panel over the picture that covers the product on a pack shot is put behind the picture, and the plan then has no fault in its pictures`() {
         val accepted = fitted(answerPlan("mend-picture-cover-on-pack-shot"))
         val found = findings(accepted)
-        assertEquals(setOf(AspectClass.TALL, AspectClass.PORTRAIT), found.filter { it.kind == Kind.COVER }.map { it.shape }.toSet())
-        assertTrue(found.all { it.kind == Kind.COVER || it.kind == Kind.SLIVER }, "the cover is the fault, and the sliver it leaves behind: ${found.map { it.kind }}")
+        assertEquals(
+            setOf(AspectClass.TALL, AspectClass.PORTRAIT),
+            found.filter { it.kind == Kind.COVER }.map { it.shape }.toSet()
+        )
+        assertTrue(
+            found.all { it.kind == Kind.COVER || it.kind == Kind.SLIVER },
+            "the cover is the fault, and the sliver it leaves behind: ${found.map { it.kind }}"
+        )
         val made = assertNotNull(mendPictures(accepted))
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence })
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
@@ -349,14 +460,25 @@ class PlanMendTest {
         for (shape in planShapes) {
             val before = checkNotNull(accepted.plan.layouts[shape])
             val after = checkNotNull(made.accepted.plan.layouts[shape])
-            assertEquals(before.panels.map { it.copy(overPicture = false) }, after.panels.map { it.copy(overPicture = false) }, "${shape.word}: only layers changed")
-            assertEquals(before.copy(panels = emptyList(), picture = null), after.copy(panels = emptyList(), picture = null), "${shape.word}")
+            assertEquals(
+                before.panels.map { it.copy(overPicture = false) },
+                after.panels.map { it.copy(overPicture = false) },
+                "${shape.word}: only layers changed"
+            )
+            assertEquals(
+                before.copy(panels = emptyList(), picture = null),
+                after.copy(panels = emptyList(), picture = null),
+                "${shape.word}"
+            )
         }
         val words = planShapes.associateWith { shape -> accepted.plan.layouts[shape]!!.let { listOf(it.text.area, it.legal.area) + listOfNotNull(it.button.area) } }
         for (shape in planShapes) {
             val before = accepted.plan.layouts[shape]!!.panels
             val after = made.accepted.plan.layouts[shape]!!.panels
-            for (i in before.indices) if (before[i].overPicture != after[i].overPicture) assertTrue(words.getValue(shape).none { it.shares(before[i].area) }, "${shape.word} panel ${i + 1}")
+            for (i in before.indices) if (before[i].overPicture != after[i].overPicture) assertTrue(
+                words.getValue(shape).none { it.shares(before[i].area) },
+                "${shape.word} panel ${i + 1}"
+            )
         }
     }
 
@@ -374,7 +496,11 @@ class PlanMendTest {
     private fun assertGrew(plan: LayoutPlan, shape: AspectClass, kind: MendKind, faults: Set<Kind>) {
         val accepted = fitted(plan)
         assertEquals(emptyList(), checkPlan(plan))
-        assertEquals(faults, findings(accepted).map { it.kind }.toSet(), "the window is refused for exactly these faults")
+        assertEquals(
+            faults,
+            findings(accepted).map { it.kind }.toSet(),
+            "the window is refused for exactly these faults"
+        )
         val made = assertNotNull(mendPictures(accepted))
         val before = checkNotNull(accepted.plan.layouts[shape]?.picture).area
         val layout = checkNotNull(made.accepted.plan.layouts[shape])
@@ -384,23 +510,41 @@ class PlanMendTest {
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence })
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
         assertEquals(listOf(kind to shape), made.mends.map { it.kind to it.shape })
-        assertTrue("${before.w} by ${before.h} cells to ${after.w} by ${after.h}" in made.mends.single().sentence, made.mends.single().sentence)
-        for (other in planShapes - shape) assertEquals(accepted.plan.layouts[other], made.accepted.plan.layouts[other], "${other.word} is as it was")
+        assertTrue(
+            "${before.w} by ${before.h} cells to ${after.w} by ${after.h}" in made.mends.single().sentence,
+            made.mends.single().sentence
+        )
+        for (other in planShapes - shape) assertEquals(
+            accepted.plan.layouts[other],
+            made.accepted.plan.layouts[other],
+            "${other.word} is as it was"
+        )
     }
 
     @Test
     fun `a window that cuts the product grows on the side the fault names, to the first size that shows it whole`() {
-        assertGrew(withWindow(AspectClass.SQUARE, Area(7, 2, 2, 8)), AspectClass.SQUARE, MendKind.WINDOW_CUT, setOf(Kind.CUT))
+        assertGrew(
+            withWindow(AspectClass.SQUARE, Area(7, 2, 2, 8)),
+            AspectClass.SQUARE,
+            MendKind.WINDOW_CUT,
+            setOf(Kind.CUT)
+        )
     }
 
     @Test
     fun `a window that leaves the product too near its edge grows on the side that edge is on`() {
-        assertGrew(withWindow(AspectClass.SQUARE, Area(7, 2, 3, 9)), AspectClass.SQUARE, MendKind.WINDOW_MARGIN, setOf(Kind.MARGIN))
+        assertGrew(
+            withWindow(AspectClass.SQUARE, Area(7, 2, 3, 9)),
+            AspectClass.SQUARE,
+            MendKind.WINDOW_MARGIN,
+            setOf(Kind.MARGIN)
+        )
     }
 
     @Test
     fun `a window under the size floor grows as enlargeToSizeFloor grows it, and the call that stays gives the same window`() {
-        // Two cells in: the half-page, the tall shape alone since the story is laid out as a square (StoryFrame.kt), draws the product above the floor with one.
+        // Two cells in: the half-page, the tall shape alone since the story is laid out as a square (StoryFrame.kt),
+        // draws the product above the floor with one.
         val roomy = worked.withShape(AspectClass.TALL) { layout -> layout.copy(picture = checkNotNull(layout.picture).let { it.copy(area = Area(it.area.x + 2, it.area.y + 2, it.area.w - 4, it.area.h - 4)) }) }
         val accepted = fitted(roomy)
         assertEquals(setOf(Kind.SIZE), findings(accepted).map { it.kind }.toSet())
@@ -417,10 +561,19 @@ class PlanMendTest {
             layout.copy(picture = checkNotNull(layout.picture).let { it.copy(area = Area(it.area.x + 2, it.area.y + 2, it.area.w - 4, it.area.h - 4)) })
         }
         val accepted = fitted(mixed)
-        assertEquals(setOf(Kind.SIZE to AspectClass.TALL, Kind.CUT to AspectClass.SQUARE), findings(accepted).map { it.kind to it.shape }.toSet())
-        assertNull(enlargeToSizeFloor(accepted, formats, copy, migasol.tokens, exampleFonts, pictures), "the size floor is not the only fault")
+        assertEquals(
+            setOf(Kind.SIZE to AspectClass.TALL, Kind.CUT to AspectClass.SQUARE),
+            findings(accepted).map { it.kind to it.shape }.toSet()
+        )
+        assertNull(
+            enlargeToSizeFloor(accepted, formats, copy, migasol.tokens, exampleFonts, pictures),
+            "the size floor is not the only fault"
+        )
         val made = assertNotNull(mendPictures(accepted))
-        assertEquals(setOf(MendKind.WINDOW_SIZE to AspectClass.TALL, MendKind.WINDOW_CUT to AspectClass.SQUARE), made.mends.map { it.kind to it.shape }.toSet())
+        assertEquals(
+            setOf(MendKind.WINDOW_SIZE to AspectClass.TALL, MendKind.WINDOW_CUT to AspectClass.SQUARE),
+            made.mends.map { it.kind to it.shape }.toSet()
+        )
         assertEquals(emptyList(), findings(made.accepted))
     }
 
@@ -431,7 +584,11 @@ class PlanMendTest {
         val plan = answerPlan("mend-picture-button-near-ground")
         val accepted = AcceptedPlan(plan, compiled(plan))
         val before = pictureFindings(accepted.template, formats, content, brand.tokens, exampleFonts, emptyList())
-        assertEquals(planShapes.toSet(), before.filter { it.kind == Kind.BUTTON }.map { it.shape }.toSet(), "the button is refused in every shape")
+        assertEquals(
+            planShapes.toSet(),
+            before.filter { it.kind == Kind.BUTTON }.map { it.shape }.toSet(),
+            "the button is refused in every shape"
+        )
         val made = assertNotNull(mendPictures(accepted, formats, content, brand.tokens, exampleFonts, emptyList()))
         val after = pictureFindings(made.accepted.template, formats, content, brand.tokens, exampleFonts, emptyList())
         assertEquals(emptyList(), after.filter { it.kind == Kind.BUTTON }.map { it.sentence })
@@ -440,7 +597,15 @@ class PlanMendTest {
             val shape = checkNotNull(mend.shape)
             val was = checkNotNull(plan.layouts[shape]).button.color
             assertNotEquals(was, checkNotNull(made.accepted.plan.layouts[shape]).button.color, shape.word)
-            assertEquals(checkNotNull(plan.layouts[shape]).copy(button = checkNotNull(plan.layouts[shape]).button.copy(color = checkNotNull(made.accepted.plan.layouts[shape]).button.color)), made.accepted.plan.layouts[shape].let { l -> l!!.copy(picture = plan.layouts[shape]!!.picture) }, "${shape.word}: only the button's colour changed")
+            assertEquals(
+                checkNotNull(plan.layouts[shape]).copy(
+                    button = checkNotNull(plan.layouts[shape]).button.copy(
+                        color = checkNotNull(made.accepted.plan.layouts[shape]).button.color
+                    )
+                ),
+                made.accepted.plan.layouts[shape].let { l -> l!!.copy(picture = plan.layouts[shape]!!.picture) },
+                "${shape.word}: only the button's colour changed"
+            )
         }
     }
 }

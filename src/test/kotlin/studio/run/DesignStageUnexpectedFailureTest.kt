@@ -31,16 +31,20 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * The design stage of a production when something it does not know goes wrong inside it (a state that should not be, a file that cannot be read): the
- * production is built with the standard design, as after any other fallback, and tells nothing of the exception. A cancellation and a job's own failure
- * still end the job. The writer of designs is a stand-in whose parts throw; no provider is ever called.
+ * The design stage of a production when something it does not know goes wrong inside it (a state that should not be, a
+ * file that cannot be read): the production is built with the standard design, as after any other fallback, and tells
+ * nothing of the exception. A cancellation and a job's own failure still end the job. The writer of designs is a
+ * stand-in whose parts throw; no provider is ever called.
  */
 @Tag("slow")
 class DesignStageUnexpectedFailureTest {
     @TempDir
     lateinit var dir: Path
 
-    /** What the exceptions below say: a path of the machine and a line of a brief, neither of which may be shown to a person. */
+    /**
+     * What the exceptions below say: a path of the machine and a line of a brief, neither of which may be shown to a
+     * person.
+     */
     private val leaked = "C:/Users/someone/studio/workspace/layouts/made-abcd1234.json says: Spring launch, buy two get one free"
 
     /** A writer of designs that stops, with [failure], as soon as the stage names it in the first event. */
@@ -57,11 +61,12 @@ class DesignStageUnexpectedFailureTest {
 
     private fun appWith(writer: LayoutWriter, built: AtomicInteger = AtomicInteger()): StudioApp {
         val app = StudioApp(
-            StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), mapOf("GEMINI_API_KEY" to FAKE_KEY),
+            StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder),
+            mapOf("GEMINI_API_KEY" to FAKE_KEY),
             // recorded before systems (prompt 12 and earlier)
             designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("only the placeholder picture provider is built here") },
-            layoutWriterFactory = { _, _, _ -> built.incrementAndGet(); writer },
+            layoutWriterFactory = { _, _, _ -> built.incrementAndGet(); writer }
         )
         runBlocking { seedIfNeeded(app) }
         app.asAi(GOLDEN)

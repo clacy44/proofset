@@ -39,7 +39,10 @@ private fun Stage.done(): String = when (this) {
     Stage.REPORT -> "The run report is written"
 }
 
-/** How a picture that was already in the library came to be there, in words for the sentence "The hero image of X is ...". */
+/**
+ * How a picture that was already in the library came to be there, in words for the sentence "The hero image of X is
+ * ...".
+ */
 private fun AssetOrigin?.heroWording(): String = when (this) {
     AssetOrigin.UPLOADED -> "uploaded by you"
     AssetOrigin.SEEDED -> "one of the studio's starting pictures"
@@ -57,7 +60,9 @@ private fun HeroSource.sentence(origin: AssetOrigin?): String = when (this) {
     HeroSource.PLACEHOLDER -> "drawn as a placeholder"
 }
 
-/** One pipeline event as a job event (G.2): its type, its stage, one plain sentence, and the event's own fields as data. */
+/**
+ * One pipeline event as a job event (G.2): its type, its stage, one plain sentence, and the event's own fields as data.
+ */
 class ForwardedEvent(
     val type: String,
     val stage: String?,
@@ -66,16 +71,16 @@ class ForwardedEvent(
 )
 
 /**
- * The job event for [e] in campaign [c]. Names are the campaign's own (product names, format names) so that a sentence reads on its
- * own; [formatName] gives a format's name. The data is the PipelineEvent as the pipeline wrote it, without its "type" tag; the document
- * a creativeDone carries stays in memory and is never part of it.
+ * The job event for [e] in campaign [c]. Names are the campaign's own (product names, format names) so that a sentence
+ * reads on its own; [formatName] gives a format's name. The data is the PipelineEvent as the pipeline wrote it, without
+ * its "type" tag; the document a creativeDone carries stays in memory and is never part of it.
  */
 fun forwardPipelineEvent(
     e: PipelineEvent,
     c: Campaign,
     /** The recorded origin of the picture chosen as a product's hero, or null when none is chosen. */
     heroOrigin: (productId: String) -> AssetOrigin? = { null },
-    formatName: (String) -> String?,
+    formatName: (String) -> String?
 ): ForwardedEvent {
     fun product(id: String) = c.brief.products.firstOrNull { it.id == id }?.name ?: id
     fun creative(productId: String, formatId: String, locale: String) = "${product(productId)}, ${formatName(formatId) ?: formatId} ($locale)"
@@ -90,16 +95,28 @@ fun forwardPipelineEvent(
         is HeroFailed -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "No hero picture for ${product(e.productId)} (${e.shape}): ${e.message}", data)
         is CreativeDone -> ForwardedEvent(
             type, Stage.COMPOSE_AND_CHECK.wireName(), "${creative(e.productId, e.formatId, e.locale)} is done.",
-            buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } },
+            buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } }
         )
         is CreativeFailed -> ForwardedEvent(
-            type, Stage.COMPOSE_AND_CHECK.wireName(), "${creative(e.productId, e.formatId, e.locale)} could not be created: ${e.reason}",
-            buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } },
+            type,
+            Stage.COMPOSE_AND_CHECK.wireName(),
+            "${creative(e.productId, e.formatId, e.locale)} could not be created: ${e.reason}",
+            buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } }
         )
         is RunWarning -> studioWarning(e.message, c).let { said ->
-            ForwardedEvent(type, null, said, buildJsonObject { data.forEach { (k, v) -> if (k != "message") put(k, v) }; put("message", said) })
+            ForwardedEvent(
+                type,
+                null,
+                said,
+                buildJsonObject { data.forEach { (k, v) -> if (k != "message") put(k, v) }; put("message", said) }
+            )
         }
-        is LegalFlagged -> ForwardedEvent(type, Stage.LEGAL_CHECK.wireName(), e.flag.message.let { "The ${e.flag.locale} copy contains the prohibited word \"${e.flag.word}\": $it" }, data)
+        is LegalFlagged -> ForwardedEvent(
+            type,
+            Stage.LEGAL_CHECK.wireName(),
+            e.flag.message.let { "The ${e.flag.locale} copy contains the prohibited word \"${e.flag.word}\": $it" },
+            data
+        )
     }
 }
 
@@ -109,8 +126,9 @@ private val adCopyWarning = Regex("no call to action or legal line for (\\S+): a
 
 /**
  * A warning of the pipeline's run as the studio says it. The pipeline words its warnings for its own log (it names a flag and a file);
- * it gives them no kind, so each known one is recognised by its wording (pinned by PipelineWarningWordingTest, which fails when the pipeline
- * rewords one) and said again in terms of the studio's pages. Any other warning is passed on as it is.
+ * it gives them no kind, so each known one is recognised by its wording (pinned by PipelineWarningWordingTest, which
+ * fails when the pipeline rewords one) and said again in terms of the studio's pages. Any other warning is passed on as
+ * it is.
  */
 fun studioWarning(text: String, c: Campaign): String {
     placeholderWarning.matchEntire(text)?.let { m ->

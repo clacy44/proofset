@@ -42,7 +42,11 @@ class PlanTypeSetTest {
     fun `classic changes nothing, so the same layout objects come back, with the same bytes, and the plan's text has no key`() {
         for (family in planFamilyIds) {
             val classic = compiled(plan(family, TypeSet.CLASSIC))
-            for ((shape, layout) in classic.layouts) assertSame(layout, withTypeSet(layout, TypeSet.CLASSIC, shape), "$family ${shape.word}")
+            for ((shape, layout) in classic.layouts) assertSame(
+                layout,
+                withTypeSet(layout, TypeSet.CLASSIC, shape),
+                "$family ${shape.word}"
+            )
             assertEquals(encodeTemplate(compiled(checkNotNull(builtInPlan(family)))), encodeTemplate(classic), family)
             assertFalse("typeSet" in encodePlan(plan(family, TypeSet.CLASSIC)), family)
             assertTrue("typeSet" in encodePlan(plan(family, TypeSet.POSTER)), family)
@@ -57,20 +61,40 @@ class PlanTypeSetTest {
             TypeSet.POSTER to listOf(Triple(700, TextTransform.UPPERCASE, 0.22), Triple(900, TextTransform.UPPERCASE, -0.01)),
             TypeSet.EDITORIAL to listOf(Triple(600, TextTransform.UPPERCASE, 0.30), Triple(400, TextTransform.UPPERCASE, 0.10)),
             TypeSet.KICKER to listOf(Triple(400, TextTransform.NONE, 0.0), Triple(900, TextTransform.UPPERCASE, 0.005)),
-            TypeSet.CAPS to listOf(Triple(600, TextTransform.UPPERCASE, 0.24), Triple(800, TextTransform.UPPERCASE, -0.01)),
+            TypeSet.CAPS to listOf(Triple(600, TextTransform.UPPERCASE, 0.24), Triple(800, TextTransform.UPPERCASE, -0.01))
         )
         for ((typeSet, styles) in expected) {
             val layout = square(typeSet)
             val (eyebrow, headline) = styles
-            assertEquals(eyebrow, layout.item("eyebrow").style.let { Triple(it.weight, it.transform, it.letterSpacing) }, "${typeSet.name} eyebrow")
-            assertEquals(headline, layout.item("headline").style.let { Triple(it.weight, it.transform, it.letterSpacing) }, "${typeSet.name} headline")
-            for (slot in listOf("subheadline", "legal")) assertEquals(classic.item(slot), layout.item(slot), "${typeSet.name} $slot")
+            assertEquals(
+                eyebrow,
+                layout.item("eyebrow").style.let { Triple(it.weight, it.transform, it.letterSpacing) },
+                "${typeSet.name} eyebrow"
+            )
+            assertEquals(
+                headline,
+                layout.item("headline").style.let { Triple(it.weight, it.transform, it.letterSpacing) },
+                "${typeSet.name} headline"
+            )
+            for (slot in listOf("subheadline", "legal")) assertEquals(
+                classic.item(slot),
+                layout.item(slot),
+                "${typeSet.name} $slot"
+            )
         }
         // A capital with an accent must clear the line above it: no capital headline is set tighter than 1.05.
-        for (typeSet in otherSets - TypeSet.SCRIPT) assertEquals(1.05, square(typeSet).item("headline").style.lineHeight, typeSet.name)
-        // The script headline is in the case the copy has, in the script face, with the family's own spacing and line height; the eyebrow and the button are the family's.
+        for (typeSet in otherSets - TypeSet.SCRIPT) assertEquals(
+            1.05,
+            square(typeSet).item("headline").style.lineHeight,
+            typeSet.name
+        )
+        // The script headline is in the case the copy has, in the script face, with the family's own spacing and line
+        // height; the eyebrow and the button are the family's.
         val script = square(TypeSet.SCRIPT)
-        assertEquals(Triple(400, TextTransform.NONE, 0.0), script.item("headline").style.let { Triple(it.weight, it.transform, it.letterSpacing) })
+        assertEquals(
+            Triple(400, TextTransform.NONE, 0.0),
+            script.item("headline").style.let { Triple(it.weight, it.transform, it.letterSpacing) }
+        )
         assertEquals("Kaushan Script", script.item("headline").style.font)
         assertEquals(classic.item("headline").style.lineHeight, script.item("headline").style.lineHeight)
         assertEquals(classic.item("eyebrow"), script.item("eyebrow"))
@@ -119,16 +143,29 @@ class PlanTypeSetTest {
                     assertEquals(type.font ?: was.style.font, now.style.font, "$where ${was.slot} face")
                     assertEquals(type.weight ?: was.style.weight, now.style.weight, "$where ${was.slot} weight")
                     assertEquals(type.transform ?: was.style.transform, now.style.transform, "$where ${was.slot} case")
-                    // The skyscraper's eyebrow has no tracking: tracked capitals of a 15-letter eyebrow do not fit its 106 px column (WorkedExamplePlansTest is the proof).
+                    // The skyscraper's eyebrow has no tracking: tracked capitals of a 15-letter eyebrow do not fit its
+                    // 106 px column (WorkedExamplePlansTest is the proof).
                     val tracking = if (was.slot == "eyebrow" && shape == AspectClass.SKYSCRAPER) 0.0 else type.tracking
-                    assertEquals(tracking ?: was.style.letterSpacing, now.style.letterSpacing, "$where ${was.slot} tracking")
-                    assertEquals(type.lineHeight ?: was.style.lineHeight, now.style.lineHeight, "$where ${was.slot} line height")
+                    assertEquals(
+                        tracking ?: was.style.letterSpacing,
+                        now.style.letterSpacing,
+                        "$where ${was.slot} tracking"
+                    )
+                    assertEquals(
+                        type.lineHeight ?: was.style.lineHeight,
+                        now.style.lineHeight,
+                        "$where ${was.slot} line height"
+                    )
                     assertEquals(was.style.color, now.style.color, "$where ${was.slot} colour")
                     assertEquals(was.style.maxLines, now.style.maxLines, "$where ${was.slot} lines")
                     assertEquals(was.cta, now.cta, "$where ${was.slot} button")
                     val by = when (was.slot) { "eyebrow" -> factor.eyebrow; "headline" -> factor.headline; else -> 1.0 }
                     assertEquals(scaled(was.style.minSize, by), now.style.minSize, "$where ${was.slot} smallest size")
-                    assertEquals(scaled(was.style.maxSize, by * type.scale), now.style.maxSize, "$where ${was.slot} largest size")
+                    assertEquals(
+                        scaled(was.style.maxSize, by * type.scale),
+                        now.style.maxSize,
+                        "$where ${was.slot} largest size"
+                    )
                 }
             }
         }
@@ -143,11 +180,19 @@ class PlanTypeSetTest {
             assertEquals(classic.style.letterSpacing, strip.style.letterSpacing, "$family ${typeSet.name}")
             assertEquals(classic.gapBefore, strip.gapBefore, "$family ${typeSet.name}")
         }
-        val wide = { typeSet: TypeSet -> compiled(plan("diagonal", typeSet)).layouts.getValue(AspectClass.WIDE).item("headline").gapBefore }
+        val wide = { typeSet: TypeSet -> compiled(plan("diagonal", typeSet))
+            .layouts
+            .getValue(AspectClass.WIDE)
+            .item("headline")
+            .gapBefore }
         for (typeSet in otherSets - TypeSet.SCRIPT) assertNotEquals(wide(TypeSet.CLASSIC), wide(typeSet), typeSet.name)
         // A headline of script keeps the case it is written in, so it needs no more space above it than the family's.
         assertEquals(wide(TypeSet.CLASSIC), wide(TypeSet.SCRIPT))
-        val square = { typeSet: TypeSet -> compiled(plan("diagonal", typeSet)).layouts.getValue(AspectClass.SQUARE).item("headline").gapBefore }
+        val square = { typeSet: TypeSet -> compiled(plan("diagonal", typeSet))
+            .layouts
+            .getValue(AspectClass.SQUARE)
+            .item("headline")
+            .gapBefore }
         val classicSquare = square(TypeSet.CLASSIC)
         val fullGap = lengthOf(parseLength(classicSquare).terms + LengthTerm(0.024, LengthUnit.U))
         assertNotEquals(classicSquare, square(TypeSet.POSTER), "poster headline gap in the square")
@@ -156,13 +201,27 @@ class PlanTypeSetTest {
 
     @Test
     fun `the hairline sets draw every ring and arc as a hairline, and poster and classic keep the heavy line`() {
-        val orbit = { typeSet: TypeSet -> compiled(plan("orbit", typeSet)).layouts.values.flatMap { it.shapes }.mapNotNull { it.stroke?.width }.toSet() }
+        val orbit = { typeSet: TypeSet -> compiled(plan("orbit", typeSet))
+            .layouts.values
+            .flatMap { it.shapes }
+            .mapNotNull { it.stroke?.width }
+            .toSet() }
         assertEquals(setOf(RING_WIDTH), orbit(TypeSet.CLASSIC))
         assertEquals(setOf(RING_WIDTH), orbit(TypeSet.POSTER))
-        for (typeSet in listOf(TypeSet.EDITORIAL, TypeSet.KICKER, TypeSet.CAPS)) assertEquals(setOf(HAIRLINE_WIDTH), orbit(typeSet), typeSet.name)
+        for (typeSet in listOf(TypeSet.EDITORIAL, TypeSet.KICKER, TypeSet.CAPS)) assertEquals(
+            setOf(HAIRLINE_WIDTH),
+            orbit(typeSet),
+            typeSet.name
+        )
         // The ring of the wide and strip comes from the family's own banner, which only the set restyles.
-        assertEquals(RING_WIDTH, compiled(plan("orbit", TypeSet.CLASSIC)).layouts.getValue(AspectClass.WIDE).shapes.single().stroke?.width)
-        assertEquals(HAIRLINE_WIDTH, compiled(plan("orbit", TypeSet.EDITORIAL)).layouts.getValue(AspectClass.WIDE).shapes.single().stroke?.width)
+        assertEquals(
+            RING_WIDTH,
+            compiled(plan("orbit", TypeSet.CLASSIC)).layouts.getValue(AspectClass.WIDE).shapes.single().stroke?.width
+        )
+        assertEquals(
+            HAIRLINE_WIDTH,
+            compiled(plan("orbit", TypeSet.EDITORIAL)).layouts.getValue(AspectClass.WIDE).shapes.single().stroke?.width
+        )
         assertEquals(RING_WIDTH, lineWidth(TypeSet.POSTER))
         assertEquals(OUTLINE_WIDTH, outlineWidth(TypeSet.POSTER))
         assertEquals(HAIRLINE_WIDTH, outlineWidth(TypeSet.CAPS))
@@ -183,7 +242,10 @@ class PlanTypeSetTest {
     fun `the size factors are one table, every set has a row, a factor is between seven tenths and one, and these are the rows`() {
         assertEquals(otherSets.toSet(), typeSetFactors.keys)
         for ((typeSet, row) in typeSetFactors) for ((shape, factor) in row) {
-            assertTrue(factor.headline in 0.7..1.0 && factor.eyebrow in 0.7..1.0, "${typeSet.name} ${shape.word} $factor")
+            assertTrue(
+                factor.headline in 0.7..1.0 && factor.eyebrow in 0.7..1.0,
+                "${typeSet.name} ${shape.word} $factor"
+            )
         }
         assertEquals(
             mapOf(
@@ -191,9 +253,9 @@ class PlanTypeSetTest {
                 TypeSet.EDITORIAL to mapOf(AspectClass.SKYSCRAPER to SizeFactor(0.9, 0.9), AspectClass.SQUARE to SizeFactor(0.95, 0.95)),
                 TypeSet.KICKER to emptyMap(),
                 TypeSet.CAPS to emptyMap(),
-                TypeSet.SCRIPT to emptyMap(),
+                TypeSet.SCRIPT to emptyMap()
             ),
-            typeSetFactors,
+            typeSetFactors
         )
     }
 
@@ -204,7 +266,10 @@ class PlanTypeSetTest {
         val contents = galleryBrands.map { Triple(it.id, it.tokens) { it.content(it.productIds.first(), "en") } } +
             exampleBrands.map { brand -> Triple(brand.id, brand.tokens) { brand.content(brand.products.first(), "en") } }
         for ((id, tokens, content) in contents) for (typeSet in TypeSet.entries) for (format in formats) {
-            val built = assertIs<Built>(buildDocument(compiled(plan("arch", typeSet)), format, content(), tokens, exampleFonts), "$id ${typeSet.name} ${format.id}")
+            val built = assertIs<Built>(
+                buildDocument(compiled(plan("arch", typeSet)), format, content(), tokens, exampleFonts),
+                "$id ${typeSet.name} ${format.id}"
+            )
             for (layer in built.document.layers.filterIsInstance<TextLayer>()) {
                 val family = when (layer.font.family) { "brand:display" -> tokens.display.family; "brand:text" -> tokens.text.family; else -> layer.font.family }
                 val weights = exampleFonts.families().firstOrNull { it.family.equals(family, ignoreCase = true) }?.weights ?: continue
@@ -218,17 +283,20 @@ class PlanTypeSetTest {
         val campaign = proofCampaignOf(migasol)
         fun wordy(letters: Int): ProofCampaign = ProofCampaign(
             campaign.tokens, campaign.fonts, campaign.locales, campaign.customFormats,
-            campaign.copy.mapValues { (_, copy) -> copy.copy(headline = "m".repeat(letters)) },
+            campaign.copy.mapValues { (_, copy) -> copy.copy(headline = "m".repeat(letters)) }
         )
         val diagonal = checkNotNull(builtInTemplate("diagonal"))
         val arch = checkNotNull(builtInTemplate("arch"))
         assertEquals(TypeSet.entries, fittingTypeSets(arch, campaign))
-        // One word of fourteen letters is too wide for the widest tracking of the editorial set at the smallest sizes, and for no other.
+        // One word of fourteen letters is too wide for the widest tracking of the editorial set at the smallest sizes,
+        // and for no other.
         assertEquals(TypeSet.entries - TypeSet.EDITORIAL, fittingTypeSets(diagonal, wordy(15)))
-        // Sixteen letters are too wide for the family's own type already, in five sizes (the square social, the medium rectangle, the wide skyscraper, the skyscraper and the mobile banner), and
-        // the family's own faults are not counted against a set. The proof runs to its end (it no longer stops at ten problems), so each set is judged on all of its faults: poster, kicker and
-        // caps find the same five and no other, and are offered. Editorial finds those five and a sixth of its own (the large rectangle, where its tracking makes the word wider than the column
-        // and the family's does not), so it is not.
+        // Sixteen letters are too wide for the family's own type already, in five sizes (the square social, the medium
+        // rectangle, the wide skyscraper, the skyscraper and the mobile banner), and the family's own faults are not
+        // counted against a set. The proof runs to its end (it no longer stops at ten problems), so each set is judged
+        // on all of its faults: poster, kicker and caps find the same five and no other, and are offered. Editorial
+        // finds those five and a sixth of its own (the large rectangle, where its tracking makes the word wider than
+        // the column and the family's does not), so it is not.
         assertEquals(listOf(TypeSet.CLASSIC, TypeSet.POSTER, TypeSet.KICKER, TypeSet.CAPS, TypeSet.SCRIPT), fittingTypeSets(arch, wordy(16)))
         assertEquals(TypeSet.entries, runBlocking { provedTypeSets(checkNotNull(builtInTemplate("diagonal")), proofCampaignOf(exampleBrands.last())) })
     }

@@ -22,7 +22,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 
-/** The fixture of eight invented brands: src/test/resources/gallery-brands/briefs.json and one logo picture each under logos/. */
+/**
+ * The fixture of eight invented brands: src/test/resources/gallery-brands/briefs.json and one logo picture each under
+ * logos/.
+ */
 private const val GALLERY_BRIEFS = "/gallery-brands/briefs.json"
 
 /** The size of a stand-in picture; the hero window crops it as it crops a real one. */
@@ -43,7 +46,7 @@ private class GalleryEntry(
     val display: List<JsonPrimitive>,
     val text: List<JsonPrimitive>,
     val imageStyle: String,
-    val camp: GalleryCampaign,
+    val camp: GalleryCampaign
 )
 
 @Serializable
@@ -51,7 +54,7 @@ private class GalleryCampaign(
     val message: String,
     val translations: Map<String, String>,
     val products: List<GalleryProduct>,
-    val copy: Map<String, GalleryCopy>,
+    val copy: Map<String, GalleryCopy>
 )
 
 @Serializable
@@ -63,22 +66,26 @@ private class GalleryCopy(
     val subheadline: String,
     val cta: String,
     val legal: String,
-    val badge: List<String> = emptyList(),
+    val badge: List<String> = emptyList()
 )
 
-/** A gallery brand as the layout tests use it: its kit and tokens, its products, its locales and its copy, with a stand-in picture for every product. */
+/**
+ * A gallery brand as the layout tests use it: its kit and tokens, its products, its locales and its copy, with a
+ * stand-in picture for every product.
+ */
 internal class GalleryBrand(
     val id: String,
     val kit: BrandKit,
     val productIds: List<String>,
-    private val copy: Map<String, ExampleCopy>,
+    private val copy: Map<String, ExampleCopy>
 ) {
     val tokens: BrandTokens = brandTokens(kit)
 
     val locales: List<String> = copy.keys.toList()
 
-    // The stand-ins are the bulk of a gallery brand (a 1200 px picture is 5.8 MB, and the proof's halved copies of it are kept as long as it is), and the brands
-    // are a top-level lazy that every class of the JVM that asks for one keeps for the JVM's life. So they are held softly: while a test uses them they stay, and
+    // The stand-ins are the bulk of a gallery brand (a 1200 px picture is 5.8 MB, and the proof's halved copies of it
+    // are kept as long as it is), and the brands are a top-level lazy that every class of the JVM that asks for one
+    // keeps for the JVM's life. So they are held softly: while a test uses them they stay, and
     // when the heap is wanted for something else they go, to be drawn again (a gradient: a few milliseconds) by the next test that asks.
     private var standIns = SoftReference<Map<String, BufferedImage>?>(null)
 
@@ -96,16 +103,34 @@ internal class GalleryBrand(
     fun content(productId: String, locale: String): CreativeContent {
         val c = copy.getValue(locale)
         return CreativeContent(
-            productId = productId, locale = locale, headline = c.headline, eyebrow = c.eyebrow, subheadline = c.subheadline,
-            cta = c.cta, legal = c.legal, badge = c.badge, hero = "hero/$productId",
+            productId = productId,
+            locale = locale,
+            headline = c.headline,
+            eyebrow = c.eyebrow,
+            subheadline = c.subheadline,
+            cta = c.cta,
+            legal = c.legal,
+            badge = c.badge,
+            hero = "hero/$productId"
         )
     }
 
-    /** The brand as a proof is run against it: its tokens, the bundled fonts, its locales and the words of its first product. */
-    fun proofCampaign() = ProofCampaign(tokens, exampleFonts, locales, emptyList(), locales.associateWith { content(productIds.first(), it) })
+    /**
+     * The brand as a proof is run against it: its tokens, the bundled fonts, its locales and the words of its first
+     * product.
+     */
+    fun proofCampaign() = ProofCampaign(
+        tokens,
+        exampleFonts,
+        locales,
+        emptyList(),
+        locales.associateWith { content(productIds.first(), it) }
+    )
 }
 
-/** A picture that stands for a product photograph: a diagonal gradient from the brand's secondary to its accent colour. */
+/**
+ * A picture that stands for a product photograph: a diagonal gradient from the brand's secondary to its accent colour.
+ */
 private fun standInPicture(tokens: BrandTokens, index: Int): BufferedImage {
     val image = BufferedImage(STAND_IN_SIZE, STAND_IN_SIZE, BufferedImage.TYPE_INT_ARGB)
     val g = image.createGraphics()
@@ -132,11 +157,23 @@ private fun GalleryEntry.toBrand(): GalleryBrand {
     val logo = checkNotNull(GalleryFile::class.java.getResourceAsStream("/gallery-brands/logos/$id.png")) { "the logo of $id is missing" }
         .use { ImageIO.read(it) }
     val brand = Brand(
-        name = name, logo = "logo.png", font = "Inter-SemiBold.ttf", textColor = textColor, accentColor = accentColor, imageStyle = imageStyle,
-        colors = colors, typography = Typography(display.toFontRef(), text.toFontRef()),
+        name = name,
+        logo = "logo.png",
+        font = "Inter-SemiBold.ttf",
+        textColor = textColor,
+        accentColor = accentColor,
+        imageStyle = imageStyle,
+        colors = colors,
+        typography = Typography(display.toFontRef(), text.toFontRef())
     )
     // The kit's own font file is only the fallback of a brand without typography; these brands name theirs.
-    val kit = BrandKit(brand, logo, migasol.kit.font, checkNotNull(parseHexColor(textColor)), checkNotNull(parseHexColor(accentColor)))
+    val kit = BrandKit(
+        brand,
+        logo,
+        migasol.kit.font,
+        checkNotNull(parseHexColor(textColor)),
+        checkNotNull(parseHexColor(accentColor))
+    )
     val words = camp.copy.mapValues { (locale, c) ->
         val headline = if (locale == "en") camp.message else camp.translations.getValue(locale)
         ExampleCopy(headline, c.eyebrow, c.subheadline, c.cta, c.legal, c.badge)
@@ -144,5 +181,8 @@ private fun GalleryEntry.toBrand(): GalleryBrand {
     return GalleryBrand(id, kit, camp.products.map { slug(it.name) }, words)
 }
 
-/** The eight gallery brands: invented, with a wordmark logo each, so wide that the smallest banners cannot hold it at the old floor. */
+/**
+ * The eight gallery brands: invented, with a wordmark logo each, so wide that the smallest banners cannot hold it at
+ * the old floor.
+ */
 internal val galleryBrands: List<GalleryBrand> by lazy { galleryEntries().map { it.toBrand() } }

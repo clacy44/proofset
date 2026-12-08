@@ -27,9 +27,10 @@ internal sealed interface AnswerReading {
 }
 
 /**
- * Reads the model's [text] as the answer to [request]. The answer is one JSON object. Its keys are the names of the fields that were asked for, each with
- * a string (the badge: a list of strings), or the one key "refusal" with a sentence. A key that is not the name of a field is an unusable answer; a field
- * that was not asked for is ignored. Each field that was asked for is checked on its own by [checkField], so one bad field does not cost the others.
+ * Reads the model's [text] as the answer to [request]. The answer is one JSON object. Its keys are the names of the
+ * fields that were asked for, each with a string (the badge: a list of strings), or the one key "refusal" with a
+ * sentence. A key that is not the name of a field is an unusable answer; a field that was not asked for is ignored.
+ * Each field that was asked for is checked on its own by [checkField], so one bad field does not cost the others.
  * Total, whatever the text is.
  */
 internal fun readTranslation(text: String, request: TranslationRequest): AnswerReading = readShortAnswer(text, { AnswerReading.Unusable(it) }) { root ->
@@ -53,7 +54,10 @@ private fun refusedBy(answer: JsonObject): AnswerReading {
     }
 }
 
-/** The outcome for [field] from what the answer holds under its key ([element], null when it holds none): the shape first, then each line, then the names. */
+/**
+ * The outcome for [field] from what the answer holds under its key ([element], null when it holds none): the shape
+ * first, then each line, then the names.
+ */
 internal fun checkField(field: CopyField, element: JsonElement?, request: TranslationRequest): FieldOutcome {
     val lines = when (val read = linesOf(field, element)) {
         is Lines.Read -> read.lines
@@ -72,7 +76,10 @@ private sealed interface Lines {
     data class Bad(val problem: String) : Lines
 }
 
-/** The trimmed lines of [element]: one string for a field of one line, a list of strings for the badge; blank badge lines are left out. */
+/**
+ * The trimmed lines of [element]: one string for a field of one line, a list of strings for the badge; blank badge
+ * lines are left out.
+ */
 private fun linesOf(field: CopyField, element: JsonElement?): Lines {
     if (element == null) return Lines.Bad("The answer had nothing for this field.")
     val raw = when {
@@ -83,7 +90,10 @@ private fun linesOf(field: CopyField, element: JsonElement?): Lines {
     return if (lines.isEmpty()) Lines.Bad("It was empty.") else Lines.Read(lines)
 }
 
-/** What is wrong with one [line] of [field] by itself, or null: a line break or another control character inside it, or more characters than the field allows. */
+/**
+ * What is wrong with one [line] of [field] by itself, or null: a line break or another control character inside it, or
+ * more characters than the field allows.
+ */
 private fun lineProblem(field: CopyField, line: String): String? = when {
     line.any { it == '\n' || it == '\r' } -> "It ran over more than one line."
     line.any { it.isISOControl() } -> "It held a control character."
@@ -92,19 +102,29 @@ private fun lineProblem(field: CopyField, line: String): String? = when {
 }
 
 /**
- * The first of [avoid] that the [lines] hold, as a sentence; null when none is there. A word or phrase is found whatever its letter case, and only where a
- * letter or digit does not run on at either end (so "sale" is not found inside "wholesale").
+ * The first of [avoid] that the [lines] hold, as a sentence; null when none is there. A word or phrase is found
+ * whatever its letter case, and only where a letter or digit does not run on at either end (so "sale" is not found
+ * inside "wholesale").
  */
 private fun avoidProblem(lines: List<String>, avoid: List<String>): String? {
     val text = lines.joinToString(" ")
-    return avoid.map { it.trim() }.filter { it.isNotEmpty() }.firstOrNull { word -> wholeWord(word).containsMatchIn(text) }
+    return avoid
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .firstOrNull { word -> wholeWord(word).containsMatchIn(text) }
         ?.let { "It used \"$it\", which the brand kit asks to avoid." }
 }
 
 /** The pattern for [word] as a whole word or phrase, ignoring letter case. */
-private fun wholeWord(word: String): Regex = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(word) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+private fun wholeWord(word: String): Regex = Regex(
+    "(?<![\\p{L}\\p{N}])" + Regex.escape(word) + "(?![\\p{L}\\p{N}])",
+    RegexOption.IGNORE_CASE
+)
 
-/** The first of [names] that the [source] words hold and the [written] words do not (ignoring letter case), as a sentence; null when every name stayed. */
+/**
+ * The first of [names] that the [source] words hold and the [written] words do not (ignoring letter case), as a
+ * sentence; null when every name stayed.
+ */
 private fun nameProblem(source: String, written: String, names: List<String>): String? =
     names.firstOrNull { source.contains(it, ignoreCase = true) && !written.contains(it, ignoreCase = true) }
         ?.let { "It changed the name \"$it\", which has to stay as it is." }

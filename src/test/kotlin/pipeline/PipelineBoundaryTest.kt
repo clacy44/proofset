@@ -10,8 +10,9 @@ import kotlin.test.assertTrue
 private const val STUDIO_PACKAGE = "io.github.clacy44.creative.studio"
 
 /**
- * The pipeline does not depend on the studio. The two used to be Gradle modules, and the compiler enforced that; they are one Gradle project
- * now, in two source folders, so this test does: no file under src/main/kotlin/pipeline may name the studio's package.
+ * The pipeline does not depend on the studio. The two used to be Gradle modules, and the compiler enforced that; they
+ * are one Gradle project now, in two source folders, so this test does: no file under src/main/kotlin/pipeline may name
+ * the studio's package.
  */
 class PipelineBoundaryTest {
     private val main: Path = Path.of("src/main/kotlin")
@@ -33,8 +34,17 @@ class PipelineBoundaryTest {
     @Test
     fun `the check can see a reference when there is one, and the studio's files are where it expects them`() {
         val studio = kotlinFiles(studioFolder)
-        assertTrue(studio.size > 40, "the studio's sources should be found under src/main/kotlin/studio; found ${studio.size}")
-        assertTrue(studio.any(::namesStudio), "no studio file names ${STUDIO_PACKAGE}, so the text this test looks for is wrong")
-        assertTrue(studio.all { "package $STUDIO_PACKAGE" in Files.readString(it) }, "every file under studio/ declares a studio package")
+        assertTrue(
+            studio.size > 40,
+            "the studio's sources should be found under src/main/kotlin/studio; found ${studio.size}"
+        )
+        assertTrue(
+            studio.any(::namesStudio),
+            "no studio file names ${STUDIO_PACKAGE}, so the text this test looks for is wrong"
+        )
+        assertTrue(
+            studio.all { "package $STUDIO_PACKAGE" in Files.readString(it) },
+            "every file under studio/ declares a studio package"
+        )
     }
 }

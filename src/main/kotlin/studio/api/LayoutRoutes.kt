@@ -20,7 +20,10 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
-/** The deepest nesting an import body may have: the plan's own limit is 16 levels, and the body holds it one level down; a body deeper than this is not decoded. */
+/**
+ * The deepest nesting an import body may have: the plan's own limit is 16 levels, and the body holds it one level down;
+ * a body deeper than this is not decoded.
+ */
 private const val MAX_IMPORT_NESTING = 32
 
 /** A made layout's id from the path: its own form, or a 400 that names the parameter. */
@@ -35,14 +38,17 @@ private fun statusOf(raw: String?): LayoutStatus? = when (raw) {
     "candidate" -> LayoutStatus.CANDIDATE
     "accepted" -> LayoutStatus.ACCEPTED
     "rejected" -> LayoutStatus.REJECTED
-    else -> throw badRequest("The \"status\" parameter must be candidate, accepted or rejected, but is \"${raw.take(20)}\".")
+    else -> throw badRequest(
+        "The \"status\" parameter must be candidate, accepted or rejected, but is \"${raw.take(20)}\"."
+    )
 }
 
 /**
- * Layouts made by a model or imported from a plan file. Generating answers 202 with the job to watch; importing answers 201 with the candidate
- * or 422 layout_refused with the sentences that say why; listing the accepted designs of other brands answers them (GET reusable), and taking one into the
- * campaign (POST from/{layoutId}) answers 201 with the new accepted design or 422 layout_refused as an import does; accepting and rejecting answer the layout; deleting answers 204. Every mistake a
- * request can contain is answered before any work starts.
+ * Layouts made by a model or imported from a plan file. Generating answers 202 with the job to watch; importing answers
+ * 201 with the candidate or 422 layout_refused with the sentences that say why; listing the accepted designs of other
+ * brands answers them (GET reusable), and taking one into the campaign (POST from/{layoutId}) answers 201 with the new
+ * accepted design or 422 layout_refused as an import does; accepting and rejecting answer the layout; deleting answers
+ * 204. Every mistake a request can contain is answered before any work starts.
  */
 fun Route.layoutRoutes(app: StudioApp) {
     route("/campaigns/{campaignId}/layouts") {

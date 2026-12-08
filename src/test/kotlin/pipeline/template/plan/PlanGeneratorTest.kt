@@ -34,10 +34,11 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
 
 /**
- * Plans drawn at random within the declared ranges (a fixed seed, edges favoured), sent through the whole gate as text (decode, check,
- * compile), then built at every preset and at the extremes of the format range with several kinds of copy. Nothing that passes the checks
- * may make the compiler or the engine throw, give a non-finite or empty layer, an invalid document, or take longer than the bound; the same
- * plan always compiles to the same text. Mutated answers never make the gate throw.
+ * Plans drawn at random within the declared ranges (a fixed seed, edges favoured), sent through the whole gate as text
+ * (decode, check, compile), then built at every preset and at the extremes of the format range with several kinds of
+ * copy. Nothing that passes the checks may make the compiler or the engine throw, give a non-finite or empty layer, an
+ * invalid document, or take longer than the bound; the same plan always compiles to the same text. Mutated answers
+ * never make the gate throw.
  */
 @Tag("slow")
 class PlanGeneratorTest {
@@ -100,7 +101,7 @@ class PlanGeneratorTest {
         return ShapeLayout(
             background = role(), panels = panels.shuffled(r).let { if (r.nextBoolean()) it else panels }, picture = picture,
             text = TextBlock(text, pick(), pick(), pick(), pick()), button = Button(button, pick(), pick(), pick()),
-            legal = LegalBlock(legal), logo = PlanLogo(pick(), pick()), badge = badge,
+            legal = LegalBlock(legal), logo = PlanLogo(pick(), pick()), badge = badge
         )
     }
 
@@ -113,7 +114,9 @@ class PlanGeneratorTest {
     private val ideaChars = (' '..'~').toList() + listOf('é', 'ñ', '¿', '—', '“', '”', '中', '\u00A0')
     private fun idea(): String = buildString { repeat(e(0, MAX_IDEA_LENGTH)) { append(ideaChars[r.nextInt(ideaChars.size)]) } }
 
-    /** Per shape: draw until the shape passes the checks on its own (up to a bound), so most plans reach the compiler. */
+    /**
+     * Per shape: draw until the shape passes the checks on its own (up to a bound), so most plans reach the compiler.
+     */
     private fun passingShape(shape: AspectClass, stats: MutableMap<String, Int>): ShapeLayout {
         var last: ShapeLayout? = null
         repeat(400) {
@@ -128,10 +131,26 @@ class PlanGeneratorTest {
     }
 
     private val extremeFormats: List<Format> = listOf(
-        customFormat(16, 16), customFormat(16, 4096), customFormat(4096, 4096), customFormat(4096, 1862), customFormat(1433, 4096),
-        customFormat(1434, 4096), customFormat(2662, 4096), customFormat(2663, 4096), customFormat(3686, 4096), customFormat(3687, 4096),
-        customFormat(4096, 3151), customFormat(4096, 3150), customFormat(16, 46), customFormat(16, 24), customFormat(24, 16),
-        customFormat(100, 300), customFormat(17, 31), customFormat(29, 16), customFormat(300, 250), customFormat(160, 600),
+        customFormat(16, 16),
+        customFormat(16, 4096),
+        customFormat(4096, 4096),
+        customFormat(4096, 1862),
+        customFormat(1433, 4096),
+        customFormat(1434, 4096),
+        customFormat(2662, 4096),
+        customFormat(2663, 4096),
+        customFormat(3686, 4096),
+        customFormat(3687, 4096),
+        customFormat(4096, 3151),
+        customFormat(4096, 3150),
+        customFormat(16, 46),
+        customFormat(16, 24),
+        customFormat(24, 16),
+        customFormat(100, 300),
+        customFormat(17, 31),
+        customFormat(29, 16),
+        customFormat(300, 250),
+        customFormat(160, 600)
     )
     private val presets = builtInFormats()
     private val allFormats = presets + extremeFormats
@@ -147,7 +166,7 @@ class PlanGeneratorTest {
             "no-hero" to base.copy(hero = null),
             "legal-required" to base.copy(legalRequired = true),
             "bare" to CreativeContent(base.productId, locale, "H"),
-            "long-legal-badge" to base.copy(legal = "L ".repeat(250).trim(), badge = listOf("X".repeat(24), "Y".repeat(24), "Z".repeat(24))),
+            "long-legal-badge" to base.copy(legal = "L ".repeat(250).trim(), badge = listOf("X".repeat(24), "Y".repeat(24), "Z".repeat(24)))
         )
     }
 
@@ -183,13 +202,22 @@ class PlanGeneratorTest {
                     stats["built.ok"] = (stats["built.ok"] ?: 0) + 1
                     val doc = result.document
                     val invalid = validateDocument(doc)
-                    if (invalid.isNotEmpty()) finding("invalid-document", plan, "$tag ${format.id} $label: " + invalid.take(3))
+                    if (invalid.isNotEmpty()) finding(
+                        "invalid-document",
+                        plan,
+                        "$tag ${format.id} $label: " + invalid.take(3)
+                    )
                     for (layer in doc.layers) {
                         if (!(layer.x.isFinite() && layer.y.isFinite() && layer.width.isFinite() && layer.height.isFinite()) || layer.width <= 0 || layer.height <= 0) {
                             finding("bad-geometry", plan, "$tag ${format.id} $label: ${layer.id} ${layer.x},${layer.y} ${layer.width}x${layer.height}")
                         }
                     }
-                    val ctx = RenderContext(brand.tokens, exampleFonts, brand.images, Locale.forLanguageTag(content.locale))
+                    val ctx = RenderContext(
+                        brand.tokens,
+                        exampleFonts,
+                        brand.images,
+                        Locale.forLanguageTag(content.locale)
+                    )
                     for (layer in doc.layers) measureLayer(layer, ctx)
                     overlapProblems(doc, ctx, format)
                     encodeDocument(doc)
@@ -206,11 +234,18 @@ class PlanGeneratorTest {
 
     @Test
     fun `a full-width badge on the story keeps the engine from throwing`() {
-        // The example plan with one change: the tall badge is a pill across the whole bottom row. It passes every check.
+        // The example plan with one change: the tall badge is a pill across the whole bottom row. It passes every
+        // check.
         val plan = examplePlan.withShape(AspectClass.TALL) { it.copy(badge = Badge(Area(0, 11, 12, 1), BadgeStyle.PILL, FillRole.PRIMARY, 0)) }
         val template = (acceptPlan(encodePlan(plan), "made-badge") as PlanOk).value.template
         val brand = exampleBrands.first()
-        for (format in builtInFormats()) buildDocument(template, format, brand.content(brand.products.first(), "en"), brand.tokens, exampleFonts)
+        for (format in builtInFormats()) buildDocument(
+            template,
+            format,
+            brand.content(brand.products.first(), "en"),
+            brand.tokens,
+            exampleFonts
+        )
     }
 
     @Test
@@ -222,7 +257,18 @@ class PlanGeneratorTest {
         var maxProofMs = 0L
         for (n in 0 until planCount) {
             val layouts = planShapes.associateWith { passingShape(it, refusalStats) }
-            val plan = LayoutPlan(name(), idea(), pick(), PlanLayouts(layouts.getValue(AspectClass.SKYSCRAPER), layouts.getValue(AspectClass.TALL), layouts.getValue(AspectClass.PORTRAIT), layouts.getValue(AspectClass.SQUARE), layouts.getValue(AspectClass.LANDSCAPE)))
+            val plan = LayoutPlan(
+                name(),
+                idea(),
+                pick(),
+                PlanLayouts(
+                    layouts.getValue(AspectClass.SKYSCRAPER),
+                    layouts.getValue(AspectClass.TALL),
+                    layouts.getValue(AspectClass.PORTRAIT),
+                    layouts.getValue(AspectClass.SQUARE),
+                    layouts.getValue(AspectClass.LANDSCAPE)
+                )
+            )
             // The plan as text, as a model would send it, through the whole gate.
             val text = encodePlan(plan)
             val accepted = try { acceptPlan(text, "made-fuzz") } catch (t: Throwable) { finding("THROW-accept", plan, "${t::class.qualifiedName}: ${t.message}"); continue }
@@ -238,20 +284,41 @@ class PlanGeneratorTest {
                 is PlanOk -> stats["plan.accepted"] = (stats["plan.accepted"] ?: 0) + 1
             }
             val template = accepted.value.template
-            if (templateProblems(template).isNotEmpty()) finding("TEMPLATE-PROBLEMS", plan, templateProblems(template).take(3).toString())
+            if (templateProblems(template).isNotEmpty()) finding(
+                "TEMPLATE-PROBLEMS",
+                plan,
+                templateProblems(template).take(3).toString()
+            )
             val again = compilePlan(plan, "made-fuzz")
-            if (again !is PlanOk || encodeTemplate(again.value) != encodeTemplate(template)) finding("NOT-DETERMINISTIC", plan, "")
+            if (again !is PlanOk || encodeTemplate(again.value) != encodeTemplate(template)) finding(
+                "NOT-DETERMINISTIC",
+                plan,
+                ""
+            )
             if (decodePlan(text).let { it !is PlanOk || it.value != plan }) finding("ROUNDTRIP", plan, "")
             val variants = contents(n)
             val formats = if (n < 4) allFormats else List(6) { allFormats[r.nextInt(allFormats.size)] }
             val cases = if (n < 4) variants.indices.toList() else List(2) { r.nextInt(variants.size) }
-            for (format in formats) for (c in cases) buildOne("plan#$n", plan, template, format, variants[c].first, variants[c].second, n % 2, stats)
+            for (format in formats) for (c in cases) buildOne(
+                "plan#$n",
+                plan,
+                template,
+                format,
+                variants[c].first,
+                variants[c].second,
+                n % 2,
+                stats
+            )
             if (n % 40 == 0) {
                 val p0 = System.nanoTime()
                 try {
                     val proof = runBlocking { proveTemplate(template, proofCampaignOf(exampleBrands[n % 2])) }
                     stats[if (proof.passed) "proof.passed" else "proof.failed"] = (stats[if (proof.passed) "proof.passed" else "proof.failed"] ?: 0) + 1
-                    if (proof.problems.any { "the layout engine stopped" in it }) finding("PROOF-ENGINE-STOPPED", plan, proof.problems.filter { "stopped" in it }.take(2).toString())
+                    if (proof.problems.any { "the layout engine stopped" in it }) finding(
+                        "PROOF-ENGINE-STOPPED",
+                        plan,
+                        proof.problems.filter { "stopped" in it }.take(2).toString()
+                    )
                 } catch (t: Throwable) { finding("THROW-proof", plan, "${t::class.qualifiedName}: ${t.message}") }
                 val pm = (System.nanoTime() - p0) / 1_000_000
                 proofs++
@@ -279,7 +346,27 @@ class PlanGeneratorTest {
     @Test
     fun `mutated answers never make the gate throw`() {
         val base = examplePlanText
-        val pieces = listOf("{", "}", "[", "]", ",", ":", "\"", "0", "-", "9".repeat(30), "null", "true", "1e5", "\\u0000", " ", "\n", "\"x\":1,", "[]", "{}")
+        val pieces = listOf(
+            "{",
+            "}",
+            "[",
+            "]",
+            ",",
+            ":",
+            "\"",
+            "0",
+            "-",
+            "9".repeat(30),
+            "null",
+            "true",
+            "1e5",
+            "\\u0000",
+            " ",
+            "\n",
+            "\"x\":1,",
+            "[]",
+            "{}"
+        )
         var accepted = 0
         var maxMs = 0L
         val failures = mutableListOf<String>()
@@ -304,7 +391,10 @@ class PlanGeneratorTest {
             if (ms > maxMs) maxMs = ms
         }
         Files.createDirectories(Path.of("build"))
-        Files.writeString(Path.of("build/plan-generator-mutated.txt"), "accepted=$accepted maxMs=$maxMs\n" + failures.joinToString("\n"))
+        Files.writeString(
+            Path.of("build/plan-generator-mutated.txt"),
+            "accepted=$accepted maxMs=$maxMs\n" + failures.joinToString("\n")
+        )
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 }

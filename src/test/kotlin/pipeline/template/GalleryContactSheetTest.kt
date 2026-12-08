@@ -9,15 +9,22 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * Renders every template at every default size for the gallery brands (GalleryBrands.kt) with stand-in pictures, one contact sheet per
- * (template, brand) under build/gallery-sheet/, and lists the sizes that could not be laid out in failures.txt. It does not fail on a
- * refusal: GalleryLayoutTest holds the layout to that; this test is for looking at the pictures.
+ * Renders every template at every default size for the gallery brands (GalleryBrands.kt) with stand-in pictures, one
+ * contact sheet per (template, brand) under build/gallery-sheet/, and lists the sizes that could not be laid out in
+ * failures.txt. It does not fail on a refusal: GalleryLayoutTest holds the layout to that; this test is for looking at
+ * the pictures.
  *
- * Environment (for tuning only): GALLERY_TEMPLATES and GALLERY_BRANDS (comma-separated ids), GALLERY_OUT (the folder, default build/gallery-sheet).
+ * Environment (for tuning only): GALLERY_TEMPLATES and GALLERY_BRANDS (comma-separated ids), GALLERY_OUT (the folder,
+ * default build/gallery-sheet).
  */
 @Tag("slow")
 class GalleryContactSheetTest {
-    private fun env(name: String): Set<String>? = System.getenv(name)?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+    private fun env(name: String): Set<String>? = System
+        .getenv(name)
+        ?.split(",")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.toSet()
 
     @Test
     fun `contact sheets of the gallery brands are written`() {

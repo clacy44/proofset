@@ -36,7 +36,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.io.TempDir
 
-/** The accent line over the studio's routes: the sprite the editor shows, the saved document and the picture of the creative. */
+/**
+ * The accent line over the studio's routes: the sprite the editor shows, the saved document and the picture of the
+ * creative.
+ */
 class TextAccentRoutesTest {
     @TempDir
     lateinit var dir: Path
@@ -69,7 +72,10 @@ class TextAccentRoutesTest {
         val withAccent = client.postJson("/api/campaigns/$GOLDEN/render/layer", layerRequest(view, accented))
         assertEquals(HttpStatusCode.OK, withAccent.status, withAccent.bodyAsText())
         assertEquals("image/png", withAccent.headers["Content-Type"])
-        val metrics = Json.decodeFromString(LayerMetrics.serializer(), String(Base64.getUrlDecoder().decode(withAccent.headers["X-Layer-Metrics"]!!)))
+        val metrics = Json.decodeFromString(
+            LayerMetrics.serializer(),
+            String(Base64.getUrlDecoder().decode(withAccent.headers["X-Layer-Metrics"]!!))
+        )
         assertTrue(assertNotNull(metrics.text).lines >= 2, "lines: " + metrics.text!!.lines)
         val sprite = decodePng(withAccent.bodyAsBytes())
         assertEquals(0, redPixels(decodePng(without.bodyAsBytes())), "the layer without an accent has no red")
@@ -83,7 +89,10 @@ class TextAccentRoutesTest {
             if (argb ushr 24 < 200) continue
             if (isRed(argb)) firstRed = minOf(firstRed, y) else firstInk = minOf(firstInk, y)
         }
-        assertTrue(firstRed > firstInk + metrics.text!!.fontSize / 2, "red starts at row " + firstRed + ", other ink at " + firstInk)
+        assertTrue(
+            firstRed > firstInk + metrics.text!!.fontSize / 2,
+            "red starts at row " + firstRed + ", other ink at " + firstInk
+        )
     }
 
     @Test

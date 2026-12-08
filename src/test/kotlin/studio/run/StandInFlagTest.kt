@@ -33,7 +33,9 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.io.TempDir
 
-/** F2: the stand-in flag travels to every asset the server derives from a stand-in, and to an upload of the same bytes. */
+/**
+ * F2: the stand-in flag travels to every asset the server derives from a stand-in, and to an upload of the same bytes.
+ */
 class StandInFlagTest {
     @TempDir
     lateinit var dir: Path
@@ -48,23 +50,41 @@ class StandInFlagTest {
         application { studioModule(app) }
         val c = app.campaigns.require(summer)
         app.campaigns.write(c.copy(media = c.media - product))
-        val job = app.awaitJob(client.postJson("/api/campaigns/$summer/produce", "{\"productIds\":[\"$product\"],\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId"))
+        val job = app.awaitJob(
+            client.postJson(
+                "/api/campaigns/$summer/produce",
+                "{\"productIds\":[\"$product\"],\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}"
+            ).bodyAsText().obj().str("jobId")
+        )
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val stand = app.assets.get(app.campaigns.require(summer).media.getValue(product).heroAssetId!!)!!
         assertTrue(stand.provenance.placeholder, "the control: the stand-in is flagged")
 
-        // The routes the server has that make an asset from another: a duplicate, and an upload (same bytes), and a generated picture whose reference is the stand-in.
-        val duplicate = studioJson.decodeFromString<Asset>(client.post("/api/assets/${stand.id}/duplicate").bodyAsText())
+        // The routes the server has that make an asset from another: a duplicate, and an upload (same bytes), and a
+        // generated picture whose reference is the stand-in.
+        val duplicate = studioJson.decodeFromString<Asset>(
+            client.post("/api/assets/${stand.id}/duplicate").bodyAsText()
+        )
         val again = client.upload(app.assets.readOriginal(stand), "stand-in.png", uploadMeta(brandId = c.brandId))
         assertEquals(HttpStatusCode.Created, again.status, again.bodyAsText())
         val reuploaded = studioJson.decodeFromString<Asset>(again.bodyAsText())
         val generated = app.assets.create(
-            AssetDraft("Generated from a stand-in", AssetKind.HERO, c.brandId, fileName = "generated.png"), inspectImage(pngBytes(64, 64, 0x225588)),
-            Provenance(origin = AssetOrigin.GENERATED, derivedFrom = listOf(stand.id), provider = "gemini", createdAt = nowIso()),
+            AssetDraft("Generated from a stand-in", AssetKind.HERO, c.brandId, fileName = "generated.png"),
+            inspectImage(pngBytes(64, 64, 0x225588)),
+            Provenance(
+                origin = AssetOrigin.GENERATED,
+                derivedFrom = listOf(stand.id),
+                provider = "gemini",
+                createdAt = nowIso()
+            )
         )
         // And two that are ordinary: another picture, and a duplicate of it.
-        val ordinary = studioJson.decodeFromString<Asset>(client.upload(pngBytes(48, 48, 0xAA5522), "plain.png", uploadMeta(brandId = c.brandId)).bodyAsText())
-        val ordinaryCopy = studioJson.decodeFromString<Asset>(client.post("/api/assets/${ordinary.id}/duplicate").bodyAsText())
+        val ordinary = studioJson.decodeFromString<Asset>(
+            client.upload(pngBytes(48, 48, 0xAA5522), "plain.png", uploadMeta(brandId = c.brandId)).bodyAsText()
+        )
+        val ordinaryCopy = studioJson.decodeFromString<Asset>(
+            client.post("/api/assets/${ordinary.id}/duplicate").bodyAsText()
+        )
 
         for ((name, asset) in listOf("a duplicate" to duplicate, "the same bytes uploaded again" to reuploaded, "a picture generated from it" to generated)) {
             assertTrue(app.assets.get(asset.id)!!.provenance.placeholder, "$name is flagged")
@@ -74,9 +94,17 @@ class StandInFlagTest {
             val path = "/api/campaigns/$summer/documents/$product/social-square/en"
             val review = client.postJson("$path/review", "{}").bodyAsText().obj()
             val outcomes = review.getValue("outcomes").jsonArray.map { it.jsonObject }
-            assertEquals("blocking", outcomes.single { it.str("check") == "placeholder_image" }.str("status"), "$name: blocking in review")
+            assertEquals(
+                "blocking",
+                outcomes.single { it.str("check") == "placeholder_image" }.str("status"),
+                "$name: blocking in review"
+            )
             val revision = app.documents.revision(summer, key)!!
-            assertError(client.postJson("$path/approval", "{\"revision\":$revision}"), HttpStatusCode.Conflict, "blocking_issues")
+            assertError(
+                client.postJson("$path/approval", "{\"revision\":$revision}"),
+                HttpStatusCode.Conflict,
+                "blocking_issues"
+            )
         }
         for ((name, asset) in listOf("an ordinary upload" to ordinary, "a duplicate of an ordinary picture" to ordinaryCopy)) {
             assertFalse(app.assets.get(asset.id)!!.provenance.placeholder, "$name is not flagged")

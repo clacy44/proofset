@@ -25,7 +25,11 @@ class SystemConceptsTest {
     fun `with no systems the output is the plain concepts, whatever the kind, the round and the count`() {
         for (kind in kinds) for (round in 0..5) for (count in 1..3) {
             val plain = conceptsFor(count, kind, tokens, round)
-            assertEquals(plain, conceptsFor(count, kind, tokens, round, TypeSet.entries, emptyList()), "$kind $round $count")
+            assertEquals(
+                plain,
+                conceptsFor(count, kind, tokens, round, TypeSet.entries, emptyList()),
+                "$kind $round $count"
+            )
             assertTrue(plain.all { it.system == null }, "$kind $round $count")
         }
     }
@@ -59,14 +63,19 @@ class SystemConceptsTest {
     fun `the diagonal candidate alternates between the two diagonal systems from one request to the next`() {
         for (kind in listOf(PictureKind.SCENE, PictureKind.PRODUCT)) for (count in 1..3) {
             // The rounds whose candidates hold the diagonal family.
-            val systems = (0..11).flatMap { round -> withSystems(count, kind, round).filter { it.family == PlanType.DIAGONAL }.map { it.system } }
+            val systems = (0..11).flatMap { round -> withSystems(count, kind, round)
+                .filter { it.family == PlanType.DIAGONAL }
+                .map { it.system } }
             assertTrue(systems.size >= 3, "$kind $count: the diagonal comes round more than once")
             assertEquals("red-geometric", systems.first(), "$kind $count: the first diagonal candidate has the first system")
             systems.zipWithNext().forEach { (a, b) -> assertTrue(a != b && a != null && b != null, "$kind $count: $systems") }
         }
-        // A pack shot and a campaign with no photograph are offered the script system only, so it is the one every time.
+        // A pack shot and a campaign with no photograph are offered the script system only, so it is the one every
+        // time.
         for (kind in listOf(PictureKind.PACK_SHOT, null)) {
-            val systems = (0..11).flatMap { round -> withSystems(3, kind, round).filter { it.family == PlanType.DIAGONAL }.map { it.system } }
+            val systems = (0..11).flatMap { round -> withSystems(3, kind, round)
+                .filter { it.family == PlanType.DIAGONAL }
+                .map { it.system } }
             assertTrue(systems.isNotEmpty() && systems.all { it == "flash-script" }, "$kind: $systems")
         }
     }
@@ -79,8 +88,12 @@ class SystemConceptsTest {
             val one = withSystems(count, kind, round, systemSpecs.take(1)).mapNotNull { it.system }
             assertTrue(one.size <= 1, "$kind $round $count with one system on file: $one")
         }
-        // The positive control: a request of eight candidates holds the diagonal family twice, and both systems are carried.
-        assertEquals(listOf("tinted-field", "red-geometric", "calm-round", "flash-script"), withSystems(8, PictureKind.SCENE, 0).mapNotNull { it.system })
+        // The positive control: a request of eight candidates holds the diagonal family twice, and both systems are
+        // carried.
+        assertEquals(
+            listOf("tinted-field", "red-geometric", "calm-round", "flash-script"),
+            withSystems(8, PictureKind.SCENE, 0).mapNotNull { it.system }
+        )
     }
 
     @Test
@@ -88,22 +101,29 @@ class SystemConceptsTest {
         for (kind in listOf(PictureKind.SCENE, PictureKind.PACK_SHOT)) {
             val systems = withSystems(8, kind, 0, cutOut = false).mapNotNull { it.system }
             assertEquals(listOf("flash-script"), systems.distinct(), "$kind from one uncut photograph")
-            assertEquals(withSystems(8, kind, 0, cutOut = false), conceptsFor(8, kind, tokens, 0, TypeSet.entries, systemSpecs), "$kind: the default is one uncut photograph, which the facts of a plain photograph say")
+            assertEquals(
+                withSystems(8, kind, 0, cutOut = false),
+                conceptsFor(8, kind, tokens, 0, TypeSet.entries, systemSpecs),
+                "$kind: the default is one uncut photograph, which the facts of a plain photograph say"
+            )
         }
         assertEquals(
-            withSystems(8, PictureKind.PRODUCT, 0, cutOut = true), conceptsFor(8, PictureKind.PRODUCT, tokens, 0, TypeSet.entries, systemSpecs),
-            "the picture facts of a product on its own backdrop say it is a cut-out",
+            withSystems(8, PictureKind.PRODUCT, 0, cutOut = true),
+            conceptsFor(8, PictureKind.PRODUCT, tokens, 0, TypeSet.entries, systemSpecs),
+            "the picture facts of a product on its own backdrop say it is a cut-out"
         )
     }
 
     @Test
     fun `a system can sit on the first candidate`() {
-        // A product on its own backdrop takes arch, diagonal, orbit, fullbleed: in the second request of one candidate the first (and only) candidate is the diagonal.
+        // A product on its own backdrop takes arch, diagonal, orbit, fullbleed: in the second request of one candidate
+        // the first (and only) candidate is the diagonal.
         val first = withSystems(1, PictureKind.PRODUCT, 1).single()
         assertEquals(PlanType.DIAGONAL, first.family)
         assertNotNull(first.system)
         assertEquals("Layout 1 is the ${first.system} system on a diagonal design with the words on ${first.wordsOn.name.lowercase()}.", first.startedSentence(1))
-        // And a scene, whose first family is the full-bleed, has the tinted system on its first and the red one on its second.
+        // And a scene, whose first family is the full-bleed, has the tinted system on its first and the red one on its
+        // second.
         assertEquals("tinted-field", withSystems(3, PictureKind.SCENE, 0)[0].system)
         assertEquals("red-geometric", withSystems(3, PictureKind.SCENE, 0)[1].system)
         // A pack shot's first candidate is the arch, which no system holds.

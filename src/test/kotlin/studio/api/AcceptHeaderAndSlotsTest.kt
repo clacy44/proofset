@@ -45,13 +45,20 @@ class AcceptHeaderAndSlotsTest {
         val view = client.builtSquare()
         val broken = view.document().layer("headline").withText("color", "not-a-colour")
         val body = buildJsonObject {
-            put("locale", "es-MX"); put("artboard", view.document().getValue("artboard")); put("layer", broken); put("scale", 1.0)
+            put("locale", "es-MX"); put("artboard", view.document().getValue("artboard")); put("layer", broken); put(
+                "scale",
+                1.0
+            )
         }.toString()
         for (accept in listOf("image/png", "image/*", "text/html", "application/json")) {
             val response = client.post("/api/campaigns/$GOLDEN/render/layer") {
                 contentType(ContentType.Application.Json); header(HttpHeaders.Accept, accept); setBody(body)
             }
-            assertEquals(HttpStatusCode.UnprocessableEntity, response.status, "Accept $accept: ${response.bodyAsText()}")
+            assertEquals(
+                HttpStatusCode.UnprocessableEntity,
+                response.status,
+                "Accept $accept: ${response.bodyAsText()}"
+            )
             assertTrue(response.headers[HttpHeaders.ContentType]!!.startsWith("application/json"), "Accept $accept")
             assertEquals("invalid", response.bodyAsText().obj().getValue("error").let { (it as kotlinx.serialization.json.JsonObject).str("code") })
         }
@@ -59,7 +66,10 @@ class AcceptHeaderAndSlotsTest {
         for (path in listOf("/api/campaigns/no-such/matrix", "/api/campaigns/NOT_A_SLUG/matrix", "/api/nothing-here", "$SQUARE_ES_PATH/nope/render.png")) {
             val response = client.get(path) { header(HttpHeaders.Accept, "image/png") }
             assertTrue(response.status.value in 400..499, "$path: ${response.status}")
-            assertTrue(response.headers[HttpHeaders.ContentType]!!.startsWith("application/json"), "$path answered ${response.headers[HttpHeaders.ContentType]}")
+            assertTrue(
+                response.headers[HttpHeaders.ContentType]!!.startsWith("application/json"),
+                "$path answered ${response.headers[HttpHeaders.ContentType]}"
+            )
             assertNotNull(response.bodyAsText().obj()["error"])
         }
     }
@@ -79,7 +89,11 @@ class AcceptHeaderAndSlotsTest {
         assertNotNull(saved.layerOrNull("subheadline"))
         assertEquals(emptyList(), saved.strings("removedSlots"))
         // A slot that is still missing stays removed.
-        val again = client.save(SQUARE_ES_PATH, back.bodyAsText().obj(), saved.withLayers(saved.layers().filter { it.str("id") != "cta" })).bodyAsText().obj()
+        val again = client.save(
+            SQUARE_ES_PATH,
+            back.bodyAsText().obj(),
+            saved.withLayers(saved.layers().filter { it.str("id") != "cta" })
+        ).bodyAsText().obj()
         assertEquals(listOf("cta"), again.document().strings("removedSlots"))
         assertNull(again.document().layerOrNull("cta"))
     }

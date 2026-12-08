@@ -33,9 +33,10 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * The fill rail in the designer (PlanFill.kt, LayoutDesign.kt): an answer is filled before its pictures are judged and the shapes it filled are told as mends, a fill that adds a fault
- * is not kept, and a shape that still leaves more than 30 percent of its grid in no area is refused with a sentence that says which rows are empty. Every answer is the recorded good arch;
- * no model is asked.
+ * The fill rail in the designer (PlanFill.kt, LayoutDesign.kt): an answer is filled before its pictures are judged and
+ * the shapes it filled are told as mends, a fill that adds a fault is not kept, and a shape that still leaves more than
+ * 30 percent of its grid in no area is refused with a sentence that says which rows are empty. Every answer is the
+ * recorded good arch; no model is asked.
  */
 @Tag("slow")
 class LayoutFillTest {
@@ -59,13 +60,25 @@ class LayoutFillTest {
         assertTrue(job.events("layoutRefused").isEmpty(), job.events("layoutRefused").map { it.problems() }.toString())
         val mended = job.events("layoutMended").single()
         val mends = mended.data!!.getValue("mends").jsonArray.map { it.jsonObject }
-        assertTrue(mends.isNotEmpty() && mends.all { it.getValue("kind").jsonPrimitive.content == "fill" }, mends.toString())
-        assertTrue(mends.all { it.getValue("sentence").jsonPrimitive.content.startsWith(it.getValue("shape").jsonPrimitive.content + ": the studio filled the free room") }, mends.toString())
+        assertTrue(
+            mends.isNotEmpty() && mends.all { it.getValue("kind").jsonPrimitive.content == "fill" },
+            mends.toString()
+        )
+        assertTrue(
+            mends.all { it
+                .getValue("sentence")
+                .jsonPrimitive.content
+                .startsWith(it.getValue("shape").jsonPrimitive.content + ": the studio filled the free room") },
+            mends.toString()
+        )
         val stored = storedPlan(app, job)
         assertEquals(emptyList(), checkPlan(stored))
         val before = goodArch.layouts.tall
         val after = stored.layouts.tall
-        assertTrue(checkNotNull(after.picture).area.visibleCells() > checkNotNull(before.picture).area.visibleCells(), "the tall window grew")
+        assertTrue(
+            checkNotNull(after.picture).area.visibleCells() > checkNotNull(before.picture).area.visibleCells(),
+            "the tall window grew"
+        )
     }
 
     @Test
@@ -91,14 +104,21 @@ class LayoutFillTest {
     fun `a small headline is a picture fault, refused with its sentence, and the repair carries the sentence`() = testApplication {
         val scripted = ScriptedGemini { _, _, _ -> modelReply(encodePlan(goodArch)) }
         val app = layoutApp(dir, scripted)
-        app.layoutDesign.corrections = Corrections(fill = noFill, airy = noAiry, smallHeadline = { _, _ -> listOf(smallSentence) })
+        app.layoutDesign.corrections = Corrections(
+            fill = noFill,
+            airy = noAiry,
+            smallHeadline = { _, _ -> listOf(smallSentence) }
+        )
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)
         val first = job.events("layoutRefused").first()
         assertEquals("picture", first.data!!.getValue("stage").jsonPrimitive.content)
         assertEquals(listOf(smallSentence), first.problems().filter { "the headline is set at" in it })
-        assertTrue(scripted.inputs.drop(1).all { isRepair(it) && smallSentence in it }, "every repair carries the sentence")
+        assertTrue(
+            scripted.inputs.drop(1).all { isRepair(it) && smallSentence in it },
+            "every repair carries the sentence"
+        )
     }
 
     @Test
@@ -128,13 +148,19 @@ class LayoutFillTest {
     fun `a fill that adds a fault the answer did not have is not kept, and the answer is judged as the model wrote it`() = testApplication {
         val scripted = ScriptedGemini { _, _, _ -> modelReply(encodePlan(goodArch)) }
         val app = layoutApp(dir, scripted)
-        // A fill that draws the tall window (the half-page, since the story is a square size) smaller than the size floor lets, which is a fault of the picture rules that the answer did not have.
+        // A fill that draws the tall window (the half-page, since the story is a square size) smaller than the size
+        // floor lets, which is a fault of the picture rules that the answer did not have.
         val shrinking: (AcceptedPlan, WordsMeter?) -> FilledPlan = { accepted, _ ->
             val layout = accepted.plan.layouts.tall
             val picture = checkNotNull(layout.picture)
             val smaller = picture.copy(area = Area(4, 9, 3, 2))
             val plan = accepted.plan.copy(layouts = accepted.plan.layouts.copy(tall = layout.copy(picture = smaller)))
-            FilledPlan(acceptedOrNull(plan, accepted) ?: accepted, listOf(AspectClass.TALL), listOf(Mend(AspectClass.TALL, MendKind.FILL, "tall: the studio filled the free room.")), emptyList())
+            FilledPlan(
+                acceptedOrNull(plan, accepted) ?: accepted,
+                listOf(AspectClass.TALL),
+                listOf(Mend(AspectClass.TALL, MendKind.FILL, "tall: the studio filled the free room.")),
+                emptyList()
+            )
         }
         app.layoutDesign.corrections = Corrections(fill = shrinking, airy = noAiry, smallHeadline = noSmallHeadline)
         application { studioModule(app) }

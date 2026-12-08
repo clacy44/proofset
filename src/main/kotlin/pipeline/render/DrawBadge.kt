@@ -30,7 +30,10 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
     val d = min(box.width, box.height)
     fun centred(w: Double, h: Double) = Box(cx - w / 2, cy - h / 2, w, h)
     return when (shape) {
-        BadgeShape.CIRCLE -> BadgeGeometry(Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d), centred(d / sqrt(2.0) * 0.96, d / sqrt(2.0) * 0.96))
+        BadgeShape.CIRCLE -> BadgeGeometry(
+            Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d),
+            centred(d / sqrt(2.0) * 0.96, d / sqrt(2.0) * 0.96)
+        )
         BadgeShape.BURST -> {
             val outer = d / 2
             val corners = (0 until BURST_POINTS * 2).map { i ->
@@ -38,11 +41,14 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
                 val angle = -PI / 2 + i * PI / BURST_POINTS
                 Point2D.Double(cx + radius * cos(angle), cy + radius * sin(angle))
             }
-            BadgeGeometry(polygon(corners), centred(outer * BURST_DEPTH * sqrt(2.0) * 0.96, outer * BURST_DEPTH * sqrt(2.0) * 0.96))
+            BadgeGeometry(
+                polygon(corners),
+                centred(outer * BURST_DEPTH * sqrt(2.0) * 0.96, outer * BURST_DEPTH * sqrt(2.0) * 0.96)
+            )
         }
         BadgeShape.PILL -> BadgeGeometry(
             RoundRectangle2D.Double(box.x, box.y, box.width, box.height, box.height, box.height),
-            centred(max(1.0, box.width - 0.55 * box.height), box.height * 0.62),
+            centred(max(1.0, box.width - 0.55 * box.height), box.height * 0.62)
         )
         BadgeShape.RIBBON -> {
             // A banner with a swallowtail notch at each end.
@@ -50,7 +56,7 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
             val corners = listOf(
                 Point2D.Double(box.x, box.y), Point2D.Double(box.x + box.width, box.y),
                 Point2D.Double(box.x + box.width - notch, cy), Point2D.Double(box.x + box.width, box.y + box.height),
-                Point2D.Double(box.x, box.y + box.height), Point2D.Double(box.x + notch, cy),
+                Point2D.Double(box.x, box.y + box.height), Point2D.Double(box.x + notch, cy)
             )
             BadgeGeometry(polygon(corners), centred(max(1.0, box.width - 2.4 * notch), box.height * 0.62))
         }
@@ -95,8 +101,8 @@ internal fun planBadge(layer: BadgeLayer, ctx: RenderContext): LayerPlan {
             lineWidths = laid.map { it.width },
             overflow = !fits(size),
             missingGlyphs = lines.any { font.canDisplayUpTo(it) != -1 },
-            fontFallback = resolved.fallback,
-        ),
+            fontFallback = resolved.fallback
+        )
     )
     return LayerPlan(metrics, null) { g, _ ->
         g.paint = fill

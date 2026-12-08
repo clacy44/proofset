@@ -54,13 +54,16 @@ private class Plan(
 )
 
 /**
- * G.4: writes the creatives of a campaign as image files and a ZIP. Each is drawn from its saved revision at scale 1 (no layer is added,
- * and nothing is drawn onto the ad besides its layers), named as in [io.github.clacy44.creative.studio.run.exportFileName], and recorded
- * with the review of exactly that revision (or "not reviewed"), its approval and its hero's provenance. The work is a job (kind EXPORT) on
- * the runner: [start] checks the request and answers at once; the job emits one event per creative and ends with the exportId.
+ * G.4: writes the creatives of a campaign as image files and a ZIP. Each is drawn from its saved revision at scale 1
+ * (no layer is added, and nothing is drawn onto the ad besides its layers), named as in
+ * [io.github.clacy44.creative.studio.run.exportFileName], and recorded with the review of exactly that revision (or
+ * "not reviewed"), its approval and its hero's provenance. The work is a job (kind EXPORT) on the runner: [start]
+ * checks the request and answers at once; the job emits one event per creative and ends with the exportId.
  *
- * Files go into exports/<exportId>/<productId>/<ratio folder>/ (see [io.github.clacy44.creative.studio.run.exportRelativePath]), then the ZIP (written under a temporary name and renamed), then manifest.json, and export.json
- * last, so the record that lists an export exists only when the export is whole. A cancelled or failed export removes its folder.
+ * Files go into exports/<exportId>/<productId>/<ratio folder>/ (see
+ * [io.github.clacy44.creative.studio.run.exportRelativePath]), then the ZIP (written under a temporary name and
+ * renamed), then manifest.json, and export.json last, so the record that lists an export exists only when the export is
+ * whole. A cancelled or failed export removes its folder.
  */
 class Exporter(private val app: StudioApp) {
     /** Checks [request] (a 400 saying what is wrong) and queues the job; the returned job is QUEUED. */
@@ -78,11 +81,14 @@ class Exporter(private val app: StudioApp) {
         val existing = app.documents.keys(c.id)
         return when (request.selection) {
             ExportSelection.ALL -> {
-                if (existing.isEmpty()) throw badRequest("This campaign has no creatives to export yet. Create the creatives first.")
+                if (existing.isEmpty()) throw badRequest(
+                    "This campaign has no creatives to export yet. Create the creatives first."
+                )
                 Plan(existing, emptyList())
             }
             ExportSelection.APPROVED -> {
-                // A first look, to refuse a request with nothing to export; each creative is checked again, under the campaign lock, when it is written.
+                // A first look, to refuse a request with nothing to export; each creative is checked again, under the
+                // campaign lock, when it is written.
                 val approvals = app.reviews.approvals(c.id)
                 val brandStamp = brandStampOf(app.brands, c.brandId)
                 val approved = existing.filter { key -> approvals[key.toString()].countsFor(creativeState(app.documents, c.id, key, brandStamp)) }
@@ -96,7 +102,11 @@ class Exporter(private val app: StudioApp) {
                 if (asked.isEmpty()) throw badRequest("The selection \"keys\" needs at least one creative in \"keys\".")
                 if (asked.size > MAX_KEYS) throw badRequest("An export names at most $MAX_KEYS creatives.")
                 val parsed = asked.map { text ->
-                    app.askedKey(c, text, "\"${text.take(80)}\" is not a creative key; a key is productId/formatId/locale.")
+                    app.askedKey(
+                        c,
+                        text,
+                        "\"${text.take(80)}\" is not a creative key; a key is productId/formatId/locale."
+                    )
                 }.distinct()
                 val have = parsed.filter { it in existing }
                 if (have.isEmpty()) throw badRequest("None of the creatives you chose exists in this campaign, so there is nothing to export.")
@@ -105,7 +115,10 @@ class Exporter(private val app: StudioApp) {
         }
     }
 
-    private fun selectionName(s: ExportSelection) = studioJson.encodeToJsonElement(ExportSelection.serializer(), s).toString().trim('"')
+    private fun selectionName(s: ExportSelection) = studioJson
+        .encodeToJsonElement(ExportSelection.serializer(), s)
+        .toString()
+        .trim('"')
 
     private suspend fun run(ctx: JobContext, campaignId: String, request: ExportRequest, plan: Plan): JsonObject {
         val c = app.campaigns.require(campaignId)
@@ -122,7 +135,8 @@ class Exporter(private val app: StudioApp) {
             ctx.emit("stageStarted", "Exporting ${plan.keys.size} creative" + (if (plan.keys.size == 1) "" else "s") + ".", "export")
             for ((index, key) in plan.keys.withIndex()) {
                 ctx.ensureActive()
-                // The document, its review and its approval are read together, under the campaign lock; the drawing is not.
+                // The document, its review and its approval are read together, under the campaign lock; the drawing is
+                // not.
                 val snapshot = app.workspace.withCampaignLock(campaignId) { snapshotOf(c, key) }
                 beforeDrawing(key)
                 val outcome = withContext(Dispatchers.Default) { exportOne(c, key, jpeg, request.selection, snapshot, dir, uploads) }
@@ -132,24 +146,39 @@ class Exporter(private val app: StudioApp) {
                         ctx.emit(
                             "creativeDone", "Exported $key.", "export",
                             buildJsonObject {
-                                put("key", key.toString()); put("file", outcome.item.file); put("revision", outcome.item.revision)
+                                put("key", key.toString()); put("file", outcome.item.file); put(
+                                    "revision",
+                                    outcome.item.revision
+                                )
                                 put("bytes", outcome.item.bytes); put("index", index + 1); put("total", plan.keys.size)
-                            },
+                            }
                         )
                     }
                     is NotWritten -> {
                         skipped += ExportSkipped(key.toString(), outcome.reason)
-                        ctx.emit("creativeFailed", "$key was not exported: ${outcome.reason}", "export", buildJsonObject { put("key", key.toString()); put("reason", outcome.reason) })
+                        ctx.emit(
+                            "creativeFailed",
+                            "$key was not exported: ${outcome.reason}",
+                            "export",
+                            buildJsonObject { put("key", key.toString()); put("reason", outcome.reason) }
+                        )
                     }
                 }
             }
-            if (items.isEmpty()) throw JobFailure("None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" })
+            if (items.isEmpty()) throw JobFailure(
+                "None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" }
+            )
             ctx.ensureActive()
             ctx.emit("stageStarted", "Packing the ZIP.", "package")
             val zipName = "$campaignId-$id.zip"
             val record = ExportRecord(
-                id, campaignId, nowIso(), request.format,
-                items.map { ExportItem(it.key, it.file, it.revision, it.worst, it.approved, it.bytes) }, zipName, skipped,
+                id,
+                campaignId,
+                nowIso(),
+                request.format,
+                items.map { ExportItem(it.key, it.file, it.revision, it.worst, it.approved, it.bytes) },
+                zipName,
+                skipped
             )
             val manifest = ExportManifest(id, campaignId, record.createdAt, request.format, items, zipName, skipped)
             withContext(Dispatchers.IO) {
@@ -176,26 +205,39 @@ class Exporter(private val app: StudioApp) {
     private class Written(val item: ManifestItem) : Outcome
     private class NotWritten(val reason: String) : Outcome
 
-    /** What one creative is, read together: its saved document, what it is now, and the review and approval stored for it. */
+    /**
+     * What one creative is, read together: its saved document, what it is now, and the review and approval stored for
+     * it.
+     */
     private class Snapshot(
         val doc: CreativeDocument?,
         val state: CreativeState?,
         val approval: Approval?,
         val review: ReviewResult?,
         /** The brand kit as drawn with, taken once: the seal in [state] and the picture both use this one revision. */
-        val brand: BrandRender?,
+        val brand: BrandRender?
     )
 
     private fun snapshotOf(c: Campaign, key: DocKey): Snapshot {
         val stamped = app.documentService.readStamped(c.id, key) ?: return Snapshot(null, null, null, null, null)
-        // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below uses this same
+        // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
+        // uses this same
         // object, so a brand kit saved after this point (it takes a different lock) cannot make a picture that the approval does not cover.
         val brand = try { app.renderContexts.forBrand(c.brandId) } catch (e: ApiException) { return Snapshot(stamped.first, null, null, null, null) }
         val state = CreativeState(stamped.first.revision, stamped.second.sha256, brand.stamp)
-        return Snapshot(stamped.first, state, app.reviews.approvals(c.id)[key.toString()], app.reviews.readReview(c.id, key), brand)
+        return Snapshot(
+            stamped.first,
+            state,
+            app.reviews.approvals(c.id)[key.toString()],
+            app.reviews.readReview(c.id, key),
+            brand
+        )
     }
 
-    /** Called after a creative has been read and judged and before it is drawn; tests use it to change the brand kit at that moment. */
+    /**
+     * Called after a creative has been read and judged and before it is drawn; tests use it to change the brand kit at
+     * that moment.
+     */
     internal var beforeDrawing: (DocKey) -> Unit = {}
 
     /** Draws the snapshot's document and writes the file; the reason in plain words when it cannot be done. */
@@ -212,7 +254,9 @@ class Exporter(private val app: StudioApp) {
         val brand = snapshot.brand ?: return NotWritten("Its brand kit cannot be used to draw.")
         val approved = snapshot.approval.countsFor(snapshot.state)
         if (selection == ExportSelection.APPROVED && !approved) {
-            return NotWritten("It was changed after it was approved, or its brand kit was, so its approval no longer counts.")
+            return NotWritten(
+                "It was changed after it was approved, or its brand kit was, so its approval no longer counts."
+            )
         }
         val (name, bytes) = try {
             app.renderService.exportCreative(c, key, doc, jpeg, brand)
@@ -227,8 +271,8 @@ class Exporter(private val app: StudioApp) {
                 key = key.toString(), file = path, revision = doc.revision, worst = review?.worst ?: Status.NOT_CHECKED,
                 approved = approved, bytes = bytes.size.toLong(),
                 review = if (review != null) "reviewed" else "not reviewed", reviewedAt = review?.reviewedAt, outcomes = review?.outcomes,
-                hero = heroOf(doc), brandRevision = brand.seal, brandInstance = brand.meta.instance,
-            ),
+                hero = heroOf(doc), brandRevision = brand.seal, brandInstance = brand.meta.instance
+            )
         )
     }
 
@@ -239,7 +283,10 @@ class Exporter(private val app: StudioApp) {
         return ManifestHero(asset.id, asset.name, asset.file.sha256, asset.provenance)
     }
 
-    /** exports/<id>/<zipName> holding [files] (relative paths, kept as the tree they are) and manifest.json at its root, written under a temporary name first. */
+    /**
+     * exports/<id>/<zipName> holding [files] (relative paths, kept as the tree they are) and manifest.json at its root,
+     * written under a temporary name first.
+     */
     private fun zip(dir: Path, zipName: String, files: List<String>, ctx: JobContext) {
         val part = dir.resolve("$zipName.part")
         ZipOutputStream(Files.newOutputStream(part)).use { zip ->

@@ -16,8 +16,8 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * On Windows a replace of a file is refused while another handle is open on it (a read in flight, or another replace). replaceFile is the
- * one owner of replacing a file, and it waits that out for a short, bounded time.
+ * On Windows a replace of a file is refused while another handle is open on it (a read in flight, or another replace).
+ * replaceFile is the one owner of replacing a file, and it waits that out for a short, bounded time.
  */
 class ReplaceFileTest {
     @TempDir
@@ -69,8 +69,9 @@ class ReplaceFileTest {
 
     @Test
     fun `a hundred replaces against readers that are always reading all succeed, and every read sees a whole file`() {
-        // What is checked here is that no read is ever torn and that every replace lands in the end, not how long the product waits.
-        // Three readers that never stop keep a handle open nearly all the time, and on a loaded machine one replace was seen refused
+        // What is checked here is that no read is ever torn and that every replace lands in the end, not how long the
+        // product waits. Three readers that never stop keep a handle open nearly all the time, and on a loaded machine
+        // one replace was seen refused
         // for 2.8 s. So this test is patient for far longer than the product is; the product's own patience has its two tests above.
         Files.writeString(target, "{\"n\":0}")
         val stop = AtomicBoolean(false)

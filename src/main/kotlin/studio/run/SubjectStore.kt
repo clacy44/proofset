@@ -29,9 +29,9 @@ private const val FOUND = "found"
 private const val NOT_FOUND = "notFound"
 
 /**
- * What a stored answer holds, and nothing else: [outcome] is "found" or "notFound"; [box] is the provider's box_2d ([ymin, xmin, ymax, xmax],
- * integers in thousandths) and only when found; [provider] and [model] name who answered; [date] is when, as an ISO instant. Never the
- * photograph's bytes, a Base64 text, an asset id or a path.
+ * What a stored answer holds, and nothing else: [outcome] is "found" or "notFound"; [box] is the provider's box_2d
+ * ([ymin, xmin, ymax, xmax], integers in thousandths) and only when found; [provider] and [model] name who answered;
+ * [date] is when, as an ISO instant. Never the photograph's bytes, a Base64 text, an asset id or a path.
  */
 @Serializable
 data class StoredSubject(
@@ -42,24 +42,36 @@ data class StoredSubject(
     val date: String
 )
 
-/** The SHA-256 of [bytes], in lower-case hex: the name of a photograph's answer, so that the same bytes are never asked about twice. */
+/**
+ * The SHA-256 of [bytes], in lower-case hex: the name of a photograph's answer, so that the same bytes are never asked
+ * about twice.
+ */
 fun photographDigest(bytes: ByteArray): String = sha256Hex(bytes)
 
 /**
- * workspace/layouts/subjects/<sha-256 of the photograph's bytes>.json, one small file per photograph: where the model found the product, or that
- * it did not (see [StoredSubject]). Only a well-formed answer is stored: [SubjectFound] and [SubjectNotFound]; any other result is not, so the
- * next production asks again. A file that is missing, too large, unreadable, not exactly the shape of [StoredSubject], or whose box fails the
- * checks of a located box is a miss, never an exception. The layouts folder's own listing ignores the sub-folder.
+ * workspace/layouts/subjects/<sha-256 of the photograph's bytes>.json, one small file per photograph: where the model
+ * found the product, or that it did not (see [StoredSubject]). Only a well-formed answer is stored: [SubjectFound] and
+ * [SubjectNotFound]; any other result is not, so the next production asks again. A file that is missing, too large,
+ * unreadable, not exactly the shape of [StoredSubject], or whose box fails the checks of a located box is a miss, never
+ * an exception. The layouts folder's own listing ignores the sub-folder.
  */
 class SubjectStore(private val ws: Workspace) {
     private val locks = ConcurrentHashMap<String, Mutex>()
 
-    /** Runs [block] with the lock of the photograph whose [photographDigest] is [digest] held, so that jobs that hold the same photograph ask and store in turn. */
-    suspend fun <T> locked(digest: String, block: suspend () -> T): T = locks.computeIfAbsent(digest) { Mutex() }.withLock { block() }
+    /**
+     * Runs [block] with the lock of the photograph whose [photographDigest] is [digest] held, so that jobs that hold
+     * the same photograph ask and store in turn.
+     */
+    suspend fun <T> locked(digest: String, block: suspend () -> T): T = locks
+        .computeIfAbsent(digest) { Mutex() }
+        .withLock { block() }
 
     private fun file(photograph: ByteArray) = ws.resolve("layouts", "subjects", photographDigest(photograph) + ".json")
 
-    /** The stored answer for exactly these bytes ([SubjectFound] or [SubjectNotFound], with no call record), or null on a miss. */
+    /**
+     * The stored answer for exactly these bytes ([SubjectFound] or [SubjectNotFound], with no call record), or null on
+     * a miss.
+     */
     fun read(photograph: ByteArray): SubjectLocation? {
         val stored = try {
             val path = file(photograph)
@@ -76,16 +88,30 @@ class SubjectStore(private val ws: Workspace) {
         }
         return when (stored.outcome) {
             NOT_FOUND -> if (stored.box == null) SubjectNotFound() else null
-            FOUND -> stored.box?.takeIf { it.size == 4 }?.map { wholeNumber(it) }?.takeIf { numbers -> numbers.all { it != null } }?.filterNotNull()
-                ?.let { (ymin, xmin, ymax, xmax) -> subjectBoxOf(ymin, xmin, ymax, xmax) }?.let { SubjectFound(it) }
+            FOUND -> stored.box
+                ?.takeIf { it.size == 4 }
+                ?.map { wholeNumber(it) }
+                ?.takeIf { numbers -> numbers.all { it != null } }
+                ?.filterNotNull()
+                ?.let { (ymin, xmin, ymax, xmax) -> subjectBoxOf(ymin, xmin, ymax, xmax) }
+                ?.let { SubjectFound(it) }
             else -> null
         }
     }
 
-    /** Stores [location] for these bytes, answered by [provider] and [model]; true when it was written, false for a result that is not stored or a write that failed. */
+    /**
+     * Stores [location] for these bytes, answered by [provider] and [model]; true when it was written, false for a
+     * result that is not stored or a write that failed.
+     */
     fun write(photograph: ByteArray, location: SubjectLocation, provider: String, model: String): Boolean {
         val outcome = when (location) {
-            is SubjectFound -> StoredSubject(FOUND, (location.box.thousandths() ?: return false).map { JsonPrimitive(it) }, provider, model, nowIso())
+            is SubjectFound -> StoredSubject(
+                FOUND,
+                (location.box.thousandths() ?: return false).map { JsonPrimitive(it) },
+                provider,
+                model,
+                nowIso()
+            )
             is SubjectNotFound -> StoredSubject(NOT_FOUND, null, provider, model, nowIso())
             else -> return false
         }
@@ -98,7 +124,10 @@ class SubjectStore(private val ws: Workspace) {
     }
 }
 
-/** The box as [ymin, xmin, ymax, xmax] in thousandths, or null when a value is not finite or the box fails the checks of a located box. */
+/**
+ * The box as [ymin, xmin, ymax, xmax] in thousandths, or null when a value is not finite or the box fails the checks of
+ * a located box.
+ */
 private fun Frac.thousandths(): List<Int>? {
     if (!listOf(x, y, w, h).all { it.isFinite() }) return null
     fun at(fraction: Double) = (fraction * SUBJECT_BOX_SCALE).roundToInt()

@@ -14,12 +14,15 @@ import io.github.clacy44.creative.pipeline.template.StackSpec
 import io.github.clacy44.creative.pipeline.template.StrokeSpec
 
 /**
- * The wide and strip shapes of a made design: the family's own layout for the shape, drawn in the colours of the plan's landscape layout, so that the
- * sizes of one design read as one system. The ground [T] is the colour behind the landscape's words (the colour its text area sits on) and [K] is the
- * colour of its button, or the other of primary and accent when that colour is the ground. Everything the family draws on its own ground takes [T];
- * every other shape and outline, the button and the picture's outline take [K]; all words take the text colour of what they sit on. Nothing here moves a box or changes a size, so a layout that fits today still fits.
- * When [T] and [K] are the family's own ground and button colour, [base] itself is returned and the compiled bytes do not change.
- * [devices], when the plan has them for this banner [shape], are added on top of that (see [withDevices]); without them the result is exactly what it always was.
+ * The wide and strip shapes of a made design: the family's own layout for the shape, drawn in the colours of the plan's
+ * landscape layout, so that the sizes of one design read as one system. The ground [T] is the colour behind the
+ * landscape's words (the colour its text area sits on) and [K] is the colour of its button, or the other of primary and
+ * accent when that colour is the ground. Everything the family draws on its own ground takes [T]; every other shape and
+ * outline, the button and the picture's outline take [K]; all words take the text colour of what they sit on. Nothing
+ * here moves a box or changes a size, so a layout that fits today still fits. When [T] and [K] are the family's own
+ * ground and button colour, [base] itself is returned and the compiled bytes do not change. [devices], when the plan
+ * has them for this banner [shape], are added on top of that (see [withDevices]); without them the result is exactly
+ * what it always was.
  */
 internal fun bannerLayout(
     base: ClassLayout,
@@ -42,7 +45,8 @@ internal fun PlanBanners?.devicesOf(shape: AspectClass): BannerDevices? = when (
 /** The family's own banner in the plan's colours: what [bannerLayout] draws when the plan adds no devices. */
 private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout {
     val ground = (underArea("landscape", "text area", landscape, landscape.text.area) as? UnderColour)?.role ?: return base
-    // A button with an area of its own is checked only against what lies under that area (PlanRules.kt:242-246), so its colour may be the ground of the words.
+    // A button with an area of its own is checked only against what lies under that area (PlanRules.kt:242-246), so its
+    // colour may be the ground of the words.
     val button = offGround(landscape.button.color.toRole(), ground)
     val baseGround = roleOf(base.background) ?: return base
     val baseButton = base.stacks.flatMap { it.items }.firstNotNullOfOrNull { it.cta }?.let { roleOf(it.fill) } ?: return base
@@ -58,13 +62,14 @@ private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout
         shapes = base.shapes.map { shape -> shape.recoloured(colour) },
         hero = base.hero?.let { hero -> hero.copy(stroke = hero.stroke?.copy(color = buttonRef)) },
         stacks = base.stacks.map { stack -> stack.copy(items = stack.items.map { it.recoloured(onGround, buttonRef, onButton) }) },
-        badge = base.badge?.let { badge -> badge.recoloured(offGround(landscape.badge?.color?.toRole() ?: button, ground)) },
+        badge = base.badge?.let { badge -> badge.recoloured(offGround(landscape.badge?.color?.toRole() ?: button, ground)) }
     )
 }
 
 /**
- * [drawn], the family's banner in the plan's colours, with the plan's [devices] for the banner of [shape]: the family's own accent decoration (a stripe, a sun and its halo; the
- * shapes of the family's [base] that are not in its ground's colour) taken out when familyDecor is drop, the devices added after what is left, the look of the plan's button
+ * [drawn], the family's banner in the plan's colours, with the plan's [devices] for the banner of [shape]: the family's
+ * own accent decoration (a stripe, a sun and its halo; the shapes of the family's [base] that are not in its ground's
+ * colour) taken out when familyDecor is drop, the devices added after what is left, the look of the plan's button
  * for the landscape ([planCtaLook]) and the badge the devices ask for. No box of the words, the picture or the logo moves. The engine leaves out a device that would meet the
  * copy, the logo, the badge or the product when it builds the banner (LayoutEngine.kt).
  */
@@ -78,7 +83,11 @@ private fun withDevices(
 ): ClassLayout {
     val groundColour = base.background
     val kept = if (devices.familyDecor == FamilyDecor.DROP) {
-        val dropped = base.shapes.withIndex().filter { (_, spec) -> (spec.fill?.color ?: spec.stroke?.color)?.let { it != groundColour } == true }.map { it.index }.toSet()
+        val dropped = base.shapes
+            .withIndex()
+            .filter { (_, spec) -> (spec.fill?.color ?: spec.stroke?.color)?.let { it != groundColour } == true }
+            .map { it.index }
+            .toSet()
         drawn.shapes.filterIndexed { i, _ -> i !in dropped }
     } else {
         drawn.shapes
@@ -95,8 +104,14 @@ private fun withDevices(
         badge = when (devices.badge) {
             BannerBadge.FAMILY -> drawn.badge
             BannerBadge.NONE -> null
-            BannerBadge.PILL -> drawn.badge?.copy(box = BoxSpec("0.745w - 0.9h", "0.66h", "0.9h", "0.3h"), shape = BadgeShape.PILL, maxSize = "0.11h", rotation = 0.0, hug = true)
-        },
+            BannerBadge.PILL -> drawn.badge?.copy(
+                box = BoxSpec("0.745w - 0.9h", "0.66h", "0.9h", "0.3h"),
+                shape = BadgeShape.PILL,
+                maxSize = "0.11h",
+                rotation = 0.0,
+                hug = true
+            )
+        }
     )
 }
 
@@ -112,10 +127,12 @@ private fun offGround(wanted: Role, ground: Role): Role = when {
 
 private fun ShapeSpec.recoloured(colour: (String) -> String) = copy(
     fill = fill?.let { FillSpec(color = it.color?.let(colour), gradient = it.gradient?.let { gradient -> gradient.recoloured(colour) }) },
-    stroke = stroke?.let { StrokeSpec(colour(it.color), it.width) },
+    stroke = stroke?.let { StrokeSpec(colour(it.color), it.width) }
 )
 
-private fun LinearFill.recoloured(colour: (String) -> String) = copy(stops = stops.map { GradientStop(it.offset, colour(it.color), it.opacity) })
+private fun LinearFill.recoloured(colour: (String) -> String) = copy(
+    stops = stops.map { GradientStop(it.offset, colour(it.color), it.opacity) }
+)
 
 private fun ItemSpec.recoloured(onGround: String, buttonRef: String, onButton: String): ItemSpec {
     val button = cta ?: return copy(style = style.copy(color = onGround))
@@ -130,7 +147,10 @@ private fun brandOf(role: Role) = "brand:${role.name.lowercase()}"
 
 private fun roleOf(colour: String): Role? = Role.entries.firstOrNull { brandOf(it) == colour }
 
-/** The colour of text on [role], as the compiler chooses it for a plan's own shapes; null for the secondary colour, which has none. */
+/**
+ * The colour of text on [role], as the compiler chooses it for a plan's own shapes; null for the secondary colour,
+ * which has none.
+ */
 private fun textOn(role: Role): String? = when (role) {
     Role.PRIMARY -> "brand:onPrimary"
     Role.ACCENT -> "brand:onAccent"

@@ -33,9 +33,10 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * A made design that an earlier version of the studio stored, whose plan no longer compiles to the template that was proved: it is proved again by the proof
- * an imported plan gets, against the campaign and brand it was made for, and its file is written again with the new proof; or it is unreadable, with a sentence
- * that says what to do. Every plan is a recorded one, no provider is called.
+ * A made design that an earlier version of the studio stored, whose plan no longer compiles to the template that was
+ * proved: it is proved again by the proof an imported plan gets, against the campaign and brand it was made for, and
+ * its file is written again with the new proof; or it is unreadable, with a sentence that says what to do. Every plan
+ * is a recorded one, no provider is called.
  */
 @Tag("slow")
 class LayoutReproofTest {
@@ -48,7 +49,10 @@ class LayoutReproofTest {
 
     private fun fileOf(app: StudioApp, id: String): Path = app.workspace.root.resolve("layouts/$id.json")
 
-    private fun storedLayout(app: StudioApp, id: String): MadeLayout = studioJson.decodeFromString(MadeLayout.serializer(), Files.readString(fileOf(app, id)))
+    private fun storedLayout(app: StudioApp, id: String): MadeLayout = studioJson.decodeFromString(
+        MadeLayout.serializer(),
+        Files.readString(fileOf(app, id))
+    )
 
     /** A design imported through the library's own path (proved, saved as a candidate) and accepted. */
     private fun importedAndAccepted(app: StudioApp, plan: String = "good-split-window"): String = runBlocking {
@@ -57,8 +61,14 @@ class LayoutReproofTest {
         id
     }
 
-    /** The file of [id] as an earlier version of the studio could have left it: the digest of the proof is [digest] (none for null), and its numbers are old. */
-    /** A recorded digest that is not the one of the template the plan compiles to, so that a file that holds it is proved again; a file with no digest at all never is. */
+    /**
+     * The file of [id] as an earlier version of the studio could have left it: the digest of the proof is [digest]
+     * (none for null), and its numbers are old.
+     */
+    /**
+     * A recorded digest that is not the one of the template the plan compiles to, so that a file that holds it is
+     * proved again; a file with no digest at all never is.
+     */
     private val wrongDigest = "0".repeat(64)
 
     private fun makeStale(app: StudioApp, id: String, digest: String? = wrongDigest) {
@@ -90,7 +100,11 @@ class LayoutReproofTest {
         assertTrue(found is LayoutLookup.Found, found.javaClass.name + (found as? LayoutLookup.Unreadable)?.problem)
         assertEquals(LayoutStatus.ACCEPTED, found.layout.status)
         assertEquals(1, proofs.get())
-        assertEquals(before, storedLayout(app, id), "id, status, provenance, name and plan are as they were, and the proof is the new one")
+        assertEquals(
+            before,
+            storedLayout(app, id),
+            "id, status, provenance, name and plan are as they were, and the proof is the new one"
+        )
 
         val written = Files.getLastModifiedTime(fileOf(app, id))
         val bytes = Files.readAllBytes(fileOf(app, id))
@@ -132,7 +146,11 @@ class LayoutReproofTest {
         assertNotEquals(original, changed)
         val plan = studioJson.parseToJsonElement(changed).jsonObject.getValue("plan").toString()
         val now = (acceptPlan(plan, id) as PlanOk).value.template
-        assertNotEquals(storedLayout(app, id).proof.templateDigest, templateDigest(now), "the changed plan compiles to another template")
+        assertNotEquals(
+            storedLayout(app, id).proof.templateDigest,
+            templateDigest(now),
+            "the changed plan compiles to another template"
+        )
         Files.writeString(file, changed)
         val proofs = countProofs(app.layouts)
 
@@ -150,7 +168,7 @@ class LayoutReproofTest {
         val layout = storedLayout(app, id)
         val withKey = layout.copy(
             plan = JsonObject(layout.plan + ("idea" to JsonPrimitive("Morning light, $FAKE_KEY"))),
-            proof = layout.proof.copy(templateDigest = "0".repeat(64), sizes = tooSmallProofSizes),
+            proof = layout.proof.copy(templateDigest = "0".repeat(64), sizes = tooSmallProofSizes)
         )
         Files.writeString(fileOf(app, id), studioJson.encodeToString(MadeLayout.serializer(), withKey))
         assertTrue(Files.readString(fileOf(app, id)).contains(FAKE_KEY))
@@ -193,7 +211,7 @@ class LayoutReproofTest {
             "describeDesign" to { assertEquals(null, app.describeDesign(campaign.brandId, id)!!.problem) },
             "acceptedTemplates (the catalogue)" to { assertEquals(listOf(id), app.layoutLibrary.acceptedTemplates(campaign.brandId).map { it.id }) },
             "list" to { assertEquals(null, app.layoutLibrary.list(null, null).single().problem) },
-            "campaignDesign" to { assertEquals(null, app.campaignDesign(campaign).current.problem) },
+            "campaignDesign" to { assertEquals(null, app.campaignDesign(campaign).current.problem) }
         )
         for ((name, use) in callers) {
             makeStale(app, id)
@@ -216,7 +234,12 @@ class LayoutReproofTest {
         val found = app.layouts.lookup(id)
         assertTrue(found is LayoutLookup.Unreadable)
         assertEquals(staleLayoutProblem(refusal.problems.first()), found.problem)
-        assertTrue(found.problem.startsWith("the design was made by an earlier version of the studio and no longer passes its checks: "), found.problem)
+        assertTrue(
+            found.problem.startsWith(
+                "the design was made by an earlier version of the studio and no longer passes its checks: "
+            ),
+            found.problem
+        )
         assertTrue(found.problem.endsWith(". Make it again"), found.problem)
         assertEquals(0, proofs.get(), "a plan the rules refuse is not proved")
         assertEquals(broken, Files.readString(fileOf(app, id)), "nothing is written")
@@ -236,7 +259,10 @@ class LayoutReproofTest {
         app.campaigns.write(campaign.copy(brief = campaign.brief.copy(products = emptyList())))
         val unreadable = app.layouts.lookup(id)
         assertTrue(unreadable is LayoutLookup.Unreadable, unreadable.javaClass.name)
-        assertEquals(expectedStale("The creative brief is not complete, so no layout can be made yet"), unreadable.problem)
+        assertEquals(
+            expectedStale("The creative brief is not complete, so no layout can be made yet"),
+            unreadable.problem
+        )
         assertTrue(bytes.contentEquals(Files.readAllBytes(fileOf(app, id))))
 
         // A failing proof, as the store is told of it: the first problem, kept while the file stays as it is.
@@ -245,7 +271,10 @@ class LayoutReproofTest {
         store.reprover = { _, _ -> asked.incrementAndGet(); Reproof.Failed(staleLayoutProblem("Social Square 1080x1080 (square, en, campaign copy): headline: it does not fit")) }
         val failed = store.lookup(id)
         assertTrue(failed is LayoutLookup.Unreadable)
-        assertEquals(expectedStale("Social Square 1080x1080 (square, en, campaign copy): headline: it does not fit"), failed.problem)
+        assertEquals(
+            expectedStale("Social Square 1080x1080 (square, en, campaign copy): headline: it does not fit"),
+            failed.problem
+        )
         store.lookup(id)
         assertEquals(1, asked.get(), "a failure that is the design's is kept while the file is as it is")
         assertTrue(bytes.contentEquals(Files.readAllBytes(fileOf(app, id))))
@@ -279,8 +308,17 @@ class LayoutReproofTest {
         assertEquals(expectedStale("the campaign it was made for no longer exists"), lookup.problem)
 
         val unsafe = "made-unsafe01"
-        Files.writeString(fileOf(app, unsafe), madeLayoutFile(unsafe, "accepted", recordedText("good-split-window"), templateDigest = wrongDigest).replace("migasol-golden-mornings", ".."))
-        assertEquals(expectedStale("the campaign it was made for no longer exists"), (app.layouts.lookup(unsafe) as LayoutLookup.Unreadable).problem)
+        Files.writeString(
+            fileOf(app, unsafe),
+            madeLayoutFile(unsafe, "accepted", recordedText("good-split-window"), templateDigest = wrongDigest).replace(
+                "migasol-golden-mornings",
+                ".."
+            )
+        )
+        assertEquals(
+            expectedStale("the campaign it was made for no longer exists"),
+            (app.layouts.lookup(unsafe) as LayoutLookup.Unreadable).problem
+        )
     }
 
     @Test
@@ -288,7 +326,13 @@ class LayoutReproofTest {
         val app = app()
         val noKit = "made-nokit002"
         Files.createDirectories(fileOf(app, noKit).parent)
-        Files.writeString(fileOf(app, noKit), madeLayoutFile(noKit, "accepted", recordedText("good-split-window"), templateDigest = wrongDigest).replace("\"brandId\":\"migasol\"", "\"brandId\":\"no-such-brand\""))
+        Files.writeString(
+            fileOf(app, noKit),
+            madeLayoutFile(noKit, "accepted", recordedText("good-split-window"), templateDigest = wrongDigest).replace(
+                "\"brandId\":\"migasol\"",
+                "\"brandId\":\"no-such-brand\""
+            )
+        )
         val lookup = app.layouts.lookup(noKit)
         assertTrue(lookup is LayoutLookup.Unreadable)
         assertEquals(expectedStale("the brand kit it was made for no longer exists"), lookup.problem)
@@ -336,7 +380,10 @@ class LayoutReproofTest {
         store.reprover = { layout, accepted ->
             val proof = real(layout, accepted)
             val current = storedLayout(app, id)
-            decided = studioJson.encodeToString(MadeLayout.serializer(), current.copy(status = LayoutStatus.REJECTED, decidedAt = "2026-12-06T00:00:00Z"))
+            decided = studioJson.encodeToString(
+                MadeLayout.serializer(),
+                current.copy(status = LayoutStatus.REJECTED, decidedAt = "2026-12-06T00:00:00Z")
+            )
             Files.writeString(fileOf(app, id), decided)
             proof
         }

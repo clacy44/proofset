@@ -61,7 +61,7 @@ class HeroResolverTest {
         generator: ImageGenerator,
         prompt: String = "a prompt",
         shape: AspectRatio = AspectRatio.SQUARE,
-        withReference: Boolean = false,
+        withReference: Boolean = false
     ) = runBlocking { resolveHero(product, shape, prompt, assets(), generator, withReference) }
 
     private val photo = byteArrayOf(7, 8, 9)
@@ -390,7 +390,7 @@ class HeroResolverTest {
         val json = kotlinx.serialization.json.Json
         assertEquals(
             listOf("supplied", "generatedEarlier", "generatedNow", "placeholder"),
-            HeroSource.entries.map { json.encodeToString(HeroSource.serializer(), it).trim('"') },
+            HeroSource.entries.map { json.encodeToString(HeroSource.serializer(), it).trim('"') }
         )
     }
 

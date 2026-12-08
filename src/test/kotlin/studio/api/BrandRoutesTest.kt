@@ -78,11 +78,16 @@ class BrandRoutesTest {
         textColor: String = "#FFFFFF",
         extra: BrandInput.() -> BrandInput = { this }
     ) =
-        BrandInput(name = name, textColor = textColor, accentColor = "#FF7A1A", imageStyle = "bright light, clean background").extra()
+        BrandInput(
+            name = name,
+            textColor = textColor,
+            accentColor = "#FF7A1A",
+            imageStyle = "bright light, clean background"
+        ).extra()
 
     private fun meta(id: String, primary: String?, name: String = "Newbrand") = BrandKitMeta(
         id = id, name = name, logoAssets = if (primary == null) emptyMap() else mapOf(LogoVariant.PRIMARY to primary),
-        createdAt = "2026-01-01T00:00:00Z", updatedAt = "2026-01-01T00:00:00Z",
+        createdAt = "2026-01-01T00:00:00Z", updatedAt = "2026-01-01T00:00:00Z"
     )
 
     private suspend fun io.ktor.client.HttpClient.uploadLogo(brandId: String): Asset {
@@ -91,7 +96,9 @@ class BrandRoutesTest {
         return studioJson.decodeFromString(response.bodyAsText())
     }
 
-    private fun create(id: String, input: BrandInput, meta: BrandKitMeta) = studioJson.encodeToString(CreateBrandRequest(id, input, meta))
+    private fun create(id: String, input: BrandInput, meta: BrandKitMeta) = studioJson.encodeToString(
+        CreateBrandRequest(id, input, meta)
+    )
 
     @Test
     fun `the seeded brands come back with their tokens, typefaces and kit data`() = testApplication {
@@ -100,7 +107,10 @@ class BrandRoutesTest {
         assertEquals(listOf("larkwell", "migasol"), brands.map { it.id })
         val larkwell = brands[0]
         assertEquals("Larkwell", larkwell.brand.name)
-        assertEquals(setOf("primary", "secondary", "accent", "surface", "ink", "onPrimary", "onAccent"), larkwell.tokens.keys)
+        assertEquals(
+            setOf("primary", "secondary", "accent", "surface", "ink", "onPrimary", "onAccent"),
+            larkwell.tokens.keys
+        )
         assertTrue(larkwell.tokens.values.all { it.matches(Regex("#[0-9A-F]{6}")) }, larkwell.tokens.toString())
         assertEquals("#FF7A1A", larkwell.tokens.getValue("accent"))
         assertEquals(1, larkwell.meta.logoAssets.size)
@@ -146,7 +156,10 @@ class BrandRoutesTest {
         assertTrue(Files.isRegularFile(app.brands.fontFile("newbrand")))
         assertEquals("Newbrand", loadBrandKit(app.brands.brandFile("newbrand")).brand.name)
         assertFalse(Files.exists(app.brands.dir("newbrand").resolve("brand.candidate.json")))
-        assertEquals(listOf("newbrand"), studioJson.decodeFromString<List<BrandView>>(client.getText("/api/brands")).map { it.id })
+        assertEquals(
+            listOf("newbrand"),
+            studioJson.decodeFromString<List<BrandView>>(client.getText("/api/brands")).map { it.id }
+        )
     }
 
     @Test
@@ -155,7 +168,9 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val logo = client.uploadLogo("newbrand")
         val sent = meta("other-id", logo.id).copy(revision = 9, createdAt = "1999-01-01T00:00:00Z", name = "")
-        val view = studioJson.decodeFromString<BrandView>(client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText())
+        val view = studioJson.decodeFromString<BrandView>(
+            client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText()
+        )
         assertEquals("newbrand", view.meta.id)
         assertEquals(0L, view.meta.revision)
         assertEquals("Newbrand", view.meta.name)
@@ -167,22 +182,70 @@ class BrandRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val logo = client.uploadLogo("newbrand")
-        assertError(client.postJson("/api/brands", create("larkwell", input(), meta("larkwell", logo.id))), HttpStatusCode.Conflict, "conflict")
-        assertError(client.postJson("/api/brands", create("Bad Id", input(), meta("x", logo.id))), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/brands", create("nul", input(), meta("x", logo.id))), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson("/api/brands", create("larkwell", input(), meta("larkwell", logo.id))),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
+        assertError(
+            client.postJson("/api/brands", create("Bad Id", input(), meta("x", logo.id))),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/brands", create("nul", input(), meta("x", logo.id))),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
 
         fun problems(error: JsonObject) = error["details"]!!.jsonObject["problems"]!!.jsonArray.map { it.jsonPrimitive.content }
-        val noLogo = assertError(client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", null))), HttpStatusCode.UnprocessableEntity, "invalid")
+        val noLogo = assertError(
+            client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", null))),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertTrue(problems(noLogo).any { it.contains("primary logo") }, problems(noLogo).toString())
-        val ghost = assertError(client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", "ast_k2m9q4x1c8p7"))), HttpStatusCode.UnprocessableEntity, "invalid")
+        val ghost = assertError(
+            client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", "ast_k2m9q4x1c8p7"))),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertTrue(problems(ghost).any { it.contains("ast_k2m9q4x1c8p7") }, problems(ghost).toString())
-        val badColor = assertError(client.postJson("/api/brands", create("newbrand", input(textColor = "white"), meta("newbrand", logo.id))), HttpStatusCode.UnprocessableEntity, "invalid")
-        assertTrue(problems(badColor).any { it == "textColor must be #RRGGBB, but is \"white\"" }, problems(badColor).toString())
-        val badTemplate = assertError(client.postJson("/api/brands", create("newbrand", input { copy(template = "block") }, meta("newbrand", logo.id))), HttpStatusCode.UnprocessableEntity, "invalid")
+        val badColor = assertError(
+            client.postJson("/api/brands", create("newbrand", input(textColor = "white"), meta("newbrand", logo.id))),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
+        assertTrue(
+            problems(badColor).any { it == "textColor must be #RRGGBB, but is \"white\"" },
+            problems(badColor).toString()
+        )
+        val badTemplate = assertError(
+            client.postJson(
+                "/api/brands",
+                create("newbrand", input { copy(template = "block") }, meta("newbrand", logo.id))
+            ),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertTrue(problems(badTemplate).any { it.contains("template \"block\"") }, problems(badTemplate).toString())
-        val badFormat = assertError(client.postJson("/api/brands", create("newbrand", input { copy(formats = listOf("nonesuch")) }, meta("newbrand", logo.id))), HttpStatusCode.UnprocessableEntity, "invalid")
+        val badFormat = assertError(
+            client.postJson(
+                "/api/brands",
+                create("newbrand", input { copy(formats = listOf("nonesuch")) }, meta("newbrand", logo.id))
+            ),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertTrue(problems(badFormat).any { it.contains("nonesuch") }, problems(badFormat).toString())
-        val blankStyle = assertError(client.postJson("/api/brands", create("newbrand", input { copy(imageStyle = " ") }, meta("newbrand", logo.id))), HttpStatusCode.UnprocessableEntity, "invalid")
+        val blankStyle = assertError(
+            client.postJson(
+                "/api/brands",
+                create("newbrand", input { copy(imageStyle = " ") }, meta("newbrand", logo.id))
+            ),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertTrue(problems(blankStyle).any { it == "imageStyle must not be blank" }, problems(blankStyle).toString())
         assertFalse(Files.exists(app.brands.dir("newbrand")), "a rejected brand kit must leave no folder")
         assertEquals(listOf("larkwell", "migasol"), app.brands.ids())
@@ -195,8 +258,13 @@ class BrandRoutesTest {
         val saved = mutableListOf<Pair<BrandKitMeta?, BrandKitMeta>>()
         app.hooks.brandSaved = { before, after -> saved += before to after }
         val current = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
-        val newBrand = current.brand.copy(imageStyle = "moody evening light", prohibitedWords = listOf("guaranteed", "miracle"))
-        val body = studioJson.encodeToString(UpdateBrandRequest(0, newBrand, current.meta.copy(voice = "Plain and warm")))
+        val newBrand = current.brand.copy(
+            imageStyle = "moody evening light",
+            prohibitedWords = listOf("guaranteed", "miracle")
+        )
+        val body = studioJson.encodeToString(
+            UpdateBrandRequest(0, newBrand, current.meta.copy(voice = "Plain and warm"))
+        )
         val response = client.putJson("/api/brands/larkwell", body)
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         val view = studioJson.decodeFromString<BrandView>(response.bodyAsText())
@@ -209,7 +277,11 @@ class BrandRoutesTest {
         assertEquals(0L, saved[0].first!!.revision)
         assertEquals(1L, saved[0].second.revision)
 
-        val error = assertError(client.putJson("/api/brands/larkwell", body), HttpStatusCode.Conflict, "revision_conflict")
+        val error = assertError(
+            client.putJson("/api/brands/larkwell", body),
+            HttpStatusCode.Conflict,
+            "revision_conflict"
+        )
         assertEquals(1L, error["details"]!!.jsonObject["currentRevision"]!!.jsonPrimitive.content.toLong())
         assertEquals(1, saved.size)
     }
@@ -220,19 +292,31 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val current = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
         val before = Files.readString(app.brands.brandFile("larkwell"))
-        val body = studioJson.encodeToString(UpdateBrandRequest(0, current.brand.copy(accentColor = "orange"), current.meta))
+        val body = studioJson.encodeToString(
+            UpdateBrandRequest(0, current.brand.copy(accentColor = "orange"), current.meta)
+        )
         assertError(client.putJson("/api/brands/larkwell", body), HttpStatusCode.UnprocessableEntity, "invalid")
         assertEquals(before, Files.readString(app.brands.brandFile("larkwell")))
         assertEquals(0L, app.brands.readMeta("larkwell")!!.revision)
         assertFalse(Files.exists(app.brands.dir("larkwell").resolve("brand.candidate.json")))
-        assertError(client.putJson("/api/brands/ghost", studioJson.encodeToString(UpdateBrandRequest(0, current.brand, current.meta))), HttpStatusCode.NotFound, "not_found")
+        assertError(
+            client.putJson(
+                "/api/brands/ghost",
+                studioJson.encodeToString(UpdateBrandRequest(0, current.brand, current.meta))
+            ),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
     }
 
     @Test
     fun `a made layout that is accepted is still no template of a brand kit, and the kit is left as it was`() = testApplication {
         val app = layoutApp(dir, ScriptedGemini { _, _, _ -> okRecorded("good-split-window") })
         application { studioModule(app) }
-        val imported = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+        val imported = client.postJson(
+            "/api/campaigns/$GOLDEN/layouts",
+            "{\"plan\":" + recordedText("good-split-window") + "}"
+        )
         assertEquals(HttpStatusCode.Created, imported.status, imported.bodyAsText())
         val id = imported.bodyAsText().obj().str("id")
         assertEquals("accepted", client.postJson("/api/layouts/$id/accept", "").bodyAsText().obj().str("status"))
@@ -241,7 +325,11 @@ class BrandRoutesTest {
         val current = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
         val before = Files.readString(app.brands.brandFile("larkwell"))
         val body = studioJson.encodeToString(UpdateBrandRequest(0, current.brand.copy(template = id), current.meta))
-        val refused = assertError(client.putJson("/api/brands/larkwell", body), HttpStatusCode.UnprocessableEntity, "invalid")
+        val refused = assertError(
+            client.putJson("/api/brands/larkwell", body),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         val problems = refused["details"]!!.jsonObject["problems"]!!.jsonArray.map { it.jsonPrimitive.content }
         assertEquals(listOf("template \"$id\" is not one of: ${builtInTemplateIds.joinToString()}"), problems)
         assertEquals(before, Files.readString(app.brands.brandFile("larkwell")))
@@ -260,7 +348,15 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val replacement = client.uploadLogo("larkwell")
         val current = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
-        val body = studioJson.encodeToString(UpdateBrandRequest(0, current.brand, current.meta.copy(logoAssets = mapOf(LogoVariant.PRIMARY to replacement.id, LogoVariant.DARK to replacement.id))))
+        val body = studioJson.encodeToString(
+            UpdateBrandRequest(
+                0,
+                current.brand,
+                current.meta.copy(
+                    logoAssets = mapOf(LogoVariant.PRIMARY to replacement.id, LogoVariant.DARK to replacement.id)
+                )
+            )
+        )
         assertEquals(HttpStatusCode.OK, client.putJson("/api/brands/larkwell", body).status)
         val brand = app.brands.readBrand("larkwell")!!
         assertEquals("../../assets/${replacement.id}/original.png", brand.logo)
@@ -272,7 +368,10 @@ class BrandRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val error = assertError(client.delete("/api/brands/larkwell"), HttpStatusCode.Conflict, "brand_in_use")
-        assertEquals(listOf("summer-refresh"), error["details"]!!.jsonObject["campaignIds"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            listOf("summer-refresh"),
+            error["details"]!!.jsonObject["campaignIds"]!!.jsonArray.map { it.jsonPrimitive.content }
+        )
         assertTrue(app.brands.exists("larkwell"))
 
         val logo = client.uploadLogo("newbrand")
@@ -301,9 +400,21 @@ class BrandRoutesTest {
         assertEquals("k-means on opaque pixels", body["method"]!!.jsonPrimitive.content)
         assertEquals(setOf("#FF0000", "#0000FF"), body["colors"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet())
 
-        assertError(client.get("/api/brands/ghost/palette-suggestion?assetId=${asset.id}"), HttpStatusCode.NotFound, "not_found")
-        assertError(client.get("/api/brands/larkwell/palette-suggestion?assetId=ast_k2m9q4x1c8p7"), HttpStatusCode.NotFound, "not_found")
-        assertError(client.get("/api/brands/larkwell/palette-suggestion?assetId=nope"), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.get("/api/brands/ghost/palette-suggestion?assetId=${asset.id}"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.get("/api/brands/larkwell/palette-suggestion?assetId=ast_k2m9q4x1c8p7"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
+        assertError(
+            client.get("/api/brands/larkwell/palette-suggestion?assetId=nope"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.get("/api/brands/larkwell/palette-suggestion"), HttpStatusCode.BadRequest, "bad_request")
         val clearImage = ByteArrayOutputStream().also { ImageIO.write(BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB), "png", it) }.toByteArray()
         val clear = studioJson.decodeFromString<Asset>(client.upload(clearImage, "clear.png", uploadMeta()).bodyAsText())
@@ -315,7 +426,9 @@ class BrandRoutesTest {
     private val logoRef = "ast_k2m9q4x1c8p7"
     private val summer = "summer-refresh"
 
-    private suspend fun HttpClient.brandView(id: String) = studioJson.decodeFromString<BrandView>(getText("/api/brands/$id"))
+    private suspend fun HttpClient.brandView(id: String) = studioJson.decodeFromString<BrandView>(
+        getText("/api/brands/$id")
+    )
 
     private suspend fun HttpClient.saveKit(
         id: String,
@@ -335,7 +448,10 @@ class BrandRoutesTest {
     ) =
         postJson("/api/brands/$id/save-check", studioJson.encodeToString(UpdateBrandRequest(base, brand, meta)))
 
-    /** Three creatives of the Larkwell campaign are built, two reviewed (one passing, one with a warning) and the first approved. */
+    /**
+     * Three creatives of the Larkwell campaign are built, two reviewed (one passing, one with a warning) and the first
+     * approved.
+     */
     private fun reviewedAndApproved(app: StudioApp): List<DocKey> {
         val c = app.campaigns.require(summer)
         val keys = app.campaignViews.expectedKeys(c).take(3)
@@ -344,7 +460,10 @@ class BrandRoutesTest {
         return keys
     }
 
-    /** The reviews and the approval written again for the brand kit as it is now (what a person doing a new review and approval leaves). */
+    /**
+     * The reviews and the approval written again for the brand kit as it is now (what a person doing a new review and
+     * approval leaves).
+     */
     private fun stamp(app: StudioApp, keys: List<DocKey>) {
         app.reviews.writeReview(summer, keys[0], app.reviewOf(summer, keys[0], Status.PASS))
         app.reviews.writeReview(summer, keys[1], app.reviewOf(summer, keys[1], Status.WARNING))
@@ -359,10 +478,14 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val logo = client.uploadLogo("newbrand")
         val sent = meta("newbrand", logo.id).copy(sealRevision = 41)
-        val view = studioJson.decodeFromString<BrandView>(client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText())
+        val view = studioJson.decodeFromString<BrandView>(
+            client.postJson("/api/brands", create("newbrand", input(), sent)).bodyAsText()
+        )
         assertEquals(0L, view.meta.revision)
         assertEquals(0L, view.meta.sealRevision)
-        val saved = studioJson.decodeFromString<BrandView>(client.saveKit("newbrand", view, meta = view.meta.copy(voice = "Plain", sealRevision = 99)).bodyAsText())
+        val saved = studioJson.decodeFromString<BrandView>(
+            client.saveKit("newbrand", view, meta = view.meta.copy(voice = "Plain", sealRevision = 99)).bodyAsText()
+        )
         assertEquals(1L, saved.meta.revision)
         assertEquals(0L, saved.meta.sealRevision, "a value from the client is ignored")
     }
@@ -384,7 +507,7 @@ class BrandRoutesTest {
             "imageStyle" to { v -> v.brand.copy(imageStyle = v.brand.imageStyle + ", one more word") to v.meta },
             "promptTemplate" to { v -> v.brand.copy(promptTemplate = "A photo of {product}. Style: {style}.") to v.meta },
             "template" to { v -> v.brand.copy(template = "orbit") to v.meta },
-            "formats" to { v -> v.brand.copy(formats = listOf("story")) to v.meta },
+            "formats" to { v -> v.brand.copy(formats = listOf("story")) to v.meta }
         )
         for ((label, change) in changes) {
             val before = client.brandView("larkwell")
@@ -396,10 +519,22 @@ class BrandRoutesTest {
             assertEquals(before.meta.seal, after.meta.seal, "$label: the seal did not")
             assertEquals(before.meta.sealRevision, after.meta.sealRevision, label)
             val counts = jsonOf(client.getText("/api/campaigns/$summer")).getValue("counts").jsonObject
-            assertEquals("1", counts.getValue("approved").jsonPrimitive.content, "$label: the approval counts in the campaign's counts")
+            assertEquals(
+                "1",
+                counts.getValue("approved").jsonPrimitive.content,
+                "$label: the approval counts in the campaign's counts"
+            )
             assertEquals("2", counts.getValue("reviewed").jsonPrimitive.content, "$label: the reviews count")
-            val cells = jsonOf(client.getText("/api/campaigns/$summer/matrix")).getValue("cells").jsonArray.map { it.jsonObject }.associateBy { it.getValue("key").jsonPrimitive.content }
-            assertEquals("true", cells.getValue(keys[0].toString()).getValue("approved").jsonPrimitive.content, "$label: approved in the matrix")
+            val cells = jsonOf(client.getText("/api/campaigns/$summer/matrix"))
+                .getValue("cells")
+                .jsonArray
+                .map { it.jsonObject }
+                .associateBy { it.getValue("key").jsonPrimitive.content }
+            assertEquals(
+                "true",
+                cells.getValue(keys[0].toString()).getValue("approved").jsonPrimitive.content,
+                "$label: approved in the matrix"
+            )
             val review = jsonOf(client.getText("/api/campaigns/$summer/documents/${keys[0]}/review"))
             assertEquals("false", review.getValue("stale").jsonPrimitive.content, "$label: GET review is not stale")
         }
@@ -414,8 +549,13 @@ class BrandRoutesTest {
         // A palette and a pair of typefaces to change one field of, set first.
         val start = client.brandView("larkwell")
         client.saveKit(
-            "larkwell", start,
-            start.brand.copy(colors = BrandColors("#112233", "#445566", "#FFFFFF", "#101010", "#FFFFFF"), typography = Typography(FontRef("Inter", 600), FontRef("Inter", 400))), start.meta,
+            "larkwell",
+            start,
+            start.brand.copy(
+                colors = BrandColors("#112233", "#445566", "#FFFFFF", "#101010", "#FFFFFF"),
+                typography = Typography(FontRef("Inter", 600), FontRef("Inter", 400))
+            ),
+            start.meta
         )
         val changes = listOf<Pair<String, (BrandView) -> Pair<BrandInput, BrandKitMeta>>>(
             "textColor" to { v -> v.brand.copy(textColor = "#EEEEEE") to v.meta },
@@ -425,11 +565,19 @@ class BrandRoutesTest {
             "prohibitedWords" to { v -> v.brand.copy(prohibitedWords = v.brand.prohibitedWords + "zzzz") to v.meta },
             "prohibitedWordsByLocale" to { v -> v.brand.copy(prohibitedWordsByLocale = mapOf("es-MX" to listOf("zzzz"))) to v.meta },
             "adCopy" to { v -> v.brand.copy(adCopy = v.brand.adCopy + ("en" to AdCopy(cta = "Buy it now"))) to v.meta },
-            "logoAssets.secondary" to { v -> v.brand to v.meta.copy(logoAssets = v.meta.logoAssets + (LogoVariant.SECONDARY to second.id)) },
+            "logoAssets.secondary" to { v -> v.brand to v.meta.copy(logoAssets = v.meta.logoAssets + (LogoVariant.SECONDARY to second.id)) }
         )
         for ((label, change) in changes) {
             stamp(app, keys)
-            assertEquals("1", jsonOf(client.getText("/api/campaigns/$summer")).getValue("counts").jsonObject.getValue("approved").jsonPrimitive.content, "$label: approved before")
+            assertEquals(
+                "1",
+                jsonOf(client.getText("/api/campaigns/$summer"))
+                    .getValue("counts")
+                    .jsonObject
+                    .getValue("approved")
+                    .jsonPrimitive.content,
+                "$label: approved before"
+            )
             val before = client.brandView("larkwell")
             val (brand, meta) = change(before)
             val answer = client.saveKit("larkwell", before, brand, meta)
@@ -438,7 +586,11 @@ class BrandRoutesTest {
             assertEquals(before.meta.revision + 1, after.meta.revision, "$label: the revision moved")
             assertEquals(before.meta.seal + 1, after.meta.seal, "$label: and so did the seal")
             val counts = jsonOf(client.getText("/api/campaigns/$summer")).getValue("counts").jsonObject
-            assertEquals("0", counts.getValue("approved").jsonPrimitive.content, "$label: the approval no longer counts")
+            assertEquals(
+                "0",
+                counts.getValue("approved").jsonPrimitive.content,
+                "$label: the approval no longer counts"
+            )
             assertEquals("0", counts.getValue("reviewed").jsonPrimitive.content, "$label: nor do the reviews")
             val review = jsonOf(client.getText("/api/campaigns/$summer/documents/${keys[0]}/review"))
             assertEquals("true", review.getValue("stale").jsonPrimitive.content, label)
@@ -455,19 +607,39 @@ class BrandRoutesTest {
         val brandBefore = Files.readAllBytes(app.brands.brandFile("larkwell"))
         val kitBefore = Files.readAllBytes(app.brands.dir("larkwell").resolve("kit.json"))
         assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", view).status)
-        assertTrue(brandBefore.contentEquals(Files.readAllBytes(app.brands.brandFile("larkwell"))), "brand.json is the same bytes")
-        assertTrue(kitBefore.contentEquals(Files.readAllBytes(app.brands.dir("larkwell").resolve("kit.json"))), "kit.json is the same bytes")
-        assertEquals(view.meta.revision to view.meta.seal, app.brands.readMeta("larkwell")!!.let { it.revision to it.seal })
-        // Two pages that opened the kit at the same revision, each changing a word nothing draws: the second one is refused.
+        assertTrue(
+            brandBefore.contentEquals(Files.readAllBytes(app.brands.brandFile("larkwell"))),
+            "brand.json is the same bytes"
+        )
+        assertTrue(
+            kitBefore.contentEquals(Files.readAllBytes(app.brands.dir("larkwell").resolve("kit.json"))),
+            "kit.json is the same bytes"
+        )
+        assertEquals(
+            view.meta.revision to view.meta.seal,
+            app.brands.readMeta("larkwell")!!.let { it.revision to it.seal }
+        )
+        // Two pages that opened the kit at the same revision, each changing a word nothing draws: the second one is
+        // refused.
         assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", view, meta = view.meta.copy(voice = "One")).status)
-        val error = assertError(client.saveKit("larkwell", view, meta = view.meta.copy(tone = "Two")), HttpStatusCode.Conflict, "revision_conflict")
-        assertEquals(view.meta.revision + 1, error.getValue("details").jsonObject.getValue("currentRevision").jsonPrimitive.content.toLong())
+        val error = assertError(
+            client.saveKit("larkwell", view, meta = view.meta.copy(tone = "Two")),
+            HttpStatusCode.Conflict,
+            "revision_conflict"
+        )
+        assertEquals(
+            view.meta.revision + 1,
+            error.getValue("details").jsonObject.getValue("currentRevision").jsonPrimitive.content.toLong()
+        )
     }
 
     // ---- S1b: the problems of a save, with their fields
 
     private fun issuesOf(error: JsonObject): List<InputProblem> =
-        studioJson.decodeFromJsonElement(ListSerializer(InputProblem.serializer()), error.getValue("details").jsonObject.getValue("issues"))
+        studioJson.decodeFromJsonElement(
+            ListSerializer(InputProblem.serializer()),
+            error.getValue("details").jsonObject.getValue("issues")
+        )
 
     private fun problemsOf(error: JsonObject) = error.getValue("details").jsonObject.getValue("problems").jsonArray.map { it.jsonPrimitive.content }
 
@@ -477,15 +649,32 @@ class BrandRoutesTest {
         application { studioModule(app) }
         val view = client.brandView("larkwell")
 
-        val blankName = assertError(client.saveKit("larkwell", view, view.brand.copy(name = " ")), HttpStatusCode.UnprocessableEntity, "invalid")
+        val blankName = assertError(
+            client.saveKit("larkwell", view, view.brand.copy(name = " ")),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertEquals(listOf(InputProblem("name", ProblemKind.BLANK, "name must not be blank")), issuesOf(blankName))
         assertEquals(problemsOf(blankName), issuesOf(blankName).map { it.message })
 
-        val noCta = assertError(client.saveKit("larkwell", view, view.brand.copy(adCopy = mapOf("es-MX" to AdCopy(cta = "")))), HttpStatusCode.UnprocessableEntity, "invalid")
-        assertEquals(listOf(InputProblem("adCopy.cta", ProblemKind.BLANK, "adCopy[es-MX].cta must not be blank", key = "es-MX")), issuesOf(noCta))
+        val noCta = assertError(
+            client.saveKit("larkwell", view, view.brand.copy(adCopy = mapOf("es-MX" to AdCopy(cta = "")))),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
+        assertEquals(
+            listOf(InputProblem("adCopy.cta", ProblemKind.BLANK, "adCopy[es-MX].cta must not be blank", key = "es-MX")),
+            issuesOf(noCta)
+        )
 
         val weight = assertError(
-            client.saveKit("larkwell", view, view.brand.copy(typography = Typography(FontRef("Inter", 300), FontRef("Inter", 400)))), HttpStatusCode.UnprocessableEntity, "invalid",
+            client.saveKit(
+                "larkwell",
+                view,
+                view.brand.copy(typography = Typography(FontRef("Inter", 300), FontRef("Inter", 400)))
+            ),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
         )
         assertEquals(listOf("typography.display" to ProblemKind.UNKNOWN), issuesOf(weight).map { it.field to it.kind })
         assertEquals(problemsOf(weight), issuesOf(weight).map { it.message })
@@ -493,10 +682,21 @@ class BrandRoutesTest {
         // Several at once, in the order of the sentences, and each answer carries both lists the same length.
         val many = assertError(
             client.saveKit(
-                "larkwell", view, view.brand.copy(textColor = "white", imageStyle = " ", template = "block", formats = listOf("nonesuch", "5x5"), prohibitedWords = listOf("")),
-                view.meta.copy(logoAssets = mapOf(LogoVariant.SECONDARY to "ast_k2m9q4x1c8p7"), packagingReferences = listOf("ast_zzzzzzzzzzzz")),
+                "larkwell",
+                view,
+                view.brand.copy(
+                    textColor = "white",
+                    imageStyle = " ",
+                    template = "block",
+                    formats = listOf("nonesuch", "5x5"),
+                    prohibitedWords = listOf("")
+                ),
+                view.meta.copy(
+                    logoAssets = mapOf(LogoVariant.SECONDARY to "ast_k2m9q4x1c8p7"),
+                    packagingReferences = listOf("ast_zzzzzzzzzzzz")
+                )
             ),
-            HttpStatusCode.UnprocessableEntity, "invalid",
+            HttpStatusCode.UnprocessableEntity, "invalid"
         )
         assertEquals(problemsOf(many), issuesOf(many).map { it.message })
         val shape = issuesOf(many).map { Triple(it.field, it.kind, it.key ?: it.index) }
@@ -511,23 +711,52 @@ class BrandRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val logo = client.uploadLogo("newbrand")
-        // The studio's own checks (a format that is not one) come first, and the pipeline's loader is asked only when they pass.
-        val badFormat = assertError(client.postJson("/api/brands", create("newbrand", input().copy(formats = listOf("nonesuch")), meta("newbrand", logo.id))), HttpStatusCode.UnprocessableEntity, "invalid")
-        assertEquals(listOf(InputProblem("formats", ProblemKind.UNKNOWN, problemsOf(badFormat).single(), index = 0)), issuesOf(badFormat))
+        // The studio's own checks (a format that is not one) come first, and the pipeline's loader is asked only when
+        // they pass.
+        val badFormat = assertError(
+            client.postJson(
+                "/api/brands",
+                create("newbrand", input().copy(formats = listOf("nonesuch")), meta("newbrand", logo.id))
+            ),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
+        assertEquals(
+            listOf(InputProblem("formats", ProblemKind.UNKNOWN, problemsOf(badFormat).single(), index = 0)),
+            issuesOf(badFormat)
+        )
         val bad = assertError(
-            client.postJson("/api/brands", create("newbrand", input(textColor = "white").copy(colors = BrandColors("#112233", "red", "#FFFFFF", "#000000", "#FFFFFF")), meta("newbrand", logo.id))),
-            HttpStatusCode.UnprocessableEntity, "invalid",
+            client.postJson(
+                "/api/brands",
+                create(
+                    "newbrand",
+                    input(textColor = "white").copy(
+                        colors = BrandColors("#112233", "red", "#FFFFFF", "#000000", "#FFFFFF")
+                    ),
+                    meta("newbrand", logo.id)
+                )
+            ),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
         )
         assertEquals(problemsOf(bad), issuesOf(bad).map { it.message })
         val found = issuesOf(bad).map { it.field to it.kind }
         assertEquals(listOf("textColor" to ProblemKind.INVALID, "colors.secondary" to ProblemKind.INVALID), found)
-        // A logo asset that cannot be read as a picture is the loader's problem about "logo", said as the kit's logoAssets primary.
+        // A logo asset that cannot be read as a picture is the loader's problem about "logo", said as the kit's
+        // logoAssets primary.
         val notAPicture = studioJson.decodeFromString<Asset>(
-            client.upload(pngBytes(120, 60), "x.png", uploadMeta(brandId = "newbrand", kind = "logo")).bodyAsText(),
+            client.upload(pngBytes(120, 60), "x.png", uploadMeta(brandId = "newbrand", kind = "logo")).bodyAsText()
         )
         Files.write(app.assets.originalPath(notAPicture), byteArrayOf(1, 2, 3))
-        val unreadable = assertError(client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", notAPicture.id))), HttpStatusCode.UnprocessableEntity, "invalid")
-        assertEquals(listOf(Triple("logoAssets", ProblemKind.INVALID, "primary")), issuesOf(unreadable).map { Triple(it.field, it.kind, it.key) })
+        val unreadable = assertError(
+            client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", notAPicture.id))),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
+        assertEquals(
+            listOf(Triple("logoAssets", ProblemKind.INVALID, "primary")),
+            issuesOf(unreadable).map { Triple(it.field, it.kind, it.key) }
+        )
         assertFalse(Files.exists(app.brands.dir("newbrand")), "nothing is left of the refused kit")
     }
 
@@ -543,11 +772,24 @@ class BrandRoutesTest {
         // A second campaign of the kit that has nothing reviewed or approved is not listed.
         assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns", campaignJson("quiet-one")).status)
         val view = client.brandView("larkwell")
-        assertEquals(BrandSaveCheck(false, emptyList()), checkOf(client.checkKit("larkwell", view, meta = view.meta.copy(voice = "Plain")).bodyAsText()))
-        assertEquals(BrandSaveCheck(false, emptyList()), checkOf(client.checkKit("larkwell", view, view.brand.copy(imageStyle = "other style")).bodyAsText()))
-        assertEquals(BrandSaveCheck(false, emptyList()), checkOf(client.checkKit("larkwell", view).bodyAsText()), "a byte-identical save resets nothing")
+        assertEquals(
+            BrandSaveCheck(false, emptyList()),
+            checkOf(client.checkKit("larkwell", view, meta = view.meta.copy(voice = "Plain")).bodyAsText())
+        )
+        assertEquals(
+            BrandSaveCheck(false, emptyList()),
+            checkOf(client.checkKit("larkwell", view, view.brand.copy(imageStyle = "other style")).bodyAsText())
+        )
+        assertEquals(
+            BrandSaveCheck(false, emptyList()),
+            checkOf(client.checkKit("larkwell", view).bodyAsText()),
+            "a byte-identical save resets nothing"
+        )
         val sealed = checkOf(client.checkKit("larkwell", view, view.brand.copy(accentColor = "#00AA55")).bodyAsText())
-        assertEquals(BrandSaveCheck(true, listOf(BrandSaveImpact(summer, "Summer Refresh", reviewed = 2, approved = 1))), sealed)
+        assertEquals(
+            BrandSaveCheck(true, listOf(BrandSaveImpact(summer, "Summer Refresh", reviewed = 2, approved = 1))),
+            sealed
+        )
     }
 
     @Test
@@ -570,13 +812,27 @@ class BrandRoutesTest {
 
         // The same refusals as the PUT, for the same body.
         val invalid = view.brand.copy(accentColor = "orange", name = " ")
-        val checked = assertError(client.checkKit("larkwell", view, invalid), HttpStatusCode.UnprocessableEntity, "invalid")
+        val checked = assertError(
+            client.checkKit("larkwell", view, invalid),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         val put = assertError(client.saveKit("larkwell", view, invalid), HttpStatusCode.UnprocessableEntity, "invalid")
         assertEquals(issuesOf(put), issuesOf(checked))
         assertEquals(problemsOf(put), problemsOf(checked))
-        assertEquals(listOf("name" to ProblemKind.BLANK, "accentColor" to ProblemKind.INVALID), issuesOf(checked).map { it.field to it.kind })
-        assertEquals(HttpStatusCode.Conflict, client.checkKit("larkwell", view, changed, base = view.meta.revision + 5).status)
-        assertError(client.checkKit("larkwell", view, changed, base = view.meta.revision + 5), HttpStatusCode.Conflict, "revision_conflict")
+        assertEquals(
+            listOf("name" to ProblemKind.BLANK, "accentColor" to ProblemKind.INVALID),
+            issuesOf(checked).map { it.field to it.kind }
+        )
+        assertEquals(
+            HttpStatusCode.Conflict,
+            client.checkKit("larkwell", view, changed, base = view.meta.revision + 5).status
+        )
+        assertError(
+            client.checkKit("larkwell", view, changed, base = view.meta.revision + 5),
+            HttpStatusCode.Conflict,
+            "revision_conflict"
+        )
         assertError(client.checkKit("ghost", view, changed), HttpStatusCode.NotFound, "not_found")
         assertError(client.postJson("/api/brands/larkwell/save-check", "{}"), HttpStatusCode.BadRequest, "bad_request")
     }
@@ -588,10 +844,18 @@ class BrandRoutesTest {
         val calls = mutableListOf<String>()
         app.hooks.brandCopyChanged = { calls += it }
         val view = client.brandView("larkwell")
-        assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", view, view.brand.copy(accentColor = "#00AA55")).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.saveKit("larkwell", view, view.brand.copy(accentColor = "#00AA55")).status
+        )
         assertEquals(emptyList(), calls)
         val now = client.brandView("larkwell")
-        assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", now, now.brand.copy(adCopy = now.brand.adCopy + ("en" to AdCopy(cta = "Go now")))).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client
+                .saveKit("larkwell", now, now.brand.copy(adCopy = now.brand.adCopy + ("en" to AdCopy(cta = "Go now"))))
+                .status
+        )
         assertEquals(listOf("larkwell"), calls)
     }
 
@@ -602,18 +866,50 @@ class BrandRoutesTest {
         val calls = mutableListOf<String>()
         app.hooks.brandLookChanged = { calls += it }
         val view = client.brandView("larkwell")
-        assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", view, view.brand.copy(imageStyle = "another style", prohibitedWords = listOf("cure"), adCopy = mapOf("en" to AdCopy(cta = "Go")))).status)
-        assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", client.brandView("larkwell")).status, "a save that changes nothing")
+        assertEquals(
+            HttpStatusCode.OK,
+            client.saveKit(
+                "larkwell",
+                view,
+                view.brand.copy(
+                    imageStyle = "another style",
+                    prohibitedWords = listOf("cure"),
+                    adCopy = mapOf("en" to AdCopy(cta = "Go"))
+                )
+            ).status
+        )
+        assertEquals(
+            HttpStatusCode.OK,
+            client.saveKit("larkwell", client.brandView("larkwell")).status,
+            "a save that changes nothing"
+        )
         assertEquals(emptyList(), calls)
 
         val accent = client.brandView("larkwell")
-        assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", accent, accent.brand.copy(accentColor = "#00AA55")).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.saveKit("larkwell", accent, accent.brand.copy(accentColor = "#00AA55")).status
+        )
         assertEquals(listOf("larkwell"), calls, "the accent colour")
         val palette = client.brandView("larkwell")
-        assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", palette, palette.brand.copy(colors = BrandColors("#112233", "#223344", "#FFFFFF", "#000000", "#FFFFFF"))).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.saveKit(
+                "larkwell",
+                palette,
+                palette.brand.copy(colors = BrandColors("#112233", "#223344", "#FFFFFF", "#000000", "#FFFFFF"))
+            ).status
+        )
         assertEquals(listOf("larkwell", "larkwell"), calls, "the palette")
         val faces = client.brandView("larkwell")
-        assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", faces, faces.brand.copy(typography = Typography(FontRef("Oswald", 700), FontRef("Inter", 500)))).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.saveKit(
+                "larkwell",
+                faces,
+                faces.brand.copy(typography = Typography(FontRef("Oswald", 700), FontRef("Inter", 500)))
+            ).status
+        )
         assertEquals(listOf("larkwell", "larkwell", "larkwell"), calls, "the typography")
     }
 }

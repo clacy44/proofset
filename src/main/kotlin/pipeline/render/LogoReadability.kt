@@ -13,9 +13,9 @@ class InkShare(
 )
 
 /**
- * The colours a logo is made of, largest share first; the shares add up to 1. The layout reads it to see whether the logo can be read on its
- * ground. [carriesGround] is true for a logo with a background of its own (a badge or a box): its edge is opaque, so what it sits on does not
- * change what a person reads in it.
+ * The colours a logo is made of, largest share first; the shares add up to 1. The layout reads it to see whether the
+ * logo can be read on its ground. [carriesGround] is true for a logo with a background of its own (a badge or a box):
+ * its edge is opaque, so what it sits on does not change what a person reads in it.
  */
 class LogoInk(
     val shares: List<InkShare>,
@@ -25,10 +25,16 @@ class LogoInk(
 /** A pixel counts as part of the logo when at least this opaque (of 255). */
 private const val OPAQUE_ALPHA = 128
 
-/** A logo whose outer ring of pixels is at least this opaque carries a ground of its own; a rounded box loses a little at its corners. */
+/**
+ * A logo whose outer ring of pixels is at least this opaque carries a ground of its own; a rounded box loses a little
+ * at its corners.
+ */
 private const val CARRIES_GROUND_RING = 0.6
 
-/** Colours are grouped by their top four bits of each channel, so the soft edge of a letter joins the colour of the letter. */
+/**
+ * Colours are grouped by their top four bits of each channel, so the soft edge of a letter joins the colour of the
+ * letter.
+ */
 private const val BUCKET_SHIFT = 4
 private const val MAX_INK_COLORS = 8
 
@@ -85,7 +91,10 @@ internal const val MIN_INK_CONTRAST = 3.0
 /** The share of a logo's ink that must be seen for the logo to count as readable. */
 internal const val MIN_SEEN_SHARE = 0.5
 
-/** The share of [ink] whose colour is at least [MIN_INK_CONTRAST] away from [ground]; all of it for a logo that carries its own ground. */
+/**
+ * The share of [ink] whose colour is at least [MIN_INK_CONTRAST] away from [ground]; all of it for a logo that carries
+ * its own ground.
+ */
 internal fun seenShare(ink: LogoInk, ground: Color): Double =
     if (ink.carriesGround) 1.0 else ink.shares.filter { contrastRatio(it.color, ground) >= MIN_INK_CONTRAST }.sumOf { it.share }
 

@@ -21,12 +21,25 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * Renders the worked Arch plan in each type set for Larkwell, in every preset and each language, one contact sheet per set and language under build/contact-sheet/typesets/, with
- * the real example pictures, and a few sizes of the first product at full size under full/. The pictures are for a person to look at: clipped capitals, a headline gone small or an
- * eyebrow that meets the headline show there.
+ * Renders the worked Arch plan in each type set for Larkwell, in every preset and each language, one contact sheet per
+ * set and language under build/contact-sheet/typesets/, with the real example pictures, and a few sizes of the first
+ * product at full size under full/. The pictures are for a person to look at: clipped capitals, a headline gone small
+ * or an eyebrow that meets the headline show there.
  */
-/** The sizes also written at full size, for the first product: the ones where a type set shows its weight, its capitals and its spacing, or runs out of room. */
-private val fullSizeFormats = listOf("social-square", "half-page", "billboard", "skyscraper", "wide-skyscraper", "large-mobile-banner", "mobile-banner", "medium-rectangle")
+/**
+ * The sizes also written at full size, for the first product: the ones where a type set shows its weight, its capitals
+ * and its spacing, or runs out of room.
+ */
+private val fullSizeFormats = listOf(
+    "social-square",
+    "half-page",
+    "billboard",
+    "skyscraper",
+    "wide-skyscraper",
+    "large-mobile-banner",
+    "mobile-banner",
+    "medium-rectangle"
+)
 
 @Tag("slow")
 class TypeSetContactSheetTest {
@@ -52,10 +65,13 @@ class TypeSetContactSheetTest {
                             val origin = checkNotNull(result.document.origin)
                             val note = listOfNotNull(
                                 origin.dropped.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "left out: $it" },
-                                origin.squeezed.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "squeezed: $it" },
+                                origin.squeezed.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "squeezed: $it" }
                             ).joinToString("; ")
                             val image = renderDocument(result.document, context, 1.0).image
-                            if (product == larkwell.products.first() && format.id in fullSizeFormats) writeFlat(out.resolve("full/$name-${format.id}.png"), image)
+                            if (product == larkwell.products.first() && format.id in fullSizeFormats) writeFlat(
+                                out.resolve("full/$name-${format.id}.png"),
+                                image
+                            )
                             SheetTile(format, image, note)
                         }
                     }

@@ -37,7 +37,10 @@ class BriefTest {
 
     @Test
     fun `a product id with a space is rejected`() =
-        assertOneProblem(example.copy(products = listOf(example.products[0].copy(id = "a b"), example.products[1])), "\"a b\"")
+        assertOneProblem(
+            example.copy(products = listOf(example.products[0].copy(id = "a b"), example.products[1])),
+            "\"a b\""
+        )
 
     @Test
     fun `duplicate product ids are rejected`() =
@@ -63,11 +66,17 @@ class BriefTest {
 
     @Test
     fun `a blank product name is rejected`() =
-        assertOneProblem(example.copy(products = listOf(example.products[0].copy(name = ""), example.products[1])), "name")
+        assertOneProblem(
+            example.copy(products = listOf(example.products[0].copy(name = ""), example.products[1])),
+            "name"
+        )
 
     @Test
     fun `a blank product description is rejected`() =
-        assertOneProblem(example.copy(products = listOf(example.products[0].copy(description = ""), example.products[1])), "description")
+        assertOneProblem(
+            example.copy(products = listOf(example.products[0].copy(description = ""), example.products[1])),
+            "description"
+        )
 
     @Test
     fun `an empty ratio list is rejected`() = assertOneProblem(example.copy(aspectRatios = emptyList()), "aspectRatios")
@@ -105,7 +114,7 @@ class BriefTest {
         val e = assertFailsWith<InvalidInputException> { parseBrief(Json.encodeToString(example.copy(audience = "", message = " "))) }
         assertEquals(
             "The brief is invalid:\n  - audience must not be blank, but is \"\"\n  - message must not be blank, but is \" \"",
-            e.message,
+            e.message
         )
     }
 
@@ -126,8 +135,24 @@ class BriefTest {
 
     @Test
     fun `a locale that is not a language tag is rejected, whatever makes it so`() {
-        listOf("es/MX", "es-MX/../x", "..", "es:MX", "C:", "es\\MX", "es_MX", "e", "es-", "es--MX", "es-MX-abcdefghi", "é").forEach { locale ->
-            assertOneProblem(example.copy(market = example.market.copy(locale = locale)), "market.locale must be a language tag such as es-MX, but is \"$locale\"")
+        listOf(
+            "es/MX",
+            "es-MX/../x",
+            "..",
+            "es:MX",
+            "C:",
+            "es\\MX",
+            "es_MX",
+            "e",
+            "es-",
+            "es--MX",
+            "es-MX-abcdefghi",
+            "é"
+        ).forEach { locale ->
+            assertOneProblem(
+                example.copy(market = example.market.copy(locale = locale)),
+                "market.locale must be a language tag such as es-MX, but is \"$locale\""
+            )
         }
     }
 
@@ -139,13 +164,20 @@ class BriefTest {
     @Test
     fun `language tags are accepted`() {
         listOf("en", "es-MX", "zh-Hant-TW", "spa", "en-US-x1").forEach { locale ->
-            assertEquals(emptyList(), validateBrief(example.copy(market = example.market.copy(locale = locale))), locale)
+            assertEquals(
+                emptyList(),
+                validateBrief(example.copy(market = example.market.copy(locale = locale))),
+                locale
+            )
         }
     }
 
     @Test
     fun `a translations key that is not a language tag is rejected`() {
-        assertOneProblem(example.copy(translations = mapOf("../es" to "Hola")), "translations key must be a language tag such as es-MX, but is \"../es\"")
+        assertOneProblem(
+            example.copy(translations = mapOf("../es" to "Hola")),
+            "translations key must be a language tag such as es-MX, but is \"../es\""
+        )
         assertOneProblem(example.copy(translations = mapOf("es/MX" to "Hola")), "\"es/MX\"")
     }
 
@@ -154,9 +186,17 @@ class BriefTest {
         listOf("con", "prn", "aux", "nul", "com1", "com9", "lpt1", "lpt9").forEach { name ->
             val campaign = validateBrief(example.copy(campaignId = name))
             assertEquals(1, campaign.size, campaign.toString())
-            assertTrue("campaignId \"$name\" is a name Windows reserves for a device" in campaign.single(), campaign.single())
-            val product = validateBrief(example.copy(products = listOf(example.products[0].copy(id = name), example.products[1])))
-            assertTrue(product.single().startsWith("product id \"$name\" is a name Windows reserves"), product.toString())
+            assertTrue(
+                "campaignId \"$name\" is a name Windows reserves for a device" in campaign.single(),
+                campaign.single()
+            )
+            val product = validateBrief(
+                example.copy(products = listOf(example.products[0].copy(id = name), example.products[1]))
+            )
+            assertTrue(
+                product.single().startsWith("product id \"$name\" is a name Windows reserves"),
+                product.toString()
+            )
         }
     }
 
@@ -182,46 +222,72 @@ class BriefTest {
     fun `a real language tag that begins with a device name is accepted`() {
         // con is the ISO 639-3 code for Cofan; only a file whose whole base name is a device name is reserved.
         listOf("con-EC", "prn-MX", "es-con", "en-nul", "es-MX-aux").forEach { locale ->
-            assertEquals(emptyList(), validateBrief(example.copy(market = example.market.copy(locale = locale))), locale)
+            assertEquals(
+                emptyList(),
+                validateBrief(example.copy(market = example.market.copy(locale = locale))),
+                locale
+            )
             assertEquals(emptyList(), validateBrief(example.copy(translations = mapOf(locale to "Hola"))), locale)
         }
     }
 }
 
-/** Every sentence of the brief has its field and kind attached where it is made; nothing reads a sentence to find them. */
+/**
+ * Every sentence of the brief has its field and kind attached where it is made; nothing reads a sentence to find them.
+ */
 class BriefIssuesTest {
     private fun issuesOf(brief: Brief) = briefIssues(brief)
 
-    private fun single(brief: Brief): InputProblem = issuesOf(brief).also { assertEquals(1, it.size, it.toString()) }.single()
+    private fun single(brief: Brief): InputProblem = issuesOf(brief)
+        .also { assertEquals(1, it.size, it.toString()) }
+        .single()
 
     @Test
     fun `the example brief has no issues`() = assertEquals(emptyList(), issuesOf(example))
 
     @Test
     fun `a bad campaign id is invalid and a device name is reserved`() {
-        assertEquals("campaignId" to ProblemKind.INVALID, single(example.copy(campaignId = "Summer")).let { it.field to it.kind })
+        assertEquals(
+            "campaignId" to ProblemKind.INVALID,
+            single(example.copy(campaignId = "Summer")).let { it.field to it.kind }
+        )
         assertEquals(ProblemKind.RESERVED, single(example.copy(campaignId = "con")).kind)
         assertEquals("campaignId", single(example.copy(campaignId = "con")).field)
     }
 
     @Test
     fun `a blank region, audience and message are blank, each with its own field`() {
-        assertEquals("market.region" to ProblemKind.BLANK, single(example.copy(market = example.market.copy(region = " "))).let { it.field to it.kind })
+        assertEquals(
+            "market.region" to ProblemKind.BLANK,
+            single(example.copy(market = example.market.copy(region = " "))).let { it.field to it.kind }
+        )
         assertEquals("audience" to ProblemKind.BLANK, single(example.copy(audience = "")).let { it.field to it.kind })
         assertEquals("message" to ProblemKind.BLANK, single(example.copy(message = "  ")).let { it.field to it.kind })
     }
 
     @Test
     fun `a market locale is blank, or not a language tag, or a device name`() {
-        assertEquals("market.locale" to ProblemKind.BLANK, single(example.copy(market = example.market.copy(locale = ""))).let { it.field to it.kind })
-        assertEquals("market.locale" to ProblemKind.INVALID, single(example.copy(market = example.market.copy(locale = "../es"))).let { it.field to it.kind })
-        assertEquals("market.locale" to ProblemKind.RESERVED, single(example.copy(market = example.market.copy(locale = "con"))).let { it.field to it.kind })
+        assertEquals(
+            "market.locale" to ProblemKind.BLANK,
+            single(example.copy(market = example.market.copy(locale = ""))).let { it.field to it.kind }
+        )
+        assertEquals(
+            "market.locale" to ProblemKind.INVALID,
+            single(example.copy(market = example.market.copy(locale = "../es"))).let { it.field to it.kind }
+        )
+        assertEquals(
+            "market.locale" to ProblemKind.RESERVED,
+            single(example.copy(market = example.market.copy(locale = "con"))).let { it.field to it.kind }
+        )
     }
 
     @Test
     fun `a translation locale or text names its locale as the key`() {
         val badKey = single(example.copy(translations = mapOf("es MX" to "Hola")))
-        assertEquals(Triple("translations", ProblemKind.INVALID, "es MX"), Triple(badKey.field, badKey.kind, badKey.key))
+        assertEquals(
+            Triple("translations", ProblemKind.INVALID, "es MX"),
+            Triple(badKey.field, badKey.kind, badKey.key)
+        )
         val blank = single(example.copy(translations = mapOf("es-MX" to " ")))
         assertEquals(Triple("translations", ProblemKind.BLANK, "es-MX"), Triple(blank.field, blank.kind, blank.key))
         assertEquals(ProblemKind.RESERVED, single(example.copy(translations = mapOf("aux" to "Hola"))).kind)
@@ -232,7 +298,10 @@ class BriefIssuesTest {
         val one = single(example.copy(products = listOf(example.products[0])))
         assertEquals(listOf("products", ProblemKind.TOO_FEW, 2, 1), listOf(one.field, one.kind, one.limit, one.actual))
         val none = issuesOf(example.copy(products = emptyList())).single()
-        assertEquals(listOf("products", ProblemKind.TOO_FEW, 2, 0), listOf(none.field, none.kind, none.limit, none.actual))
+        assertEquals(
+            listOf("products", ProblemKind.TOO_FEW, 2, 0),
+            listOf(none.field, none.kind, none.limit, none.actual)
+        )
     }
 
     @Test
@@ -240,10 +309,17 @@ class BriefIssuesTest {
         val products = listOf(example.products[0], example.products[1].copy(id = "a b", name = " ", description = ""))
         val found = issuesOf(example.copy(products = products))
         assertEquals(
-            listOf(Triple("products.id", ProblemKind.INVALID, 1), Triple("products.name", ProblemKind.BLANK, 1), Triple("products.description", ProblemKind.BLANK, 1)),
-            found.map { Triple(it.field, it.kind, it.index) },
+            listOf(
+                Triple("products.id", ProblemKind.INVALID, 1),
+                Triple("products.name", ProblemKind.BLANK, 1),
+                Triple("products.description", ProblemKind.BLANK, 1)
+            ),
+            found.map { Triple(it.field, it.kind, it.index) }
         )
-        assertEquals(ProblemKind.RESERVED, single(example.copy(products = listOf(example.products[0], example.products[1].copy(id = "nul")))).kind)
+        assertEquals(
+            ProblemKind.RESERVED,
+            single(example.copy(products = listOf(example.products[0], example.products[1].copy(id = "nul")))).kind
+        )
     }
 
     @Test
@@ -257,20 +333,32 @@ class BriefIssuesTest {
     @Test
     fun `no aspect ratio is too few with a limit of one and a count of zero`() {
         val found = single(example.copy(aspectRatios = emptyList()))
-        assertEquals(listOf("aspectRatios", ProblemKind.TOO_FEW, 1, 0), listOf(found.field, found.kind, found.limit, found.actual))
+        assertEquals(
+            listOf("aspectRatios", ProblemKind.TOO_FEW, 1, 0),
+            listOf(found.field, found.kind, found.limit, found.actual)
+        )
     }
 
     @Test
     fun `the sentences of validateBrief are the messages of the issues, for a brief that breaks every rule at once`() {
         val broken = Brief(
-            campaignId = "Bad Id", market = Market(" ", ""), audience = "", message = " ", translations = mapOf("es MX" to " "),
-            products = listOf(Product("A b", "", ""), Product("A b", " ", " ")), aspectRatios = emptyList(),
+            campaignId = "Bad Id",
+            market = Market(" ", ""),
+            audience = "",
+            message = " ",
+            translations = mapOf("es MX" to " "),
+            products = listOf(Product("A b", "", ""), Product("A b", " ", " ")),
+            aspectRatios = emptyList()
         )
         val issues = briefIssues(broken)
         assertTrue(issues.size >= 12, issues.toString())
         assertEquals(validateBrief(broken), issues.map { it.message })
         assertTrue(issues.all { it.field.isNotBlank() }, "every issue has a field")
-        assertTrue(issues.map { it.kind }.containsAll(listOf(ProblemKind.BLANK, ProblemKind.INVALID, ProblemKind.DUPLICATE, ProblemKind.TOO_FEW)))
+        assertTrue(
+            issues
+                .map { it.kind }
+                .containsAll(listOf(ProblemKind.BLANK, ProblemKind.INVALID, ProblemKind.DUPLICATE, ProblemKind.TOO_FEW))
+        )
     }
 
     @Test

@@ -43,7 +43,10 @@ import kotlinx.serialization.json.put
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
-/** F1: a review and an approval are sealed to the brand kit's instance as well as its revision; every kit starts at revision 0. */
+/**
+ * F1: a review and an approval are sealed to the brand kit's instance as well as its revision; every kit starts at
+ * revision 0.
+ */
 @Tag("slow")
 class BrandInstanceTest {
     @TempDir
@@ -63,27 +66,44 @@ class BrandInstanceTest {
         val started = client.postJson(exports, "{\"selection\":\"$selection\"}")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))
-        val manifest = Files.readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json")).obj()
+        val manifest = Files
+            .readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json"))
+            .obj()
         return manifest.getValue("items").jsonArray.single().jsonObject
     }
 
-    /** What every reader says about the approval of the creative: the matrix, the counts, the review, and the approved-only export. */
+    /**
+     * What every reader says about the approval of the creative: the matrix, the counts, the review, and the
+     * approved-only export.
+     */
     private suspend fun HttpClient.assertCounts(app: StudioApp, counts: Boolean) {
         val cell = getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.map { it.jsonObject }.first { it.str("key") == SQUARE_ES }
         assertEquals(counts, cell.getValue("approved").jsonPrimitive.boolean, "the matrix")
-        assertEquals(!counts, cell.getValue("approvalStale").jsonPrimitive.boolean, "the matrix says the approval is stale")
+        assertEquals(
+            !counts,
+            cell.getValue("approvalStale").jsonPrimitive.boolean,
+            "the matrix says the approval is stale"
+        )
         val view = getJson("/api/campaigns/$GOLDEN")
         assertEquals(if (counts) 1 else 0, view.getValue("counts").jsonObject.getValue("approved").jsonPrimitive.int, "the campaign's counts")
         val review = getJson("/api/campaigns/$GOLDEN/documents/$SQUARE_ES/review")
         assertEquals(!counts, review.getValue("stale").jsonPrimitive.boolean, "the review")
-        assertEquals(counts, review["approval"] != null && review["approval"] !is kotlinx.serialization.json.JsonNull, "the review carries the approval only while it counts")
+        assertEquals(
+            counts,
+            review["approval"] != null && review["approval"] !is kotlinx.serialization.json.JsonNull,
+            "the review carries the approval only while it counts"
+        )
         if (!counts) assertEquals("brandKitChanged", review.str("staleReason"))
         if (counts) {
             assertEquals("true", exportItem(this, app, "approved").getValue("approved").toString())
         } else {
             assertError(postJson(exports, "{\"selection\":\"approved\"}"), HttpStatusCode.BadRequest, "bad_request")
             val all = exportItem(this, app, "all")
-            assertEquals("false", all.getValue("approved").toString(), "the manifest does not mark the picture approved")
+            assertEquals(
+                "false",
+                all.getValue("approved").toString(),
+                "the manifest does not mark the picture approved"
+            )
             assertEquals("not reviewed", all.str("review"), "and carries no review of an earlier kit")
         }
     }
@@ -116,7 +136,11 @@ class BrandInstanceTest {
         val app = realApp(dir)
         application { studioModule(app) }
         client.approvedCreative(app)
-        assertEquals(app.brands.readMeta("migasol")!!.revision, app.brands.readMeta("larkwell")!!.revision, "both kits are at revision 0")
+        assertEquals(
+            app.brands.readMeta("migasol")!!.revision,
+            app.brands.readMeta("larkwell")!!.revision,
+            "both kits are at revision 0"
+        )
         // The campaign update route no longer allows this, so the campaign file is written directly.
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(brandId = "larkwell"))
         client.assertCounts(app, counts = false)
@@ -154,7 +178,10 @@ class BrandInstanceTest {
         }.toString()
         val refused = client.put("/api/campaigns/$GOLDEN") { contentType(ContentType.Application.Json); setBody(body) }
         val error = assertError(refused, HttpStatusCode.Conflict, "conflict")
-        assertTrue(error.getValue("message").toString().contains("brand kit cannot be changed after it is created"), error.toString())
+        assertTrue(
+            error.getValue("message").toString().contains("brand kit cannot be changed after it is created"),
+            error.toString()
+        )
         assertEquals("migasol", app.campaigns.require(GOLDEN).brandId)
         // The same body with the kit it has is an ordinary save.
         val same = client.put("/api/campaigns/$GOLDEN") { contentType(ContentType.Application.Json); setBody(buildJsonObject { put("baseRevision", campaign.getValue("revision")); put("campaign", campaign) }.toString()) }

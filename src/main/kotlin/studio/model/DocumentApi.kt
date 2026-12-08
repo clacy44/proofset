@@ -37,7 +37,9 @@ data class BuildDocumentsResponse(
     val failed: List<LayoutFailure>
 )
 
-/** Properties of one layer to hand back to the template: they leave its overrides and take the campaign's value again. */
+/**
+ * Properties of one layer to hand back to the template: they leave its overrides and take the campaign's value again.
+ */
 @Serializable
 data class ResetOverride(
     val layerId: String,
@@ -52,10 +54,11 @@ data class SaveDocumentRequest(
 )
 
 /**
- * Which of the user's hand edits a rebuild keeps. ALL: every override survives. CONTENT: only the words and pictures (text, lines,
- * asset) of slot layers survive; position, size and style follow the template. Absent: CONTENT when the template that makes the
- * document now is not the one it was built with (a switch: a templateId asked for, or a campaign whose template changed), else ALL.
- * A switch lays the slot layers in the new template's order whatever this says; ALL then keeps the properties but not the stacking.
+ * Which of the user's hand edits a rebuild keeps. ALL: every override survives. CONTENT: only the words and pictures
+ * (text, lines, asset) of slot layers survive; position, size and style follow the template. Absent: CONTENT when the
+ * template that makes the document now is not the one it was built with (a switch: a templateId asked for, or a
+ * campaign whose template changed), else ALL. A switch lays the slot layers in the new template's order whatever this
+ * says; ALL then keeps the properties but not the stacking.
  */
 @Serializable
 enum class KeepOverrides {
@@ -67,7 +70,7 @@ enum class KeepOverrides {
 data class RebuildDocumentRequest(
     val restoreSlots: List<String> = emptyList(),
     val templateId: String? = null,
-    val keep: KeepOverrides? = null,
+    val keep: KeepOverrides? = null
 )
 
 /** D.4: one layer as the client has it, saved or not, to be drawn alone. [scale] is one of 0.25, 0.5, 1 and 2. */

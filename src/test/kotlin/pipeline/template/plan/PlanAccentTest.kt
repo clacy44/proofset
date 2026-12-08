@@ -30,13 +30,25 @@ class PlanAccentTest {
     private fun plan(text: String): LayoutPlan = (decodePlan(text) as PlanOk).value
 
     private fun withKey(text: String, value: String): String =
-        Json.encodeToString(JsonObject.serializer(), JsonObject(Json.parseToJsonElement(text).jsonObject + ("headlineAccent" to JsonPrimitive(value))))
+        Json.encodeToString(
+            JsonObject.serializer(),
+            JsonObject(Json.parseToJsonElement(text).jsonObject + ("headlineAccent" to JsonPrimitive(value)))
+        )
 
-    /** Every plan the tests keep on file, as plan text: the example plan, the plan files and the answers recorded from a real provider. */
+    /**
+     * Every plan the tests keep on file, as plan text: the example plan, the plan files and the answers recorded from a
+     * real provider.
+     */
     private fun plansOnFile(): List<Pair<String, String>> {
         val files = listOf(Path.of("src/main/resources/layouts/example-plan.json")) +
-            Files.list(Path.of("src/test/resources/layout-plans")).use { s -> s.filter { it.toString().endsWith(".json") }.sorted().toList() } +
-            Files.list(Path.of("src/test/resources/layout-answers")).use { s -> s.filter { it.fileName.toString().startsWith("real-") }.sorted().toList() }
+            Files.list(Path.of("src/test/resources/layout-plans")).use { s -> s
+                .filter { it.toString().endsWith(".json") }
+                .sorted()
+                .toList() } +
+            Files.list(Path.of("src/test/resources/layout-answers")).use { s -> s
+                .filter { it.fileName.toString().startsWith("real-") }
+                .sorted()
+                .toList() }
         return files.map { file ->
             val text = Files.readString(file)
             file.toString().replace('\\', '/') to
@@ -67,7 +79,10 @@ class PlanAccentTest {
             assertEquals(read, plan(encodePlan(read)))
             assertEquals(read, plan(compactPlanText(read)))
             assertTrue("\"headlineAccent\":\"" + word + "\"" in encodePlan(read).replace(Regex("\\s"), ""))
-            assertTrue(compactPlanText(read).trimEnd().endsWith(",\"headlineAccent\":\"" + word + "\"}"), "the compact text ends with the key")
+            assertTrue(
+                compactPlanText(read).trimEnd().endsWith(",\"headlineAccent\":\"" + word + "\"}"),
+                "the compact text ends with the key"
+            )
         }
         assertEquals(HeadlineAccent.NONE, plan(withKey(examplePlanText, "none")).headlineAccent)
         assertFalse("headlineAccent" in encodePlan(plan(withKey(examplePlanText, "none"))))
@@ -99,7 +114,7 @@ class PlanAccentTest {
         assertEquals(
             planShapes.flatMap { listOf("$.layouts." + it.word + ".picture.tone", "$.layouts." + it.word + ".button.straddle") } + listOf("$.headlineAccent", "$.typeSet", "$.banners") +
                 listOf("wide", "strip").flatMap { shape -> listOf("$.banners.$shape") + listOf("familyDecor", "button", "badge").map { "$.banners.$shape.$it" } },
-            optionalPaths(LayoutPlan.serializer().descriptor, "$"),
+            optionalPaths(LayoutPlan.serializer().descriptor, "$")
         )
         assertEquals("de0bbdb62830e1a2f543c1432bf9b84b84847b520fd59ff8d35531bd2fe43769", planDigest(examplePlan))
     }
@@ -107,17 +122,32 @@ class PlanAccentTest {
     @Test
     fun `the schema lists the headline accent as a property that is not required, with its three words, and so does the schema the provider is sent`() {
         val schema = planSchema
-        assertEquals(listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"), schema.getValue("properties").jsonObject.keys.toList())
-        assertEquals(listOf("name", "idea", "type", "layouts"), schema.getValue("required").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            listOf("name", "idea", "type", "layouts", "headlineAccent", "typeSet", "banners"),
+            schema.getValue("properties").jsonObject.keys.toList()
+        )
+        assertEquals(
+            listOf("name", "idea", "type", "layouts"),
+            schema.getValue("required").jsonArray.map { it.jsonPrimitive.content }
+        )
         val accent = schema.getValue("properties").jsonObject.getValue("headlineAccent").jsonObject
-        assertEquals(listOf("none", "firstLine", "lastLine"), accent.getValue("enum").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            listOf("none", "firstLine", "lastLine"),
+            accent.getValue("enum").jsonArray.map { it.jsonPrimitive.content }
+        )
         assertEquals("string", accent.getValue("type").jsonPrimitive.content)
         val sent = geminiPlanSchema()
         assertTrue("headlineAccent" in sent.getValue("properties").jsonObject)
         assertFalse(sent.getValue("required").jsonArray.any { it.jsonPrimitive.content == "headlineAccent" })
     }
 
-    private val shapesOfPlan = listOf(AspectClass.SKYSCRAPER, AspectClass.TALL, AspectClass.PORTRAIT, AspectClass.SQUARE, AspectClass.LANDSCAPE)
+    private val shapesOfPlan = listOf(
+        AspectClass.SKYSCRAPER,
+        AspectClass.TALL,
+        AspectClass.PORTRAIT,
+        AspectClass.SQUARE,
+        AspectClass.LANDSCAPE
+    )
 
     private fun compiled(plan: LayoutPlan): Template = (compilePlan(plan, "made-test") as PlanOk).value
 
@@ -130,9 +160,16 @@ class PlanAccentTest {
             for ((shape, layout) in template.layouts) {
                 val items = layout.stacks.flatMap { it.items }
                 val headline = items.single { it.slot == "headline" }
-                val expected = AccentSpec(line, listOf("brand:accent", "brand:secondary"), groundOfWords(headline.style.color)!!)
+                val expected = AccentSpec(
+                    line,
+                    listOf("brand:accent", "brand:secondary"),
+                    groundOfWords(headline.style.color)!!
+                )
                 assertEquals(expected, headline.style.accent, base.name + " " + shape)
-                assertTrue(items.filter { it.slot != "headline" }.all { it.style.accent == null }, base.name + " " + shape)
+                assertTrue(
+                    items.filter { it.slot != "headline" }.all { it.style.accent == null },
+                    base.name + " " + shape
+                )
                 val shapeLayout = asked.layouts[shape]
                 if (shapeLayout != null) {
                     val role = (underArea("x", "text area", shapeLayout, shapeLayout.text.area) as UnderColour).role

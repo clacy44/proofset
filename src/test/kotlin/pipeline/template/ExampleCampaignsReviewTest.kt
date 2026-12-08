@@ -12,8 +12,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
-/** The checks whose answer depends on where the layout put the copy and the logo; the others are about the words, the files or the brand. */
-private val layoutChecks = setOf("safe_area", "text_squeezed", "text_overflow", "copy_spacing", "text_contrast", "logo_min_size", "logo_readable")
+/**
+ * The checks whose answer depends on where the layout put the copy and the logo; the others are about the words, the
+ * files or the brand.
+ */
+private val layoutChecks = setOf(
+    "safe_area",
+    "text_squeezed",
+    "text_overflow",
+    "copy_spacing",
+    "text_contrast",
+    "logo_min_size",
+    "logo_readable"
+)
 
 private fun CheckOutcome.isLayoutWarning() = check in layoutChecks && (status == Status.WARNING || status == Status.BLOCKING)
 
@@ -21,7 +32,10 @@ private fun CheckOutcome.isLayoutWarning() = check in layoutChecks && (status ==
 class ExampleCampaignsReviewTest {
     private val formats = builtInFormats().filter { it.inDefaultSet }
 
-    /** What is wrong with every creative of the example campaign of [brand] made on [template]: one sentence each, empty when sound. */
+    /**
+     * What is wrong with every creative of the example campaign of [brand] made on [template]: one sentence each, empty
+     * when sound.
+     */
     private fun problemsOf(
         template: Template,
         brand: ExampleBrand,
@@ -51,12 +65,16 @@ class ExampleCampaignsReviewTest {
             // 15 default formats x 2 products x 2 locales, for each of the two sets of words.
             assertEquals(60 * CopyVariant.values().size, creatives.size, "creatives reviewed for ${brand.id}")
         }
-        assertTrue(problems.isEmpty(), "layout warnings in the example campaigns (${problems.size}):\n" + problems.joinToString("\n"))
+        assertTrue(
+            problems.isEmpty(),
+            "layout warnings in the example campaigns (${problems.size}):\n" + problems.joinToString("\n")
+        )
     }
 
     /**
-     * "Try another layout" puts any template on any creative of either example campaign, so every template must review clean with both
-     * example brands, not only the pair each example uses. The report file lists what is not clean; the test then fails on it.
+     * "Try another layout" puts any template on any creative of either example campaign, so every template must review
+     * clean with both example brands, not only the pair each example uses. The report file lists what is not clean; the
+     * test then fails on it.
      */
     @Test
     fun `every template reviews without a layout warning under both example brands`() {
@@ -89,7 +107,10 @@ class ExampleCampaignsReviewTest {
         assertTrue(all.isEmpty(), "layout warnings under the example brands (${all.size}, see build/campaign-review-survey.txt):\n" + all.joinToString("\n"))
     }
 
-    /** Every set of words a creative of this brand is made with in the tests: the contact sheets', the command line's and the studio's. */
+    /**
+     * Every set of words a creative of this brand is made with in the tests: the contact sheets', the command line's
+     * and the studio's.
+     */
     private fun wordsOf(
         brand: ExampleBrand,
         product: ExampleProduct,
@@ -100,9 +121,10 @@ class ExampleCampaignsReviewTest {
     }
 
     /**
-     * Every optional slot the words of both example campaigns have and a template does not draw, on [formats]: format id and slot to where
-     * it happened, each with why: "no place in the layout" (the class has no item for it), "not enough room" (the fit left it out) or
-     * "NOT RECORDED" (it is missing and the document does not say so, which is a lie by omission). Only the layout is built, so this is cheap.
+     * Every optional slot the words of both example campaigns have and a template does not draw, on [formats]: format
+     * id and slot to where it happened, each with why: "no place in the layout" (the class has no item for it), "not
+     * enough room" (the fit left it out) or "NOT RECORDED" (it is missing and the document does not say so, which is a
+     * lie by omission). Only the layout is built, so this is cheap.
      */
     private fun slotsLeftOut(formats: List<Format>): Map<Pair<String, String>, List<String>> {
         val left = linkedMapOf<Pair<String, String>, MutableList<String>>()
@@ -131,12 +153,17 @@ class ExampleCampaignsReviewTest {
         return left
     }
 
-    private fun whyCounts(hits: List<String>) = hits.groupingBy { it.substringAfterLast('[').removeSuffix("]") }.eachCount().entries.joinToString(", ") { "${it.key} ${it.value}" }
+    private fun whyCounts(hits: List<String>) = hits
+        .groupingBy { it.substringAfterLast('[').removeSuffix("]") }
+        .eachCount()
+        .entries
+        .joinToString(", ") { "${it.key} ${it.value}" }
 
     /**
-     * The social and video canvases (a short side of 600 px or more) are large enough for everything the example copy says: no optional
-     * slot (eyebrow, subheadline, legal line, badge) is left out of any template there, whether the fit gave it up for room or the
-     * layout class has no place for it. A slot the class has no place for counts as left out, so a class without a legal line fails this.
+     * The social and video canvases (a short side of 600 px or more) are large enough for everything the example copy
+     * says: no optional slot (eyebrow, subheadline, legal line, badge) is left out of any template there, whether the
+     * fit gave it up for room or the layout class has no place for it. A slot the class has no place for counts as left
+     * out, so a class without a legal line fails this.
      */
     @Test
     fun `no optional slot is left out on a format with a short side of 600 px or more`() {
@@ -146,7 +173,10 @@ class ExampleCampaignsReviewTest {
         assertTrue(left.isEmpty(), "slots left out on the large canvases (${left.size}):\n" + left.entries.joinToString("\n") { "${it.key.first}: ${it.key.second}, e.g. ${it.value.first()} (${it.value.size} creatives)" })
     }
 
-    /** The engine tells the truth: a slot the content has is either drawn or listed in origin.dropped, on every built-in format. */
+    /**
+     * The engine tells the truth: a slot the content has is either drawn or listed in origin.dropped, on every built-in
+     * format.
+     */
     @Test
     fun `every slot the example words have is drawn or recorded as left out on every format`() {
         val unrecorded = slotsLeftOut(builtInFormats()).filterValues { hits -> hits.any { it.endsWith("[NOT RECORDED]") } }
@@ -169,6 +199,9 @@ class ExampleCampaignsReviewTest {
             }
         }
         assertTrue(reviewed > 0)
-        assertTrue(problems.isEmpty(), "text_contrast on a flat picture (${problems.size} of $reviewed creatives):\n" + problems.joinToString("\n"))
+        assertTrue(
+            problems.isEmpty(),
+            "text_contrast on a flat picture (${problems.size} of $reviewed creatives):\n" + problems.joinToString("\n")
+        )
     }
 }

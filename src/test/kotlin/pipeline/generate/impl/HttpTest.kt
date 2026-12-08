@@ -69,7 +69,7 @@ class HttpTest {
         assertEquals("API key not valid. Please pass a valid API key.", errorMessageIn(wrappedError))
         assertEquals(
             "Acme returned HTTP 400: API key not valid. Please pass a valid API key.",
-            failureMessage("Acme", HttpReply(400, wrappedError)),
+            failureMessage("Acme", HttpReply(400, wrappedError))
         )
     }
 
@@ -152,6 +152,9 @@ class HttpTest {
 
     @Test
     fun `an ImageGenerationException from imageData passes through with its own message`() {
-        assertEquals("Acme returned no image", failureOf(imageReply) { throw ImageGenerationException("Acme returned no image") })
+        assertEquals(
+            "Acme returned no image",
+            failureOf(imageReply) { throw ImageGenerationException("Acme returned no image") }
+        )
     }
 }

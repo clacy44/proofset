@@ -31,7 +31,9 @@ class SubjectStoreTest {
     private val photograph = ByteArray(300) { (it * 13 + 5).toByte() }
     private val other = photograph.copyOf().also { it[10] = (it[10] + 1).toByte() }
     private fun store() = SubjectStore(Workspace(dir.resolve("workspace")))
-    private fun fileOf(bytes: ByteArray): Path = dir.resolve("workspace/layouts/subjects/" + photographDigest(bytes) + ".json")
+    private fun fileOf(bytes: ByteArray): Path = dir.resolve(
+        "workspace/layouts/subjects/" + photographDigest(bytes) + ".json"
+    )
 
     @Test
     fun `the digest is the lower-case SHA-256 of the bytes`() {
@@ -44,9 +46,20 @@ class SubjectStoreTest {
     fun `a found box is stored and read again for the same bytes, and the call's facts are not part of it`() {
         val store = store()
         assertNull(store.read(photograph))
-        assertTrue(store.write(photograph, SubjectFound(Frac(0.1, 0.2, 0.4, 0.6), LayoutCallFacts(status = "completed", inputTokens = 5)), "gemini", "some-model"))
+        assertTrue(
+            store.write(
+                photograph,
+                SubjectFound(Frac(0.1, 0.2, 0.4, 0.6), LayoutCallFacts(status = "completed", inputTokens = 5)),
+                "gemini",
+                "some-model"
+            )
+        )
         assertEquals(SubjectFound(Frac(0.1, 0.2, 0.4, 0.6)), store.read(photograph))
-        assertEquals(SubjectFound(Frac(0.1, 0.2, 0.4, 0.6)), SubjectStore(Workspace(dir.resolve("workspace"))).read(photograph), "a new store over the same folder reads it")
+        assertEquals(
+            SubjectFound(Frac(0.1, 0.2, 0.4, 0.6)),
+            SubjectStore(Workspace(dir.resolve("workspace"))).read(photograph),
+            "a new store over the same folder reads it"
+        )
     }
 
     @Test
@@ -94,7 +107,10 @@ class SubjectStoreTest {
         assertEquals(listOf(200, 100, 800, 500), found.getValue("box").jsonArray.map { it.toString().toInt() })
         assertEquals("gemini", found.getValue("provider").toString().trim('"'))
         assertEquals("some-model", found.getValue("model").toString().trim('"'))
-        assertTrue(Regex("\"\\d{4}-\\d\\d-\\d\\dT[^\"]+Z\"").matches(found.getValue("date").toString()), found.getValue("date").toString())
+        assertTrue(
+            Regex("\"\\d{4}-\\d\\d-\\d\\dT[^\"]+Z\"").matches(found.getValue("date").toString()),
+            found.getValue("date").toString()
+        )
         assertFalse(Base64.getEncoder().encodeToString(photograph).take(24) in text)
 
         store.write(other, SubjectNotFound(), "gemini", "some-model")
@@ -113,13 +129,30 @@ class SubjectStoreTest {
         Files.writeString(path, good)
         assertEquals(SubjectFound(Frac(0.1, 0.2, 0.4, 0.6)), store.read(photograph))
         for (text in listOf(
-            "", "{", "not json", "[]", "null", "{}", "\"found\"",
-            good.replace("\"found\"", "\"seen\""), good.replace("\"found\"", "1"), good.dropLast(1) + ""","extra":1}""",
-            good.replace("[200,100,800,500]", "[200,100,800]"), good.replace("[200,100,800,500]", "[200,100,800,500,1]"), good.replace("[200,100,800,500]", "[800,100,200,500]"),
-            good.replace("[200,100,800,500]", "[200,100,800,1001]"), good.replace("[200,100,800,500]", "[0,0,10,10]"), good.replace("[200,100,800,500]", "[0200,100,800,500]"), good.replace("[200,100,800,500]", "[0,0,1000,1000]"),
-            good.replace("[200,100,800,500]", "[200,100.5,800,500]"), good.replace("[200,100,800,500]", "[200,\"100\",800,500]"), good.replace("\"box\":[200,100,800,500],", ""),
-            good.replace("\"found\"", "\"notFound\""), good.replace("\"provider\":\"g\",", ""),
-            "[".repeat(20000), "x".repeat(5000),
+            "",
+            "{",
+            "not json",
+            "[]",
+            "null",
+            "{}",
+            "\"found\"",
+            good.replace("\"found\"", "\"seen\""),
+            good.replace("\"found\"", "1"),
+            good.dropLast(1) + ""","extra":1}""",
+            good.replace("[200,100,800,500]", "[200,100,800]"),
+            good.replace("[200,100,800,500]", "[200,100,800,500,1]"),
+            good.replace("[200,100,800,500]", "[800,100,200,500]"),
+            good.replace("[200,100,800,500]", "[200,100,800,1001]"),
+            good.replace("[200,100,800,500]", "[0,0,10,10]"),
+            good.replace("[200,100,800,500]", "[0200,100,800,500]"),
+            good.replace("[200,100,800,500]", "[0,0,1000,1000]"),
+            good.replace("[200,100,800,500]", "[200,100.5,800,500]"),
+            good.replace("[200,100,800,500]", "[200,\"100\",800,500]"),
+            good.replace("\"box\":[200,100,800,500],", ""),
+            good.replace("\"found\"", "\"notFound\""),
+            good.replace("\"provider\":\"g\",", ""),
+            "[".repeat(20000),
+            "x".repeat(5000)
         )) {
             Files.writeString(path, text)
             assertNull(store.read(photograph), text.take(60))

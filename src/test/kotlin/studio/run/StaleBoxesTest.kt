@@ -36,9 +36,10 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Words that are drawn in a creative are the words its column was laid out for. A person who writes a longer headline into a creative, in the editor, owns
- * those words: a later save, rebuild or preview of a design lays the column out for them again, and keeps the boxes the person moved or resized by hand.
- * The designs are three made by a model for the seeded Summer Refresh campaign (src/test/resources/layout-made-by-model/made-*.json); no provider is called.
+ * Words that are drawn in a creative are the words its column was laid out for. A person who writes a longer headline
+ * into a creative, in the editor, owns those words: a later save, rebuild or preview of a design lays the column out
+ * for them again, and keeps the boxes the person moved or resized by hand. The designs are three made by a model for
+ * the seeded Summer Refresh campaign (src/test/resources/layout-made-by-model/made-*.json); no provider is called.
  */
 @Tag("slow")
 class StaleBoxesTest {
@@ -49,7 +50,14 @@ class StaleBoxesTest {
     private val summer = "summer-refresh"
     private val longer = "Refresh your everyday, guaranteed to lift every long summer day"
     private val plans = listOf("made-arch-orbitals", "made-citrus-cocoa-slant", "made-orbit-rays")
-    private val formats = listOf("social-square", "social-portrait", "story", "social-landscape", "medium-rectangle", "skyscraper")
+    private val formats = listOf(
+        "social-square",
+        "social-portrait",
+        "story",
+        "social-landscape",
+        "medium-rectangle",
+        "skyscraper"
+    )
 
     private fun app() = layoutApp(dir, noCalls)
 
@@ -70,7 +78,10 @@ class StaleBoxesTest {
     /** The campaign follows the design [id], and the creatives of [keys] are built under it. */
     private suspend fun HttpClient.builtUnder(app: StudioApp, id: String, keys: List<DocKey>) {
         val current = app.campaigns.require(summer)
-        val updated = putJson("/api/campaigns/$summer", studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = id))))
+        val updated = putJson(
+            "/api/campaigns/$summer",
+            studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = id)))
+        )
         assertEquals(HttpStatusCode.OK, updated.status, updated.bodyAsText())
         assertEquals(HttpStatusCode.OK, build(summer, keys.map { it.toString() }, "missing").status)
     }
@@ -78,7 +89,11 @@ class StaleBoxesTest {
     /** The pieces of copy of [doc] that are too close together, by the rules a design is proved with. */
     private fun StudioApp.problems(doc: CreativeDocument, key: DocKey): List<String> {
         val c = campaigns.require(summer)
-        return overlapProblems(doc, renderContexts.forBrand(c.brandId).context(key.locale), formats.find(key.formatId)!!)
+        return overlapProblems(
+            doc,
+            renderContexts.forBrand(c.brandId).context(key.locale),
+            formats.find(key.formatId)!!
+        )
     }
 
     private fun StudioApp.stored(key: DocKey): CreativeDocument = documentService.readDocument(summer, key)!!
@@ -139,7 +154,11 @@ class StaleBoxesTest {
             for (design in designs) {
                 val previewed = app.rebuiltDocument(c, key, app.stored(key), design, allowCandidate = true) as Built
                 assertEquals(longer, previewed.document.layer("headline")!!.words(), "$design $key previewed")
-                assertEquals(emptyList(), app.problems(previewed.document, key), "$design $key previewed in another design")
+                assertEquals(
+                    emptyList(),
+                    app.problems(previewed.document, key),
+                    "$design $key previewed in another design"
+                )
             }
             val rebuilt = client.postJson("/api/campaigns/$summer/documents/$key/rebuild", "{}")
             assertEquals(HttpStatusCode.OK, rebuilt.status, rebuilt.bodyAsText())
@@ -154,7 +173,9 @@ class StaleBoxesTest {
         val key = key("social-square")
         client.builtUnder(app, client.acceptedPlan(plans.first()), listOf(key))
         val before = app.stored(key).layer("headline")!!
-        client.typeHeadline(key, longer) { it.withNumber("x", it.num("x") + 7.0).withNumber("width", it.num("width") - 11.0) }
+        client.typeHeadline(key, longer) { it
+            .withNumber("x", it.num("x") + 7.0)
+            .withNumber("width", it.num("width") - 11.0) }
         val after = app.stored(key).layer("headline")!!
         assertEquals(before.x + 7.0, after.x, "the person's x")
         assertEquals(before.width - 11.0, after.width, "the person's width")
@@ -178,7 +199,10 @@ class StaleBoxesTest {
         assertEquals(HttpStatusCode.OK, client.save(path(key), view, moved).status)
         val after = app.stored(key)
         assertEquals(logo.x + 3.0, after.layers.first { it.id == logo.id }.x)
-        assertEquals(app.documentService.readDocument(summer, key)!!.layers.filter { it.slot != "logo" }, after.layers.filter { it.slot != "logo" })
+        assertEquals(
+            app.documentService.readDocument(summer, key)!!.layers.filter { it.slot != "logo" },
+            after.layers.filter { it.slot != "logo" }
+        )
         assertEquals(view.document().layer("headline").str("text"), after.layer("headline")!!.words())
         assertEquals(emptyList(), app.problems(after, key))
     }

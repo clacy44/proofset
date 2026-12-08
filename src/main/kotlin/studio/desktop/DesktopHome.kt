@@ -73,7 +73,10 @@ class DesktopHome(val data: Path) {
 /** The folder that holds the jar [location] points into (or [location] itself when classes are run from a folder). */
 fun appFolderOf(location: Path): Path = if (Files.isDirectory(location)) location else location.toAbsolutePath().parent
 
-/** The folder of the jar the program was loaded from: `app\` in the packaged image. The pages are in its `web`, the examples in its `examples`. */
+/**
+ * The folder of the jar the program was loaded from: `app\` in the packaged image. The pages are in its `web`, the
+ * examples in its `examples`.
+ */
 fun appFolder(): Path = appFolderOf(Path.of(DesktopHome::class.java.protectionDomain.codeSource.location.toURI()))
 
 /** The instance lock: held for as long as the application runs, so that a second start never reaches the workspace. */
@@ -109,8 +112,9 @@ fun takeInstanceLock(file: Path): InstanceLock? {
 }
 
 /**
- * Keeps the last run's log as studio.previous.log and points System.out and System.err at a new studio.log (UTF-8, flushed at every
- * line). Must run before anything makes a logger: logback's console appender then writes into the file. Returns the stream.
+ * Keeps the last run's log as studio.previous.log and points System.out and System.err at a new studio.log (UTF-8,
+ * flushed at every line). Must run before anything makes a logger: logback's console appender then writes into the
+ * file. Returns the stream.
  */
 fun redirectConsoleToLog(home: DesktopHome): PrintStream {
     if (Files.exists(home.logFile)) {
@@ -126,10 +130,15 @@ fun redirectConsoleToLog(home: DesktopHome): PrintStream {
     return stream
 }
 
-/** The desktop program's own log lines. Made on first use, which is after [redirectConsoleToLog]: no logger may exist before that. */
+/**
+ * The desktop program's own log lines. Made on first use, which is after [redirectConsoleToLog]: no logger may exist
+ * before that.
+ */
 val desktopLog: Logger by lazy { LoggerFactory.getLogger("desktop") }
 
-/** The first log line: which folder the data is in and, for each provider key, only whether it is set. Never the value. */
+/**
+ * The first log line: which folder the data is in and, for each provider key, only whether it is set. Never the value.
+ */
 fun startLine(home: DesktopHome, settings: Map<String, String>): String {
     fun state(name: String) = if (settings[name].isNullOrBlank()) "not set" else "set"
     return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, $OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}."

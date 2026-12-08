@@ -25,9 +25,11 @@ import org.junit.jupiter.api.Tag
 private val bannerClasses = listOf(AspectClass.WIDE, AspectClass.STRIP)
 
 /**
- * The wide and strip sizes of every family in every type set: the family's own banner restyled as the set says (PlanTypeSet.kt) builds every wide and strip preset with copy at the
- * limits of the interface, under every font case, for both example brands and both languages, with no text or button label over its box and its copy kept apart; and the whole
- * family passes the proof under both example campaigns in each set. A pairing that fails here gets a lower factor in the table of PlanTypeSet.kt, or classic type in that banner class.
+ * The wide and strip sizes of every family in every type set: the family's own banner restyled as the set says
+ * (PlanTypeSet.kt) builds every wide and strip preset with copy at the limits of the interface, under every font case,
+ * for both example brands and both languages, with no text or button label over its box and its copy kept apart; and
+ * the whole family passes the proof under both example campaigns in each set. A pairing that fails here gets a lower
+ * factor in the table of PlanTypeSet.kt, or classic type in that banner class.
  */
 @Tag("slow")
 class BannerTypeSetFitTest {

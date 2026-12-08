@@ -43,7 +43,8 @@ class HeroShapeTest {
 
     @Test
     fun `a tie goes to the square`() {
-        // The window whose logarithm is half way between the square's and the landscape's, with the portrait out of the way.
+        // The window whose logarithm is half way between the square's and the landscape's, with the portrait out of the
+        // way.
         val middle = Math.sqrt(16.0 / 9.0)
         assertEquals(AspectRatio.SQUARE, heroShapeFor(middle, setOf(AspectRatio.LANDSCAPE, AspectRatio.SQUARE)))
     }
@@ -54,7 +55,10 @@ class HeroShapeTest {
     fun `a template whose windows all take one shape needs that one shape for every format`() {
         val orbit = builtInTemplate("orbit")!!
         // Precondition, read from the template's own windows: every default format's window is nearest the square.
-        assertEquals(setOf(AspectRatio.SQUARE), defaultFormats.map { heroShapeFor(heroWindowAspect(orbit, it)!!, all) }.toSet())
+        assertEquals(
+            setOf(AspectRatio.SQUARE),
+            defaultFormats.map { heroShapeFor(heroWindowAspect(orbit, it)!!, all) }.toSet()
+        )
         assertEquals(setOf(AspectRatio.SQUARE), heroShapesNeeded(orbit, defaultFormats, all))
     }
 
@@ -76,7 +80,11 @@ class HeroShapeTest {
     fun `a format takes the shape nearest its window, only the one available in single mode, and nothing is chosen from no shapes`() {
         val diagonal = builtInTemplate("diagonal")!!
         defaultFormats.forEach { format ->
-            assertEquals(heroShapeFor(heroWindowAspect(diagonal, format)!!, all), heroShapeForFormat(diagonal, format, all), format.id)
+            assertEquals(
+                heroShapeFor(heroWindowAspect(diagonal, format)!!, all),
+                heroShapeForFormat(diagonal, format, all),
+                format.id
+            )
             assertEquals(AspectRatio.SQUARE, heroShapeForFormat(diagonal, format, setOf(AspectRatio.SQUARE)), format.id)
         }
         assertFailsWith<IllegalArgumentException> { heroShapeForFormat(diagonal, defaultFormats.first(), emptySet()) }

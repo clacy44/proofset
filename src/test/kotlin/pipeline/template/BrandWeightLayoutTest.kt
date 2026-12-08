@@ -41,7 +41,10 @@ class BrandWeightLayoutTest {
         return (result as? Built)?.document ?: error("${template.id} ${format.id} did not build: ${(result as Failed).failure}")
     }
 
-    /** The font the template names for a layer of [slot] in [format]: what the layout writes when the brand's weights are the reference ones. */
+    /**
+     * The font the template names for a layer of [slot] in [format]: what the layout writes when the brand's weights
+     * are the reference ones.
+     */
     private fun templateFont(template: Template, format: Format, slot: String): FontRef? {
         val layout = template.layouts.getValue(aspectClassOf(format.width, format.height))
         layout.stacks.flatMap { it.items }.firstOrNull { it.slot == slot }?.let { return FontRef(it.style.font, it.style.weight) }
@@ -69,7 +72,9 @@ class BrandWeightLayoutTest {
     }
 
     /** The face the renderer draws for [font] in [fonts]. */
-    private fun drawn(font: FontRef, tokens: BrandTokens, fonts: FontRegistry) = fonts.resolve(font, tokens).font.fontName
+    private fun drawn(font: FontRef, tokens: BrandTokens, fonts: FontRegistry) = fonts
+        .resolve(font, tokens)
+        .font.fontName
 
     @Test
     fun `the example brands are written with the weight that is drawn, and nothing but that weight differs from the template`() {
@@ -102,7 +107,11 @@ class BrandWeightLayoutTest {
                 val where = "${template.id} ${format.id} ${brand.id} ${layer.id}"
                 assertEquals(asked.family, font.family, where)
                 assertEquals(600, font.weight, where)
-                assertEquals(drawn(asked, derived.tokens, derived.fonts), drawn(font, derived.tokens, derived.fonts), where)
+                assertEquals(
+                    drawn(asked, derived.tokens, derived.fonts),
+                    drawn(font, derived.tokens, derived.fonts),
+                    where
+                )
             }
         }
     }
@@ -142,10 +151,16 @@ class BrandWeightLayoutTest {
     fun `a display weight of 900 gives a 900 headline, and a text weight of 400 gives lighter copy with the hierarchy kept`() {
         val arch = templates.first { it.id == "arch" }
         val format = formats.first { it.id == "social-square" }
-        val doc = build(arch, format, migasol, Pairing("Inter 900 / Inter 400", FontRef("Inter", 900), FontRef("Inter", 400)))
+        val doc = build(
+            arch,
+            format,
+            migasol,
+            Pairing("Inter 900 / Inter 400", FontRef("Inter", 900), FontRef("Inter", 400))
+        )
         val font = { id: String -> fontOf(doc.layers.first { it.id == id })!! }
         assertEquals(FontRef("brand:display", 900), font("headline"))
-        val was = { id: String -> templateFont(arch, format, id)!!.weight } // what the template names, before the brand moves it
+        // what the template names, before the brand moves it
+        val was = { id: String -> templateFont(arch, format, id)!!.weight }
         for (id in listOf("eyebrow", "subheadline", "cta", "legal")) {
             // each one step lighter than the template drew it, down to the lightest weight Inter has
             assertEquals(maxOf(was(id) - 100, 400), font(id).weight, id)
@@ -170,10 +185,11 @@ class BrandWeightLayoutTest {
         for (layer in heavy.layers.filter { it.id != "headline" }) {
             assertEquals(fontOf(layer), fontOf(lighter.layers.first { it.id == layer.id }), layer.id)
         }
-        // The same words at the same size in the two weights measure differently, and the engine fitted the one it wrote.
+        // The same words at the same size in the two weights measure differently, and the engine fitted the one it
+        // wrote.
         val widest = { doc: CreativeDocument, layer: TextLayer ->
             val ctx = io.github.clacy44.creative.pipeline.render.RenderContext(
-                if (doc === heavy) brand.under(outfit(800)) else brand.under(outfit(700)), exampleFonts, brand.images, java.util.Locale.ENGLISH,
+                if (doc === heavy) brand.under(outfit(800)) else brand.under(outfit(700)), exampleFonts, brand.images, java.util.Locale.ENGLISH
             )
             measureLayer(layer, ctx).text!!.lineWidths.max()
         }
@@ -189,7 +205,12 @@ class BrandWeightLayoutTest {
         for (pairing in typographyPairings.filter { it.display.weight >= 700 || it.text.weight >= 700 }) for (template in templates) for (format in formats) {
             val brand = migasol
             val doc = build(template, format, brand, pairing, "es-MX")
-            val ctx = io.github.clacy44.creative.pipeline.render.RenderContext(brand.under(pairing), exampleFonts, brand.images, java.util.Locale.forLanguageTag("es-MX"))
+            val ctx = io.github.clacy44.creative.pipeline.render.RenderContext(
+                brand.under(pairing),
+                exampleFonts,
+                brand.images,
+                java.util.Locale.forLanguageTag("es-MX")
+            )
             for (layer in doc.layers) if (layer is TextLayer || layer is CtaLayer) {
                 val m = measureLayer(layer, ctx).text!!
                 assertTrue(!m.overflow, "[${pairing.name}] ${template.id} ${format.id} ${layer.id} overflows")
@@ -209,7 +230,12 @@ class BrandWeightLayoutTest {
             })
         })
         val format = formats.first { it.id == "social-square" }
-        val doc = build(concrete, format, migasol, Pairing("Inter 900 / Inter 400", FontRef("Inter", 900), FontRef("Inter", 400)))
+        val doc = build(
+            concrete,
+            format,
+            migasol,
+            Pairing("Inter 900 / Inter 400", FontRef("Inter", 900), FontRef("Inter", 400))
+        )
         assertEquals(FontRef("Oswald", 700), fontOf(doc.layers.first { it.id == "headline" }))
         assertEquals("brand:text", fontOf(doc.layers.first { it.id == "subheadline" })!!.family)
     }

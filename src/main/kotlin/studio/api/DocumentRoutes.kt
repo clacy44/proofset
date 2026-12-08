@@ -24,15 +24,21 @@ import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 
 /**
- * The creative a document route names: product, format and locale from the path, each checked by G.3, with the locale spelled as the
- * campaign spells it (any letter case is accepted; a locale the campaign does not have is a 404).
+ * The creative a document route names: product, format and locale from the path, each checked by G.3, with the locale
+ * spelled as the campaign spells it (any letter case is accepted; a locale the campaign does not have is a 404).
  */
-fun ApplicationCall.docKey(app: StudioApp): DocKey = app.canonicalKey(slug("campaignId"), DocKey(slug("productId"), slug("formatId"), locale()))
+fun ApplicationCall.docKey(app: StudioApp): DocKey = app.canonicalKey(
+    slug("campaignId"),
+    DocKey(slug("productId"), slug("formatId"), locale())
+)
 
 private suspend fun ApplicationCall.respondDocument(view: DocumentView) =
     respondText(documentJson.encodeToString(DocumentView.serializer(), view), ContentType.Application.Json)
 
-/** The ETag of a picture is sent with the answer, 304 included; the browser asks again every time and the server answers from its cache. */
+/**
+ * The ETag of a picture is sent with the answer, 304 included; the browser asks again every time and the server answers
+ * from its cache.
+ */
 private fun ApplicationCall.pictureHeaders(etag: String) {
     response.header(HttpHeaders.ETag, etag)
     response.header(HttpHeaders.CacheControl, "no-cache")
@@ -77,7 +83,12 @@ fun Route.documentRoutes(app: StudioApp) {
 
             get("/render.png") {
                 val scale = requireScale(call.request.queryParameters["scale"])
-                val picture = renders.documentPng(call.slug("campaignId"), call.docKey(app), scale, call.request.headers[HttpHeaders.IfNoneMatch])
+                val picture = renders.documentPng(
+                    call.slug("campaignId"),
+                    call.docKey(app),
+                    scale,
+                    call.request.headers[HttpHeaders.IfNoneMatch]
+                )
                 call.pictureHeaders(picture.etag)
                 val png = picture.png
                 if (png == null) call.respond(HttpStatusCode.NotModified) else call.respondBytes(png, ContentType.Image.PNG)
@@ -87,7 +98,9 @@ fun Route.documentRoutes(app: StudioApp) {
                 val jpeg = when (val format = call.request.queryParameters["format"]) {
                     null, "png" -> false
                     "jpeg" -> true
-                    else -> throw badRequest("The \"format\" parameter must be png or jpeg, but is \"${format.take(20)}\".")
+                    else -> throw badRequest(
+                        "The \"format\" parameter must be png or jpeg, but is \"${format.take(20)}\"."
+                    )
                 }
                 val (name, bytes) = renders.download(call.slug("campaignId"), call.docKey(app), jpeg)
                 call.attachment(name)

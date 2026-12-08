@@ -27,7 +27,8 @@ class LocalStorage(root: Path) : Storage {
         require(key.isNotBlank()) { "storage key must not be blank" }
         require(!Path.of(key).isAbsolute) { "storage key \"$key\" must be relative" }
         val path = root.resolve(key).normalize()
-        // "a/.." would name the folder itself, and on Windows a rooted key such as "/x" is not absolute but lands outside it.
+        // "a/.." would name the folder itself, and on Windows a rooted key such as "/x" is not absolute but lands
+        // outside it.
         require(path != root && path.startsWith(root)) { "storage key \"$key\" is not inside the storage folder" }
         return path
     }

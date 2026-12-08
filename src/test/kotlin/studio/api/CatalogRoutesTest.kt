@@ -72,7 +72,10 @@ class CatalogRoutesTest {
         val created = client.postJson("/api/formats", """{"name":"Tiny banner","width":600,"height":300}""")
         assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
         val format = studioJson.decodeFromString<Format>(created.bodyAsText())
-        assertEquals(Format("custom-600x300", "Tiny banner", FormatGroup.CUSTOM, 600, 300, inDefaultSet = false), format)
+        assertEquals(
+            Format("custom-600x300", "Tiny banner", FormatGroup.CUSTOM, 600, 300, inDefaultSet = false),
+            format
+        )
         val after = studioJson.decodeFromString<List<Format>>(client.getText("/api/formats"))
         assertEquals(18, after.size)
         assertEquals("custom-600x300", after.last().id)
@@ -82,13 +85,40 @@ class CatalogRoutesTest {
     @Test
     fun `a custom format needs a name and a size of 16 to 4096, and the same size twice is a conflict`() = testApplication {
         application { studioModule(testApp(dir)) }
-        assertEquals(HttpStatusCode.Created, client.postJson("/api/formats", """{"name":"A","width":600,"height":300}""").status)
-        assertError(client.postJson("/api/formats", """{"name":"B","width":600,"height":300}"""), HttpStatusCode.Conflict, "conflict")
-        assertError(client.postJson("/api/formats", """{"name":" ","width":600,"height":301}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/formats", """{"name":"Small","width":15,"height":300}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/formats", """{"name":"Big","width":600,"height":4097}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/formats", """{"name":"Odd","width":"wide","height":300}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/formats", """{"name":"Extra","width":600,"height":302,"id":"x"}"""), HttpStatusCode.BadRequest, "bad_request")
+        assertEquals(
+            HttpStatusCode.Created,
+            client.postJson("/api/formats", """{"name":"A","width":600,"height":300}""").status
+        )
+        assertError(
+            client.postJson("/api/formats", """{"name":"B","width":600,"height":300}"""),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
+        assertError(
+            client.postJson("/api/formats", """{"name":" ","width":600,"height":301}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/formats", """{"name":"Small","width":15,"height":300}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/formats", """{"name":"Big","width":600,"height":4097}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/formats", """{"name":"Odd","width":"wide","height":300}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson("/api/formats", """{"name":"Extra","width":600,"height":302,"id":"x"}"""),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertEquals(18, studioJson.decodeFromString<List<Format>>(client.getText("/api/formats")).size)
     }
 
@@ -106,7 +136,10 @@ class CatalogRoutesTest {
         val campaign = app.campaigns.require("summer-refresh")
         app.campaigns.write(campaign.copy(formatIds = campaign.formatIds + "custom-600x300"))
         val error = assertError(client.delete("/api/formats/custom-600x300"), HttpStatusCode.Conflict, "conflict")
-        assertEquals(listOf("summer-refresh"), error["details"]!!.jsonObject["campaignIds"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            listOf("summer-refresh"),
+            error["details"]!!.jsonObject["campaignIds"]!!.jsonArray.map { it.jsonPrimitive.content }
+        )
         assertEquals(HttpStatusCode.NoContent, client.delete("/api/formats/custom-640x360").status)
         val ids = studioJson.decodeFromString<List<Format>>(client.getText("/api/formats")).map { it.id }
         assertTrue("custom-600x300" in ids)
@@ -118,9 +151,19 @@ class CatalogRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         client.postJson("/api/formats", """{"name":"A","width":600,"height":300}""")
-        val body = io.github.clacy44.creative.studio.campaignJson("with-custom", extra = ",'formatIds':['social-square','custom-600x300']")
+        val body = io.github.clacy44.creative.studio.campaignJson(
+            "with-custom",
+            extra = ",'formatIds':['social-square','custom-600x300']"
+        )
         assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns", body).status)
-        assertError(client.postJson("/api/campaigns", io.github.clacy44.creative.studio.campaignJson("without", extra = ",'formatIds':['custom-1x1']")), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson(
+                "/api/campaigns",
+                io.github.clacy44.creative.studio.campaignJson("without", extra = ",'formatIds':['custom-1x1']")
+            ),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
     }
 
     @Test
@@ -178,7 +221,10 @@ class CatalogRoutesTest {
             assertEquals(HttpStatusCode.OK, answer.status, path)
             val bytes = answer.bodyAsBytes()
             assertEquals(listOf<Byte>(0, 1, 0, 0), bytes.take(4), "$path is a TrueType file")
-            assertTrue(bytes.contentEquals(bundledFontFile(info.family, weight)!!), "$path is the file the renderer draws with")
+            assertTrue(
+                bytes.contentEquals(bundledFontFile(info.family, weight)!!),
+                "$path is the file the renderer draws with"
+            )
             assertEquals("font/ttf", answer.headers[HttpHeaders.ContentType], path)
             assertEquals("public, max-age=86400", answer.headers[HttpHeaders.CacheControl], path)
             val etag = answer.headers[HttpHeaders.ETag]!!
@@ -219,9 +265,16 @@ class CatalogRoutesTest {
         assertError(client.get("/api/fonts/Playfair%20Display/500"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/fonts/Nope/400"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/fonts/brand/600"), HttpStatusCode.NotFound, "not_found")
-        for (weight in listOf("abc", "0", "1001", "00000", "-400", "4.5", "1e3")) assertError(client.get("/api/fonts/Inter/$weight"), HttpStatusCode.BadRequest, "bad_request")
+        for (weight in listOf("abc", "0", "1001", "00000", "-400", "4.5", "1e3")) assertError(
+            client.get("/api/fonts/Inter/$weight"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.get("/api/fonts/${"x".repeat(65)}/400"), HttpStatusCode.BadRequest, "bad_request")
         // The list of faces is still the list.
-        assertEquals(listOf("Inter"), studioJson.decodeFromString<List<FontFamilyInfo>>(client.getText("/api/fonts")).map { it.family })
+        assertEquals(
+            listOf("Inter"),
+            studioJson.decodeFromString<List<FontFamilyInfo>>(client.getText("/api/fonts")).map { it.family }
+        )
     }
 }

@@ -23,10 +23,10 @@ class RenderContext(
 )
 
 /**
- * Draws the document at [scale]; the image is TYPE_INT_ARGB and round(w * scale) by round(h * scale).
- * [hide] names layers left out (the background pass of the contrast check hides every text, CTA and badge layer).
- * Layers draw in list order, rotated about their box centre, at their opacity times their group's; the metrics cover every
- * layer that is not in [hide], visible or not.
+ * Draws the document at [scale]; the image is TYPE_INT_ARGB and round(w * scale) by round(h * scale). [hide] names
+ * layers left out (the background pass of the contrast check hides every text, CTA and badge layer). Layers draw in
+ * list order, rotated about their box centre, at their opacity times their group's; the metrics cover every layer that
+ * is not in [hide], visible or not.
  */
 fun renderDocument(
     doc: CreativeDocument,
@@ -35,7 +35,11 @@ fun renderDocument(
     hide: Set<String> = emptySet()
 ): RenderedDocument {
     val artboard = doc.artboard
-    val image = BufferedImage(max(1, (artboard.width * scale).roundToInt()), max(1, (artboard.height * scale).roundToInt()), BufferedImage.TYPE_INT_ARGB)
+    val image = BufferedImage(
+        max(1, (artboard.width * scale).roundToInt()),
+        max(1, (artboard.height * scale).roundToInt()),
+        BufferedImage.TYPE_INT_ARGB
+    )
     val g = createGraphics(image)
     artboard.background?.let {
         g.color = resolveColor(it, ctx.tokens)
@@ -54,7 +58,11 @@ fun renderDocument(
         val opacity = layer.opacity * (group?.opacity ?: 1.0)
         if (opacity <= 0.0) continue
         val layerGraphics = g.create() as Graphics2D
-        if (layer.rotation != 0.0) layerGraphics.rotate(Math.toRadians(layer.rotation), layer.x + layer.width / 2, layer.y + layer.height / 2)
+        if (layer.rotation != 0.0) layerGraphics.rotate(
+            Math.toRadians(layer.rotation),
+            layer.x + layer.width / 2,
+            layer.y + layer.height / 2
+        )
         if (opacity >= 1.0 && plan.shadow == null) {
             plan.paint(layerGraphics, scale)
         } else {
@@ -73,7 +81,10 @@ class RenderedDocument(
     val metrics: Map<String, LayerMetrics>
 )
 
-/** One layer alone, for the editor's sprites; null for a GroupLayer. See [LayerMetrics.sprite] for what the image covers. */
+/**
+ * One layer alone, for the editor's sprites; null for a GroupLayer. See [LayerMetrics.sprite] for what the image
+ * covers.
+ */
 fun renderLayer(layer: Layer, ctx: RenderContext, scale: Double): LayerSprite? {
     if (layer is GroupLayer) return null
     val plan = planLayer(layer, ctx)

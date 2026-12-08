@@ -27,26 +27,37 @@ import kotlin.math.min
 /** The grid the room for the product is cut into, in cells each way. */
 private const val ROOM_GRID = 48
 
-/** The product is at least this share of the shorter side of the part of its window that lies on the artboard, or it is left where [placeProduct] puts it. */
+/**
+ * The product is at least this share of the shorter side of the part of its window that lies on the artboard, or it is
+ * left where [placeProduct] puts it.
+ */
 private const val MIN_SHARE_OF_WINDOW = 0.40
 
-/** The room [productRoom] leaves is kept to this share about its centre, so that a product as wide as its room still lies more than the picture rules' margin from the window's edge. */
+/**
+ * The room [productRoom] leaves is kept to this share about its centre, so that a product as wide as its room still
+ * lies more than the picture rules' margin from the window's edge.
+ */
 private const val CLEAR_ROOM_SHARE = 0.96
 
 /**
- * A shape drawn over the picture at this opacity or more is an obstacle: the picture rules count a shape at [MIN_COVER_OPACITY] or more as hiding the product, and a band that
- * shows through at a quarter or more would tint it, which a plan that lays a lighter second bar beside its first does not mean.
+ * A shape drawn over the picture at this opacity or more is an obstacle: the picture rules count a shape at
+ * [MIN_COVER_OPACITY] or more as hiding the product, and a band that shows through at a quarter or more would tint it,
+ * which a plan that lays a lighter second bar beside its first does not mean.
  */
 private const val OBSTACLE_OPACITY = 0.25
 
 /**
- * Sets the Product of a split creative in the clear part of its window, after the words, the badge and the logo are placed (the creative is built, then the product goes where
- * they and the shapes drawn over the picture leave room). The room is the window inside its mask on the artboard ([productRoom]) less each obstacle grown by [CLEARANCE]: a shape
- * drawn over the picture at [OBSTACLE_OPACITY] or more, a line drawn over it, the box of each text and button, the logo with its plate and the badge. On a [ROOM_GRID] by [ROOM_GRID]
- * grid of the room the largest clear rectangle is found (of those that hold the product at the largest height, the one of the most area) and the product, at the largest whole height, is centred in it.
- * When that is under [MIN_SHARE_OF_WINDOW] of the window's shorter side, or under the size floor of the picture rules, the product stays where [placeProduct] put it. The devices a plan
- * adds to a banner are not obstacles: [LayoutBuilder.dropBannerDevices] takes out the ones that meet the product; and in a banner of a made design the product keeps to the outer part
- * of its window and the badge is not an obstacle but goes when it meets the product.
+ * Sets the Product of a split creative in the clear part of its window, after the words, the badge and the logo are
+ * placed (the creative is built, then the product goes where they and the shapes drawn over the picture leave room).
+ * The room is the window inside its mask on the artboard ([productRoom]) less each obstacle grown by [CLEARANCE]: a
+ * shape drawn over the picture at [OBSTACLE_OPACITY] or more, a line drawn over it, the box of each text and button,
+ * the logo with its plate and the badge. On a [ROOM_GRID] by [ROOM_GRID] grid of the room the largest clear rectangle
+ * is found (of those that hold the product at the largest height, the one of the most area) and the product, at the
+ * largest whole height, is centred in it. When that is under [MIN_SHARE_OF_WINDOW] of the window's shorter side, or
+ * under the size floor of the picture rules, the product stays where [placeProduct] put it. The devices a plan adds to
+ * a banner are not obstacles: [LayoutBuilder.dropBannerDevices] takes out the ones that meet the product; and in a
+ * banner of a made design the product keeps to the outer part of its window and the badge is not an obstacle but goes
+ * when it meets the product.
  */
 internal fun LayoutBuilder.placeProductClear() {
     val backdrop = layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "backdrop" } ?: return
@@ -54,14 +65,20 @@ internal fun LayoutBuilder.placeProductClear() {
     val cut = content.product ?: return
     val window = Box(backdrop.x, backdrop.y, backdrop.width, backdrop.height)
     val artboard = Box(0.0, 0.0, frame.width, frame.height)
-    // In a banner of a made design (BannerShare.kt) the product stays in the outer part of the window, clear of the band beside its inner edge where the devices ride, and the badge,
-    // which sits where the product does not, goes when they meet instead of moving the product.
+    // In a banner of a made design (BannerShare.kt) the product stays in the outer part of the window, clear of the
+    // band beside its inner edge where the devices ride, and the badge, which sits where the product does not, goes
+    // when they meet instead of moving the product.
     val shape = aspectClassOf(format.width, format.height)
     val madeBanner = bannerShare != null || ((shape == AspectClass.WIDE || shape == AspectClass.STRIP) && template.layouts[shape]?.bannerPicture != null)
     val room = if (madeBanner && window.x + window.width / 2 > frame.width / 2) Box(window.x + PRODUCT_EDGE_BAND * frame.width, 0.0, window.width - PRODUCT_EDGE_BAND * frame.width, frame.height) else artboard
     val clear = clearBox(window, backdrop, artboard, room, cut, !madeBanner)
     if (clear != null) {
-        layers[layers.indexOf(product)] = product.copy(x = clear.x, y = clear.y, width = clear.width, height = clear.height)
+        layers[layers.indexOf(product)] = product.copy(
+            x = clear.x,
+            y = clear.y,
+            width = clear.width,
+            height = clear.height
+        )
         dropBadgeUnder(madeBanner, clear)
         return
     }
@@ -97,7 +114,8 @@ private fun LayoutBuilder.clearBox(
     val blocked = obstacles(layers.indexOf(backdrop), keepOffBadge)
     val cellWidth = bounds.width / ROOM_GRID
     val cellHeight = bounds.height / ROOM_GRID
-    // counts[(row + 1) * (ROOM_GRID + 1) + column + 1]: the blocked cells above and left of the cell, so that a block of cells is counted in four reads.
+    // counts[(row + 1) * (ROOM_GRID + 1) + column + 1]: the blocked cells above and left of the cell, so that a block
+    // of cells is counted in four reads.
     val counts = IntArray((ROOM_GRID + 1) * (ROOM_GRID + 1))
     for (row in 0 until ROOM_GRID) for (column in 0 until ROOM_GRID) {
         val cell = Rectangle2D.Double(bounds.x + column * cellWidth, bounds.y + row * cellHeight, cellWidth, cellHeight)
@@ -111,11 +129,13 @@ private fun LayoutBuilder.clearBox(
     var bestHeight = 0.0
     var bestArea = 0.0
     for (row0 in 0 until ROOM_GRID) for (row1 in row0 until ROOM_GRID) for (column0 in 0 until ROOM_GRID) for (column1 in column0 until ROOM_GRID) {
-        if (blockedIn(row0, row1, column0, column1) > 0) break // a wider block of these rows from this column is blocked too
+        // a wider block of these rows from this column is blocked too
+        if (blockedIn(row0, row1, column0, column1) > 0) break
         val width = (column1 - column0 + 1) * cellWidth
         val height = (row1 - row0 + 1) * cellHeight
         val fits = min(width / aspect, height)
-        // Of the rectangles that hold the product at the same height the largest wins, so that the product is centred in the whole clear part and not set against its first corner.
+        // Of the rectangles that hold the product at the same height the largest wins, so that the product is centred
+        // in the whole clear part and not set against its first corner.
         if (fits > bestHeight + EPSILON || (fits > bestHeight - EPSILON && width * height > bestArea + EPSILON)) {
             bestHeight = max(bestHeight, fits)
             bestArea = width * height
@@ -129,7 +149,7 @@ private fun LayoutBuilder.clearBox(
     val placed = Box(rect.x + (rect.width - wide) / 2, rect.y + (rect.height - high) / 2, wide, high)
     val shortSide = min(
         min(window.x + window.width, artboard.x + artboard.width) - max(window.x, artboard.x),
-        min(window.y + window.height, artboard.y + artboard.height) - max(window.y, artboard.y),
+        min(window.y + window.height, artboard.y + artboard.height) - max(window.y, artboard.y)
     )
     val shape = aspectClassOf(format.width, format.height)
     val size = max(placed.width, placed.height)
@@ -139,7 +159,10 @@ private fun LayoutBuilder.clearBox(
 
 private const val EPSILON = 1e-9
 
-/** What the product keeps clear of, each grown by [CLEARANCE]: the layers after the picture at [pictureIndex] that are drawn over it, and the copy. */
+/**
+ * What the product keeps clear of, each grown by [CLEARANCE]: the layers after the picture at [pictureIndex] that are
+ * drawn over it, and the copy.
+ */
 private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List<OutlineArea> {
     val grow = CLEARANCE * frame.u
     val boxes = copyBoxes + layers.filter { it is TextLayer || it is CtaLayer }.map { Box(it.x, it.y, it.width, it.height) } + layers.mapNotNull { layer ->
@@ -149,7 +172,9 @@ private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List
             else -> null
         }
     }
-    val areas = boxes.map { OutlineArea(Rectangle2D.Double(it.x - grow, it.y - grow, it.width + 2 * grow, it.height + 2 * grow)) }.toMutableList()
+    val areas = boxes
+        .map { OutlineArea(Rectangle2D.Double(it.x - grow, it.y - grow, it.width + 2 * grow, it.height + 2 * grow)) }
+        .toMutableList()
     for (layer in layers.drop(pictureIndex + 1)) {
         if (layer !is ShapeLayer || !layer.visible || isBannerSlot(layer.slot)) continue
         val outline = outlineOf(layer)
@@ -174,5 +199,7 @@ private fun outlineOf(layer: ShapeLayer): Shape {
     val box = Box(layer.x, layer.y, layer.width, layer.height)
     val shape = shapePath(layer.shape, box, layer.cornerRadius, layer.points)
     if (layer.rotation == 0.0) return shape
-    return AffineTransform.getRotateInstance(Math.toRadians(layer.rotation), box.x + box.width / 2, box.y + box.height / 2).createTransformedShape(shape)
+    return AffineTransform
+        .getRotateInstance(Math.toRadians(layer.rotation), box.x + box.width / 2, box.y + box.height / 2)
+        .createTransformedShape(shape)
 }

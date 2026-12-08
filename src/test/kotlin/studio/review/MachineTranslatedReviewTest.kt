@@ -38,8 +38,9 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * How the mark travels from the brief to the review: the words a model wrote are marked in the campaign's copy for their language, the review of a creative in that
- * language reports each marked layer as machine-translated, and a person's confirmation or edit takes the mark away. No provider is called.
+ * How the mark travels from the brief to the review: the words a model wrote are marked in the campaign's copy for
+ * their language, the review of a creative in that language reports each marked layer as machine-translated, and a
+ * person's confirmation or edit takes the mark away. No provider is called.
  */
 @Tag("slow")
 class MachineTranslatedReviewTest {
@@ -53,7 +54,9 @@ class MachineTranslatedReviewTest {
 
     private fun StudioApp.mark(vararg fields: String, locale: String = "es-MX") {
         val c = campaigns.require(GOLDEN)
-        campaigns.write(c.copy(copy = c.copy + (locale to c.copy.getValue(locale).copy(machineTranslated = fields.toList()))))
+        campaigns.write(
+            c.copy(copy = c.copy + (locale to c.copy.getValue(locale).copy(machineTranslated = fields.toList())))
+        )
     }
 
     @Test
@@ -71,7 +74,10 @@ class MachineTranslatedReviewTest {
         app.mark("headline", "cta")
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
         val outcomes = client.machineOutcomes()
-        assertEquals(listOf("headline", "cta"), outcomes.map { it.str("layerId") }.sortedBy { listOf("headline", "cta").indexOf(it) })
+        assertEquals(
+            listOf("headline", "cta"),
+            outcomes.map { it.str("layerId") }.sortedBy { listOf("headline", "cta").indexOf(it) }
+        )
         assertTrue(outcomes.all { it.str("status") == "info" }, outcomes.toString())
         assertTrue(outcomes.all { "was machine-translated: have someone who reads the language check it." in it.str("message") }, outcomes.toString())
     }
@@ -92,7 +98,14 @@ class MachineTranslatedReviewTest {
         app.mark("headline", "cta")
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(SQUARE_ES)).status)
         val view = client.getJson(SQUARE_ES_PATH)
-        assertEquals(HttpStatusCode.OK, client.save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "Dorado cada mañana") }).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.save(
+                SQUARE_ES_PATH,
+                view,
+                view.document().changingLayer("headline") { it.withText("text", "Dorado cada mañana") }
+            ).status
+        )
         assertEquals(listOf("cta"), client.machineOutcomes().map { it.str("layerId") })
     }
 
@@ -118,12 +131,23 @@ class MachineTranslatedReviewTest {
             val es = copy.getValue("es-MX").jsonObject
             val changed = JsonObject(campaign + ("copy" to JsonObject(copy + ("es-MX" to JsonObject(es + ("machineTranslated" to buildJsonArray { marked.forEach { add(JsonPrimitive(it)) } }))))))
             val revision = app.campaigns.require(GOLDEN).revision
-            return client.putJson("/api/campaigns/$GOLDEN", buildJsonObject { put("baseRevision", revision); put("campaign", changed) }.toString()).status
+            return client.putJson(
+                "/api/campaigns/$GOLDEN",
+                buildJsonObject { put("baseRevision", revision); put("campaign", changed) }.toString()
+            ).status
         }
         assertEquals(HttpStatusCode.OK, put(listOf("headline", "badge")))
-        assertEquals(listOf("headline", "badge"), app.campaigns.require(GOLDEN).copy.getValue("es-MX").machineTranslated)
+        assertEquals(
+            listOf("headline", "badge"),
+            app.campaigns.require(GOLDEN).copy.getValue("es-MX").machineTranslated
+        )
         assertEquals(HttpStatusCode.OK, put(emptyList()))
         assertEquals(emptyList(), app.campaigns.require(GOLDEN).copy.getValue("es-MX").machineTranslated)
-        assertEquals(emptyList(), studioJson.decodeFromString(CampaignCopy.serializer(), """{"eyebrow":"Nuevo en México"}""").machineTranslated)
+        assertEquals(
+            emptyList(),
+            studioJson
+                .decodeFromString(CampaignCopy.serializer(), """{"eyebrow":"Nuevo en México"}""")
+                .machineTranslated
+        )
     }
 }

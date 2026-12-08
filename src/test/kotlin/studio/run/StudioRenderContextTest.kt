@@ -26,9 +26,17 @@ class StudioRenderContextTest {
         val app = realApp(dir)
         val brand = app.renderContexts.forBrand("migasol")
         val logoAsset = app.brands.readMeta("migasol")!!.logoAssets.getValue(LogoVariant.PRIMARY)
-        assertEquals(logoAsset, brand.tokens.logos.getValue(LogoVariant.PRIMARY), "the tokens name the logo by its asset id")
+        assertEquals(
+            logoAsset,
+            brand.tokens.logos.getValue(LogoVariant.PRIMARY),
+            "the tokens name the logo by its asset id"
+        )
         assertNotNull(brand.images.image(logoAsset))
-        assertSame(brand.images.image(logoAsset), brand.images.image("logo/primary"), "the pipeline's default logo reference reaches the same picture")
+        assertSame(
+            brand.images.image(logoAsset),
+            brand.images.image("logo/primary"),
+            "the pipeline's default logo reference reaches the same picture"
+        )
         assertNull(brand.images.image("ast_000000000000"))
         assertNull(brand.images.image("not even an id"))
         val families = brand.fonts.families().associateBy { it.family }
@@ -44,7 +52,11 @@ class StudioRenderContextTest {
         val first = app.renderContexts.forBrand("larkwell")
         assertSame(first, app.renderContexts.forBrand("larkwell"))
         val meta = app.brands.readMeta("larkwell")!!
-        app.brands.write("larkwell", app.brands.readBrand("larkwell")!!, meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1))
+        app.brands.write(
+            "larkwell",
+            app.brands.readBrand("larkwell")!!,
+            meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1)
+        )
         val second = app.renderContexts.forBrand("larkwell")
         assertNotSame(first, second)
         assertEquals(meta.revision + 1, second.revision)
@@ -59,7 +71,11 @@ class StudioRenderContextTest {
         val first = app.renderContexts.forBrand("larkwell")
         val meta = app.brands.readMeta("larkwell")!!
         // Meta only: the revision moves, the seal does not, and the kit text of the new object is the one saved.
-        app.brands.write("larkwell", app.brands.readBrand("larkwell")!!.copy(imageStyle = "moody evening light"), meta.copy(revision = meta.revision + 1))
+        app.brands.write(
+            "larkwell",
+            app.brands.readBrand("larkwell")!!.copy(imageStyle = "moody evening light"),
+            meta.copy(revision = meta.revision + 1)
+        )
         val second = app.renderContexts.forBrand("larkwell")
         assertNotSame(first, second, "the saved kit text changed, so the cached context is replaced")
         assertEquals(first.stamp, second.stamp)
@@ -68,7 +84,11 @@ class StudioRenderContextTest {
         assertEquals(meta.seal, second.seal)
         assertEquals(meta.seal, second.tokens.revision)
         // A drawn change: the seal moves with the revision, and the stamp is another.
-        app.brands.write("larkwell", app.brands.readBrand("larkwell")!!.copy(accentColor = "#00AA55"), meta.copy(revision = meta.revision + 2, sealRevision = meta.seal + 1))
+        app.brands.write(
+            "larkwell",
+            app.brands.readBrand("larkwell")!!.copy(accentColor = "#00AA55"),
+            meta.copy(revision = meta.revision + 2, sealRevision = meta.seal + 1)
+        )
         val third = app.renderContexts.forBrand("larkwell")
         assertTrue(second.stamp != third.stamp)
         assertEquals(meta.seal + 1, third.tokens.revision)

@@ -15,8 +15,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * The progress of a campaign's matrix of creatives (products x formats x locales). [reviewed] is how many built creatives have a review
- * that counts now, whatever its worst status, so "never reviewed" (0) is told apart from "reviewed, nothing to fix" (blocking 0).
+ * The progress of a campaign's matrix of creatives (products x formats x locales). [reviewed] is how many built
+ * creatives have a review that counts now, whatever its worst status, so "never reviewed" (0) is told apart from
+ * "reviewed, nothing to fix" (blocking 0).
  */
 @Serializable
 data class Counts(
@@ -29,7 +30,10 @@ data class Counts(
     val reviewed: Int = 0
 )
 
-/** What a product's chosen hero picture is: nothing, a real photo, a generated picture, or a stand-in made by the placeholder provider. */
+/**
+ * What a product's chosen hero picture is: nothing, a real photo, a generated picture, or a stand-in made by the
+ * placeholder provider.
+ */
 @Serializable
 enum class HeroState {
     @SerialName("none") NONE,
@@ -39,8 +43,8 @@ enum class HeroState {
 }
 
 /**
- * A campaign and what is known about it: [briefIssues] are the [briefProblems] again with a field and a kind each (same order and
- * sentences); [heroes] says, for each product id of the brief, what its chosen hero picture is.
+ * A campaign and what is known about it: [briefIssues] are the [briefProblems] again with a field and a kind each (same
+ * order and sentences); [heroes] says, for each product id of the brief, what its chosen hero picture is.
  */
 @Serializable
 data class CampaignView(
@@ -50,7 +54,7 @@ data class CampaignView(
     val briefProblems: List<String>,
     val counts: Counts,
     val briefIssues: List<InputProblem> = emptyList(),
-    val heroes: Map<String, HeroState> = emptyMap(),
+    val heroes: Map<String, HeroState> = emptyMap()
 )
 
 @Serializable
@@ -64,7 +68,7 @@ data class CampaignSummary(
     val seeded: Boolean,
     val updatedAt: String,
     val coverKey: String?,
-    val counts: Counts,
+    val counts: Counts
 )
 
 /** The pipeline's Brand without the file paths, which the server owns. */
@@ -81,7 +85,7 @@ data class BrandInput(
     val typography: Typography? = null,
     val template: String = "diagonal",
     val formats: List<String> = emptyList(),
-    val adCopy: Map<String, AdCopy> = emptyMap(),
+    val adCopy: Map<String, AdCopy> = emptyMap()
 )
 
 @Serializable
@@ -91,7 +95,7 @@ data class BrandView(
     val meta: BrandKitMeta,
     val tokens: Map<String, String>, // token -> "#RRGGBB", after derivation (D.2)
     val display: FontRef,
-    val text: FontRef,
+    val text: FontRef
 )
 
 @Serializable
@@ -105,10 +109,13 @@ data class MatrixCell(
     val worst: Status? = null,
     val approved: Boolean = false,
     val approvalStale: Boolean = false,
-    val failure: LayoutFailure? = null,
+    val failure: LayoutFailure? = null
 )
 
-/** A slot the creative does not show, and why: deleted by the person, or left out by the layout ([kind]). [reason] is the layout's sentence; a deleted slot has none. */
+/**
+ * A slot the creative does not show, and why: deleted by the person, or left out by the layout ([kind]). [reason] is
+ * the layout's sentence; a deleted slot has none.
+ */
 @Serializable
 data class NotShownSlot(
     val slot: String,
@@ -116,7 +123,10 @@ data class NotShownSlot(
     val reason: String? = null
 )
 
-/** What a Restore did for one slot: whether the layer is in the saved creative now, and when it is not, why (absent when the campaign has no text for the slot). */
+/**
+ * What a Restore did for one slot: whether the layer is in the saved creative now, and when it is not, why (absent when
+ * the campaign has no text for the slot).
+ */
 @Serializable
 data class RestoreOutcome(
     val slot: String,
@@ -124,7 +134,10 @@ data class RestoreOutcome(
     val kind: DropKind? = null
 )
 
-/** [notShown] lists every slot missing from the creative; [restored] is present only on the answer to a rebuild that restored slots. */
+/**
+ * [notShown] lists every slot missing from the creative; [restored] is present only on the answer to a rebuild that
+ * restored slots.
+ */
 @Serializable
 data class DocumentView(
     val key: String,
@@ -133,7 +146,7 @@ data class DocumentView(
     val brandRevision: Long,
     val brandInstance: String = "",
     val notShown: List<NotShownSlot> = emptyList(),
-    val restored: List<RestoreOutcome>? = null,
+    val restored: List<RestoreOutcome>? = null
 )
 
 /** What a brand-kit save would do to one campaign's reviews and approvals. */
@@ -170,9 +183,10 @@ enum class UsageRole {
 }
 
 /**
- * Something that uses an asset; deleting the asset would break it. [type]: document, campaignHero, campaignReference, brandLogo or
- * brandReference; [label] is the sentence for it. The rest says in fields which campaign and product use it, in what [role], and for a
- * creative which size, language and key. A name is absent when the thing it names is gone (a product left the brief, a custom size deleted).
+ * Something that uses an asset; deleting the asset would break it. [type]: document, campaignHero, campaignReference,
+ * brandLogo or brandReference; [label] is the sentence for it. The rest says in fields which campaign and product use
+ * it, in what [role], and for a creative which size, language and key. A name is absent when the thing it names is gone
+ * (a product left the brief, a custom size deleted).
  */
 @Serializable
 data class Dependent(
@@ -188,7 +202,7 @@ data class Dependent(
     val formatId: String? = null,
     val formatName: String? = null,
     val locale: String? = null,
-    val brandName: String? = null,
+    val brandName: String? = null
 )
 
 @Serializable
@@ -200,10 +214,12 @@ data class ProviderInfo(
     val isPlaceholder: Boolean,
     val note: String,
     /** The model that writes layouts, when this provider is available and can; absent otherwise. */
-    val layoutModel: String? = null,
+    val layoutModel: String? = null
 )
 
-/** Where a template comes from: the standard designs that ship with the studio, or a layout a model or a person made. */
+/**
+ * Where a template comes from: the standard designs that ship with the studio, or a layout a model or a person made.
+ */
 @Serializable
 enum class TemplateSource {
     @SerialName("builtIn") BUILT_IN,
@@ -211,8 +227,9 @@ enum class TemplateSource {
 }
 
 /**
- * One entry of the template catalogue. For a made design [provider] and [model] say who wrote it (absent for an imported file), [family] is the
- * standard design whose wide and strip sizes it uses and [familyName] that design's name; all four are absent for a standard design.
+ * One entry of the template catalogue. For a made design [provider] and [model] say who wrote it (absent for an
+ * imported file), [family] is the standard design whose wide and strip sizes it uses and [familyName] that design's
+ * name; all four are absent for a standard design.
  */
 @Serializable
 data class TemplateInfo(
@@ -224,5 +241,5 @@ data class TemplateInfo(
     val provider: String? = null,
     val model: String? = null,
     val family: String? = null,
-    val familyName: String? = null,
+    val familyName: String? = null
 )

@@ -47,7 +47,10 @@ fun assertNoPiece(text: String, where: String, vararg keys: String) {
     for (key in keys) for (piece in piecesOf(key)) assertFalse(text.contains(piece), "$where holds a piece of a key")
 }
 
-/** Every line the "studio" logger and the root logger take while it is attached, with the text of its throwable and of the causes of that: what a log file would hold. */
+/**
+ * Every line the "studio" logger and the root logger take while it is attached, with the text of its throwable and of
+ * the causes of that: what a log file would hold.
+ */
 class CapturedLogs {
     private val appender = ListAppender<ILoggingEvent>().also { it.start() }
     private val loggers = listOf("studio", Logger.ROOT_LOGGER_NAME).map { LoggerFactory.getLogger(it) as Logger }
@@ -71,7 +74,10 @@ class CapturedLogs {
     }
 }
 
-/** The key every factory of a [KeyedStudio] was given, in the order they were built: what each provider object was made with. */
+/**
+ * The key every factory of a [KeyedStudio] was given, in the order they were built: what each provider object was made
+ * with.
+ */
 class KeyRecorder {
     val generators = CopyOnWriteArrayList<String?>()
     val writers = CopyOnWriteArrayList<String>()
@@ -110,22 +116,25 @@ private class FakeLooker(override val model: String) : DesignLooker {
 
 private class FakeTranslator(override val model: String) : Translator {
     override val id = "gemini"
-    override suspend fun translate(request: TranslationRequest): TranslationResult = error("a key test never asks a translator")
+    override suspend fun translate(request: TranslationRequest): TranslationResult = error(
+        "a key test never asks a translator"
+    )
 }
 
 /** The reply of a model listing that accepts the key. */
 fun listingFor(key: ProviderKey): HttpReply = HttpReply(200, if (key == ProviderKey.GEMINI) "{\"models\": []}" else "{\"object\": \"list\", \"data\": []}")
 
 /**
- * A studio over a key store on its own settings file, whose provider factories never build a real client: each records the key it was given in [recorder] and returns a fake.
- * [probe] is the store's scripted check, and [probed] holds every (provider, key) it was asked about. Nothing here reaches a provider.
+ * A studio over a key store on its own settings file, whose provider factories never build a real client: each records
+ * the key it was given in [recorder] and returns a fake. [probe] is the store's scripted check, and [probed] holds
+ * every (provider, key) it was asked about. Nothing here reaches a provider.
  */
 class KeyedStudio(
     val app: StudioApp,
     val store: KeyStore,
     val settingsFile: Path,
     val recorder: KeyRecorder,
-    val probed: CopyOnWriteArrayList<Pair<ProviderKey, String>>,
+    val probed: CopyOnWriteArrayList<Pair<ProviderKey, String>>
 )
 
 /** [text] written as the settings file at [path] (its folder made), and [path]. */
@@ -136,9 +145,11 @@ fun settingsFileWith(path: Path, text: String): Path {
 }
 
 /**
- * A studio on [dir]'s "workspace" with a key store over [settingsFile] (by default dir/settings/.env, which may not exist) and [environment]. [probe] answers every check (the default
- * accepts the key). The stub catalogue and tokens are used unless [renderer] is true; [examples] is the folder the first start seeds from. [generator] makes the image generator
- * from the provider and the key it was given; [writer] makes the layout writer; [move] replaces the move that puts a written settings file in place.
+ * A studio on [dir]'s "workspace" with a key store over [settingsFile] (by default dir/settings/.env, which may not
+ * exist) and [environment]. [probe] answers every check (the default accepts the key). The stub catalogue and tokens
+ * are used unless [renderer] is true; [examples] is the folder the first start seeds from. [generator] makes the image
+ * generator from the provider and the key it was given; [writer] makes the layout writer; [move] replaces the move that
+ * puts a written settings file in place.
  */
 fun keyedStudio(
     dir: Path,
@@ -150,7 +161,7 @@ fun keyedStudio(
     workspace: Workspace? = null,
     move: ((Path, Path) -> Unit)? = null,
     generator: (GeneratorName, String?) -> ImageGenerator = { name, _ -> FakeGenerator(id = name.flag) },
-    writer: (key: String, model: String, thinking: String) -> LayoutWriter = { _, model, _ -> FakeWriter(model) },
+    writer: (key: String, model: String, thinking: String) -> LayoutWriter = { _, model, _ -> FakeWriter(model) }
 ): KeyedStudio {
     val recorder = KeyRecorder()
     val probed = CopyOnWriteArrayList<Pair<ProviderKey, String>>()
@@ -183,13 +194,29 @@ fun keyedStudio(
     val opened = workspace ?: openWorkspace(config.workspace, store.start)
     val app = if (renderer) {
         StudioApp(
-            config, store.start, workspace = opened, generatorFactory = generatorFactory, layoutWriterFactory = writerFactory, subjectLocatorFactory = locatorFactory,
-            designLookerFactory = lookerFactory, translatorFactory = translatorFactory, keyStore = store,
+            config,
+            store.start,
+            workspace = opened,
+            generatorFactory = generatorFactory,
+            layoutWriterFactory = writerFactory,
+            subjectLocatorFactory = locatorFactory,
+            designLookerFactory = lookerFactory,
+            translatorFactory = translatorFactory,
+            keyStore = store
         )
     } else {
         StudioApp(
-            config, store.start, workspace = opened, catalog = testCatalog, tokensFor = ::stubTokens, generatorFactory = generatorFactory, layoutWriterFactory = writerFactory,
-            subjectLocatorFactory = locatorFactory, designLookerFactory = lookerFactory, translatorFactory = translatorFactory, keyStore = store,
+            config,
+            store.start,
+            workspace = opened,
+            catalog = testCatalog,
+            tokensFor = ::stubTokens,
+            generatorFactory = generatorFactory,
+            layoutWriterFactory = writerFactory,
+            subjectLocatorFactory = locatorFactory,
+            designLookerFactory = lookerFactory,
+            translatorFactory = translatorFactory,
+            keyStore = store
         )
     }
     return KeyedStudio(app, store, settingsFile, recorder, probed)

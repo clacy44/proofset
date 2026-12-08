@@ -16,14 +16,26 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 /**
- * A badge area as wide or as high as the artboard passes every check, so the engine must build it at every size: a box as large as the
- * safe area is placed, never refused with an exception (LayoutBoxes.kt, moveInside).
+ * A badge area as wide or as high as the artboard passes every check, so the engine must build it at every size: a box
+ * as large as the safe area is placed, never refused with an exception (LayoutBoxes.kt, moveInside).
  */
 class PlanBadgeWidthTest {
-    /** Sizes whose safe area, in pixels, makes the sum of its left edge and its width differ from the artboard's by a rounding error. */
-    private val oddSizes: List<Format> = listOf(customFormat(419, 322), customFormat(426, 322), customFormat(433, 322), customFormat(333, 777), customFormat(777, 333))
+    /**
+     * Sizes whose safe area, in pixels, makes the sum of its left edge and its width differ from the artboard's by a
+     * rounding error.
+     */
+    private val oddSizes: List<Format> = listOf(
+        customFormat(419, 322),
+        customFormat(426, 322),
+        customFormat(433, 322),
+        customFormat(333, 777),
+        customFormat(777, 333)
+    )
 
-    /** The first row of [shape] where a badge across the whole width shares no cell with the copy, so that the plan passes every check. */
+    /**
+     * The first row of [shape] where a badge across the whole width shares no cell with the copy, so that the plan
+     * passes every check.
+     */
     private fun fullWidthBadge(shape: AspectClass, columns: Int): LayoutPlan {
         for (row in 0 until GRID) {
             val plan = basePlan.withShape(shape) { it.copy(badge = Badge(Area(0, row, columns, 1), BadgeStyle.PILL, FillRole.PRIMARY, 0)) }
@@ -39,7 +51,13 @@ class PlanBadgeWidthTest {
             val plan = fullWidthBadge(shape, columns)
             val template = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(encodePlan(plan), "made-wide-badge")).value.template
             for (format in builtInFormats() + oddSizes) {
-                val result = buildDocument(template, format, brand.content(brand.products.first(), "en"), brand.tokens, exampleFonts)
+                val result = buildDocument(
+                    template,
+                    format,
+                    brand.content(brand.products.first(), "en"),
+                    brand.tokens,
+                    exampleFonts
+                )
                 assertIs<Built>(result, "${shape.name.lowercase()} ${columns} columns, ${format.id}: $result")
             }
         }

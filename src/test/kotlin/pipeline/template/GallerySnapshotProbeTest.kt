@@ -6,8 +6,9 @@ import java.nio.file.Path
 import kotlin.test.Test
 
 /**
- * Writes every gallery build's layer boxes, at the example words and at the limits, one line each in a fixed order, to the file
- * GALLERY_SNAPSHOT_OUT names; it does nothing when that is not set. Two snapshots, before and after an engine change, show which builds it moved.
+ * Writes every gallery build's layer boxes, at the example words and at the limits, one line each in a fixed order, to
+ * the file GALLERY_SNAPSHOT_OUT names; it does nothing when that is not set. Two snapshots, before and after an engine
+ * change, show which builds it moved.
  */
 class GallerySnapshotProbeTest {
     @Test
@@ -18,7 +19,12 @@ class GallerySnapshotProbeTest {
             for (brand in galleryBrands) for (template in builtInTemplates()) for (format in formats) for (locale in brand.locales) for (product in brand.productIds) {
                 val content = brand.content(product, locale)
                 for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content))) {
-                    add(snapshotLine("$copy|${brand.id}|${template.id}|${format.id}|$locale|$product", buildDocument(template, format, words, brand.tokens, exampleFonts)))
+                    add(
+                        snapshotLine(
+                            "$copy|${brand.id}|${template.id}|${format.id}|$locale|$product",
+                            buildDocument(template, format, words, brand.tokens, exampleFonts)
+                        )
+                    )
                 }
             }
         }

@@ -12,7 +12,10 @@ import java.awt.geom.Point2D
 import java.awt.geom.Rectangle2D
 import kotlin.math.max
 
-/** How much of the room a window leaves is used for the product: the product keeps this share of it clear of the window's edge and of its frame. */
+/**
+ * How much of the room a window leaves is used for the product: the product keeps this share of it clear of the
+ * window's edge and of its frame.
+ */
 private const val ROOM_SHARE = 0.94
 
 private const val FIT_STEPS = 24
@@ -21,10 +24,12 @@ private const val FIT_STEPS = 24
 private const val MIN_FIT_SCALE = 0.05
 
 /**
- * Where the product alone is drawn when its picture is the one in [window] (the Backdrop layer's box, with its [crop] and [mask]) on [artboard]. The cut-out
- * stood at ([cut].x, [cut].y) in a canvas of [cut].canvasWidth x [cut].canvasHeight; the window shows that canvas as a cover picture does (the renderer's
- * coverSource), so the product lands on the pixels where it stood in the photograph it was cut from. When that box is not inside the window's outline and the
- * artboard (shrunk to [ROOM_SHARE] about its centre) the product is scaled down until it is: about its own centre moved into the room, else about the room's centre.
+ * Where the product alone is drawn when its picture is the one in [window] (the Backdrop layer's box, with its [crop]
+ * and [mask]) on [artboard]. The cut-out stood at ([cut].x, [cut].y) in a canvas of [cut].canvasWidth x
+ * [cut].canvasHeight; the window shows that canvas as a cover picture does (the renderer's coverSource), so the product
+ * lands on the pixels where it stood in the photograph it was cut from. When that box is not inside the window's
+ * outline and the artboard (shrunk to [ROOM_SHARE] about its centre) the product is scaled down until it is: about its
+ * own centre moved into the room, else about the room's centre.
  */
 fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard: Box): Box {
     val canvasWidth = max(1, cut.canvasWidth).toDouble()
@@ -36,16 +41,17 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
     val top = (crop.focusY * canvasHeight - shownHeight / 2).coerceIn(0.0, max(0.0, canvasHeight - shownHeight))
     val wanted = Box(
         window.x + (cut.x - left) * ratio, window.y + (cut.y - top) * ratio,
-        max(1, cut.width) * ratio, max(1, cut.height) * ratio,
+        max(1, cut.width) * ratio, max(1, cut.height) * ratio
     )
 
-    val allowed = productRoom(window, mask, artboard) ?: return wanted // no room at all: nothing to keep the product inside of
+    // no room at all: nothing to keep the product inside of
+    val allowed = productRoom(window, mask, artboard) ?: return wanted
     if (allowed.holds(wanted)) return wanted
 
     val bounds = allowed.bounds2D
     val centre = Point2D.Double(
         (wanted.x + wanted.width / 2).coerceIn(bounds.minX, bounds.maxX),
-        (wanted.y + wanted.height / 2).coerceIn(bounds.minY, bounds.maxY),
+        (wanted.y + wanted.height / 2).coerceIn(bounds.minY, bounds.maxY)
     )
     return fitAbout(allowed, wanted, centre)
         ?: fitAbout(allowed, wanted, Point2D.Double(bounds.centerX, bounds.centerY))
@@ -53,8 +59,8 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
 }
 
 /**
- * Where the product may be drawn: the part of [window] inside its [mask] (the window's own box for none) that lies on [artboard], shrunk to [ROOM_SHARE] about its centre. Null when
- * there is none.
+ * Where the product may be drawn: the part of [window] inside its [mask] (the window's own box for none) that lies on
+ * [artboard], shrunk to [ROOM_SHARE] about its centre. Null when there is none.
  */
 internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
     val outline = mask?.let { shapePath(it.shape, window, it.cornerRadius, it.points) } ?: Rectangle2D.Double(window.x, window.y, window.width, window.height)
@@ -69,10 +75,16 @@ internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
 
 private fun Area.holds(box: Box): Boolean = contains(box.x, box.y, box.width, box.height)
 
-/** [wanted] at the largest share of its size (by bisection) that [allowed] holds when centred on [centre]; null when even [MIN_FIT_SCALE] of it does not fit. */
+/**
+ * [wanted] at the largest share of its size (by bisection) that [allowed] holds when centred on [centre]; null when
+ * even [MIN_FIT_SCALE] of it does not fit.
+ */
 private fun fitAbout(allowed: Area, wanted: Box, centre: Point2D): Box? {
     fun at(share: Double) = Box(
-        centre.x - wanted.width * share / 2, centre.y - wanted.height * share / 2, wanted.width * share, wanted.height * share,
+        centre.x - wanted.width * share / 2,
+        centre.y - wanted.height * share / 2,
+        wanted.width * share,
+        wanted.height * share
     )
     if (allowed.holds(at(1.0))) return at(1.0)
     var low = 0.0

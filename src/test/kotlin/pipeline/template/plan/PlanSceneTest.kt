@@ -14,9 +14,10 @@ import kotlin.test.assertTrue
 private const val CITRUS_FILE_SIZE = 2048
 
 /**
- * A scene photograph whose product the model located: the product keeps the photograph a scene, the box is its subject, three picture rules judge it (the cut, the
- * mask and the cover, with the pack shot's limits and sentences), and the fit never raises the zoom. The box is the can of the seeded Larkwell photograph as a
- * model boxed it: from 41.5 to 58.5 percent of the width and 32 to 75.5 percent of the height.
+ * A scene photograph whose product the model located: the product keeps the photograph a scene, the box is its subject,
+ * three picture rules judge it (the cut, the mask and the cover, with the pack shot's limits and sentences), and the
+ * fit never raises the zoom. The box is the can of the seeded Larkwell photograph as a model boxed it: from 41.5 to
+ * 58.5 percent of the width and 32 to 75.5 percent of the height.
  */
 class PlanSceneTest {
     private val copy get() = proofCampaignOf(larkwell).copy.getValue("en")
@@ -28,23 +29,38 @@ class PlanSceneTest {
 
     private fun pictures(facts: PictureFacts) = listOf(LabelledFacts("product 1", "hero/citrus-sparkling-water", facts))
 
-    /** The example plan with its tall shape rebuilt: the window [picture] in the upper rows, one panel behind the words below, and no badge, so that nothing lies over the window. */
+    /**
+     * The example plan with its tall shape rebuilt: the window [picture] in the upper rows, one panel behind the words
+     * below, and no badge, so that nothing lies over the window.
+     */
     private fun tallWith(picture: Picture): AcceptedPlan {
         val plan = basePlan.withShape(AspectClass.TALL) {
             it.copy(
-                panels = listOf(it.panels.first().copy(area = Area(0, 8, 12, 4))), picture = picture, text = it.text.copy(area = Area(1, 8, 10, 3)),
-                legal = it.legal.copy(area = Area(1, 11, 10, 1)), badge = null,
+                panels = listOf(it.panels.first().copy(area = Area(0, 8, 12, 4))),
+                picture = picture,
+                text = it.text.copy(area = Area(1, 8, 10, 3)),
+                legal = it.legal.copy(area = Area(1, 11, 10, 1)),
+                badge = null
             )
         }
         return AcceptedPlan(plan, compiled(plan))
     }
 
-    private fun window(area: Area, focus: PictureFocus, zoom: Int, mask: PictureMask = PictureMask.NONE) = tallWith(Picture(area, mask, focus, zoom))
+    private fun window(area: Area, focus: PictureFocus, zoom: Int, mask: PictureMask = PictureMask.NONE) = tallWith(
+        Picture(area, mask, focus, zoom)
+    )
 
     private fun problems(accepted: AcceptedPlan, facts: PictureFacts = located) =
         pictureProblems(accepted.template, formats, copy, larkwell.tokens, exampleFonts, pictures(facts)).filter { it.startsWith("tall ") }
 
-    private fun fit(accepted: AcceptedPlan, facts: PictureFacts = located) = fitPlan(accepted, formats, copy, larkwell.tokens, exampleFonts, pictures(facts))
+    private fun fit(accepted: AcceptedPlan, facts: PictureFacts = located) = fitPlan(
+        accepted,
+        formats,
+        copy,
+        larkwell.tokens,
+        exampleFonts,
+        pictures(facts)
+    )
 
     private fun tallPicture(plan: AcceptedPlan) = checkNotNull(plan.plan.layouts.tall.picture)
 
@@ -68,7 +84,7 @@ class PlanSceneTest {
         assertEquals(
             "It is a scene; the product spans 41 to 59 percent of the width and 32 to 76 percent of the height of the photograph. Keep all of it in view, and put no panel, " +
                 "gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.",
-            pictureFactSentence(located),
+            pictureFactSentence(located)
         )
         assertEquals(emptyList(), windowGuides(located))
         assertNull(fitSentence(located))
@@ -84,12 +100,16 @@ class PlanSceneTest {
         val own = window(Area(2, 2, 8, 6), PictureFocus.TOP, 160)
         assertEquals(
             listOf("tall picture (Half-page 300x600): the product is cut at the bottom (30% of its height is out of view); make the window taller"),
-            problems(own),
+            problems(own)
         )
-        // The sentence names the window only: the studio sets zoom and focus, so it is the fit, not the model, that goes to focus center.
+        // The sentence names the window only: the studio sets zoom and focus, so it is the fit, not the model, that
+        // goes to focus center.
         val fitted = fit(own)
         assertEquals(listOf(AspectClass.TALL), fitted.shapes)
-        assertEquals(Picture(Area(2, 2, 8, 6), PictureMask.NONE, PictureFocus.CENTER, 160), tallPicture(fitted.accepted))
+        assertEquals(
+            Picture(Area(2, 2, 8, 6), PictureMask.NONE, PictureFocus.CENTER, 160),
+            tallPicture(fitted.accepted)
+        )
         assertEquals(emptyList(), problems(fitted.accepted))
     }
 
@@ -115,17 +135,31 @@ class PlanSceneTest {
         assertEquals(emptyList(), problems(small))
         assertEquals(
             listOf("tall picture (Half-page 300x600): the product is drawn at 14.5% of the artboard; it needs at least 20%; make the window larger"),
-            problems(small, asPackShot),
+            problems(small, asPackShot)
         )
         val everySize = pictureProblems(small.template, formats, copy, larkwell.tokens, exampleFonts, pictures(located))
-        assertTrue(everySize.none { "is drawn at" in it || "clear by" in it || "of the window's" in it }, everySize.toString())
+        assertTrue(
+            everySize.none { "is drawn at" in it || "clear by" in it || "of the window's" in it },
+            everySize.toString()
+        )
     }
 
     @Test
     fun `two scenes with located products are named product 1 and product 2 as two pack shots are, and one is the product`() {
-        val second = LabelledFacts("product 2", "hero/sea-salt-dark-chocolate", scene.locatedAt(Frac(0.37, 0.34, 0.24, 0.33)))
+        val second = LabelledFacts(
+            "product 2",
+            "hero/sea-salt-dark-chocolate",
+            scene.locatedAt(Frac(0.37, 0.34, 0.24, 0.33))
+        )
         val cut = window(Area(2, 2, 8, 6), PictureFocus.TOP, 160)
-        val both = pictureProblems(cut.template, formats, copy, larkwell.tokens, exampleFonts, pictures(located) + second).filter { it.startsWith("tall ") }
+        val both = pictureProblems(
+            cut.template,
+            formats,
+            copy,
+            larkwell.tokens,
+            exampleFonts,
+            pictures(located) + second
+        ).filter { it.startsWith("tall ") }
         assertTrue(both.any { "product 1 is cut at the bottom" in it }, both.toString())
         assertTrue(problems(cut).all { "the product" in it && "product 1" !in it })
     }
@@ -137,8 +171,15 @@ class PlanSceneTest {
         val own = window(Area(2, 2, 8, 6), PictureFocus.CENTER, 100)
         val fitted = fit(own)
         assertEquals(emptyList(), fitted.shapes.filter { it == AspectClass.TALL })
-        assertEquals(Picture(Area(2, 2, 8, 6), PictureMask.NONE, PictureFocus.CENTER, 100), tallPicture(fitted.accepted))
-        assertEquals(165, tallPicture(fit(own, asPackShot).accepted).zoom, "the pack shot's fit raises the zoom; a scene's never does")
+        assertEquals(
+            Picture(Area(2, 2, 8, 6), PictureMask.NONE, PictureFocus.CENTER, 100),
+            tallPicture(fitted.accepted)
+        )
+        assertEquals(
+            165,
+            tallPicture(fit(own, asPackShot).accepted).zoom,
+            "the pack shot's fit raises the zoom; a scene's never does"
+        )
     }
 
     @Test
@@ -149,7 +190,8 @@ class PlanSceneTest {
         assertEquals(120, tallPicture(fitted.accepted).zoom)
         assertEquals(PictureFocus.CENTER, tallPicture(fitted.accepted).focus)
         assertEquals(emptyList(), problems(fitted.accepted))
-        // The rules alone (the box as it is) would let zoom 125 pass; the fit asks for the room that an approximate box needs, and so stops at 120 (the half-page, the tall shape alone since the story is laid out as a square).
+        // The rules alone (the box as it is) would let zoom 125 pass; the fit asks for the room that an approximate box
+        // needs, and so stops at 120 (the half-page, the tall shape alone since the story is laid out as a square).
         assertEquals(emptyList(), problems(window(Area(0, 2, 12, 4), PictureFocus.CENTER, 125)))
         assertEquals(emptyList(), problems(window(Area(0, 2, 12, 4), PictureFocus.CENTER, 120)))
     }
@@ -159,11 +201,18 @@ class PlanSceneTest {
         for ((focus, zoom) in listOf(PictureFocus.TOP to 160, PictureFocus.LEFT to 100, PictureFocus.BOTTOM to 120, PictureFocus.CENTER to 180)) {
             for (area in listOf(Area(2, 2, 8, 6), Area(0, 2, 12, 4), Area(4, 2, 4, 6))) {
                 val fitted = fit(window(area, focus, zoom))
-                assertTrue(tallPicture(fitted.accepted).zoom <= zoom, "$area $focus $zoom -> ${tallPicture(fitted.accepted)}")
+                assertTrue(
+                    tallPicture(fitted.accepted).zoom <= zoom,
+                    "$area $focus $zoom -> ${tallPicture(fitted.accepted)}"
+                )
             }
         }
         val left = fit(window(Area(4, 2, 4, 6), PictureFocus.LEFT, 100))
-        assertEquals(PictureFocus.CENTER to 100, tallPicture(left.accepted).let { it.focus to it.zoom }, "the focus nearest the answer's own that shows the product")
+        assertEquals(
+            PictureFocus.CENTER to 100,
+            tallPicture(left.accepted).let { it.focus to it.zoom },
+            "the focus nearest the answer's own that shows the product"
+        )
     }
 
     @Test
@@ -185,7 +234,14 @@ class PlanSceneTest {
     private fun mixedProblems(accepted: AcceptedPlan, second: PictureFacts) =
         pictureProblems(accepted.template, formats, copy, larkwell.tokens, exampleFonts, mixed(second)).filter { it.startsWith("tall ") }
 
-    private fun mixedFit(accepted: AcceptedPlan, second: PictureFacts) = fitPlan(accepted, formats, copy, larkwell.tokens, exampleFonts, mixed(second))
+    private fun mixedFit(accepted: AcceptedPlan, second: PictureFacts) = fitPlan(
+        accepted,
+        formats,
+        copy,
+        larkwell.tokens,
+        exampleFonts,
+        mixed(second)
+    )
 
     private fun secondProductTold(problems: List<String>) = problems.filter { "product 2 is cut" in it || ("covers" in it && "product 2" in it) }
 
@@ -194,7 +250,10 @@ class PlanSceneTest {
         val own = window(Area(2, 2, 8, 6), PictureFocus.CENTER, 100)
         val alone = fitPlan(own, formats, copy, larkwell.tokens, exampleFonts, pictures(packShot))
         assertEquals(165, tallPicture(alone.accepted).zoom, "the pack shot's own fit raises the zoom")
-        assertTrue(secondProductTold(mixedProblems(alone.accepted, scene.locatedAt(syrup))).isNotEmpty(), "the pack shot's fit alone cuts the located product of the scene")
+        assertTrue(
+            secondProductTold(mixedProblems(alone.accepted, scene.locatedAt(syrup))).isNotEmpty(),
+            "the pack shot's fit alone cuts the located product of the scene"
+        )
 
         val fitted = mixedFit(own, scene.locatedAt(syrup))
         assertEquals(emptyList(), secondProductTold(mixedProblems(fitted.accepted, scene.locatedAt(syrup))))
@@ -217,7 +276,10 @@ class PlanSceneTest {
         val far = scene.locatedAt(Frac(0.0, 0.0, 1.0, 1.0))
         val fitted = mixedFit(own, far)
         assertEquals(emptyList(), fitted.shapes.filter { it == AspectClass.TALL })
-        assertEquals(Picture(Area(0, 2, 12, 4), PictureMask.NONE, PictureFocus.CENTER, 100), tallPicture(fitted.accepted))
+        assertEquals(
+            Picture(Area(0, 2, 12, 4), PictureMask.NONE, PictureFocus.CENTER, 100),
+            tallPicture(fitted.accepted)
+        )
     }
 
     @Test

@@ -20,8 +20,8 @@ import kotlin.math.min
 private const val MAX_SIDE = 4096
 
 /**
- * An LRU of decoded images for an [ImageSource] to keep its pictures in: bounded by pixel count, not by entries, because
- * one 4096 px photograph weighs as much as a hundred thumbnails. Sources over 4096 px on the longest side are
+ * An LRU of decoded images for an [ImageSource] to keep its pictures in: bounded by pixel count, not by entries,
+ * because one 4096 px photograph weighs as much as a hundred thumbnails. Sources over 4096 px on the longest side are
  * downscaled once, when decoded.
  */
 class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
@@ -87,8 +87,8 @@ internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val mask = layer.mask?.let { shapePath(it.shape, box, it.cornerRadius, it.points) }
     val edge: Shape = mask ?: Rectangle2D.Double(box.x, box.y, box.width, box.height)
-    // The shadow is cast by what the picture draws (spriteImage takes its silhouette from the painted alpha): a CONTAIN picture's own
-    // transparency, or the mask or the box where the picture fills them.
+    // The shadow is cast by what the picture draws (spriteImage takes its silhouette from the painted alpha): a CONTAIN
+    // picture's own transparency, or the mask or the box where the picture fills them.
     val shadow = shadowSpec(layer.shadow, ctx)
     val metrics = metricsFor(layer, box.grow(strokeReach(layer.stroke)), shadow)
     val tone = resolveTone(layer.tone, ctx.tokens)
@@ -97,7 +97,8 @@ internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
         val content: (Graphics2D) -> Unit = { target ->
             if (image == null) drawHatch(target, box) else drawFitted(target, image, layer, box, scale, tone)
         }
-        // A cover image on whole device pixels needs no mask; anything else goes through one so its edge is antialiased.
+        // A cover image on whole device pixels needs no mask; anything else goes through one so its edge is
+        // antialiased.
         if (mask == null && layer.fit == ImageFit.COVER && layer.rotation == 0.0 && isIntegral(box, scale)) {
             val saved = g.clip
             g.clip(Rectangle2D.Double(box.x, box.y, box.width, box.height))
@@ -132,9 +133,10 @@ private fun drawFitted(
 }
 
 /**
- * The part of an [iw] x [ih] picture that a COVER image shows in [box], in the picture's own pixels. The picture is scaled to cover the
- * box, then by the crop's zoom; the crop's focus point goes to the centre of the box where the picture is large enough; no part of the box
- * may stay empty. The renderer draws exactly this rectangle, and the plan's picture rules (PlanPicture.kt) measure with it.
+ * The part of an [iw] x [ih] picture that a COVER image shows in [box], in the picture's own pixels. The picture is
+ * scaled to cover the box, then by the crop's zoom; the crop's focus point goes to the centre of the box where the
+ * picture is large enough; no part of the box may stay empty. The renderer draws exactly this rectangle, and the plan's
+ * picture rules (PlanPicture.kt) measure with it.
  */
 internal fun coverSource(iw: Double, ih: Double, box: Box, crop: Crop): Box {
     val ratio = max(box.width / iw, box.height / ih) * crop.zoom.coerceAtLeast(1.0)

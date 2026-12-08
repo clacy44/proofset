@@ -58,12 +58,16 @@ class GeminiLayoutWriterTest {
     }
 
     private fun write(script: Script, timeout: Duration = LAYOUT_CALL_TIMEOUT): LayoutReply = runBlocking {
-        GeminiLayoutWriter("some-model", retryWait = Duration.ZERO, timeout = timeout) { script.send(it) }.write("the rules", "the request")
+        GeminiLayoutWriter("some-model", retryWait = Duration.ZERO, timeout = timeout) { script.send(it) }.write(
+            "the rules",
+            "the request"
+        )
     }
 
     private fun fail(script: Script, timeout: Duration = LAYOUT_CALL_TIMEOUT): ImageGenerationException = assertFailsWith { write(script, timeout) }
 
-    // Coroutine stack recovery (on in tests) may hand back a copy of the exception whose cause is the original, so the chain is searched.
+    // Coroutine stack recovery (on in tests) may hand back a copy of the exception whose cause is the original, so the
+    // chain is searched.
     private fun failureOf(e: Throwable): ProviderFailure = assertNotNull(e.providerFailure)
 
     private fun summaryOf(e: ImageGenerationException): String = failureOf(e).summary
@@ -75,7 +79,10 @@ class GeminiLayoutWriterTest {
         val script = Script(reply("{}"))
         write(script)
         val body = Json.parseToJsonElement(script.bodies.single()).jsonObject
-        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
+        assertEquals(
+            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
+            body.keys
+        )
         assertEquals("some-model", body.getValue("model").jsonPrimitive.content)
         assertEquals("the rules", body.getValue("system_instruction").jsonPrimitive.content)
         assertEquals("the request", body.getValue("input").jsonPrimitive.content)
@@ -99,12 +106,20 @@ class GeminiLayoutWriterTest {
         val two = ByteArray(300) { (it * 7).toByte() }
         val plain = Script(reply("{}"))
         runBlocking { writerOf(plain).write("the rules", "the request") }
-        assertEquals("the request", Json.parseToJsonElement(plain.bodies.single()).jsonObject.getValue("input").jsonPrimitive.content)
+        assertEquals(
+            "the request",
+            Json.parseToJsonElement(plain.bodies.single()).jsonObject.getValue("input").jsonPrimitive.content
+        )
 
         val withPictures = Script(reply("{}"))
         runBlocking {
             writerOf(withPictures).write(
-                "the rules", "the request", listOf(PromptPicture(one, "image/png", "picture 1: product 1"), PromptPicture(two, "image/png", "picture 2: product 2")),
+                "the rules",
+                "the request",
+                listOf(
+                    PromptPicture(one, "image/png", "picture 1: product 1"),
+                    PromptPicture(two, "image/png", "picture 2: product 2")
+                )
             )
         }
         val body = Json.parseToJsonElement(withPictures.bodies.single()).jsonObject
@@ -113,10 +128,17 @@ class GeminiLayoutWriterTest {
         assertEquals("text", input[0].getValue("type").jsonPrimitive.content)
         assertEquals("the request", input[0].getValue("text").jsonPrimitive.content)
         assertEquals(listOf("image", "image"), input.drop(1).map { it.getValue("type").jsonPrimitive.content })
-        assertEquals(listOf("image/png", "image/png"), input.drop(1).map { it.getValue("mime_type").jsonPrimitive.content })
+        assertEquals(
+            listOf("image/png", "image/png"),
+            input.drop(1).map { it.getValue("mime_type").jsonPrimitive.content }
+        )
         assertContentEquals(one, Base64.getDecoder().decode(input[1].getValue("data").jsonPrimitive.content))
         assertContentEquals(two, Base64.getDecoder().decode(input[2].getValue("data").jsonPrimitive.content))
-        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys, "the rest of the body is as it is without pictures")
+        assertEquals(
+            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
+            body.keys,
+            "the rest of the body is as it is without pictures"
+        )
     }
 
     @Test
@@ -125,8 +147,14 @@ class GeminiLayoutWriterTest {
         val script = Script(HttpReply(400, "{\"error\":{\"message\":\"the schema is too complex\"}}"), reply("{}"))
         runBlocking { writerOf(script).write("the rules", "the request", listOf(picture)) }
         assertEquals(2, script.bodies.size)
-        for (body in script.bodies) assertEquals(2, Json.parseToJsonElement(body).jsonObject.getValue("input").jsonArray.size, "each request holds the text and the picture")
-        assertFalse("schema" in Json.parseToJsonElement(script.bodies[1]).jsonObject.getValue("response_format").jsonObject.keys)
+        for (body in script.bodies) assertEquals(
+            2,
+            Json.parseToJsonElement(body).jsonObject.getValue("input").jsonArray.size,
+            "each request holds the text and the picture"
+        )
+        assertFalse(
+            "schema" in Json.parseToJsonElement(script.bodies[1]).jsonObject.getValue("response_format").jsonObject.keys
+        )
     }
 
     @Test
@@ -136,7 +164,16 @@ class GeminiLayoutWriterTest {
             val writer = writerOf(script, level)
             assertEquals(level, writer.thinkingLevel)
             runBlocking { writer.write("the rules", "the request") }
-            assertEquals(level, Json.parseToJsonElement(script.bodies.single()).jsonObject.getValue("generation_config").jsonObject.getValue("thinking_level").jsonPrimitive.content)
+            assertEquals(
+                level,
+                Json
+                    .parseToJsonElement(script.bodies.single())
+                    .jsonObject
+                    .getValue("generation_config")
+                    .jsonObject
+                    .getValue("thinking_level")
+                    .jsonPrimitive.content
+            )
         }
         assertEquals(listOf("low", "medium", "high", "xhigh"), LAYOUT_THINKING_LEVELS)
         assertEquals("medium", DEFAULT_LAYOUT_THINKING)
@@ -145,17 +182,18 @@ class GeminiLayoutWriterTest {
 
     @Test
     fun `a request with no pictures is the request of before pictures were added, in its bytes, apart from the thinking level and the output limit`() {
-        // The two strings are the output of the earlier function (thinking_level "low", max_output_tokens 16384) for these arguments, with those two values as they are now (medium, 65536).
+        // The two strings are the output of the earlier function (thinking_level "low", max_output_tokens 16384) for
+        // these arguments, with those two values as they are now (medium, 65536).
         assertEquals(
             "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536}," +
                 "\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\"}}",
-            geminiLayoutRequestBody("m", "S", "P", schema = null),
+            geminiLayoutRequestBody("m", "S", "P", schema = null)
         )
         val schema = buildJsonObject { put("type", "OBJECT"); put("required", buildJsonObject { put("name", "STRING") }) }
         assertEquals(
             "{\"model\":\"m\",\"system_instruction\":\"S\",\"input\":\"P\",\"store\":false,\"generation_config\":{\"thinking_level\":\"medium\",\"max_output_tokens\":65536}," +
                 "\"response_format\":{\"type\":\"text\",\"mime_type\":\"application/json\",\"schema\":{\"type\":\"OBJECT\",\"required\":{\"name\":\"STRING\"}}}}",
-            geminiLayoutRequestBody("m", "S", "P", schema = schema),
+            geminiLayoutRequestBody("m", "S", "P", schema = schema)
         )
     }
 
@@ -173,7 +211,10 @@ class GeminiLayoutWriterTest {
 
     @Test
     fun `the level below each thinking level is the next of the list, and the lowest stays where it is`() {
-        assertEquals(listOf("high", "medium", "low", "low"), listOf("xhigh", "high", "medium", "low").map { lowerLayoutThinking(it) })
+        assertEquals(
+            listOf("high", "medium", "low", "low"),
+            listOf("xhigh", "high", "medium", "low").map { lowerLayoutThinking(it) }
+        )
         assertEquals("minimal", lowerLayoutThinking("minimal"), "a word that is not a level is not changed")
     }
 
@@ -183,7 +224,10 @@ class GeminiLayoutWriterTest {
         val rate = assertIs<RateLimitedFailure>(limited)
         assertEquals("Gemini returned HTTP 429", summaryOf(rate))
         assertEquals("Resource has been exhausted", failureOf(rate).reason)
-        for (status in listOf(400, 403, 500, 503)) assertFalse(fail(Script(HttpReply(status, "{}"))) is RateLimitedFailure, "status $status")
+        for (status in listOf(400, 403, 500, 503)) assertFalse(
+            fail(Script(HttpReply(status, "{}"))) is RateLimitedFailure,
+            "status $status"
+        )
         val once = Script(HttpReply(429, "{}"), reply("{}"))
         assertIs<RateLimitedFailure>(fail(once))
         assertEquals(1, once.bodies.size, "a 429 is not tried again, though an answer would have followed it")
@@ -243,7 +287,10 @@ class GeminiLayoutWriterTest {
         assertEquals("Gemini returned status failed", summaryOf(fail(failed)))
         assertEquals(1, failed.bodies.size, "a failed call is not asked again")
         assertEquals("Gemini returned status cancelled", summaryOf(fail(Script(reply("{}", status = "cancelled")))))
-        assertEquals("Gemini returned status blockedscriptbecause", summaryOf(fail(Script(reply("{}", status = "blocked <script>: because")))))
+        assertEquals(
+            "Gemini returned status blockedscriptbecause",
+            summaryOf(fail(Script(reply("{}", status = "blocked <script>: because"))))
+        )
     }
 
     @Test
@@ -261,7 +308,10 @@ class GeminiLayoutWriterTest {
         val script = Script(HttpReply(200, resource("in-progress")))
         assertEquals("Gemini returned status in_progress", summaryOf(fail(script)))
         assertEquals(1, script.bodies.size)
-        assertEquals("Gemini returned status requires_action", summaryOf(fail(Script(reply("", status = "requires_action")))))
+        assertEquals(
+            "Gemini returned status requires_action",
+            summaryOf(fail(Script(reply("", status = "requires_action"))))
+        )
     }
 
     @Test
@@ -273,7 +323,8 @@ class GeminiLayoutWriterTest {
 
     @Test
     fun `a reply with no status field is read as completed, so its text is the layout and no text is no layout`() {
-        // Kept as it is until the provider's real replies have been seen. What it lets through is judged by the gate and the proof, as any answer is.
+        // Kept as it is until the provider's real replies have been seen. What it lets through is judged by the gate
+        // and the proof, as any answer is.
         fun noStatus(text: String) = HttpReply(200, buildJsonObject {
             put("steps", buildJsonArray {
                 add(buildJsonObject {
@@ -319,13 +370,19 @@ class GeminiLayoutWriterTest {
 
     @Test
     fun `a body that is not JSON is a reply that could not be read, and no reply at all is told so`() {
-        assertEquals("Gemini sent a reply that could not be read", summaryOf(fail(Script(HttpReply(200, "<html>oops</html>")))))
+        assertEquals(
+            "Gemini sent a reply that could not be read",
+            summaryOf(fail(Script(HttpReply(200, "<html>oops</html>"))))
+        )
         assertEquals("Gemini did not reply", summaryOf(fail(Script(HttpReply(0, "Connection refused")))))
     }
 
     @Test
     fun `a reply of more than 512 KB is not read, and one under it is`() {
-        assertEquals("Gemini sent a reply that was too large", summaryOf(fail(Script(reply("x".repeat(MAX_LAYOUT_REPLY_BYTES))))))
+        assertEquals(
+            "Gemini sent a reply that was too large",
+            summaryOf(fail(Script(reply("x".repeat(MAX_LAYOUT_REPLY_BYTES)))))
+        )
         assertIs<LayoutText>(write(Script(reply("x".repeat(MAX_LAYOUT_REPLY_BYTES - 1000)))))
     }
 
@@ -393,7 +450,10 @@ class GeminiLayoutWriterTest {
 
     // The provider's own words, the schema asked for once for the writer, and the reply's status and usage.
 
-    private fun refusalBody(message: String) = HttpReply(400, buildJsonObject { put("error", buildJsonObject { put("code", 400); put("message", message) }) }.toString())
+    private fun refusalBody(message: String) = HttpReply(
+        400,
+        buildJsonObject { put("error", buildJsonObject { put("code", 400); put("message", message) }) }.toString()
+    )
 
     private fun refusalOf(refused: HttpReply): String? = assertIs<LayoutText>(write(Script(refused, reply("{}")))).facts.schemaRefusal
 
@@ -403,15 +463,22 @@ class GeminiLayoutWriterTest {
             "See [link removed] and [link removed] for the documented limits. Reduce the nesting depth, the number of properties or the size of the enums, and send the request agai"
         val refused = HttpReply(400, resource("http-400-schema-refused-multiline-with-link-and-key"))
         assertEquals(expected, refusalOf(refused))
-        assertEquals("Bad schema, see ref_[link removed] now.", refusalOf(refusalBody("Bad schema, see ref_https://x.example/a now.")))
+        assertEquals(
+            "Bad schema, see ref_[link removed] now.",
+            refusalOf(refusalBody("Bad schema, see ref_https://x.example/a now."))
+        )
         // The same message reaches the failure of a call whose second ask fails, and is not asked again.
         val e = fail(Script(refused, HttpReply(500, "down")))
         assertEquals(expected, assertIs<SchemaDroppedFailure>(e).schemaRefusal)
         // A short message is kept whole; the control for the cut above.
         assertEquals("Bad schema.", refusalOf(refusalBody("Bad schema.")))
-        // Control characters and Unicode line breaks are white space, and a cut never leaves half of a character that is two code units.
+        // Control characters and Unicode line breaks are white space, and a cut never leaves half of a character that
+        // is two code units.
         assertEquals("The schema is wrong .", refusalOf(refusalBody("  The schema\u2028is\u0007wrong\u0085.\n")))
-        assertEquals("schema" + "a".repeat(293), refusalOf(refusalBody("schema" + "a".repeat(293) + "\uD83D\uDE00 more")))
+        assertEquals(
+            "schema" + "a".repeat(293),
+            refusalOf(refusalBody("schema" + "a".repeat(293) + "\uD83D\uDE00 more"))
+        )
     }
 
     @Test
@@ -421,7 +488,12 @@ class GeminiLayoutWriterTest {
 
     @Test
     fun `a writer whose schema was refused once sends no schema in its later calls, and another writer asks with it again`() {
-        val script = Script(HttpReply(400, resource("http-400-schema-too-complex")), reply("{}"), reply("{}"), HttpReply(500, "down"))
+        val script = Script(
+            HttpReply(400, resource("http-400-schema-too-complex")),
+            reply("{}"),
+            reply("{}"),
+            HttpReply(500, "down")
+        )
         val writer = GeminiLayoutWriter("some-model", retryWait = Duration.ZERO) { script.send(it) }
         val first = runBlocking { writer.write("the rules", "the request") }
         val second = runBlocking { writer.write("the rules", "the request") }
@@ -441,7 +513,9 @@ class GeminiLayoutWriterTest {
         // Another writer has not had the schema refused.
         val other = Script(reply("{}"))
         write(other)
-        assertTrue("schema" in Json.parseToJsonElement(other.bodies.single()).jsonObject.getValue("response_format").jsonObject)
+        assertTrue(
+            "schema" in Json.parseToJsonElement(other.bodies.single()).jsonObject.getValue("response_format").jsonObject
+        )
     }
 
     private fun withUsage(usage: String, status: String = "completed") =
@@ -452,28 +526,64 @@ class GeminiLayoutWriterTest {
         val sent = withUsage("""{"total_input_tokens":2310,"total_output_tokens":412,"total_thought_tokens":15972,"total_tokens":18694,"total_cached_tokens":5}""")
         assertEquals(LayoutCallFacts(status = "completed", inputTokens = 2310, outputTokens = 412, thoughtTokens = 15972, totalTokens = 18694), write(Script(sent)).facts)
         // Nothing is summed or filled in: a zero is a number, and a count that was not sent is not there.
-        assertEquals(LayoutCallFacts(status = "completed", outputTokens = 0), write(Script(withUsage("""{"total_output_tokens":0}"""))).facts)
-        // The ones that are not whole numbers, or not numbers, or less than zero, are left out one by one; the good one stays.
+        assertEquals(
+            LayoutCallFacts(status = "completed", outputTokens = 0),
+            write(Script(withUsage("""{"total_output_tokens":0}"""))).facts
+        )
+        // The ones that are not whole numbers, or not numbers, or less than zero, are left out one by one; the good one
+        // stays.
         val mixed = """{"total_input_tokens":10,"total_output_tokens":"12","total_thought_tokens":-1,"total_tokens":12.5}"""
         assertEquals(LayoutCallFacts(status = "completed", inputTokens = 10), write(Script(withUsage(mixed))).facts)
         val others = """{"total_input_tokens":true,"total_output_tokens":null,"total_thought_tokens":[1],"total_tokens":9223372036854775808}"""
         assertEquals(LayoutCallFacts(status = "completed"), write(Script(withUsage(others))).facts)
         // A usage that is not an object, or is not there, leaves the reply readable.
-        for (usage in listOf("\"n/a\"", "5", "[1,2]", "null", "{}")) assertEquals(LayoutCallFacts(status = "completed"), write(Script(withUsage(usage))).facts, usage)
+        for (usage in listOf("\"n/a\"", "5", "[1,2]", "null", "{}")) assertEquals(
+            LayoutCallFacts(status = "completed"),
+            write(Script(withUsage(usage))).facts,
+            usage
+        )
         assertEquals(LayoutCallFacts(status = "completed"), write(Script(reply("{}"))).facts)
     }
 
     @Test
     fun `the status word of a cut-off reply is kept as one word in lower case, and a reply with no status has none`() {
-        assertEquals(LayoutCallFacts(status = "incomplete"), assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("cut-off"))))).facts)
-        assertEquals("requires_continuation", assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("requires-continuation"))))).facts.status)
+        assertEquals(
+            LayoutCallFacts(status = "incomplete"),
+            assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("cut-off"))))).facts
+        )
+        assertEquals(
+            "requires_continuation",
+            assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("requires-continuation"))))).facts.status
+        )
         assertEquals("requires_continuation", write(Script(reply("{", status = "REQUIRES_CONTINUATION"))).facts.status)
-        assertEquals(LayoutCallFacts(), write(Script(HttpReply(200, """{"steps":[{"type":"model_output","content":[{"type":"text","text":"{}"}]}]}"""))).facts)
+        assertEquals(
+            LayoutCallFacts(),
+            write(
+                Script(
+                    HttpReply(200, """{"steps":[{"type":"model_output","content":[{"type":"text","text":"{}"}]}]}""")
+                )
+            ).facts
+        )
         assertEquals(LayoutCallFacts(), assertIs<LayoutNone>(write(Script(HttpReply(200, "{}")))).facts)
         val thinking = assertIs<LayoutCutOff>(write(Script(HttpReply(200, resource("cut-off-by-thinking-with-usage")))))
-        assertEquals(LayoutCallFacts(status = "incomplete", inputTokens = 2310, outputTokens = 412, thoughtTokens = 15972, totalTokens = 18694), thinking.facts)
-        assertEquals(LayoutCallFacts(status = "completed"), write(Script(HttpReply(200, resource("usage-with-wrong-types")))).facts)
-        assertEquals(LayoutCallFacts(status = "completed"), write(Script(HttpReply(200, resource("usage-not-an-object")))).facts)
+        assertEquals(
+            LayoutCallFacts(
+                status = "incomplete",
+                inputTokens = 2310,
+                outputTokens = 412,
+                thoughtTokens = 15972,
+                totalTokens = 18694
+            ),
+            thinking.facts
+        )
+        assertEquals(
+            LayoutCallFacts(status = "completed"),
+            write(Script(HttpReply(200, resource("usage-with-wrong-types")))).facts
+        )
+        assertEquals(
+            LayoutCallFacts(status = "completed"),
+            write(Script(HttpReply(200, resource("usage-not-an-object")))).facts
+        )
     }
 
     private fun walk(element: JsonElement, visit: (JsonObject) -> Unit) {
@@ -509,12 +619,15 @@ class GeminiLayoutWriterTest {
     @Test
     fun `the transform leaves everything but nullable alone, and a field called type or nullable is not mistaken for the keyword`() {
         val schema = Json.parseToJsonElement(
-            """{"type":"object","properties":{"nullable":{"type":"string"},"type":{"type":"integer","nullable":true},"list":{"type":"array","items":{"type":"string","enum":["a","b"]},"minItems":0,"maxItems":4}},"required":["nullable","type","list"]}""",
+            """{"type":"object","properties":{"nullable":{"type":"string"},"type":{"type":"integer","nullable":true},"list":{"type":"array","items":{"type":"string","enum":["a","b"]},"minItems":0,"maxItems":4}},"required":["nullable","type","list"]}"""
         ).jsonObject
         val converted = geminiSchema(schema)
         val properties = converted.getValue("properties").jsonObject
         assertEquals("string", properties.getValue("nullable").jsonObject.getValue("type").jsonPrimitive.content)
-        assertEquals(listOf("integer", "null"), properties.getValue("type").jsonObject.getValue("type").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            listOf("integer", "null"),
+            properties.getValue("type").jsonObject.getValue("type").jsonArray.map { it.jsonPrimitive.content }
+        )
         assertEquals(schema.getValue("properties").jsonObject.getValue("list"), properties.getValue("list"))
         assertEquals(schema.getValue("required"), converted.getValue("required"))
         assertEquals("object", converted.getValue("type").jsonPrimitive.content)

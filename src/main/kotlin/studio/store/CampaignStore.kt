@@ -4,7 +4,9 @@ import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.model.Campaign
 import java.nio.file.Files
 
-/** campaigns/<id>/campaign.json. Callers that change a campaign hold [Workspace.withCampaignLock] around read and write. */
+/**
+ * campaigns/<id>/campaign.json. Callers that change a campaign hold [Workspace.withCampaignLock] around read and write.
+ */
 class CampaignStore(private val ws: Workspace) {
     fun ids(): List<String> = foldersHolding(ws.resolve("campaigns"), "campaign.json")
 

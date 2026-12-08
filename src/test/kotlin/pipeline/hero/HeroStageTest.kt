@@ -33,7 +33,9 @@ private class SpyGenerator(override val usesReference: Boolean) : ImageGenerator
     override val id = "spy"
     val prompts = CopyOnWriteArrayList<String>()
     val references = CopyOnWriteArrayList<ReferenceImage?>()
-    private val picture = ByteArrayOutputStream().also { ImageIO.write(BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", it) }.toByteArray()
+    private val picture = ByteArrayOutputStream()
+        .also { ImageIO.write(BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", it) }
+        .toByteArray()
 
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
         prompts += prompt
@@ -47,8 +49,21 @@ class HeroStageTest {
     lateinit var dir: Path
 
     private val product = Product("citrus", "Citrus Water", "Sparkling water")
-    private val brief = Brief("summer", Market("Mexico", "es-MX"), "Active adults", "Refresh", products = listOf(product))
-    private val brand = Brand("Larkwell", "logo.png", "font.ttf", "#FFFFFF", "#FF7A1A", imageStyle = "bright natural light")
+    private val brief = Brief(
+        "summer",
+        Market("Mexico", "es-MX"),
+        "Active adults",
+        "Refresh",
+        products = listOf(product)
+    )
+    private val brand = Brand(
+        "Larkwell",
+        "logo.png",
+        "font.ttf",
+        "#FFFFFF",
+        "#FF7A1A",
+        imageStyle = "bright natural light"
+    )
     private val logo = ReferenceImage(byteArrayOf(4, 5, 6), "image/png")
     private val photo = byteArrayOf(7, 8, 9)
 
@@ -74,7 +89,11 @@ class HeroStageTest {
         assertContentEquals(logo.bytes, generator.references.single()!!.bytes)
         assertEquals("image/png", generator.references.single()!!.mimeType)
         assertTrue(expected(PromptReference.LOGO).startsWith("The attached image is the brand's logo. "))
-        assertEquals(listOf(expected(PromptReference.LOGO)), started.map { it.prompt }, "the event carries the logo prompt")
+        assertEquals(
+            listOf(expected(PromptReference.LOGO)),
+            started.map { it.prompt },
+            "the event carries the logo prompt"
+        )
         assertTrue(started.single().withReference)
         val hero = results.heroes.getValue("citrus" to AspectRatio.SQUARE)
         assertEquals(HeroSource.GENERATED_NOW, hero.source)
@@ -88,7 +107,10 @@ class HeroStageTest {
         val results = resolve(generator, logo, withPhoto = true)
         assertEquals(listOf(expected(PromptReference.PHOTO)), generator.prompts.toList())
         assertContentEquals(photo, generator.references.single()!!.bytes)
-        assertEquals(heroPrompt(product, brief, brand, AspectRatio.SQUARE, withReference = true), generator.prompts.single())
+        assertEquals(
+            heroPrompt(product, brief, brand, AspectRatio.SQUARE, withReference = true),
+            generator.prompts.single()
+        )
         assertTrue(results.heroes.getValue("citrus" to AspectRatio.SQUARE).fromReference)
     }
 
@@ -97,7 +119,11 @@ class HeroStageTest {
         listOf(false, true).forEach { withPhoto ->
             val generator = SpyGenerator(usesReference = false)
             val results = resolve(generator, logo, withPhoto)
-            assertEquals(listOf(heroPrompt(product, brief, brand, AspectRatio.SQUARE)), generator.prompts.toList(), "photo: $withPhoto")
+            assertEquals(
+                listOf(heroPrompt(product, brief, brand, AspectRatio.SQUARE)),
+                generator.prompts.toList(),
+                "photo: $withPhoto"
+            )
             assertNull(generator.references.single())
             assertEquals(withPhoto, results.warnings.isNotEmpty(), "the photo that could not be used is still reported")
             Files.walk(dir).use { files -> files.filter { Files.isRegularFile(it) }.forEach { Files.delete(it) } }

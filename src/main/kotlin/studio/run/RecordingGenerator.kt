@@ -16,15 +16,16 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * A generator that tells the job about every call it makes: one providerCall event per call, sent when the call has ended, with the
- * provider, the model and the elapsed time as measured here (never estimated). It forwards everything else to [inner] unchanged, so
- * the pipeline sees the real generator's id, model and capabilities. Both a production run and a hero generation use it.
+ * A generator that tells the job about every call it makes: one providerCall event per call, sent when the call has
+ * ended, with the provider, the model and the elapsed time as measured here (never estimated). It forwards everything
+ * else to [inner] unchanged, so the pipeline sees the real generator's id, model and capabilities. Both a production
+ * run and a hero generation use it.
  */
 class RecordingGenerator(
     private val inner: ImageGenerator,
     private val ctx: JobContext,
     /** The configured key values, removed from any message that leaves this class. */
-    private val secrets: Collection<String> = emptyList(),
+    private val secrets: Collection<String> = emptyList()
 ) : ImageGenerator {
     override val id: String get() = inner.id
     override val model: String? get() = inner.model
@@ -42,8 +43,8 @@ class RecordingGenerator(
         } catch (e: Exception) {
             val message = providerFailureMessage(inner, e, secrets)
             record(started.elapsedNow().inWholeMilliseconds, ratio, reference != null, message)
-            // The original exception is not passed on: its text (a URL, a header, a piece of the reply) would travel through the
-            // pipeline into job events, the job file and the run's report. Only the cleaned message does.
+            // The original exception is not passed on: its text (a URL, a header, a piece of the reply) would travel
+            // through the pipeline into job events, the job file and the run's report. Only the cleaned message does.
             throw ImageGenerationException(message)
         }
     }
@@ -63,21 +64,25 @@ class RecordingGenerator(
                 put("shape", ratio.label); put("ms", ms); put("withReference", withReference)
                 put("placeholder", inner.isPlaceholder); put("ok", failure == null)
                 failure?.let { put("error", it) }
-            },
+            }
         )
     }
 }
 
 /**
- * What a person may be told about a failed provider call. For a call the pipeline reports (a [ProviderFailure] is its cause) that is the
- * status line and the service's own error message when the reply had one; no other part of the reply, and no URL or header, is ever
- * repeated. Any other [ImageGenerationException] is the pipeline's own sentence. Every message has the configured key values and
- * anything shaped like a provider key removed. For any other exception only what kind of failure it was is told.
+ * What a person may be told about a failed provider call. For a call the pipeline reports (a [ProviderFailure] is its
+ * cause) that is the status line and the service's own error message when the reply had one; no other part of the
+ * reply, and no URL or header, is ever repeated. Any other [ImageGenerationException] is the pipeline's own sentence.
+ * Every message has the configured key values and anything shaped like a provider key removed. For any other exception
+ * only what kind of failure it was is told.
  */
 fun providerFailureMessage(generator: ImageGenerator, e: Throwable, secrets: Collection<String> = emptyList()): String =
     providerFailureMessage(generator.id, e, secrets)
 
-/** [providerFailureMessage] for any provider, a writer of layouts included: [providerId] names it, and [what] says what it was asked to make. */
+/**
+ * [providerFailureMessage] for any provider, a writer of layouts included: [providerId] names it, and [what] says what
+ * it was asked to make.
+ */
 fun providerFailureMessage(
     providerId: String,
     e: Throwable,

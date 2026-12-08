@@ -58,7 +58,10 @@ class ExportHardeningTest {
         val dir = app.workspace.exportDir(GOLDEN, job.result!!.str("exportId"))
         val names = Files.list(dir).use { s -> s.map { it.fileName.toString() }.toList() }
         assertTrue("manifest.json" in names && "export.json" in names, names.toString())
-        assertTrue(names.none { it.endsWith(".tmp") || it.contains("tmp") }, "no temporary file is left beside the manifest: $names")
+        assertTrue(
+            names.none { it.endsWith(".tmp") || it.contains("tmp") },
+            "no temporary file is left beside the manifest: $names"
+        )
         assertEquals(3, Files.readString(dir.resolve("manifest.json")).obj().getValue("items").jsonArray.size)
     }
 
@@ -77,7 +80,8 @@ class ExportHardeningTest {
         val started = client.postJson(exports, "{\"selection\":\"approved\"}")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         delay(300)
-        app.reviews.removeApproval(GOLDEN, en.toString()) // withdrawn after the request was accepted, while the export waits for the lock
+        // withdrawn after the request was accepted, while the export waits for the lock
+        app.reviews.removeApproval(GOLDEN, en.toString())
         release.complete(Unit)
         holder.join()
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))
@@ -117,18 +121,34 @@ class ExportHardeningTest {
         val before = app.brands.readMeta("migasol")!!.revision
         app.exporter.beforeDrawing = {
             val meta = app.brands.readMeta("migasol")!!
-            app.brands.write("migasol", app.brands.readBrand("migasol")!!, meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1))
+            app.brands.write(
+                "migasol",
+                app.brands.readBrand("migasol")!!,
+                meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1)
+            )
         }
         val job = app.awaitJob(client.postJson(exports, "{\"selection\":\"approved\"}").bodyAsText().obj().str("jobId"))
         app.exporter.beforeDrawing = {}
         assertEquals(before + 1, app.brands.readMeta("migasol")!!.revision, "the brand kit did move during the export")
-        val manifest = Files.readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json")).obj()
+        val manifest = Files
+            .readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json"))
+            .obj()
         val item = manifest.getValue("items").jsonArray.single().jsonObject
         assertEquals("true", item.getValue("approved").toString())
-        assertEquals(before, item.getValue("brandRevision").toString().toLong(), "approved, and drawn with the kit that approval covers")
+        assertEquals(
+            before,
+            item.getValue("brandRevision").toString().toLong(),
+            "approved, and drawn with the kit that approval covers"
+        )
         // Exporting everything now says the creative is not approved: the approval is for the older kit.
         val all = app.awaitJob(client.postJson(exports, "{\"selection\":\"all\"}").bodyAsText().obj().str("jobId"))
-        val now = Files.readString(app.workspace.exportDir(GOLDEN, all.result!!.str("exportId")).resolve("manifest.json")).obj().getValue("items").jsonArray.single().jsonObject
+        val now = Files
+            .readString(app.workspace.exportDir(GOLDEN, all.result!!.str("exportId")).resolve("manifest.json"))
+            .obj()
+            .getValue("items")
+            .jsonArray
+            .single()
+            .jsonObject
         assertEquals("false", now.getValue("approved").toString())
         assertEquals(before + 1, now.getValue("brandRevision").toString().toLong())
     }
@@ -145,7 +165,13 @@ class ExportHardeningTest {
         suspend fun exportAll(): Pair<kotlinx.serialization.json.JsonObject, ByteArray> {
             val job = app.awaitJob(client.postJson(exports, "{\"selection\":\"all\"}").bodyAsText().obj().str("jobId"))
             val folder = app.workspace.exportDir(GOLDEN, job.result!!.str("exportId"))
-            val item = Files.readString(folder.resolve("manifest.json")).obj().getValue("items").jsonArray.single().jsonObject
+            val item = Files
+                .readString(folder.resolve("manifest.json"))
+                .obj()
+                .getValue("items")
+                .jsonArray
+                .single()
+                .jsonObject
             return item to Files.readAllBytes(folder.resolve(item.str("file")))
         }
 
@@ -164,7 +190,13 @@ class ExportHardeningTest {
         saving.join()
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))
         val folder = app.workspace.exportDir(GOLDEN, job.result!!.str("exportId"))
-        val item = Files.readString(folder.resolve("manifest.json")).obj().getValue("items").jsonArray.single().jsonObject
+        val item = Files
+            .readString(folder.resolve("manifest.json"))
+            .obj()
+            .getValue("items")
+            .jsonArray
+            .single()
+            .jsonObject
         val bytes = Files.readAllBytes(folder.resolve(item.str("file")))
         val revision = item.getValue("brandRevision").toString().toLong()
         if (item.getValue("approved").toString() == "true") {

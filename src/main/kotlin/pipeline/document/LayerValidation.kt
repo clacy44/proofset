@@ -1,6 +1,8 @@
 package io.github.clacy44.creative.pipeline.document
 
-private val colorPattern = Regex("#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?|brand:(primary|secondary|accent|surface|ink|onPrimary|onAccent)")
+private val colorPattern = Regex(
+    "#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?|brand:(primary|secondary|accent|surface|ink|onPrimary|onAccent)"
+)
 
 internal fun MutableList<String>.checkColor(where: String, ref: ColorRef) {
     if (!colorPattern.matches(ref)) {
@@ -100,10 +102,14 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkColor(w, layer.color)
             layer.fit?.let {
                 positive(w, "fit.minSize", it.minSize)
-                if (it.maxSize < it.minSize) add("$w: fit.maxSize ${it.maxSize} must not be below fit.minSize ${it.minSize}")
+                if (it.maxSize < it.minSize) add(
+                    "$w: fit.maxSize ${it.maxSize} must not be below fit.minSize ${it.minSize}"
+                )
                 if (it.maxLines < 1) add("$w: fit.maxLines must be 1 or more, but is ${it.maxLines}")
             }
-            if (layer.maxLines != null && layer.maxLines < 1) add("$w: maxLines must be 1 or more, but is ${layer.maxLines}")
+            if (layer.maxLines != null && layer.maxLines < 1) add(
+                "$w: maxLines must be 1 or more, but is ${layer.maxLines}"
+            )
             checkShadow(w, layer.shadow)
             checkStroke("$w outline", layer.outline)
             layer.accent?.let { checkColor("$w accent", it.color) }

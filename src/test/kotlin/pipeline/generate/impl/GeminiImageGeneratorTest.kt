@@ -37,7 +37,7 @@ class GeminiImageGeneratorTest {
     private fun requestFields(
         prompt: String = "a prompt",
         ratio: AspectRatio = AspectRatio.SQUARE,
-        reference: ReferenceImage? = null,
+        reference: ReferenceImage? = null
     ) = Json.parseToJsonElement(geminiImageRequestBody("some-model", prompt, ratio, reference)).jsonObject
 
     @Test
@@ -69,7 +69,12 @@ class GeminiImageGeneratorTest {
     @Test
     fun `a large reference is Base64 with padding and no line breaks`() {
         val big = ReferenceImage(ByteArray(5000) { it.toByte() }, "image/png")
-        val data = requestFields(reference = big).getValue("input").jsonArray[1].jsonObject.getValue("data").jsonPrimitive.content
+        val data = requestFields(reference = big)
+            .getValue("input")
+            .jsonArray[1]
+            .jsonObject
+            .getValue("data")
+            .jsonPrimitive.content
         assertContentEquals(big.bytes, Base64.getDecoder().decode(data))
         assertFalse('\n' in data || '\r' in data)
         assertTrue(data.endsWith("="), "5000 bytes leave a remainder, so the text is padded")
@@ -87,7 +92,7 @@ class GeminiImageGeneratorTest {
     fun `without a reference the input is the prompt string`() {
         assertEquals(
             """{"model":"some-model","input":"a prompt","response_format":{"type":"image","mime_type":"image/jpeg","aspect_ratio":"1:1","image_size":"2K"}}""",
-            geminiImageRequestBody("some-model", "a prompt", AspectRatio.SQUARE, null),
+            geminiImageRequestBody("some-model", "a prompt", AspectRatio.SQUARE, null)
         )
     }
 

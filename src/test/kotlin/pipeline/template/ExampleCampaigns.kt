@@ -19,19 +19,25 @@ import java.awt.image.BufferedImage
 import java.nio.file.Path
 import java.util.Locale
 
-/** The words a campaign of an example folder is made with: what the command line makes of the brief, or what the studio seeds. */
+/**
+ * The words a campaign of an example folder is made with: what the command line makes of the brief, or what the studio
+ * seeds.
+ */
 internal enum class CopyVariant { BRIEF, STUDIO }
 
 /** The brief of the example folder of [brand], as the command line reads it. */
 internal fun briefOf(brand: ExampleBrand): Brief = loadBrief(Path.of("examples/${brand.id}/brief.json"))
 
-/** The locales a campaign of this brief is made in: English, then the market's language when the brief translates the message. */
+/**
+ * The locales a campaign of this brief is made in: English, then the market's language when the brief translates the
+ * message.
+ */
 internal fun localesOf(brand: ExampleBrand): List<String> = localizedMessages(briefOf(brand)).keys.toList()
 
 /**
- * The studio's seeded campaigns (studio store/Seed.kt: MigaSol "Golden Mornings" on arch, Larkwell "Summer Refresh" on diagonal) as
- * words: the eyebrow, subheadline, badge and, for MigaSol, the message are the seed's own. The button and the legal line are the
- * brand's adCopy, as in the seed. A change to the seed's words is a change here.
+ * The studio's seeded campaigns (studio store/Seed.kt: MigaSol "Golden Mornings" on arch, Larkwell "Summer Refresh" on
+ * diagonal) as words: the eyebrow, subheadline, badge and, for MigaSol, the message are the seed's own. The button and
+ * the legal line are the brand's adCopy, as in the seed. A change to the seed's words is a change here.
  */
 private fun studioContent(brand: ExampleBrand, product: Product, locale: String, message: String): CreativeContent {
     val spanish = locale != "en"
@@ -41,19 +47,22 @@ private fun studioContent(brand: ExampleBrand, product: Product, locale: String,
             productId = product.id, locale = locale, headline = message,
             eyebrow = if (spanish) "Verano Larkwell" else "Summer refresh",
             subheadline = if (spanish) "Pequeños gustos para los largos días de verano." else "Small treats for long summer days.",
-            cta = adCopy.cta, legal = adCopy.legal,
+            cta = adCopy.cta, legal = adCopy.legal
         )
     } else {
         CreativeContent(
             productId = product.id, locale = locale, headline = if (spanish) "Dale un toque dorado a tus mañanas" else "Make mornings golden",
             eyebrow = if (spanish) "Nuevo en México" else "New in Mexico",
             subheadline = if (spanish) "Tus favoritos del desayuno, listos en minutos." else "Breakfast favourites, ready in minutes.",
-            cta = adCopy.cta, legal = adCopy.legal, badge = listOf(if (spanish) "Nuevo" else "New"),
+            cta = adCopy.cta, legal = adCopy.legal, badge = listOf(if (spanish) "Nuevo" else "New")
         )
     }
 }
 
-/** The content of one creative of the example campaign of [brand], with the hero reference the contact sheets and tests use. */
+/**
+ * The content of one creative of the example campaign of [brand], with the hero reference the contact sheets and tests
+ * use.
+ */
 internal fun campaignContent(
     brand: ExampleBrand,
     variant: CopyVariant,
@@ -86,15 +95,16 @@ internal fun flatHeroes(brand: ExampleBrand, color: Color): ImageSource {
 }
 
 /**
- * The document and review of one creative, exactly as the pipeline's makeCreative does it (Pipeline.kt): built under the brand's
- * tokens, drawn at 1.0, drawn again with the copy hidden, reviewed. [images] replaces the brand's pictures when a test needs others.
+ * The document and review of one creative, exactly as the pipeline's makeCreative does it (Pipeline.kt): built under
+ * the brand's tokens, drawn at 1.0, drawn again with the copy hidden, reviewed. [images] replaces the brand's pictures
+ * when a test needs others.
  */
 internal fun reviewedCreative(
     template: Template,
     format: Format,
     brand: ExampleBrand,
     content: CreativeContent,
-    images: ImageSource = brand.images,
+    images: ImageSource = brand.images
 ): ReviewedCreative? {
     val built = buildDocument(template, format, content, brand.tokens, exampleFonts) as? Built ?: return null
     val doc = built.document
@@ -102,5 +112,16 @@ internal fun reviewedCreative(
     val rendered = renderDocument(doc, ctx, 1.0)
     val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
     val background = renderDocument(doc, ctx, 1.0, copy)
-    return ReviewedCreative(doc, ctx, io.github.clacy44.creative.pipeline.check.reviewCreative(doc, rendered, background, ctx, brand.kit, CreativeFacts()))
+    return ReviewedCreative(
+        doc,
+        ctx,
+        io.github.clacy44.creative.pipeline.check.reviewCreative(
+            doc,
+            rendered,
+            background,
+            ctx,
+            brand.kit,
+            CreativeFacts()
+        )
+    )
 }

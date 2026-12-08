@@ -13,7 +13,10 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
-/** What the model is told of the brand and the campaign: the voice with the tone, the guidelines and the objective, from the stores. */
+/**
+ * What the model is told of the brand and the campaign: the voice with the tone, the guidelines and the objective, from
+ * the stores.
+ */
 @Tag("slow")
 class LayoutBriefTest {
     @TempDir
@@ -24,7 +27,11 @@ class LayoutBriefTest {
     private fun promptWith(voice: String, tone: String, guidelines: String, objective: String): String {
         val app = layoutApp(dir, noCalls)
         val brandId = app.campaigns.require(GOLDEN).brandId
-        app.brands.write(brandId, app.brands.readBrand(brandId)!!, app.brands.readMeta(brandId)!!.copy(voice = voice, tone = tone, guidelines = guidelines))
+        app.brands.write(
+            brandId,
+            app.brands.readBrand(brandId)!!,
+            app.brands.readMeta(brandId)!!.copy(voice = voice, tone = tone, guidelines = guidelines)
+        )
         app.campaigns.write(app.campaigns.require(GOLDEN).let { it.copy(objective = objective) })
         val context = runBlocking { app.layoutContext(GOLDEN) }
         return planUserPrompt(context.brief(null, null))
@@ -32,7 +39,12 @@ class LayoutBriefTest {
 
     @Test
     fun `the voice, the tone, the guidelines and the objective are in the request, each on a line of its own, in quotes`() {
-        val prompt = promptWith("warm and plain", "friendly and short", "Never show a competitor.", "Sell the new pancake mix.")
+        val prompt = promptWith(
+            "warm and plain",
+            "friendly and short",
+            "Never show a competitor.",
+            "Sell the new pancake mix."
+        )
         assertTrue("\nvoice: \"warm and plain; friendly and short\"\n" in prompt, prompt)
         assertTrue("\nguidelines: \"Never show a competitor.\"\n" in prompt, prompt)
         assertTrue("\nobjective: \"Sell the new pancake mix.\"\n" in prompt, prompt)
@@ -57,7 +69,9 @@ class LayoutBriefTest {
 
     private fun briefWith(market: Market, copy: Map<String, CampaignCopy>) = runBlocking {
         val app = layoutApp(dir, noCalls)
-        app.campaigns.write(app.campaigns.require(GOLDEN).let { it.copy(brief = it.brief.copy(market = market), copy = copy) })
+        app.campaigns.write(
+            app.campaigns.require(GOLDEN).let { it.copy(brief = it.brief.copy(market = market), copy = copy) }
+        )
         app.layoutContext(GOLDEN).brief(null, null)
     }
 
@@ -65,7 +79,10 @@ class LayoutBriefTest {
 
     @Test
     fun `a market language whose copy entry is empty is shown the English button text, eyebrow and badge`() {
-        val brief = briefWith(Market("MX", "es-MX"), mapOf("en" to english, "es-MX" to CampaignCopy(badge = listOf(" "))))
+        val brief = briefWith(
+            Market("MX", "es-MX"),
+            mapOf("en" to english, "es-MX" to CampaignCopy(badge = listOf(" ")))
+        )
         assertEquals("Order now", brief.cta)
         assertEquals("New this season", brief.eyebrow)
         assertEquals(listOf("New"), brief.badge)

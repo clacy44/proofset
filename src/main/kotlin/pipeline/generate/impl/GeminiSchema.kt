@@ -8,20 +8,26 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
 /**
- * [schema] in the spelling the Gemini API takes: it has no nullable keyword and says that a value may be null with a type array, so
- * {"type":"object","nullable":true} becomes {"type":["object","null"]}. Everything else (lower-case type names, properties, required, enum, items,
- * minItems, maxItems) is spelled as the API spells it already, and is passed on as it is. See GeminiInteractions.kt for the page that says so.
+ * [schema] in the spelling the Gemini API takes: it has no nullable keyword and says that a value may be null with a
+ * type array, so {"type":"object","nullable":true} becomes {"type":["object","null"]}. Everything else (lower-case type
+ * names, properties, required, enum, items, minItems, maxItems) is spelled as the API spells it already, and is passed
+ * on as it is. See GeminiInteractions.kt for the page that says so.
  */
 internal fun geminiSchema(schema: JsonObject): JsonObject = convert(schema) as JsonObject
 
 /**
- * [geminiSchema] of the plan's schema with the array bounds (minItems and maxItems) taken out. The structured-output page says that each bound
+ * [geminiSchema] of the plan's schema with the array bounds (minItems and maxItems) taken out. The structured-output
+ * page says that each bound
  * duplicates the item's schema once for every counted position and so adds to the complexity the provider limits (see GeminiInteractions.kt);
- * the bound on the panels is checked by the plan's rules and stated in the prompt already, so the schema need not carry it. [planSchema] itself is unchanged.
+ * the bound on the panels is checked by the plan's rules and stated in the prompt already, so the schema need not carry
+ * it. [planSchema] itself is unchanged.
  */
 internal fun geminiPlanSchema(): JsonObject = withoutItemBounds(geminiSchema(planSchema))
 
-/** [schema] without minItems and maxItems on any node; a field of an object that is itself called that is a field, not the keyword, and stays. */
+/**
+ * [schema] without minItems and maxItems on any node; a field of an object that is itself called that is a field, not
+ * the keyword, and stays.
+ */
 internal fun withoutItemBounds(schema: JsonObject): JsonObject = dropBounds(schema) as JsonObject
 
 private fun dropBounds(element: JsonElement): JsonElement = when (element) {
@@ -50,7 +56,8 @@ private fun convertObject(schema: JsonObject): JsonObject {
         for ((key, value) in schema) {
             when {
                 key == "nullable" -> {}
-                // "properties" maps field names to schemas, so a field that is itself called "type" or "nullable" is converted, not mistaken for a keyword.
+                // "properties" maps field names to schemas, so a field that is itself called "type" or "nullable" is
+                // converted, not mistaken for a keyword.
                 key == "properties" && value is JsonObject -> put(key, JsonObject(value.mapValues { convert(it.value) }))
                 key == "type" && nullable && value is JsonPrimitive -> put(key, JsonArray(listOf(value, JsonPrimitive("null"))))
                 else -> put(key, convert(value))

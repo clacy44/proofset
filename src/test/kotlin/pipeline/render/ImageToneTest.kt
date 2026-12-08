@@ -17,7 +17,10 @@ import kotlin.test.assertTrue
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
-/** The tone of a picture (ImageTone.kt): what the pixels become, that the product's layer is not touched, and how the tone is stored. */
+/**
+ * The tone of a picture (ImageTone.kt): what the pixels become, that the product's layer is not touched, and how the
+ * tone is stored.
+ */
 class ImageToneTest {
     private val mono = ImageTone(ToneMode.MONO)
 
@@ -64,7 +67,10 @@ class ImageToneTest {
         assertTrue(levels.all { it.alpha == 200 }, "alpha is kept")
         assertEquals(0, levels.first().red, "black stays black")
         assertEquals(255, levels.last().red, "white stays white")
-        assertTrue(levels.zipWithNext().all { (a, b) -> a.red <= b.red }, "a lighter grey is never made darker than a darker one")
+        assertTrue(
+            levels.zipWithNext().all { (a, b) -> a.red <= b.red },
+            "a lighter grey is never made darker than a darker one"
+        )
         assertTrue(levels[128].red < 80, "a mid grey is made much darker: ${levels[128].red}")
         assertTrue(levels[64].red < 20, "a dark grey is nearly black: ${levels[64].red}")
         assertTrue(levels[230].red > 200, "a light grey stays light: ${levels[230].red}")
@@ -82,15 +88,24 @@ class ImageToneTest {
         val tinted = toned(grey, resolved(ImageTone(ToneMode.TINTED, "#FF0000")))
         // 128 * 30 / 100 + 255 * 70 / 100 = 38.4 + 178.5 and 128 * 30 / 100 + 0 = 38.4
         assertEquals(Color(217, 38, 38, 200), tinted.rgbAt(0, 0))
-        assertEquals(Color(128, 128, 128, 200), toned(grey, resolved(ImageTone(ToneMode.TINTED, "#FF0000", amount = 0))).rgbAt(0, 0))
-        assertEquals(Color(255, 0, 0, 200), toned(grey, resolved(ImageTone(ToneMode.TINTED, "#FF0000", amount = 100))).rgbAt(0, 0))
+        assertEquals(
+            Color(128, 128, 128, 200),
+            toned(grey, resolved(ImageTone(ToneMode.TINTED, "#FF0000", amount = 0))).rgbAt(0, 0)
+        )
+        assertEquals(
+            Color(255, 0, 0, 200),
+            toned(grey, resolved(ImageTone(ToneMode.TINTED, "#FF0000", amount = 100))).rgbAt(0, 0)
+        )
     }
 
     @Test
     fun `a tint may name a brand colour, and a tinted tone with no tint reads as mono`() {
         val tokens = ctx().tokens
         val surface = resolveColor("brand:surface", tokens).rgb and 0xFFFFFF
-        assertEquals(ResolvedTone(ToneMode.TINTED, surface, 70), resolveTone(ImageTone(ToneMode.TINTED, "brand:surface"), tokens))
+        assertEquals(
+            ResolvedTone(ToneMode.TINTED, surface, 70),
+            resolveTone(ImageTone(ToneMode.TINTED, "brand:surface"), tokens)
+        )
         assertEquals(ResolvedTone(ToneMode.MONO, 0, 0), resolveTone(ImageTone(ToneMode.TINTED), tokens))
         assertEquals(null, resolveTone(ImageTone(), tokens))
     }
@@ -101,20 +116,30 @@ class ImageToneTest {
         assertSame(source, toned(source, null))
         val once = toned(source, resolved(mono))
         assertSame(once, toned(source, resolved(mono)), "the same picture and tone")
-        assertNotSame(once, toned(source, resolved(ImageTone(ToneMode.TINTED, "#FF0000"))), "another tone is another copy")
+        assertNotSame(
+            once,
+            toned(source, resolved(ImageTone(ToneMode.TINTED, "#FF0000"))),
+            "another tone is another copy"
+        )
         assertNotSame(once, toned(coloured(), resolved(mono)), "another picture is another copy")
     }
 
     @Test
     fun `a mono picture is drawn in greys through its mask and window, and the same layer without a tone is drawn in colour`() {
         val plain = renderDocument(doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0)), ctx())
-        val grey = renderDocument(doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, tone = mono)), ctx())
+        val grey = renderDocument(
+            doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, tone = mono)),
+            ctx()
+        )
         assertTrue(near(plain.image.rgbAt(30, 150), Color.RED), "the left half is red without a tone")
         for (x in listOf(30, 150, 270)) for (y in listOf(20, 150, 280)) {
             val c = grey.image.rgbAt(x, y)
             assertTrue(c.red == c.green && c.green == c.blue, "($x, $y) is $c")
         }
-        assertTrue(grey.image.rgbAt(30, 150).red > grey.image.rgbAt(270, 150).red, "red is brighter than blue in the greys")
+        assertTrue(
+            grey.image.rgbAt(30, 150).red > grey.image.rgbAt(270, 150).red,
+            "red is brighter than blue in the greys"
+        )
     }
 
     @Test
@@ -123,9 +148,9 @@ class ImageToneTest {
             doc(
                 600, 300,
                 imageLayer("backdrop", "redblue", 0.0, 0.0, 300.0, 300.0, tone = mono),
-                imageLayer("product", "redblue", 300.0, 0.0, 300.0, 300.0),
+                imageLayer("product", "redblue", 300.0, 0.0, 300.0, 300.0)
             ),
-            ctx(),
+            ctx()
         )
         val left = both.image.rgbAt(30, 150)
         assertTrue(left.red == left.green && left.green == left.blue, "the toned layer is grey: $left")
@@ -135,7 +160,12 @@ class ImageToneTest {
     @Test
     fun `a document with a tone reads back to the same document, writes the tone, and writes nothing for a layer without one`() {
         val tinted = ImageTone(ToneMode.TINTED, "brand:surface", 55)
-        val document = doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, tone = tinted), imageLayer("plain", "redblue", 0.0, 0.0, 10.0, 10.0))
+        val document = doc(
+            300,
+            300,
+            imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, tone = tinted),
+            imageLayer("plain", "redblue", 0.0, 0.0, 10.0, 10.0)
+        )
         val text = encodeDocument(document)
         assertEquals(document, decodeDocument(text))
         assertEquals(emptyList(), validateDocument(document))
@@ -147,7 +177,9 @@ class ImageToneTest {
 
     @Test
     fun `a tone outside 0 to 100, a tinted tone with no tint and a tint that is not a colour are refused`() {
-        fun problems(tone: ImageTone) = validateDocument(doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, tone = tone)))
+        fun problems(tone: ImageTone) = validateDocument(
+            doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, tone = tone))
+        )
         assertEquals(1, problems(ImageTone(ToneMode.TINTED, "#FF0000", 101)).size)
         assertEquals(1, problems(ImageTone(ToneMode.TINTED, "#FF0000", -1)).size)
         assertEquals(1, problems(ImageTone(ToneMode.TINTED)).size)

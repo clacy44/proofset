@@ -16,7 +16,9 @@ private const val LABEL = 34
 private const val HEADING = 44
 private val paper = Color(0xE9, 0xE6, 0xE0)
 
-/** One creative on a contact sheet: its format, its picture (null when it could not be laid out) and a note under it. */
+/**
+ * One creative on a contact sheet: its format, its picture (null when it could not be laid out) and a note under it.
+ */
 internal class SheetTile(
     val format: Format,
     val image: BufferedImage?,
@@ -107,8 +109,9 @@ internal fun contactSheet(title: String, sections: List<SheetSection>): Buffered
 private const val REFERENCE_WIDTH = 620
 
 /**
- * [sheet] with the reference picture [reference] beside it, on the left at the top, scaled to [REFERENCE_WIDTH] px wide, so that the one image shows a system's reference and the
- * system's own creatives at every size. The reference is only drawn: it is a third party's picture and is never copied into the project.
+ * [sheet] with the reference picture [reference] beside it, on the left at the top, scaled to [REFERENCE_WIDTH] px
+ * wide, so that the one image shows a system's reference and the system's own creatives at every size. The reference is
+ * only drawn: it is a third party's picture and is never copied into the project.
  */
 internal fun withReference(
     sheet: BufferedImage,
@@ -117,7 +120,11 @@ internal fun withReference(
 ): BufferedImage {
     if (reference == null) return sheet
     val height = (reference.height * REFERENCE_WIDTH.toDouble() / reference.width).toInt()
-    val image = BufferedImage(GAP + REFERENCE_WIDTH + sheet.width, max(sheet.height, GAP + HEADING + height + GAP), BufferedImage.TYPE_INT_RGB)
+    val image = BufferedImage(
+        GAP + REFERENCE_WIDTH + sheet.width,
+        max(sheet.height, GAP + HEADING + height + GAP),
+        BufferedImage.TYPE_INT_RGB
+    )
     val g = image.createGraphics()
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
     g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
@@ -137,7 +144,11 @@ internal fun withReference(
 private fun downscale(source: BufferedImage, w: Int, h: Int): BufferedImage {
     if (source.width == w && source.height == h) return source
     var current = source
-    while (current.width / 2 >= w && current.height / 2 >= h) current = resize(current, current.width / 2, current.height / 2)
+    while (current.width / 2 >= w && current.height / 2 >= h) current = resize(
+        current,
+        current.width / 2,
+        current.height / 2
+    )
     return resize(current, w, h)
 }
 

@@ -35,7 +35,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** The looker at finished renders of a design on the shared Gemini transport, over scripted replies: no network is touched. */
+/**
+ * The looker at finished renders of a design on the shared Gemini transport, over scripted replies: no network is
+ * touched.
+ */
 class GeminiDesignLookerTest {
     private val sizes = listOf("Half-page 300x600", "Portrait social 1080x1350", "Square social 1080x1080")
     private val pictures = listOf(1, 2, 3).map { n -> PromptPicture(ByteArray(300) { (it * 17 + n * 5).toByte() }, "image/png", "look $n: secret label $n") }
@@ -62,12 +65,19 @@ class GeminiDesignLookerTest {
         shown: List<PromptPicture> = pictures,
         named: List<String> = sizes
     ): LookResult = runBlocking {
-        GeminiDesignLooker("some-model", retryWait = Duration.ZERO, timeout = timeout) { script.send(it) }.look(shown, named)
+        GeminiDesignLooker("some-model", retryWait = Duration.ZERO, timeout = timeout) { script.send(it) }.look(
+            shown,
+            named
+        )
     }
 
     private fun answer(text: String): LookResult = look(Script(reply(text)))
 
-    private fun unusable(text: String, sentence: String) = assertEquals(sentence, assertIs<LookUnusable>(answer(text), text.take(60)).sentence, text.take(60))
+    private fun unusable(text: String, sentence: String) = assertEquals(
+        sentence,
+        assertIs<LookUnusable>(answer(text), text.take(60)).sentence,
+        text.take(60)
+    )
 
     private val notExpected = "The answer was not the expected form."
     private val notOnTheList = "The answer named a fault or a picture that is not on the list."
@@ -79,18 +89,30 @@ class GeminiDesignLookerTest {
         val script = Script(reply("""{"faults":[]}"""))
         look(script)
         val body = Json.parseToJsonElement(script.bodies.single()).jsonObject
-        assertEquals(setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"), body.keys)
+        assertEquals(
+            setOf("model", "system_instruction", "input", "store", "generation_config", "response_format"),
+            body.keys
+        )
         assertEquals("some-model", body.getValue("model").jsonPrimitive.content)
-        assertEquals("You check finished advertising creatives for four visible faults. Answer only JSON.", body.getValue("system_instruction").jsonPrimitive.content)
+        assertEquals(
+            "You check finished advertising creatives for four visible faults. Answer only JSON.",
+            body.getValue("system_instruction").jsonPrimitive.content
+        )
         assertEquals("false", body.getValue("store").jsonPrimitive.content)
         val input = body.getValue("input").jsonArray.map { it.jsonObject }
         assertEquals(4, input.size)
         assertEquals("text", input[0].getValue("type").jsonPrimitive.content)
-        assertEquals(Files.readString(Path.of("src/test/resources/look-prompts/look-user-three-sizes.txt")), input[0].getValue("text").jsonPrimitive.content)
+        assertEquals(
+            Files.readString(Path.of("src/test/resources/look-prompts/look-user-three-sizes.txt")),
+            input[0].getValue("text").jsonPrimitive.content
+        )
         for ((i, picture) in pictures.withIndex()) {
             assertEquals("image", input[i + 1].getValue("type").jsonPrimitive.content)
             assertEquals("image/png", input[i + 1].getValue("mime_type").jsonPrimitive.content)
-            assertContentEquals(picture.bytes, Base64.getDecoder().decode(input[i + 1].getValue("data").jsonPrimitive.content))
+            assertContentEquals(
+                picture.bytes,
+                Base64.getDecoder().decode(input[i + 1].getValue("data").jsonPrimitive.content)
+            )
         }
         val generation = body.getValue("generation_config").jsonObject
         assertEquals(setOf("thinking_level", "max_output_tokens"), generation.keys)
@@ -106,8 +128,16 @@ class GeminiDesignLookerTest {
     fun `the request is the layout writer's own body with the looker's settings`() {
         val prompt = lookPrompt(sizes)
         assertEquals(
-            geminiLayoutRequestBody("some-model", LOOK_SYSTEM, prompt, schema = null, pictures = pictures, thinking = LOOK_THINKING, maxOutputTokens = LOOK_MAX_OUTPUT_TOKENS),
-            geminiLookRequestBody("some-model", prompt, pictures),
+            geminiLayoutRequestBody(
+                "some-model",
+                LOOK_SYSTEM,
+                prompt,
+                schema = null,
+                pictures = pictures,
+                thinking = LOOK_THINKING,
+                maxOutputTokens = LOOK_MAX_OUTPUT_TOKENS
+            ),
+            geminiLookRequestBody("some-model", prompt, pictures)
         )
     }
 
@@ -139,7 +169,11 @@ class GeminiDesignLookerTest {
         }
         server.start()
         try {
-            val found = runBlocking { geminiDesignLooker(key, "some-model", url = "http://127.0.0.1:${server.address.port}/").look(pictures, sizes) }
+            val found = runBlocking { geminiDesignLooker(
+                key,
+                "some-model",
+                url = "http://127.0.0.1:${server.address.port}/"
+            ).look(pictures, sizes) }
             assertEquals(listOf(LookFinding(2, LookFault.SLIVER)), assertIs<LookFound>(found).findings)
         } finally {
             server.stop(0)
@@ -155,7 +189,16 @@ class GeminiDesignLookerTest {
     fun `an answer of no faults is clean, and the call's facts come with it`() {
         val usage = """{"total_input_tokens":3000,"total_output_tokens":12,"total_thought_tokens":400,"total_tokens":3412}"""
         val clean = assertIs<LookClean>(look(Script(reply("""{"faults": []}""", usage = usage))))
-        assertEquals(LayoutCallFacts(status = "completed", inputTokens = 3000, outputTokens = 12, thoughtTokens = 400, totalTokens = 3412), clean.facts)
+        assertEquals(
+            LayoutCallFacts(
+                status = "completed",
+                inputTokens = 3000,
+                outputTokens = 12,
+                thoughtTokens = 400,
+                totalTokens = 3412
+            ),
+            clean.facts
+        )
     }
 
     @Test
@@ -165,13 +208,18 @@ class GeminiDesignLookerTest {
                 Script(
                     reply(
                         """{"faults":[{"picture":3,"fault":"emptyEnd"},{"picture":1,"fault":"overProduct"},{"picture":3,"fault":"emptyEnd"},{"picture":1,"fault":"pictureNotched"},{"fault":"overProduct","picture":1}]}""",
-                        usage = """{"total_tokens":99}""",
-                    ),
-                ),
-            ),
+                        usage = """{"total_tokens":99}"""
+                    )
+                )
+            )
         )
         assertEquals(
-            listOf(LookFinding(3, LookFault.EMPTY_END), LookFinding(1, LookFault.OVER_PRODUCT), LookFinding(1, LookFault.PICTURE_NOTCHED)), found.findings,
+            listOf(
+                LookFinding(3, LookFault.EMPTY_END),
+                LookFinding(1, LookFault.OVER_PRODUCT),
+                LookFinding(1, LookFault.PICTURE_NOTCHED)
+            ),
+            found.findings
         )
         assertEquals(99L, found.facts.totalTokens)
         assertEquals(LookFault.EMPTY_END, lookFaultOf("emptyEnd"))
@@ -197,30 +245,64 @@ class GeminiDesignLookerTest {
     @Test
     fun `an answer that is not the form is unusable, an array root, an extra root key, faults not an array, nine entries`() {
         for (text in listOf(
-            "[]", "null", "1", "\"faults\"", "{}", """{"faults":null}""", """{"faults":{}}""", """{"faults":"none"}""", """{"faults":[],"note":"all good"}""", """{"fault":[]}""",
+            "[]",
+            "null",
+            "1",
+            "\"faults\"",
+            "{}",
+            """{"faults":null}""",
+            """{"faults":{}}""",
+            """{"faults":"none"}""",
+            """{"faults":[],"note":"all good"}""",
+            """{"fault":[]}""",
             """{"Faults":[]}""",
-            """{"faults":[""" + List(9) { """{"picture":1,"fault":"sliver"}""" }.joinToString(",") + "]}",
+            """{"faults":[""" + List(9) { """{"picture":1,"fault":"sliver"}""" }.joinToString(",") + "]}"
         )) {
             unusable(text, notExpected)
         }
         // Eight entries are the most.
-        assertIs<LookFound>(answer("""{"faults":[""" + List(8) { """{"picture":1,"fault":"sliver"}""" }.joinToString(",") + "]}"))
+        assertIs<LookFound>(
+            answer("""{"faults":[""" + List(8) { """{"picture":1,"fault":"sliver"}""" }.joinToString(",") + "]}")
+        )
         assertEquals(MAX_LOOK_FAULTS, 8)
     }
 
     @Test
     fun `an entry that is not an object of exactly a picture and a fault, a picture outside one to three or not a whole number, or a fault word not on the list spoils the whole answer`() {
         for (entry in listOf(
-            """1""", """"sliver"""", """null""", """[]""", """{}""", """{"picture":1}""", """{"fault":"sliver"}""", """{"picture":1,"fault":"sliver","why":"thin"}""",
-            """{"picture":0,"fault":"sliver"}""", """{"picture":4,"fault":"sliver"}""", """{"picture":-1,"fault":"sliver"}""", """{"picture":1.0,"fault":"sliver"}""",
-            """{"picture":"1","fault":"sliver"}""", """{"picture":1.5,"fault":"sliver"}""", """{"picture":null,"fault":"sliver"}""", """{"picture":true,"fault":"sliver"}""",
-            """{"picture":1,"fault":"taste"}""", """{"picture":1,"fault":"Sliver"}""", """{"picture":1,"fault":"SLIVER"}""", """{"picture":1,"fault":"over_product"}""",
-            """{"picture":1,"fault":""}""", """{"picture":1,"fault":null}""", """{"picture":1,"fault":["sliver"]}""", """{"picture":1,"fault":1}""",
+            """1""",
+            """"sliver"""",
+            """null""",
+            """[]""",
+            """{}""",
+            """{"picture":1}""",
+            """{"fault":"sliver"}""",
+            """{"picture":1,"fault":"sliver","why":"thin"}""",
+            """{"picture":0,"fault":"sliver"}""",
+            """{"picture":4,"fault":"sliver"}""",
+            """{"picture":-1,"fault":"sliver"}""",
+            """{"picture":1.0,"fault":"sliver"}""",
+            """{"picture":"1","fault":"sliver"}""",
+            """{"picture":1.5,"fault":"sliver"}""",
+            """{"picture":null,"fault":"sliver"}""",
+            """{"picture":true,"fault":"sliver"}""",
+            """{"picture":1,"fault":"taste"}""",
+            """{"picture":1,"fault":"Sliver"}""",
+            """{"picture":1,"fault":"SLIVER"}""",
+            """{"picture":1,"fault":"over_product"}""",
+            """{"picture":1,"fault":""}""",
+            """{"picture":1,"fault":null}""",
+            """{"picture":1,"fault":["sliver"]}""",
+            """{"picture":1,"fault":1}"""
         )) {
             unusable("""{"faults":[{"picture":2,"fault":"emptyEnd"},$entry]}""", notOnTheList)
         }
         // With two pictures only, picture 3 is not one.
-        val two = look(Script(reply("""{"faults":[{"picture":3,"fault":"sliver"}]}""")), shown = pictures.take(2), named = sizes.take(2))
+        val two = look(
+            Script(reply("""{"faults":[{"picture":3,"fault":"sliver"}]}""")),
+            shown = pictures.take(2),
+            named = sizes.take(2)
+        )
         assertEquals(notOnTheList, assertIs<LookUnusable>(two).sentence)
     }
 
@@ -231,10 +313,22 @@ class GeminiDesignLookerTest {
         val cut = assertIs<LookUnusable>(look(Script(reply("""{"faults":[{"pict""", status = "incomplete"))))
         assertEquals("The answer was cut off before its end.", cut.sentence)
         assertEquals("incomplete", cut.facts.status)
-        assertEquals("The answer was cut off before its end.", assertIs<LookUnusable>(look(Script(reply("""{"faults":[]}""", status = "requires_continuation")))).sentence)
-        assertEquals("Gemini returned status failed", assertIs<LookFailed>(look(Script(reply("{}", status = "failed")))).sentence)
-        assertEquals("Gemini returned status blockedscriptbecause", assertIs<LookFailed>(look(Script(reply("{}", status = "blocked <script>: because")))).sentence)
-        assertEquals("Gemini sent a reply that could not be read", assertIs<LookFailed>(look(Script(HttpReply(200, "not json")))).sentence)
+        assertEquals(
+            "The answer was cut off before its end.",
+            assertIs<LookUnusable>(look(Script(reply("""{"faults":[]}""", status = "requires_continuation")))).sentence
+        )
+        assertEquals(
+            "Gemini returned status failed",
+            assertIs<LookFailed>(look(Script(reply("{}", status = "failed")))).sentence
+        )
+        assertEquals(
+            "Gemini returned status blockedscriptbecause",
+            assertIs<LookFailed>(look(Script(reply("{}", status = "blocked <script>: because")))).sentence
+        )
+        assertEquals(
+            "Gemini sent a reply that could not be read",
+            assertIs<LookFailed>(look(Script(HttpReply(200, "not json")))).sentence
+        )
     }
 
     // The sends.
@@ -273,11 +367,14 @@ class GeminiDesignLookerTest {
     fun `nothing to look at, or a count of sizes that is not the count of pictures, or more than three pictures, sends nothing`() {
         val cases = listOf(
             emptyList<PromptPicture>() to emptyList<String>(), pictures to sizes.take(2), pictures.take(2) to sizes,
-            (pictures + pictures.take(1)) to (sizes + sizes.take(1)),
+            (pictures + pictures.take(1)) to (sizes + sizes.take(1))
         )
         for ((shown, named) in cases) {
             val script = Script(reply("""{"faults":[]}"""))
-            assertEquals("There is nothing to look at.", assertIs<LookFailed>(look(script, shown = shown, named = named)).sentence)
+            assertEquals(
+                "There is nothing to look at.",
+                assertIs<LookFailed>(look(script, shown = shown, named = named)).sentence
+            )
             assertTrue(script.bodies.isEmpty())
         }
     }
@@ -294,9 +391,16 @@ class GeminiDesignLookerTest {
     @Test
     fun `nothing of the pictures is in any result, in its sentence or in its text form`() {
         val results = listOf(
-            look(Script(reply("""{"faults":[]}"""))), look(Script(reply("""{"faults":[{"picture":1,"fault":"sliver"}]}"""))), answer("not json"), answer(encoded[0]),
-            look(Script(HttpReply(500, encoded[0]))), look(Script(HttpReply(429, encoded[0]))), look(Script(HttpReply(200, encoded[0]))), look(Script(reply(encoded[0]))),
-            look(Script(reply(encoded[1], status = "incomplete"))), look(Script(reply(encoded[2], status = encoded[1]))),
+            look(Script(reply("""{"faults":[]}"""))),
+            look(Script(reply("""{"faults":[{"picture":1,"fault":"sliver"}]}"""))),
+            answer("not json"),
+            answer(encoded[0]),
+            look(Script(HttpReply(500, encoded[0]))),
+            look(Script(HttpReply(429, encoded[0]))),
+            look(Script(HttpReply(200, encoded[0]))),
+            look(Script(reply(encoded[0]))),
+            look(Script(reply(encoded[1], status = "incomplete"))),
+            look(Script(reply(encoded[2], status = encoded[1])))
         )
         for (result in results) {
             val shown = result.toString() + (result as? LookUnusable)?.sentence + (result as? LookFailed)?.sentence + result.facts

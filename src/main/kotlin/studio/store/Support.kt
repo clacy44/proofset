@@ -18,6 +18,9 @@ fun nowIso(): String = Instant.now().toString()
 fun childFolders(parent: Path): List<Path> =
     if (!Files.isDirectory(parent)) emptyList() else Files.list(parent).use { children -> children.filter { Files.isDirectory(it) }.toList() }
 
-/** The names of the folders directly under [parent] that hold a file called [record], sorted: the ids of the campaigns, brands or assets that have one. */
+/**
+ * The names of the folders directly under [parent] that hold a file called [record], sorted: the ids of the campaigns,
+ * brands or assets that have one.
+ */
 fun foldersHolding(parent: Path, record: String): List<String> =
     childFolders(parent).filter { Files.isRegularFile(it.resolve(record)) }.map { it.fileName.toString() }.sorted()

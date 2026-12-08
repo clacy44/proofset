@@ -23,7 +23,7 @@ data class Format(
     val width: Int,
     val height: Int, // 16..4096
     val safeArea: Insets? = null, // null: defaultSafeArea
-    val inDefaultSet: Boolean = true, // produced by a run that names no formats
+    val inDefaultSet: Boolean = true // produced by a run that names no formats
 )
 
 /** The seven shapes a template lays out; every format falls into exactly one, decided by its width over its height. */
@@ -38,7 +38,9 @@ enum class AspectClass {
     @SerialName("strip") STRIP,
 }
 
-/** The class of a width x height artboard; each lower bound of a < 0.35 | 0.65 | 0.90 | 1.30 | 2.20 | 5.00 is inclusive. */
+/**
+ * The class of a width x height artboard; each lower bound of a < 0.35 | 0.65 | 0.90 | 1.30 | 2.20 | 5.00 is inclusive.
+ */
 fun aspectClassOf(width: Int, height: Int): AspectClass {
     val a = width.toDouble() / height
     return when {

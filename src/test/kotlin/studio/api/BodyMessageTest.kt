@@ -20,13 +20,19 @@ import kotlin.test.assertTrue
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.io.TempDir
 
-/** F8b: a 400 for a body that does not fit says in a plain sentence what is wrong, naming the field when it is known, never a class name. */
+/**
+ * F8b: a 400 for a body that does not fit says in a plain sentence what is wrong, naming the field when it is known,
+ * never a class name.
+ */
 class BodyMessageTest {
     @TempDir
     lateinit var dir: Path
 
     private fun plain(message: String, vararg mentions: String) {
-        assertTrue(!Regex("io\\.github|serial name|ignoreUnknownKeys|kotlinx|Kotlin|\\bclass\\b").containsMatchIn(message), "a class name or a setting in: $message")
+        assertTrue(
+            !Regex("io\\.github|serial name|ignoreUnknownKeys|kotlinx|Kotlin|\\bclass\\b").containsMatchIn(message),
+            "a class name or a setting in: $message"
+        )
         mentions.forEach { assertTrue(message.contains(it), "$message should mention $it") }
     }
 
@@ -54,7 +60,9 @@ class BodyMessageTest {
         val app = realApp(dir)
         application { studioModule(app) }
         client.builtSquare()
-        val message = client.putJson(SQUARE_ES_PATH, "{\"baseRevision\":1,\"document\":{\"layers\":[{\"type\":\"zzz\",\"id\":\"a\"}]}}").message()
+        val message = client
+            .putJson(SQUARE_ES_PATH, "{\"baseRevision\":1,\"document\":{\"layers\":[{\"type\":\"zzz\",\"id\":\"a\"}]}}")
+            .message()
         plain(message)
         val noLayers = client.putJson(SQUARE_ES_PATH, "{\"baseRevision\":1}").message()
         plain(noLayers, "\"document\"")

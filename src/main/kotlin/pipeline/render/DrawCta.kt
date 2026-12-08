@@ -28,7 +28,10 @@ internal fun oneLine(text: String, font: Font, size: Double, letterSpacing: Doub
     return OneLine(layout, (layout.visibleAdvance - letterSpacing * size).coerceAtLeast(0.0))
 }
 
-/** Height of a capital H at [size]: labels are centred on it, which looks centred whatever the font's ascent and descent. */
+/**
+ * Height of a capital H at [size]: labels are centred on it, which looks centred whatever the font's ascent and
+ * descent.
+ */
 internal fun capHeight(font: Font, size: Double): Double =
     styledFont(font, size).createGlyphVector(textRenderContext, "H").visualBounds.height
 
@@ -59,7 +62,10 @@ internal fun planCta(layer: CtaLayer, ctx: RenderContext): LayerPlan {
     if (!layer.hug) {
         repeat(3) {
             val needed = contentWidth(label, font, layer, size)
-            if (needed > room && size > layer.fontSize * SHRINK_FLOOR) size = max(layer.fontSize * SHRINK_FLOOR, size * room / needed)
+            if (needed > room && size > layer.fontSize * SHRINK_FLOOR) size = max(
+                layer.fontSize * SHRINK_FLOOR,
+                size * room / needed
+            )
         }
     }
     val line = oneLine(label, font, size, layer.letterSpacing)
@@ -68,8 +74,12 @@ internal fun planCta(layer: CtaLayer, ctx: RenderContext): LayerPlan {
     val baseline = box.y + box.height / 2 + cap / 2
     val left = box.x + (box.width - content) / 2
     val pill: Shape = RoundRectangle2D.Double(
-        box.x, box.y, box.width, box.height,
-        2 * min(layer.cornerRadius, min(box.width, box.height) / 2), 2 * min(layer.cornerRadius, min(box.width, box.height) / 2),
+        box.x,
+        box.y,
+        box.width,
+        box.height,
+        2 * min(layer.cornerRadius, min(box.width, box.height) / 2),
+        2 * min(layer.cornerRadius, min(box.width, box.height) / 2)
     )
     val shadow = shadowSpec(layer.shadow, ctx)
     val fill = layer.fill?.let { paintOf(it, box, ctx) }
@@ -81,8 +91,8 @@ internal fun planCta(layer: CtaLayer, ctx: RenderContext): LayerPlan {
             lineWidths = listOf(content),
             overflow = content > room + 0.5 || cap > box.height,
             missingGlyphs = font.canDisplayUpTo(label) != -1,
-            fontFallback = resolved.fallback,
-        ),
+            fontFallback = resolved.fallback
+        )
     )
     return LayerPlan(metrics, shadow) { g, _ ->
         if (fill != null) {

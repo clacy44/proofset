@@ -40,7 +40,10 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
     return result
 }
 
-/** One box blur of radius [r] along a row or column of [n] samples starting at [start], samples [stride] apart; outside is zero. */
+/**
+ * One box blur of radius [r] along a row or column of [n] samples starting at [start], samples [stride] apart; outside
+ * is zero.
+ */
 private fun boxBlur(a: FloatArray, start: Int, stride: Int, n: Int, r: Int, scratch: FloatArray) {
     val inverse = 1f / (2 * r + 1)
     var sum = 0f

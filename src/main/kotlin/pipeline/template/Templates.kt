@@ -22,7 +22,7 @@ private val reservedSlots = setOf("background", "hero", "backdrop", "product", "
  */
 val builtInTemplateIds: List<String> = listOf(
     "diagonal", "orbit", "arch", "fullbleed",
-    "quiet-arcs", "swiss-grid", "poster-type", "gallery-mat", "mid-band", "quarter-disc", "ticket-stub", "bottom-shelf",
+    "quiet-arcs", "swiss-grid", "poster-type", "gallery-mat", "mid-band", "quarter-disc", "ticket-stub", "bottom-shelf"
 )
 
 private val builtIn: List<Template> by lazy {
@@ -46,7 +46,9 @@ fun decodeTemplate(text: String): Template = templateJson.decodeFromString(Templ
 
 /** Every problem with [template] as a sentence; an empty list means the layout engine can use it. */
 fun templateProblems(template: Template): List<String> = buildList {
-    if (!templateIdPattern.matches(template.id)) add("template id \"${template.id}\" must be lowercase letters and digits joined by single hyphens")
+    if (!templateIdPattern.matches(template.id)) add(
+        "template id \"${template.id}\" must be lowercase letters and digits joined by single hyphens"
+    )
     if (template.name.isBlank()) add("template \"${template.id}\" needs a name")
     AspectClass.entries.filter { it !in template.layouts }.forEach { add("template \"${template.id}\" has no layout for ${it.name.lowercase()}") }
     template.layouts.forEach { (aspectClass, layout) -> addAll(classProblems("${template.id}/${aspectClass.name.lowercase()}", layout)) }
@@ -57,8 +59,9 @@ private fun MutableList<String>.length(where: String, text: String) {
 }
 
 /**
- * The numbers of a template other than lengths. The ranges are the ones a document accepts (document/LayerValidation.kt) where it has one,
- * and otherwise a few times what the built-in templates use: line height 0.98 to 1.3, at most 5 lines, weights 400 to 800, a turn of -8 degrees.
+ * The numbers of a template other than lengths. The ranges are the ones a document accepts
+ * (document/LayerValidation.kt) where it has one, and otherwise a few times what the built-in templates use: line
+ * height 0.98 to 1.3, at most 5 lines, weights 400 to 800, a turn of -8 degrees.
  */
 private fun MutableList<String>.number(where: String, what: String, value: Double, min: Double, max: Double) {
     if (!value.isFinite() || value < min || value > max) add("$where: $what must be $min to $max")
@@ -68,7 +71,8 @@ private const val MAX_SHAPES = 32 // the built-ins have 2 to 3
 private const val MAX_STACKS = 8 // the built-ins have 1 to 3
 private const val MAX_LINES = 20 // the built-ins have 1 to 5
 private const val MAX_ASPECT = 100.0 // the built-ins use 1
-private const val MIN_BANNER_SHARE = 0.1 // of the banner's width: the smallest and largest share a bannerPicture may name
+// of the banner's width: the smallest and largest share a bannerPicture may name
+private const val MIN_BANNER_SHARE = 0.1
 private const val MAX_BANNER_SHARE = 0.6
 
 private fun MutableList<String>.box(where: String, box: BoxSpec) {
@@ -76,7 +80,9 @@ private fun MutableList<String>.box(where: String, box: BoxSpec) {
     length("$where y", box.y)
     length("$where w", box.w)
     length("$where h", box.h)
-    if (box.aspect != null && !(box.aspect > 0.0 && box.aspect <= MAX_ASPECT)) add("$where: aspect must be more than 0 and at most $MAX_ASPECT")
+    if (box.aspect != null && !(box.aspect > 0.0 && box.aspect <= MAX_ASPECT)) add(
+        "$where: aspect must be more than 0 and at most $MAX_ASPECT"
+    )
 }
 
 private fun classProblems(where: String, layout: ClassLayout): List<String> = buildList {
@@ -90,7 +96,9 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
         box(at, shape.box)
         shape.cornerRadius?.let { length("$at cornerRadius", it) }
         val fill = shape.fill
-        if (fill != null && (fill.color == null) == (fill.gradient == null)) add("$at: a fill needs exactly one of color and gradient")
+        if (fill != null && (fill.color == null) == (fill.gradient == null)) add(
+            "$at: a fill needs exactly one of color and gradient"
+        )
         fill?.color?.let { checkColor(at, it) }
         fill?.gradient?.let { gradient ->
             if (gradient.stops.size !in 2..8) add("$at: a gradient needs 2 to 8 stops")
@@ -105,7 +113,9 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
         shape.stroke?.let { checkColor(at, it.color); length("$at stroke", it.width) }
         if (shape.shape == ShapeKind.POLYGON && shape.points.size !in 3..16) add("$at: a polygon needs 3 to 16 points")
         shape.points.forEach { point ->
-            if (!point.x.isFinite() || !point.y.isFinite() || point.x !in 0.0..1.0 || point.y !in 0.0..1.0) add("$at: polygon points are relative to the box and must be 0 to 1")
+            if (!point.x.isFinite() || !point.y.isFinite() || point.x !in 0.0..1.0 || point.y !in 0.0..1.0) add(
+                "$at: polygon points are relative to the box and must be 0 to 1"
+            )
         }
         if (shape.opacity !in 0.0..1.0) add("$at: opacity must be 0 to 1")
     }
@@ -116,14 +126,18 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
         number("$where hero", "zoom", hero.zoom, 1.0, 8.0)
         hero.mask?.let { mask ->
             number("$where hero mask", "cornerRadius", mask.cornerRadius, 0.0, MAX_PIXEL_TERM)
-            if (mask.shape == ShapeKind.POLYGON && mask.points.size !in 3..16) add("$where hero mask: a polygon needs 3 to 16 points")
+            if (mask.shape == ShapeKind.POLYGON && mask.points.size !in 3..16) add(
+                "$where hero mask: a polygon needs 3 to 16 points"
+            )
             if (mask.points.any { !it.x.isFinite() || !it.y.isFinite() || it.x !in 0.0..1.0 || it.y !in 0.0..1.0 }) {
                 add("$where hero mask: polygon points are relative to the box and must be 0 to 1")
             }
         }
         hero.stroke?.let { checkColor("$where hero", it.color); length("$where hero stroke", it.width) }
         if (hero.tone.amount !in 0..100) add("$where hero: the tone's amount must be 0 to 100")
-        if (hero.tone.mode == ToneMode.TINTED && hero.tone.tint == null) add("$where hero: a tinted tone needs a tint colour")
+        if (hero.tone.mode == ToneMode.TINTED && hero.tone.tint == null) add(
+            "$where hero: a tinted tone needs a tint colour"
+        )
         hero.tone.tint?.let { checkColor("$where hero tone", it) }
     }
     box("$where logo", layout.logo)

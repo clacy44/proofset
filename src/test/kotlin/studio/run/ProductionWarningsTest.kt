@@ -15,8 +15,9 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * F8a: the studio's job says what happened in the studio's words. The pipeline words its warnings for the command line and gives them no
- * kind, so the studio recognises each by its wording; this test runs the real pipeline, so a pipeline that rewords one fails here.
+ * F8a: the studio's job says what happened in the studio's words. The pipeline words its warnings for the command line
+ * and gives them no kind, so the studio recognises each by its wording; this test runs the real pipeline, so a pipeline
+ * that rewords one fails here.
  */
 class ProductionWarningsTest {
     @TempDir
@@ -30,14 +31,19 @@ class ProductionWarningsTest {
         val app = providerApp(dir, keys = false) { error("never") }
         application { studioModule(app) }
         val c = app.campaigns.require(summer)
-        // The seed brand carries ad copy (button text and a legal line) for en and es-MX, which a creative with none of its own now takes: this brand has none.
-        app.brands.write(c.brandId, app.brands.readBrand(c.brandId)!!.copy(adCopy = emptyMap()), app.brands.readMeta(c.brandId)!!)
+        // The seed brand carries ad copy (button text and a legal line) for en and es-MX, which a creative with none of
+        // its own now takes: this brand has none.
+        app.brands.write(
+            c.brandId,
+            app.brands.readBrand(c.brandId)!!.copy(adCopy = emptyMap()),
+            app.brands.readMeta(c.brandId)!!
+        )
         val someAsset = c.media.values.mapNotNull { it.heroAssetId }.first()
         app.campaigns.write(
             c.copy(
                 media = c.media + (product to ProductMedia(heroAssetId = null, referenceAssetId = someAsset)),
-                copy = emptyMap(), // no call to action or legal line in any language
-            ),
+                copy = emptyMap() // no call to action or legal line in any language
+            )
         )
         val body = "{\"productIds\":[\"$product\"],\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}"
         val job = app.awaitJob(client.postJson("/api/campaigns/$summer/produce", body).bodyAsText().obj().str("jobId"))
@@ -47,7 +53,10 @@ class ProductionWarningsTest {
         assertTrue(warnings.any { it.startsWith("The reference photo of ") && it.endsWith(" was not used, because the placeholder generator cannot take one.") }, warnings.toString())
         assertTrue(warnings.any { it.startsWith("There is no call to action or legal line for en: add them for that language in the brand kit's ad copy.") }, warnings.toString())
         val spoken = job.events.map { it.message } + job.events.mapNotNull { it.data?.toString() }
-        assertTrue(spoken.none { it.contains("--generator") || it.contains("brand.json") || it.contains("adCopy[") }, "the command line's wording: " + spoken.filter { it.contains("--generator") || it.contains("brand.json") })
+        assertTrue(
+            spoken.none { it.contains("--generator") || it.contains("brand.json") || it.contains("adCopy[") },
+            "the command line's wording: " + spoken.filter { it.contains("--generator") || it.contains("brand.json") }
+        )
     }
 
     @Test

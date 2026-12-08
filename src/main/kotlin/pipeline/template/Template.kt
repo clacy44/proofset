@@ -26,12 +26,13 @@ data class Template(
     val categories: List<String>, // the owner's template categories it covers
     val layouts: Map<AspectClass, ClassLayout>, // all seven classes required
     /**
-     * True for a plan's template: a format with a safe area of its own (the story) is laid out as the square-class frame that remains once its covered top and bottom bands are cut off, and
-     * the result is placed in the real frame (StoryFrame.kt). NEVER keeps the bytes of every template without it.
+     * True for a plan's template: a format with a safe area of its own (the story) is laid out as the square-class
+     * frame that remains once its covered top and bottom bands are cut off, and the result is placed in the real frame
+     * (StoryFrame.kt). NEVER keeps the bytes of every template without it.
      */
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val virtualFrame: Boolean = false,
+    val virtualFrame: Boolean = false
 )
 
 @Serializable
@@ -43,15 +44,17 @@ data class ClassLayout(
     val stacks: List<StackSpec>, // text columns; a slot appears in at most one stack
     val badge: BadgeSpec? = null,
     val dropOrder: List<String>, // optional slots, dropped first to last when space runs out
-    // A wide or strip layout of a made design that asks the engine for a larger picture on the right (BannerShare.kt); NEVER keeps the bytes of every family template, which never set it.
+    // A wide or strip layout of a made design that asks the engine for a larger picture on the right (BannerShare.kt);
+    // NEVER keeps the bytes of every family template, which never set it.
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val bannerPicture: BannerPicture? = null,
+    val bannerPicture: BannerPicture? = null
 )
 
 /**
- * How much of a banner the picture may take: the engine looks for the widest share of the width from [maxShare] down to [minShare] (in steps of 0.05) at which the
- * copy still fits as large as it does without the picture window, and falls back to smaller shares when none does. Shares are fractions of the artboard's width.
+ * How much of a banner the picture may take: the engine looks for the widest share of the width from [maxShare] down to
+ * [minShare] (in steps of 0.05) at which the copy still fits as large as it does without the picture window, and falls
+ * back to smaller shares when none does. Shares are fractions of the artboard's width.
  */
 @Serializable
 data class BannerPicture(
@@ -66,7 +69,7 @@ data class BoxSpec(
     val w: String,
     val h: String, // length expressions (Length.kt), artboard frame
     val aspect: Double? = null, // if set: the largest box of this width/height ratio inside, placed by anchor
-    val anchor: Anchor = Anchor.CENTER,
+    val anchor: Anchor = Anchor.CENTER
 )
 
 @Serializable
@@ -94,7 +97,7 @@ data class ShapeSpec(
     val stroke: StrokeSpec? = null,
     val aboveHero: Boolean = false, // false: drawn before the hero; true: after it
     // Not in the contract's C.2: the Arch halo is "brand:accent at opacity 0.30" and a brand token cannot carry alpha.
-    val opacity: Double = 1.0, // becomes the layer's opacity
+    val opacity: Double = 1.0 // becomes the layer's opacity
 )
 
 /** Exactly one of [color] and [gradient] is set. */
@@ -117,12 +120,14 @@ data class HeroSpec(
     val focusX: Double = 0.5,
     val focusY: Double = 0.5,
     val zoom: Double = 1.0,
-    // Not in the contract's C.2: the Arch window carries a primary outline (addendum section 2), and the image layer has a stroke.
+    // Not in the contract's C.2: the Arch window carries a primary outline (addendum section 2), and the image layer
+    // has a stroke.
     val stroke: StrokeSpec? = null,
-    // The tone of the photograph (the backdrop, when the content has one); the cut-out product keeps its colours. NEVER keeps the bytes of every template without one (PlanDigestGoldenTest).
+    // The tone of the photograph (the backdrop, when the content has one); the cut-out product keeps its colours. NEVER
+    // keeps the bytes of every template without one (PlanDigestGoldenTest).
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val tone: ImageTone = ImageTone(),
+    val tone: ImageTone = ImageTone()
 )
 
 @Serializable
@@ -131,7 +136,7 @@ data class StackSpec(
     val box: BoxSpec,
     val align: HAlign = HAlign.LEFT, // text align of its items and anchor of its CTA
     val valign: VAlign = VAlign.MIDDLE,
-    val items: List<ItemSpec>,
+    val items: List<ItemSpec>
 )
 
 @Serializable
@@ -140,13 +145,15 @@ data class ItemSpec(
     val gapBefore: String = "0px", // ignored for the first item placed
     val style: TextStyleSpec,
     val cta: CtaStyleSpec? = null, // required when slot == "cta"
-    // true: kept only while it costs the other items of its stack little (StackFit.kt, YIELD_TOLERANCE); else left out for room
-    val yields: Boolean = false,
+    // true: kept only while it costs the other items of its stack little (StackFit.kt, YIELD_TOLERANCE); else left out
+    // for room
+    val yields: Boolean = false
 )
 
 /**
- * One line of a headline in another colour, as the plan compiler writes it: [line], drawn in the first of [colors] that stands out against [on], the colour the
- * words sit on, and that is not the colour of the words themselves (HeadlineAccent.kt). The compiler lists the brand's accent, then its secondary colour.
+ * One line of a headline in another colour, as the plan compiler writes it: [line], drawn in the first of [colors] that
+ * stands out against [on], the colour the words sit on, and that is not the colour of the words themselves
+ * (HeadlineAccent.kt). The compiler lists the brand's accent, then its secondary colour.
  */
 @Serializable
 data class AccentSpec(
@@ -168,11 +175,15 @@ data class TextStyleSpec(
     val transform: TextTransform = TextTransform.NONE,
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val accent: AccentSpec? = null, // headline only; NEVER keeps the bytes of every template without one (PlanDigestGoldenTest)
-    /** How far above [maxSize] / [headroom] the item may be set: 1.0 for every built-in family; the plan compiler gives the headline the step its size word adds (StackFit.kt, FitItem.headroom). */
+    // headline only; NEVER keeps the bytes of every template without one (PlanDigestGoldenTest)
+    val accent: AccentSpec? = null,
+    /**
+     * How far above [maxSize] / [headroom] the item may be set: 1.0 for every built-in family; the plan compiler gives
+     * the headline the step its size word adds (StackFit.kt, FitItem.headroom).
+     */
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val headroom: Double = 1.0,
+    val headroom: Double = 1.0
 )
 
 @Serializable
@@ -183,7 +194,7 @@ data class CtaStyleSpec(
     val radius: String, // length expression, "pill", or "circle" (as wide as high)
     val padX: String,
     val padY: String,
-    val icon: CtaIcon = CtaIcon.ARROW,
+    val icon: CtaIcon = CtaIcon.ARROW
 )
 
 @Serializable
@@ -196,9 +207,10 @@ data class BadgeSpec(
     val weight: Int,
     val maxSize: String,
     val rotation: Double = 0.0,
-    // A pill that is no larger than its words need, set against the side of its box that is nearest the picture (LayoutEngine.kt, [hugBox]); never written when false, so a template
-    // that does not ask for it, as every family template, keeps its bytes.
+    // A pill that is no larger than its words need, set against the side of its box that is nearest the picture
+    // (LayoutEngine.kt, [hugBox]); never written when false, so a template that does not ask for it, as every family
+    // template, keeps its bytes.
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val hug: Boolean = false,
+    val hug: Boolean = false
 )

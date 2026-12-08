@@ -28,16 +28,28 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-/** The sizes at the two ends of each shape's range, besides its presets: the sizes a mark must keep off the words at. */
+/**
+ * The sizes at the two ends of each shape's range, besides its presets: the sizes a mark must keep off the words at.
+ */
 private val shapeEnds: Map<AspectClass, List<Pair<Int, Int>>> = mapOf(
     AspectClass.SKYSCRAPER to listOf(100 to 4096, 349 to 1000),
     AspectClass.TALL to listOf(350 to 1000, 649 to 1000),
     AspectClass.PORTRAIT to listOf(650 to 1000, 899 to 1000),
     AspectClass.SQUARE to listOf(900 to 1000, 1299 to 1000),
-    AspectClass.LANDSCAPE to listOf(1300 to 1000, 2199 to 1000),
+    AspectClass.LANDSCAPE to listOf(1300 to 1000, 2199 to 1000)
 )
 
-private val allWords = listOf(PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS, PanelShape.BRUSH)
+private val allWords = listOf(
+    PanelShape.DOTS,
+    PanelShape.HATCH,
+    PanelShape.PERFORATION,
+    PanelShape.BARCODE,
+    PanelShape.RAYS,
+    PanelShape.RULE,
+    PanelShape.CORNER_MARKS,
+    PanelShape.CHEVRONS,
+    PanelShape.BRUSH
+)
 
 private fun sizesOf(shape: AspectClass): List<Format> = builtInFormats().filter { aspectClassOf(it) == shape } + shapeEnds.getValue(shape).map { (w, h) -> customFormat(w, h) }
 
@@ -47,10 +59,18 @@ private fun cellsOf(spec: ShapeSpec, format: Format): List<Double> {
     val h = format.height.toDouble()
     val x = evaluateLength(spec.box.x, w, h) / (w / GRID)
     val y = evaluateLength(spec.box.y, w, h) / (h / GRID)
-    return listOf(x, y, x + evaluateLength(spec.box.w, w, h) / (w / GRID), y + evaluateLength(spec.box.h, w, h) / (h / GRID))
+    return listOf(
+        x,
+        y,
+        x + evaluateLength(spec.box.w, w, h) / (w / GRID),
+        y + evaluateLength(spec.box.h, w, h) / (h / GRID)
+    )
 }
 
-/** Whether the box shares more than an edge with the area [a]; a written length is rounded to six decimals of the artboard, so a box may pass an edge by far less than a hundredth of a pixel. */
+/**
+ * Whether the box shares more than an edge with the area [a]; a written length is rounded to six decimals of the
+ * artboard, so a box may pass an edge by far less than a hundredth of a pixel.
+ */
 private fun List<Double>.shares(a: Area, slack: Double = 1e-4) = this[0] < a.x + a.w - slack && a.x < this[2] - slack && this[1] < a.y + a.h - slack && a.y < this[3] - slack
 
 /** Whether the boxes [a] and [b] overlap by more than [slack] pixels on both axes. */
@@ -61,14 +81,22 @@ private fun ensure(condition: Boolean, message: () -> String) {
     if (!condition) fail(message())
 }
 
-/** The texture marks and the leans: what each is drawn as, where it is kept and never kept, and that the same plan gives the same shapes. */
+/**
+ * The texture marks and the leans: what each is drawn as, where it is kept and never kept, and that the same plan gives
+ * the same shapes.
+ */
 class PlanMarksTest {
-    /** A layout whose words lie in the left half of the square, so that the right half (columns 6 to 11) is free; the logo is in the top left corner. */
+    /**
+     * A layout whose words lie in the left half of the square, so that the right half (columns 6 to 11) is free; the
+     * logo is in the top left corner.
+     */
     private val free = ShapeLayout(
         background = Role.PRIMARY, panels = emptyList(), picture = null,
         text = TextBlock(Area(0, 6, 6, 4), TextAlign.LEFT, TextValign.MIDDLE, HeadlineSize.REGULAR, EyebrowCase.UPPER),
-        button = Button(null, FillRole.ACCENT, ButtonShape.PILL, ButtonIcon.ARROW), legal = LegalBlock(Area(0, 10, 6, 2)),
-        logo = PlanLogo(LogoCorner.TOP_LEFT, LogoSize.SMALL), badge = null,
+        button = Button(null, FillRole.ACCENT, ButtonShape.PILL, ButtonIcon.ARROW),
+        legal = LegalBlock(Area(0, 10, 6, 2)),
+        logo = PlanLogo(LogoCorner.TOP_LEFT, LogoSize.SMALL),
+        badge = null
     )
 
     private val line = "0.012u"
@@ -101,11 +129,17 @@ class PlanMarksTest {
     fun `dots are a halftone on a square grid, 15 in a square area, small at one end of the long side and large at the other`() {
         val dots = marksOf(PanelShape.DOTS, Area(6, 0, 6, 6))
         assertEquals(15, dots.size)
-        assertTrue(dots.all { it.shape == ShapeKind.ELLIPSE && it.box.aspect == 1.0 && it.fill?.color == "brand:accent" })
+        assertTrue(
+            dots.all { it.shape == ShapeKind.ELLIPSE && it.box.aspect == 1.0 && it.fill?.color == "brand:accent" }
+        )
         assertEquals((1..15).map { markSlot(1, it) }, dots.map { it.slot })
         val columns = dots.map { fraction(it.box.x) }.distinct().sorted()
         assertEquals(5, columns.size)
-        val widths = columns.map { x -> dots.filter { fraction(it.box.x) == x }.map { fraction(it.box.w) }.distinct().single() }
+        val widths = columns.map { x -> dots
+            .filter { fraction(it.box.x) == x }
+            .map { fraction(it.box.w) }
+            .distinct()
+            .single() }
         assertEquals(widths.sorted(), widths, "the dots grow along the long side: ${widths}")
         assertTrue(widths.last() > 2 * widths.first(), "and the last is far larger than the first: ${widths}")
     }
@@ -114,7 +148,11 @@ class PlanMarksTest {
     fun `dots in a tall thin area run along its height and an area of one cell still gives a few small dots`() {
         val tall = marksOf(PanelShape.DOTS, Area(6, 0, 1, 4))
         assertEquals(4, tall.size)
-        assertEquals(1, tall.map { Math.round((fraction(it.box.x) + fraction(it.box.w) / 2) * 1e5) }.distinct().size, "one column")
+        assertEquals(
+            1,
+            tall.map { Math.round((fraction(it.box.x) + fraction(it.box.w) / 2) * 1e5) }.distinct().size,
+            "one column"
+        )
         assertEquals(tall.map { fraction(it.box.w) }.sorted(), tall.map { fraction(it.box.w) }, "growing downward")
         assertTrue(marksOf(PanelShape.DOTS, Area(6, 0, 1, 1)).size in 2..16)
     }
@@ -123,7 +161,9 @@ class PlanMarksTest {
     fun `hatch is from 4 to 10 parallelograms that lean right, side by side from the left of its area to its right edge`() {
         val bars = marksOf(PanelShape.HATCH, Area(6, 0, 6, 6))
         assertEquals(10, bars.size)
-        assertTrue(bars.all { it.shape == ShapeKind.POLYGON && it.points.size == 4 && it.points == bars.first().points })
+        assertTrue(
+            bars.all { it.shape == ShapeKind.POLYGON && it.points.size == 4 && it.points == bars.first().points }
+        )
         val points = bars.first().points
         assertTrue(points[0].x > 0.0 && points[0].y == 0.0 && points[1].x == 1.0 && points[1].y == 0.0 && points[2].y == 1.0 && points[2].x < points[1].x && points[3].x == 0.0 && points[3].y == 1.0, "${points}")
         assertEquals(0.5, fraction(bars.first().box.x), 1e-9)
@@ -152,8 +192,16 @@ class PlanMarksTest {
         assertEquals(12, bars.size)
         assertTrue(bars.all { it.shape == ShapeKind.RECT && fraction(it.box.h) == 0.25 })
         val unit = fraction(bars[1].box.w)
-        assertEquals(listOf(2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2), bars.map { Math.round(fraction(it.box.w) / unit).toInt() })
-        for ((a, b) in bars.zipWithNext()) assertEquals(unit, fraction(b.box.x) - fraction(a.box.x) - fraction(a.box.w), 1e-4, "a gap of one unit")
+        assertEquals(
+            listOf(2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2),
+            bars.map { Math.round(fraction(it.box.w) / unit).toInt() }
+        )
+        for ((a, b) in bars.zipWithNext()) assertEquals(
+            unit,
+            fraction(b.box.x) - fraction(a.box.x) - fraction(a.box.w),
+            1e-4,
+            "a gap of one unit"
+        )
         val across = marksOf(PanelShape.BARCODE, Area(6, 0, 2, 8))
         assertTrue(across.all { abs(fraction(it.box.w) - 2.0 / GRID) < 1e-5 }, "in a tall area the bars lie across it")
     }
@@ -168,8 +216,14 @@ class PlanMarksTest {
             val y = fraction(ray.box.y)
             val w = fraction(ray.box.w)
             val h = fraction(ray.box.h)
-            assertTrue(x >= 0.5 - 1e-4 && y >= -1e-4 && x + w <= 1.0 + 1e-4 && y + h <= 0.5 + 1e-4, "inside the area: $x $y $w $h")
-            assertTrue(ray.points.any { abs(x + it.x * w - 0.75) < 1e-3 && abs(y + it.y * h - 0.5) < 1e-3 }, "one point is the middle of the bottom edge")
+            assertTrue(
+                x >= 0.5 - 1e-4 && y >= -1e-4 && x + w <= 1.0 + 1e-4 && y + h <= 0.5 + 1e-4,
+                "inside the area: $x $y $w $h"
+            )
+            assertTrue(
+                ray.points.any { abs(x + it.x * w - 0.75) < 1e-3 && abs(y + it.y * h - 0.5) < 1e-3 },
+                "one point is the middle of the bottom edge"
+            )
         }
     }
 
@@ -178,10 +232,20 @@ class PlanMarksTest {
         val wide = marksOf(PanelShape.RULE, Area(6, 4, 6, 2)).single()
         assertEquals(line, wide.box.h)
         assertEquals(0.5, fraction(wide.box.w), 1e-9)
-        assertEquals(5 * 90.0, evaluateLength(wide.box.y, 1080.0, 1080.0) + evaluateLength(wide.box.h, 1080.0, 1080.0) / 2, 0.01, "centred on the line between rows 4 and 6")
+        assertEquals(
+            5 * 90.0,
+            evaluateLength(wide.box.y, 1080.0, 1080.0) + evaluateLength(wide.box.h, 1080.0, 1080.0) / 2,
+            0.01,
+            "centred on the line between rows 4 and 6"
+        )
         val tall = marksOf(PanelShape.RULE, Area(6, 0, 2, 8)).single()
         assertEquals(line, tall.box.w)
-        assertEquals(7 * 90.0, evaluateLength(tall.box.x, 1080.0, 1080.0) + evaluateLength(tall.box.w, 1080.0, 1080.0) / 2, 0.01, "centred on the line between columns 6 and 8")
+        assertEquals(
+            7 * 90.0,
+            evaluateLength(tall.box.x, 1080.0, 1080.0) + evaluateLength(tall.box.w, 1080.0, 1080.0) / 2,
+            0.01,
+            "centred on the line between columns 6 and 8"
+        )
         val hair = "0.0025u + 1px"
         assertEquals(hair, marksOf(PanelShape.RULE, Area(6, 4, 6, 2), line = hair).single().box.h)
     }
@@ -196,7 +260,10 @@ class PlanMarksTest {
             assertEquals(2, atCorner, "two arms meet in the corner $x $y")
         }
         assertTrue(arms.all { it.box.h == line || it.box.w == line }, "every arm is a hairline")
-        assertTrue(boxes.all { it[0] >= 6.0 - 1e-3 && it[2] <= 12.0 + 1e-3 && it[1] >= -1e-3 && it[3] <= 6.0 + 1e-3 }, "in the area")
+        assertTrue(
+            boxes.all { it[0] >= 6.0 - 1e-3 && it[2] <= 12.0 + 1e-3 && it[1] >= -1e-3 && it[3] <= 6.0 + 1e-3 },
+            "in the area"
+        )
     }
 
     @Test
@@ -208,42 +275,84 @@ class PlanMarksTest {
         assertEquals(listOf(0.4, 0.7, 1.0), wide.map { it.opacity })
         val tall = marksOf(PanelShape.CHEVRONS, Area(6, 0, 2, 6))
         assertTrue(tall.all { it.points.any { p -> p.x == 0.5 && p.y == 0.0 } }, "the tip is at the middle of the top")
-        assertEquals(tall.map { fraction(it.box.y) }.sortedDescending(), tall.map { fraction(it.box.y) }, "the first is the lowest")
+        assertEquals(
+            tall.map { fraction(it.box.y) }.sortedDescending(),
+            tall.map { fraction(it.box.y) },
+            "the first is the lowest"
+        )
         assertEquals(listOf(0.4, 0.7, 1.0), tall.map { it.opacity })
-        assertEquals(listOf(0.2, 0.35, 0.5), marksOf(PanelShape.CHEVRONS, Area(6, 0, 6, 2), opacity = 50).map { it.opacity }, "a share of the panel's own opacity")
+        assertEquals(
+            listOf(0.2, 0.35, 0.5),
+            marksOf(PanelShape.CHEVRONS, Area(6, 0, 6, 2), opacity = 50).map { it.opacity },
+            "a share of the panel's own opacity"
+        )
     }
 
     @Test
     fun `a lean is one parallelogram with a level top and bottom, and its mirror`() {
-        val right = decorShapes(1, panel(PanelShape.LEAN_RIGHT, Area(6, 0, 6, 6)), AspectClass.SQUARE, free, PlanType.DIAGONAL).single()
+        val right = decorShapes(
+            1,
+            panel(PanelShape.LEAN_RIGHT, Area(6, 0, 6, 6)),
+            AspectClass.SQUARE,
+            free,
+            PlanType.DIAGONAL
+        ).single()
         assertEquals(listOf(0.4 to 0.0, 1.0 to 0.0, 0.6 to 1.0, 0.0 to 1.0), right.points.map { it.x to it.y })
         assertEquals(ShapeKind.POLYGON, right.shape)
         assertEquals("panel-1", right.slot)
         assertEquals(0.5, fraction(right.box.x), 1e-9)
-        val left = decorShapes(1, panel(PanelShape.LEAN_LEFT, Area(6, 0, 6, 6)), AspectClass.SQUARE, free, PlanType.DIAGONAL).single()
+        val left = decorShapes(
+            1,
+            panel(PanelShape.LEAN_LEFT, Area(6, 0, 6, 6)),
+            AspectClass.SQUARE,
+            free,
+            PlanType.DIAGONAL
+        ).single()
         assertEquals(listOf(0.0 to 0.0, 0.6 to 0.0, 1.0 to 1.0, 0.4 to 1.0), left.points.map { it.x to it.y })
     }
 
     @Test
     fun `a mark is drawn in its panel's colour and opacity, over or under the picture as the panel says, and each shape is named after its panel`() {
-        val under = decorShapes(3, panel(PanelShape.DOTS, Area(6, 0, 6, 6), over = false, opacity = 60, color = Role.SECONDARY), AspectClass.SQUARE, free, PlanType.DIAGONAL)
-        assertTrue(under.all { it.fill?.color == "brand:secondary" && it.opacity == 0.6 && !it.aboveHero && it.stroke == null })
+        val under = decorShapes(
+            3,
+            panel(PanelShape.DOTS, Area(6, 0, 6, 6), over = false, opacity = 60, color = Role.SECONDARY),
+            AspectClass.SQUARE,
+            free,
+            PlanType.DIAGONAL
+        )
+        assertTrue(
+            under.all { it.fill?.color == "brand:secondary" && it.opacity == 0.6 && !it.aboveHero && it.stroke == null }
+        )
         assertEquals(under.indices.map { "panel-3-m${it + 1}" }, under.map { it.slot })
         assertEquals(under.indices.map { "Panel 3 mark ${it + 1}" }, under.map { it.name })
         assertTrue(under.all { isMarkSlot(it.slot) })
         assertFalse(isMarkSlot("panel-3") || isMarkSlot("panel-3-arc2") || isMarkSlot(null) || isMarkSlot("hero"))
-        val over = decorShapes(1, panel(PanelShape.DOTS, Area(6, 0, 6, 6), over = true), AspectClass.SQUARE, free.copy(panels = listOf(panel(PanelShape.DOTS, Area(6, 0, 6, 6), over = true))), PlanType.DIAGONAL)
+        val over = decorShapes(
+            1,
+            panel(PanelShape.DOTS, Area(6, 0, 6, 6), over = true),
+            AspectClass.SQUARE,
+            free.copy(panels = listOf(panel(PanelShape.DOTS, Area(6, 0, 6, 6), over = true))),
+            PlanType.DIAGONAL
+        )
         assertTrue(over.isNotEmpty() && over.all { it.aboveHero }, "no picture lies under it, so nothing holds it back")
     }
 
     // ---- where a mark is kept ----
 
     /** The layout of [shape] in the example plan, with [panels] in place of its panels. */
-    private fun layoutOf(shape: AspectClass, panels: List<Panel>) = checkNotNull(basePlan.layouts[shape]).copy(panels = panels)
+    private fun layoutOf(shape: AspectClass, panels: List<Panel>) = checkNotNull(basePlan.layouts[shape]).copy(
+        panels = panels
+    )
 
     /** The areas a mark must keep off in [layout] of [shape]. */
     private fun forbidden(layout: ShapeLayout, shape: AspectClass): List<Area> =
-        listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.let { badgeCells(it, shape) }, logoCells(PlanType.DIAGONAL, shape, layout.logo))
+        listOfNotNull(
+            layout.text.area,
+            layout.legal.area,
+            layout.button.area,
+            layout.badge?.let { badgeCells(it, shape) },
+            logoCells(PlanType.DIAGONAL, shape, layout.logo)
+        )
 
     private val samples = listOf(0, 3, 6, 9).flatMap { x -> listOf(0, 3, 6, 9).flatMap { y -> listOf(2, 5, 12).flatMap { w -> listOf(1, 3, 6).map { h -> Area(x, y, w, h) } } } }
 
@@ -277,35 +386,93 @@ class PlanMarksTest {
         val picture = checkNotNull(basePlan.layouts.square.picture).area
         val cover = Area(8, 3, 3, 4)
         assertTrue(picture.shares(cover), "the cover lies on the picture")
-        val onRect = layoutOf(shape, listOf(panel(PanelShape.RECT, cover, over = true), panel(PanelShape.HATCH, cover, over = true)))
+        val onRect = layoutOf(
+            shape,
+            listOf(panel(PanelShape.RECT, cover, over = true), panel(PanelShape.HATCH, cover, over = true))
+        )
         val bars = decorShapes(2, onRect.panels[1], shape, onRect, PlanType.DIAGONAL)
         assertTrue(bars.isNotEmpty(), "bars lie on the cover")
         for (bar in bars) {
             val box = cellsOf(bar, customFormat(1080, 1080))
             assertTrue(box[0] >= cover.x - 1e-4 && box[1] >= cover.y - 1e-4 && box[2] <= cover.x + cover.w + 1e-4 && box[3] <= cover.y + cover.h + 1e-4, "on the cover: $box")
         }
-        val wider = layoutOf(shape, listOf(panel(PanelShape.RECT, cover, over = true), panel(PanelShape.HATCH, Area(7, 2, 5, 6), over = true)))
-        assertEquals(emptyList(), decorShapes(2, wider.panels[1], shape, wider, PlanType.DIAGONAL), "a bar as high as the area would lie off the cover, and so would every bar")
-        val seeThrough = layoutOf(shape, listOf(panel(PanelShape.RECT, cover, over = true, opacity = 90), panel(PanelShape.HATCH, cover, over = true)))
-        assertEquals(emptyList(), decorShapes(2, seeThrough.panels[1], shape, seeThrough, PlanType.DIAGONAL), "a see-through panel holds no mark")
-        val behind = layoutOf(shape, listOf(panel(PanelShape.RECT, cover, over = false), panel(PanelShape.HATCH, cover, over = true)))
-        assertEquals(emptyList(), decorShapes(2, behind.panels[1], shape, behind, PlanType.DIAGONAL), "a panel behind the picture holds none either")
-        val later = layoutOf(shape, listOf(panel(PanelShape.HATCH, cover, over = true), panel(PanelShape.RECT, cover, over = true)))
-        assertEquals(emptyList(), decorShapes(1, later.panels[0], shape, later, PlanType.DIAGONAL), "a panel drawn after the mark does not hold it")
-        val fade = layoutOf(shape, listOf(panel(PanelShape.FADE_FROM_LEFT, cover, over = true), panel(PanelShape.HATCH, cover, over = true)))
-        assertEquals(emptyList(), decorShapes(2, fade.panels[1], shape, fade, PlanType.DIAGONAL), "only a plain rect or rounded panel holds a mark")
-        val round = layoutOf(shape, listOf(panel(PanelShape.ROUNDED, cover, over = true), panel(PanelShape.DOTS, cover, over = true)))
-        assertEquals(8, decorShapes(2, round.panels[1], shape, round, PlanType.DIAGONAL).size, "12 dots, less the four in the corner cells of a rounded panel")
+        val wider = layoutOf(
+            shape,
+            listOf(panel(PanelShape.RECT, cover, over = true), panel(PanelShape.HATCH, Area(7, 2, 5, 6), over = true))
+        )
+        assertEquals(
+            emptyList(),
+            decorShapes(2, wider.panels[1], shape, wider, PlanType.DIAGONAL),
+            "a bar as high as the area would lie off the cover, and so would every bar"
+        )
+        val seeThrough = layoutOf(
+            shape,
+            listOf(
+                panel(PanelShape.RECT, cover, over = true, opacity = 90),
+                panel(PanelShape.HATCH, cover, over = true)
+            )
+        )
+        assertEquals(
+            emptyList(),
+            decorShapes(2, seeThrough.panels[1], shape, seeThrough, PlanType.DIAGONAL),
+            "a see-through panel holds no mark"
+        )
+        val behind = layoutOf(
+            shape,
+            listOf(panel(PanelShape.RECT, cover, over = false), panel(PanelShape.HATCH, cover, over = true))
+        )
+        assertEquals(
+            emptyList(),
+            decorShapes(2, behind.panels[1], shape, behind, PlanType.DIAGONAL),
+            "a panel behind the picture holds none either"
+        )
+        val later = layoutOf(
+            shape,
+            listOf(panel(PanelShape.HATCH, cover, over = true), panel(PanelShape.RECT, cover, over = true))
+        )
+        assertEquals(
+            emptyList(),
+            decorShapes(1, later.panels[0], shape, later, PlanType.DIAGONAL),
+            "a panel drawn after the mark does not hold it"
+        )
+        val fade = layoutOf(
+            shape,
+            listOf(panel(PanelShape.FADE_FROM_LEFT, cover, over = true), panel(PanelShape.HATCH, cover, over = true))
+        )
+        assertEquals(
+            emptyList(),
+            decorShapes(2, fade.panels[1], shape, fade, PlanType.DIAGONAL),
+            "only a plain rect or rounded panel holds a mark"
+        )
+        val round = layoutOf(
+            shape,
+            listOf(panel(PanelShape.ROUNDED, cover, over = true), panel(PanelShape.DOTS, cover, over = true))
+        )
+        assertEquals(
+            8,
+            decorShapes(2, round.panels[1], shape, round, PlanType.DIAGONAL).size,
+            "12 dots, less the four in the corner cells of a rounded panel"
+        )
         val onPicture = layoutOf(shape, listOf(panel(PanelShape.DOTS, Area(7, 1, 4, 4), over = true)))
-        assertEquals(emptyList(), decorShapes(1, onPicture.panels[0], shape, onPicture, PlanType.DIAGONAL), "nothing covers the photograph, so no mark lies on it")
+        assertEquals(
+            emptyList(),
+            decorShapes(1, onPicture.panels[0], shape, onPicture, PlanType.DIAGONAL),
+            "nothing covers the photograph, so no mark lies on it"
+        )
         val underPicture = layoutOf(shape, listOf(panel(PanelShape.DOTS, Area(7, 1, 4, 4), over = false)))
-        assertTrue(decorShapes(1, underPicture.panels[0], shape, underPicture, PlanType.DIAGONAL).isNotEmpty(), "a mark behind the picture is not on it")
+        assertTrue(
+            decorShapes(1, underPicture.panels[0], shape, underPicture, PlanType.DIAGONAL).isNotEmpty(),
+            "a mark behind the picture is not on it"
+        )
     }
 
     @Test
     fun `a mark whose area runs off the artboard keeps only the shapes that lie wholly on it`() {
         val shape = AspectClass.SQUARE
-        val layout = layoutOf(shape, listOf(panel(PanelShape.HATCH, Area(8, 0, 6, 4)))).copy(picture = null, badge = null)
+        val layout = layoutOf(shape, listOf(panel(PanelShape.HATCH, Area(8, 0, 6, 4)))).copy(
+            picture = null,
+            badge = null
+        )
         val whole = marksOf(PanelShape.HATCH, Area(6, 0, 6, 4))
         val cut = decorShapes(1, layout.panels[0], shape, layout, PlanType.DIAGONAL)
         assertTrue(cut.isNotEmpty() && cut.size < whole.size, "${cut.size} of ${whole.size}")
@@ -318,18 +485,25 @@ class PlanMarksTest {
     fun `a mark that keep-out leaves with fewer parts than its word needs to read as its motif is not drawn at all`() {
         val words = free.copy(text = free.text.copy(area = Area(0, 2, 6, 6)))
         val clipped = panel(PanelShape.DOTS, Area(5, 0, 1, 3))
-        assertEquals(emptyList(), markShapes(1, clipped, AspectClass.SQUARE, words.copy(panels = listOf(clipped)), PlanType.DIAGONAL, line), "one dot of three lies off the words, and that is a speck")
+        assertEquals(
+            emptyList(),
+            markShapes(1, clipped, AspectClass.SQUARE, words.copy(panels = listOf(clipped)), PlanType.DIAGONAL, line),
+            "one dot of three lies off the words, and that is a speck"
+        )
         val free3 = panel(PanelShape.DOTS, Area(8, 0, 4, 2))
         assertTrue(markShapes(1, free3, AspectClass.SQUARE, words.copy(panels = listOf(free3)), PlanType.DIAGONAL, line).isNotEmpty(), "the same word on free cells is drawn")
     }
 
     // ---- the badge, where the engine really draws it ----
 
-    /** The example plan with a tilted burst in the top right corner of its square layout and a panel of [word] over the four columns and rows beside it. */
+    /**
+     * The example plan with a tilted burst in the top right corner of its square layout and a panel of [word] over the
+     * four columns and rows beside it.
+     */
     private fun badgedPlan(word: PanelShape): LayoutPlan = basePlan.withShape(AspectClass.SQUARE) { layout ->
         layout.copy(
             badge = Badge(Area(10, 0, 2, 2), BadgeStyle.BURST, FillRole.ACCENT, -8),
-            panels = layout.panels + Panel(word, Area(8, 0, 4, 4), Role.SECONDARY, 100, false),
+            panels = layout.panels + Panel(word, Area(8, 0, 4, 4), Role.SECONDARY, 100, false)
         )
     }
 
@@ -344,7 +518,16 @@ class PlanMarksTest {
             val template = compiled(plan)
             for (brand in exampleBrands) for (format in formats) {
                 val label = "${word.word} ${brand.id} ${format.id}"
-                val built = assertIs<Built>(buildDocument(template, format, brand.content(brand.products.first(), "en"), brand.tokens, exampleFonts), label)
+                val built = assertIs<Built>(
+                    buildDocument(
+                        template,
+                        format,
+                        brand.content(brand.products.first(), "en"),
+                        brand.tokens,
+                        exampleFonts
+                    ),
+                    label
+                )
                 val badge = built.document.layers.filterIsInstance<BadgeLayer>().singleOrNull() ?: continue
                 badges++
                 val covered = turned(Box(badge.x, badge.y, badge.width, badge.height), badge.rotation)
@@ -361,7 +544,14 @@ class PlanMarksTest {
 
     // ---- the cap and the sameness ----
 
-    private val sixMarks = listOf(PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.CHEVRONS)
+    private val sixMarks = listOf(
+        PanelShape.DOTS,
+        PanelShape.HATCH,
+        PanelShape.PERFORATION,
+        PanelShape.BARCODE,
+        PanelShape.RAYS,
+        PanelShape.CHEVRONS
+    )
 
     @Test
     fun `the thinning shares what is left of the 32 shapes evenly among the marks, whatever they want`() {
@@ -374,15 +564,36 @@ class PlanMarksTest {
         assertEquals(emptyList(), shareOut(emptyList(), 10))
         for (budget in 0..40) for (counts in listOf(listOf(15, 14, 12), listOf(1, 16, 16, 16), listOf(16), listOf(0, 9, 9), listOf(16, 16, 16, 16, 16, 16))) {
             val shares = shareOut(counts, budget)
-            assertTrue(shares.sum() <= budget && shares.zip(counts).all { (s, c) -> s in 0..c }, "$counts $budget: $shares")
-            assertEquals(minOf(budget, counts.sum()), shares.sum(), "all of the budget is used while a mark wants more: $counts $budget")
+            assertTrue(
+                shares.sum() <= budget && shares.zip(counts).all { (s, c) -> s in 0..c },
+                "$counts $budget: $shares"
+            )
+            assertEquals(
+                minOf(budget, counts.sum()),
+                shares.sum(),
+                "all of the budget is used while a mark wants more: $counts $budget"
+            )
         }
     }
 
-    /** The landscape of the example plan with six marks over the right half, which is free of words, and the picture moved to the top left. */
+    /**
+     * The landscape of the example plan with six marks over the right half, which is free of words, and the picture
+     * moved to the top left.
+     */
     private fun sixMarkPlan(): LayoutPlan = basePlan.withShape(AspectClass.LANDSCAPE) { layout ->
-        val areas = listOf(Area(6, 0, 6, 6), Area(6, 0, 6, 4), Area(6, 6, 6, 6), Area(6, 8, 6, 4), Area(6, 0, 6, 6), Area(6, 6, 6, 6))
-        layout.copy(panels = sixMarks.zip(areas).map { (word, area) -> panel(word, area) }, picture = layout.picture?.copy(area = Area(0, 0, 6, 3)), badge = null)
+        val areas = listOf(
+            Area(6, 0, 6, 6),
+            Area(6, 0, 6, 4),
+            Area(6, 6, 6, 6),
+            Area(6, 8, 6, 4),
+            Area(6, 0, 6, 6),
+            Area(6, 6, 6, 6)
+        )
+        layout.copy(
+            panels = sixMarks.zip(areas).map { (word, area) -> panel(word, area) },
+            picture = layout.picture?.copy(area = Area(0, 0, 6, 3)),
+            badge = null
+        )
     }
 
     @Test
@@ -396,10 +607,19 @@ class PlanMarksTest {
         val layout = plan.layouts.landscape
         for ((i, panel) in layout.panels.withIndex()) {
             val kept = shapes.filter { it.slot.startsWith("panel-${i + 1}-m") }
-            val whole = decorShapes(i + 1, panel, AspectClass.LANDSCAPE, layout.copy(panels = listOf(panel)), PlanType.DIAGONAL).map { it.box to it.points }
+            val whole = decorShapes(
+                i + 1,
+                panel,
+                AspectClass.LANDSCAPE,
+                layout.copy(panels = listOf(panel)),
+                PlanType.DIAGONAL
+            ).map { it.box to it.points }
             val order = kept.map { whole.indexOf(it.box to it.points) }
             assertTrue(kept.size >= 3, "${panel.shape.word} keeps ${kept.size}")
-            assertTrue(order.all { it >= 0 } && order == order.sorted() && order.distinct().size == order.size, "${panel.shape.word}: in order, from the whole motif: $order")
+            assertTrue(
+                order.all { it >= 0 } && order == order.sorted() && order.distinct().size == order.size,
+                "${panel.shape.word}: in order, from the whole motif: $order"
+            )
             if (kept.size < whole.size) {
                 assertEquals(0, order.first(), "${panel.shape.word} keeps its first")
                 assertEquals(whole.lastIndex, order.last(), "${panel.shape.word} keeps its last")
@@ -424,7 +644,10 @@ class PlanMarksTest {
         assertEquals(compiled(plan).layouts, compiled(plan).layouts)
         for (shape in planShapes) for (word in allWords) for (area in samples.take(40)) {
             val panel = panel(word, area)
-            assertTrue(decorShapes(1, panel, shape, layoutOf(shape, listOf(panel)), PlanType.ORBIT).size <= MAX_MARK_SHAPES, "$word $area ${shape.word}")
+            assertTrue(
+                decorShapes(1, panel, shape, layoutOf(shape, listOf(panel)), PlanType.ORBIT).size <= MAX_MARK_SHAPES,
+                "$word $area ${shape.word}"
+            )
         }
         val a = marksOf(PanelShape.RAYS, Area(6, 0, 6, 6))
         assertEquals(a, marksOf(PanelShape.RAYS, Area(6, 0, 6, 6)))
@@ -464,7 +687,9 @@ class PlanMarksTest {
         assertEquals(plain.stacks.map { it.id to it.items }, withMarks.stacks.map { it.id to it.items })
         assertEquals(plain.stacks, withMarks.stacks, "the columns of words, boxes included")
         assertEquals(plain.badge, withMarks.badge)
-        assertTrue(plain.shapes.isEmpty() && withMarks.shapes.isNotEmpty() && withMarks.shapes.all { isMarkSlot(it.slot) })
+        assertTrue(
+            plain.shapes.isEmpty() && withMarks.shapes.isNotEmpty() && withMarks.shapes.all { isMarkSlot(it.slot) }
+        )
         assertIs<PlanOk<*>>(compilePlan(marked, "made-marks"))
     }
 

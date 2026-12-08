@@ -28,7 +28,7 @@ private fun Template.withAccentOn(line: AccentLine, ground: String): Template = 
                 else item.copy(style = item.style.copy(accent = AccentSpec(line, accentCandidates, ground)))
             })
         })
-    },
+    }
 )
 
 private fun reviewFormat(): Format = builtInFormats().first { it.width == 1080 && it.height == 1080 }
@@ -41,13 +41,21 @@ private fun buildFor(template: Template): CreativeDocument {
 private fun headlineOfBuilt(document: CreativeDocument) = document.layers.filterIsInstance<TextLayer>().single { it.slot == "headline" }
 
 private fun contrastOutcomes(document: CreativeDocument): List<CheckOutcome> {
-    val ctx = RenderContext(migasol.tokens, exampleFonts, flatHeroes(migasol, Color(0x80, 0x80, 0x80)), Locale.forLanguageTag("en"))
+    val ctx = RenderContext(
+        migasol.tokens,
+        exampleFonts,
+        flatHeroes(migasol, Color(0x80, 0x80, 0x80)),
+        Locale.forLanguageTag("en")
+    )
     return review(document, ctx, migasol.kit).of("text_contrast")
 }
 
 private fun accentLineOutcomes(outcomes: List<CheckOutcome>) = outcomes.filter { it.message.startsWith("The accent line of") }
 
-/** The review agrees with the choice the engine makes on each ground of an example brand: it never warns about an accent line the engine drew. */
+/**
+ * The review agrees with the choice the engine makes on each ground of an example brand: it never warns about an accent
+ * line the engine drew.
+ */
 class HeadlineAccentReviewTest {
     @Test
     fun `an accent line on the primary colour is the brand's accent colour, and the review has no warning about it`() {

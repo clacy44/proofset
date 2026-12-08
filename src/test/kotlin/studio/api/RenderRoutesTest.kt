@@ -77,14 +77,19 @@ class RenderRoutesTest {
         val view = client.builtSquare()
         val brandRevision = view.long("brandRevision")
         val instance = view.getValue("brandInstance").toString().trim('"').replace("-", "").take(12)
-        fun etagShape(revision: Int, scale: String) = Regex("\"$revision-[0-9a-f]{12}-$instance-$brandRevision-$scale\"")
+        fun etagShape(revision: Int, scale: String) = Regex(
+            "\"$revision-[0-9a-f]{12}-$instance-$brandRevision-$scale\""
+        )
         val (response, bytes) = client.getBytes("$SQUARE_ES_PATH/render.png")
         assertEquals(HttpStatusCode.OK, response.status)
         assertTrue(bytes.isPng())
         val image = decodePng(bytes)
         assertEquals(1080 to 1080, image.width to image.height)
         val etag = response.headers["ETag"]
-        assertTrue(etagShape(1, "1").matches(etag!!), "the ETag holds the revision, the document's hash, the kit's instance and revision and the scale: $etag")
+        assertTrue(
+            etagShape(1, "1").matches(etag!!),
+            "the ETag holds the revision, the document's hash, the kit's instance and revision and the scale: $etag"
+        )
         assertEquals("no-cache", response.headers["Cache-Control"])
 
         val (notModified, empty) = client.getBytes("$SQUARE_ES_PATH/render.png", ifNoneMatch = etag)
@@ -101,7 +106,10 @@ class RenderRoutesTest {
         val (changed, _) = client.getBytes("$SQUARE_ES_PATH/render.png", ifNoneMatch = etag)
         assertEquals(HttpStatusCode.OK, changed.status, "the old validator no longer matches")
         assertTrue(etagShape(2, "1").matches(changed.headers["ETag"]!!), changed.headers["ETag"])
-        assertEquals(HttpStatusCode.NotFound, client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/leaderboard/es-MX/render.png").status)
+        assertEquals(
+            HttpStatusCode.NotFound,
+            client.get("/api/campaigns/$GOLDEN/documents/hot-cake-mix/leaderboard/es-MX/render.png").status
+        )
     }
 
     @Test
@@ -122,7 +130,12 @@ class RenderRoutesTest {
         client.builtSquare()
         val png = client.get("$SQUARE_ES_PATH/download")
         assertEquals(HttpStatusCode.OK, png.status)
-        assertTrue(png.headers["Content-Disposition"]!!.contains("migasol-golden-mornings_hot-cake-mix_social-square_1080x1080_es-MX.png"), png.headers["Content-Disposition"])
+        assertTrue(
+            png.headers["Content-Disposition"]!!.contains(
+                "migasol-golden-mornings_hot-cake-mix_social-square_1080x1080_es-MX.png"
+            ),
+            png.headers["Content-Disposition"]
+        )
         assertEquals("nosniff", png.headers["X-Content-Type-Options"])
         assertTrue(png.bodyAsBytes().isPng())
         val jpeg = client.get("$SQUARE_ES_PATH/download?format=jpeg")
@@ -171,7 +184,11 @@ class RenderRoutesTest {
         val view = client.builtSquare()
         for (layer in view.document().getValue("layers").let { (it as kotlinx.serialization.json.JsonArray).map { l -> l.jsonObject } }) {
             val response = client.postJson("/api/campaigns/$GOLDEN/render/layer", layerRequest(view, layer))
-            assertEquals(HttpStatusCode.OK, response.status, layer.getValue("id").toString() + ": " + response.bodyAsText())
+            assertEquals(
+                HttpStatusCode.OK,
+                response.status,
+                layer.getValue("id").toString() + ": " + response.bodyAsText()
+            )
             assertTrue(response.bodyAsBytes().isPng())
         }
         val group = buildJsonObject {
@@ -193,11 +210,27 @@ class RenderRoutesTest {
             .let { JsonObject(it.filterKeys { k -> k in setOf("type", "id", "name", "x", "y", "width", "height", "shape") } + ("fill" to buildJsonObject { put("type", "solid"); put("color", "#FF0000") })) }
         assertError(client.postJson(path, layerRequest(view, huge, scale = 2.0)), HttpStatusCode.PayloadTooLarge, "too_large")
         assertEquals(HttpStatusCode.OK, client.postJson(path, layerRequest(view, huge, scale = 1.0)).status)
-        assertError(client.postJson(path, layerRequest(view, headline.with("color" to JsonPrimitive("red")))), HttpStatusCode.UnprocessableEntity, "invalid")
-        assertError(client.postJson(path, layerRequest(view, headline, scale = 3.0)), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson(path, layerRequest(view, headline, locale = "../x")), HttpStatusCode.BadRequest, "bad_request")
+        assertError(
+            client.postJson(path, layerRequest(view, headline.with("color" to JsonPrimitive("red")))),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
+        assertError(
+            client.postJson(path, layerRequest(view, headline, scale = 3.0)),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.postJson(path, layerRequest(view, headline, locale = "../x")),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertError(client.postJson(path, """{"locale":"en"}"""), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.postJson("/api/campaigns/no-such-campaign/render/layer", layerRequest(view, headline)), HttpStatusCode.NotFound, "not_found")
+        assertError(
+            client.postJson("/api/campaigns/no-such-campaign/render/layer", layerRequest(view, headline)),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
     }
 
     @Test
@@ -213,10 +246,20 @@ class RenderRoutesTest {
         assertEquals(540, decodePng(orbitBytes).width)
         assertNotEquals(archBytes.toList(), orbitBytes.toList())
         assertError(client.get("$base&templateId=nope"), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.get("/api/campaigns/$GOLDEN/preview.png?productId=hot-cake-mix&formatId=social-square"), HttpStatusCode.BadRequest, "bad_request")
-        assertError(client.get("/api/campaigns/$GOLDEN/preview.png?productId=ghost&formatId=social-square&locale=en"), HttpStatusCode.NotFound, "not_found")
+        assertError(
+            client.get("/api/campaigns/$GOLDEN/preview.png?productId=hot-cake-mix&formatId=social-square"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
+        assertError(
+            client.get("/api/campaigns/$GOLDEN/preview.png?productId=ghost&formatId=social-square&locale=en"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
         // Nothing was saved by looking.
-        assertTrue(client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").toString().contains("\"exists\":false"))
+        assertTrue(
+            client.getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").toString().contains("\"exists\":false")
+        )
     }
 
     @Test
@@ -228,7 +271,13 @@ class RenderRoutesTest {
         val etag = first.headers["ETag"]!!
         assertEquals(HttpStatusCode.NoContent, client.deleteOk(SQUARE_ES_PATH).status)
         val c = app.campaigns.require(GOLDEN)
-        app.campaigns.write(c.copy(brief = c.brief.copy(translations = c.brief.translations + ("es-MX" to "Un titular completamente distinto de antes"))))
+        app.campaigns.write(
+            c.copy(
+                brief = c.brief.copy(
+                    translations = c.brief.translations + ("es-MX" to "Un titular completamente distinto de antes")
+                )
+            )
+        )
         val view = client.builtSquare()
         assertEquals(1L, view.document().long("revision"), "revision 1 again, as before")
         val (second, after) = client.getBytes("$SQUARE_ES_PATH/render.png", ifNoneMatch = etag)
@@ -250,7 +299,11 @@ class RenderRoutesTest {
         assertEquals(1, app.renderService.spriteHits.get())
         // Another kit with the same id and the same revision number: another instance and another accent colour.
         val meta = app.brands.readMeta("migasol")!!
-        app.brands.write("migasol", app.brands.readBrand("migasol")!!.copy(accentColor = "#00AA55"), meta.copy(instance = "another-kit-instance"))
+        app.brands.write(
+            "migasol",
+            app.brands.readBrand("migasol")!!.copy(accentColor = "#00AA55"),
+            meta.copy(instance = "another-kit-instance")
+        )
         val (second, after) = client.getBytes("$SQUARE_ES_PATH/render.png", ifNoneMatch = first.headers["ETag"])
         assertEquals(HttpStatusCode.OK, second.status)
         assertNotEquals(first.headers["ETag"], second.headers["ETag"])

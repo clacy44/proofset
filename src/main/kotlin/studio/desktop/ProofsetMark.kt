@@ -12,8 +12,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.imageio.ImageIO
 
-// The page's own icon (studio-web/index.html, the data-URL SVG): a red ring and four dark ticks on a 32-unit square. A test reads the
-// page and checks that these are its numbers.
+// The page's own icon (studio-web/index.html, the data-URL SVG): a red ring and four dark ticks on a 32-unit square. A
+// test reads the page and checks that these are its numbers.
 const val MARK_VIEW_BOX = 32.0
 const val MARK_CENTRE = 16.0
 const val MARK_RADIUS = 9.0
@@ -24,7 +24,10 @@ const val MARK_TICK_COLOUR = 0x1a1713
 /** The four ticks as SVG path data: each is "M x y" followed by "v length" or "h length". */
 const val MARK_TICKS = "M16 3v7M16 22v7M3 16h7M22 16h7"
 
-/** The page's paper colour (studio-web/src/app/theme.css, --paper): the mark sits on it so that it reads on a dark taskbar. */
+/**
+ * The page's paper colour (studio-web/src/app/theme.css, --paper): the mark sits on it so that it reads on a dark
+ * taskbar.
+ */
 const val MARK_PAPER_COLOUR = 0xf3eee4
 private const val PAPER_CORNER_RADIUS = 7.0
 
@@ -50,7 +53,16 @@ fun markPng(size: Int): ByteArray {
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
         g.scale(size / MARK_VIEW_BOX, size / MARK_VIEW_BOX)
         g.color = Color(MARK_PAPER_COLOUR)
-        g.fill(RoundRectangle2D.Double(0.0, 0.0, MARK_VIEW_BOX, MARK_VIEW_BOX, PAPER_CORNER_RADIUS * 2, PAPER_CORNER_RADIUS * 2))
+        g.fill(
+            RoundRectangle2D.Double(
+                0.0,
+                0.0,
+                MARK_VIEW_BOX,
+                MARK_VIEW_BOX,
+                PAPER_CORNER_RADIUS * 2,
+                PAPER_CORNER_RADIUS * 2
+            )
+        )
         g.stroke = BasicStroke(MARK_STROKE_WIDTH.toFloat())
         g.color = Color(MARK_RING_COLOUR)
         g.draw(Ellipse2D.Double(MARK_CENTRE - MARK_RADIUS, MARK_CENTRE - MARK_RADIUS, MARK_RADIUS * 2, MARK_RADIUS * 2))
@@ -66,11 +78,16 @@ fun markPng(size: Int): ByteArray {
 private const val ICO_HEADER_BYTES = 6
 private const val ICO_ENTRY_BYTES = 16
 
-/** A Windows .ico holding the mark at each of [sizes] (at most 256), each picture stored as PNG, which Windows reads from Vista on. */
+/**
+ * A Windows .ico holding the mark at each of [sizes] (at most 256), each picture stored as PNG, which Windows reads
+ * from Vista on.
+ */
 fun markIco(sizes: List<Int> = markSizes): ByteArray {
     require(sizes.isNotEmpty() && sizes.all { it in 1..256 }) { "an icon holds pictures of 1 to 256 pixels" }
     val pictures = sizes.map(::markPng)
-    val out = ByteBuffer.allocate(ICO_HEADER_BYTES + ICO_ENTRY_BYTES * sizes.size + pictures.sumOf { it.size }).order(ByteOrder.LITTLE_ENDIAN)
+    val out = ByteBuffer
+        .allocate(ICO_HEADER_BYTES + ICO_ENTRY_BYTES * sizes.size + pictures.sumOf { it.size })
+        .order(ByteOrder.LITTLE_ENDIAN)
     out.putShort(0).putShort(1).putShort(sizes.size.toShort()) // reserved, type 1 = icon, count
     var offset = ICO_HEADER_BYTES + ICO_ENTRY_BYTES * sizes.size
     sizes.forEachIndexed { i, size ->

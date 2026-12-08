@@ -24,5 +24,9 @@ class FormatStore(private val ws: Workspace) {
     fun add(format: Format) = ws.writeJsonAtomic(ws.formatsFile, custom() + format, formatListSerializer)
 
     @Synchronized
-    fun remove(id: String) = ws.writeJsonAtomic(ws.formatsFile, custom().filterNot { it.id == id }, formatListSerializer)
+    fun remove(id: String) = ws.writeJsonAtomic(
+        ws.formatsFile,
+        custom().filterNot { it.id == id },
+        formatListSerializer
+    )
 }

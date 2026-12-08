@@ -36,23 +36,35 @@ class CutoutTest {
         assertEquals(1254, facts.canvasWidth); assertEquals(1254, facts.canvasHeight)
         assertTrue(facts.x in 420..432 && facts.y in 355..366, "the carton stood at ${facts.x}, ${facts.y}")
         val ground = Color.decode(facts.ground!!)
-        assertTrue(abs(ground.red - 245) <= 6 && abs(ground.green - 230) <= 6 && abs(ground.blue - 216) <= 6, "ground ${facts.ground}")
+        assertTrue(
+            abs(ground.red - 245) <= 6 && abs(ground.green - 230) <= 6 && abs(ground.blue - 216) <= 6,
+            "ground ${facts.ground}"
+        )
 
         val cut = result.cutout
         assertEquals(BufferedImage.TYPE_INT_ARGB, cut.type)
-        // The canvas corners lie outside the trimmed picture, and so does everything round the carton; the picture's own corners are transparent too.
+        // The canvas corners lie outside the trimmed picture, and so does everything round the carton; the picture's
+        // own corners are transparent too.
         assertTrue(facts.x > 0 && facts.y > 0 && facts.x + cut.width < facts.canvasWidth && facts.y + cut.height < facts.canvasHeight)
         for ((x, y) in listOf(0 to 0, cut.width - 1 to 0, 0 to cut.height - 1, cut.width - 1 to cut.height - 1)) assertEquals(0, cut.alphaAt(x, y), "corner $x, $y")
         // The cream face, the light line inside the top band and the brown at the foot are the product and stay opaque.
-        for ((x, y) in listOf(500 to 420, 500 to 376, 627 to 1060)) assertEquals(255, cut.alphaAt(x - facts.x, y - facts.y), "product at $x, $y")
-        // The ground between the carton and the picture's edge, and the floor shadow under it, are gone: nothing is drawn below the carton's foot.
+        for ((x, y) in listOf(500 to 420, 500 to 376, 627 to 1060)) assertEquals(
+            255,
+            cut.alphaAt(x - facts.x, y - facts.y),
+            "product at $x, $y"
+        )
+        // The ground between the carton and the picture's edge, and the floor shadow under it, are gone: nothing is
+        // drawn below the carton's foot.
         assertTrue(cut.height < 730, "the cut-out is as tall as the carton, ${cut.height}")
 
         val plate = assertIs<BufferedImage>(result.plate)
         assertEquals(source.width, plate.width); assertEquals(source.height, plate.height)
         for ((x, y) in listOf(627 to 540, 627 to 760, 627 to 1040, 440 to 700, 810 to 700)) {
             val c = Color(plate.getRGB(x, y))
-            assertTrue(abs(c.red - ground.red) <= 12 && abs(c.green - ground.green) <= 12 && abs(c.blue - ground.blue) <= 14, "the plate at $x, $y is ${c.red},${c.green},${c.blue}, not the ground")
+            assertTrue(
+                abs(c.red - ground.red) <= 12 && abs(c.green - ground.green) <= 12 && abs(c.blue - ground.blue) <= 14,
+                "the plate at $x, $y is ${c.red},${c.green},${c.blue}, not the ground"
+            )
         }
     }
 
@@ -66,7 +78,10 @@ class CutoutTest {
         assertEquals(255, result.cutout.alphaAt(2, 2)); assertEquals(255, result.cutout.alphaAt(121, 201))
     }
 
-    /** A 120 x 200 block on [key]: a 3 px rim of [rim], a body of [body], a lower band of [band] and a 20 x 20 orange dot; cut out, with its trim offset 194, 154. */
+    /**
+     * A 120 x 200 block on [key]: a 3 px rim of [rim], a body of [body], a lower band of [band] and a 20 x 20 orange
+     * dot; cut out, with its trim offset 194, 154.
+     */
     private fun keyedBlock(key: Int, body: Int, rim: Int, band: Int): CutOut {
         val image = flat(512, 512, key)
         block(image, 196, 156, 120, 200, rim)
@@ -78,7 +93,9 @@ class CutoutTest {
 
     private fun CutOut.pixel(x: Int, y: Int) = cutout.getRGB(x - facts.x, y - facts.y)
 
-    private fun CutOut.kept(): List<Int> = (0 until cutout.height).flatMap { y -> (0 until cutout.width).map { x -> cutout.getRGB(x, y) } }.filter { (it ushr 24) > 0 }
+    private fun CutOut.kept(): List<Int> = (0 until cutout.height)
+        .flatMap { y -> (0 until cutout.width).map { x -> cutout.getRGB(x, y) } }
+        .filter { (it ushr 24) > 0 }
 
     private fun red(p: Int) = (p shr 16) and 0xFF
     private fun green(p: Int) = (p shr 8) and 0xFF
@@ -125,15 +142,33 @@ class CutoutTest {
 
     @Test
     fun `the spill limit of each key family changes only the pixels that lean to its hue, and leaves alpha as it is`() {
-        val pixels = intArrayOf(0xFF872D71.toInt(), 0x80AA6EA0.toInt(), 0xFFFF8C00.toInt(), 0xFF285A64.toInt(), 0x00AA6EA0)
+        val pixels = intArrayOf(
+            0xFF872D71.toInt(),
+            0x80AA6EA0.toInt(),
+            0xFFFF8C00.toInt(),
+            0xFF285A64.toInt(),
+            0x00AA6EA0
+        )
         limitSpill(pixels, 0xE6007E)
-        assertEquals(listOf(0xFF2D2D40.toInt(), 0x806E6E7F.toInt(), 0xFFFF8C00.toInt(), 0xFF285A64.toInt(), 0x00AA6EA0), pixels.toList(), "magenta")
+        assertEquals(
+            listOf(0xFF2D2D40.toInt(), 0x806E6E7F.toInt(), 0xFFFF8C00.toInt(), 0xFF285A64.toInt(), 0x00AA6EA0),
+            pixels.toList(),
+            "magenta"
+        )
         val green = intArrayOf(0xFF646C3E.toInt(), 0xFF50C85A.toInt(), 0xFFFF8C00.toInt(), 0xFFC8283C.toInt())
         limitSpill(green, 0x00B140)
-        assertEquals(listOf(0xFF64643E.toInt(), 0xFF505A5A.toInt(), 0xFFFF8C00.toInt(), 0xFFC8283C.toInt()), green.toList(), "green")
+        assertEquals(
+            listOf(0xFF64643E.toInt(), 0xFF505A5A.toInt(), 0xFFFF8C00.toInt(), 0xFFC8283C.toInt()),
+            green.toList(),
+            "green"
+        )
         val blue = intArrayOf(0xFF645F72.toInt(), 0xFF5A64AA.toInt(), 0xFFFF8C00.toInt(), 0xFFC87828.toInt())
         limitSpill(blue, 0x0047BB)
-        assertEquals(listOf(0xFF645F64.toInt(), 0xFF5A6464.toInt(), 0xFFFF8C00.toInt(), 0xFFC87828.toInt()), blue.toList(), "blue")
+        assertEquals(
+            listOf(0xFF645F64.toInt(), 0xFF5A6464.toInt(), 0xFFFF8C00.toInt(), 0xFFC87828.toInt()),
+            blue.toList(),
+            "blue"
+        )
         val cream = intArrayOf(0xFFC83CA0.toInt(), 0xFFD278AA.toInt())
         limitSpill(cream, 0xF5E6D8)
         assertEquals(listOf(0xFFC83CA0.toInt(), 0xFFD278AA.toInt()), cream.toList(), "a cream ground")
@@ -153,12 +188,18 @@ class CutoutTest {
 
     private val keys = mapOf("magenta" to 0xE6007E, "green" to 0x00B140, "blue" to 0x024DB1)
 
-    /** The key share the ruling defines, worked out here from the pixel's own colour: the smallest of (p_i - p_z) / (k_i - k_z) over the channels the key leads z by 64 or more, and 0 when it is negative. */
+    /**
+     * The key share the ruling defines, worked out here from the pixel's own colour: the smallest of (p_i - p_z) / (k_i
+     * - k_z) over the channels the key leads z by 64 or more, and 0 when it is negative.
+     */
     private fun keyShare(p: Int, key: Int): Double {
         val k = intArrayOf(red(key), green(key), blue(key))
         val c = intArrayOf(red(p), green(p), blue(p))
         val z = k.indices.minByOrNull { k[it] }!!
-        return k.indices.filter { it != z && k[it] - k[z] >= 64 }.minOf { (c[it] - c[z]).toDouble() / (k[it] - k[z]) }.coerceAtLeast(0.0)
+        return k.indices
+            .filter { it != z && k[it] - k[z] >= 64 }
+            .minOf { (c[it] - c[z]).toDouble() / (k[it] - k[z]) }
+            .coerceAtLeast(0.0)
     }
 
     /** [key] with [share] of it and the rest [other], channel by channel. */
@@ -198,7 +239,10 @@ class CutoutTest {
                 val s = keyShare(glass, key)
                 val expected = 255 * (0.85 - s) / 0.35
                 val at = result.pixel(256, if (glass == whiteGlass) 210 else 300)
-                assertTrue(abs((at ushr 24) - expected) <= 2, "$name: alpha ${at ushr 24} of a band at share $s, rule says $expected")
+                assertTrue(
+                    abs((at ushr 24) - expected) <= 2,
+                    "$name: alpha ${at ushr 24} of a band at share $s, rule says $expected"
+                )
                 when (name) {
                     "blue" -> assertTrue(blue(at) - maxOf(red(at), green(at)) <= 2, "$name: leans to blue")
                     "green" -> assertTrue(green(at) - maxOf(red(at), blue(at)) <= 2, "$name: leans to green")
@@ -206,7 +250,10 @@ class CutoutTest {
                 }
                 at ushr 24
             }
-            assertTrue(seen[0] in 1..254 && seen[1] in 1..254 && seen[0] < seen[1], "$name: the 0.7 band is clearer than the 0.6 band, $seen")
+            assertTrue(
+                seen[0] in 1..254 && seen[1] in 1..254 && seen[0] < seen[1],
+                "$name: the 0.7 band is clearer than the 0.6 band, $seen"
+            )
             assertEquals(0xC87828, result.pixel(250, 250) and 0xFFFFFF, "$name: the body between the bands")
             assertEquals(255, result.pixel(250, 250) ushr 24)
         }
@@ -230,8 +277,15 @@ class CutoutTest {
 
     @Test
     fun `a pixel at a key share of two thirds is half see-through and neutral, and the key itself is dropped`() {
-        // (60,110,190) on #024DB1: leads over red 50 and 130 against the key's 75 and 175, shares 0.667 and 0.743, so 0.667: alpha 255 * 0.183 / 0.35 = 134, and green and blue lose 50 and 117.
-        val pixels = intArrayOf(0xFF3C6EBE.toInt(), 0xFF024DB1.toInt(), 0xFF285A64.toInt(), 0xFFC87828.toInt(), 0x403C6EBE)
+        // (60,110,190) on #024DB1: leads over red 50 and 130 against the key's 75 and 175, shares 0.667 and 0.743, so
+        // 0.667: alpha 255 * 0.183 / 0.35 = 134, and green and blue lose 50 and 117.
+        val pixels = intArrayOf(
+            0xFF3C6EBE.toInt(),
+            0xFF024DB1.toInt(),
+            0xFF285A64.toInt(),
+            0xFFC87828.toInt(),
+            0x403C6EBE
+        )
         removeKeySpill(pixels, 5, 1, 0x024DB1)
         assertEquals(listOf(0x863C3C3C.toInt(), 0, 0xFF285A5A.toInt(), 0xFFC87828.toInt(), 0x223C3C3C), pixels.toList())
     }
@@ -307,7 +361,8 @@ class CutoutTest {
 
     @Test
     fun `a product whose edge is no further from its ground than the ground varies is refused as lost`() {
-        // The ground fades from 101 to 155 across the picture; the block is 157 where the ground beside it is 150, so it is a product to measure but not to follow.
+        // The ground fades from 101 to 155 across the picture; the block is 157 where the ground beside it is 150, so
+        // it is a product to measure but not to follow.
         val image = BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB)
         for (x in 0 until 400) {
             val level = 128 + ((x / 399.0 * 2 - 1) * 27).roundToInt()

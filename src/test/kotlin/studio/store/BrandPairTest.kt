@@ -21,7 +21,10 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 
-/** Holds the replacement of a brand's kit.json, which pauses a brand save between its two writes (brand.json is already replaced). */
+/**
+ * Holds the replacement of a brand's kit.json, which pauses a brand save between its two writes (brand.json is already
+ * replaced).
+ */
 class SavePause {
     @Volatile var armed = false
     val entered = CountDownLatch(1)
@@ -40,12 +43,22 @@ class SavePause {
     }
 }
 
-/** A studio with the real catalogue and renderer over a workspace whose file moves go through [pause], seeded from the examples. */
+/**
+ * A studio with the real catalogue and renderer over a workspace whose file moves go through [pause], seeded from the
+ * examples.
+ */
 fun pausableApp(dir: Path, pause: SavePause): StudioApp =
-    StudioApp(StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), emptyMap(), workspace = Workspace(dir.resolve("workspace"), pause::move))
+    StudioApp(
+        StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder),
+        emptyMap(),
+        workspace = Workspace(dir.resolve("workspace"), pause::move)
+    )
         .also { runBlocking { io.github.clacy44.creative.studio.store.seedIfNeeded(it) } }
 
-/** The brand as a second save would write it: another name and another accent colour (which is drawn, so the seal moves too), and the next revision. */
+/**
+ * The brand as a second save would write it: another name and another accent colour (which is drawn, so the seal moves
+ * too), and the next revision.
+ */
 fun changedKit(brand: Brand, meta: BrandKitMeta): Pair<Brand, BrandKitMeta> =
     brand.copy(name = brand.name + " (changed)", accentColor = "#00AA55") to meta.copy(revision = meta.revision + 1, sealRevision = meta.seal + 1)
 
@@ -108,7 +121,9 @@ class BrandPairTest {
             }
             pause.release.countDown()
             saving.get(30, TimeUnit.SECONDS)
-            assertTrue(viewing.get(30, TimeUnit.SECONDS) in setOf(oldName to before.revision, brand.name to meta.revision))
+            assertTrue(
+                viewing.get(30, TimeUnit.SECONDS) in setOf(oldName to before.revision, brand.name to meta.revision)
+            )
         } finally {
             pause.release.countDown()
             pool.shutdownNow()
@@ -136,7 +151,11 @@ class BrandPairTest {
                 app.brands.write("migasol", brand, meta)
                 app.brands.readMeta("migasol")!!.revision
             }
-            assertEquals(meta.revision, others.get(10, TimeUnit.SECONDS), "a read and a save were not held up by the waiting view (the pair lock is free)")
+            assertEquals(
+                meta.revision,
+                others.get(10, TimeUnit.SECONDS),
+                "a read and a save were not held up by the waiting view (the pair lock is free)"
+            )
             letGo.countDown()
             viewing.get(30, TimeUnit.SECONDS)
         } finally {

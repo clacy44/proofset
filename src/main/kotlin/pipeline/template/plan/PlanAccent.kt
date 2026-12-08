@@ -4,12 +4,16 @@ import io.github.clacy44.creative.pipeline.document.AccentLine
 import io.github.clacy44.creative.pipeline.template.AccentSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 
-/** The colours a headline's accent line may take, in the order the engine tries them: the brand's accent, then its secondary colour (HeadlineAccent.kt). */
+/**
+ * The colours a headline's accent line may take, in the order the engine tries them: the brand's accent, then its
+ * secondary colour (HeadlineAccent.kt).
+ */
 internal val accentColours: List<String> = listOf(brand(Role.ACCENT), brand(Role.SECONDARY))
 
 /**
- * The colour the words of a template item sit on, read back from the colour the compiler gave them: the inverse of textColour (PlanCompiler.kt) and
- * of textOn (PlanBanner.kt). Null for a colour neither gives; such an item gets no accent.
+ * The colour the words of a template item sit on, read back from the colour the compiler gave them: the inverse of
+ * textColour (PlanCompiler.kt) and of textOn (PlanBanner.kt). Null for a colour neither gives; such an item gets no
+ * accent.
  */
 internal fun groundOfWords(textColour: String): String? = when (textColour) {
     "brand:onPrimary" -> "brand:primary"
@@ -19,7 +23,10 @@ internal fun groundOfWords(textColour: String): String? = when (textColour) {
     else -> null
 }
 
-/** [layout] with its headline asking for [accent]; [layout] itself, unchanged, for NONE. The engine decides at every size whether the colour shows. */
+/**
+ * [layout] with its headline asking for [accent]; [layout] itself, unchanged, for NONE. The engine decides at every
+ * size whether the colour shows.
+ */
 internal fun withHeadlineAccent(layout: ClassLayout, accent: HeadlineAccent): ClassLayout {
     val line = when (accent) {
         HeadlineAccent.NONE -> return layout

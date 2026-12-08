@@ -56,7 +56,11 @@ class OverridesTest {
         val merged = mergeRebuild(fresh, moved)
         val headline = merged.layer("headline") as TextLayer
         assertEquals((original.layer("headline") as TextLayer).x + 40.0, headline.x, 1e-9)
-        assertEquals("Dale un toque dorado a tus mañanas", headline.text, "text is not overridden, so the new copy shows")
+        assertEquals(
+            "Dale un toque dorado a tus mañanas",
+            headline.text,
+            "text is not overridden, so the new copy shows"
+        )
         assertEquals((fresh.layer("headline") as TextLayer).y, headline.y, 1e-9)
         assertEquals(setOf("x"), headline.overrides)
         assertEquals(fresh.layer("cta"), merged.layer("cta"))
@@ -66,12 +70,16 @@ class OverridesTest {
     @Test
     fun `an edited text stays while the campaign copy changes and returns after a reset`() {
         val original = build("arch")
-        val edited = trackOverrides(original, original.map("headline") { (it as TextLayer).copy(text = "My own words") })
+        val edited = trackOverrides(
+            original,
+            original.map("headline") { (it as TextLayer).copy(text = "My own words") }
+        )
         assertEquals(setOf("text"), edited.layer("headline").overrides)
         val fresh = build("arch", headline = "New campaign headline")
         val kept = mergeRebuild(fresh, edited)
         assertEquals("My own words", (kept.layer("headline") as TextLayer).text)
-        // Use campaign copy: the reset takes "text" out of the overrides, and the next rebuild brings the campaign text back.
+        // Use campaign copy: the reset takes "text" out of the overrides, and the next rebuild brings the campaign text
+        // back.
         val reset = kept.map("headline") { it as TextLayer; it.copyWithOverrides(it.overrides - "text") }
         assertEquals("New campaign headline", (mergeRebuild(fresh, reset).layer("headline") as TextLayer).text)
     }
@@ -89,14 +97,25 @@ class OverridesTest {
         assertEquals(setOf("badge"), rebuilt.removedSlots)
         val restored = mergeRebuild(build("arch"), without.copy(removedSlots = emptySet()))
         assertTrue(restored.layers.any { it.id == "badge" })
-        assertEquals(build("arch").layers.map { it.id }, restored.layers.map { it.id }, "the badge returns above the layer that precedes it")
+        assertEquals(
+            build("arch").layers.map { it.id },
+            restored.layers.map { it.id },
+            "the badge returns above the layer that precedes it"
+        )
     }
 
     @Test
     fun `a layer the user added keeps its place and content through a rebuild`() {
         val original = build("arch")
         val sticker = ShapeLayer(
-            id = "sticker", name = "Sticker", x = 10.0, y = 20.0, width = 30.0, height = 40.0, shape = ShapeKind.ELLIPSE, fill = SolidFill("#FF00FF"),
+            id = "sticker",
+            name = "Sticker",
+            x = 10.0,
+            y = 20.0,
+            width = 30.0,
+            height = 40.0,
+            shape = ShapeKind.ELLIPSE,
+            fill = SolidFill("#FF00FF")
         )
         val index = original.layers.indexOfFirst { it.id == "headline" } + 1
         val current = original.copy(layers = original.layers.toMutableList().also { it.add(index, sticker) })
@@ -108,13 +127,24 @@ class OverridesTest {
     @Test
     fun `a template change swaps the decoration and keeps overridden copy`() {
         val arch = build("arch")
-        val edited = trackOverrides(arch, arch.map("headline") { (it as TextLayer).copy(text = "Hand-written headline") })
+        val edited = trackOverrides(
+            arch,
+            arch.map("headline") { (it as TextLayer).copy(text = "Hand-written headline") }
+        )
         val orbit = build("orbit")
         val merged = mergeRebuild(orbit, edited)
-        assertEquals(orbit.layers.map { it.id }, merged.layers.map { it.id }, "the arch's sun and halo are gone, the orbit's ring and disc are in")
+        assertEquals(
+            orbit.layers.map { it.id },
+            merged.layers.map { it.id },
+            "the arch's sun and halo are gone, the orbit's ring and disc are in"
+        )
         assertTrue(merged.layers.none { it.id == "sun" || it.id == "sun-halo" })
         assertEquals("Hand-written headline", (merged.layer("headline") as TextLayer).text)
-        assertEquals((orbit.layer("headline") as TextLayer).fontSize, (merged.layer("headline") as TextLayer).fontSize, 1e-9)
+        assertEquals(
+            (orbit.layer("headline") as TextLayer).fontSize,
+            (merged.layer("headline") as TextLayer).fontSize,
+            1e-9
+        )
         assertEquals(orbit.origin, merged.origin)
         assertEquals(validateDocument(merged), emptyList())
     }
@@ -131,10 +161,24 @@ class OverridesTest {
         val original = build("arch")
         val headline = original.layer("headline") as TextLayer
         val sticker = ShapeLayer(
-            id = "sticker", name = "Sticker", groupId = "grp", x = 10.0, y = 20.0, width = 30.0, height = 40.0, shape = ShapeKind.ELLIPSE,
-            fill = SolidFill("#FF00FF"),
+            id = "sticker",
+            name = "Sticker",
+            groupId = "grp",
+            x = 10.0,
+            y = 20.0,
+            width = 30.0,
+            height = 40.0,
+            shape = ShapeKind.ELLIPSE,
+            fill = SolidFill("#FF00FF")
         )
-        val group = GroupLayer(id = "grp", name = "Group", x = headline.x, y = headline.y, width = headline.width, height = headline.height)
+        val group = GroupLayer(
+            id = "grp",
+            name = "Group",
+            x = headline.x,
+            y = headline.y,
+            width = headline.width,
+            height = headline.height
+        )
         val layers = original.layers.filter { it.id != "subheadline" }.toMutableList()
         val at = layers.indexOfFirst { it.id == "headline" }
         layers[at] = headline.copy(groupId = "grp")
@@ -145,6 +189,9 @@ class OverridesTest {
         val merged = mergeRebuild(original, current)
         assertEquals(emptyList(), validateDocument(merged))
         val ids = merged.layers.map { it.id }
-        assertEquals(listOf("grp", "headline", "sticker", "subheadline"), ids.subList(ids.indexOf("grp"), ids.indexOf("grp") + 4))
+        assertEquals(
+            listOf("grp", "headline", "sticker", "subheadline"),
+            ids.subList(ids.indexOf("grp"), ids.indexOf("grp") + 4)
+        )
     }
 }

@@ -11,8 +11,9 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 /**
- * The scripted provider keeps what a test reads back (the text of each request and its pictures) without keeping the same picture again for every request:
- * a layout request carries the campaign's pictures with every call, and a test of dozens of calls once held hundreds of megabytes of that text.
+ * The scripted provider keeps what a test reads back (the text of each request and its pictures) without keeping the
+ * same picture again for every request: a layout request carries the campaign's pictures with every call, and a test of
+ * dozens of calls once held hundreds of megabytes of that text.
  */
 class ScriptedGeminiTest {
     private val picture = ByteArray(40_000) { (it * 31 % 251).toByte() }

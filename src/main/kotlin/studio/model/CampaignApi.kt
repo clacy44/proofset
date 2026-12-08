@@ -15,7 +15,7 @@ data class CreateCampaignRequest(
     val copy: Map<String, CampaignCopy> = emptyMap(),
     val media: Map<String, ProductMedia> = emptyMap(),
     val designMode: DesignMode? = null, // null means STANDARD
-    val designDirection: String? = null,
+    val designDirection: String? = null
 )
 
 /** PUT /api/campaigns/{id}: the revision the editor started from, and the campaign it now holds. */

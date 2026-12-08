@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 
-/** The rule of [LayoutDesign.stoppable]: a block runs until a signal stops it, and an answer that has come back is kept. */
+/**
+ * The rule of [LayoutDesign.stoppable]: a block runs until a signal stops it, and an answer that has come back is kept.
+ */
 class StoppableTest {
     @TempDir
     lateinit var dir: Path

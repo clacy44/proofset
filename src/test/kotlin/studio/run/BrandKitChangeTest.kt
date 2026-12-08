@@ -35,9 +35,10 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * What a saved change to a brand kit does to the creatives that exist (R7). A creative keeps brand colours as references ("brand:accent"), so a colour
- * change reaches its picture with nothing to rebuild; a font change does not, because the weight a face is drawn in and the width of a button
- * are written into the document when it is built, so the kit's save lays the brand's creatives out again, as a logo change does, keeping what was edited by hand.
+ * What a saved change to a brand kit does to the creatives that exist (R7). A creative keeps brand colours as
+ * references ("brand:accent"), so a colour change reaches its picture with nothing to rebuild; a font change does not,
+ * because the weight a face is drawn in and the width of a button are written into the document when it is built, so
+ * the kit's save lays the brand's creatives out again, as a logo change does, keeping what was edited by hand.
  */
 class BrandKitChangeTest {
     @TempDir
@@ -50,7 +51,13 @@ class BrandKitChangeTest {
     private suspend fun HttpClient.changeKit(change: (JsonObject) -> JsonObject) {
         val view = getJson("/api/brands/migasol")
         val meta = view.getValue("meta").jsonObject
-        val body = JsonObject(mapOf("baseRevision" to meta.getValue("revision"), "brand" to change(view.getValue("brand").jsonObject), "meta" to meta)).toString()
+        val body = JsonObject(
+            mapOf(
+                "baseRevision" to meta.getValue("revision"),
+                "brand" to change(view.getValue("brand").jsonObject),
+                "meta" to meta
+            )
+        ).toString()
         val saved = putJson("/api/brands/migasol", body)
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
     }
@@ -58,8 +65,8 @@ class BrandKitChangeTest {
     private fun typography(display: String, displayWeight: Int, text: String, textWeight: Int): JsonObject = JsonObject(
         mapOf(
             "display" to JsonObject(mapOf("family" to JsonPrimitive(display), "weight" to JsonPrimitive(displayWeight))),
-            "text" to JsonObject(mapOf("family" to JsonPrimitive(text), "weight" to JsonPrimitive(textWeight))),
-        ),
+            "text" to JsonObject(mapOf("family" to JsonPrimitive(text), "weight" to JsonPrimitive(textWeight)))
+        )
     )
 
     @Test
@@ -69,20 +76,35 @@ class BrandKitChangeTest {
         client.build(GOLDEN, listOf(SQUARE_ES))
         val documentBefore = client.getJson(SQUARE_ES_PATH).document()
         val (first, pictureBefore) = client.getBytes("$SQUARE_ES_PATH/render.png")
-        assertEquals("brand:accent", documentBefore.layer("sun").getValue("fill").jsonObject.str("color"), "the document names the brand colour, not its value")
+        assertEquals(
+            "brand:accent",
+            documentBefore.layer("sun").getValue("fill").jsonObject.str("color"),
+            "the document names the brand colour, not its value"
+        )
 
         client.changeKit { brand ->
-            val colors = brand.getValue("colors").jsonObject.with("primary" to JsonPrimitive("#112233"), "secondary" to JsonPrimitive("#335577"))
+            val colors = brand
+                .getValue("colors")
+                .jsonObject
+                .with("primary" to JsonPrimitive("#112233"), "secondary" to JsonPrimitive("#335577"))
             brand.with("accentColor" to JsonPrimitive("#00AA55"), "colors" to colors)
         }
 
         val documentAfter = client.getJson(SQUARE_ES_PATH).document()
-        assertEquals(documentBefore, documentAfter, "the creative's document is what it was, and revision ${documentAfter.long("revision")} is the one it had")
+        assertEquals(
+            documentBefore,
+            documentAfter,
+            "the creative's document is what it was, and revision ${documentAfter.long("revision")} is the one it had"
+        )
         val (second, pictureAfter) = client.getBytes("$SQUARE_ES_PATH/render.png")
         assertNotEquals(first.headers["ETag"], second.headers["ETag"])
         assertTrue(!pictureBefore.contentEquals(pictureAfter), "the picture is drawn in the new colours")
         app.documentService.rebuildKeys(app.campaigns.require(GOLDEN), listOf(square))
-        assertEquals(1L, app.documents.read(GOLDEN, square)!!.revision, "a manual rebuild after the colour change writes nothing")
+        assertEquals(
+            1L,
+            app.documents.read(GOLDEN, square)!!.revision,
+            "a manual rebuild after the colour change writes nothing"
+        )
     }
 
     @Test
@@ -92,22 +114,43 @@ class BrandKitChangeTest {
         client.build(GOLDEN, listOf(SQUARE_ES, english.toString()))
         val before = client.getJson(SQUARE_ES_PATH).document()
         val (_, pictureBefore) = client.getBytes("$SQUARE_ES_PATH/render.png")
-        assertEquals(800L, before.layer("headline").getValue("font").jsonObject.long("weight"), "the headline is built in the kit's display weight")
+        assertEquals(
+            800L,
+            before.layer("headline").getValue("font").jsonObject.long("weight"),
+            "the headline is built in the kit's display weight"
+        )
 
-        // Oswald has no weight 800 and Inter's text weight is another: the weights written into the creative move with the kit's faces.
+        // Oswald has no weight 800 and Inter's text weight is another: the weights written into the creative move with
+        // the kit's faces.
         client.changeKit { it.with("typography" to typography("Oswald", 700, "Inter", 600)) }
 
         val after = client.getJson(SQUARE_ES_PATH).document()
-        assertEquals(700L, after.layer("headline").getValue("font").jsonObject.long("weight"), "the display weight follows the kit")
+        assertEquals(
+            700L,
+            after.layer("headline").getValue("font").jsonObject.long("weight"),
+            "the display weight follows the kit"
+        )
         assertEquals("brand:display", after.layer("headline").getValue("font").jsonObject.str("family"))
-        assertNotEquals(before.layer("cta").getValue("width"), after.layer("cta").getValue("width"), "the button is as wide as its label needs in the new face")
+        assertNotEquals(
+            before.layer("cta").getValue("width"),
+            after.layer("cta").getValue("width"),
+            "the button is as wide as its label needs in the new face"
+        )
         assertEquals(2L, after.long("revision"), "one new revision, written by the kit's save")
-        assertEquals(2L, client.getJson("/api/campaigns/$GOLDEN/documents/$english").document().long("revision"), "and so is the other creative of the brand")
+        assertEquals(
+            2L,
+            client.getJson("/api/campaigns/$GOLDEN/documents/$english").document().long("revision"),
+            "and so is the other creative of the brand"
+        )
         val (_, pictureAfter) = client.getBytes("$SQUARE_ES_PATH/render.png")
         assertTrue(!pictureBefore.contentEquals(pictureAfter), "the picture is drawn in the new faces")
         // Nothing is left for a person to do by hand: the manual rebuild finds the document as it would make it.
         app.documentService.rebuildKeys(app.campaigns.require(GOLDEN), listOf(square, english))
-        assertEquals(after, client.getJson(SQUARE_ES_PATH).document(), "a manual rebuild after the font change changes nothing")
+        assertEquals(
+            after,
+            client.getJson(SQUARE_ES_PATH).document(),
+            "a manual rebuild after the font change changes nothing"
+        )
     }
 
     @Test
@@ -116,7 +159,11 @@ class BrandKitChangeTest {
         application { studioModule(app) }
         client.build(GOLDEN, listOf(SQUARE_ES))
         val view = client.getJson(SQUARE_ES_PATH)
-        client.save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", "Mi propio titular") })
+        client.save(
+            SQUARE_ES_PATH,
+            view,
+            view.document().changingLayer("headline") { it.withText("text", "Mi propio titular") }
+        )
         assertEquals(listOf("text"), client.getJson(SQUARE_ES_PATH).document().layer("headline").strings("overrides"))
 
         client.changeKit { it.with("typography" to typography("Oswald", 700, "Oswald", 500)) }

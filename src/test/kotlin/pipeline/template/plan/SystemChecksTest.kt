@@ -17,32 +17,47 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Every system plan, as it ships, passes every check a model's plan must pass (the studio's judge, LayoutDesign.kt): the written rules, the concept check for its own system, the airy check
- * and the small-headline check measured with the engine's own builds of both example brands in every language, and the fill rail changes it by no more than one row or column in any area.
+ * Every system plan, as it ships, passes every check a model's plan must pass (the studio's judge, LayoutDesign.kt):
+ * the written rules, the concept check for its own system, the airy check and the small-headline check measured with
+ * the engine's own builds of both example brands in every language, and the fill rail changes it by no more than one
+ * row or column in any area.
  */
 class SystemChecksTest {
     private val examples: List<SplitExample> = exampleBrands.map { brand -> splitExamples.first { it.brand === brand } }
 
     private fun meterOf(example: SplitExample): WordsMeter =
-        campaignMeter(builtInFormats(), exampleLocales.associateWith { example.content(it) }, example.brand.tokens, exampleFonts)
+        campaignMeter(
+            builtInFormats(),
+            exampleLocales.associateWith { example.content(it) },
+            example.brand.tokens,
+            exampleFonts
+        )
 
     /**
-     * The meters the fill of system [id] is measured with. Three systems lie over a cut-out product and are measured with the example's cut-out over its backdrop; flash-script is the one
-     * system offered for a single uncut photograph (SystemPicturesTest), so it is measured as it is filled for each of the brand's photographs, with their facts: the fill never cuts the subject more.
+     * The meters the fill of system [id] is measured with. Three systems lie over a cut-out product and are measured
+     * with the example's cut-out over its backdrop; flash-script is the one system offered for a single uncut
+     * photograph (SystemPicturesTest), so it is measured as it is filled for each of the brand's photographs, with
+     * their facts: the fill never cuts the subject more.
      */
     private fun fillMetersOf(id: String, example: SplitExample): List<WordsMeter> =
         if (id != "flash-script") listOf(meterOf(example)) else example.brand.products.mapNotNull { product ->
             val facts = measurePicture(ImageIO.read(Path.of(product.picture).toFile())).let { if (product.id == "citrus-sparkling-water") it.locatedAt(Frac(0.415, 0.32, 0.17, 0.435)) else it }
             facts.subject?.let {
                 campaignMeter(
-                    builtInFormats(), exampleLocales.associateWith { example.brand.content(product, it) }, example.brand.tokens, exampleFonts,
-                    listOf(LabelledFacts("product 1", "hero/${product.id}", facts)),
+                    builtInFormats(),
+                    exampleLocales.associateWith { example.brand.content(product, it) },
+                    example.brand.tokens,
+                    exampleFonts,
+                    listOf(LabelledFacts("product 1", "hero/${product.id}", facts))
                 )
             }
         }
 
     private fun accepted(id: String): AcceptedPlan =
-        assertIs<PlanOk<AcceptedPlan>>(acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id"), id).value
+        assertIs<PlanOk<AcceptedPlan>>(
+            acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id"),
+            id
+        ).value
 
     /** The concepts that carry the system [id], one for every kind of picture the system is offered for. */
     private fun conceptsOf(id: String): List<PlanConcept> = (io.github.clacy44.creative.pipeline.template.plan.PictureKind.entries + null).flatMap { kind ->
@@ -50,7 +65,13 @@ class SystemChecksTest {
     }
 
     private fun areasOf(layout: ShapeLayout): List<Pair<String, Area?>> =
-        listOf("picture" to layout.picture?.area, "text" to layout.text.area, "legal" to layout.legal.area, "button" to layout.button.area, "badge" to layout.badge?.area)
+        listOf(
+            "picture" to layout.picture?.area,
+            "text" to layout.text.area,
+            "legal" to layout.legal.area,
+            "button" to layout.button.area,
+            "badge" to layout.badge?.area
+        )
 
     @Test
     fun `every system plan passes the rules, the concept check of its own system, the airy check and the small-headline check for both example brands in every language`() {

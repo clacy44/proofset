@@ -23,12 +23,16 @@ private val defaultFormats = builtInFormats().filter { it.inDefaultSet }
 private val logoPiece = Regex("""\blogo\b""")
 
 /**
- * The eight gallery brands (GalleryBrands.kt) have wide wordmark logos that vanish on a primary panel. Every standard design at every
- * default size must lay out for every one of them with stand-in pictures, in both of its languages, and no logo may be refused or unreadable.
+ * The eight gallery brands (GalleryBrands.kt) have wide wordmark logos that vanish on a primary panel. Every standard
+ * design at every default size must lay out for every one of them with stand-in pictures, in both of its languages, and
+ * no logo may be refused or unreadable.
  */
 @Tag("slow")
 class GalleryLayoutTest {
-    /** Every gallery build at the copy [copyOf] makes: how many were built, the refusals as sentences, and the spacing problems of the ones built that name the logo. */
+    /**
+     * Every gallery build at the copy [copyOf] makes: how many were built, the refusals as sentences, and the spacing
+     * problems of the ones built that name the logo.
+     */
     private class Sweep(
         val built: Int,
         val refused: List<String>,
@@ -45,7 +49,9 @@ class GalleryLayoutTest {
                 is Built -> {
                     built++
                     // Only the logo's spacing is asserted here; GalleryEveryBuildTest asserts every pair of copy.
-                    overlapProblems(result.document, brand.context(locale), format).filter { logoPiece.containsMatchIn(it) }.forEach { overlaps += "$name: $it" }
+                    overlapProblems(result.document, brand.context(locale), format)
+                        .filter { logoPiece.containsMatchIn(it) }
+                        .forEach { overlaps += "$name: $it" }
                 }
                 is Failed -> refused += "$name: ${result.failure.slot}: ${result.failure.reason}"
             }
@@ -58,7 +64,11 @@ class GalleryLayoutTest {
         val result = sweep { it }
         assertEquals(emptyList<String>(), result.refused.filter { ": logo: " in it }, "logo refusals")
         assertEquals(emptyList<String>(), result.refused, "refusals of any kind")
-        assertEquals(emptyList<String>(), result.overlaps, "pieces of copy closer than the spacing rules allow, a widened logo included")
+        assertEquals(
+            emptyList<String>(),
+            result.overlaps,
+            "pieces of copy closer than the spacing rules allow, a widened logo included"
+        )
         assertEquals(8 * builtInTemplateIds.size * 15 * 2 * 2, result.built)
     }
 
@@ -66,7 +76,11 @@ class GalleryLayoutTest {
     fun `at the limits of the copy no logo is refused and the copy keeps its distance from the logo`() {
         val result = sweep { limitCopy(it) }
         assertEquals(emptyList<String>(), result.refused.filter { ": logo: " in it }, "logo refusals at limit copy")
-        assertEquals(emptyList<String>(), result.overlaps, "pieces of copy closer than the spacing rules allow at limit copy")
+        assertEquals(
+            emptyList<String>(),
+            result.overlaps,
+            "pieces of copy closer than the spacing rules allow at limit copy"
+        )
         assertEquals(emptyList<String>(), result.refused, "refusals at limit copy")
         assertEquals(8 * builtInTemplateIds.size * 15 * 2 * 2, result.built)
     }
@@ -89,7 +103,10 @@ class GalleryLayoutTest {
         assertEquals(8 * builtInTemplateIds.size * 15, compared)
     }
 
-    /** True when logo_present blocks the creative built with [tokens], false when it does not; null when the build is refused. */
+    /**
+     * True when logo_present blocks the creative built with [tokens], false when it does not; null when the build is
+     * refused.
+     */
     private fun logoPresentBlocks(
         brand: GalleryBrand,
         template: Template,
@@ -100,7 +117,14 @@ class GalleryLayoutTest {
         val doc = (buildDocument(template, format, content, tokens, exampleFonts) as? Built)?.document ?: return null
         val ctx = RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(content.locale))
         val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
-        val outcomes = reviewCreative(doc, renderDocument(doc, ctx, 1.0), renderDocument(doc, ctx, 1.0, copy), ctx, brand.kit, CreativeFacts())
+        val outcomes = reviewCreative(
+            doc,
+            renderDocument(doc, ctx, 1.0),
+            renderDocument(doc, ctx, 1.0, copy),
+            ctx,
+            brand.kit,
+            CreativeFacts()
+        )
         return outcomes.any { it.check == "logo_present" && it.status == Status.BLOCKING }
     }
 
@@ -114,7 +138,14 @@ class GalleryLayoutTest {
             val doc = (buildDocument(template, format, brand.content(brand.productIds.first(), locale), brand.tokens, exampleFonts) as Built).document
             val ctx = brand.context(locale)
             val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
-            val outcomes = reviewCreative(doc, renderDocument(doc, ctx, 1.0), renderDocument(doc, ctx, 1.0, copy), ctx, brand.kit, CreativeFacts())
+            val outcomes = reviewCreative(
+                doc,
+                renderDocument(doc, ctx, 1.0),
+                renderDocument(doc, ctx, 1.0, copy),
+                ctx,
+                brand.kit,
+                CreativeFacts()
+            )
                 .filter { it.check == "logo_readable" }
             if (outcomes.isNotEmpty()) checked++
             if (doc.layers.any { it.id == "logo-plate" }) plated++

@@ -12,9 +12,9 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
 /**
- * G.2 generation and production: the prompt a provider would be sent, a hero generation job (H.1) and a production run (E.2).
- * Both posts answer 202 with the id of the job to watch at GET /api/jobs/{jobId}/events; every mistake a request can contain is
- * answered before the job is queued, so a job that starts is a job that can run.
+ * G.2 generation and production: the prompt a provider would be sent, a hero generation job (H.1) and a production run
+ * (E.2). Both posts answer 202 with the id of the job to watch at GET /api/jobs/{jobId}/events; every mistake a request
+ * can contain is answered before the job is queued, so a job that starts is a job that can run.
  */
 fun Route.generationRoutes(app: StudioApp) {
     route("/campaigns/{campaignId}") {
@@ -25,9 +25,20 @@ fun Route.generationRoutes(app: StudioApp) {
             val withReference = when (val raw = query["withReference"]) {
                 null, "false" -> false
                 "true" -> true
-                else -> throw badRequest("The \"withReference\" parameter must be true or false, but is \"${raw.take(20)}\".")
+                else -> throw badRequest(
+                    "The \"withReference\" parameter must be true or false, but is \"${raw.take(20)}\"."
+                )
             }
-            call.respond(app.heroGeneration.prompt(call.slug("campaignId"), productId, shape, withReference, query["purpose"], query["provider"]))
+            call.respond(
+                app.heroGeneration.prompt(
+                    call.slug("campaignId"),
+                    productId,
+                    shape,
+                    withReference,
+                    query["purpose"],
+                    query["provider"]
+                )
+            )
         }
 
         post("/generations") {
@@ -39,7 +50,8 @@ fun Route.generationRoutes(app: StudioApp) {
         post("/produce") {
             val campaignId = call.slug("campaignId")
             val request = call.receiveBodyOr { ProduceRequest() }
-            app.warmKit(campaignId) // the kit is loaded without a thread waiting for the decode gate; a missing or bad kit is reported by start
+            // the kit is loaded without a thread waiting for the decode gate; a missing or bad kit is reported by start
+            app.warmKit(campaignId)
             call.respond(HttpStatusCode.Accepted, JobStarted(app.pipelineRunner.start(campaignId, request).id))
         }
     }

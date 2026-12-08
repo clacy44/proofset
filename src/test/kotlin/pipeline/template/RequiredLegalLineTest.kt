@@ -13,10 +13,11 @@ private val presetFormats = builtInFormats().filter { it.inDefaultSet }
 private val firstFour = listOf("diagonal", "orbit", "arch", "fullbleed")
 
 /**
- * A brief can mark the legal line required, and then a layout that cannot place it fails the format instead of leaving it out. Every design is built
- * with a required legal line for both example brands, with the example words and with the words at their limits, in every format of the default set.
- * A design may have no place for the line in a format that none of the first four can build either (the strips, say), but where the first four
- * build it, the other eight build it as well, and the line is in the layout, not left out.
+ * A brief can mark the legal line required, and then a layout that cannot place it fails the format instead of leaving
+ * it out. Every design is built with a required legal line for both example brands, with the example words and with the
+ * words at their limits, in every format of the default set. A design may have no place for the line in a format that
+ * none of the first four can build either (the strips, say), but where the first four build it, the other eight build
+ * it as well, and the line is in the layout, not left out.
  */
 class RequiredLegalLineTest {
     /** The key of one build: design, format, brand and which words. */
@@ -28,7 +29,13 @@ class RequiredLegalLineTest {
         for (template in builtInTemplates()) for (format in presetFormats) for (brand in exampleBrands) {
             val content = brand.content(brand.products.first(), "en").copy(legalRequired = true)
             for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content))) {
-                results[key(template.id, format, brand.id, copy)] = buildDocument(template, format, words, brand.tokens, exampleFonts)
+                results[key(template.id, format, brand.id, copy)] = buildDocument(
+                    template,
+                    format,
+                    words,
+                    brand.tokens,
+                    exampleFonts
+                )
             }
         }
         return results
@@ -55,8 +62,14 @@ class RequiredLegalLineTest {
                     is Failed -> refusedWhereFourBuild += "${key(id, format, brand.id, copy)}: ${result.failure.slot}: ${result.failure.reason}"
                     is Built -> {
                         val origin = result.document.origin!!
-                        assertTrue(origin.legalRequired, "${key(id, format, brand.id, copy)} records that the legal line is required")
-                        assertTrue(origin.dropped.none { it.slot == "legal" }, "${key(id, format, brand.id, copy)} does not leave the legal line out")
+                        assertTrue(
+                            origin.legalRequired,
+                            "${key(id, format, brand.id, copy)} records that the legal line is required"
+                        )
+                        assertTrue(
+                            origin.dropped.none { it.slot == "legal" },
+                            "${key(id, format, brand.id, copy)} does not leave the legal line out"
+                        )
                     }
                 }
             }

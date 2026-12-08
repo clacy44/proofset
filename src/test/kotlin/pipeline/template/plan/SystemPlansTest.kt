@@ -15,14 +15,20 @@ import org.junit.jupiter.api.Tag
 
 private const val SYSTEMS_FOLDER = "src/main/resources/layouts/systems"
 
-/** The system plans (layouts/systems): each is a finished plan that reproduces one reference, held to what the built-in plans are held to. */
+/**
+ * The system plans (layouts/systems): each is a finished plan that reproduces one reference, held to what the built-in
+ * plans are held to.
+ */
 @Tag("slow")
 class SystemPlansTest {
     private fun textOf(id: String): String = Files.readString(Path.of("$SYSTEMS_FOLDER/$id.json"))
 
     @Test
     fun `the ids that are listed are the files that are there`() {
-        val onFile = Files.list(Path.of(SYSTEMS_FOLDER)).use { files -> files.map { it.fileName.toString().removeSuffix(".json") }.sorted().toList() }
+        val onFile = Files.list(Path.of(SYSTEMS_FOLDER)).use { files -> files
+            .map { it.fileName.toString().removeSuffix(".json") }
+            .sorted()
+            .toList() }
         assertEquals(onFile, systemPlanIds.sorted())
         assertTrue(systemPlanIds.isNotEmpty())
     }
@@ -33,7 +39,10 @@ class SystemPlansTest {
             val plan = assertIs<PlanOk<LayoutPlan>>(decodePlan(textOf(id)), id).value
             assertEquals(plan, systemPlan(id), id)
             assertEquals(plan, assertIs<PlanOk<LayoutPlan>>(decodePlan(encodePlan(plan)), id).value, id)
-            assertTrue(plan.idea.isNotBlank() && plan.idea.length <= ASKED_IDEA_LENGTH, "$id idea has ${plan.idea.length} characters")
+            assertTrue(
+                plan.idea.isNotBlank() && plan.idea.length <= ASKED_IDEA_LENGTH,
+                "$id idea has ${plan.idea.length} characters"
+            )
         }
         assertNull(systemPlan("no-such-system"))
     }
@@ -42,9 +51,11 @@ class SystemPlansTest {
     fun `a system plan that is missing or that cannot be read is a failure that names its file`() {
         assertEquals(
             "the system plan /layouts/systems/gone.json is missing from the resources",
-            assertFailsWith<IllegalStateException> { readSystemPlans(listOf("gone")) { null } }.message,
+            assertFailsWith<IllegalStateException> { readSystemPlans(listOf("gone")) { null } }.message
         )
-        val message = assertNotNull(assertFailsWith<IllegalStateException> { readSystemPlans(listOf("broken")) { "{}" } }.message)
+        val message = assertNotNull(
+            assertFailsWith<IllegalStateException> { readSystemPlans(listOf("broken")) { "{}" } }.message
+        )
         assertTrue(message.startsWith("the system plan /layouts/systems/broken.json cannot be read: "), message)
     }
 
@@ -53,7 +64,11 @@ class SystemPlansTest {
         for (id in systemPlanIds) {
             val accepted = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(textOf(id), "system-$id"), id).value
             assertEquals(emptyList(), checkPlan(accepted.plan), id)
-            for (brand in exampleBrands) assertEquals(emptyList(), proveTemplate(accepted.template, proofCampaignOf(brand)).problems, "$id ${brand.id}")
+            for (brand in exampleBrands) assertEquals(
+                emptyList(),
+                proveTemplate(accepted.template, proofCampaignOf(brand)).problems,
+                "$id ${brand.id}"
+            )
         }
     }
 }

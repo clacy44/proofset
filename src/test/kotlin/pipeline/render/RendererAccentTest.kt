@@ -14,7 +14,9 @@ class RendererAccentTest {
     private val words = "Make mornings golden"
 
     private fun layer(width: Double, accent: TextAccent?, stroke: Stroke? = null): TextLayer =
-        textLayer("headline", words, 20.0, 20.0, width, 420.0, 64.0, weight = 800, stroke = stroke).copy(accent = accent)
+        textLayer("headline", words, 20.0, 20.0, width, 420.0, 64.0, weight = 800, stroke = stroke).copy(
+            accent = accent
+        )
 
     private fun render(layer: TextLayer): RenderedDocument =
         renderDocument(doc((layer.x + layer.width + 20).toInt(), 480, layer, background = "#FFFFFF"), migasolContext())
@@ -23,7 +25,10 @@ class RendererAccentTest {
     private fun isBlack(c: Color) = c.red < 60 && c.green < 60 && c.blue < 60
     private fun isGreen(c: Color) = c.green > 200 && c.red < 80 && c.blue < 80
 
-    /** How many pixels in the band of line [index] (from 0.7 em above its baseline to the baseline, across the layer) satisfy [test]. */
+    /**
+     * How many pixels in the band of line [index] (from 0.7 em above its baseline to the baseline, across the layer)
+     * satisfy [test].
+     */
     private fun inBand(rendered: RenderedDocument, layer: TextLayer, index: Int, test: (Color) -> Boolean): Int {
         val text = rendered.metrics.getValue(layer.id).text!!
         val baseline = text.baselines[index]
@@ -79,7 +84,11 @@ class RendererAccentTest {
         for (y in 0 until drawn.image.height) for (x in 0 until drawn.image.width) if (isRed(drawn.image.rgbAt(x, y))) red++
         assertEquals(0, red)
         val reference = render(plain).image
-        for (y in 0 until reference.height) for (x in 0 until reference.width) assertEquals(reference.argb(x, y), drawn.image.argb(x, y), "pixel " + x + "," + y)
+        for (y in 0 until reference.height) for (x in 0 until reference.width) assertEquals(
+            reference.argb(x, y),
+            drawn.image.argb(x, y),
+            "pixel " + x + "," + y
+        )
     }
 
     @Test

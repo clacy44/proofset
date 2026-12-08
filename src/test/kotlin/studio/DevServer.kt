@@ -41,7 +41,9 @@ fun parseStudioArgs(
     var i = 0
     while (i < args.size) {
         val flag = args[i].substringBefore("=")
-        if (flag !in setOf("--workspace", "--port", "--web", "--examples")) throw StudioUsageException("unknown option \"${args[i]}\"")
+        if (flag !in setOf("--workspace", "--port", "--web", "--examples")) throw StudioUsageException(
+            "unknown option \"${args[i]}\""
+        )
         val value = if ("=" in args[i]) args[i].substringAfter("=") else args.getOrNull(++i)
         values[flag] = value ?: throw StudioUsageException("$flag needs a value")
         i++
@@ -51,7 +53,7 @@ fun parseStudioArgs(
         workspace = Path.of(values["--workspace"] ?: "workspace"),
         port = port ?: DEFAULT_PORT,
         web = values["--web"]?.let { Path.of(it) } ?: defaultWeb,
-        examples = values["--examples"]?.let { Path.of(it) } ?: defaultExamples,
+        examples = values["--examples"]?.let { Path.of(it) } ?: defaultExamples
     )
 }
 
@@ -61,8 +63,9 @@ fun startServer(app: StudioApp) {
 }
 
 /**
- * Development only: serves the API and the built pages on 127.0.0.1 for the browser-driven suite (studio-web/dev/README.md).
- * It is not part of Proofset. Provider keys come from a `.env` file in the working directory and from the environment.
+ * Development only: serves the API and the built pages on 127.0.0.1 for the browser-driven suite
+ * (studio-web/dev/README.md). It is not part of Proofset. Provider keys come from a `.env` file in the working
+ * directory and from the environment.
  */
 fun main(args: Array<String>) {
     if (args.any { it == "--help" || it == "-h" }) {
@@ -73,7 +76,7 @@ fun main(args: Array<String>) {
         parseStudioArgs(
             args,
             System.getProperty(EXAMPLES_PROPERTY)?.let { Path.of(it) } ?: Path.of("examples"),
-            System.getProperty(WEB_PROPERTY)?.let { Path.of(it) },
+            System.getProperty(WEB_PROPERTY)?.let { Path.of(it) }
         )
     } catch (e: StudioUsageException) {
         System.err.println("dev-server: ${e.message}\n\n$usage")

@@ -17,7 +17,7 @@ const val DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
 class GeminiImageGenerator(
     override val model: String = DEFAULT_GEMINI_IMAGE_MODEL,
     private val retryWait: Duration = DEFAULT_RETRY_WAIT,
-    private val send: Send,
+    private val send: Send
 ) : ImageGenerator {
     override val id = "gemini"
     override val usesReference = true
@@ -38,7 +38,8 @@ fun geminiImageGenerator(apiKey: String, model: String): GeminiImageGenerator =
 
 /**
  * Builds the request JSON. It takes the ratio's label as the aspect ratio, and "2K" is at least every output size.
- * Without a [reference] the input is the prompt text; with one it is the prompt and then the photo, as the Interactions API takes them.
+ * Without a [reference] the input is the prompt text; with one it is the prompt and then the photo, as the Interactions
+ * API takes them.
  */
 internal fun geminiImageRequestBody(
     model: String,
@@ -49,7 +50,12 @@ internal fun geminiImageRequestBody(
     GeminiRequest(
         model = model,
         input = geminiInput(prompt, listOfNotNull(reference?.let { imageBlock(it.bytes, it.mimeType) })),
-        responseFormat = ResponseFormat(type = "image", mimeType = "image/jpeg", aspectRatio = ratio.label, imageSize = "2K"),
+        responseFormat = ResponseFormat(
+            type = "image",
+            mimeType = "image/jpeg",
+            aspectRatio = ratio.label,
+            imageSize = "2K"
+        )
     ).toJson()
 
 /** Finds the Base64 text of the first image in a successful reply, or explains why the reply has none. */

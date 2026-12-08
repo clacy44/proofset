@@ -15,21 +15,24 @@ import java.awt.geom.Rectangle2D
 import java.awt.image.BufferedImage
 
 /**
- * What the run knows about a creative's pictures and words that the document alone does not say. Image references are the
- * strings in image layers' [ImageLayer.asset]; layer ids are the document's.
+ * What the run knows about a creative's pictures and words that the document alone does not say. Image references are
+ * the strings in image layers' [ImageLayer.asset]; layer ids are the document's.
  */
 data class CreativeFacts(
     val placeholderAssets: Set<String> = emptySet(), // image refs that are placeholder output
     val generatedAssets: Set<String> = emptySet(),
     val generatedFromReference: Set<String> = emptySet(),
-    val machineTranslated: Set<String> = emptySet(), // layer ids whose text a model wrote and no person has confirmed; the studio sets it from the campaign (studio/review/MachineWords.kt)
+    // layer ids whose text a model wrote and no person has confirmed; the studio sets it from the campaign
+    // (studio/review/MachineWords.kt)
+    val machineTranslated: Set<String> = emptySet()
 )
 
 /**
- * Every check of D.5 on one creative, in the table's order. [rendered] is the document drawn as it will ship and [background] the same
- * document with every text, call-to-action and badge layer hidden, which is what the copy sits on. A check that passes
- * reports PASS, once for the whole creative, so a reviewer can see why it passed; a check that finds problems reports each. The checks
- * that only apply to some creatives (machine translation, a generated picture) report nothing when they do not apply.
+ * Every check of D.5 on one creative, in the table's order. [rendered] is the document drawn as it will ship and
+ * [background] the same document with every text, call-to-action and badge layer hidden, which is what the copy sits
+ * on. A check that passes reports PASS, once for the whole creative, so a reviewer can see why it passed; a check that
+ * finds problems reports each. The checks that only apply to some creatives (machine translation, a generated picture)
+ * report nothing when they do not apply.
  */
 fun reviewCreative(
     doc: CreativeDocument,
@@ -37,7 +40,7 @@ fun reviewCreative(
     background: RenderedDocument,
     ctx: RenderContext,
     brand: BrandKit,
-    facts: CreativeFacts,
+    facts: CreativeFacts
 ): List<CheckOutcome> {
     val input = CheckInput(doc, rendered, background, ctx)
     val checks = documentChecks(input).groupBy { it.check }
@@ -51,7 +54,13 @@ fun reviewCreative(
         addAll(of("text_overflow"))
         addAll(of("copy_spacing"))
         addAll(of("safe_area"))
-        val pixels = brandChecks(rendered.image, logoBox(input), brand, logoImage(input, brand), groundUnderLogo(input, rendered, ctx))
+        val pixels = brandChecks(
+            rendered.image,
+            logoBox(input),
+            brand,
+            logoImage(input, brand),
+            groundUnderLogo(input, rendered, ctx)
+        )
         addAll(logoPresent(input, pixels))
         addAll(of("text_contrast"))
         addAll(of("logo_min_size"))
@@ -70,7 +79,7 @@ private fun CheckResult.toOutcome(failure: Status, advice: String, layerId: Stri
     check = name,
     status = if (passed) Status.PASS else failure,
     message = if (passed) detail.replaceFirstChar { it.uppercase() } + "." else "${detail.replaceFirstChar { it.uppercase() }}: $advice",
-    layerId = layerId, measured = measured, limit = limit,
+    layerId = layerId, measured = measured, limit = limit
 )
 
 private fun layerText(layer: Layer): String? = when (layer) {
@@ -88,7 +97,7 @@ private fun legalOutcomes(input: CheckInput, brand: BrandKit): List<CheckOutcome
             CheckOutcome(
                 "legal_prohibited_word", Status.BLOCKING,
                 "${label(layer)} contains the prohibited word \"${flag.word}\": reword it.", layer.id,
-                measured = flag.word,
+                measured = flag.word
             )
         }
     }.ifEmpty { listOf(CheckOutcome("legal_prohibited_word", Status.PASS, "No prohibited word appears in the copy.")) }
@@ -98,7 +107,7 @@ private fun placeholderOutcomes(input: CheckInput, facts: CreativeFacts): List<C
     input.shown.filterIsInstance<ImageLayer>().filter { it.asset in facts.placeholderAssets }.map { layer ->
         CheckOutcome(
             "placeholder_image", Status.BLOCKING,
-            "${if (layer.slot == "hero") "The hero" else label(layer)} is a stand-in: replace it before approving.", layer.id,
+            "${if (layer.slot == "hero") "The hero" else label(layer)} is a stand-in: replace it before approving.", layer.id
         )
     }.ifEmpty { listOf(CheckOutcome("placeholder_image", Status.PASS, "No stand-in pictures.")) }
 
@@ -109,8 +118,9 @@ private fun logoBox(input: CheckInput): Rectangle2D? {
 }
 
 /**
- * The document drawn at the scale of [rendered] without its first visible logo layer: what the logo is really drawn on (the page, a panel or
- * its plate), which logo_present expects its edges to blend with. Null when the document shows no logo.
+ * The document drawn at the scale of [rendered] without its first visible logo layer: what the logo is really drawn on
+ * (the page, a panel or its plate), which logo_present expects its edges to blend with. Null when the document shows no
+ * logo.
  */
 private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, ctx: RenderContext): BufferedImage? {
     val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull() ?: return null
@@ -118,13 +128,19 @@ private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, ctx: 
     return renderDocument(input.doc, ctx, scale, hide = setOf(logo.id)).image
 }
 
-/** The kit's picture of the logo variant the first visible logo layer shows, which is what the pixel comparison expects to find; the primary logo for a layer with a file of its own. */
+/**
+ * The kit's picture of the logo variant the first visible logo layer shows, which is what the pixel comparison expects
+ * to find; the primary logo for a layer with a file of its own.
+ */
 private fun logoImage(input: CheckInput, brand: BrandKit): BufferedImage {
     val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull() ?: return brand.logo
     return if (logo.asset == null) brand.logos[logo.variant] ?: brand.logo else brand.logo
 }
 
-/** logo_present from the pixel comparison; not checked when the logo is turned or see-through, because the comparison would be wrong. */
+/**
+ * logo_present from the pixel comparison; not checked when the logo is turned or see-through, because the comparison
+ * would be wrong.
+ */
 private fun logoPresent(input: CheckInput, pixels: List<CheckResult>): List<CheckOutcome> {
     val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull()
         ?: return listOf(CheckOutcome("logo_present", Status.NOT_CHECKED, "There is no visible logo to compare; see required_content."))
@@ -132,19 +148,31 @@ private fun logoPresent(input: CheckInput, pixels: List<CheckResult>): List<Chec
         return listOf(
             CheckOutcome(
                 "logo_present", Status.NOT_CHECKED,
-                "The logo is turned or see-through, so its pixels are not compared with the brand's logo: a person should look.", logo.id,
-            ),
+                "The logo is turned or see-through, so its pixels are not compared with the brand's logo: a person should look.", logo.id
+            )
         )
     }
     val result = pixels.single { it.name == "logo_present" }
-    return listOf(result.toOutcome(Status.BLOCKING, "something covers or alters the logo: move the copy away from it or restore it.", logo.id))
+    return listOf(
+        result.toOutcome(
+            Status.BLOCKING,
+            "something covers or alters the logo: move the copy away from it or restore it.",
+            logo.id
+        )
+    )
 }
 
 private fun machineTranslation(input: CheckInput, facts: CreativeFacts): List<CheckOutcome> {
-    // The studio marks the words a model wrote until a person confirms or edits them, and names those layers in [CreativeFacts.machineTranslated].
-    // Without one this reports nothing: a PASS here would claim a check that cannot fail.
+    // The studio marks the words a model wrote until a person confirms or edits them, and names those layers in
+    // [CreativeFacts.machineTranslated]. Without one this reports nothing: a PASS here would claim a check that cannot
+    // fail.
     return input.shown.filter { it.id in facts.machineTranslated }.map {
-        CheckOutcome("machine_translated", Status.INFO, "${label(it)} was machine-translated: have someone who reads the language check it.", it.id)
+        CheckOutcome(
+            "machine_translated",
+            Status.INFO,
+            "${label(it)} was machine-translated: have someone who reads the language check it.",
+            it.id
+        )
     }
 }
 
@@ -156,15 +184,15 @@ private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<Chec
                 add(
                     CheckOutcome(
                         "product_fidelity", Status.NOT_CHECKED,
-                        "${label(layer)} was generated from a reference photo, and nothing compares the pack with the photo: a person must look.", layer.id,
-                    ),
+                        "${label(layer)} was generated from a reference photo, and nothing compares the pack with the photo: a person must look.", layer.id
+                    )
                 )
             }
             add(
                 CheckOutcome(
                     "generated_lettering", Status.NOT_CHECKED,
-                    "${label(layer)} is a generated picture: lettering inside it is not checked, so look for stray or misspelled words.", layer.id,
-                ),
+                    "${label(layer)} is a generated picture: lettering inside it is not checked, so look for stray or misspelled words.", layer.id
+                )
             )
         }
     }

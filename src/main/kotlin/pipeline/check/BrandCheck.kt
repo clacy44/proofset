@@ -16,33 +16,38 @@ private const val LOGO_MAX_DIFFERENCE = 12.0
 private const val COLOR_TOLERANCE = 24
 private const val ACCENT_MIN_PERCENT = 0.02
 
-/** One brand check on one creative: its name, whether it passed, and in words what is true (on a failure, the measured value against the limit). */
+/**
+ * One brand check on one creative: its name, whether it passed, and in words what is true (on a failure, the measured
+ * value against the limit).
+ */
 @Serializable
 data class CheckResult(
     val name: String,
     val passed: Boolean,
     val detail: String,
     val measured: String? = null,
-    val limit: String? = null,
+    val limit: String? = null
 )
 
 /**
- * Runs the two pixel checks on a finished creative: the logo is where the document drew it and unchanged, and the brand's accent
- * colour appears in the picture. [logoBox] is the logo's drawn rectangle in the image (a Rectangle is accepted; the renderer's own
- * metrics are fractional, and the check wants them as they are), or null when the document has no logo to look at. [logo] is the picture of the logo
- * variant the document draws, which is the brand's primary logo unless the layout used another. [ground] is the same document drawn without
- * the logo, at the scale of [image]: the logo is expected over what it is really drawn on, so a plate or a panel behind a soft edge does not
- * count as a difference; null expects the logo alone, as before. [Review] maps the results to outcomes; the contrast check is per layer and lives in DocumentChecks.kt.
+ * Runs the two pixel checks on a finished creative: the logo is where the document drew it and unchanged, and the
+ * brand's accent colour appears in the picture. [logoBox] is the logo's drawn rectangle in the image (a Rectangle is
+ * accepted; the renderer's own metrics are fractional, and the check wants them as they are), or null when the document
+ * has no logo to look at. [logo] is the picture of the logo variant the document draws, which is the brand's primary
+ * logo unless the layout used another. [ground] is the same document drawn without the logo, at the scale of [image]:
+ * the logo is expected over what it is really drawn on, so a plate or a panel behind a soft edge does not count as a
+ * difference; null expects the logo alone, as before. [Review] maps the results to outcomes; the contrast check is per
+ * layer and lives in DocumentChecks.kt.
  */
 fun brandChecks(
     image: BufferedImage,
     logoBox: Rectangle2D?,
     brand: BrandKit,
     logo: BufferedImage = brand.logo,
-    ground: BufferedImage? = null,
+    ground: BufferedImage? = null
 ): List<CheckResult> = listOf(
     logoPresent(image, logoBox, logo, ground),
-    brandColorUsed(image, brand),
+    brandColorUsed(image, brand)
 )
 
 private fun logoPresent(
@@ -51,9 +56,14 @@ private fun logoPresent(
     logo: BufferedImage,
     ground: BufferedImage?
 ): CheckResult {
-    if (box == null || box.width <= 0.0 || box.height <= 0.0) return CheckResult("logo_present", false, "the creative has no logo to compare")
-    // The brand's logo drawn the way the renderer draws a logo layer, into a patch that covers the box to whole pixels. Scaling it to
-    // whole pixels instead would sample differently from the picture, and a small, sharp logo would fail by that alone.
+    if (box == null || box.width <= 0.0 || box.height <= 0.0) return CheckResult(
+        "logo_present",
+        false,
+        "the creative has no logo to compare"
+    )
+    // The brand's logo drawn the way the renderer draws a logo layer, into a patch that covers the box to whole pixels.
+    // Scaling it to whole pixels instead would sample differently from the picture, and a small, sharp logo would fail
+    // by that alone.
     val x0 = floor(box.x).toInt()
     val y0 = floor(box.y).toInt()
     val width = ceil(box.maxX).toInt() - x0
@@ -82,15 +92,16 @@ private fun logoPresent(
     return CheckResult(
         "logo_present",
         matches,
-        // A pass says what is true in plain words; the measured sentence is kept for a failure, and the numbers stay in measured and limit.
+        // A pass says what is true in plain words; the measured sentence is kept for a failure, and the numbers stay in
+        // measured and limit.
         if (matches) "the logo matches the brand kit" else "logo differs by ${mean.format(1)} per colour channel (allows ${LOGO_MAX_DIFFERENCE.format(1)})",
-        measured = mean.format(1), limit = LOGO_MAX_DIFFERENCE.format(1),
+        measured = mean.format(1), limit = LOGO_MAX_DIFFERENCE.format(1)
     )
 }
 
 /**
- * A [width] x [height] patch with [logo] drawn into [box] the way the renderer draws a logo layer, over the pixels of [ground] that start
- * at ([x0], [y0]) when there is a ground, else on nothing.
+ * A [width] x [height] patch with [logo] drawn into [box] the way the renderer draws a logo layer, over the pixels of
+ * [ground] that start at ([x0], [y0]) when there is a ground, else on nothing.
  */
 private fun logoPatch(
     width: Int,
@@ -130,7 +141,7 @@ private fun brandColorUsed(image: BufferedImage, brand: BrandKit): CheckResult {
         used,
         // Two decimals here: the limit is 0.02, which one decimal would print as 0.0.
         if (used) "the brand's accent colour is used" else "accent colour covers ${percent.format(2)} percent of the image (needs ${ACCENT_MIN_PERCENT.format(2)})",
-        measured = percent.format(2), limit = ACCENT_MIN_PERCENT.format(2),
+        measured = percent.format(2), limit = ACCENT_MIN_PERCENT.format(2)
     )
 }
 

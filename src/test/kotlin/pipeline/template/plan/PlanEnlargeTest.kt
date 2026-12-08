@@ -23,23 +23,51 @@ private const val STRIP = "src/test/resources/layout-plans/owner-run-product-cut
 
 private fun Area.holds(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
 
-/** A plan whose only fault is a product drawn under the size floor is given larger windows by the studio; any other plan is left as it is. */
+/**
+ * A plan whose only fault is a product drawn under the size floor is given larger windows by the studio; any other plan
+ * is left as it is.
+ */
 class PlanEnlargeTest {
-    private val pictures = listOf(LabelledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile()))))
+    private val pictures = listOf(
+        LabelledFacts("product 1", "hero/hot-cake-mix", measurePicture(ImageIO.read(Path.of(PACK_SHOT_FILE).toFile())))
+    )
     private val copy = proofCampaignOf(migasol).copy.getValue("en")
     private val formats = builtInFormats()
 
     private fun accepted(plan: LayoutPlan): AcceptedPlan = AcceptedPlan(plan, compiled(plan))
 
-    private fun fitted(plan: LayoutPlan): AcceptedPlan = fitPlan(accepted(plan), formats, copy, migasol.tokens, exampleFonts, pictures).accepted
+    private fun fitted(plan: LayoutPlan): AcceptedPlan = fitPlan(
+        accepted(plan),
+        formats,
+        copy,
+        migasol.tokens,
+        exampleFonts,
+        pictures
+    ).accepted
 
-    private fun findings(of: AcceptedPlan) = pictureFindings(of.template, formats, copy, migasol.tokens, exampleFonts, pictures)
+    private fun findings(of: AcceptedPlan) = pictureFindings(
+        of.template,
+        formats,
+        copy,
+        migasol.tokens,
+        exampleFonts,
+        pictures
+    )
 
-    private fun enlarged(plan: LayoutPlan): EnlargedPlan? = enlargeToSizeFloor(fitted(plan), formats, copy, migasol.tokens, exampleFonts, pictures)
+    private fun enlarged(plan: LayoutPlan): EnlargedPlan? = enlargeToSizeFloor(
+        fitted(plan),
+        formats,
+        copy,
+        migasol.tokens,
+        exampleFonts,
+        pictures
+    )
 
     /**
-     * The studio's worked arch plan with the window of its tall layout drawn one cell in on every side, which leaves the product under the floor and the room around the window free. Applied twice to the
-     * tall layout (see [roomy]): the half-page, the tall shape alone since the story is laid out as a square (StoryFrame.kt), still draws the product above the floor after one cell.
+     * The studio's worked arch plan with the window of its tall layout drawn one cell in on every side, which leaves
+     * the product under the floor and the room around the window free. Applied twice to the tall layout (see [roomy]):
+     * the half-page, the tall shape alone since the story is laid out as a square (StoryFrame.kt), still draws the
+     * product above the floor after one cell.
      */
     private fun shrunk(plan: LayoutPlan, shape: AspectClass): LayoutPlan = plan.withShape(shape) { layout ->
         val picture = checkNotNull(layout.picture)
@@ -50,29 +78,45 @@ class PlanEnlargeTest {
 
     private val roomy: LayoutPlan by lazy { shrunk(shrunk(worked, AspectClass.TALL), AspectClass.TALL) }
 
-    /** The worked plan with the window of its portrait layout drawn one cell in and that of its tall layout (the half-page) at 3 by 2 cells: both draw the product under the floor, and the plan still passes the written rules. */
+    /**
+     * The worked plan with the window of its portrait layout drawn one cell in and that of its tall layout (the
+     * half-page) at 3 by 2 cells: both draw the product under the floor, and the plan still passes the written rules.
+     */
     private val twoShapes: LayoutPlan by lazy {
         shrunk(worked, AspectClass.PORTRAIT).withShape(AspectClass.TALL) { layout -> layout.copy(picture = checkNotNull(layout.picture).copy(area = Area(5, 9, 3, 2))) }
     }
 
     @Test
     fun `the arch answer of the live batch is no longer refused for the size floor in the tall shape, which is the half-page alone since the story is laid out as a square`() {
-        // It was refused there when the story was a tall size (the product drawn at 14.8% of the artboard at 1080 by 1920); the half-page draws it above the floor of 20.
+        // It was refused there when the story was a tall size (the product drawn at 14.8% of the artboard at 1080 by
+        // 1920); the half-page draws it above the floor of 20.
         assertEquals(emptyList(), findings(fitted(readPlan(LIVE_ARCH))).map { it.kind to it.shape }.distinct())
     }
 
     @Test
     fun `a plan whose only fault is the size floor in one shape gets a larger window there, and no other shape changes`() {
         val before = fitted(roomy)
-        assertEquals(listOf(Kind.SIZE to AspectClass.TALL), findings(before).map { it.kind to it.shape }.distinct(), "the plan is refused for the size floor alone")
+        assertEquals(
+            listOf(Kind.SIZE to AspectClass.TALL),
+            findings(before).map { it.kind to it.shape }.distinct(),
+            "the plan is refused for the size floor alone"
+        )
         val made = assertNotNull(enlargeToSizeFloor(before, formats, copy, migasol.tokens, exampleFonts, pictures))
         val growth = made.growth.single()
         assertEquals(AspectClass.TALL, growth.shape)
         assertTrue(growth.cellsAfter > growth.cellsBefore, growth.toString())
         assertEquals(before.plan.layouts.tall.picture!!.area, growth.before)
         assertEquals(growth.after, made.accepted.plan.layouts.tall.picture!!.area)
-        for (shape in planShapes - AspectClass.TALL) assertEquals(before.plan.layouts[shape], made.accepted.plan.layouts[shape], "the ${shape.word} layout is as it was")
-        assertEquals(before.plan.layouts.tall.copy(picture = null), made.accepted.plan.layouts.tall.copy(picture = null), "only the window of the tall layout changed")
+        for (shape in planShapes - AspectClass.TALL) assertEquals(
+            before.plan.layouts[shape],
+            made.accepted.plan.layouts[shape],
+            "the ${shape.word} layout is as it was"
+        )
+        assertEquals(
+            before.plan.layouts.tall.copy(picture = null),
+            made.accepted.plan.layouts.tall.copy(picture = null),
+            "only the window of the tall layout changed"
+        )
     }
 
     @Test
@@ -80,7 +124,10 @@ class PlanEnlargeTest {
         val made = assertNotNull(enlarged(roomy))
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence }, "no picture rule finds a fault in it")
-        assertEquals(emptyList(), pictureProblems(made.accepted.template, formats, copy, migasol.tokens, exampleFonts, pictures))
+        assertEquals(
+            emptyList(),
+            pictureProblems(made.accepted.template, formats, copy, migasol.tokens, exampleFonts, pictures)
+        )
     }
 
     @Test
@@ -107,9 +154,19 @@ class PlanEnlargeTest {
             for (g in made.growth) {
                 val layout = made.accepted.plan.layouts[g.shape]!!
                 val others = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
-                assertTrue(others.none { g.after.shares(it) }, "$name, ${g.shape.word}: the larger window ${g.after} shares a cell with one of $others")
-                assertTrue(g.after.holds(g.before), "$name, ${g.shape.word}: the larger window ${g.after} holds the window it had, ${g.before}")
-                assertEquals(g.after, layout.picture!!.area, "$name, ${g.shape.word}: the plan that comes back has the larger window")
+                assertTrue(
+                    others.none { g.after.shares(it) },
+                    "$name, ${g.shape.word}: the larger window ${g.after} shares a cell with one of $others"
+                )
+                assertTrue(
+                    g.after.holds(g.before),
+                    "$name, ${g.shape.word}: the larger window ${g.after} holds the window it had, ${g.before}"
+                )
+                assertEquals(
+                    g.after,
+                    layout.picture!!.area,
+                    "$name, ${g.shape.word}: the plan that comes back has the larger window"
+                )
             }
         }
     }
@@ -117,7 +174,10 @@ class PlanEnlargeTest {
     @Test
     fun `a plan under the floor in a shape whose window has no free room is not enlarged, though the floor is its only fault`() {
         val orbit = shrunk(readPlan(WORKED_ORBIT), AspectClass.PORTRAIT)
-        assertEquals(listOf(Kind.SIZE to AspectClass.PORTRAIT), findings(fitted(orbit)).map { it.kind to it.shape }.distinct())
+        assertEquals(
+            listOf(Kind.SIZE to AspectClass.PORTRAIT),
+            findings(fitted(orbit)).map { it.kind to it.shape }.distinct()
+        )
         assertNull(enlarged(orbit))
     }
 
@@ -129,12 +189,17 @@ class PlanEnlargeTest {
     @Test
     fun `a plan that has another fault as well, or a different one, is not enlarged`() {
         assertNull(enlarged(readPlan(LIVE_DIAGONAL)), "panels over the product")
-        // The tall window is only too small, but the portrait window is a strip of two cells that cuts the product: the size floor is not the only fault, so nothing is enlarged.
+        // The tall window is only too small, but the portrait window is a strip of two cells that cuts the product: the
+        // size floor is not the only fault, so nothing is enlarged.
         val mixed = roomy.withShape(AspectClass.PORTRAIT) { it.copy(picture = it.picture!!.copy(area = Area(10, 6, 2, 6))) }
         assertEquals(setOf(Kind.SIZE, Kind.CUT), findings(fitted(mixed)).map { it.kind }.toSet())
         assertNull(enlarged(mixed), "the size floor and a cut product")
         val cutAndSmall = shrunk(readPlan(WORKED_DIAGONAL), AspectClass.TALL)
-        assertEquals(setOf(Kind.CUT, Kind.SIZE), findings(fitted(cutAndSmall)).map { it.kind }.toSet(), "the tall window is both cut and small")
+        assertEquals(
+            setOf(Kind.CUT, Kind.SIZE),
+            findings(fitted(cutAndSmall)).map { it.kind }.toSet(),
+            "the tall window is both cut and small"
+        )
         assertNull(enlarged(cutAndSmall))
         assertNull(enlarged(readPlan(STRIP)), "the product cut to a strip")
     }

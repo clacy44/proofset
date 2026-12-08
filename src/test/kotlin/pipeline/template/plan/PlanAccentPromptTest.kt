@@ -16,7 +16,7 @@ class PlanAccentPromptTest {
         brandName = "MigaSol", voice = "Warm and plain", tokens = migasol.tokens, message = "Make mornings golden", cta = "Find a store", eyebrow = "New in Mexico",
         legalRequired = true, products = listOf(PlanProduct("Hot Cake Mix", "Classic pancake mix")), audience = "Families", region = "Mexico",
         languages = listOf("en", "es-MX"), formats = builtInFormats(), concept = if (revises == null) concepts[0] else null, revises = revises,
-        number = 1, of = 3, example = if (revises == null) compactPlanText(workedPlanFor(concepts[0])!!) else null, exampleKind = workedExampleFor(concepts[0])!!.kind,
+        number = 1, of = 3, example = if (revises == null) compactPlanText(workedPlanFor(concepts[0])!!) else null, exampleKind = workedExampleFor(concepts[0])!!.kind
     )
 
     private val standing = "headlineAccent: one of \"none\", \"firstLine\", \"lastLine\". It sets one line of the headline in the brand's accent colour, " +
@@ -44,13 +44,18 @@ class PlanAccentPromptTest {
         val words = serializer<HeadlineAccent>().descriptor.let { d -> (0 until d.elementsCount).map { d.getElementName(it) } }
         assertEquals(listOf("none", "firstLine", "lastLine"), words)
         assertTrue(words.all { "\"" + it + "\"" in standing })
-        assertTrue("in the brand's accent colour, or in its secondary colour where the accent does not stand out" in standing)
+        assertTrue(
+            "in the brand's accent colour, or in its secondary colour where the accent does not stand out" in standing
+        )
     }
 
     @Test
     fun `the composition guidance names the device before its last line, which stays the one about panels`() {
         val lines = planSystemPrompt().lines()
-        assertEquals("- Use three to six panels, one or two of them marks for texture; each one must earn its place.", lines.last())
+        assertEquals(
+            "- Use three to six panels, one or two of them marks for texture; each one must earn its place.",
+            lines.last()
+        )
         assertEquals(composition, lines[lines.lastIndex - 1])
     }
 
@@ -59,7 +64,10 @@ class PlanAccentPromptTest {
         for (family in listOf("diagonal", "orbit", "arch", "fullbleed")) {
             assertFalse("headlineAccent" in compactPlanText(builtInPlan(family)!!), family)
         }
-        assertEquals(workedPlanFor(concepts[0])!!.headlineAccent != HeadlineAccent.NONE, "headlineAccent" in planUserPrompt(brief()))
+        assertEquals(
+            workedPlanFor(concepts[0])!!.headlineAccent != HeadlineAccent.NONE,
+            "headlineAccent" in planUserPrompt(brief())
+        )
     }
 
     @Test

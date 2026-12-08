@@ -22,9 +22,17 @@ class BrandTest {
     lateinit var dir: Path
 
     private fun writeKit(brand: Brand): Path {
-        Files.copy(Path.of("examples/larkwell/logo.png"), dir.resolve("logo.png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        Files.copy(
+            Path.of("examples/larkwell/logo.png"),
+            dir.resolve("logo.png"),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
         Files.createDirectories(dir.resolve("fonts"))
-        Files.copy(Path.of("examples/fonts/Inter-SemiBold.ttf"), dir.resolve("fonts/Inter-SemiBold.ttf"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        Files.copy(
+            Path.of("examples/fonts/Inter-SemiBold.ttf"),
+            dir.resolve("fonts/Inter-SemiBold.ttf"),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
         return dir.resolve("brand.json").also { Files.writeString(it, Json.encodeToString(brand)) }
     }
 
@@ -43,10 +51,16 @@ class BrandTest {
         Files.writeString(file, "not json")
         assertEquals("Larkwell", loadBrandKit(text, dir).brand.name)
         writeKit(goodBrand.copy(accentColor = "orange"))
-        assertEquals(problemsOf(file), assertFailsWith<InvalidInputException> { loadBrandKit(Files.readString(file), dir) }.problems)
+        assertEquals(
+            problemsOf(file),
+            assertFailsWith<InvalidInputException> { loadBrandKit(Files.readString(file), dir) }.problems
+        )
         assertTrue(assertFailsWith<InvalidInputException> { loadBrandKit("{", dir) }.problems.single().isNotBlank())
         // Nothing is written beside brand.json to load it.
-        assertEquals(listOf("brand.json", "fonts", "logo.png"), Files.list(dir).use { s -> s.map { it.fileName.toString() }.sorted().toList() })
+        assertEquals(
+            listOf("brand.json", "fonts", "logo.png"),
+            Files.list(dir).use { s -> s.map { it.fileName.toString() }.sorted().toList() }
+        )
     }
 
     @Test
@@ -80,7 +94,7 @@ class BrandTest {
         val problem = problemsOf(writeKit(goodBrand.copy(promptTemplate = "A {mood} photo of {product}"))).single()
         assertEquals(
             "promptTemplate uses {mood}, but only {product}, {description}, {style}, {audience} and {region} are known",
-            problem,
+            problem
         )
     }
 
@@ -88,7 +102,7 @@ class BrandTest {
     fun `a blank template is rejected`() {
         assertEquals(
             "promptTemplate must not be blank",
-            problemsOf(writeKit(goodBrand.copy(promptTemplate = "  "))).single(),
+            problemsOf(writeKit(goodBrand.copy(promptTemplate = "  "))).single()
         )
     }
 
@@ -169,7 +183,11 @@ class BrandTest {
 
     @Test
     fun `a blank prohibited word is rejected`() {
-        assertTrue(problemsOf(writeKit(goodBrand.copy(prohibitedWords = listOf("free", " ")))).single().startsWith("prohibitedWords"))
+        assertTrue(
+            problemsOf(writeKit(goodBrand.copy(prohibitedWords = listOf("free", " "))))
+                .single()
+                .startsWith("prohibitedWords")
+        )
     }
 
     @Test
@@ -184,7 +202,10 @@ class BrandTest {
         assertEquals(BrandColors("#49271A", "#B15219", "#FDF2E2", "#49271A", "#49271A"), migasol.colors)
         assertEquals(Typography(FontRef("Outfit", 800), FontRef("Outfit", 500)), migasol.typography)
         assertEquals("arch", migasol.template)
-        assertEquals(AdCopy("Encuentra tu tienda", "MigaSol es una marca ficticia creada para esta demostración."), migasol.adCopy["es-MX"])
+        assertEquals(
+            AdCopy("Encuentra tu tienda", "MigaSol es una marca ficticia creada para esta demostración."),
+            migasol.adCopy["es-MX"]
+        )
         val larkwell = loadBrandKit(exampleBrand).brand
         assertEquals(BrandColors("#0C3B49", "#1F6F78", "#F3EFE7", "#0C3B49", "#0C3B49"), larkwell.colors)
         assertEquals("diagonal", larkwell.template)
@@ -207,8 +228,11 @@ class BrandTest {
     fun `a palette colour that is not #RRGGBB is rejected naming it`() {
         val colors = BrandColors("#5A2A12", "orange", "#FBF1DE", "#3B1A0A", "#3B1A0AFF")
         assertEquals(
-            listOf("colors.secondary must be #RRGGBB, but is \"orange\"", "colors.onAccent must be #RRGGBB, but is \"#3B1A0AFF\""),
-            problemsOf(writeKit(goodBrand.copy(colors = colors))),
+            listOf(
+                "colors.secondary must be #RRGGBB, but is \"orange\"",
+                "colors.onAccent must be #RRGGBB, but is \"#3B1A0AFF\""
+            ),
+            problemsOf(writeKit(goodBrand.copy(colors = colors)))
         )
     }
 
@@ -225,14 +249,24 @@ class BrandTest {
     @Test
     fun `a logo variant name that is not a variant is rejected`() {
         val problem = problemsOf(writeKit(goodBrand.copy(logos = mapOf("primary" to "logo.png")))).single()
-        assertTrue(problem.startsWith("logos[\"primary\"] is not a logo variant; use secondary, mark, light, dark"), problem)
+        assertTrue(
+            problem.startsWith("logos[\"primary\"] is not a logo variant; use secondary, mark, light, dark"),
+            problem
+        )
     }
 
     @Test
     fun `a blank call to action or legal line is rejected, and a missing one is not`() {
-        val blank = goodBrand.copy(adCopy = mapOf("en" to AdCopy("  ", "Larkwell is fictional."), "es-MX" to AdCopy(null, "")))
-        assertEquals(listOf("adCopy[en].cta must not be blank", "adCopy[es-MX].legal must not be blank"), problemsOf(writeKit(blank)))
-        val partial = goodBrand.copy(adCopy = mapOf("en" to AdCopy(cta = "Shop now"), "es-MX" to AdCopy(legal = "Ficticia.")))
+        val blank = goodBrand.copy(
+            adCopy = mapOf("en" to AdCopy("  ", "Larkwell is fictional."), "es-MX" to AdCopy(null, ""))
+        )
+        assertEquals(
+            listOf("adCopy[en].cta must not be blank", "adCopy[es-MX].legal must not be blank"),
+            problemsOf(writeKit(blank))
+        )
+        val partial = goodBrand.copy(
+            adCopy = mapOf("en" to AdCopy(cta = "Shop now"), "es-MX" to AdCopy(legal = "Ficticia."))
+        )
         assertEquals(partial.adCopy, loadBrandKit(writeKit(partial)).brand.adCopy)
     }
 
@@ -291,6 +325,9 @@ class BrandTest {
 
     @Test
     fun `a formats list of all repeated loads, as all alone does`() {
-        assertEquals(listOf("all", "all"), loadBrandKit(writeKit(goodBrand.copy(formats = listOf("all", "all")))).brand.formats)
+        assertEquals(
+            listOf("all", "all"),
+            loadBrandKit(writeKit(goodBrand.copy(formats = listOf("all", "all")))).brand.formats
+        )
     }
 }

@@ -36,7 +36,10 @@ import kotlinx.serialization.json.JsonPrimitive
 /** The longest a translating call may take, from the first request to the last retry. */
 val TRANSLATE_CALL_TIMEOUT: Duration = 60.seconds
 
-/** The thinking level of a translating call: the words are a handful of short lines, and the model is told what to adapt. */
+/**
+ * The thinking level of a translating call: the words are a handful of short lines, and the model is told what to
+ * adapt.
+ */
 const val TRANSLATE_THINKING = "low"
 
 /** The most tokens one answer may use, the model's thinking counted; the answer itself is a few hundred characters. */
@@ -53,10 +56,16 @@ private const val MAX_BRIEF_TEXT = 600
 internal fun languageNameOf(tag: String): String =
     Locale.forLanguageTag(tag).getDisplayName(Locale.ENGLISH).takeIf { it.isNotBlank() && !it.equals(tag, ignoreCase = true) } ?: tag
 
-/** [text] on one line (each run of white space is one space), trimmed and cut to [MAX_BRIEF_TEXT] characters, so that it cannot add a line to the request. */
+/**
+ * [text] on one line (each run of white space is one space), trimmed and cut to [MAX_BRIEF_TEXT] characters, so that it
+ * cannot add a line to the request.
+ */
 private fun oneLine(text: String): String = text.onOneLine().take(MAX_BRIEF_TEXT).dropLastWhile { it.isHighSurrogate() }
 
-/** A text as a JSON string, quotes included, so that the words of a brief are shown to the model as data and cannot end the line they are on. */
+/**
+ * A text as a JSON string, quotes included, so that the words of a brief are shown to the model as data and cannot end
+ * the line they are on.
+ */
 private fun quoted(text: String): String = JsonPrimitive(text).toString()
 
 /** How a field is described to the model: its name, its limit and, for the badge, its lines. */
@@ -69,8 +78,9 @@ private fun shown(field: CopyField, lines: List<String>): String =
     if (field.lines == 1) quoted(oneLine(lines.joinToString(" "))) else JsonArray(lines.map { JsonPrimitive(oneLine(it)) }).toString()
 
 /**
- * What the model is asked for [request]: the words to adapt, for whom, in which tone, which names stay and which words never appear, and the shape of the
- * answer. The model is told to write as a native copywriter of the market would and not word for word. Every text of the brief is cut to one line.
+ * What the model is asked for [request]: the words to adapt, for whom, in which tone, which names stay and which words
+ * never appear, and the shape of the answer. The model is told to write as a native copywriter of the market would and
+ * not word for word. Every text of the brief is cut to one line.
  */
 fun translatePrompt(request: TranslationRequest): String {
     val target = languageNameOf(request.targetLocale)
@@ -82,7 +92,7 @@ fun translatePrompt(request: TranslationRequest): String {
         add(if (request.tone.isBlank()) "The brand has set no tone of voice." else "The brand's tone of voice: ${quoted(oneLine(request.tone))}.")
         add(
             "Adapt the words so that they read as if they were first written for that market, in its own idiom. Keep what they mean and what they promise, " +
-                "but do not translate them word for word.",
+                "but do not translate them word for word."
         )
         if (request.namesToKeep.isNotEmpty()) {
             add("Keep these brand and product names exactly as they are written here: " + request.namesToKeep.joinToString(", ") { quoted(oneLine(it)) } + ".")
@@ -95,26 +105,38 @@ fun translatePrompt(request: TranslationRequest): String {
         add(
             "Answer with one JSON object whose keys are exactly these fields: ${asked.joinToString(", ") { it.key }}. " +
                 "Each value is a string with no line break, and the badge is a list of strings. Keep to each limit; a line that is too long is thrown away. " +
-                "If you will not write these words, answer {\"refusal\": \"one short sentence that says why\"} and nothing else.",
+                "If you will not write these words, answer {\"refusal\": \"one short sentence that says why\"} and nothing else."
         )
     }.joinToString("\n")
 }
 
-/** The request body of one translating call: [translatePrompt] under [TRANSLATE_SYSTEM], nothing kept on the provider's side, JSON as the answer's type. */
+/**
+ * The request body of one translating call: [translatePrompt] under [TRANSLATE_SYSTEM], nothing kept on the provider's
+ * side, JSON as the answer's type.
+ */
 internal fun geminiTranslateRequestBody(model: String, request: TranslationRequest): String =
-    geminiTextRequest(model, TRANSLATE_SYSTEM, translatePrompt(request), emptyList(), TRANSLATE_THINKING, TRANSLATE_MAX_OUTPUT_TOKENS).toJson()
+    geminiTextRequest(
+        model,
+        TRANSLATE_SYSTEM,
+        translatePrompt(request),
+        emptyList(),
+        TRANSLATE_THINKING,
+        TRANSLATE_MAX_OUTPUT_TOKENS
+    ).toJson()
 
 /**
- * Writes a campaign's words in another language with the Gemini Interactions API; [send] is the transport ([geminiTranslator] wires the real one, tests script
- * it). A request is sent and timed out as the locator's and the looker's are ([sendTextRequest], [timeout]). The time of a call is read from [clock], and the
- * token counts are the reply's own ([GeminiOutcome]). No schema is sent: the shape of the answer is asked for in words and read strictly ([readTranslation]).
+ * Writes a campaign's words in another language with the Gemini Interactions API; [send] is the transport
+ * ([geminiTranslator] wires the real one, tests script it). A request is sent and timed out as the locator's and the
+ * looker's are ([sendTextRequest], [timeout]). The time of a call is read from [clock], and the token counts are the
+ * reply's own ([GeminiOutcome]). No schema is sent: the shape of the answer is asked for in words and read strictly
+ * ([readTranslation]).
  */
 class GeminiTranslator(
     override val model: String = DEFAULT_GEMINI_LAYOUT_MODEL,
     private val retryWait: Duration = DEFAULT_RETRY_WAIT,
     private val timeout: Duration = TRANSLATE_CALL_TIMEOUT,
     private val clock: TimeSource = TimeSource.Monotonic,
-    private val send: Send,
+    private val send: Send
 ) : Translator {
     override val id = "gemini"
 
@@ -135,11 +157,14 @@ class GeminiTranslator(
             answer = { text, facts -> read(text, request, elapsed, facts) },
             unusable = { sentence, facts -> TranslationUnusable(sentence, elapsed, facts) },
             failed = { sentence, facts -> TranslationFailed(sentence, elapsed, facts) },
-            rateLimited = { TranslationRateLimited(elapsed) },
+            rateLimited = { TranslationRateLimited(elapsed) }
         )
     }
 
-    /** The answer's text as a result: the fields that passed their checks, a refusal, or an answer that is not in the shape asked for. */
+    /**
+     * The answer's text as a result: the fields that passed their checks, a refusal, or an answer that is not in the
+     * shape asked for.
+     */
     private fun read(
         text: String,
         request: TranslationRequest,
@@ -153,5 +178,11 @@ class GeminiTranslator(
         }
 }
 
-/** Builds the translator for the real service ([url] is the service's, and another only in a test); the [apiKey] only ever travels in a request header. */
-fun geminiTranslator(apiKey: String, model: String, url: String = GEMINI_URL): GeminiTranslator = GeminiTranslator(model, send = geminiTextSend(apiKey, url))
+/**
+ * Builds the translator for the real service ([url] is the service's, and another only in a test); the [apiKey] only
+ * ever travels in a request header.
+ */
+fun geminiTranslator(apiKey: String, model: String, url: String = GEMINI_URL): GeminiTranslator = GeminiTranslator(
+    model,
+    send = geminiTextSend(apiKey, url)
+)

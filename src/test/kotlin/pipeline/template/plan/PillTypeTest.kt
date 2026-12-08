@@ -14,19 +14,28 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** A pill badge is a label like the button, so its type is never more than 1.25 times the button's, however large the area the plan gives it (LayoutEngine.kt, badgeType); a round badge is not held to it. */
+/**
+ * A pill badge is a label like the button, so its type is never more than 1.25 times the button's, however large the
+ * area the plan gives it (LayoutEngine.kt, badgeType); a round badge is not held to it.
+ */
 class PillTypeTest {
     private val brand = exampleBrands.first()
 
-    /** The flash-script landscape as it was laid out before the words column grew (words in rows 1 to 6, legal in the two bottom rows), with its badge area made large (6 columns by 2 rows) beside the button's small type and of the given style. */
+    /**
+     * The flash-script landscape as it was laid out before the words column grew (words in rows 1 to 6, legal in the
+     * two bottom rows), with its badge area made large (6 columns by 2 rows) beside the button's small type and of the
+     * given style.
+     */
     private fun template(style: BadgeStyle): Template {
         val plan = checkNotNull(systemPlan("flash-script")).let { p ->
             p.copy(
                 layouts = p.layouts.copy(
                     landscape = p.layouts.landscape.copy(
-                        text = p.layouts.landscape.text.copy(area = Area(0, 1, 6, 6)), legal = LegalBlock(Area(0, 10, 6, 2)), badge = Badge(Area(0, 8, 6, 2), style, FillRole.PRIMARY, 0),
-                    ),
-                ),
+                        text = p.layouts.landscape.text.copy(area = Area(0, 1, 6, 6)),
+                        legal = LegalBlock(Area(0, 10, 6, 2)),
+                        badge = Badge(Area(0, 8, 6, 2), style, FillRole.PRIMARY, 0)
+                    )
+                )
             )
         }
         return compiled(plan, "made-pill-type")
@@ -34,11 +43,22 @@ class PillTypeTest {
 
     private fun types(style: BadgeStyle, width: Int, height: Int): Pair<Double, Double> {
         val format = builtInFormats().first { it.width == width && it.height == height }
-        val built = assertIs<Built>(buildDocument(template(style), format, brand.content(brand.products.first(), "en"), brand.tokens, exampleFonts))
+        val built = assertIs<Built>(
+            buildDocument(
+                template(style),
+                format,
+                brand.content(brand.products.first(), "en"),
+                brand.tokens,
+                exampleFonts
+            )
+        )
         val context = brand.context("en")
         val badge = checkNotNull(built.document.layers.filterIsInstance<BadgeLayer>().singleOrNull()) { "no badge at $width x $height: ${built.document.origin?.dropped}" }
         val cta = checkNotNull(built.document.layers.filterIsInstance<CtaLayer>().singleOrNull()) { "no button at $width x $height" }
-        return Pair(checkNotNull(measureLayer(badge, context).text).fontSize, checkNotNull(measureLayer(cta, context).text).fontSize)
+        return Pair(
+            checkNotNull(measureLayer(badge, context).text).fontSize,
+            checkNotNull(measureLayer(cta, context).text).fontSize
+        )
     }
 
     @Test

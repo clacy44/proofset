@@ -39,7 +39,8 @@ class RendererTextTest {
     fun `B5 text metrics match the contract's geometry`() {
         val m = renderDocument(b5Document(), migasolContext()).metrics
         val headline = assertNotNull(m.getValue("headline").text)
-        // The contract's 81 px and four lines were an estimate ("the renderer's metrics are authoritative"): Outfit 800 shrinks inside the fit.
+        // The contract's 81 px and four lines were an estimate ("the renderer's metrics are authoritative"): Outfit 800
+        // shrinks inside the fit.
         assertTrue(headline.fontSize in 54.0..81.0, "fit size ${headline.fontSize}")
         assertTrue(headline.lines in 2..4)
         assertEquals(headline.lines * headline.fontSize * 0.98, headline.contentHeight, 0.01)
@@ -69,10 +70,16 @@ class RendererTextTest {
     fun `text fit shrinks inside the same box and a missing family is reported`() {
         val fit = TextFit(minSize = 10.0, maxSize = 80.0, maxLines = 2)
         val short = measureLayer(textLayer("t", "Hola", 0.0, 0.0, 400.0, 100.0, 80.0, fit = fit), ctx()).text!!
-        val long = measureLayer(textLayer("t", "Hola amigos de la casa grande", 0.0, 0.0, 400.0, 100.0, 80.0, fit = fit), ctx()).text!!
+        val long = measureLayer(
+            textLayer("t", "Hola amigos de la casa grande", 0.0, 0.0, 400.0, 100.0, 80.0, fit = fit),
+            ctx()
+        ).text!!
         assertEquals(80.0, short.fontSize)
         assertTrue(long.fontSize < 60.0 && long.lines <= 2 && !long.overflow, "${long.fontSize} ${long.lines}")
-        val impossible = measureLayer(textLayer("t", "Anticonstitucionalmente es larga", 0.0, 0.0, 100.0, 50.0, 80.0, fit = fit), ctx()).text!!
+        val impossible = measureLayer(
+            textLayer("t", "Anticonstitucionalmente es larga", 0.0, 0.0, 100.0, 50.0, 80.0, fit = fit),
+            ctx()
+        ).text!!
         assertEquals(10.0, impossible.fontSize)
         assertTrue(impossible.overflow)
         val fallback = measureLayer(textLayer("t", "Hola", 0.0, 0.0, 400.0, 100.0, 40.0, family = "Nope"), ctx()).text!!
@@ -85,21 +92,62 @@ class RendererTextTest {
     @Test
     fun `uppercase and letter spacing change the drawn width, align places lines`() {
         val base = measureLayer(textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0), ctx())
-        val upper = measureLayer(textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, transform = TextTransform.UPPERCASE), ctx())
-        val spaced = measureLayer(textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, letterSpacing = 0.2), ctx())
+        val upper = measureLayer(
+            textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, transform = TextTransform.UPPERCASE),
+            ctx()
+        )
+        val spaced = measureLayer(
+            textLayer("t", "hola mundo", 0.0, 0.0, 800.0, 100.0, 40.0, letterSpacing = 0.2),
+            ctx()
+        )
         assertTrue(upper.bounds.width > base.bounds.width)
         assertTrue(spaced.bounds.width > base.bounds.width + 9 * 8.0 - 1)
-        val right = measureLayer(textLayer("t", "hola", 0.0, 0.0, 800.0, 100.0, 40.0, align = io.github.clacy44.creative.pipeline.document.HAlign.RIGHT), ctx())
+        val right = measureLayer(
+            textLayer(
+                "t",
+                "hola",
+                0.0,
+                0.0,
+                800.0,
+                100.0,
+                40.0,
+                align = io.github.clacy44.creative.pipeline.document.HAlign.RIGHT
+            ),
+            ctx()
+        )
         assertEquals(800.0, right.bounds.x + right.bounds.width, 4.0)
-        val centred = measureLayer(textLayer("t", "hola", 0.0, 0.0, 800.0, 100.0, 40.0, align = io.github.clacy44.creative.pipeline.document.HAlign.CENTER), ctx())
+        val centred = measureLayer(
+            textLayer(
+                "t",
+                "hola",
+                0.0,
+                0.0,
+                800.0,
+                100.0,
+                40.0,
+                align = io.github.clacy44.creative.pipeline.document.HAlign.CENTER
+            ),
+            ctx()
+        )
         assertEquals(400.0, centred.bounds.x + centred.bounds.width / 2, 4.0)
     }
 
 
     @Test
     fun `a layer sprite lines up with the same layer in the document`() {
-        val layer = textLayer("t", "Sprite", 40.0, 30.0, 300.0, 80.0, 48.0, family = "Outfit", weight = 800, color = "#C0392B",
-            shadow = Shadow("#000000", 4.0, 4.0, 6.0, 0.5))
+        val layer = textLayer(
+            "t",
+            "Sprite",
+            40.0,
+            30.0,
+            300.0,
+            80.0,
+            48.0,
+            family = "Outfit",
+            weight = 800,
+            color = "#C0392B",
+            shadow = Shadow("#000000", 4.0, 4.0, 6.0, 0.5)
+        )
         val full = renderDocument(doc(400, 140, layer), ctx())
         val sprite = assertNotNull(renderLayer(layer, ctx(), 1.0))
         val s = sprite.metrics.sprite
@@ -110,7 +158,10 @@ class RendererTextTest {
         }
         assertTrue(worst <= 2, "sprite and document agree, worst alpha difference $worst")
         val bounds = sprite.metrics.bounds
-        assertTrue(s.x + s.width >= bounds.x + bounds.width + 4 && s.y + s.height >= bounds.y + bounds.height + 4, "the sprite also covers the shadow")
+        assertTrue(
+            s.x + s.width >= bounds.x + bounds.width + 4 && s.y + s.height >= bounds.y + bounds.height + 4,
+            "the sprite also covers the shadow"
+        )
     }
 
 
@@ -135,8 +186,16 @@ class RendererTextTest {
 
     @Test
     fun `a derived palette follows D2 when brand_json gives no colours`() {
-        val kit = io.github.clacy44.creative.pipeline.model.loadBrandKit(java.nio.file.Path.of("examples/larkwell/brand.json"))
-        val plain = io.github.clacy44.creative.pipeline.model.BrandKit(kit.brand.copy(colors = null, typography = null), kit.logo, kit.font, kit.textColor, kit.accentColor)
+        val kit = io.github.clacy44.creative.pipeline.model.loadBrandKit(
+            java.nio.file.Path.of("examples/larkwell/brand.json")
+        )
+        val plain = io.github.clacy44.creative.pipeline.model.BrandKit(
+            kit.brand.copy(colors = null, typography = null),
+            kit.logo,
+            kit.font,
+            kit.textColor,
+            kit.accentColor
+        )
         val tokens = brandTokens(plain)
         assertEquals(plain.accentColor, tokens.colors.getValue("accent"))
         assertEquals(plain.textColor, tokens.colors.getValue("onPrimary"))
@@ -151,7 +210,19 @@ class RendererTextTest {
 
     @Test
     fun `the CTA draws its label and fills its pill, and measure matches render`() {
-        val cta = ctaLayer("c", "Shop", 20.0, 20.0, 200.0, 60.0, 24.0, solid("#C0392B"), "#FFFFFF", 30.0, icon = CtaIcon.ARROW)
+        val cta = ctaLayer(
+            "c",
+            "Shop",
+            20.0,
+            20.0,
+            200.0,
+            60.0,
+            24.0,
+            solid("#C0392B"),
+            "#FFFFFF",
+            30.0,
+            icon = CtaIcon.ARROW
+        )
         val rendered = renderDocument(doc(240, 100, cta), ctx())
         assertEquals(Color(0xC0, 0x39, 0x2B), rendered.image.rgbAt(30, 50).let { Color(it.red, it.green, it.blue) })
         assertEquals(0, rendered.image.alphaAt(21, 21), "the pill corner is rounded")
@@ -164,7 +235,18 @@ class RendererTextTest {
     @Test
     fun `a shadow darkens pixels beside the layer and is part of the sprite`() {
         val layer = shapeLayer("s", ShapeKind.RECT, 20.0, 20.0, 60.0, 60.0, solid("#FFFFFF"))
-        val text = textLayer("t", "Shadow", 20.0, 20.0, 300.0, 80.0, 60.0, weight = 800, color = "#FFFFFF", shadow = Shadow("#000000", 6.0, 6.0, 9.0, 1.0))
+        val text = textLayer(
+            "t",
+            "Shadow",
+            20.0,
+            20.0,
+            300.0,
+            80.0,
+            60.0,
+            weight = 800,
+            color = "#FFFFFF",
+            shadow = Shadow("#000000", 6.0, 6.0, 9.0, 1.0)
+        )
         val image = renderDocument(doc(360, 130, text), ctx()).image
         val dark = (0 until 130).sumOf { y -> (0 until 360).count { x -> image.alphaAt(x, y) in 20..255 && image.rgbAt(x, y).red < 60 } }
         assertTrue(dark > 200, "shadow pixels: $dark")
@@ -175,7 +257,18 @@ class RendererTextTest {
     @Test
     fun `badge label shrinks to fit and the shapes draw`() {
         for (shape in io.github.clacy44.creative.pipeline.document.BadgeShape.entries) {
-            val badge = badgeLayer("b", shape, listOf("Gran", "oferta"), 10.0, 10.0, 180.0, 180.0, 90.0, solid("#C0392B"), "#FFFFFF")
+            val badge = badgeLayer(
+                "b",
+                shape,
+                listOf("Gran", "oferta"),
+                10.0,
+                10.0,
+                180.0,
+                180.0,
+                90.0,
+                solid("#C0392B"),
+                "#FFFFFF"
+            )
             val rendered = renderDocument(doc(200, 200, badge), ctx())
             val text = assertNotNull(rendered.metrics.getValue("b").text)
             assertTrue(text.fontSize < 90.0 && !text.overflow, "$shape fits at ${text.fontSize}")

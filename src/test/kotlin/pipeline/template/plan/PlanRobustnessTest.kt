@@ -17,9 +17,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Check 9 and the rule that a plan which passed the checks never makes the compiler or the engine throw: plans drawn at random, kept when
- * the checks pass, are compiled and built at several sizes; each must compile to a template with no problems and build to a valid document
- * or fail with a sentence.
+ * Check 9 and the rule that a plan which passed the checks never makes the compiler or the engine throw: plans drawn at
+ * random, kept when the checks pass, are compiled and built at several sizes; each must compile to a template with no
+ * problems and build to a valid document or fail with a sentence.
  */
 class PlanRobustnessTest {
     private val random = Random(20261205)
@@ -30,14 +30,24 @@ class PlanRobustnessTest {
         return Area(random.nextInt(0, GRID - w + 1), random.nextInt(0, GRID - h + 1), w, h)
     }
 
-    private fun looseArea(): Area = Area(random.nextInt(-6, GRID), random.nextInt(-6, GRID), random.nextInt(1, 25), random.nextInt(1, 25))
+    private fun looseArea(): Area = Area(
+        random.nextInt(-6, GRID),
+        random.nextInt(-6, GRID),
+        random.nextInt(1, 25),
+        random.nextInt(1, 25)
+    )
 
     private inline fun <reified T : Enum<T>> pick(): T = enumValues<T>().let { it[random.nextInt(it.size)] }
 
     private fun Area.touches(other: Area) = x < other.x + other.w && other.x < x + w && y < other.y + other.h && other.y < y + h
 
-    /** An area of at least [minW] by [minH] that touches none of [apart], after a few tries; null when none was found. */
-    private fun areaApart(minW: Int, minH: Int, apart: List<Area>): Area? = (1..60).firstNotNullOfOrNull { area(minW, minH).takeIf { a -> apart.none { a.touches(it) } } }
+    /**
+     * An area of at least [minW] by [minH] that touches none of [apart], after a few tries; null when none was found.
+     */
+    private fun areaApart(minW: Int, minH: Int, apart: List<Area>): Area? = (1..60).firstNotNullOfOrNull { area(
+        minW,
+        minH
+    ).takeIf { a -> apart.none { a.touches(it) } } }
 
     private fun randomShape(shape: AspectClass): ShapeLayout? {
         val text = checkNotNull(minimumTextArea[shape])
@@ -57,9 +67,14 @@ class PlanRobustnessTest {
             Panel(pick(), frame, pick(), random.nextInt(MIN_OPACITY, MAX_OPACITY + 1), random.nextBoolean())
         }
         return ShapeLayout(
-            background = pick(), panels = panels, picture = picture, text = TextBlock(textArea, pick(), pick(), pick(), pick()),
-            button = Button(buttonArea, pick(), pick(), pick()), legal = LegalBlock(legalArea), logo = PlanLogo(pick(), pick()),
-            badge = badgeArea?.let { Badge(it, pick(), pick(), random.nextInt(-MAX_TILT, MAX_TILT + 1)) },
+            background = pick(),
+            panels = panels,
+            picture = picture,
+            text = TextBlock(textArea, pick(), pick(), pick(), pick()),
+            button = Button(buttonArea, pick(), pick(), pick()),
+            legal = LegalBlock(legalArea),
+            logo = PlanLogo(pick(), pick()),
+            badge = badgeArea?.let { Badge(it, pick(), pick(), random.nextInt(-MAX_TILT, MAX_TILT + 1)) }
         )
     }
 
@@ -75,8 +90,16 @@ class PlanRobustnessTest {
     private fun randomPlan(): LayoutPlan {
         val shapes = planShapes.associateWith { checkNotNull(passingShape(it)) { "no random layout for ${it.word} passed the checks" } }
         return LayoutPlan(
-            "Random Plan", "", pick(),
-            PlanLayouts(shapes.getValue(AspectClass.SKYSCRAPER), shapes.getValue(AspectClass.TALL), shapes.getValue(AspectClass.PORTRAIT), shapes.getValue(AspectClass.SQUARE), shapes.getValue(AspectClass.LANDSCAPE)),
+            "Random Plan",
+            "",
+            pick(),
+            PlanLayouts(
+                shapes.getValue(AspectClass.SKYSCRAPER),
+                shapes.getValue(AspectClass.TALL),
+                shapes.getValue(AspectClass.PORTRAIT),
+                shapes.getValue(AspectClass.SQUARE),
+                shapes.getValue(AspectClass.LANDSCAPE)
+            )
         )
     }
 

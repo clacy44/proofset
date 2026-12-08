@@ -36,8 +36,9 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * A campaign has English plus any number of other languages: the languages the brief has text for are the languages of the campaign's views,
- * its expected creatives, its production, its review, its export and the context the layout model is given, not at most two of them.
+ * A campaign has English plus any number of other languages: the languages the brief has text for are the languages of
+ * the campaign's views, its expected creatives, its production, its review, its export and the context the layout model
+ * is given, not at most two of them.
  */
 @Tag("slow")
 class ThreeLanguagesTest {
@@ -48,13 +49,23 @@ class ThreeLanguagesTest {
     private val formats = listOf("social-square", "leaderboard")
     private val languages = listOf("en", "es-MX", "fr-FR", "de-DE")
     private val headlines = mapOf(
-        "en" to "Refresh your everyday", "es-MX" to "Refresca tu día", "fr-FR" to "Rafraîchis ton quotidien", "de-DE" to "Erfrische deinen Alltag",
+        "en" to "Refresh your everyday",
+        "es-MX" to "Refresca tu día",
+        "fr-FR" to "Rafraîchis ton quotidien",
+        "de-DE" to "Erfrische deinen Alltag"
     )
 
-    /** The seeded Summer Refresh (English and Spanish for Mexico) with a French and a German headline besides, and two formats to keep the run short. */
+    /**
+     * The seeded Summer Refresh (English and Spanish for Mexico) with a French and a German headline besides, and two
+     * formats to keep the run short.
+     */
     private fun threeLanguages(app: StudioApp) {
         val c = app.campaigns.require(summer)
-        val translations = linkedMapOf("es-MX" to headlines.getValue("es-MX"), "fr-FR" to headlines.getValue("fr-FR"), "de-DE" to headlines.getValue("de-DE"))
+        val translations = linkedMapOf(
+            "es-MX" to headlines.getValue("es-MX"),
+            "fr-FR" to headlines.getValue("fr-FR"),
+            "de-DE" to headlines.getValue("de-DE")
+        )
         app.campaigns.write(c.copy(formatIds = formats, brief = c.brief.copy(translations = translations)))
     }
 
@@ -66,7 +77,9 @@ class ThreeLanguagesTest {
             put("formatIds", strings(formats))
             put("provider", "placeholder")
         }
-        val job = app.awaitJob(postJson("/api/campaigns/$summer/produce", body.toString()).bodyAsText().obj().str("jobId"))
+        val job = app.awaitJob(
+            postJson("/api/campaigns/$summer/produce", body.toString()).bodyAsText().obj().str("jobId")
+        )
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
     }
 
@@ -80,7 +93,10 @@ class ThreeLanguagesTest {
         val c = app.campaigns.require(summer)
         assertEquals(languages, app.campaignViews.locales(c))
         assertEquals(c.brief.products.size * formats.size * languages.size, app.campaignViews.expectedKeys(c).size)
-        assertEquals(languages, client.getJson("/api/campaigns/$summer").getValue("locales").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            languages,
+            client.getJson("/api/campaigns/$summer").getValue("locales").jsonArray.map { it.jsonPrimitive.content }
+        )
         val matrix = client.getJson("/api/campaigns/$summer/matrix")
         assertEquals(languages, matrix.getValue("locales").jsonArray.map { it.jsonPrimitive.content })
         val cells = matrix.getValue("cells").jsonArray.map { it.jsonObject }
@@ -97,10 +113,16 @@ class ThreeLanguagesTest {
         for (locale in listOf("fr-FR", "de-DE")) {
             val key = "$product/social-square/$locale"
             assertEquals(HttpStatusCode.OK, client.build(summer, listOf(key)).status)
-            assertEquals(headlines.getValue(locale), client.getJson("/api/campaigns/$summer/documents/$key").document().layer("headline").str("text"))
+            assertEquals(
+                headlines.getValue(locale),
+                client.getJson("/api/campaigns/$summer/documents/$key").document().layer("headline").str("text")
+            )
         }
         // The spelling the campaign has is the one stored and answered, whatever the request's letter case.
-        assertEquals("$product/social-square/fr-FR", client.getJson("/api/campaigns/$summer/documents/$product/social-square/fr-fr").str("key"))
+        assertEquals(
+            "$product/social-square/fr-FR",
+            client.getJson("/api/campaigns/$summer/documents/$product/social-square/fr-fr").str("key")
+        )
         assertEquals(HttpStatusCode.NotFound, client.build(summer, listOf("$product/social-square/it-IT")).status)
         assertTrue(app.documents.keys(summer).none { it.locale == "it-IT" })
     }
@@ -113,19 +135,38 @@ class ThreeLanguagesTest {
         client.produce(app)
         val c = app.campaigns.require(summer)
         val expected = app.campaignViews.expectedKeys(c)
-        assertEquals(expected.map { it.toString() }.sorted(), app.documents.keys(summer).map { it.toString() }.sorted(), "every creative of every language was produced")
+        assertEquals(
+            expected.map { it.toString() }.sorted(),
+            app.documents.keys(summer).map { it.toString() }.sorted(),
+            "every creative of every language was produced"
+        )
         assertEquals(languages.toSet(), app.documents.keys(summer).map { it.locale }.toSet())
         for (key in expected) {
-            val headline = app.documents.read(summer, key)!!.layers.filterIsInstance<TextLayer>().first { it.id == "headline" }.text
+            val headline = app.documents
+                .read(summer, key)!!
+                .layers
+                .filterIsInstance<TextLayer>()
+                .first { it.id == "headline" }
+                .text
             assertEquals(headlines.getValue(key.locale), headline, "the headline of $key")
         }
-        // The production reviewed them; the review of a language asked for by hand, in another letter case, answers for it too.
+        // The production reviewed them; the review of a language asked for by hand, in another letter case, answers for
+        // it too.
         assertTrue(expected.all { app.reviews.readReview(summer, it) != null }, "every creative is reviewed")
         val asked = expected.first { it.locale == "de-DE" }
-        val reviewed = client.postJson("/api/campaigns/$summer/review", keysBody("${asked.productId}/${asked.formatId}/de-de"))
+        val reviewed = client.postJson(
+            "/api/campaigns/$summer/review",
+            keysBody("${asked.productId}/${asked.formatId}/de-de")
+        )
         assertEquals(HttpStatusCode.OK, reviewed.status, reviewed.bodyAsText())
-        assertEquals(listOf(asked.toString()), reviewed.bodyAsText().obj().getValue("results").jsonArray.map { it.jsonObject.str("key") })
-        assertEquals(expected.size, client.postJson("/api/campaigns/$summer/review", "{}").bodyAsText().obj().getValue("results").jsonArray.size)
+        assertEquals(
+            listOf(asked.toString()),
+            reviewed.bodyAsText().obj().getValue("results").jsonArray.map { it.jsonObject.str("key") }
+        )
+        assertEquals(
+            expected.size,
+            client.postJson("/api/campaigns/$summer/review", "{}").bodyAsText().obj().getValue("results").jsonArray.size
+        )
         // Approved, they are exported: one image of each, named by its language.
         expected.forEach { app.reviews.approve(summer, app.approvalOf(summer, it)) }
         val started = client.postJson("/api/campaigns/$summer/exports", """{"selection":"approved","format":"png"}""")
@@ -136,12 +177,19 @@ class ThreeLanguagesTest {
         assertEquals("succeeded", job.str("status"), job.toString())
         val exportId = job.getValue("result").jsonObject.str("exportId")
         val record = client.getJson("/api/campaigns/$summer/exports/$exportId")
-        assertEquals(expected.map { it.toString() }.sorted(), record.getValue("items").jsonArray.map { it.jsonObject.str("key") }.sorted())
+        assertEquals(
+            expected.map { it.toString() }.sorted(),
+            record.getValue("items").jsonArray.map { it.jsonObject.str("key") }.sorted()
+        )
         val (zip, bytes) = client.getBytes("/api/campaigns/$summer/exports/$exportId/zip")
         assertEquals(HttpStatusCode.OK, zip.status)
         val names = buildList { ZipInputStream(ByteArrayInputStream(bytes)).use { z -> generateSequence { z.nextEntry }.forEach { add(it.name) } } }
         for (locale in languages) {
-            assertEquals(c.brief.products.size * formats.size, names.count { it.endsWith("_$locale.png") }, "images of $locale in $names")
+            assertEquals(
+                c.brief.products.size * formats.size,
+                names.count { it.endsWith("_$locale.png") },
+                "images of $locale in $names"
+            )
         }
     }
 

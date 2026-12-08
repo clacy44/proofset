@@ -16,8 +16,14 @@ import javax.imageio.ImageIO
 internal val migasolKit: BrandKit by lazy {
     val kit = loadBrandKit(Path.of("examples/migasol/brand.json"))
     val brand = kit.brand.copy(
-        colors = BrandColors(primary = "#49271A", secondary = "#B5561C", surface = "#FDF2E2", ink = "#49271A", onAccent = "#49271A"),
-        typography = Typography(display = FontRef("Outfit", 800), text = FontRef("Outfit", 500)),
+        colors = BrandColors(
+            primary = "#49271A",
+            secondary = "#B5561C",
+            surface = "#FDF2E2",
+            ink = "#49271A",
+            onAccent = "#49271A"
+        ),
+        typography = Typography(display = FontRef("Outfit", 800), text = FontRef("Outfit", 500))
     )
     BrandKit(brand, kit.logo, kit.font, kit.textColor, kit.accentColor)
 }
@@ -49,4 +55,10 @@ internal fun migasolContext(images: ImageSource = seedImages, locale: Locale = L
 
 /** The B.5 example of the contract, as the lane's test resource has it. */
 internal fun b5Document(): CreativeDocument =
-    decodeDocument(object {}.javaClass.getResourceAsStream("/documents/b5-migasol-social-square-es-mx.json")!!.readBytes().decodeToString())
+    decodeDocument(
+        object {}
+            .javaClass
+            .getResourceAsStream("/documents/b5-migasol-social-square-es-mx.json")!!
+            .readBytes()
+            .decodeToString()
+    )

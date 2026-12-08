@@ -13,7 +13,10 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertIs
 
-/** The plans written by hand that every part of the plan language is tested against; each passes every check and the proof. */
+/**
+ * The plans written by hand that every part of the plan language is tested against; each passes every check and the
+ * proof.
+ */
 internal val goodPlanFiles = listOf(
     "src/main/resources/layouts/example-plan.json",
     "src/test/resources/layout-plans/good-arch-and-sun.json",
@@ -21,7 +24,7 @@ internal val goodPlanFiles = listOf(
     "src/main/resources/layouts/built-in/arch.json",
     "src/main/resources/layouts/built-in/diagonal.json",
     "src/main/resources/layouts/built-in/fullbleed.json",
-    "src/main/resources/layouts/built-in/orbit.json",
+    "src/main/resources/layouts/built-in/orbit.json"
 )
 
 internal fun planText(file: String): String = Files.readString(Path.of(file))
@@ -43,10 +46,15 @@ internal fun LayoutPlan.withShape(shape: AspectClass, change: (ShapeLayout) -> S
     })
 }
 
-internal fun compiled(plan: LayoutPlan, id: String = "made-test"): Template = assertIs<PlanOk<Template>>(compilePlan(plan, id)).value
+internal fun compiled(plan: LayoutPlan, id: String = "made-test"): Template = assertIs<PlanOk<Template>>(
+    compilePlan(plan, id)
+).value
 
-/** One example campaign as a proof is run against it: its tokens, its fonts, its languages and the words the studio seeds for its first product. */
+/**
+ * One example campaign as a proof is run against it: its tokens, its fonts, its languages and the words the studio
+ * seeds for its first product.
+ */
 internal fun proofCampaignOf(brand: ExampleBrand, customFormats: List<Format> = emptyList()) = ProofCampaign(
     brand.tokens, exampleFonts, localesOf(brand), customFormats,
-    localesOf(brand).associateWith { campaignContent(brand, CopyVariant.STUDIO, briefOf(brand).products.first(), it) },
+    localesOf(brand).associateWith { campaignContent(brand, CopyVariant.STUDIO, briefOf(brand).products.first(), it) }
 )

@@ -19,9 +19,11 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * The size word's headline ceiling is one step higher (PlanCompiler.kt, headlineItem): small 1.00, regular 1.15, large 1.30 of the family's headline, where it was 0.85, 1.00, 1.15, with the minimum as
- * it was. The fit walks the old sizes still, below the new ones (FitItem.headroom), so no build may come out worse: this compares every build of every plan on file with the same template at the
- * old ceiling ([oldCeiling], which is the template with the headroom taken off), in both brands, both languages and all sizes, as the plan is written and as the fill leaves it.
+ * The size word's headline ceiling is one step higher (PlanCompiler.kt, headlineItem): small 1.00, regular 1.15, large
+ * 1.30 of the family's headline, where it was 0.85, 1.00, 1.15, with the minimum as it was. The fit walks the old sizes
+ * still, below the new ones (FitItem.headroom), so no build may come out worse: this compares every build of every plan
+ * on file with the same template at the old ceiling ([oldCeiling], which is the template with the headroom taken off),
+ * in both brands, both languages and all sizes, as the plan is written and as the fill leaves it.
  */
 internal fun Template.oldCeiling(): Template = copy(
     layouts = layouts.mapValues { (_, layout) ->
@@ -30,23 +32,37 @@ internal fun Template.oldCeiling(): Template = copy(
                 stack.copy(
                     items = stack.items.map { item ->
                         if (item.style.headroom == 1.0) item else item.copy(style = item.style.copy(maxSize = scaled(item.style.maxSize, 1.0 / item.style.headroom), headroom = 1.0))
-                    },
+                    }
                 )
-            },
+            }
         )
-    },
+    }
 )
 
-private fun filesOf(folder: String): List<String> = runCatching { Files.list(Path.of(folder)).use { files -> files.map { it.toString().replace('\\', '/') }.filter { it.endsWith(".json") }.sorted().toList() } }.getOrDefault(emptyList())
+private fun filesOf(folder: String): List<String> = runCatching { Files.list(Path.of(folder)).use { files -> files
+    .map { it.toString().replace('\\', '/') }
+    .filter { it.endsWith(".json") }
+    .sorted()
+    .toList() } }.getOrDefault(emptyList())
 
-/** Every plan on file: the worked plans, the plans of the other folders that read as plans, the four systems of this lane and the six the model wrote. */
+/**
+ * Every plan on file: the worked plans, the plans of the other folders that read as plans, the four systems of this
+ * lane and the six the model wrote.
+ */
 private val plansOnFile: List<Pair<String, LayoutPlan>> by lazy {
     val folders = listOf("src/main/resources/layouts/worked", "src/test/resources/layout-fill-plans", "src/test/resources/layout-plans", "src/test/resources/layout-made-by-model", "src/test/resources/layout-mend")
     val read = folders.flatMap { filesOf(it) }.mapNotNull { file -> runCatching { readPlan(file) }.getOrNull()?.let { file.substringAfter("resources/") to it } }
     (read + systemSpecs.map { "system " + it.id to it.plan }).filter { (_, plan) -> compilePlan(plan, "headroom") is PlanOk }
 }
 
-private val modelFixtureNames = setOf("live1-1-arch", "live1-2-red-geometric", "live1-3-orbit", "live2-1-orbit", "live2-2-arch", "live2-3-diagonal-flash-script")
+private val modelFixtureNames = setOf(
+    "live1-1-arch",
+    "live1-2-red-geometric",
+    "live1-3-orbit",
+    "live2-1-orbit",
+    "live2-2-arch",
+    "live2-3-diagonal-flash-script"
+)
 
 private class Pair2(
     val shape: AspectClass,
@@ -66,7 +82,12 @@ class PlanHeadlineCeilingTest {
         val problems = mutableListOf<String>()
         for (brand in exampleBrands) {
             val example = splitExamples.first { it.brand === brand }
-            val meter = campaignMeter(formats, listOf("en", "es-MX").associateWith { example.content(it) }, brand.tokens, exampleFonts)
+            val meter = campaignMeter(
+                formats,
+                listOf("en", "es-MX").associateWith { example.content(it) },
+                brand.tokens,
+                exampleFonts
+            )
             for ((name, plan) in plansOnFile) {
                 val model = modelFixtureNames.any { name.contains(it) }
                 val plain = AcceptedPlan(plan, compiled(plan))
@@ -82,13 +103,25 @@ class PlanHeadlineCeilingTest {
                         builds++
                         if (before !is Built) continue
                         if (after !is Built) { problems += "$where: built before, not now"; continue }
-                        val was = before.document.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }.fontSize
-                        val is_ = after.document.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }.fontSize
+                        val was = before.document.layers
+                            .filterIsInstance<TextLayer>()
+                            .first { it.slot == "headline" }
+                            .fontSize
+                        val is_ = after.document.layers
+                            .filterIsInstance<TextLayer>()
+                            .first { it.slot == "headline" }
+                            .fontSize
                         val leftBefore = before.document.origin?.dropped?.map { "left out " + it.slot }.orEmpty() + before.document.origin?.squeezed?.map { "squeezed " + it.slot }.orEmpty()
                         val leftNow = after.document.origin?.dropped?.map { "left out " + it.slot }.orEmpty() + after.document.origin?.squeezed?.map { "squeezed " + it.slot }.orEmpty()
                         if (is_ < was - 0.01) problems += "$where: headline $was became $is_"
                         if (!leftBefore.containsAll(leftNow)) problems += "$where: ${leftNow - leftBefore.toSet()} is new"
-                        results += Pair2(layoutClassOf(format), model && label == "filled", was, is_, minOf(format.width, format.height).toDouble())
+                        results += Pair2(
+                            layoutClassOf(format),
+                            model && label == "filled",
+                            was,
+                            is_,
+                            minOf(format.width, format.height).toDouble()
+                        )
                     }
                 }
             }
@@ -102,7 +135,10 @@ class PlanHeadlineCeilingTest {
             val g = all.filter { it.now > it.old + 0.01 }
             val m = all.filter { it.model }
             out.appendLine("${shape.word}: builds=${all.size} grew=${g.size} median growth of those that grew=%.1f%% median over all=%.1f%%  | model fixtures filled: median headline/short before=%.4f after=%.4f (n=${m.size}, grew ${m.count { it.now > it.old + 0.01 }})".format(
-                100 * median(g.map { it.now / it.old - 1 }), 100 * median(all.map { it.now / it.old - 1 }), median(m.map { it.old / it.short }), median(m.map { it.now / it.short }),
+                100 * median(g.map { it.now / it.old - 1 }),
+                100 * median(all.map { it.now / it.old - 1 }),
+                median(m.map { it.old / it.short }),
+                median(m.map { it.now / it.short })
             ))
         }
         File("build/headline-ceiling.txt").writeText(out.toString() + problems.take(60).joinToString("\n"))
@@ -114,7 +150,10 @@ class PlanHeadlineCeilingTest {
     fun `a size word's ceiling is the next word's old one, and the minimum is as it was`() {
         val plan = readPlan("src/test/resources/layout-fill-plans/live1-1-arch.json")
         fun style(size: HeadlineSize): Pair<Double, Double> {
-            val layouts = plan.layouts.with(AspectClass.SQUARE, plan.layouts.square.let { it.copy(text = it.text.copy(size = size)) })
+            val layouts = plan.layouts.with(
+                AspectClass.SQUARE,
+                plan.layouts.square.let { it.copy(text = it.text.copy(size = size)) }
+            )
             val template = compiled(plan.copy(layouts = layouts))
             val item = template.layouts.getValue(AspectClass.SQUARE).stacks.flatMap { it.items }.first { it.slot == "headline" }
             return item.style.headroom to scaledRatio(item.style.maxSize, item.style.minSize)

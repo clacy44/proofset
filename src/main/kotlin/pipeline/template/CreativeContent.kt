@@ -21,7 +21,7 @@ data class CreativeContent(
     val legalRequired: Boolean = false, // true: dropping the legal line fails the format
     val hero: String? = null, // asset reference for the hero slot; null = no hero yet
     val product: ProductCut? = null, // the product alone, when the creative shows product and backdrop as two layers
-    val backdrop: String? = null, // asset reference of the backdrop picture behind the product
+    val backdrop: String? = null // asset reference of the backdrop picture behind the product
 )
 
 /** Text content only; the caller sets [CreativeContent.hero] after choosing the hero shape for the format (C.9). */
@@ -30,15 +30,15 @@ fun interface ContentSource {
 }
 
 /**
- * The command line's content: eyebrow = the product's name, headline = the localized message, and the call to action and
- * legal line from the brand's adCopy for the locale. A locale with no adCopy entry gets neither (the caller warns once
- * per locale).
+ * The command line's content: eyebrow = the product's name, headline = the localized message, and the call to action
+ * and legal line from the brand's adCopy for the locale. A locale with no adCopy entry gets neither (the caller warns
+ * once per locale).
  */
 fun defaultContentSource(brand: Brand): ContentSource = ContentSource { product, locale, message ->
     val copy = brand.adCopy[locale]
     CreativeContent(
         productId = product.id, locale = locale, headline = message.text, eyebrow = product.name,
-        cta = copy?.cta?.takeIf { it.isNotBlank() }, legal = copy?.legal?.takeIf { it.isNotBlank() },
+        cta = copy?.cta?.takeIf { it.isNotBlank() }, legal = copy?.legal?.takeIf { it.isNotBlank() }
     )
 }
 

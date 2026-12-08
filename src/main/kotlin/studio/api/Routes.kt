@@ -15,8 +15,9 @@ data class Health(
 )
 
 /**
- * Mounts every route file under /api. Each lane adds one call below the health route (campaigns, brands, assets and catalog are the
- * core; documents, render, generation, jobs, review and export are the run lane); anything under /api that nothing answers is a JSON 404.
+ * Mounts every route file under /api. Each lane adds one call below the health route (campaigns, brands, assets and
+ * catalog are the core; documents, render, generation, jobs, review and export are the run lane); anything under /api
+ * that nothing answers is a JSON 404.
  */
 fun Route.installRoutes(app: StudioApp) {
     route("/api") {

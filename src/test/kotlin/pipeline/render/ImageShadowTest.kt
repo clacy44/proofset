@@ -33,8 +33,18 @@ private fun BufferedImage.luma(x: Int, y: Int) = rgbAt(x, y).let { it.red + it.g
 
 /** The shadow of a picture layer: cast by what is drawn, under the picture, and part of the layer's sprite. */
 class ImageShadowTest {
-    // The layer's box is (50, 50, 200, 200); the picture is contained in it at twice its size, so the block covers x and y 90..210.
-    private fun layer(shadow: Shadow?) = imageLayer("product", "block", 50.0, 50.0, 200.0, 200.0, fit = ImageFit.CONTAIN, shadow = shadow)
+    // The layer's box is (50, 50, 200, 200); the picture is contained in it at twice its size, so the block covers x
+    // and y 90..210.
+    private fun layer(shadow: Shadow?) = imageLayer(
+        "product",
+        "block",
+        50.0,
+        50.0,
+        200.0,
+        200.0,
+        fit = ImageFit.CONTAIN,
+        shadow = shadow
+    )
 
     private fun render(shadow: Shadow?) = renderDocument(doc(300, 300, layer(shadow), background = BACKDROP), context()).image
 
@@ -44,7 +54,10 @@ class ImageShadowTest {
         val without = render(null)
         for (y in 212..216) {
             assertEquals(backdropRgb, without.getRGB(150, y), "without a shadow row $y is the backdrop")
-            assertTrue(with.luma(150, y) < without.luma(150, y) - 60, "with a shadow row $y is darker: ${with.luma(150, y)} against ${without.luma(150, y)}")
+            assertTrue(
+                with.luma(150, y) < without.luma(150, y) - 60,
+                "with a shadow row $y is darker: ${with.luma(150, y)} against ${without.luma(150, y)}"
+            )
         }
         assertEquals(Color(0x2A, 0x4B, 0x8D).rgb, with.getRGB(150, 150), "the picture is drawn over its own shadow")
     }
@@ -52,7 +65,8 @@ class ImageShadowTest {
     @Test
     fun `the shadow follows the transparency of the picture, not the layer's box`() {
         val with = render(shadow)
-        // The box's lower left corner lies in the picture's transparent rim, further from the block than the shadow reaches.
+        // The box's lower left corner lies in the picture's transparent rim, further from the block than the shadow
+        // reaches.
         assertEquals(backdropRgb, with.getRGB(52, 248))
         assertEquals(backdropRgb, with.getRGB(248, 248))
         assertEquals(backdropRgb, with.getRGB(52, 52))
@@ -63,10 +77,26 @@ class ImageShadowTest {
 
     @Test
     fun `a masked cover picture casts the shadow of its mask`() {
-        val layer = imageLayer("hero", "redblue", 50.0, 50.0, 200.0, 200.0, mask = Mask(ShapeKind.ELLIPSE), shadow = shadow)
+        val layer = imageLayer(
+            "hero",
+            "redblue",
+            50.0,
+            50.0,
+            200.0,
+            200.0,
+            mask = Mask(ShapeKind.ELLIPSE),
+            shadow = shadow
+        )
         val image = renderDocument(doc(300, 300, layer, background = BACKDROP), migasolContext(fixtureImages)).image
-        assertTrue(image.luma(150, 253) < image.luma(150, 300 - 2) - 40, "darker just under the ellipse than far from it")
-        assertEquals(backdropRgb, image.getRGB(52, 248), "the corner of the box is outside the ellipse and out of the shadow's reach")
+        assertTrue(
+            image.luma(150, 253) < image.luma(150, 300 - 2) - 40,
+            "darker just under the ellipse than far from it"
+        )
+        assertEquals(
+            backdropRgb,
+            image.getRGB(52, 248),
+            "the corner of the box is outside the ellipse and out of the shadow's reach"
+        )
     }
 
     @Test
@@ -77,8 +107,15 @@ class ImageShadowTest {
         // dx 0, dy 6, blur 12: the fade reaches 12 px each way beyond the box shifted down by 6.
         assertEquals(Box(38.0, 44.0, 224.0, 224.0), shaded.metrics.sprite)
         assertEquals(224 to 224, shaded.image.width to shaded.image.height)
-        assertEquals(Box(50.0, 50.0, 200.0, 200.0), shaded.metrics.bounds, "the bounds stay the box: the shadow is not the layer")
-        assertTrue(shaded.image.alphaAt(112, 170) > 0, "the sprite holds the shadow under the block (document 150, 214)")
+        assertEquals(
+            Box(50.0, 50.0, 200.0, 200.0),
+            shaded.metrics.bounds,
+            "the bounds stay the box: the shadow is not the layer"
+        )
+        assertTrue(
+            shaded.image.alphaAt(112, 170) > 0,
+            "the sprite holds the shadow under the block (document 150, 214)"
+        )
         assertEquals(0, plain.image.alphaAt(100, 164), "a layer with no shadow is transparent there")
     }
 

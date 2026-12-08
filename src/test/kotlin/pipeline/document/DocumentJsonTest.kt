@@ -23,7 +23,18 @@ private fun text(
     text: String = "Hello",
     color: ColorRef = "#112233"
 ) =
-    TextLayer(id = id, name = id, x = 0.0, y = 0.0, width = w, height = h, text = text, font = FontRef("Inter"), fontSize = 20.0, color = color)
+    TextLayer(
+        id = id,
+        name = id,
+        x = 0.0,
+        y = 0.0,
+        width = w,
+        height = h,
+        text = text,
+        font = FontRef("Inter"),
+        fontSize = 20.0,
+        color = color
+    )
 
 private fun shape(
     id: String = "s",
@@ -31,7 +42,17 @@ private fun shape(
     fill: Fill? = SolidFill("brand:primary"),
     points: List<Point> = emptyList()
 ) =
-    ShapeLayer(id = id, name = id, x = 0.0, y = 0.0, width = 50.0, height = 50.0, shape = kind, points = points, fill = fill)
+    ShapeLayer(
+        id = id,
+        name = id,
+        x = 0.0,
+        y = 0.0,
+        width = 50.0,
+        height = 50.0,
+        shape = kind,
+        points = points,
+        fill = fill
+    )
 
 private fun doc(vararg layers: Layer, artboard: Artboard = Artboard(1080, 1080, null, Insets(10.0, 10.0, 10.0, 10.0))) =
     CreativeDocument(artboard = artboard, layers = layers.toList())
@@ -60,7 +81,10 @@ class DocumentJsonTest {
     fun `every layer type keeps its type name and the encoded document carries every field`() {
         val tree = documentJson.parseToJsonElement(encodeDocument(decodeDocument(sample))).jsonObject
         val types = tree["layers"]!!.jsonArray.map { it.jsonObject["type"]!!.jsonPrimitive.content }
-        assertEquals(listOf("shape", "shape", "shape", "image", "logo", "text", "text", "text", "cta", "text", "badge"), types)
+        assertEquals(
+            listOf("shape", "shape", "shape", "image", "logo", "text", "text", "text", "cta", "text", "badge"),
+            types
+        )
         val hero = tree["layers"]!!.jsonArray.first { it.jsonObject["id"]!!.jsonPrimitive.content == "hero" }.jsonObject
         assertEquals("1.0", hero["opacity"]!!.jsonPrimitive.content)
         assertEquals("cover", hero["fit"]!!.jsonPrimitive.content)
@@ -80,14 +104,20 @@ class DocumentJsonTest {
     fun `the origin keeps what was left out and what was squeezed, and a stored origin without squeezed reads as none`() {
         val origin = Origin(
             "arch", "skyscraper", "p", "es-MX", listOf(DroppedSlot("eyebrow", "not enough room")),
-            squeezed = listOf(SqueezedSlot("cta", 9.7, 10.2), SqueezedSlot("headline", 13.0, 14.0)),
+            squeezed = listOf(SqueezedSlot("cta", 9.7, 10.2), SqueezedSlot("headline", 13.0, 14.0))
         )
         val squeezedDoc = doc(text()).copy(origin = origin)
         assertEquals(squeezedDoc, decodeDocument(encodeDocument(squeezedDoc)))
         val root = documentJson.parseToJsonElement(encodeDocument(squeezedDoc)).jsonObject
         val written = root.getValue("origin").jsonObject
-        assertEquals(listOf("slot", "size", "minimum"), written.getValue("squeezed").jsonArray[0].jsonObject.keys.toList())
-        assertEquals(listOf("eyebrow"), written.getValue("dropped").jsonArray.map { it.jsonObject.getValue("slot").jsonPrimitive.content })
+        assertEquals(
+            listOf("slot", "size", "minimum"),
+            written.getValue("squeezed").jsonArray[0].jsonObject.keys.toList()
+        )
+        assertEquals(
+            listOf("eyebrow"),
+            written.getValue("dropped").jsonArray.map { it.jsonObject.getValue("slot").jsonPrimitive.content }
+        )
         // A document stored before the field existed has no "squeezed" in its origin and reads as one with none.
         val stored = JsonObject(root + ("origin" to JsonObject(written - "squeezed")))
         assertEquals(emptyList(), decodeDocument(stored.toString()).origin!!.squeezed)
@@ -96,7 +126,16 @@ class DocumentJsonTest {
 
     @Test
     fun `a dropped slot keeps its kind, and one stored before kinds existed reads without one`() {
-        val origin = Origin("arch", "skyscraper", "p", "es-MX", listOf(DroppedSlot("eyebrow", "not enough room", DropKind.NO_ROOM), DroppedSlot("legal", "no hero image yet")))
+        val origin = Origin(
+            "arch",
+            "skyscraper",
+            "p",
+            "es-MX",
+            listOf(
+                DroppedSlot("eyebrow", "not enough room", DropKind.NO_ROOM),
+                DroppedSlot("legal", "no hero image yet")
+            )
+        )
         val withKinds = doc(text()).copy(origin = origin)
         assertEquals(withKinds, decodeDocument(encodeDocument(withKinds)))
         val root = documentJson.parseToJsonElement(encodeDocument(withKinds)).jsonObject
@@ -122,7 +161,9 @@ class DocumentJsonTest {
 
     @Test
     fun `a rebuild takes the squeezed list from the fresh document, as it takes dropped`() {
-        val fresh = doc(text()).copy(origin = Origin("arch", "skyscraper", "p", "es-MX", squeezed = listOf(SqueezedSlot("cta", 9.7, 10.2))))
+        val fresh = doc(text()).copy(
+            origin = Origin("arch", "skyscraper", "p", "es-MX", squeezed = listOf(SqueezedSlot("cta", 9.7, 10.2)))
+        )
         val current = doc(text()).copy(origin = Origin("arch", "skyscraper", "p", "es-MX"))
         assertEquals(fresh.origin, mergeRebuild(fresh, current).origin)
         assertEquals(emptyList(), mergeRebuild(current, fresh).origin!!.squeezed)
@@ -130,12 +171,32 @@ class DocumentJsonTest {
 
     @Test
     fun `an image layer without a shadow is written with no shadow field, and one with a shadow keeps it through a round trip`() {
-        fun picture(shadow: Shadow? = null) = ImageLayer(id = "product", name = "Product", x = 0.0, y = 0.0, width = 10.0, height = 10.0, asset = "a", shadow = shadow)
-        fun written(layer: ImageLayer) = documentJson.parseToJsonElement(encodeDocument(doc(layer))).jsonObject["layers"]!!.jsonArray[0].jsonObject
+        fun picture(shadow: Shadow? = null) = ImageLayer(
+            id = "product",
+            name = "Product",
+            x = 0.0,
+            y = 0.0,
+            width = 10.0,
+            height = 10.0,
+            asset = "a",
+            shadow = shadow
+        )
+        fun written(layer: ImageLayer) = documentJson
+            .parseToJsonElement(encodeDocument(doc(layer)))
+            .jsonObject["layers"]!!
+            .jsonArray[0]
+            .jsonObject
 
         assertFalse("shadow" in written(picture()), "a null shadow is not written")
-        val sampleLayers = documentJson.parseToJsonElement(encodeDocument(decodeDocument(sample))).jsonObject["layers"]!!.jsonArray.map { it.jsonObject }
-        assertTrue(sampleLayers.filter { it["type"]!!.jsonPrimitive.content == "image" }.none { "shadow" in it }, "a stored document keeps its image layers as they were")
+        val sampleLayers = documentJson
+            .parseToJsonElement(encodeDocument(decodeDocument(sample)))
+            .jsonObject["layers"]!!
+            .jsonArray
+            .map { it.jsonObject }
+        assertTrue(
+            sampleLayers.filter { it["type"]!!.jsonPrimitive.content == "image" }.none { "shadow" in it },
+            "a stored document keeps its image layers as they were"
+        )
 
         val shadow = Shadow("#000000", 0.0, 13.0, 32.0, 0.28)
         val layer = picture(shadow)
@@ -146,7 +207,16 @@ class DocumentJsonTest {
 
     @Test
     fun `an image layer's shadow is checked as a text layer's is`() {
-        fun picture(shadow: Shadow) = ImageLayer(id = "product", name = "Product", x = 0.0, y = 0.0, width = 10.0, height = 10.0, asset = "a", shadow = shadow)
+        fun picture(shadow: Shadow) = ImageLayer(
+            id = "product",
+            name = "Product",
+            x = 0.0,
+            y = 0.0,
+            width = 10.0,
+            height = 10.0,
+            asset = "a",
+            shadow = shadow
+        )
         assertRejected(doc(picture(Shadow("#000000", 0.0, 4.0, -1.0))), "shadow blur")
         assertRejected(doc(picture(Shadow("#000000", 0.0, 4.0, 8.0, 1.5))), "shadow opacity")
         assertRejected(doc(picture(Shadow("ink", 0.0, 4.0, 8.0))), "shadow")
@@ -155,7 +225,14 @@ class DocumentJsonTest {
     @Test
     fun `the arch shape and mask are written as arch`() {
         val arch = decodeDocument(encodeDocument(doc(shape(kind = ShapeKind.ARCH), ImageLayer(
-            id = "hero", name = "Hero", x = 0.0, y = 0.0, width = 10.0, height = 10.0, asset = "a", mask = Mask(ShapeKind.ARCH),
+            id = "hero",
+            name = "Hero",
+            x = 0.0,
+            y = 0.0,
+            width = 10.0,
+            height = 10.0,
+            asset = "a",
+            mask = Mask(ShapeKind.ARCH)
         ))))
         assertEquals(ShapeKind.ARCH, (arch.layers[0] as ShapeLayer).shape)
         assertEquals(ShapeKind.ARCH, (arch.layers[1] as ImageLayer).mask!!.shape)
@@ -193,7 +270,10 @@ class DocumentJsonTest {
     @Test
     fun `artboard size outside 16 to 4096 is rejected`() {
         assertRejected(doc(text(), artboard = Artboard(15, 1080, null, Insets(0.0, 0.0, 0.0, 0.0))), "artboard width")
-        assertRejected(doc(text(), artboard = Artboard(1080, 4097, null, Insets(0.0, 0.0, 0.0, 0.0))), "artboard height")
+        assertRejected(
+            doc(text(), artboard = Artboard(1080, 4097, null, Insets(0.0, 0.0, 0.0, 0.0))),
+            "artboard height"
+        )
     }
 
     @Test
@@ -218,8 +298,14 @@ class DocumentJsonTest {
     fun `group members must follow the group without a gap`() {
         val g = GroupLayer(id = "g", name = "G", x = 0.0, y = 0.0, width = 10.0, height = 10.0)
         assertRejected(doc(text("m").copy(groupId = "g"), g), "not next to the other members")
-        assertRejected(doc(g, text("m1").copy(groupId = "g"), text("other"), text("m2").copy(groupId = "g")), "not next to the other members")
-        assertEquals(emptyList(), problems(doc(g, text("m1").copy(groupId = "g"), text("m2").copy(groupId = "g"), text("other"))))
+        assertRejected(
+            doc(g, text("m1").copy(groupId = "g"), text("other"), text("m2").copy(groupId = "g")),
+            "not next to the other members"
+        )
+        assertEquals(
+            emptyList(),
+            problems(doc(g, text("m1").copy(groupId = "g"), text("m2").copy(groupId = "g"), text("other")))
+        )
     }
 
     @Test
@@ -249,7 +335,10 @@ class DocumentJsonTest {
         assertRejected(doc(text(color = "red")), "colour \"red\"")
         assertRejected(doc(text(color = "#12345")), "colour")
         assertRejected(doc(text(color = "brand:purple")), "colour")
-        assertRejected(doc(text(), artboard = Artboard(100, 100, "#GGGGGG", Insets(0.0, 0.0, 0.0, 0.0))), "artboard background")
+        assertRejected(
+            doc(text(), artboard = Artboard(100, 100, "#GGGGGG", Insets(0.0, 0.0, 0.0, 0.0))),
+            "artboard background"
+        )
         assertEquals(emptyList(), problems(doc(text(color = "#112233AA"), text("b", color = "brand:onAccent"))))
     }
 
@@ -257,13 +346,37 @@ class DocumentJsonTest {
     fun `text and badge lengths are enforced`() {
         assertRejected(doc(text(text = "")), "text must be 1 to 500")
         assertRejected(doc(text(text = "x".repeat(501))), "text must be 1 to 500")
-        val badge = BadgeLayer(id = "b", name = "b", x = 0.0, y = 0.0, width = 10.0, height = 10.0, shape = BadgeShape.CIRCLE,
-            lines = listOf("ok"), font = FontRef("Inter"), fontSize = 10.0, textColor = "#000000", fill = SolidFill("#FFFFFF"))
+        val badge = BadgeLayer(
+            id = "b",
+            name = "b",
+            x = 0.0,
+            y = 0.0,
+            width = 10.0,
+            height = 10.0,
+            shape = BadgeShape.CIRCLE,
+            lines = listOf("ok"),
+            font = FontRef("Inter"),
+            fontSize = 10.0,
+            textColor = "#000000",
+            fill = SolidFill("#FFFFFF")
+        )
         assertRejected(doc(badge.copy(lines = emptyList())), "1 to 3 lines")
         assertRejected(doc(badge.copy(lines = listOf("a", "b", "c", "d"))), "1 to 3 lines")
         assertRejected(doc(badge.copy(lines = listOf("x".repeat(25)))), "badge line 1 must be 1 to 24")
-        val cta = CtaLayer(id = "c", name = "c", x = 0.0, y = 0.0, width = 10.0, height = 10.0, text = "Go", font = FontRef("Inter"),
-            fontSize = 10.0, textColor = "#000000", paddingX = 1.0, paddingY = 1.0)
+        val cta = CtaLayer(
+            id = "c",
+            name = "c",
+            x = 0.0,
+            y = 0.0,
+            width = 10.0,
+            height = 10.0,
+            text = "Go",
+            font = FontRef("Inter"),
+            fontSize = 10.0,
+            textColor = "#000000",
+            paddingX = 1.0,
+            paddingY = 1.0
+        )
         assertRejected(doc(cta.copy(text = "x".repeat(41))), "text must be 1 to 40")
         assertRejected(doc(cta.copy(text = "two\nlines")), "one line")
     }
@@ -273,7 +386,10 @@ class DocumentJsonTest {
         val three = listOf(Point(0.0, 0.0), Point(1.0, 0.0), Point(0.5, 1.0))
         assertEquals(emptyList(), problems(doc(shape(kind = ShapeKind.POLYGON, points = three))))
         assertRejected(doc(shape(kind = ShapeKind.POLYGON, points = three.take(2))), "needs 3 to 16 points")
-        assertRejected(doc(shape(kind = ShapeKind.POLYGON, points = List(17) { Point(0.5, 0.5) })), "needs 3 to 16 points")
+        assertRejected(
+            doc(shape(kind = ShapeKind.POLYGON, points = List(17) { Point(0.5, 0.5) })),
+            "needs 3 to 16 points"
+        )
         assertRejected(doc(shape(kind = ShapeKind.POLYGON, points = three + Point(2.0, 0.0))), "must be 0 to 1")
     }
 

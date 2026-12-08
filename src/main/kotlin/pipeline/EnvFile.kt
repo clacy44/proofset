@@ -5,8 +5,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * Reads NAME=value lines from a settings file, the usual ".env", so a key does not have to be typed into every terminal.
- * Empty lines, lines starting with "#" and lines with no "=" are skipped. A file that does not exist gives no settings.
+ * Reads NAME=value lines from a settings file, the usual ".env", so a key does not have to be typed into every
+ * terminal. Empty lines, lines starting with "#" and lines with no "=" are skipped. A file that does not exist gives no
+ * settings.
  */
 fun readEnvFile(file: Path): Map<String, String> {
     if (!Files.isRegularFile(file)) return emptyMap()
@@ -24,8 +25,8 @@ private fun unquote(value: String): String {
 }
 
 /**
- * The settings for a run: the file's values, overridden by any environment variable of the same name,
- * so a key set in the terminal always wins. A variable that is set but empty is ignored, so it cannot hide the file's value.
+ * The settings for a run: the file's values, overridden by any environment variable of the same name, so a key set in
+ * the terminal always wins. A variable that is set but empty is ignored, so it cannot hide the file's value.
  */
 fun settingsFrom(file: Path, environment: Map<String, String>): Map<String, String> =
     readEnvFile(file) + environment.filterValues { it.isNotBlank() }

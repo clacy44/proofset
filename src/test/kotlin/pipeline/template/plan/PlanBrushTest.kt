@@ -11,14 +11,22 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** The brush: two or three ragged strokes at the design's angle, drawn only where they keep off the words, and the same every time. */
+/**
+ * The brush: two or three ragged strokes at the design's angle, drawn only where they keep off the words, and the same
+ * every time.
+ */
 class PlanBrushTest {
-    /** A square layout whose words fill the left half and whose logo is in the top left corner, so that the right half is free. */
+    /**
+     * A square layout whose words fill the left half and whose logo is in the top left corner, so that the right half
+     * is free.
+     */
     private val layout = ShapeLayout(
         background = Role.ACCENT, panels = emptyList(), picture = null,
         text = TextBlock(Area(0, 3, 6, 6), TextAlign.LEFT, TextValign.MIDDLE, HeadlineSize.LARGE, EyebrowCase.UPPER),
-        button = Button(null, FillRole.PRIMARY, ButtonShape.PILL, ButtonIcon.ARROW), legal = LegalBlock(Area(0, 10, 6, 2)),
-        logo = PlanLogo(LogoCorner.TOP_LEFT, LogoSize.SMALL), badge = null,
+        button = Button(null, FillRole.PRIMARY, ButtonShape.PILL, ButtonIcon.ARROW),
+        legal = LegalBlock(Area(0, 10, 6, 2)),
+        logo = PlanLogo(LogoCorner.TOP_LEFT, LogoSize.SMALL),
+        badge = null
     )
 
     private fun brush(
@@ -31,10 +39,15 @@ class PlanBrushTest {
         return decorShapes(1, panel, shape, layout.copy(panels = listOf(panel)), PlanType.DIAGONAL)
     }
 
-    /** The box of [spec] in a square of 1000 by 1000 units, in cell heights of the twelfth: left, top, width and height. */
+    /**
+     * The box of [spec] in a square of 1000 by 1000 units, in cell heights of the twelfth: left, top, width and height.
+     */
     private fun boxOf(spec: ShapeSpec): List<Double> = listOf(spec.box.x, spec.box.y, spec.box.w, spec.box.h).map { evaluateLength(it, 1000.0, 1000.0) }
 
-    /** The angle, in degrees above the horizontal, of the long axis of the stroke [spec], read from its points in a square artboard. */
+    /**
+     * The angle, in degrees above the horizontal, of the long axis of the stroke [spec], read from its points in a
+     * square artboard.
+     */
     private fun leanOf(spec: ShapeSpec): Double {
         val (_, _, w, h) = boxOf(spec)
         val points = spec.points.map { it.x * w to it.y * h }
@@ -53,11 +66,17 @@ class PlanBrushTest {
             assertTrue(strokes.size in 2..3, "$area: ${strokes.size} strokes")
             for ((i, stroke) in strokes.withIndex()) {
                 assertEquals(ShapeKind.POLYGON, stroke.shape)
-                assertTrue(stroke.points.size in 3..MAX_MARK_SHAPES, "$area stroke ${i + 1}: ${stroke.points.size} points")
+                assertTrue(
+                    stroke.points.size in 3..MAX_MARK_SHAPES,
+                    "$area stroke ${i + 1}: ${stroke.points.size} points"
+                )
                 assertTrue(stroke.points.size >= 12, "$area stroke ${i + 1} is ragged: ${stroke.points.size} points")
                 assertEquals("panel-1-m${i + 1}", stroke.slot)
                 assertEquals(0.9, stroke.opacity)
-                assertTrue(stroke.points.all { it.x in 0.0..1.0 && it.y in 0.0..1.0 }, "$area stroke ${i + 1}: points lie in the box")
+                assertTrue(
+                    stroke.points.all { it.x in 0.0..1.0 && it.y in 0.0..1.0 },
+                    "$area stroke ${i + 1}: points lie in the box"
+                )
             }
         }
     }
@@ -66,7 +85,10 @@ class PlanBrushTest {
     fun `the strokes lean at the angle of the bands, rising from left to right, in an area that is not too flat for it`() {
         for (area in listOf(Area(6, 0, 6, 4), Area(6, 1, 6, 6), Area(7, 4, 5, 6))) for (stroke in brush(area)) {
             val lean = leanOf(stroke)
-            assertTrue(abs(lean - DIAGONAL_DEGREES) <= 4.5, "$area: a stroke leans $lean degrees, the bands $DIAGONAL_DEGREES")
+            assertTrue(
+                abs(lean - DIAGONAL_DEGREES) <= 4.5,
+                "$area: a stroke leans $lean degrees, the bands $DIAGONAL_DEGREES"
+            )
         }
     }
 
@@ -78,11 +100,18 @@ class PlanBrushTest {
         val cell = 1000.0 / GRID
         for (box in boxes) {
             assertTrue(box[0] >= area.x * cell - 1 && box[1] >= area.y * cell - 1, "$box starts inside the area")
-            assertTrue(box[0] + box[2] <= (area.x + area.w) * cell + 1 && box[1] + box[3] <= (area.y + area.h) * cell + 1, "$box ends inside the area")
+            assertTrue(
+                box[0] + box[2] <= (area.x + area.w) * cell + 1 && box[1] + box[3] <= (area.y + area.h) * cell + 1,
+                "$box ends inside the area"
+            )
         }
         assertEquals(3, strokes.size)
         assertEquals(strokes, brush(area))
-        assertNotEquals(strokes.map { it.points }, brush(area.copy(w = 5)).map { it.points }, "another area, another brush")
+        assertNotEquals(
+            strokes.map { it.points },
+            brush(area.copy(w = 5)).map { it.points },
+            "another area, another brush"
+        )
         assertNotEquals(strokes.map { it.points }, brush(area.copy(x = 4)).map { it.points })
         assertTrue(strokes.map { it.points }.distinct().size == strokes.size, "no two strokes are the same shape")
         // Offset: the strokes are not on top of one another.
@@ -93,7 +122,8 @@ class PlanBrushTest {
     fun `a stroke that would touch the words is left out, and a brush over nothing but the words is not drawn at all`() {
         val over = Area(0, 3, 6, 6)
         assertEquals(emptyList(), brush(over), "a brush right over the words is not drawn")
-        // Areas that start further and further to the right of the words' left edge: the strokes that would lie on the words are left out, and no stroke that is drawn lies on them.
+        // Areas that start further and further to the right of the words' left edge: the strokes that would lie on the
+        // words are left out, and no stroke that is drawn lies on them.
         val words = layout.text.area
         val counts = (0..6).map { x ->
             val kept = brush(Area(x, 0, 12 - x, 5))

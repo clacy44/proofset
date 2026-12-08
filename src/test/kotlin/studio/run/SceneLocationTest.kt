@@ -57,38 +57,58 @@ import kotlinx.serialization.json.put
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
-/** What the model is told when its panel lies over the can of the seeded photograph, once in each shape (the located box is the can, so the product is "the product"). */
+/**
+ * What the model is told when its panel lies over the can of the seeded photograph, once in each shape (the located box
+ * is the can, so the product is "the product").
+ */
 private val PANEL_SENTENCES = listOf(
     "skyscraper panel 1 (Wide skyscraper 160x600): it covers 38% of the product, which lies in columns 2 to 9 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
     "tall panel 1 (Half-page 300x600): it covers 100% of the product, which lies in columns 3 to 8 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
     "portrait panel 1 (Portrait social 1080x1350): it covers 38% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
     "square panel 1 (Square social 1080x1080): it covers 50% of the product, which lies in columns 4 to 7 and rows 3 to 9 (counted from 0); move panel 1 off the product or move the window",
-    "landscape panel 1 (Landscape social 1200x628): it covers 50% of the product, which lies in columns 4 to 7 and rows 1 to 11 (counted from 0); move panel 1 off the product or move the window",
+    "landscape panel 1 (Landscape social 1200x628): it covers 50% of the product, which lies in columns 4 to 7 and rows 1 to 11 (counted from 0); move panel 1 off the product or move the window"
 )
 
 private const val LARKWELL = "summer-refresh"
 
-/** The first product of the seeded Larkwell campaign: a can on a stone ledge, a scene that the pixel measurement does not find a subject in. */
+/**
+ * The first product of the seeded Larkwell campaign: a can on a stone ledge, a scene that the pixel measurement does
+ * not find a subject in.
+ */
 private const val CAN = "Citrus Sparkling Water"
 
 /**
- * The designer asks where the product is in a scene photograph (the seeded Larkwell campaign's two products are scenes; the Golden Mornings campaign's second is
- * one too) and uses the answer: the picture rules and the fit judge the located product, the request says where it is, a stored answer is not asked again, and every
- * failure of the locator is quiet. Every provider is scripted: the writer of layouts and the locator answer from [ScriptedGemini], so nothing can call out.
+ * The designer asks where the product is in a scene photograph (the seeded Larkwell campaign's two products are scenes;
+ * the Golden Mornings campaign's second is one too) and uses the answer: the picture rules and the fit judge the
+ * located product, the request says where it is, a stored answer is not asked again, and every failure of the locator
+ * is quiet. Every provider is scripted: the writer of layouts and the locator answer from [ScriptedGemini], so nothing
+ * can call out.
  */
 @Tag("slow")
 class SceneLocationTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun answerText(file: String): String = Json.parseToJsonElement(recordedAnswer(file)).jsonObject.getValue("answer").jsonPrimitive.content
+    private fun answerText(file: String): String = Json
+        .parseToJsonElement(recordedAnswer(file))
+        .jsonObject
+        .getValue("answer")
+        .jsonPrimitive.content
 
     private fun writing(text: String) = ScriptedGemini { _, _, _ -> modelReply(text) }
 
-    /** Imports the split-window layout as the one to revise (so that an answer reaches the picture stage whatever its family is) and revises it once; returns the job when it ends. */
+    /**
+     * Imports the split-window layout as the one to revise (so that an answer reaches the picture stage whatever its
+     * family is) and revises it once; returns the job when it ends.
+     */
     private suspend fun HttpClient.revise(app: StudioApp, campaign: String = LARKWELL): Job {
-        val source = postJson("/api/campaigns/$campaign/layouts", "{\"plan\":" + recordedText("good-split-window") + "}").bodyAsText().obj().str("id")
-        return app.awaitJob(startLayouts(campaign, "{\"count\":1,\"fromLayoutId\":\"$source\",\"direction\":\"another composition\"}"))
+        val source = postJson(
+            "/api/campaigns/$campaign/layouts",
+            "{\"plan\":" + recordedText("good-split-window") + "}"
+        ).bodyAsText().obj().str("id")
+        return app.awaitJob(
+            startLayouts(campaign, "{\"count\":1,\"fromLayoutId\":\"$source\",\"direction\":\"another composition\"}")
+        )
     }
 
     private fun Job.locateCalls() = events("providerCall").filter { it.data?.get("kind")?.jsonPrimitive?.content == "locate" }
@@ -112,14 +132,24 @@ class SceneLocationTest {
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals("No layout passed the checks.", job.error)
         assertEquals(4, scripted.calls.get(), "one call and three repairs")
-        assertEquals(listOf("picture", "picture", "picture", "picture"), job.refused().map { it.data!!.getValue("stage").jsonPrimitive.content })
+        assertEquals(
+            listOf("picture", "picture", "picture", "picture"),
+            job.refused().map { it.data!!.getValue("stage").jsonPrimitive.content }
+        )
         val problems = job.refused().first().problems()
         assertEquals(PANEL_SENTENCES, problems)
         problems.forEach { reason -> assertTrue(Regex("(?m)^\\d+\\. " + Regex.escape(reason)).containsMatchIn(scripted.inputs[1]), "the repair says, as a numbered line under its shape: $reason") }
         assertEquals(2, locate.calls.get(), "one request for each of the two photographs, and none for the repairs")
-        assertEquals("refusedByPicture", Json.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json"))).jsonObject.str("outcome"))
+        assertEquals(
+            "refusedByPicture",
+            Json
+                .parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json")))
+                .jsonObject
+                .str("outcome")
+        )
 
-        // The same answer with no locator, as the studio was until today: a scene has no subject, no rule runs, and the panel that covers the can is saved.
+        // The same answer with no locator, as the studio was until today: a scene has no subject, no rule runs, and the
+        // panel that covers the can is saved.
         val saved = jobOf(layoutApp(dir.resolve("before"), writing(answer)))
         assertEquals(JobStatus.SUCCEEDED, saved.status, saved.error)
     }
@@ -153,7 +183,7 @@ class SceneLocationTest {
                 "picture 2, attached as image 2: product 2's photograph, 2048x2048.\n" +
                 "  It is a scene; the product spans 37 to 62 percent of the width and 34 to 67 percent of the height of the photograph. Keep all of it in view, and put no panel, " +
                 "gradient or words over it; the studio moves the photograph inside your window to help, but cannot move your panels.",
-            pictures,
+            pictures
         )
         assertFalse("smallest window" in scripted.inputs.single() && "scene" in pictures && "pack shot" in pictures)
     }
@@ -167,13 +197,19 @@ class SceneLocationTest {
         val app = locateApp(dir, writing(text), locate)
         val job = jobOf(app)
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
-        val file = Json.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json"))).jsonObject
+        val file = Json
+            .parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json")))
+            .jsonObject
         assertEquals("accepted", file.str("outcome"))
         assertEquals(listOf("portrait"), file.getValue("fitted").jsonArray.map { it.jsonPrimitive.content })
         assertEquals(text.trim(), file.str("answer").trim(), "the answer is kept as it was written")
         val stored = (app.layouts.lookup(job.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found).accepted.plan
         val picture = checkNotNull(stored.layouts.portrait.picture)
-        assertEquals(PictureFocus.CENTER to 130, picture.focus to picture.zoom, "the same zoom, the focus that keeps the can in the window")
+        assertEquals(
+            PictureFocus.CENTER to 130,
+            picture.focus to picture.zoom,
+            "the same zoom, the focus that keeps the can in the window"
+        )
         assertEquals(cutting.layouts.tall, stored.layouts.tall, "a shape that was whole is left as it was")
 
         // With no locator the answer's own focus is stored as it is: a scene's zoom and focus are the model's.
@@ -201,13 +237,24 @@ class SceneLocationTest {
         // The file is named for the SHA-256 of the bytes that were sent to the model: the PNG of at most 768 pixels.
         val sent = locate.pictures.map { it.single() }
         assertTrue(sent.all { it.mimeType == "image/png" })
-        assertEquals(sent.map { photographDigest(it.bytes) + ".json" }.sorted(), files.map { it.fileName.toString() }.sorted())
-        val can = studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[0].bytes) + ".json"))).jsonObject
+        assertEquals(
+            sent.map { photographDigest(it.bytes) + ".json" }.sorted(),
+            files.map { it.fileName.toString() }.sorted()
+        )
+        val can = studioJson.parseToJsonElement(
+            Files.readString(
+                app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[0].bytes) + ".json")
+            )
+        ).jsonObject
         assertEquals(setOf("outcome", "box", "provider", "model", "date"), can.keys)
         assertEquals("found", can.str("outcome"))
         assertEquals(listOf(320, 415, 755, 585), can.getValue("box").jsonArray.map { it.jsonPrimitive.content.toInt() })
         assertEquals("gemini", can.str("provider"))
-        val bar = studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[1].bytes) + ".json"))).jsonObject
+        val bar = studioJson.parseToJsonElement(
+            Files.readString(
+                app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[1].bytes) + ".json")
+            )
+        ).jsonObject
         assertEquals(setOf("outcome", "provider", "model", "date"), bar.keys)
         assertEquals("notFound", bar.str("outcome"))
 
@@ -216,7 +263,11 @@ class SceneLocationTest {
         assertEquals(2, locate.calls.get(), "no second request for the same photographs, found or not found")
         assertEquals(emptyList(), second.locateCalls())
         fun pictures(request: String) = request.substringAfter("PICTURES\n").substringBefore("\n\nFORMATS, by shape")
-        assertEquals(pictures(scripted.inputs[0]), pictures(scripted.inputs[1]), "the request says the same from the store")
+        assertEquals(
+            pictures(scripted.inputs[0]),
+            pictures(scripted.inputs[1]),
+            "the request says the same from the store"
+        )
         assertTrue("the product spans 41 to 59 percent" in pictures(scripted.inputs[1]))
     }
 
@@ -230,7 +281,11 @@ class SceneLocationTest {
         assertTrue(scripted.calls.get() >= 3)
         assertEquals(2, locate.calls.get(), "two photographs, three candidates")
         val order = job.events.filter { it.type == "providerCall" }
-        assertEquals(listOf("locate", "locate"), order.take(2).map { it.data!!.getValue("kind").jsonPrimitive.content }, "the locating comes before any layout is asked for")
+        assertEquals(
+            listOf("locate", "locate"),
+            order.take(2).map { it.data!!.getValue("kind").jsonPrimitive.content },
+            "the locating comes before any layout is asked for"
+        )
     }
 
     // ---- a pack shot, and a photograph that is not sent ----
@@ -244,7 +299,14 @@ class SceneLocationTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(1, locate.calls.get(), "the second product's photograph is a scene; the first is a pack shot")
-        val asked = Json.parseToJsonElement(locate.bodies.single()).jsonObject.getValue("input").jsonArray[0].jsonObject.getValue("text").jsonPrimitive.content
+        val asked = Json
+            .parseToJsonElement(locate.bodies.single())
+            .jsonObject
+            .getValue("input")
+            .jsonArray[0]
+            .jsonObject
+            .getValue("text")
+            .jsonPrimitive.content
         assertTrue("Maple Style Syrup" in asked, asked)
         assertFalse("Pancake Mix" in asked, asked)
         assertEquals(1, job.locateCalls().size)
@@ -281,23 +343,34 @@ class SceneLocationTest {
             "unusable" to ScriptedGemini { _, _, _ -> modelReply("There it is, on the left.") },
             "out-of-range" to ScriptedGemini { _, _, _ -> locateFound(0, 0, 1000, 1000) },
             "failed-status" to ScriptedGemini { _, _, _ -> modelReply("", status = "failed") },
-            "server-error" to ScriptedGemini { _, _, _ -> HttpReply(500, "{}") },
+            "server-error" to ScriptedGemini { _, _, _ -> HttpReply(500, "{}") }
         )
         for ((name, locate) in cases) {
             val scripted = writing(answer)
             val app = locateApp(dir.resolve(name), scripted, locate)
             val job = jobOf(app)
             assertEquals(JobStatus.SUCCEEDED, job.status, "$name: ${job.error}")
-            assertEquals(withNone.inputs.single(), scripted.inputs.single(), "$name: the request is the one the designer makes with no locator")
+            assertEquals(
+                withNone.inputs.single(),
+                scripted.inputs.single(),
+                "$name: the request is the one the designer makes with no locator"
+            )
             assertEquals(1, scripted.calls.get(), name)
             assertEquals(baseline.events("layoutSaved").size, job.events("layoutSaved").size, name)
             assertEquals(emptyList(), job.refused(), name)
             assertEquals(2, job.locateCalls().size, name)
-            val stored = subjectFiles(app).map { Json.parseToJsonElement(Files.readString(it)).jsonObject.str("outcome") }
+            val stored = subjectFiles(app).map { Json
+                .parseToJsonElement(Files.readString(it))
+                .jsonObject
+                .str("outcome") }
             assertEquals(if (name == "not-found") listOf("notFound", "notFound") else emptyList(), stored, name)
             val ok = job.locateCalls().map { it.data!!.getValue("ok").jsonPrimitive.content }.toSet()
             assertEquals(if (name == "not-found") setOf("true") else setOf("false"), ok, name)
-            assertEquals(setOf(0), job.locateCalls().map { it.data!!.getValue("index").jsonPrimitive.content.toInt() }.toSet(), "$name: the call is the job's, so no candidate's slot counts it")
+            assertEquals(
+                setOf(0),
+                job.locateCalls().map { it.data!!.getValue("index").jsonPrimitive.content.toInt() }.toSet(),
+                "$name: the call is the job's, so no candidate's slot counts it"
+            )
         }
     }
 
@@ -305,7 +378,7 @@ class SceneLocationTest {
     fun `a 429 from the locator stops every further request of the job, the writer's included, as a 429 from the writer does`() {
         val cases = listOf(
             "first photograph" to (ScriptedGemini { _, _, _ -> HttpReply(429, "{}") } to 1),
-            "second photograph" to (ScriptedGemini { _, input, _ -> if (CAN in input) seededCanBox() else HttpReply(429, "{}") } to 2),
+            "second photograph" to (ScriptedGemini { _, input, _ -> if (CAN in input) seededCanBox() else HttpReply(429, "{}") } to 2)
         )
         for ((name, scriptedLocate) in cases) {
             val (locate, requests) = scriptedLocate
@@ -315,8 +388,16 @@ class SceneLocationTest {
             assertEquals(JobStatus.FAILED, job.status, name)
             assertEquals("Gemini returned HTTP 429, so the studio sent no more requests.", job.error, name)
             assertEquals(0, scripted.calls.get(), "$name: no layout is asked for")
-            assertEquals(requests, locate.calls.get(), "$name: the request that was limited is sent once, and no request after it")
-            assertEquals("Gemini returned HTTP 429", job.locateCalls().last().data!!.getValue("error").jsonPrimitive.content, name)
+            assertEquals(
+                requests,
+                locate.calls.get(),
+                "$name: the request that was limited is sent once, and no request after it"
+            )
+            assertEquals(
+                "Gemini returned HTTP 429",
+                job.locateCalls().last().data!!.getValue("error").jsonPrimitive.content,
+                name
+            )
             assertEquals(false, job.locateCalls().last().data!!.getValue("ok").jsonPrimitive.content.toBoolean(), name)
             assertEquals(emptyList(), job.events("layoutSaved"), name)
             assertTrue(job.events("warning").any { "was not made: Gemini returned HTTP 429, so the studio sent no more requests." in it.message }, name)
@@ -329,7 +410,11 @@ class SceneLocationTest {
             val locate = syrupBox()
             val app = locateApp(dir.resolve("stopped-$stopped"), writing("x"), locate)
             val reported = AtomicInteger()
-            val locating = PictureLocating(checkNotNull(app.subjectLocatorFor()), { reported.incrementAndGet() }, { stopped })
+            val locating = PictureLocating(
+                checkNotNull(app.subjectLocatorFor()),
+                { reported.incrementAndGet() },
+                { stopped }
+            )
             val look = app.designLook(app.layoutContext(GOLDEN), send = true, locating)
             assertEquals(requests, locate.calls.get(), "stopped $stopped")
             assertEquals(requests, reported.get(), "stopped $stopped")
@@ -344,21 +429,41 @@ class SceneLocationTest {
         val built = AtomicInteger()
         val noKey = locateApp(dir.resolve("none"), writing("x"), seededLocate(), key = null, built = built)
         assertNull(noKey.subjectLocatorFor())
-        val badModel = locateApp(dir.resolve("model"), writing("x"), seededLocate(), extra = mapOf("GEMINI_LAYOUT_MODEL" to "Not A Model!"), built = built)
+        val badModel = locateApp(
+            dir.resolve("model"),
+            writing("x"),
+            seededLocate(),
+            extra = mapOf("GEMINI_LAYOUT_MODEL" to "Not A Model!"),
+            built = built
+        )
         assertNull(badModel.subjectLocatorFor())
         assertEquals(0, built.get())
         val withNone = layoutApp(dir.resolve("factory"), writing("x"))
         assertNull(withNone.subjectLocatorFor(), "no factory, no locator, whatever the key")
 
-        val keyed = locateApp(dir.resolve("keyed"), writing("x"), seededLocate(), extra = mapOf("GEMINI_LAYOUT_MODEL" to "gemini-test-2"), built = built)
+        val keyed = locateApp(
+            dir.resolve("keyed"),
+            writing("x"),
+            seededLocate(),
+            extra = mapOf("GEMINI_LAYOUT_MODEL" to "gemini-test-2"),
+            built = built
+        )
         val locator = assertNotNull(keyed.subjectLocatorFor())
         assertEquals(1, built.get())
         assertEquals("gemini-test-2", locator.model, "the layout writer's model setting")
         assertEquals("low", locator.thinkingLevel)
 
         application { studioModule(noKey) }
-        assertError(client.postJson("/api/campaigns/$LARKWELL/layouts/generate", "{}"), HttpStatusCode.Conflict, "provider_unavailable")
-        assertEquals(1, built.get(), "a request for layouts with no key builds no locator: the one build is the keyed studio's")
+        assertError(
+            client.postJson("/api/campaigns/$LARKWELL/layouts/generate", "{}"),
+            HttpStatusCode.Conflict,
+            "provider_unavailable"
+        )
+        assertEquals(
+            1,
+            built.get(),
+            "a request for layouts with no key builds no locator: the one build is the keyed studio's"
+        )
     }
 
     @Test
@@ -366,7 +471,7 @@ class SceneLocationTest {
         var given: ((String) -> Boolean)? = null
         val app = StudioApp(
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), mapOf("GEMINI_API_KEY" to FAKE_KEY),
-            subjectLocatorFactory = { _, model, holdsKey -> given = holdsKey; GeminiSubjectLocator(model, holdsKey) { HttpReply(500, "{}") } },
+            subjectLocatorFactory = { _, model, holdsKey -> given = holdsKey; GeminiSubjectLocator(model, holdsKey) { HttpReply(500, "{}") } }
         )
         assertNotNull(app.subjectLocatorFor())
         val holds = checkNotNull(given)
@@ -383,7 +488,8 @@ class SceneLocationTest {
         builtLocators: AtomicInteger
     ): StudioApp {
         val app = StudioApp(
-            StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), mapOf("GEMINI_API_KEY" to FAKE_KEY),
+            StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples),
+            mapOf("GEMINI_API_KEY" to FAKE_KEY),
             // recorded before systems (prompt 12 and earlier)
             designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a production test builds the placeholder only") },
@@ -394,9 +500,10 @@ class SceneLocationTest {
             subjectLocatorFactory = { _, model, holdsKey ->
                 builtLocators.incrementAndGet()
                 GeminiSubjectLocator(model, holdsKey, retryWait = Duration.ZERO) { body -> locate.send(body) }
-            },
+            }
         )
-        // These productions are about the writer and the locator: the recorded good answers are narrow-column designs that the small-headline check (measured with the engine's builds) now refuses, so it is off here.
+        // These productions are about the writer and the locator: the recorded good answers are narrow-column designs
+        // that the small-headline check (measured with the engine's builds) now refuses, so it is off here.
         app.layoutDesign.corrections = Corrections().withoutSmallHeadline()
         runBlocking { seedIfNeeded(app) }
         return app
@@ -427,7 +534,8 @@ class SceneLocationTest {
         assertEquals(1, locate.calls.get(), "the scene beside the pack shot is located, once for the production")
         assertEquals(1, job.locateCalls().size)
 
-        // The campaign now has a made design: a production that keeps it, and the default, which keeps a usable one, ask for no design and so build no writer and no locator.
+        // The campaign now has a made design: a production that keeps it, and the default, which keeps a usable one,
+        // ask for no design and so build no writer and no locator.
         for (design in listOf("keep", null)) {
             val body = if (design == null) placeholderBody() else placeholderBody("\"design\":\"$design\"")
             val kept = app.awaitJob(client.startedProduction(GOLDEN, body))
@@ -440,9 +548,10 @@ class SceneLocationTest {
     }
 
     /**
- * The bottle of the seeded Golden Mornings photograph of the syrup (product 2, a scene), boxed loosely as a model may: from 30 to 52 percent of the width and 35 to 75
- * of the height. The recorded golden answers' windows show it whole only when the studio's fit for the pack shot (product 1) leaves the zoom and focus where they are:
- * the fit of the pack shot alone cuts it at the left of the skyscraper window and the job is refused.
+ * The bottle of the seeded Golden Mornings photograph of the syrup (product 2, a scene), boxed loosely as a model may:
+ * from 30 to 52 percent of the width and 35 to 75 of the height. The recorded golden answers' windows show it whole
+ * only when the studio's fit for the pack shot (product 1) leaves the zoom and focus where they are: the fit of the
+ * pack shot alone cuts it at the left of the skyscraper window and the job is refused.
  */
     private fun syrupBox() = ScriptedGemini { _, _, _ -> locateFound(350, 300, 750, 520) }
 
@@ -485,8 +594,8 @@ class SceneLocationTest {
         val locate = seededLocate(
             bar = locateFound(
                 340, 370, 670, 620,
-                usage = buildJsonObject { put("total_input_tokens", 1200); put("total_output_tokens", 30); put("total_thought_tokens", 7); put("total_tokens", 1237) },
-            ),
+                usage = buildJsonObject { put("total_input_tokens", 1200); put("total_output_tokens", 30); put("total_thought_tokens", 7); put("total_tokens", 1237) }
+            )
         )
         val app = locateApp(dir, scripted, locate)
         application { studioModule(app) }
@@ -508,18 +617,48 @@ class SceneLocationTest {
         // The call is told by the same fields as a layout's call, and by the product's number.
         val call = job.locateCalls().last().data!!
         assertEquals(
-            setOf("provider", "model", "purpose", "index", "attempt", "ms", "ok", "kind", "pictures", "product", "thinkingLevel", "replyStatus", "inputTokens", "outputTokens", "thoughtTokens", "totalTokens"),
-            call.keys,
+            setOf(
+                "provider",
+                "model",
+                "purpose",
+                "index",
+                "attempt",
+                "ms",
+                "ok",
+                "kind",
+                "pictures",
+                "product",
+                "thinkingLevel",
+                "replyStatus",
+                "inputTokens",
+                "outputTokens",
+                "thoughtTokens",
+                "totalTokens"
+            ),
+            call.keys
         )
         assertEquals("gemini", call.str("provider"))
         assertEquals("layout", call.str("purpose"))
         assertEquals("locate", call.str("kind"))
-        assertEquals(setOf(0), job.locateCalls().map { it.data!!.getValue("index").jsonPrimitive.content.toInt() }.toSet(), "index 0: the call is the job's, made before any candidate")
+        assertEquals(
+            setOf(0),
+            job.locateCalls().map { it.data!!.getValue("index").jsonPrimitive.content.toInt() }.toSet(),
+            "index 0: the call is the job's, made before any candidate"
+        )
         assertEquals("low", call.str("thinkingLevel"))
         assertEquals("completed", call.str("replyStatus"))
-        assertEquals(listOf(1200, 30, 7, 1237), listOf("inputTokens", "outputTokens", "thoughtTokens", "totalTokens").map { call.getValue(it).jsonPrimitive.content.toInt() })
+        assertEquals(
+            listOf(1200, 30, 7, 1237),
+            listOf("inputTokens", "outputTokens", "thoughtTokens", "totalTokens").map { call
+                .getValue(it)
+                .jsonPrimitive.content
+                .toInt() }
+        )
         assertEquals(1, call.getValue("pictures").jsonPrimitive.content.toInt())
-        assertEquals(listOf(1, 2), job.locateCalls().map { it.data!!.getValue("product").jsonPrimitive.content.toInt() })
+        assertEquals(
+            listOf(1, 2),
+            job.locateCalls().map { it.data!!.getValue("product").jsonPrimitive.content.toInt() }
+        )
         assertFalse(job.locateCalls().any { it.message.contains("asset") || it.message.contains("hero") })
     }
 
@@ -532,6 +671,9 @@ class SceneLocationTest {
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(LARKWELL, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)
-        assertEquals(Files.readString(Path.of("src/test/resources/layout-prompts/user-located-scene.txt")), scripted.inputs.first())
+        assertEquals(
+            Files.readString(Path.of("src/test/resources/layout-prompts/user-located-scene.txt")),
+            scripted.inputs.first()
+        )
     }
 }

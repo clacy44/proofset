@@ -9,7 +9,10 @@ import io.github.clacy44.creative.studio.run.usableKey
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** The providers whose keys the settings can hold: [id] names one in the routes, [label] in sentences, [setting] in the settings file and the environment. */
+/**
+ * The providers whose keys the settings can hold: [id] names one in the routes, [label] in sentences, [setting] in the
+ * settings file and the environment.
+ */
 enum class ProviderKey(
     val id: String,
     val label: String,
@@ -49,7 +52,10 @@ fun keyProblem(value: String): String? = when {
 /** The label of this provider with the article that goes before it: "an OpenAI", "a Gemini". */
 private fun ProviderKey.withArticle() = (if (this == ProviderKey.OPENAI) "an " else "a ") + label
 
-/** The providers note of a provider with no key: it points at Settings when the studio has a key store, else at the .env file, as it always did. */
+/**
+ * The providers note of a provider with no key: it points at Settings when the studio has a key store, else at the .env
+ * file, as it always did.
+ */
 fun notSetNote(app: StudioApp, key: ProviderKey): String =
     if (app.keyStore != null) "Not available: add ${key.withArticle()} key in Settings." else "Not available: set ${key.setting} in the .env file and restart the studio."
 
@@ -64,18 +70,27 @@ fun unusableNote(app: StudioApp, key: ProviderKey): String {
     }
 }
 
-/** The end of the sentence that says no picture can be made: what to do about it, in Settings when the studio has a key store. */
+/**
+ * The end of the sentence that says no picture can be made: what to do about it, in Settings when the studio has a key
+ * store.
+ */
 fun addKeyHint(app: StudioApp): String =
     if (app.keyStore != null) "Upload a photo, or add a provider key in Settings." else "Upload a photo, or add a provider key and restart the studio."
 
-/** The usable key of [key] in [settings], or 409 provider_unavailable worded as the providers list words it; the one read a build makes of a key. */
+/**
+ * The usable key of [key] in [settings], or 409 provider_unavailable worded as the providers list words it; the one
+ * read a build makes of a key.
+ */
 internal fun StudioApp.keyIn(settings: Map<String, String>, key: ProviderKey): String {
     val value = settings[key.setting]
     if (value == null || !usableKey(value)) throw conflict("provider_unavailable", if (value.isNullOrBlank()) notSetNote(this, key) else unusableNote(this, key))
     return value
 }
 
-/** The key of [key] in the current settings, or 409 provider_unavailable worded as the providers list words it: a key removed after its check is a refusal, never a 500. */
+/**
+ * The key of [key] in the current settings, or 409 provider_unavailable worded as the providers list words it: a key
+ * removed after its check is a refusal, never a 500.
+ */
 fun StudioApp.keyNow(key: ProviderKey): String = keyIn(settingsNow(), key)
 
 /** Why the studio cannot change keys: a [code] for the client and the [sentence] of it. */
@@ -84,18 +99,27 @@ class KeyLock(
     val sentence: String
 )
 
-/** The reason the settings file cannot be changed by this studio, or null when it can: no store, or a file inside a folder the studio stores, serves, levels, exports or starts from. */
+/**
+ * The reason the settings file cannot be changed by this studio, or null when it can: no store, or a file inside a
+ * folder the studio stores, serves, levels, exports or starts from.
+ */
 fun keyLockOf(app: StudioApp): KeyLock? {
     val file = app.keyStore?.file ?: return KeyLock("keys_fixed", KEYS_FIXED_SENTENCE)
     val unsafe = listOfNotNull(app.workspace.root, app.config.workspace, app.config.examples, app.config.web).any { folder -> isInside(file.path, folder) }
     return if (unsafe) KeyLock("settings_file_unsafe", SETTINGS_FILE_UNSAFE_SENTENCE) else null
 }
 
-/** True when [path] is [folder] or lies under it, by the written paths and by the real ones (so a link or a short name cannot hide it). */
+/**
+ * True when [path] is [folder] or lies under it, by the written paths and by the real ones (so a link or a short name
+ * cannot hide it).
+ */
 private fun isInside(path: Path, folder: Path): Boolean =
     path.toAbsolutePath().normalize().startsWith(folder.toAbsolutePath().normalize()) || realPathOf(path).startsWith(realPathOf(folder))
 
-/** [path] made real as far as it exists: the first folder above it that exists is resolved, and the names below are put back. */
+/**
+ * [path] made real as far as it exists: the first folder above it that exists is resolved, and the names below are put
+ * back.
+ */
 private fun realPathOf(path: Path): Path {
     var existing: Path? = path.toAbsolutePath().normalize()
     val below = ArrayDeque<Path>()

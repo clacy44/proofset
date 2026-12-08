@@ -20,7 +20,10 @@ import kotlinx.coroutines.runBlocking
 
 private const val SCRIPT_FACE = "Kaushan Script"
 
-/** What the script type set rests on: the bundled face, the letters of the languages it must draw, and what the proof does with a headline it cannot draw. */
+/**
+ * What the script type set rests on: the bundled face, the letters of the languages it must draw, and what the proof
+ * does with a headline it cannot draw.
+ */
 class ScriptTypeSetTest {
     private val face = exampleFonts.resolve(FontRef(SCRIPT_FACE, 400), migasol.tokens)
 
@@ -36,16 +39,28 @@ class ScriptTypeSetTest {
         assertTrue(Files.size(Path.of("src/main/resources/fonts/OFL-KaushanScript.txt")) > 1_000)
         assertTrue("| Kaushan Script |" in Files.readString(Path.of("src/main/resources/fonts/README.md")))
         assertEquals(SCRIPT_FAMILY, SCRIPT_FACE)
-        assertFalse(SCRIPT_FACE in exampleFonts.brandFamilies().map { it.family }, "a brand's typography does not name the script face")
-        assertEquals(listOf("Inter", "Outfit", "Oswald", "Playfair Display"), exampleFonts.brandFamilies().map { it.family })
+        assertFalse(
+            SCRIPT_FACE in exampleFonts.brandFamilies().map { it.family },
+            "a brand's typography does not name the script face"
+        )
+        assertEquals(
+            listOf("Inter", "Outfit", "Oswald", "Playfair Display"),
+            exampleFonts.brandFamilies().map { it.family }
+        )
     }
 
     @Test
     fun `the face draws Spanish, French, German, Portuguese, Polish, Swedish, Turkish and Czech, with the marks of the Spanish sentence, and it lacks Greek, Cyrillic and the Vietnamese stacks`() {
         val drawn = mapOf(
-            "Spanish" to "áéíóúüñÁÉÍÓÚÜÑ¿¡", "French" to "àâçèéêëîïôùûüÿœæÀÂÇÈÉÊËÎÏÔÙÛÜŸŒÆ", "German" to "äöüßÄÖÜ", "Portuguese" to "ãõÃÕ",
-            "Polish" to "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ", "Swedish" to "åäöÅÄÖ", "Turkish" to "ğıİşĞŞ", "Czech" to "čďěňřšťůžČĎĚŇŘŠŤŮŽ",
-            "marks" to "0123456789%&!?'\"-–—…€£©®™",
+            "Spanish" to "áéíóúüñÁÉÍÓÚÜÑ¿¡",
+            "French" to "àâçèéêëîïôùûüÿœæÀÂÇÈÉÊËÎÏÔÙÛÜŸŒÆ",
+            "German" to "äöüßÄÖÜ",
+            "Portuguese" to "ãõÃÕ",
+            "Polish" to "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ",
+            "Swedish" to "åäöÅÄÖ",
+            "Turkish" to "ğıİşĞŞ",
+            "Czech" to "čďěňřšťůžČĎĚŇŘŠŤŮŽ",
+            "marks" to "0123456789%&!?'\"-–—…€£©®™"
         )
         for ((name, text) in drawn) assertEquals("", missing(text), name)
         for ((name, text) in mapOf("Greek" to "ΩΑΒΓ", "Cyrillic" to "Привет", "Vietnamese stacks" to "ặếồ", "arrow" to "→")) assertTrue(missing(text).isNotEmpty(), name)
@@ -55,18 +70,34 @@ class ScriptTypeSetTest {
     private fun campaignWith(headline: String): ProofCampaign {
         val base = proofCampaignOf(larkwell)
         val tokens: BrandTokens = larkwell.under(Pairing("Inter", FontRef("Inter", 600), FontRef("Inter", 400)))
-        return ProofCampaign(tokens, base.fonts, base.locales, base.customFormats, base.copy.mapValues { (_, copy) -> copy.copy(headline = headline) })
+        return ProofCampaign(
+            tokens,
+            base.fonts,
+            base.locales,
+            base.customFormats,
+            base.copy.mapValues { (_, copy) -> copy.copy(headline = headline) }
+        )
     }
 
     @Test
     fun `a script headline in Spanish is drawn at every size, and one with letters the face lacks is refused by the proof while the brand's own face draws it`() = runBlocking {
         val diagonal = checkNotNull(builtInTemplate("diagonal"))
         val spanish = proofCampaignOf(migasol)
-        assertEquals(emptyList(), proveTemplate(typedTemplate(diagonal, TypeSet.SCRIPT), spanish).problems.filter { "no glyph" in it })
+        assertEquals(
+            emptyList(),
+            proveTemplate(typedTemplate(diagonal, TypeSet.SCRIPT), spanish).problems.filter { "no glyph" in it }
+        )
         val russian = campaignWith("Привет, лето")
-        assertEquals(emptyList(), proveTemplate(diagonal, russian).problems.filter { "no glyph" in it }, "the brand's own face draws it")
+        assertEquals(
+            emptyList(),
+            proveTemplate(diagonal, russian).problems.filter { "no glyph" in it },
+            "the brand's own face draws it"
+        )
         val refused = proveTemplate(typedTemplate(diagonal, TypeSet.SCRIPT), russian).problems.filter { "no glyph" in it }
-        assertTrue(refused.isNotEmpty() && refused.all { "headline: the font has no glyph for some of the words" in it }, refused.toString())
+        assertTrue(
+            refused.isNotEmpty() && refused.all { "headline: the font has no glyph for some of the words" in it },
+            refused.toString()
+        )
     }
 
     @Test

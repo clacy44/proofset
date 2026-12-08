@@ -40,10 +40,19 @@ class GetJsonTest {
     @Test
     fun `it sends one GET with the headers and no body, and returns the status and the body of the reply`() = runBlocking {
         serve("/list", 401, """{"error": "no"}""")
-        val reply = getJson("$base/list?pageSize=1", mapOf("x-test-token" to "test-token-value"), "Test", 1024, 5.seconds)
+        val reply = getJson(
+            "$base/list?pageSize=1",
+            mapOf("x-test-token" to "test-token-value"),
+            "Test",
+            1024,
+            5.seconds
+        )
         assertEquals(401, reply.status)
         assertEquals("""{"error": "no"}""", reply.body)
-        assertEquals(listOf("GET /list?pageSize=1 token=test-token-value accept=application/json bytes=0"), seen.toList())
+        assertEquals(
+            listOf("GET /list?pageSize=1 token=test-token-value accept=application/json bytes=0"),
+            seen.toList()
+        )
     }
 
     @Test

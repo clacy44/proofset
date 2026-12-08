@@ -62,7 +62,10 @@ class ProofsetMarkTest {
             val length = bytes.getInt(entry + 8)
             val offset = bytes.getInt(entry + 12)
             val picture = ico.copyOfRange(offset, offset + length)
-            assertEquals(listOf<Byte>(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte()), picture.take(4))
+            assertEquals(
+                listOf<Byte>(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte()),
+                picture.take(4)
+            )
             assertEquals(declared, decode(picture).width)
             declared
         }

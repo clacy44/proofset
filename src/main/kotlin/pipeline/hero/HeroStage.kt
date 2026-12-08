@@ -30,7 +30,7 @@ private const val MAX_CONCURRENT_HEROES = 3
 class HeroResults(
     val heroes: Map<Pair<String, AspectRatio>, Hero>,
     val failures: List<String>,
-    val warnings: List<String>,
+    val warnings: List<String>
 )
 
 private sealed interface HeroOutcome
@@ -38,20 +38,20 @@ private class Resolved(
     val product: Product,
     val shape: AspectRatio,
     val hero: Hero,
-    val referenceUnused: Boolean,
+    val referenceUnused: Boolean
 ) : HeroOutcome
 private class Failed(val failure: String) : HeroOutcome
 
 /**
  * Stage 4 for the whole brief: one hero per product and generation shape, at most three at a time. This is the only
- * place the tool does work in parallel. A hero that fails is returned as a failure line and reported as an event, never thrown,
- * so one product failing does not stop the others. Each hero reports to [events] when it starts, before the asset-library lookup so
- * that its prompt is known whatever the source turns out to be, and again when it is resolved or fails; the callback may be
- * called from several threads. [shapes], when given, is the set of generation shapes to resolve for every product, and
- * replaces the one worked out from the brief's aspectRatios and the hero [mode]; a shape not in it is not looked up and not generated.
- * A product with no reference photograph is generated from [logo], the brand's logo, when there is one and the generator can use a reference:
- * the logo is attached and the prompt asks for it on the packaging. A product with its own photograph, and a generator that takes no reference,
- * are as they were.
+ * place the tool does work in parallel. A hero that fails is returned as a failure line and reported as an event, never
+ * thrown, so one product failing does not stop the others. Each hero reports to [events] when it starts, before the
+ * asset-library lookup so that its prompt is known whatever the source turns out to be, and again when it is resolved
+ * or fails; the callback may be called from several threads. [shapes], when given, is the set of generation shapes to
+ * resolve for every product, and replaces the one worked out from the brief's aspectRatios and the hero [mode]; a shape
+ * not in it is not looked up and not generated. A product with no reference photograph is generated from [logo], the
+ * brand's logo, when there is one and the generator can use a reference: the logo is attached and the prompt asks for
+ * it on the packaging. A product with its own photograph, and a generator that takes no reference, are as they were.
  */
 suspend fun resolveHeroes(
     brief: Brief,
@@ -61,7 +61,7 @@ suspend fun resolveHeroes(
     generator: ImageGenerator,
     events: (PipelineEvent) -> Unit = {},
     shapes: Set<AspectRatio>? = null,
-    logo: ReferenceImage? = null,
+    logo: ReferenceImage? = null
 ): HeroResults {
     suspend fun resolveOne(product: Product, shape: AspectRatio): HeroOutcome =
         try {
@@ -80,8 +80,8 @@ suspend fun resolveHeroes(
             events(
                 HeroResolved(
                     product.id, shape.label, hero.source, hero.fromReference, hero.key,
-                    started.elapsedNow().inWholeMilliseconds,
-                ),
+                    started.elapsedNow().inWholeMilliseconds
+                )
             )
             val referenceUnused = hasReference && !generator.usesReference && hero.source != HeroSource.SUPPLIED
             Resolved(product, shape, hero, referenceUnused)
@@ -95,7 +95,8 @@ suspend fun resolveHeroes(
 
     val wanted = shapes?.toList() ?: brief.aspectRatios.map { generationShape(it, mode) }.distinct()
     val limit = Semaphore(MAX_CONCURRENT_HEROES)
-    // The coroutines share nothing: each returns its outcome, and the results are sorted out here once all have finished.
+    // The coroutines share nothing: each returns its outcome, and the results are sorted out here once all have
+    // finished.
     val outcomes = coroutineScope {
         brief.products.flatMap { product ->
             wanted.map { shape -> async(Dispatchers.IO) { limit.withPermit { resolveOne(product, shape) } } }

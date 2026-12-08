@@ -5,9 +5,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * A layout plan: what a model answers instead of a template. Every value is a fixed word or a small whole number; there are no lengths,
- * no fonts and no hex colours. Positions are in twelfths of the artboard ([Area]). [PlanCompiler.kt] turns an accepted plan into a template.
- * Read strictly (PlanDecode.kt): an unknown key, a missing key (except headlineAccent and typeSet, which read as none and classic), a number with a fraction or a word outside the lists below is an error.
+ * A layout plan: what a model answers instead of a template. Every value is a fixed word or a small whole number; there
+ * are no lengths, no fonts and no hex colours. Positions are in twelfths of the artboard ([Area]). [PlanCompiler.kt]
+ * turns an accepted plan into a template. Read strictly (PlanDecode.kt): an unknown key, a missing key (except
+ * headlineAccent and typeSet, which read as none and classic), a number with a fraction or a word outside the lists
+ * below is an error.
  */
 @Serializable
 data class LayoutPlan(
@@ -16,14 +18,18 @@ data class LayoutPlan(
     val type: PlanType, // supplies type sizes, logo and badge sizes and the wide and strip layouts
     val layouts: PlanLayouts,
     val headlineAccent: HeadlineAccent = HeadlineAccent.NONE, // may be left out: reads as none (PlanStrict.kt)
-    val typeSet: TypeSet = TypeSet.CLASSIC, // may be left out: reads as classic, and classic is never written, so a stored plan keeps its digest
-    val banners: PlanBanners? = null, // may be left out: the family's own wide and strip layouts, and null is never written
+    // may be left out: reads as classic, and classic is never written, so a stored plan keeps its digest
+    val typeSet: TypeSet = TypeSet.CLASSIC,
+    // may be left out: the family's own wide and strip layouts, and null is never written
+    val banners: PlanBanners? = null
 )
 
 /**
- * The devices a plan adds to the two banner shapes, which the family lays out itself (PlanBanner.kt). The family keeps its words, picture and logo boxes; a plan adds up to
- * [MAX_BANNER_PANELS] decoration panels per shape, in twelfths of the banner artboard, the look of its button and a choice of badge. The studio leaves out any device that would meet the words,
- * the button, the logo, the badge or the product, so a device never decides whether a plan passes. A shape left out keeps the family's own banner.
+ * The devices a plan adds to the two banner shapes, which the family lays out itself (PlanBanner.kt). The family keeps
+ * its words, picture and logo boxes; a plan adds up to [MAX_BANNER_PANELS] decoration panels per shape, in twelfths of
+ * the banner artboard, the look of its button and a choice of badge. The studio leaves out any device that would meet
+ * the words, the button, the logo, the badge or the product, so a device never decides whether a plan passes. A shape
+ * left out keeps the family's own banner.
  */
 @Serializable
 data class PlanBanners(
@@ -31,7 +37,10 @@ data class PlanBanners(
     val strip: BannerDevices? = null
 )
 
-/** The family's own decoration in a banner: keep leaves it as it is; drop takes out the shapes in the colour of the family's button (a stripe, a sun), keeping those that make the ground. */
+/**
+ * The family's own decoration in a banner: keep leaves it as it is; drop takes out the shapes in the colour of the
+ * family's button (a stripe, a sun), keeping those that make the ground.
+ */
 @Serializable
 enum class FamilyDecor {
     @SerialName("keep") KEEP,
@@ -45,7 +54,9 @@ enum class BannerButton {
     @SerialName("plan") PLAN,
 }
 
-/** The badge of a banner: the family's own, none, or a level pill at the right edge of a wide banner (never on a strip). */
+/**
+ * The badge of a banner: the family's own, none, or a level pill at the right edge of a wide banner (never on a strip).
+ */
 @Serializable
 enum class BannerBadge {
     @SerialName("family") FAMILY,
@@ -59,16 +70,17 @@ data class BannerDevices(
     val panels: List<Panel>,
     val familyDecor: FamilyDecor = FamilyDecor.KEEP,
     val button: BannerButton = BannerButton.FAMILY,
-    val badge: BannerBadge = BannerBadge.FAMILY,
+    val badge: BannerBadge = BannerBadge.FAMILY
 )
 
 /** The most decoration panels a banner shape may hold. */
 const val MAX_BANNER_PANELS = 4
 
 /**
- * The look of the type of a whole plan, in every size and language: the weights, the case and the lines of the headline, the eyebrow and the button (PlanTypeSet.kt). classic is
- * the family's own type; the others restyle it. script sets the headline in the bundled brush-script face, as written, and leaves every other line in the family's own type.
- * A plan that does not name one reads as classic.
+ * The look of the type of a whole plan, in every size and language: the weights, the case and the lines of the
+ * headline, the eyebrow and the button (PlanTypeSet.kt). classic is the family's own type; the others restyle it.
+ * script sets the headline in the bundled brush-script face, as written, and leaves every other line in the family's
+ * own type. A plan that does not name one reads as classic.
  */
 @Serializable
 enum class TypeSet {
@@ -80,7 +92,10 @@ enum class TypeSet {
     @SerialName("script") SCRIPT,
 }
 
-/** One line of the headline in a second brand colour: the first or the last of the lines the studio sets it in, in every size and language. */
+/**
+ * One line of the headline in a second brand colour: the first or the last of the lines the studio sets it in, in every
+ * size and language.
+ */
 @Serializable
 enum class HeadlineAccent {
     @SerialName("none") NONE,
@@ -104,7 +119,7 @@ data class PlanLayouts(
     val tall: ShapeLayout,
     val portrait: ShapeLayout,
     val square: ShapeLayout,
-    val landscape: ShapeLayout,
+    val landscape: ShapeLayout
 ) {
     operator fun get(shape: AspectClass): ShapeLayout? = when (shape) {
         AspectClass.SKYSCRAPER -> skyscraper
@@ -117,7 +132,13 @@ data class PlanLayouts(
 }
 
 /** The shapes a plan writes, in the order its sentences name them. */
-val planShapes: List<AspectClass> = listOf(AspectClass.SKYSCRAPER, AspectClass.TALL, AspectClass.PORTRAIT, AspectClass.SQUARE, AspectClass.LANDSCAPE)
+val planShapes: List<AspectClass> = listOf(
+    AspectClass.SKYSCRAPER,
+    AspectClass.TALL,
+    AspectClass.PORTRAIT,
+    AspectClass.SQUARE,
+    AspectClass.LANDSCAPE
+)
 
 /** One shape of a plan: where everything goes. */
 @Serializable
@@ -129,7 +150,7 @@ data class ShapeLayout(
     val button: Button,
     val legal: LegalBlock,
     val logo: PlanLogo,
-    val badge: Badge?, // null on every skyscraper, as in the four built-in families
+    val badge: Badge? // null on every skyscraper, as in the four built-in families
 )
 
 /** A place on the artboard in twelfths: [x] and [w] of its width, [y] and [h] of its height. */
@@ -152,21 +173,25 @@ enum class Role {
 }
 
 /**
- * What a panel looks like in its area. rect is a rectangle; rounded, a rectangle with round corners; ellipse, an oval that fills its area; arch, a rectangle
- * with a round top; slantUp and slantDown, a rectangle whose top edge rises or falls by a fifth of the area's height from one side to the other.
- * circle is the largest true circle that fits in the area, centred in it and filled with the colour, so that circles whose areas have the same centre sit one
- * inside another (a sun and its halo); ring is the outline of that same circle, a thin line in the colour with nothing inside it, and a ring never counts as
- * covering the picture. Neither a circle nor a ring is a plain rectangle, so neither may lie under the words, the legal line or a button's own area.
- * The decoration words (PlanDecor.kt) draw the shapes of a motif at one angle, [DIAGONAL_DEGREES]: bandUp and bandDown are parallelograms across the area,
- * the four corner words are right triangles in a corner of it, and triangle is a triangle with its base along the bottom of the area. None of them is a plain
- * rectangle, so none may lie under the words, the legal line or a button's own area.
- * The four fade words draw a rectangle of the colour that is solid at the named edge, stays solid to the middle of the area and fades to nothing at the
- * opposite edge; words may lie on its solid half, over the picture, and nowhere else on it.
- * rectOutline, roundedOutline, triangleOutline, bandUpOutline and bandDownOutline are the thin outline of the shape of the same name with nothing inside it,
- * and arcs are three thin concentric circles centred in the area; like a ring they are lines, never cover the picture and may not lie under the words.
- * leanRight and leanLeft are parallelograms that follow the band rules. dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush are texture marks: the area
- * holds many small shapes (a brush is two or three ragged strokes side by side, leaning at the design's angle) (PlanMarks.kt), the studio draws only the ones that keep off the words, the button, the badge, the logo's corner and the product, and a mark is
- * never a reason to refuse a plan.
+ * What a panel looks like in its area. rect is a rectangle; rounded, a rectangle with round corners; ellipse, an oval
+ * that fills its area; arch, a rectangle with a round top; slantUp and slantDown, a rectangle whose top edge rises or
+ * falls by a fifth of the area's height from one side to the other. circle is the largest true circle that fits in the
+ * area, centred in it and filled with the colour, so that circles whose areas have the same centre sit one inside
+ * another (a sun and its halo); ring is the outline of that same circle, a thin line in the colour with nothing inside
+ * it, and a ring never counts as covering the picture. Neither a circle nor a ring is a plain rectangle, so neither may
+ * lie under the words, the legal line or a button's own area. The decoration words (PlanDecor.kt) draw the shapes of a
+ * motif at one angle, [DIAGONAL_DEGREES]: bandUp and bandDown are parallelograms across the area, the four corner words
+ * are right triangles in a corner of it, and triangle is a triangle with its base along the bottom of the area. None of
+ * them is a plain rectangle, so none may lie under the words, the legal line or a button's own area. The four fade
+ * words draw a rectangle of the colour that is solid at the named edge, stays solid to the middle of the area and fades
+ * to nothing at the opposite edge; words may lie on its solid half, over the picture, and nowhere else on it.
+ * rectOutline, roundedOutline, triangleOutline, bandUpOutline and bandDownOutline are the thin outline of the shape of
+ * the same name with nothing inside it, and arcs are three thin concentric circles centred in the area; like a ring
+ * they are lines, never cover the picture and may not lie under the words. leanRight and leanLeft are parallelograms
+ * that follow the band rules. dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons and brush are
+ * texture marks: the area holds many small shapes (a brush is two or three ragged strokes side by side, leaning at the
+ * design's angle) (PlanMarks.kt), the studio draws only the ones that keep off the words, the button, the badge, the
+ * logo's corner and the product, and a mark is never a reason to refuse a plan.
  */
 @Serializable
 enum class PanelShape {
@@ -219,12 +244,14 @@ data class Panel(
 )
 
 /**
- * The shape of the picture window. none shows the whole rectangle; ellipse is an oval that fills the area; arch is a rectangle with a round top.
- * archOutlined is the arch with a thin outline all round it, in the brand's primary colour, or its accent colour when the background of the shape is primary
- * or ink (where the primary would not show). circle is the photograph in the largest true circle that fits in the area, centred in it, and circleOutlined is
- * that circle with the same outline. A circle window is drawn smaller than its area when the area is not square, and the rules count what covers the window.
- * framed is the whole rectangle with a thick border all round it, in the surface colour, or in ink when the background of the shape is surface, like a print laid
- * on the ground; a panel behind it, offset by one cell, makes its shadow.
+ * The shape of the picture window. none shows the whole rectangle; ellipse is an oval that fills the area; arch is a
+ * rectangle with a round top. archOutlined is the arch with a thin outline all round it, in the brand's primary colour,
+ * or its accent colour when the background of the shape is primary or ink (where the primary would not show). circle is
+ * the photograph in the largest true circle that fits in the area, centred in it, and circleOutlined is that circle
+ * with the same outline. A circle window is drawn smaller than its area when the area is not square, and the rules
+ * count what covers the window. framed is the whole rectangle with a thick border all round it, in the surface colour,
+ * or in ink when the background of the shape is surface, like a print laid on the ground; a panel behind it, offset by
+ * one cell, makes its shadow.
  */
 @Serializable
 enum class PictureMask {
@@ -248,8 +275,9 @@ enum class PictureFocus {
 }
 
 /**
- * The tone of the photograph. none keeps its colours; mono draws it in greys; tinted draws it in greys with the layout's background colour laid over it, a little
- * short of solid; deep draws it in greys that are darker and stronger in contrast than mono's. The product's own cut-out, where a request has one, always keeps its colours.
+ * The tone of the photograph. none keeps its colours; mono draws it in greys; tinted draws it in greys with the
+ * layout's background colour laid over it, a little short of solid; deep draws it in greys that are darker and stronger
+ * in contrast than mono's. The product's own cut-out, where a request has one, always keeps its colours.
  */
 @Serializable
 enum class PictureTone {
@@ -259,7 +287,10 @@ enum class PictureTone {
     @SerialName("deep") DEEP,
 }
 
-/** The picture window; [zoom] is a percentage. A [tone] of none may be left out and is never written, so a stored plan keeps its digest (PlanStrict.kt). */
+/**
+ * The picture window; [zoom] is a percentage. A [tone] of none may be left out and is never written, so a stored plan
+ * keeps its digest (PlanStrict.kt).
+ */
 @Serializable
 data class Picture(
     val area: Area,
@@ -329,9 +360,11 @@ enum class ButtonIcon {
 }
 
 /**
- * The button; a null [area] puts it at the end of the text column. A circle is as wide as it is high: the diameter is what the label needs, within the area's shorter side, and it is
- * centred in the area across the column. A [straddle] button sits half on the picture and half on the ground: its area shares cells with the picture and does not lie wholly inside it,
- * and the colour rules measure it on its ground side (PlanRules.kt). It is false, and not written, for every button that does not.
+ * The button; a null [area] puts it at the end of the text column. A circle is as wide as it is high: the diameter is
+ * what the label needs, within the area's shorter side, and it is centred in the area across the column. A [straddle]
+ * button sits half on the picture and half on the ground: its area shares cells with the picture and does not lie
+ * wholly inside it, and the colour rules measure it on its ground side (PlanRules.kt). It is false, and not written,
+ * for every button that does not.
  */
 @Serializable
 data class Button(

@@ -39,18 +39,27 @@ import kotlinx.coroutines.withContext
 /** The colour every stand-in box is drawn in: the grey of a box that says "something is here" and no more. */
 internal const val STAND_IN_COLOR = "#9E9E9E"
 
-/** The most badge words a layout request sends: the same three the request's text names (PlanPrompt.kt), which a test pins by the request itself. */
+/**
+ * The most badge words a layout request sends: the same three the request's text names (PlanPrompt.kt), which a test
+ * pins by the request itself.
+ */
 private const val SENT_BADGE_WORDS = 3
 
 private val whiteSpaceRun = Regex("\\s+")
 
-/** The ids of the three sizes a look draws, in that order: the half-page, the social portrait and the social square. They are named, not found as the first size of a shape, so that the look does not move when a shape's size list does. */
+/**
+ * The ids of the three sizes a look draws, in that order: the half-page, the social portrait and the social square.
+ * They are named, not found as the first size of a shape, so that the look does not move when a shape's size list does.
+ */
 internal val LOOK_FORMAT_IDS = listOf("half-page", "social-portrait", "social-square")
 
 /** The three sizes a look draws, named by [LOOK_FORMAT_IDS]. */
 internal fun lookFormats(): List<Format> = LOOK_FORMAT_IDS.map { id -> builtInFormats().first { it.id == id } }
 
-/** One picture a look is shown: the [format] it is drawn at, its [shape], its one-line [size] ("Vertical story 1080x1920") and the PNG. */
+/**
+ * One picture a look is shown: the [format] it is drawn at, its [shape], its one-line [size] ("Vertical story
+ * 1080x1920") and the PNG.
+ */
 internal class LookRender(
     val format: Format,
     val shape: AspectClass,
@@ -59,15 +68,19 @@ internal class LookRender(
 )
 
 /**
- * The words the layout request that asked for a design sent, as the look may draw them: the message, the button label, the eyebrow, the brand's name and every
- * product's name and description ([words]), and the first badge words the request names ([badges]). A value the request sent cut (more than
- * [MAX_PROMPT_VALUE] characters once trimmed) was not sent as it is, so it is not here. Each is kept as [lookKey] writes it: case and spacing are the only freedom.
+ * The words the layout request that asked for a design sent, as the look may draw them: the message, the button label,
+ * the eyebrow, the brand's name and every product's name and description ([words]), and the first badge words the
+ * request names ([badges]). A value the request sent cut (more than [MAX_PROMPT_VALUE] characters once trimmed) was not
+ * sent as it is, so it is not here. Each is kept as [lookKey] writes it: case and spacing are the only freedom.
  */
 internal class SentWords(
     val words: Set<String>,
     val badges: Set<String>
 ) {
-    /** True when [text] is a word of the request (a headline, an eyebrow, a button label, a name or a description), whatever its case and spacing. */
+    /**
+     * True when [text] is a word of the request (a headline, an eyebrow, a button label, a name or a description),
+     * whatever its case and spacing.
+     */
     fun sent(text: String): Boolean = lookKey(text) in words
 
     /** True when [text] is one of the badge words the request names. */
@@ -77,18 +90,24 @@ internal class SentWords(
 private fun lookKey(text: String): String = text.trim().replace(whiteSpaceRun, " ").lowercase(Locale.ROOT)
 
 private fun sentValues(values: List<String?>): Set<String> =
-    values.filterNotNull().filter { it.trim().isNotEmpty() && it.trim().length <= MAX_PROMPT_VALUE }.map { lookKey(it) }.toSet()
+    values
+        .filterNotNull()
+        .filter { it.trim().isNotEmpty() && it.trim().length <= MAX_PROMPT_VALUE }
+        .map { lookKey(it) }
+        .toSet()
 
 /** The words [brief] sent to the model, which the look may draw. */
 internal fun sentWordsOf(brief: PlanBrief): SentWords = SentWords(
     sentValues(listOf(brief.message, brief.cta, brief.eyebrow, brief.brandName) + brief.products.flatMap { listOf(it.name, it.description) }),
-    sentValues(brief.badge.map { it.trim() }.filter { it.isNotEmpty() }.take(SENT_BADGE_WORDS)),
+    sentValues(brief.badge.map { it.trim() }.filter { it.isNotEmpty() }.take(SENT_BADGE_WORDS))
 )
 
 /**
- * [doc] with every layer that could show more than the layout request sent drawn as a flat grey box ([STAND_IN_COLOR]) of the same id, box, rotation, visibility
- * and group, in the same place in the layer list: every logo, every picture that is not the [heroAsset], a text whose words are not a sent word, a button whose
- * label is not one, and a badge any of whose lines is not a sent badge word. What is left to draw is the plan's shapes, the sent words and the hero photograph.
+ * [doc] with every layer that could show more than the layout request sent drawn as a flat grey box ([STAND_IN_COLOR])
+ * of the same id, box, rotation, visibility and group, in the same place in the layer list: every logo, every picture
+ * that is not the [heroAsset], a text whose words are not a sent word, a button whose label is not one, and a badge any
+ * of whose lines is not a sent badge word. What is left to draw is the plan's shapes, the sent words and the hero
+ * photograph.
  */
 internal fun standIns(doc: CreativeDocument, sent: SentWords, heroAsset: String): CreativeDocument = doc.copy(layers = doc.layers.map { layer ->
     val hidden = when (layer) {
@@ -103,14 +122,25 @@ internal fun standIns(doc: CreativeDocument, sent: SentWords, heroAsset: String)
 })
 
 private fun greyBox(layer: Layer) = ShapeLayer(
-    id = layer.id, name = "stand-in", groupId = layer.groupId, x = layer.x, y = layer.y, width = layer.width, height = layer.height, rotation = layer.rotation,
-    opacity = 1.0, visible = layer.visible, shape = ShapeKind.RECT, fill = SolidFill(STAND_IN_COLOR),
+    id = layer.id,
+    name = "stand-in",
+    groupId = layer.groupId,
+    x = layer.x,
+    y = layer.y,
+    width = layer.width,
+    height = layer.height,
+    rotation = layer.rotation,
+    opacity = 1.0,
+    visible = layer.visible,
+    shape = ShapeKind.RECT,
+    fill = SolidFill(STAND_IN_COLOR)
 )
 
 /**
- * The three pictures a look is shown for the design [accepted] was judged as: each size of [lookFormats] built with the campaign's words in the language of its
- * market and the first product's photograph, and drawn with only what the layout request sent ([standIns]) at a scale that makes its longest side
- * [MAX_PROMPT_PICTURE_SIDE] pixels. A build that fails is a failure of the render, and the caller's.
+ * The three pictures a look is shown for the design [accepted] was judged as: each size of [lookFormats] built with the
+ * campaign's words in the language of its market and the first product's photograph, and drawn with only what the
+ * layout request sent ([standIns]) at a scale that makes its longest side [MAX_PROMPT_PICTURE_SIDE] pixels. A build
+ * that fails is a failure of the render, and the caller's.
  */
 internal suspend fun StudioApp.lookRenders(
     context: LayoutContext,
@@ -119,12 +149,24 @@ internal suspend fun StudioApp.lookRenders(
     sent: SentWords
 ): List<LookRender> {
     val brand = renderContexts.forBrandSuspending(context.brandId)
-    // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one photograph.
+    // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one
+    // photograph.
     val shown = context.marketContent.copy(product = null, backdrop = null)
-    return lookRendersOf(accepted.template, shown, context.proof.tokens, context.proof.fonts, lookImages(context.campaign, hero, brand.images), hero.assetId, sent)
+    return lookRendersOf(
+        accepted.template,
+        shown,
+        context.proof.tokens,
+        context.proof.fonts,
+        lookImages(context.campaign, hero, brand.images),
+        hero.assetId,
+        sent
+    )
 }
 
-/** [lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no other picture is ever asked for. */
+/**
+ * [lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no other picture is
+ * ever asked for.
+ */
 internal suspend fun lookRendersOf(
     template: Template,
     content: CreativeContent,
@@ -132,7 +174,7 @@ internal suspend fun lookRendersOf(
     fonts: FontRegistry,
     images: ImageSource,
     heroAsset: String,
-    sent: SentWords,
+    sent: SentWords
 ): List<LookRender> = withContext(Dispatchers.Default) {
     val only = ImageSource { ref -> if (ref == heroAsset) images.image(ref) else null }
     val ctx = RenderContext(tokens, fonts, only, Locale.forLanguageTag(content.locale))
@@ -142,7 +184,12 @@ internal suspend fun lookRendersOf(
         val drawn = standIns(normalise(built, ctx), sent, heroAsset)
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / max(format.width, format.height)
         val size = "${format.name} ${format.width}x${format.height}"
-        LookRender(format, layoutClassOf(format), size, PromptPicture(encodePng(renderDocument(drawn, ctx, scale).image), "image/png", "look ${i + 1}: $size"))
+        LookRender(
+            format,
+            layoutClassOf(format),
+            size,
+            PromptPicture(encodePng(renderDocument(drawn, ctx, scale).image), "image/png", "look ${i + 1}: $size")
+        )
     }
 }
 
@@ -155,8 +202,8 @@ internal fun lookFaultPhrase(fault: LookFault): String = when (fault) {
 }
 
 /**
- * The studio's own sentence for a fault seen in the picture of [shape] drawn at [where] ("Vertical story 1080x1920"): what a repair is told. The model's own
- * words never go back to it; only these sentences do.
+ * The studio's own sentence for a fault seen in the picture of [shape] drawn at [where] ("Vertical story 1080x1920"):
+ * what a repair is told. The model's own words never go back to it; only these sentences do.
  */
 internal fun lookRepairSentence(fault: LookFault, shape: AspectClass, where: String): String = when (fault) {
     LookFault.OVER_PRODUCT ->
@@ -189,18 +236,19 @@ private val keptSentences = mapOf(
     "limited" to "Gemini is limiting requests, so it was not asked for again; the layout stays as it passed the checks.",
     "same" to "It was asked for once more, but the answer was the same layout, so the layout stays as it passed the checks.",
     "changedOthers" to "It was asked for once more, but the answer also changed sizes that were not named, so the layout stays as it passed the checks.",
-    "worse" to "It was asked for once more, but the mended layout leaves out or squeezes more, so the layout stays as it passed the checks.",
+    "worse" to "It was asked for once more, but the mended layout leaves out or squeezes more, so the layout stays as it passed the checks."
 )
 
 private val notLookedSentences = mapOf(
     "limited" to "Gemini is limiting requests.",
     "render" to "The sizes could not be drawn.",
-    "error" to "The look stopped on an unexpected error.",
+    "error" to "The look stopped on an unexpected error."
 )
 
 /**
- * The sentence of a layoutLooked event, for layout [index] looked at in [sizes] sizes: [outcome] is one of the words above, [faults] what was seen (each with the name of the
- * format it was seen in), [reason] why a layout was kept or could not be looked at, and [sentence] the call's own sentence when its answer could not be used or it failed.
+ * The sentence of a layoutLooked event, for layout [index] looked at in [sizes] sizes: [outcome] is one of the words
+ * above, [faults] what was seen (each with the name of the format it was seen in), [reason] why a layout was kept or
+ * could not be looked at, and [sentence] the call's own sentence when its answer could not be used or it failed.
  */
 internal fun lookedMessage(
     index: Int,

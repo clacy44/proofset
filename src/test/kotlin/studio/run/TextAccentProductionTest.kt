@@ -34,7 +34,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.io.TempDir
 
-/** A plan that asks for the headline accent, as a person imports it: the library keeps the word, and a production made with it writes accents. No provider is called. */
+/**
+ * A plan that asks for the headline accent, as a person imports it: the library keeps the word, and a production made
+ * with it writes accents. No provider is called.
+ */
 class TextAccentProductionTest {
     @TempDir
     lateinit var dir: Path
@@ -51,7 +54,15 @@ class TextAccentProductionTest {
 
     private suspend fun HttpClient.useTemplate(templateId: String) {
         val current = studioJson.decodeFromString<CampaignView>(get("/api/campaigns/$GOLDEN").bodyAsText()).campaign
-        assertEquals(HttpStatusCode.OK, putJson("/api/campaigns/$GOLDEN", studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = templateId)))).status)
+        assertEquals(
+            HttpStatusCode.OK,
+            putJson(
+                "/api/campaigns/$GOLDEN",
+                studioJson.encodeToString(
+                    UpdateCampaignRequest(current.revision, current.copy(templateId = templateId))
+                )
+            ).status
+        )
     }
 
     private fun keyOf(app: StudioApp, shape: AspectClass): DocKey {
@@ -89,7 +100,9 @@ class TextAccentProductionTest {
     fun `the same plan without the word makes headlines with no accent`() = testApplication {
         val app = layoutApp(dir, noCalls)
         application { studioModule(app) }
-        val id = client.importPlan(JsonObject(recordedPlan("good-arch-and-sun") + ("name" to JsonPrimitive("Accent None"))))
+        val id = client.importPlan(
+            JsonObject(recordedPlan("good-arch-and-sun") + ("name" to JsonPrimitive("Accent None")))
+        )
         assertTrue("headlineAccent" !in (app.layouts.lookup(id) as LayoutLookup.Found).layout.plan)
         client.useTemplate(id)
         val key = keyOf(app, AspectClass.SQUARE)

@@ -10,11 +10,23 @@ private val sampleText: String =
 
 private fun headline(accent: TextAccent?) =
     TextLayer(
-        id = "headline", name = "Headline", x = 0.0, y = 0.0, width = 100.0, height = 40.0, text = "Make mornings golden", font = FontRef("Inter"),
-        fontSize = 20.0, color = "#112233", accent = accent,
+        id = "headline",
+        name = "Headline",
+        x = 0.0,
+        y = 0.0,
+        width = 100.0,
+        height = 40.0,
+        text = "Make mornings golden",
+        font = FontRef("Inter"),
+        fontSize = 20.0,
+        color = "#112233",
+        accent = accent
     )
 
-private fun docOf(layer: Layer) = CreativeDocument(artboard = Artboard(1080, 1080, null, Insets(10.0, 10.0, 10.0, 10.0)), layers = listOf(layer))
+private fun docOf(layer: Layer) = CreativeDocument(
+    artboard = Artboard(1080, 1080, null, Insets(10.0, 10.0, 10.0, 10.0)),
+    layers = listOf(layer)
+)
 
 class TextAccentDocumentTest {
     @Test
@@ -30,7 +42,10 @@ class TextAccentDocumentTest {
     fun `a layer with an accent writes its line and colour, and reads back equal`() {
         val doc = docOf(headline(TextAccent(AccentLine.LAST, "brand:accent")))
         val encoded = encodeDocument(doc)
-        assertTrue("\"accent\":{\"line\":\"last\",\"color\":\"brand:accent\"}" in encoded.replace(Regex("\\s"), ""), encoded)
+        assertTrue(
+            "\"accent\":{\"line\":\"last\",\"color\":\"brand:accent\"}" in encoded.replace(Regex("\\s"), ""),
+            encoded
+        )
         assertEquals(doc, decodeDocument(encoded))
     }
 
@@ -39,7 +54,7 @@ class TextAccentDocumentTest {
         val bad = validateDocument(docOf(headline(TextAccent(AccentLine.FIRST, "red"))))
         assertTrue(
             bad.any { it == "layer \"headline\" accent: colour \"red\" must be #RRGGBB, #RRGGBBAA or brand:primary, secondary, accent, surface, ink, onPrimary or onAccent" },
-            "problems: " + bad,
+            "problems: " + bad
         )
         assertEquals(emptyList(), validateDocument(docOf(headline(TextAccent(AccentLine.FIRST, "#FFE000")))))
     }

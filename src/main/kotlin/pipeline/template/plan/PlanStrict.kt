@@ -22,13 +22,15 @@ private const val MAX_SHOWN = 24
 private val intText = Regex("-?(0|[1-9][0-9]*)")
 
 /**
- * The sentence for the first fault that the strict pass of [decodePlan] finds in [text], or null when the decoder may read it. The pass runs
- * before the decoder reads the text. The decoder keeps the last of a key given twice and reads
- * a number or true or false written as a string, so this pass refuses what it would let through: a key given twice in one object,
- * nesting deeper than [MAX_NESTING], and then, walking the parsed text against the plan's own type, an unknown or missing key, a word
- * outside its list, a value of the wrong kind (a string where a number or true or false goes, a non-string where text or a word goes)
- * and a whole number not written as `-?(0|[1-9][0-9]*)` or too large for an Int. Every sentence names the JSON path and no type.
- * The scan is iterative, so no answer can exhaust the stack. A key whose property has a default in the plan's types may be left out; today that is headlineAccent, typeSet and banners (and, inside banners, the look of a shape's devices), and a test holds it so.
+ * The sentence for the first fault that the strict pass of [decodePlan] finds in [text], or null when the decoder may
+ * read it. The pass runs before the decoder reads the text. The decoder keeps the last of a key given twice and reads a
+ * number or true or false written as a string, so this pass refuses what it would let through: a key given twice in one
+ * object, nesting deeper than [MAX_NESTING], and then, walking the parsed text against the plan's own type, an unknown
+ * or missing key, a word outside its list, a value of the wrong kind (a string where a number or true or false goes, a
+ * non-string where text or a word goes) and a whole number not written as `-?(0|[1-9][0-9]*)` or too large for an Int.
+ * Every sentence names the JSON path and no type. The scan is iterative, so no answer can exhaust the stack. A key
+ * whose property has a default in the plan's types may be left out; today that is headlineAccent, typeSet and banners
+ * (and, inside banners, the look of a shape's devices), and a test holds it so.
  */
 internal fun strictProblem(text: String): String? {
     scanProblem(text)?.let { return it }
@@ -43,14 +45,18 @@ internal fun strictProblem(text: String): String? {
 
 internal fun notLayoutData(detail: String): String = "Not valid layout data: $detail."
 
-/** The sentence an answer is refused with when it is nested deeper than the plan may be; it is what [strictProblem] says without the position. */
+/**
+ * The sentence an answer is refused with when it is nested deeper than the plan may be; it is what [strictProblem] says
+ * without the position.
+ */
 val PLAN_NESTING_PROBLEM: String = notLayoutData("the text is nested more than $MAX_NESTING levels deep")
 
 /**
- * True when objects and lists open in [text] more than [limit] levels deep at once. It reads [text] once, from left to right, with a counter,
- * and skips strings, so no text can exhaust the stack, and nothing needs to be decoded for it to answer. Text that is not JSON is not its
- * business: an unfinished string ends the count, and the parser's refusal is left to whoever parses it. For a caller that is about to hand
- * text to a recursive reader (a stored file, a request body) and must not let a deeply nested one reach it.
+ * True when objects and lists open in [text] more than [limit] levels deep at once. It reads [text] once, from left to
+ * right, with a counter, and skips strings, so no text can exhaust the stack, and nothing needs to be decoded for it to
+ * answer. Text that is not JSON is not its business: an unfinished string ends the count, and the parser's refusal is
+ * left to whoever parses it. For a caller that is about to hand text to a recursive reader (a stored file, a request
+ * body) and must not let a deeply nested one reach it.
  */
 fun jsonNestingExceeds(text: String, limit: Int): Boolean {
     var depth = 0
@@ -75,9 +81,9 @@ private class Level(val isObject: Boolean) {
 }
 
 /**
- * Reads [text] once from left to right with a list of the objects and lists that are open, and gives the sentence for the first key
- * given twice in one object or for nesting past [MAX_NESTING]. Text that is not JSON is not its business: it stops reading it and
- * leaves the refusal to the parser.
+ * Reads [text] once from left to right with a list of the objects and lists that are open, and gives the sentence for
+ * the first key given twice in one object or for nesting past [MAX_NESTING]. Text that is not JSON is not its business:
+ * it stops reading it and leaves the refusal to the parser.
  */
 internal fun scanProblem(text: String): String? {
     val levels = ArrayList<Level>()
@@ -89,7 +95,9 @@ internal fun scanProblem(text: String): String? {
                 val top = levels.lastOrNull()
                 if (top != null && top.isObject && top.expectKey) {
                     val key = unescaped(text, i + 1, end) ?: return null
-                    if (!top.keys.add(key)) return notLayoutData("the key ${shown(key)} is given twice, at ${pathOf(levels, key)}")
+                    if (!top.keys.add(key)) return notLayoutData(
+                        "the key ${shown(key)} is given twice, at ${pathOf(levels, key)}"
+                    )
                     top.key = key
                     top.expectKey = false
                 }
@@ -97,7 +105,9 @@ internal fun scanProblem(text: String): String? {
             }
             '{', '[' -> {
                 levels += Level(text[i] == '{')
-                if (levels.size > MAX_NESTING) return notLayoutData("the text is nested more than $MAX_NESTING levels deep, at character $i")
+                if (levels.size > MAX_NESTING) return notLayoutData(
+                    "the text is nested more than $MAX_NESTING levels deep, at character $i"
+                )
             }
             '}', ']' -> if (levels.isEmpty()) return null else levels.removeAt(levels.lastIndex)
             ',' -> levels.lastOrNull()?.let { if (it.isObject) it.expectKey = true else it.index++ }

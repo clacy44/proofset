@@ -18,26 +18,37 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** Asks a provider, with the key [value] of [key], whether it accepts the key: one real request that makes nothing. Tests pass a scripted one. */
+/**
+ * Asks a provider, with the key [value] of [key], whether it accepts the key: one real request that makes nothing.
+ * Tests pass a scripted one.
+ */
 typealias KeyProbe = suspend (key: ProviderKey, value: String) -> HttpReply
 
-/** What the studio knows of one provider's key at one moment: the [value] (null when none is set) and the [version] of it. */
+/**
+ * What the studio knows of one provider's key at one moment: the [value] (null when none is set) and the [version] of
+ * it.
+ */
 class KeySnapshot(
     val value: String?,
     val version: Int
 )
 
-/** The settings of one moment and the number of changes made to each provider's key since the start; replaced whole, never changed. */
+/**
+ * The settings of one moment and the number of changes made to each provider's key since the start; replaced whole,
+ * never changed.
+ */
 private class KeyState(
     val settings: Map<String, String>,
     val versions: Map<String, Int>
 )
 
 /**
- * The provider keys of a running studio. [start] is what the start read (the settings file under the environment); [current] is the settings with the keys saved or removed since,
- * an immutable map that is swapped whole, so that whoever reads it sees one moment. [held] is every key value the studio has held since it started and only grows, so that a message
- * that quotes a key that was replaced or removed is still cleaned. Writes are one at a time, and a key that [environment] sets is read-only here (it would hide a saved one at the next start).
- * [file] is null for a studio that cannot save; [probe] is null for one that cannot check.
+ * The provider keys of a running studio. [start] is what the start read (the settings file under the environment);
+ * [current] is the settings with the keys saved or removed since, an immutable map that is swapped whole, so that
+ * whoever reads it sees one moment. [held] is every key value the studio has held since it started and only grows, so
+ * that a message that quotes a key that was replaced or removed is still cleaned. Writes are one at a time, and a key
+ * that [environment] sets is read-only here (it would hide a saved one at the next start). [file] is null for a studio
+ * that cannot save; [probe] is null for one that cannot check.
  */
 class KeyStore(
     val file: KeyFile?,
@@ -48,7 +59,9 @@ class KeyStore(
     val start: Map<String, String> = file?.let { settingsFrom(it.path, environment) } ?: environment.filterValues { it.isNotBlank() }
 
     private val state = AtomicReference(KeyState(start, emptyMap()))
-    private val heldValues = CopyOnWriteArraySet(ProviderKey.entries.mapNotNull { start[it.setting] }.filter { it.isNotBlank() })
+    private val heldValues = CopyOnWriteArraySet(
+        ProviderKey.entries.mapNotNull { start[it.setting] }.filter { it.isNotBlank() }
+    )
     private val writes = Mutex()
 
     init {
@@ -67,33 +80,50 @@ class KeyStore(
     /** The number of changes made to the key of [key] since the start. */
     fun version(key: ProviderKey): Int = snapshotOf(key).version
 
-    /** Where the key of [key] comes from: the environment when it sets one (it wins over the file), else the settings file when a key is held, else nowhere. */
+    /**
+     * Where the key of [key] comes from: the environment when it sets one (it wins over the file), else the settings
+     * file when a key is held, else nowhere.
+     */
     fun source(key: ProviderKey): KeySource = when {
         environment[key.setting]?.isNotBlank() == true -> KeySource.ENVIRONMENT
         current()[key.setting]?.isNotBlank() == true -> KeySource.FILE
         else -> KeySource.NONE
     }
 
-    /** True when the environment decides the key of [key] and the settings file holds one too, which is not used while the variable is set. */
+    /**
+     * True when the environment decides the key of [key] and the settings file holds one too, which is not used while
+     * the variable is set.
+     */
     private fun fileAlsoHolds(key: ProviderKey): Boolean =
         source(key) == KeySource.ENVIRONMENT && runCatching { file?.read()?.get(key.setting) }.getOrNull()?.isNotBlank() == true
 
-    /** What the settings say of [key]: never the key itself. [lockedReason] says why the studio cannot change keys, when it cannot. */
+    /**
+     * What the settings say of [key]: never the key itself. [lockedReason] says why the studio cannot change keys, when
+     * it cannot.
+     */
     fun view(key: ProviderKey, lockedReason: String? = null): ProviderKeyView {
         val snapshot = snapshotOf(key)
         val source = source(key)
         return ProviderKeyView(
-            provider = key.id, name = key.label, setting = key.setting,
-            configured = !snapshot.value.isNullOrBlank(), usable = usableKey(snapshot.value), source = source,
-            editable = file != null && source != KeySource.ENVIRONMENT && lockedReason == null, lockedReason = lockedReason,
-            fileAlsoHolds = fileAlsoHolds(key), version = snapshot.version,
+            provider = key.id,
+            name = key.label,
+            setting = key.setting,
+            configured = !snapshot.value.isNullOrBlank(),
+            usable = usableKey(snapshot.value),
+            source = source,
+            editable = file != null && source != KeySource.ENVIRONMENT && lockedReason == null,
+            lockedReason = lockedReason,
+            fileAlsoHolds = fileAlsoHolds(key),
+            version = snapshot.version
         )
     }
 
     /**
-     * Saves [value] as the key of [key]: the value is checked first and then held (so that it is cleaned from every message from here on), written to the settings file, and made
-     * the current key. A refusal is a fixed sentence that holds no part of the value; a failed write leaves the file and the current key as they were, and a caller that is cancelled
-     * once the write began still sees the file, the current key and the version agree, because the write and the publication run to their end.
+     * Saves [value] as the key of [key]: the value is checked first and then held (so that it is cleaned from every
+     * message from here on), written to the settings file, and made the current key. A refusal is a fixed sentence that
+     * holds no part of the value; a failed write leaves the file and the current key as they were, and a caller that is
+     * cancelled once the write began still sees the file, the current key and the version agree, because the write and
+     * the publication run to their end.
      */
     suspend fun save(key: ProviderKey, value: String): ProviderKeyView {
         keyProblem(value)?.let { throw badRequest(it) }
@@ -124,19 +154,25 @@ class KeyStore(
         }
     }
 
-    /** The settings file when the key of [key] can be changed through it; 409 keys_fixed without a file, and 409 key_from_environment when the environment sets the key. */
+    /**
+     * The settings file when the key of [key] can be changed through it; 409 keys_fixed without a file, and 409
+     * key_from_environment when the environment sets the key.
+     */
     private fun writableFile(key: ProviderKey): KeyFile {
         val target = file ?: throw conflict("keys_fixed", KEYS_FIXED_SENTENCE)
         if (source(key) == KeySource.ENVIRONMENT) {
             throw conflict(
                 "key_from_environment",
-                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset.",
+                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset."
             )
         }
         return target
     }
 
-    /** Changes the file, on the file system's threads; a file that cannot be changed is 409 settings_file_unreadable or 500 settings_not_saved, with a fixed sentence. */
+    /**
+     * Changes the file, on the file system's threads; a file that cannot be changed is 409 settings_file_unreadable or
+     * 500 settings_not_saved, with a fixed sentence.
+     */
     private suspend fun write(target: KeyFile, key: ProviderKey, value: String?, done: String): Boolean = try {
         withContext(Dispatchers.IO) { target.write(key.setting, value) }
     } catch (e: KeyFileException) {
@@ -150,7 +186,7 @@ class KeyStore(
         state.updateAndGet { old ->
             KeyState(
                 if (value == null) old.settings - key.setting else old.settings + (key.setting to value),
-                old.versions + (key.id to (old.versions[key.id] ?: 0) + 1),
+                old.versions + (key.id to (old.versions[key.id] ?: 0) + 1)
             )
         }
     }

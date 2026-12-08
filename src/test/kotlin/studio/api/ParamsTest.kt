@@ -19,10 +19,31 @@ class ParamsTest {
 
     @Test
     fun `slugs reject everything else, including Windows device names, and name the parameter`() {
-        listOf("", "Upper", "-a", "a-", "a--b", "a_b", "a b", "a.b", "../x", "a/b", "con", "nul", "prn", "aux", "com1", "lpt9", "x".repeat(65))
+        listOf(
+            "",
+            "Upper",
+            "-a",
+            "a-",
+            "a--b",
+            "a_b",
+            "a b",
+            "a.b",
+            "../x",
+            "a/b",
+            "con",
+            "nul",
+            "prn",
+            "aux",
+            "com1",
+            "lpt9",
+            "x".repeat(65)
+        )
             .forEach { rejected { requireSlug("campaignId", it) } }
         rejected { requireSlug("campaignId", null) }
-        assertEquals("The \"campaignId\" parameter is not valid.", assertFailsWith<ApiException> { requireSlug("campaignId", "Bad") }.message)
+        assertEquals(
+            "The \"campaignId\" parameter is not valid.",
+            assertFailsWith<ApiException> { requireSlug("campaignId", "Bad") }.message
+        )
     }
 
     @Test

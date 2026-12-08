@@ -8,9 +8,10 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * The guarantee loop the four built-in templates pass (LayoutGuaranteeTest), run for each good plan: every preset size, both example brands,
- * both languages, the derived default font, every bundled family and every typography pairing, with the example copy and with copy at the
- * limits, no failure, no text or button label over its box, a valid document, and the overlap rules kept for both copy cases.
+ * The guarantee loop the four built-in templates pass (LayoutGuaranteeTest), run for each good plan: every preset size,
+ * both example brands, both languages, the derived default font, every bundled family and every typography pairing,
+ * with the example copy and with copy at the limits, no failure, no text or button label over its box, a valid
+ * document, and the overlap rules kept for both copy cases.
  */
 @Tag("slow")
 class PlanGuaranteeTest {

@@ -46,10 +46,16 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** The run ended in a way the person has to read (a legal flag, nothing produced); the message is one sentence and becomes the job's failure. */
+/**
+ * The run ended in a way the person has to read (a legal flag, nothing produced); the message is one sentence and
+ * becomes the job's failure.
+ */
 class ProductionStopped(message: String) : JobFailure(message)
 
-/** What a run will do, decided and checked before the job is queued so that a mistake is an HTTP error and not a failed job. */
+/**
+ * What a run will do, decided and checked before the job is queued so that a mistake is an HTTP error and not a failed
+ * job.
+ */
 private class ProductionPlan(
     val campaign: Campaign,
     val brief: Brief,
@@ -60,18 +66,23 @@ private class ProductionPlan(
     val note: String?,
     val step: DesignStep,
     val writer: LayoutWriter?,
-    /** What finds a product in a photograph and what looks at the finished pictures, built with the writer when the job is accepted so that the whole production uses the key it was accepted with; none unless the model designs. */
+    /**
+     * What finds a product in a photograph and what looks at the finished pictures, built with the writer when the job
+     * is accepted so that the whole production uses the key it was accepted with; none unless the model designs.
+     */
     val locator: SubjectLocator?,
-    val looker: DesignLooker?,
+    val looker: DesignLooker?
 )
 
 /**
- * Production (E.2, F.4): [start] checks a request and queues a PRODUCE job whose body calls the pipeline's own prepareRun and finishRun over the
- * campaign's brief (run/BriefMapping.kt), with the campaign's template, formats, copy (run/ContentMapping.kt) and the asset library
- * as its Storage (run/AssetLibraryStorage.kt). A production that asks the model for its design makes it between the two calls, once its pictures exist,
- * so that the designer looks at every photograph the creatives use. Every PipelineEvent becomes a job event (run/PipelineEventMapping.kt); the finished
+ * Production (E.2, F.4): [start] checks a request and queues a PRODUCE job whose body calls the pipeline's own
+ * prepareRun and finishRun over the campaign's brief (run/BriefMapping.kt), with the campaign's template, formats, copy
+ * (run/ContentMapping.kt) and the asset library as its Storage (run/AssetLibraryStorage.kt). A production that asks the
+ * model for its design makes it between the two calls, once its pictures exist, so that the designer looks at every
+ * photograph the creatives use. Every PipelineEvent becomes a job event (run/PipelineEventMapping.kt); the finished
  * documents are then imported under the campaign lock and reviewed (run/ProductionImport.kt, review/ReviewService.kt).
- * The run's own files (report.json, report.html, the pictures) are not kept: nothing reads them (the report's facts are in the job, the creatives in their documents).
+ * The run's own files (report.json, report.html, the pictures) are not kept: nothing reads them (the report's facts are
+ * in the job, the creatives in their documents).
  */
 class PipelineRunner(private val app: StudioApp) {
     private val lock = Any()
@@ -79,22 +90,32 @@ class PipelineRunner(private val app: StudioApp) {
     /** The campaigns whose design a production is making now, by the id of that production's job. */
     private val designing = ConcurrentHashMap<String, String>()
 
-    /** True while a production that will ask the model for the design of [campaignId] is queued or running; an entry of a job that ended or was cancelled before it started is ignored. */
-    fun isDesigning(campaignId: String): Boolean = designing[campaignId]?.let { app.jobRunner.find(it)?.status?.isActive } == true
+    /**
+     * True while a production that will ask the model for the design of [campaignId] is queued or running; an entry of
+     * a job that ended or was cancelled before it started is ignored.
+     */
+    fun isDesigning(campaignId: String): Boolean = designing[campaignId]?.let { app.jobRunner
+        .find(it)
+        ?.status
+        ?.isActive } == true
 
     /**
-     * Checks [request] and queues the job. 404 for an unknown campaign, 422 for an invalid brief, 400 for a product, format or
-     * provider that does not fit (and for a "design" that is not auto, new or keep, and for a design direction that now fails), 409 provider_unavailable for a
-     * provider without a key, 409 no_hero_source when a product has no hero image and nothing could make one, 409 standard_design for a new design of a
-     * campaign that uses a standard design, 409 conflict when a run of this campaign is still going or when layouts are being made and this run would ask for
-     * a design. [note] is said first in the job.
+     * Checks [request] and queues the job. 404 for an unknown campaign, 422 for an invalid brief, 400 for a product,
+     * format or provider that does not fit (and for a "design" that is not auto, new or keep, and for a design
+     * direction that now fails), 409 provider_unavailable for a provider without a key, 409 no_hero_source when a
+     * product has no hero image and nothing could make one, 409 standard_design for a new design of a campaign that
+     * uses a standard design, 409 conflict when a run of this campaign is still going or when layouts are being made
+     * and this run would ask for a design. [note] is said first in the job.
      */
     fun start(campaignId: String, request: ProduceRequest, note: String? = null): Job {
         val plan = plan(campaignId, request, note)
         val asJson = studioJson.encodeToJsonElement(ProduceRequest.serializer(), request) as JsonObject
         synchronized(lock) {
             if (app.jobRunner.active(campaignId).any { it.kind == JobKind.PRODUCE }) {
-                throw conflict("conflict", "A production run of this campaign is already in progress; wait for it to finish or cancel it.")
+                throw conflict(
+                    "conflict",
+                    "A production run of this campaign is already in progress; wait for it to finish or cancel it."
+                )
             }
             if (plan.step is DesignStep.Ask && app.jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT }) {
                 throw conflict("conflict", "Designs are being made for this campaign. Wait for that to finish, or cancel it, and produce again.")
@@ -109,43 +130,64 @@ class PipelineRunner(private val app: StudioApp) {
     private fun plan(campaignId: String, request: ProduceRequest, note: String?): ProductionPlan {
         val c = app.campaigns.require(campaignId)
         val issues = briefIssues(c)
-        if (issues.isNotEmpty()) throw invalid("The creative brief is not complete, so nothing can be produced yet.", issues)
+        if (issues.isNotEmpty()) throw invalid(
+            "The creative brief is not complete, so nothing can be produced yet.",
+            issues
+        )
         val productIds = request.productIds?.map { requireSlug("productIds", it) }
         productIds?.firstOrNull { id -> c.brief.products.none { it.id == id } }?.let { throw badRequest("There is no product \"$it\" in this campaign.") }
         if (productIds != null && productIds.isEmpty()) throw badRequest("Choose at least one product, or leave \"productIds\" out for all of them.")
         val formatIds = request.formatIds?.map { requireSlug("formatIds", it) } ?: c.formatIds
         formatIds.firstOrNull { it !in c.formatIds }?.let { throw badRequest("\"$it\" is not one of this campaign's formats.") }
         if (formatIds.isEmpty()) throw badRequest("Choose at least one format, or leave \"formatIds\" out for all of them.")
-        // Decided from the campaign alone: the picture provider named below has no part in it, and no writer is built unless the model will be asked.
+        // Decided from the campaign alone: the picture provider named below has no part in it, and no writer is built
+        // unless the model will be asked.
         val step = app.designStepFor(c, designChoiceOf(request.design))
         val template = app.templateChosenFor(c, step.templateIdFor(c))
         val writer = (step as? DesignStep.Ask)?.let {
             it.direction?.let(app::requireUsableDirection)
             app.layoutWriterFor()
         }
-        // Built here with the writer, not inside the running job: a key saved or removed while the job waits or runs reaches none of the four.
+        // Built here with the writer, not inside the running job: a key saved or removed while the job waits or runs
+        // reaches none of the four.
         val locator = if (step is DesignStep.Ask) app.subjectLocatorFor() else null
         val looker = if (step is DesignStep.Ask) app.designLookerFor() else null
         app.renderContexts.forBrand(c.brandId) // 404 or 422 now, not in the middle of the job
         val name = request.provider?.let { parseProvider(it) }
         val generator = app.generatorFor(name)
         val inScope = c.brief.products.filter { productIds == null || it.id in productIds }
-        // With no provider named and no key set, nothing could make a missing hero: say so now rather than fill the creative with a stand-in.
+        // With no provider named and no key set, nothing could make a missing hero: say so now rather than fill the
+        // creative with a stand-in.
         if (name == null && !app.hasRealProvider()) {
             val missing = inScope.filter { !hasHeroSource(c, it.id) }
             if (missing.isNotEmpty()) {
                 throw conflict(
                     "no_hero_source",
                     "No hero picture exists for ${missing.joinToString(", ") { it.name }} and no image provider is set up. ${addKeyHint(app)}",
-                    detailsOf("productIds", missing.map { it.id }),
+                    detailsOf("productIds", missing.map { it.id })
                 )
             }
         }
         val brief = toBrief(c).copy(products = inScope)
-        return ProductionPlan(c, brief, formatIds.map { id -> app.formats.find(id) ?: throw badRequest("There is no format \"$id\".") }, template, generator, request, note, step, writer, locator, looker)
+        return ProductionPlan(
+            c,
+            brief,
+            formatIds.map { id -> app.formats.find(id) ?: throw badRequest("There is no format \"$id\".") },
+            template,
+            generator,
+            request,
+            note,
+            step,
+            writer,
+            locator,
+            looker
+        )
     }
 
-    /** True when the product has a real picture to use: a chosen hero that is not a stand-in, its product and backdrop as two pictures, or a hero generated earlier for it. */
+    /**
+     * True when the product has a real picture to use: a chosen hero that is not a stand-in, its product and backdrop
+     * as two pictures, or a hero generated earlier for it.
+     */
     private fun hasHeroSource(c: Campaign, productId: String): Boolean {
         val chosen = c.media[productId]?.heroAssetId?.let(app.assets::get)
         if (chosen != null && !chosen.provenance.placeholder) return true
@@ -157,8 +199,9 @@ class PipelineRunner(private val app: StudioApp) {
         val runId = newId("run")
         val brand = app.renderContexts.forBrandSuspending(plan.campaign.brandId)
         plan.note?.let { ctx.emit("stageStarted", it, "seed") }
-        // A production that asks the model for its design makes its pictures first, so that the designer looks at every photograph the creatives will
-        // use; any other production settles its design first, as before. The campaign differs from the designed one in its template only, which nothing here reads.
+        // A production that asks the model for its design makes its pictures first, so that the designer looks at every
+        // photograph the creatives will use; any other production settles its design first, as before. The campaign
+        // differs from the designed one in its template only, which nothing here reads.
         val c = plan.campaign
         val prompts = ConcurrentHashMap<String, String>()
         val documents = ConcurrentHashMap<DocKey, CreativeDocument>()
@@ -169,7 +212,9 @@ class PipelineRunner(private val app: StudioApp) {
             generator = RecordingGenerator(plan.generator, ctx, app.secretValues()), heroMode = HeroMode.SINGLE,
             template = plan.template, formats = plan.formats,
             content = ContentSource { product, locale, message ->
-                campaignContent(c, product, locale, message, brand.kit.brand.adCopy).withSplit(app.splitPictures(c, product.id))
+                campaignContent(c, product, locale, message, brand.kit.brand.adCopy).withSplit(
+                    app.splitPictures(c, product.id)
+                )
             },
             fonts = brand.fonts, tokens = brand.tokens, images = brand.images,
             heroRef = { productId, shape, hero ->
@@ -177,7 +222,7 @@ class PipelineRunner(private val app: StudioApp) {
                 heroAssets.putIfAbsent(productId, id)
                 id
             },
-            events = { e -> onEvent(ctx, c, e, prompts, documents) },
+            events = { e -> onEvent(ctx, c, e, prompts, documents) }
         )
         val early = if (plan.step is DesignStep.Ask) withContext(Dispatchers.Default) { prepareRun(plan.brief, config) } else null
         val design = designed(ctx, plan, early?.let { generatedPhotographs(it, storage) }.orEmpty())
@@ -192,24 +237,36 @@ class PipelineRunner(private val app: StudioApp) {
         val blocking = reviewed.count { it.worst == Status.BLOCKING }
         ctx.emit(
             "stageFinished", "Reviewed ${reviewed.size} creative" + (if (reviewed.size == 1) "" else "s") + ": $blocking to fix.", "review",
-            buildJsonObject { put("reviewed", reviewed.size); put("blocking", blocking) },
+            buildJsonObject { put("reviewed", reviewed.size); put("blocking", blocking) }
         )
         return buildJsonObject {
-            put("runId", runId); put("built", documents.size); put("failed", report.failures.size); put("blocked", blocking)
+            put("runId", runId); put("built", documents.size); put("failed", report.failures.size); put(
+                "blocked",
+                blocking
+            )
             design.design?.let { put("design", studioJson.encodeToJsonElement(ProductionDesign.serializer(), it)) }
         }
     }
 
     /**
-     * The design stage of [plan], with the [photographs] the production generated or found (by product id); while the model is being asked, the campaign is marked
-     * as designing so that no other job asks for designs at the same time.
+     * The design stage of [plan], with the [photographs] the production generated or found (by product id); while the
+     * model is being asked, the campaign is marked as designing so that no other job asks for designs at the same time.
      */
     private suspend fun designed(ctx: JobContext, plan: ProductionPlan, photographs: Map<String, String>): DesignRun {
         val c = plan.campaign
         if (plan.step !is DesignStep.Ask) return app.runDesignStage(ctx, c, plan.step, plan.template, plan.writer)
         designing[c.id] = ctx.jobId
         try {
-            return app.runDesignStage(ctx, c, plan.step, plan.template, plan.writer, photographs, plan.locator, plan.looker)
+            return app.runDesignStage(
+                ctx,
+                c,
+                plan.step,
+                plan.template,
+                plan.writer,
+                photographs,
+                plan.locator,
+                plan.looker
+            )
         } finally {
             designing.remove(c.id, ctx.jobId)
         }
@@ -227,7 +284,11 @@ class PipelineRunner(private val app: StudioApp) {
             is CreativeDone -> e.document?.let { documents[DocKey(e.productId, e.formatId, e.locale)] = it }
             else -> {}
         }
-        val forwarded = forwardPipelineEvent(e, c, heroOrigin = { productId -> c.media[productId]?.heroAssetId?.let(app.assets::get)?.provenance?.origin }) { app.formats.find(it)?.name }
+        val forwarded = forwardPipelineEvent(
+            e,
+            c,
+            heroOrigin = { productId -> c.media[productId]?.heroAssetId?.let(app.assets::get)?.provenance?.origin }
+        ) { app.formats.find(it)?.name }
         ctx.emit(forwarded.type, forwarded.message, forwarded.stage, forwarded.data)
         // The layout loop has no suspension point, so this is where a cancellation stops it.
         if (e is CreativeDone || e is CreativeFailed) ctx.ensureActive()
@@ -239,7 +300,10 @@ class PipelineRunner(private val app: StudioApp) {
     }
 }
 
-/** The photograph of each product that this run generated or found from an earlier generation, as an asset id: what the designer looks at when the product has no chosen photograph. */
+/**
+ * The photograph of each product that this run generated or found from an earlier generation, as an asset id: what the
+ * designer looks at when the product has no chosen photograph.
+ */
 private fun generatedPhotographs(prepared: PreparedRun, storage: AssetLibraryStorage): Map<String, String> =
     prepared.heroes.entries
         .filter { (key, hero) -> key.second == AspectRatio.SQUARE && (hero.source == HeroSource.GENERATED_NOW || hero.source == HeroSource.GENERATED_EARLIER) }

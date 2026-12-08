@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
 enum class ProblemKind {
     @SerialName("blank") BLANK, // required text empty or whitespace; a required choice absent
     @SerialName("tooFew") TOO_FEW, // a list shorter than [InputProblem.limit]
-    @SerialName("tooMany") TOO_MANY, // a list longer than [InputProblem.limit] (no producer today; reserved for the set)
+    // a list longer than [InputProblem.limit] (no producer today; reserved for the set)
+    @SerialName("tooMany") TOO_MANY,
     @SerialName("tooLong") TOO_LONG, // text longer than [InputProblem.limit] characters
     @SerialName("invalid") INVALID, // wrong shape: not an id, not a language tag, not #RRGGBB, not WxH
     @SerialName("reserved") RESERVED, // a Windows device name (con, aux, com1 ...) used as an id or locale
@@ -17,8 +18,9 @@ enum class ProblemKind {
 }
 
 /**
- * A validation sentence and its machine-readable twin. The producer of the sentence fills in the rest, so nothing ever has to read
- * [message] to learn what it was about. [field] names a field from the closed lists of the brief and the brand kit; "" is the request as a whole.
+ * A validation sentence and its machine-readable twin. The producer of the sentence fills in the rest, so nothing ever
+ * has to read [message] to learn what it was about. [field] names a field from the closed lists of the brief and the
+ * brand kit; "" is the request as a whole.
  */
 @Serializable
 data class InputProblem(
@@ -33,7 +35,7 @@ data class InputProblem(
     /** tooFew and tooMany: the bound; tooLong: the maximum length. */
     val limit: Int? = null,
     /** tooFew and tooMany: the count found; tooLong: the length found. */
-    val actual: Int? = null,
+    val actual: Int? = null
 )
 
 /** An [InvalidInputException] whose sentences are those of [issues], in order. */

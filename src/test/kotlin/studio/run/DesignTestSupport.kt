@@ -24,17 +24,20 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
-/** The first creative sizes a production test asks for: one that the model lays out, and one that follows the standard design it is built on. */
+/**
+ * The first creative sizes a production test asks for: one that the model lays out, and one that follows the standard
+ * design it is built on.
+ */
 const val DESIGN_FORMATS = "\"formatIds\":[\"social-square\",\"leaderboard\"]"
 
 /** The body of a production of the placeholder picture provider, with [extra] after the sizes (a design, say). */
 fun placeholderBody(extra: String = ""): String = "{$DESIGN_FORMATS,\"provider\":\"placeholder\"" + (if (extra.isEmpty()) "" else ",$extra") + "}"
 
 /**
- * A studio on a workspace seeded from the repository's examples (no seed production) for the tests of the design stage. Its Gemini key is [key]
- * (none without one), its writer of designs is the real [GeminiLayoutWriter] over [gemini], and every writer the studio builds is counted in [built]. Its
- * picture providers are the placeholder only: any other provider that is asked for fails the test, so nothing can call out, and a production
- * must name the placeholder.
+ * A studio on a workspace seeded from the repository's examples (no seed production) for the tests of the design stage.
+ * Its Gemini key is [key] (none without one), its writer of designs is the real [GeminiLayoutWriter] over [gemini], and
+ * every writer the studio builds is counted in [built]. Its picture providers are the placeholder only: any other
+ * provider that is asked for fails the test, so nothing can call out, and a production must name the placeholder.
  */
 fun designApp(
     dir: Path,
@@ -42,7 +45,7 @@ fun designApp(
     key: String? = FAKE_KEY,
     folder: String = "workspace",
     built: AtomicInteger = AtomicInteger(),
-    extra: Map<String, String> = emptyMap(),
+    extra: Map<String, String> = emptyMap()
 ): StudioApp {
     val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
@@ -53,7 +56,7 @@ fun designApp(
         layoutWriterFactory = { _, model, thinking ->
             built.incrementAndGet()
             GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> gemini.send(body) }
-        },
+        }
     )
     app.layoutDesign.corrections = Corrections().withoutFill()
     runBlocking { seedIfNeeded(app) }
@@ -61,8 +64,9 @@ fun designApp(
 }
 
 /**
- * A provider that answers each candidate of a request with the recorded plan that keeps to the candidate's concept (its family and the colour its words sit on):
- * [goodAnswerFor], which the designer accepts for every candidate it asks, whatever the number of the candidate.
+ * A provider that answers each candidate of a request with the recorded plan that keeps to the candidate's concept (its
+ * family and the colour its words sit on): [goodAnswerFor], which the designer accepts for every candidate it asks,
+ * whatever the number of the candidate.
  */
 fun conceptAnswers() = ScriptedGemini { _, input, _ -> goodAnswerFor(input) }
 
@@ -72,7 +76,10 @@ fun StudioApp.asAi(campaignId: String, direction: String? = null) {
 }
 
 /** Starts a production of [campaignId] and returns the answer. */
-suspend fun HttpClient.startProduction(campaignId: String, body: String = placeholderBody()): HttpResponse = postJson("/api/campaigns/$campaignId/produce", body)
+suspend fun HttpClient.startProduction(campaignId: String, body: String = placeholderBody()): HttpResponse = postJson(
+    "/api/campaigns/$campaignId/produce",
+    body
+)
 
 /** Starts a production that is expected to be accepted and returns the id of its job. */
 suspend fun HttpClient.startedProduction(campaignId: String, body: String = placeholderBody()): String {

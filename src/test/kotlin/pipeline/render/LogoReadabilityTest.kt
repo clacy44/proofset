@@ -101,7 +101,10 @@ class LogoReadabilityTest {
     @Test
     fun `the page and a panel are flat grounds, and a panel over half the box gives both colours`() {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#102030"))
-        assertEquals(listOf(Color(0x10, 0x20, 0x30)), flatGroundsUnder(listOf(page), Box(20.0, 20.0, 100.0, 40.0), tokens))
+        assertEquals(
+            listOf(Color(0x10, 0x20, 0x30)),
+            flatGroundsUnder(listOf(page), Box(20.0, 20.0, 100.0, 40.0), tokens)
+        )
         val panel = shapeLayer("panel", ShapeKind.RECT, 0.0, 0.0, 70.0, 300.0, fill = solid("#FFFFFF"))
         val both = assertNotNull(flatGroundsUnder(listOf(page, panel), Box(20.0, 20.0, 100.0, 40.0), tokens))
         assertEquals(setOf(Color.WHITE, Color(0x10, 0x20, 0x30)), both.toSet())
@@ -110,14 +113,20 @@ class LogoReadabilityTest {
     @Test
     fun `a panel with a colour of the brand is read through the brand's tokens`() {
         val panel = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("brand:primary"))
-        assertEquals(listOf(tokens.colors.getValue("primary")), flatGroundsUnder(listOf(panel), Box(20.0, 20.0, 100.0, 40.0), tokens))
+        assertEquals(
+            listOf(tokens.colors.getValue("primary")),
+            flatGroundsUnder(listOf(panel), Box(20.0, 20.0, 100.0, 40.0), tokens)
+        )
     }
 
     @Test
     fun `a half see-through panel is mixed with what is under it`() {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#000000"))
         val veil = shapeLayer("veil", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#FFFFFF"), opacity = 0.5)
-        assertEquals(listOf(Color(127, 127, 127)), flatGroundsUnder(listOf(page, veil), Box(20.0, 20.0, 100.0, 40.0), tokens))
+        assertEquals(
+            listOf(Color(127, 127, 127)),
+            flatGroundsUnder(listOf(page, veil), Box(20.0, 20.0, 100.0, 40.0), tokens)
+        )
     }
 
     @Test
@@ -125,7 +134,7 @@ class LogoReadabilityTest {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#102030"))
         val gradient = shapeLayer(
             "fade", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0,
-            fill = LinearFill(90.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF"))),
+            fill = LinearFill(90.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
         )
         val picture = imageLayer("hero", "scene", 0.0, 0.0, 400.0, 300.0)
         val box = Box(20.0, 20.0, 100.0, 40.0)
@@ -140,7 +149,10 @@ class LogoReadabilityTest {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#102030"))
         val far = imageLayer("hero", "scene", 250.0, 0.0, 150.0, 300.0)
         val outline = shapeLayer("ring", ShapeKind.ELLIPSE, 0.0, 0.0, 400.0, 300.0, fill = null)
-        assertEquals(listOf(Color(0x10, 0x20, 0x30)), flatGroundsUnder(listOf(page, far, outline), Box(20.0, 20.0, 100.0, 40.0), tokens))
+        assertEquals(
+            listOf(Color(0x10, 0x20, 0x30)),
+            flatGroundsUnder(listOf(page, far, outline), Box(20.0, 20.0, 100.0, 40.0), tokens)
+        )
     }
 
     @Test
@@ -149,17 +161,25 @@ class LogoReadabilityTest {
         // the left half of the page, cut on the slant from the top middle to the bottom left
         val slant = shapeLayer(
             "panel", ShapeKind.POLYGON, 0.0, 0.0, 400.0, 300.0, fill = solid("#FFFFFF"),
-            points = listOf(Point(0.0, 0.0), Point(0.5, 0.0), Point(0.0, 1.0)),
+            points = listOf(Point(0.0, 0.0), Point(0.5, 0.0), Point(0.0, 1.0))
         )
         assertEquals(listOf(Color.WHITE), flatGroundsUnder(listOf(page, slant), Box(10.0, 10.0, 60.0, 20.0), tokens))
-        assertEquals(listOf(Color(0x10, 0x20, 0x30)), flatGroundsUnder(listOf(page, slant), Box(300.0, 200.0, 60.0, 20.0), tokens))
+        assertEquals(
+            listOf(Color(0x10, 0x20, 0x30)),
+            flatGroundsUnder(listOf(page, slant), Box(300.0, 200.0, 60.0, 20.0), tokens)
+        )
     }
 
     @Test
     fun `a hidden panel is not a ground`() {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#102030"))
-        val hidden = shapeLayer("panel", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#FFFFFF")).copy(visible = false)
-        assertEquals(listOf(Color(0x10, 0x20, 0x30)), flatGroundsUnder(listOf(page, hidden), Box(20.0, 20.0, 100.0, 40.0), tokens))
+        val hidden = shapeLayer("panel", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#FFFFFF")).copy(
+            visible = false
+        )
+        assertEquals(
+            listOf(Color(0x10, 0x20, 0x30)),
+            flatGroundsUnder(listOf(page, hidden), Box(20.0, 20.0, 100.0, 40.0), tokens)
+        )
     }
 
     @Test

@@ -14,18 +14,22 @@ data class LocalizedMessage(
     val source: MessageSource
 )
 
-/** The tag of the language a brief is written in: its `message` is the headline in it, and it is always the first language produced. */
+/**
+ * The tag of the language a brief is written in: its `message` is the headline in it, and it is always the first
+ * language produced.
+ */
 const val BASE_LANGUAGE = "en"
 
 /** True when the language part of a locale tag, the text before any "-", is English. */
 fun isEnglish(locale: String): Boolean = locale.substringBefore("-").equals(BASE_LANGUAGE, ignoreCase = true)
 
 /**
- * The message in each language to produce, keyed by locale, in this order: English; the market's language when it is not English and the
- * brief supplies a translation for it; then every other key of the translations that has text, in the order of the map. A blank text or a
- * blank key is no language, the tag "en" (in any letter case) is the English already there, and so is the English market's own key; a
- * tag that differs from an earlier one only in letter case is the same language (its creatives share a file name). A market without a
- * translation of its own still gets the other languages; none at all means English only.
+ * The message in each language to produce, keyed by locale, in this order: English; the market's language when it is
+ * not English and the brief supplies a translation for it; then every other key of the translations that has text, in
+ * the order of the map. A blank text or a blank key is no language, the tag "en" (in any letter case) is the English
+ * already there, and so is the English market's own key; a tag that differs from an earlier one only in letter case is
+ * the same language (its creatives share a file name). A market without a translation of its own still gets the other
+ * languages; none at all means English only.
  */
 fun localizedMessages(brief: Brief): Map<String, LocalizedMessage> {
     val messages = linkedMapOf(BASE_LANGUAGE to LocalizedMessage(brief.message, MessageSource.SUPPLIED))

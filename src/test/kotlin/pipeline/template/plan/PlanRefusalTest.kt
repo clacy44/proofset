@@ -12,8 +12,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Answers that are too big, out of range, carry a key the language does not have or a name that is not safe: each is refused with sentences
- * and gives no plan and no template. Built from the example plan with one thing changed, and named by what is wrong.
+ * Answers that are too big, out of range, carry a key the language does not have or a name that is not safe: each is
+ * refused with sentences and gives no plan and no template. Built from the example plan with one thing changed, and
+ * named by what is wrong.
  */
 class PlanRefusalTest {
     private val example = Json.parseToJsonElement(planText(goodPlanFiles.first())).let { it as JsonObject }
@@ -25,7 +26,10 @@ class PlanRefusalTest {
         return with("layouts" to layouts.with(shape to change(layouts.getValue(shape) as JsonObject)))
     }
 
-    private fun refusal(text: String): List<String> = assertIs<PlanRefused>(acceptPlan(text, "made-test"), text.take(80)).problems
+    private fun refusal(text: String): List<String> = assertIs<PlanRefused>(
+        acceptPlan(text, "made-test"),
+        text.take(80)
+    ).problems
 
     private fun refusal(plan: JsonObject): List<String> = refusal(plan.toString())
 
@@ -33,7 +37,10 @@ class PlanRefusalTest {
     fun `an oversized answer is refused before it is read, with the number of characters`() {
         val text = "x".repeat(5 * 1024 * 1024)
         assertEquals(listOf("The answer has 5242880 characters; at most 24000 are read."), refusal(text))
-        assertEquals(listOf("The answer has 24001 characters; at most 24000 are read."), refusal(example.toString().padEnd(24_001, ' ')))
+        assertEquals(
+            listOf("The answer has 24001 characters; at most 24000 are read."),
+            refusal(example.toString().padEnd(24_001, ' '))
+        )
     }
 
     @Test
@@ -85,14 +92,14 @@ class PlanRefusalTest {
     fun `an out-of-range number is refused with the range`() {
         assertEquals(
             listOf("square picture zoom: 5000 is too large; use a whole number from 100 to 180"),
-            refusal(example.inShape("square") { shape -> shape.with("picture" to (shape.getValue("picture") as JsonObject).with("zoom" to JsonPrimitive(5000))) }),
+            refusal(example.inShape("square") { shape -> shape.with("picture" to (shape.getValue("picture") as JsonObject).with("zoom" to JsonPrimitive(5000))) })
         )
         assertEquals(
             listOf("square panel 1 opacity: -5 is too small; use a whole number from 20 to 100"),
             refusal(example.inShape("square") { shape ->
                 val panels = shape.getValue("panels") as JsonArray
                 shape.with("panels" to JsonArray(listOf((panels[0] as JsonObject).with("opacity" to JsonPrimitive(-5))) + panels.drop(1)))
-            }),
+            })
         )
     }
 
@@ -116,10 +123,24 @@ class PlanRefusalTest {
 
     @Test
     fun `a missing key, a word outside its list and a value of the wrong kind are refused as layout data`() {
-        assertTrue(refusal(example.inShape("square") { JsonObject(it - "legal") }).single().startsWith("Not valid layout data: "))
-        assertTrue(refusal(example.with("type" to JsonPrimitive("glass"))).single().startsWith("Not valid layout data: "))
-        assertTrue(refusal(example.inShape("square") { it.with("background" to JsonPrimitive("#FF0000")) }).single().startsWith("Not valid layout data: "))
-        assertTrue(refusal(example.inShape("square") { it.with("panels" to JsonObject(emptyMap())) }).single().startsWith("Not valid layout data: "))
+        assertTrue(
+            refusal(example.inShape("square") { JsonObject(it - "legal") })
+                .single()
+                .startsWith("Not valid layout data: ")
+        )
+        assertTrue(
+            refusal(example.with("type" to JsonPrimitive("glass"))).single().startsWith("Not valid layout data: ")
+        )
+        assertTrue(
+            refusal(example.inShape("square") { it.with("background" to JsonPrimitive("#FF0000")) })
+                .single()
+                .startsWith("Not valid layout data: ")
+        )
+        assertTrue(
+            refusal(example.inShape("square") { it.with("panels" to JsonObject(emptyMap())) })
+                .single()
+                .startsWith("Not valid layout data: ")
+        )
         assertTrue(refusal(example.with("name" to JsonNull)).single().startsWith("Not valid layout data: "))
     }
 

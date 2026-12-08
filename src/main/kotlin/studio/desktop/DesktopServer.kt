@@ -13,11 +13,13 @@ const val DESKTOP_PORT = 7077
 private const val STOP_GRACE_MS = 1000L
 private const val STOP_TIMEOUT_MS = 5000L
 
-/** The studio's server inside this process, listening on [host] (127.0.0.1) on [port], the port that was really bound. */
+/**
+ * The studio's server inside this process, listening on [host] (127.0.0.1) on [port], the port that was really bound.
+ */
 class DesktopServer(
     private val engine: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>,
     val host: String,
-    val port: Int,
+    val port: Int
 ) {
     fun stop() = engine.stop(STOP_GRACE_MS, STOP_TIMEOUT_MS)
 }
@@ -38,8 +40,9 @@ private fun startOn(app: StudioApp, port: Int): DesktopServer {
 }
 
 /**
- * Starts the server on [preferredPort]; when that cannot be bound, on a port the system picks. The caller navigates to [DesktopServer.port].
- * The page keeps small choices in localStorage, which belongs to an origin (port included), so the preferred port keeps them from run to run.
+ * Starts the server on [preferredPort]; when that cannot be bound, on a port the system picks. The caller navigates to
+ * [DesktopServer.port]. The page keeps small choices in localStorage, which belongs to an origin (port included), so
+ * the preferred port keeps them from run to run.
  */
 fun startDesktopServer(app: StudioApp, preferredPort: Int = DESKTOP_PORT): DesktopServer =
     try {

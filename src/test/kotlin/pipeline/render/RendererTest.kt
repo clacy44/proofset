@@ -30,7 +30,10 @@ class RendererTest {
         val sizes = builtInFormats().map { it.width to it.height } + (601 to 301)
         assertEquals(18, sizes.size)
         for ((w, h) in sizes) {
-            val rendered = renderDocument(doc(w, h, shapeLayer("bg", ShapeKind.RECT, 0.0, 0.0, w.toDouble(), h.toDouble(), solid("#112233"))), ctx())
+            val rendered = renderDocument(
+                doc(w, h, shapeLayer("bg", ShapeKind.RECT, 0.0, 0.0, w.toDouble(), h.toDouble(), solid("#112233"))),
+                ctx()
+            )
             assertEquals(w to h, rendered.image.width to rendered.image.height)
             assertEquals(BufferedImage.TYPE_INT_ARGB, rendered.image.type)
         }
@@ -43,8 +46,12 @@ class RendererTest {
     fun `a cover image with a 400 by 300 source covers its box and focus 0_5 crops both sides equally`() {
         val rendered = renderDocument(doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0)), ctx())
         val image = rendered.image
-        assertTrue((0 until 300).all { y -> (0 until 300).all { x -> image.alphaAt(x, y) == 255 } }, "every pixel of the box is covered")
-        // 400x300 covers a square by scaling to 300 tall and cropping 50 px of source off each side: the red/blue seam stays central.
+        assertTrue(
+            (0 until 300).all { y -> (0 until 300).all { x -> image.alphaAt(x, y) == 255 } },
+            "every pixel of the box is covered"
+        )
+        // 400x300 covers a square by scaling to 300 tall and cropping 50 px of source off each side: the red/blue seam
+        // stays central.
         assertTrue(near(image.rgbAt(10, 150), Color.RED))
         assertTrue(near(image.rgbAt(290, 150), Color.BLUE))
         assertTrue(near(image.rgbAt(140, 150), Color.RED))
@@ -54,9 +61,15 @@ class RendererTest {
 
     @Test
     fun `crop focus moves the window and zoom enlarges it`() {
-        val left = renderDocument(doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, crop = Crop(focusX = 0.0))), ctx()).image
+        val left = renderDocument(
+            doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, crop = Crop(focusX = 0.0))),
+            ctx()
+        ).image
         assertTrue(near(left.rgbAt(10, 10), Color.RED))
-        assertTrue(near(left.rgbAt(190, 10), Color.RED), "the window is clamped to the left edge: 300 of the 400 source px, so the seam is at 200")
+        assertTrue(
+            near(left.rgbAt(190, 10), Color.RED),
+            "the window is clamped to the left edge: 300 of the 400 source px, so the seam is at 200"
+        )
         assertTrue(near(left.rgbAt(210, 10), Color.BLUE))
         val zoomed = renderDocument(doc(300, 300, imageLayer("hero", "redblue", 0.0, 0.0, 300.0, 300.0, crop = Crop(focusX = 0.75, zoom = 2.0))), ctx()).image
         assertTrue(near(zoomed.rgbAt(150, 150), Color.BLUE), "zoom 2 centred on the blue half shows only blue")
@@ -66,7 +79,10 @@ class RendererTest {
 
     @Test
     fun `contain shows the whole image inside the box`() {
-        val rendered = renderDocument(doc(300, 300, imageLayer("img", "redblue", 0.0, 0.0, 300.0, 300.0, fit = ImageFit.CONTAIN)), ctx()).image
+        val rendered = renderDocument(
+            doc(300, 300, imageLayer("img", "redblue", 0.0, 0.0, 300.0, 300.0, fit = ImageFit.CONTAIN)),
+            ctx()
+        ).image
         assertEquals(0, rendered.alphaAt(150, 10), "4:3 in a square leaves bands above and below")
         assertEquals(255, rendered.alphaAt(150, 150))
     }
@@ -84,7 +100,16 @@ class RendererTest {
 
     @Test
     fun `the mask edge is antialiased on fractional boxes and when rotated`() {
-        val layer = imageLayer("hero", "redblue", 10.3, 10.7, 180.4, 180.4, mask = Mask(ShapeKind.ELLIPSE), rotation = 20.0)
+        val layer = imageLayer(
+            "hero",
+            "redblue",
+            10.3,
+            10.7,
+            180.4,
+            180.4,
+            mask = Mask(ShapeKind.ELLIPSE),
+            rotation = 20.0
+        )
         val image = renderDocument(doc(220, 220, layer), ctx()).image
         val partly = (0 until 220).sumOf { y -> (0 until 220).count { x -> image.alphaAt(x, y) in 1..254 } }
         assertTrue(partly > 100, "partly transparent edge pixels: $partly")
@@ -93,18 +118,27 @@ class RendererTest {
 
     @Test
     fun `ARCH is a semicircle on top of a rectangle, as a shape and as a mask`() {
-        val shape = renderDocument(doc(200, 300, shapeLayer("arch", ShapeKind.ARCH, 0.0, 0.0, 200.0, 300.0, solid("#FF0000"))), ctx()).image
+        val shape = renderDocument(
+            doc(200, 300, shapeLayer("arch", ShapeKind.ARCH, 0.0, 0.0, 200.0, 300.0, solid("#FF0000"))),
+            ctx()
+        ).image
         assertEquals(0, shape.alphaAt(2, 2), "top-left corner is cut")
         assertEquals(0, shape.alphaAt(197, 2))
         assertEquals(255, shape.alphaAt(100, 2), "the crown of the arch")
         assertEquals(255, shape.alphaAt(2, 150), "straight sides below the semicircle")
         assertEquals(255, shape.alphaAt(2, 297), "square bottom corners")
-        val masked = renderDocument(doc(200, 300, imageLayer("hero", "redblue", 0.0, 0.0, 200.0, 300.0, mask = Mask(ShapeKind.ARCH))), ctx()).image
+        val masked = renderDocument(
+            doc(200, 300, imageLayer("hero", "redblue", 0.0, 0.0, 200.0, 300.0, mask = Mask(ShapeKind.ARCH))),
+            ctx()
+        ).image
         assertEquals(0, masked.alphaAt(2, 2))
         assertEquals(255, masked.alphaAt(100, 5))
         assertEquals(255, masked.alphaAt(100, 297))
         // A box shorter than half its width becomes the top half-ellipse of the box.
-        val low = renderDocument(doc(400, 100, shapeLayer("arch", ShapeKind.ARCH, 0.0, 0.0, 400.0, 100.0, solid("#FF0000"))), ctx()).image
+        val low = renderDocument(
+            doc(400, 100, shapeLayer("arch", ShapeKind.ARCH, 0.0, 0.0, 400.0, 100.0, solid("#FF0000"))),
+            ctx()
+        ).image
         assertEquals(0, low.alphaAt(3, 3))
         assertEquals(255, low.alphaAt(200, 3))
         assertEquals(255, low.alphaAt(3, 97))
@@ -125,7 +159,10 @@ class RendererTest {
         val red = shapeLayer("red", ShapeKind.RECT, 10.0, 10.0, 80.0, 80.0, solid("#FF0000"), opacity = 0.5)
         val half = renderDocument(doc(100, 100, red), ctx()).image.rgbAt(50, 50)
         assertTrue(abs(half.alpha - 127) <= 2, "alpha \${half.alpha}")
-        val rotated = renderDocument(doc(100, 100, shapeLayer("r", ShapeKind.RECT, 20.0, 40.0, 60.0, 20.0, solid("#00FF00"), rotation = 90.0)), ctx()).image
+        val rotated = renderDocument(
+            doc(100, 100, shapeLayer("r", ShapeKind.RECT, 20.0, 40.0, 60.0, 20.0, solid("#00FF00"), rotation = 90.0)),
+            ctx()
+        ).image
         assertEquals(255, rotated.alphaAt(50, 25), "a 60 x 20 box turned a quarter lands tall, centred on (50, 50)")
         assertEquals(0, rotated.alphaAt(25, 50))
         val hidden = renderDocument(doc(100, 100, red), ctx(), hide = setOf("red"))
@@ -136,7 +173,10 @@ class RendererTest {
         val grouped = renderDocument(doc(100, 100, group, member), ctx())
         assertTrue(abs(grouped.image.alphaAt(50, 50) - 127) <= 2)
         assertTrue(grouped.metrics.containsKey("g"))
-        val hiddenGroup = renderDocument(doc(100, 100, groupLayer("g", 10.0, 10.0, 80.0, 80.0, visible = false), member), ctx())
+        val hiddenGroup = renderDocument(
+            doc(100, 100, groupLayer("g", 10.0, 10.0, 80.0, 80.0, visible = false), member),
+            ctx()
+        )
         assertEquals(0, hiddenGroup.image.alphaAt(50, 50))
         assertNull(renderLayer(group, ctx(), 1.0))
     }
@@ -145,7 +185,10 @@ class RendererTest {
     @Test
     fun `gradients run at their angle and the artboard background fills first`() {
         val horizontal = LinearFill(0.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
-        val image = renderDocument(doc(200, 100, shapeLayer("g", ShapeKind.RECT, 0.0, 0.0, 200.0, 100.0, horizontal), background = "#FF00FF"), ctx()).image
+        val image = renderDocument(
+            doc(200, 100, shapeLayer("g", ShapeKind.RECT, 0.0, 0.0, 200.0, 100.0, horizontal), background = "#FF00FF"),
+            ctx()
+        ).image
         assertTrue(image.rgbAt(2, 50).red < 10)
         assertTrue(image.rgbAt(197, 50).red > 245)
         assertTrue(abs(image.rgbAt(100, 50).red - 127) < 6)
@@ -165,7 +208,8 @@ class RendererTest {
         assertEquals(Box(0.0, 0.0, 10.0, 10.0), measureLayer(g, ctx()).bounds)
     }
 
-    // The three invariants of the old ComposerTest that were about drawing, held on documents the layout engine built (E.5).
+    // The three invariants of the old ComposerTest that were about drawing, held on documents the layout engine built
+    // (E.5).
     private fun built(
         brand: io.github.clacy44.creative.pipeline.template.ExampleBrand,
         template: String,
@@ -174,10 +218,10 @@ class RendererTest {
     ) =
         (buildDocument(
             builtInTemplate(template)!!, builtInFormats().single { it.id == formatId },
-            brand.content(brand.products[0], "en"), brand.tokens, exampleFonts,
+            brand.content(brand.products[0], "en"), brand.tokens, exampleFonts
         ) as Built).document to RenderContext(
             brand.tokens, exampleFonts, ImageSource { ref -> if (ref == "hero/${brand.products[0].id}" && hero != null) hero else brand.images.image(ref) },
-            Locale.forLanguageTag("en"),
+            Locale.forLanguageTag("en")
         )
 
     @Test

@@ -96,7 +96,9 @@ class LayoutDesignTest {
     }
 
     private fun answerFile(app: StudioApp, job: Job, index: Int, attempt: Int): JsonObject =
-        studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-$index-$attempt.json"))).jsonObject
+        studioJson.parseToJsonElement(
+            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-$index-$attempt.json"))
+        ).jsonObject
 
     /** The names of the files the layouts folder holds besides answers. */
     private fun layoutFiles(app: StudioApp): List<String> = app.layouts.ids()
@@ -104,9 +106,10 @@ class LayoutDesignTest {
     private fun Job.refusals() = events("layoutRefused")
 
     /**
-     * The recorded answer named for each call. "good-split-window" stands for a good answer in general: a request for a new design, which asks for
-     * a family and a colour of its own, is answered with the plan of that family (src/test/resources/layout-answers/good-<family>-golden.json).
-     * The recorded replies named "usage-..." keep their status and usage and carry that plan in place of their own. Every other name is the recorded answer itself.
+     * The recorded answer named for each call. "good-split-window" stands for a good answer in general: a request for a
+     * new design, which asks for a family and a colour of its own, is answered with the plan of that family
+     * (src/test/resources/layout-answers/good-<family>-golden.json). The recorded replies named "usage-..." keep their
+     * status and usage and carry that plan in place of their own. Every other name is the recorded answer itself.
      */
     private fun gemini(vararg byCall: String) = ScriptedGemini { call, input, _ ->
         val name = byCall[minOf(call, byCall.size) - 1]
@@ -128,7 +131,11 @@ class LayoutDesignTest {
         val job = app.awaitJob(jobId)
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(1, scripted.calls.get())
-        assertEquals(buildJsonObject { put("count", 1); put("direction", "bright and loud") }, job.request, "the job keeps the request as it was checked, with the direction trimmed")
+        assertEquals(
+            buildJsonObject { put("count", 1); put("direction", "bright and loud") },
+            job.request,
+            "the job keeps the request as it was checked, with the direction trimmed"
+        )
 
         val request = studioJson.parseToJsonElement(scripted.bodies.single()).jsonObject
         assertEquals(planSystemPrompt(), request.getValue("system_instruction").jsonPrimitive.content)
@@ -136,7 +143,11 @@ class LayoutDesignTest {
         assertTrue("\n\"bright and loud\"\n" in scripted.inputs.single(), scripted.inputs.single())
         assertFalse(FAKE_KEY in scripted.bodies.single(), "the key is not in what is sent")
 
-        assertEquals(listOf("stageStarted", "candidateStarted", "providerCall", "stageStarted", "layoutSaved", "stageFinished"), job.events.map { it.type }.filter { it != "queued" && it != "started" && it != "finished" }, job.events.toString())
+        assertEquals(
+            listOf("stageStarted", "candidateStarted", "providerCall", "stageStarted", "layoutSaved", "stageFinished"),
+            job.events.map { it.type }.filter { it != "queued" && it != "started" && it != "finished" },
+            job.events.toString()
+        )
         val asked = job.events.first { it.type == "stageStarted" }
         assertEquals("ask", asked.stage)
         assertEquals("1", asked.data!!.getValue("count").jsonPrimitive.content)
@@ -150,7 +161,11 @@ class LayoutDesignTest {
         assertTrue(call.data.containsKey("ms"))
         assertFalse(call.data.containsKey("schemaMode"))
         assertEquals("compose", call.data.getValue("kind").jsonPrimitive.content)
-        assertEquals(2, call.number("pictures"), "the two products of the campaign each have a photograph, and both go with the request")
+        assertEquals(
+            2,
+            call.number("pictures"),
+            "the two products of the campaign each have a photograph, and both go with the request"
+        )
         assertEquals("medium", call.data.getValue("thinkingLevel").jsonPrimitive.content)
         val concept = job.events("candidateStarted").single()
         assertEquals("ask", concept.stage)
@@ -180,34 +195,53 @@ class LayoutDesignTest {
         assertTrue(file.str("answer").startsWith("{\"name\":\"Arch Sunrise\""))
         assertEquals(1, answers(app).size)
 
-        // No asset id, stored file name or path of a photograph leaves with the request, and none is kept in the answer file, the events, the result or the layout.
+        // No asset id, stored file name or path of a photograph leaves with the request, and none is kept in the answer
+        // file, the events, the result or the layout.
         val heroAssets = app.campaigns.require(GOLDEN).let { campaign -> campaign.brief.products.map { product -> app.assets.require(campaign.media.getValue(product.id).heroAssetId!!) } }
         assertEquals(2, heroAssets.size)
         val kept = listOf(
-            "the request" to scripted.inputs.single(), "the answer file" to Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json")),
-            "the events" to job.events.toString(), "the job result" to job.result.toString(), "the layout file" to Files.readString(app.workspace.root.resolve("layouts/$layoutId.json")),
+            "the request" to scripted.inputs.single(),
+            "the answer file" to Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json")),
+            "the events" to job.events.toString(),
+            "the job result" to job.result.toString(),
+            "the layout file" to Files.readString(app.workspace.root.resolve("layouts/$layoutId.json"))
         )
         val unsaid = heroAssets.flatMap { listOf(it.id, it.file.name) } + listOf("assets/", "reference.png")
         for ((where, text) in kept) for (word in unsaid) assertFalse(word in text, "$where holds \"$word\"")
 
-        // The photographs: two PNG copies of at most 768 pixels go with the request, and the files and the events name them and hold none of their bytes.
+        // The photographs: two PNG copies of at most 768 pixels go with the request, and the files and the events name
+        // them and hold none of their bytes.
         val sent = scripted.pictures.single()
         assertEquals(listOf("image/png", "image/png"), sent.map { it.mimeType })
         for (picture in sent) {
             val decoded = ImageIO.read(ByteArrayInputStream(picture.bytes))
-            assertTrue(decoded.width <= MAX_PROMPT_PICTURE_SIDE && decoded.height <= MAX_PROMPT_PICTURE_SIDE, "${decoded.width} x ${decoded.height}")
-            assertTrue(maxOf(decoded.width, decoded.height) >= 700, "a photograph is scaled down to fit, not to a thumbnail: ${decoded.width} x ${decoded.height}")
+            assertTrue(
+                decoded.width <= MAX_PROMPT_PICTURE_SIDE && decoded.height <= MAX_PROMPT_PICTURE_SIDE,
+                "${decoded.width} x ${decoded.height}"
+            )
+            assertTrue(
+                maxOf(decoded.width, decoded.height) >= 700,
+                "a photograph is scaled down to fit, not to a thumbnail: ${decoded.width} x ${decoded.height}"
+            )
             val encoded = java.util.Base64.getEncoder().encodeToString(picture.bytes).take(120)
             assertFalse(encoded in file.toString(), "the answer file holds no photograph")
             assertFalse(encoded in job.events.toString() + job.result.toString(), "no event holds a photograph")
         }
-        assertEquals(listOf("picture 1: product 1", "picture 2: product 2"), file.getValue("pictures").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(
+            listOf("picture 1: product 1", "picture 2: product 2"),
+            file.getValue("pictures").jsonArray.map { it.jsonPrimitive.content }
+        )
         val sentInput = scripted.inputs.single()
         assertTrue("picture 1, attached as image 1: product 1's photograph, 1254x1254." in sentInput, sentInput)
         assertTrue("picture 2, attached as image 2: product 2's photograph," in sentInput, sentInput)
 
         // Listed as a candidate with what it came from; it is previewed, but cannot be used before it is accepted.
-        val listed = client.getJson("/api/layouts?campaignId=$GOLDEN&status=candidate").getValue("items").jsonArray.single().jsonObject
+        val listed = client
+            .getJson("/api/layouts?campaignId=$GOLDEN&status=candidate")
+            .getValue("items")
+            .jsonArray
+            .single()
+            .jsonObject
         assertEquals(layoutId, listed.str("id"))
         assertEquals("model", listed.str("source"))
         assertEquals("gemini", listed.str("provider"))
@@ -239,16 +273,31 @@ class LayoutDesignTest {
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(3, scripted.calls.get())
         assertEquals(3, scripted.mostInFlight, "all three calls were in flight at once: none waited for another")
-        assertEquals(mapOf(1 to "arch", 2 to "diagonal", 3 to "orbit"), scripted.inputs.associate { candidateOf(it) to conceptOf(it) })
+        assertEquals(
+            mapOf(1 to "arch", 2 to "diagonal", 3 to "orbit"),
+            scripted.inputs.associate { candidateOf(it) to conceptOf(it) }
+        )
         val started = job.events("candidateStarted").sortedBy { it.number("index") }
         assertEquals(listOf(1, 2, 3), started.map { it.number("index") })
-        assertEquals(listOf("arch", "diagonal", "orbit"), started.map { it.data!!.getValue("family").jsonPrimitive.content })
-        assertEquals(listOf("surface", "primary", "accent"), started.map { it.data!!.getValue("wordsOn").jsonPrimitive.content })
-        assertEquals(listOf("arch-1", "diagonal-2", "orbit-3"), started.map { it.data!!.getValue("concept").jsonPrimitive.content })
+        assertEquals(
+            listOf("arch", "diagonal", "orbit"),
+            started.map { it.data!!.getValue("family").jsonPrimitive.content }
+        )
+        assertEquals(
+            listOf("surface", "primary", "accent"),
+            started.map { it.data!!.getValue("wordsOn").jsonPrimitive.content }
+        )
+        assertEquals(
+            listOf("arch-1", "diagonal-2", "orbit-3"),
+            started.map { it.data!!.getValue("concept").jsonPrimitive.content }
+        )
         assertEquals(3, job.events("layoutSaved").size)
         assertEquals(3, layoutFiles(app).size)
         assertEquals(3, job.result!!.getValue("layoutIds").jsonArray.size)
-        assertTrue(Regex("Made 3 of 3 layouts in [0-9]+ s[.]").matches(job.events("stageFinished").single().message), job.events("stageFinished").single().message)
+        assertTrue(
+            Regex("Made 3 of 3 layouts in [0-9]+ s[.]").matches(job.events("stageFinished").single().message),
+            job.events("stageFinished").single().message
+        )
     }
 
     // The round: the second request of a campaign is asked for other concepts than the first.
@@ -258,27 +307,48 @@ class LayoutDesignTest {
 
     @Test
     fun `the second request of a campaign starts the candidates of round 1, a revision between them does not advance the round, and the third starts round 2`() = testApplication {
-        // The recorded answers fit the concepts of round 0, so the candidates of later rounds may be refused for the colour under their words: what is asked
-        // is read from the candidateStarted events, and a job counts for the round whatever its end.
+        // The recorded answers fit the concepts of round 0, so the candidates of later rounds may be refused for the
+        // colour under their words: what is asked is read from the candidateStarted events, and a job counts for the
+        // round whatever its end.
         val scripted = ScriptedGemini { _, input, _ -> recordedFor(input, "good-arch-and-sun-fitted-to-the-pack-shot") }
         val app = layoutApp(dir, scripted)
         application { studioModule(app) }
         val first = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}"))
         assertEquals(JobStatus.SUCCEEDED, first.status, first.error)
-        assertEquals(listOf("arch" to "arch-1", "diagonal" to "diagonal-2", "orbit" to "orbit-3"), conceptsStarted(first), "the first request: round 0")
+        assertEquals(
+            listOf("arch" to "arch-1", "diagonal" to "diagonal-2", "orbit" to "orbit-3"),
+            conceptsStarted(first),
+            "the first request: round 0"
+        )
 
         val sourceId = client.importLayout()
-        val revision = app.awaitJob(client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\"}"))
+        val revision = app.awaitJob(
+            client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\"}")
+        )
         assertEquals(JobStatus.SUCCEEDED, revision.status, revision.error)
         assertEquals(emptyList(), revision.events("candidateStarted"), "a revision starts no candidate with a concept")
 
         val second = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}"))
-        assertEquals(listOf("fullbleed" to "fullbleed-1", "arch" to "arch-2", "diagonal" to "diagonal-3"), conceptsStarted(second), "the second request: round 1, not round 2")
-        assertEquals(listOf("primary", "surface", "accent"), second.events("candidateStarted").sortedBy { it.number("index") }.map { it.data!!.getValue("wordsOn").jsonPrimitive.content })
+        assertEquals(
+            listOf("fullbleed" to "fullbleed-1", "arch" to "arch-2", "diagonal" to "diagonal-3"),
+            conceptsStarted(second),
+            "the second request: round 1, not round 2"
+        )
+        assertEquals(
+            listOf("primary", "surface", "accent"),
+            second.events("candidateStarted").sortedBy { it.number("index") }.map { it.data!!
+                .getValue("wordsOn")
+                .jsonPrimitive.content }
+        )
 
         val third = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
-        // One candidate alone has no earlier candidate to differ from, so it takes its family's first colour; the recorded orbit answer has the words on accent, and the job may end without a layout.
-        assertEquals(listOf("orbit" to "orbit-3"), conceptsStarted(third), "the third: round 2, whatever the end of the second")
+        // One candidate alone has no earlier candidate to differ from, so it takes its family's first colour; the
+        // recorded orbit answer has the words on accent, and the job may end without a layout.
+        assertEquals(
+            listOf("orbit" to "orbit-3"),
+            conceptsStarted(third),
+            "the third: round 2, whatever the end of the second"
+        )
     }
 
     @Test
@@ -298,9 +368,10 @@ class LayoutDesignTest {
     }
 
     /**
-     * A piece of eight characters with no space, quote or backslash (a key has none) that a request of round 1 holds and no request of round 0 does, for any kind of photograph and any number of
-     * candidates, in the text of a request (the words that are the concept's own all have spaces, which a key cannot have, so it is a word of the lists of panel shapes that a motif
-     * names, which only a later round asks for).
+     * A piece of eight characters with no space, quote or backslash (a key has none) that a request of round 1 holds
+     * and no request of round 0 does, for any kind of photograph and any number of candidates, in the text of a request
+     * (the words that are the concept's own all have spaces, which a key cannot have, so it is a word of the lists of
+     * panel shapes that a motif names, which only a later round asks for).
      */
     private suspend fun pieceOfRoundOneOnly(app: StudioApp): String {
         val context = app.layoutContext(GOLDEN)
@@ -308,14 +379,18 @@ class LayoutDesignTest {
             val concepts = conceptsFor(asked, kind, context.proof.tokens, round)
             concepts.mapIndexed { i, concept -> planUserPrompt(context.brief(concept, null, null, concepts.filter { it !== concept }, i + 1, asked)) }
         }
-        val seen = (requests(0, 1) + requests(0, MAX_LAYOUT_COUNT) + planUserPrompt(context.brief(null, null))).flatMap { it.windowed(8) }.toSet()
+        val seen = (requests(0, 1) + requests(0, MAX_LAYOUT_COUNT) + planUserPrompt(context.brief(null, null)))
+            .flatMap { it.windowed(8) }
+            .toSet()
         val piece = requests(1, MAX_LAYOUT_COUNT).flatMap { it.windowed(8) }.firstOrNull { w -> w.all { it.code in 33..126 && it != '"' && it != '\\' } && w !in seen }
         return checkNotNull(piece) { "a request of round 1 holds no piece of eight characters that the requests of round 0 lack" }
     }
 
     @Test
     fun `the check for a key builds the requests of the job's round, so a key that only a request of round 1 holds is accepted in the first request and refused in the second`() = testApplication {
-        val key = pieceOfRoundOneOnly(layoutApp(dir, ScriptedGemini { _, _, _ -> okRecorded("not-json") }, folder = "probe"))
+        val key = pieceOfRoundOneOnly(
+            layoutApp(dir, ScriptedGemini { _, _, _ -> okRecorded("not-json") }, folder = "probe")
+        )
         val scripted = ScriptedGemini { _, input, _ -> recordedFor(input, "good-arch-and-sun-fitted-to-the-pack-shot") }
         val app = layoutApp(dir, scripted, key = key, folder = "keyed")
         application { studioModule(app) }
@@ -328,10 +403,15 @@ class LayoutDesignTest {
         val first = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}"))
         assertEquals(JobStatus.SUCCEEDED, first.status, first.error)
         assertEquals(3, scripted.calls.get())
-        // The check reads the text of a request, which is what the model is asked; the standing instructions and the schema, which the studio sends with it, may hold such a piece.
+        // The check reads the text of a request, which is what the model is asked; the standing instructions and the
+        // schema, which the studio sends with it, may hold such a piece.
         assertTrue(scripted.inputs.none { key in it }, "the key is in no request's text")
 
-        val refused = assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":3}"), HttpStatusCode.BadRequest, "bad_request")
+        val refused = assertError(
+            client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":3}"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertEquals(BRIEF_HOLDS_KEY_SENTENCE, refused.str("message"))
         assertEquals(3, scripted.calls.get(), "nothing was sent for the second request")
         assertEquals(listOf(first.id), app.jobs.forCampaign(GOLDEN).map { it.id }, "and no job was made for it")
@@ -357,9 +437,15 @@ class LayoutDesignTest {
         assertEquals("refusedAsSame", answerFile(app, job, 1, 1).str("outcome"))
         assertEquals("accepted", answerFile(app, job, 1, 2).str("outcome"))
         val (first, repair) = scripted.inputs
-        assertTrue(compactPlanText(worked) in first, "the request shows the arch worked plan, which is what the reply repeated")
+        assertTrue(
+            compactPlanText(worked) in first,
+            "the request shows the arch worked plan, which is what the reply repeated"
+        )
         assertTrue(compactPlanText(checkNotNull(builtInPlan("arch"))) !in first, "and not the built-in arch plan")
-        assertTrue("A finished arch design of the studio, as a plan: this is the level of finish expected" in first, first)
+        assertTrue(
+            "A finished arch design of the studio, as a plan: this is the level of finish expected" in first,
+            first
+        )
         assertTrue(isRepair(repair) && repair.startsWith(first))
         assertTrue("1. The model returned the studio's own design." in repair, repair)
         assertEquals(2, job.events("layoutSaved").single().number("attempts"))
@@ -420,7 +506,8 @@ class LayoutDesignTest {
 
     @Test
     fun `a plan that passes the rules but not the proof is told as the proof, and the proof's own sentences go into the repair`() = testApplication {
-        // A button text of 41 characters (the limit is 40) cannot be laid out by any layout, so every size fails the proof whatever the plan is.
+        // A button text of 41 characters (the limit is 40) cannot be laid out by any layout, so every size fails the
+        // proof whatever the plan is.
         val scripted = gemini("good-split-window", "good-split-window", "good-split-window")
         val app = layoutApp(dir, scripted)
         val c = app.campaigns.require(GOLDEN)
@@ -435,11 +522,19 @@ class LayoutDesignTest {
         assertEquals("proof", first.data!!.getValue("stage").jsonPrimitive.content)
         assertEquals("false", first.data.getValue("final").jsonPrimitive.content)
         assertEquals("true", refusals.last().data!!.getValue("final").jsonPrimitive.content)
-        assertTrue(first.problems().first().contains("cta: the button label has 41 characters; the limit is 40"), first.problems().toString())
-        // Every size is proved to the end, and a fault that is the same in both languages and both copy cases is one sentence for each size.
-        assertTrue(first.problems().size in 2..16 && first.problems().all { "(" in it && "copy)" in it }, first.problems().toString())
+        assertTrue(
+            first.problems().first().contains("cta: the button label has 41 characters; the limit is 40"),
+            first.problems().toString()
+        )
+        // Every size is proved to the end, and a fault that is the same in both languages and both copy cases is one
+        // sentence for each size.
+        assertTrue(
+            first.problems().size in 2..16 && first.problems().all { "(" in it && "copy)" in it },
+            first.problems().toString()
+        )
         assertEquals(first.problems().distinct(), first.problems())
-        // The repair names every shape the proof found a fault in, tells at most four of its sentences and twelve in all, and each of them is a sentence the refusal told.
+        // The repair names every shape the proof found a fault in, tells at most four of its sentences and twelve in
+        // all, and each of them is a sentence the refusal told.
         val told = scripted.inputs[1].substringAfter("Rewrite these shapes:").substringBefore("Faults beyond these")
         val numbered = told.lines().filter { Regex("""\d+\. .+""").matches(it) }.map { it.substringAfter(". ") }
         assertTrue(numbered.size in 1..12 && numbered.all { it in first.problems() }, told)
@@ -451,12 +546,19 @@ class LayoutDesignTest {
 
     @Test
     fun `a plan that passes the rules but whose button column cannot hold the button text on one of the campaign's own sizes is told as the proof, and is saved for a campaign without that size`() = testApplication {
-        // The legal line is not required here. good-arch-and-sun-fitted-to-the-pack-shot (good-arch-and-sun with the windows of its tall and portrait layouts fitted to the
-        // seeded photograph, which the picture rules ask for; its square layout is the same) fits every preset and the campaign's own sizes but one: on a 250 x 250 size its square layout
-        // has a button column of 89 px, and the button text at the limit needs 95; so does the studio's own arch design, whose square text column is 5 cells wide.
-        // Both good-arch-and-sun-fitted-to-the-pack-shot and good-arch-wide-text-golden are plans of the arch family with the words on the surface colour, which the first candidate is
-        // asked for; the second gives the square 6 cells for its words and fits that size, so it is the answer that settles the second call.
-        val scripted = gemini("good-arch-and-sun-fitted-to-the-pack-shot", "good-arch-wide-text-golden", "good-arch-and-sun-fitted-to-the-pack-shot")
+        // The legal line is not required here. good-arch-and-sun-fitted-to-the-pack-shot (good-arch-and-sun with the
+        // windows of its tall and portrait layouts fitted to the seeded photograph, which the picture rules ask for;
+        // its square layout is the same) fits every preset and the campaign's own sizes but one: on a 250 x 250 size
+        // its square layout has a button column of 89 px, and the button text at the limit needs 95; so does the
+        // studio's own arch design, whose square text column is 5 cells wide. Both
+        // good-arch-and-sun-fitted-to-the-pack-shot and good-arch-wide-text-golden are plans of the arch family with
+        // the words on the surface colour, which the first candidate is asked for; the second gives the square 6 cells
+        // for its words and fits that size, so it is the answer that settles the second call.
+        val scripted = gemini(
+            "good-arch-and-sun-fitted-to-the-pack-shot",
+            "good-arch-wide-text-golden",
+            "good-arch-and-sun-fitted-to-the-pack-shot"
+        )
         val app = layoutApp(dir, scripted)
         val size = app.addCustomSize(GOLDEN, 250, 250)
         application { studioModule(app) }
@@ -478,7 +580,8 @@ class LayoutDesignTest {
 
         // The answer that was refused is saved, at the first call, for the same campaign without that size.
         app.removeCustomSize(GOLDEN, size)
-        // The round is not this test's subject: with the finished jobs removed, the second request is asked the first round's concepts again.
+        // The round is not this test's subject: with the finished jobs removed, the second request is asked the first
+        // round's concepts again.
         app.jobs.removeFinished(GOLDEN)
         val again = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, again.status, again.error)
@@ -497,11 +600,23 @@ class LayoutDesignTest {
         application { studioModule(app) }
         val sentence = "Layouts cannot be made while the legal line is marked required. Mark it as not required in the brief, or choose one of the standard designs that come with the studio."
         for (body in listOf("{}", "{\"count\":1,\"direction\":\"bright and loud\"}")) {
-            assertEquals(sentence, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", body), HttpStatusCode.UnprocessableEntity, "legal_required").str("message"))
+            assertEquals(
+                sentence,
+                assertError(
+                    client.postJson("/api/campaigns/$GOLDEN/layouts/generate", body),
+                    HttpStatusCode.UnprocessableEntity,
+                    "legal_required"
+                ).str("message")
+            )
         }
         assertEquals(0, scripted.calls.get(), "the writer was never asked")
         assertEquals(emptyList(), app.jobs.forCampaign(GOLDEN))
-        assertFalse(Files.exists(app.workspace.root.resolve("jobs")) && Files.list(app.workspace.root.resolve("jobs")).use { it.findAny().isPresent }, "no job file")
+        assertFalse(
+            Files.exists(app.workspace.root.resolve("jobs")) && Files.list(app.workspace.root.resolve("jobs")).use { it
+                .findAny()
+                .isPresent },
+            "no job file"
+        )
         assertFalse(Files.exists(app.workspace.root.resolve("layouts")), "no layout file and no answer file")
         assertEquals(emptyList(), layoutFiles(app))
 
@@ -556,7 +671,10 @@ class LayoutDesignTest {
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals("No layout passed the checks.", job.error)
         assertEquals(4, scripted.calls.get(), "one call and three repairs, and no fifth")
-        assertEquals(listOf("false", "false", "false", "true"), job.refusals().map { it.data!!.getValue("final").jsonPrimitive.content })
+        assertEquals(
+            listOf("false", "false", "false", "true"),
+            job.refusals().map { it.data!!.getValue("final").jsonPrimitive.content }
+        )
         assertEquals(emptyList(), layoutFiles(app))
         assertEquals(4, answers(app).size)
         assertTrue(job.events("layoutSaved").isEmpty())
@@ -582,7 +700,11 @@ class LayoutDesignTest {
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)
-        assertEquals("Gemini returned status failed", job.error, "the call failed: the sentence is not that no layout passed the checks")
+        assertEquals(
+            "Gemini returned status failed",
+            job.error,
+            "the call failed: the sentence is not that no layout passed the checks"
+        )
         assertEquals(1, scripted.calls.get())
         assertEquals("false", job.events("providerCall").single().data!!.getValue("ok").jsonPrimitive.content)
         assertTrue(job.refusals().isEmpty(), "no layout was answered")
@@ -598,7 +720,8 @@ class LayoutDesignTest {
 
     @Test
     fun `a reply with no status is read as completed and judged by the gate, so a plan in it that holds an unexpected key is refused as not readable and nothing is stored`() = testApplication {
-        // Kept as it is until the provider's real replies have been seen: the reading changes nothing about what is checked.
+        // Kept as it is until the provider's real replies have been seen: the reading changes nothing about what is
+        // checked.
         val scripted = ScriptedGemini { call, input, _ -> withoutStatus(if (call <= 4) "unexpected-key" else "good-split-window", input) }
         val app = layoutApp(dir, scripted)
         application { studioModule(app) }
@@ -606,8 +729,14 @@ class LayoutDesignTest {
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals("No layout passed the checks.", job.error)
         assertEquals(4, scripted.calls.get(), "one call and three repairs, and no fifth")
-        assertEquals(listOf("answer", "answer", "answer", "answer"), job.refusals().map { it.data!!.getValue("stage").jsonPrimitive.content })
-        assertTrue(job.refusals().first().problems().first().contains("the top level has the key \"mood\""), job.refusals().first().problems().toString())
+        assertEquals(
+            listOf("answer", "answer", "answer", "answer"),
+            job.refusals().map { it.data!!.getValue("stage").jsonPrimitive.content }
+        )
+        assertTrue(
+            job.refusals().first().problems().first().contains("the top level has the key \"mood\""),
+            job.refusals().first().problems().toString()
+        )
         assertEquals("refusedAsAnswer", answerFile(app, job, 1, 1).str("outcome"))
         assertEquals(emptyList(), layoutFiles(app))
         assertTrue(job.events("layoutSaved").isEmpty())
@@ -625,7 +754,8 @@ class LayoutDesignTest {
 
     @Test
     fun `when every call fails the job ends with the provider's own sentence, each failed call is told, and nothing is asked again`() = testApplication {
-        // A 429 stops every candidate that has not yet sent its request, so neither 429 is returned before both requests have begun.
+        // A 429 stops every candidate that has not yet sent its request, so neither 429 is returned before both
+        // requests have begun.
         val bothBegan = CompletableDeferred<Unit>()
         val scripted = ScriptedGemini { call, _, _ ->
             if (call == 2) bothBegan.complete(Unit)
@@ -637,7 +767,11 @@ class LayoutDesignTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":2}"))
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals("Gemini returned HTTP 429: Resource has been exhausted.", job.error)
-        assertEquals(2, scripted.calls.get(), "one request for each of the two candidates, which ran at once, and no repair")
+        assertEquals(
+            2,
+            scripted.calls.get(),
+            "one request for each of the two candidates, which ran at once, and no repair"
+        )
         val failed = job.events("providerCall")
         assertEquals(2, failed.size)
         assertTrue(failed.all { it.data!!.getValue("ok").jsonPrimitive.content == "false" && it.data.str("error") == "Gemini returned HTTP 429: Resource has been exhausted." })
@@ -654,7 +788,10 @@ class LayoutDesignTest {
         assertEquals(3, scripted.calls.get(), "one call and two repairs")
         assertEquals(listOf("false", "false"), job.refusals().map { it.data!!.getValue("final").jsonPrimitive.content })
         assertEquals(listOf(false, true, true), scripted.inputs.map { isRepair(it) })
-        assertEquals(listOf("compose", "repair", "repair"), job.events("providerCall").map { it.data!!.getValue("kind").jsonPrimitive.content })
+        assertEquals(
+            listOf("compose", "repair", "repair"),
+            job.events("providerCall").map { it.data!!.getValue("kind").jsonPrimitive.content }
+        )
         assertEquals(3, job.events("layoutSaved").single().number("attempts"))
         assertEquals("accepted", answerFile(app, job, 1, 3).str("outcome"))
     }
@@ -667,15 +804,27 @@ class LayoutDesignTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(4, scripted.calls.get(), "one call and three repairs")
-        assertEquals(listOf("false", "false", "false"), job.refusals().map { it.data!!.getValue("final").jsonPrimitive.content })
+        assertEquals(
+            listOf("false", "false", "false"),
+            job.refusals().map { it.data!!.getValue("final").jsonPrimitive.content }
+        )
         assertEquals(listOf(false, true, true, true), scripted.inputs.map { isRepair(it) })
-        assertEquals(listOf("compose", "repair", "repair", "repair"), job.events("providerCall").map { it.data!!.getValue("kind").jsonPrimitive.content })
+        assertEquals(
+            listOf("compose", "repair", "repair", "repair"),
+            job.events("providerCall").map { it.data!!.getValue("kind").jsonPrimitive.content }
+        )
         assertEquals(4, job.events("layoutSaved").single().number("attempts"))
         assertEquals("accepted", answerFile(app, job, 1, 4).str("outcome"))
     }
 
     private fun levelsOf(scripted: ScriptedGemini): List<String> =
-        scripted.bodies.map { studioJson.parseToJsonElement(it).jsonObject.getValue("generation_config").jsonObject.getValue("thinking_level").jsonPrimitive.content }
+        scripted.bodies.map { studioJson
+            .parseToJsonElement(it)
+            .jsonObject
+            .getValue("generation_config")
+            .jsonObject
+            .getValue("thinking_level")
+            .jsonPrimitive.content }
 
     @Test
     fun `an answer the provider cut off is asked for again one thinking level lower each time, and the event and the answer file say which level asked`() = testApplication {
@@ -685,8 +834,16 @@ class LayoutDesignTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(listOf("xhigh", "high", "medium"), levelsOf(scripted), "what was sent")
-        assertEquals(listOf("xhigh", "high", "medium"), job.events("providerCall").map { it.data!!.getValue("thinkingLevel").jsonPrimitive.content }, "what the event says")
-        assertEquals(listOf("xhigh", "high", "medium"), (1..3).map { answerFile(app, job, 1, it).str("thinkingLevel") }, "what the answer files say")
+        assertEquals(
+            listOf("xhigh", "high", "medium"),
+            job.events("providerCall").map { it.data!!.getValue("thinkingLevel").jsonPrimitive.content },
+            "what the event says"
+        )
+        assertEquals(
+            listOf("xhigh", "high", "medium"),
+            (1..3).map { answerFile(app, job, 1, it).str("thinkingLevel") },
+            "what the answer files say"
+        )
         assertEquals(listOf("cutOff", "cutOff", "accepted"), (1..3).map { answerFile(app, job, 1, it).str("outcome") })
         assertEquals(3, job.events("layoutSaved").single().number("attempts"))
     }
@@ -722,11 +879,26 @@ class LayoutDesignTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}"))
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals(sentence, job.error)
-        // The three candidates run at once and each sends one request, which is not tried again after its 429; none sends a second.
-        assertTrue(scripted.calls.get() <= 3, "one request for each candidate at most, and none after a 429: ${scripted.calls.get()}")
-        assertEquals(List(scripted.calls.get()) { false }, scripted.beganAfterRateLimit.toList(), "no request began after a 429 had been returned")
+        // The three candidates run at once and each sends one request, which is not tried again after its 429; none
+        // sends a second.
+        assertTrue(
+            scripted.calls.get() <= 3,
+            "one request for each candidate at most, and none after a 429: ${scripted.calls.get()}"
+        )
+        assertEquals(
+            List(scripted.calls.get()) { false },
+            scripted.beganAfterRateLimit.toList(),
+            "no request began after a 429 had been returned"
+        )
         assertEquals(scripted.calls.get(), job.events("providerCall").size)
-        assertEquals(setOf(1, 2, 3), job.events("warning").filter { it.message.endsWith("was not made: $sentence") }.map { it.number("index") }.toSet())
+        assertEquals(
+            setOf(1, 2, 3),
+            job
+                .events("warning")
+                .filter { it.message.endsWith("was not made: $sentence") }
+                .map { it.number("index") }
+                .toSet()
+        )
         assertEquals(emptyList(), layoutFiles(app))
     }
 
@@ -750,7 +922,10 @@ class LayoutDesignTest {
         assertEquals(1 + 1, scripted.calls.get(), "the answer of the first, and the one request of the second, which is not tried again: no repair of the first")
         assertEquals(listOf(false, false), scripted.beganAfterRateLimit.toList(), "no request began after a 429 had been returned")
         assertEquals(listOf(1), job.refusals().map { it.number("index") }, "its answer was refused, as not JSON")
-        assertTrue(job.events("warning").any { it.message == "Layout 1 was not made: $sentence" }, job.events("warning").map { it.message }.toString())
+        assertTrue(
+            job.events("warning").any { it.message == "Layout 1 was not made: $sentence" },
+            job.events("warning").map { it.message }.toString()
+        )
         assertEquals(emptyList(), layoutFiles(app))
     }
 
@@ -762,7 +937,10 @@ class LayoutDesignTest {
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(2, scripted.calls.get())
-        assertEquals("jsonOnly", job.events("providerCall").single().data!!.getValue("schemaMode").jsonPrimitive.content)
+        assertEquals(
+            "jsonOnly",
+            job.events("providerCall").single().data!!.getValue("schemaMode").jsonPrimitive.content
+        )
         assertEquals("jsonOnly", answerFile(app, job, 1, 1).str("schemaMode"))
         assertEquals(1, job.events("layoutSaved").single().number("attempts"))
     }
@@ -797,16 +975,33 @@ class LayoutDesignTest {
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
-        assertEquals(3, scripted.calls.get(), "the refused ask and its resend, and the repair, which is sent without the schema at once")
-        val formats = scripted.bodies.map { studioJson.parseToJsonElement(it).jsonObject.getValue("response_format").jsonObject.keys }
-        assertEquals(listOf(setOf("type", "mime_type", "schema"), setOf("type", "mime_type"), setOf("type", "mime_type")), formats)
+        assertEquals(
+            3,
+            scripted.calls.get(),
+            "the refused ask and its resend, and the repair, which is sent without the schema at once"
+        )
+        val formats = scripted.bodies.map { studioJson
+            .parseToJsonElement(it)
+            .jsonObject
+            .getValue("response_format")
+            .jsonObject.keys }
+        assertEquals(
+            listOf(setOf("type", "mime_type", "schema"), setOf("type", "mime_type"), setOf("type", "mime_type")),
+            formats
+        )
         val (first, second) = job.events("providerCall").map { it.data!! }
         val refusal = first.str("schemaRefusal")
-        assertTrue(refusal.startsWith("The response schema was refused. Field 'layouts.square.panels' is rejected for key : "), refusal)
+        assertTrue(
+            refusal.startsWith("The response schema was refused. Field 'layouts.square.panels' is rejected for key : "),
+            refusal
+        )
         assertTrue(refusal.length <= 300 && refusal.none { it.isISOControl() } && "://" !in refusal, refusal)
         assertEquals("jsonOnly", first.str("schemaMode"))
         assertEquals("jsonOnly", second.str("schemaMode"), "the repair was sent without the schema")
-        assertFalse(second.containsKey("schemaRefusal"), "its schema was not refused by that call, it was not asked for")
+        assertFalse(
+            second.containsKey("schemaRefusal"),
+            "its schema was not refused by that call, it was not asked for"
+        )
         assertEquals(refusal, answerFile(app, job, 1, 1).str("schemaRefusal"))
         assertEquals("jsonOnly", answerFile(app, job, 1, 2).str("schemaMode"))
         assertFalse(answerFile(app, job, 1, 2).containsKey("schemaRefusal"))
@@ -826,7 +1021,10 @@ class LayoutDesignTest {
         assertEquals("false", call.getValue("ok").jsonPrimitive.content)
         assertTrue(call.str("schemaRefusal").startsWith("The response schema was refused."), call.toString())
         assertEquals(call.str("schemaRefusal"), answerFile(app, job, 1, 1).str("schemaRefusal"))
-        assertFalse(call.containsKey("replyStatus") || call.containsKey("outputTokens"), "no reply came, so no status or number is told")
+        assertFalse(
+            call.containsKey("replyStatus") || call.containsKey("outputTokens"),
+            "no reply came, so no status or number is told"
+        )
     }
 
     private val tokenKeys = listOf("inputTokens", "outputTokens", "thoughtTokens", "totalTokens")
@@ -848,7 +1046,22 @@ class LayoutDesignTest {
             assertFalse(value.isString, name)
             assertEquals(number, value.content, name)
         }
-        assertEquals(setOf("provider", "model", "purpose", "index", "attempt", "ms", "ok", "kind", "pictures", "thinkingLevel", "replyStatus"), done.keys)
+        assertEquals(
+            setOf(
+                "provider",
+                "model",
+                "purpose",
+                "index",
+                "attempt",
+                "ms",
+                "ok",
+                "kind",
+                "pictures",
+                "thinkingLevel",
+                "replyStatus"
+            ),
+            done.keys
+        )
         assertEquals("completed", done.str("replyStatus"))
         assertEquals("cutOff", answerFile(app, job, 1, 1).str("outcome"))
         assertFalse(answerFile(app, job, 1, 1).containsKey("schemaRefusal"))
@@ -866,7 +1079,10 @@ class LayoutDesignTest {
     fun `a cut-off reply with no usage tells its status and no number`() = statusWithoutUsage("cut-off", "incomplete")
 
     @Test
-    fun `a reply that requires continuation tells that status and no number`() = statusWithoutUsage("requires-continuation", "requires_continuation")
+    fun `a reply that requires continuation tells that status and no number`() = statusWithoutUsage(
+        "requires-continuation",
+        "requires_continuation"
+    )
 
     private fun usageIsIgnored(name: String) = testApplication {
         val app = layoutApp(dir, gemini(name))
@@ -883,7 +1099,9 @@ class LayoutDesignTest {
     fun `a usage whose numbers are not whole numbers, are negative, are text or are an object leaves the plan saved and tells no number`() = usageIsIgnored("usage-with-wrong-types")
 
     @Test
-    fun `a usage that is not an object leaves the plan saved and tells no number`() = usageIsIgnored("usage-not-an-object")
+    fun `a usage that is not an object leaves the plan saved and tells no number`() = usageIsIgnored(
+        "usage-not-an-object"
+    )
 
     @Test
     fun `a call that fails without the schema being dropped says schema, as before`() = testApplication {
@@ -913,7 +1131,12 @@ class LayoutDesignTest {
             put("status", "completed")
             put("steps", JsonArray(listOf(buildJsonObject {
                 put("type", "model_output")
-                put("content", JsonArray(listOf(buildJsonObject { put("type", "text"); put("text", "x".repeat(MAX_LAYOUT_REPLY_BYTES)) })))
+                put(
+                    "content",
+                    JsonArray(
+                        listOf(buildJsonObject { put("type", "text"); put("text", "x".repeat(MAX_LAYOUT_REPLY_BYTES)) })
+                    )
+                )
             })))
         }.toString()
         val scripted = ScriptedGemini { _, _, _ -> ok(big) }
@@ -937,15 +1160,25 @@ class LayoutDesignTest {
         assertEquals("The \"count\" must be 1 to 3, but is 4.", assertError(generate("{\"count\":4}"), HttpStatusCode.BadRequest, "bad_request").str("message"))
         assertEquals(
             "The \"direction\" must be at most 200 characters, but has 201.",
-            assertError(generate("{\"direction\":\"" + "a".repeat(201) + "\"}"), HttpStatusCode.BadRequest, "bad_request").str("message"),
+            assertError(generate("{\"direction\":\"" + "a".repeat(201) + "\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
         )
         assertEquals("The \"direction\" must be one line of plain text.", assertError(generate("{\"direction\":\"a\\nb\"}"), HttpStatusCode.BadRequest, "bad_request").str("message"))
         assertEquals(
             "Layouts are written by gemini only; \"openai\" cannot write them yet.",
-            assertError(generate("{\"provider\":\"openai\"}"), HttpStatusCode.BadRequest, "bad_request").str("message"),
+            assertError(generate("{\"provider\":\"openai\"}"), HttpStatusCode.BadRequest, "bad_request").str("message")
         )
-        assertEquals("The \"fromLayoutId\" is not the id of a made layout.", assertError(generate("{\"fromLayoutId\":\"../x\"}"), HttpStatusCode.BadRequest, "bad_request").str("message"))
-        assertEquals("There is no layout \"made-aaaaaaaa\".", assertError(generate("{\"fromLayoutId\":\"made-aaaaaaaa\"}"), HttpStatusCode.NotFound, "not_found").str("message"))
+        assertEquals(
+            "The \"fromLayoutId\" is not the id of a made layout.",
+            assertError(generate("{\"fromLayoutId\":\"../x\"}"), HttpStatusCode.BadRequest, "bad_request").str(
+                "message"
+            )
+        )
+        assertEquals(
+            "There is no layout \"made-aaaaaaaa\".",
+            assertError(generate("{\"fromLayoutId\":\"made-aaaaaaaa\"}"), HttpStatusCode.NotFound, "not_found").str(
+                "message"
+            )
+        )
         assertError(generate("{}", "no-such-campaign"), HttpStatusCode.NotFound, "not_found")
         assertError(generate("{\"unknown\":1}"), HttpStatusCode.BadRequest, "bad_request")
         assertEquals(0, scripted.calls.get())
@@ -959,7 +1192,11 @@ class LayoutDesignTest {
         val c = app.campaigns.require(GOLDEN)
         app.campaigns.write(c.copy(brief = c.brief.copy(message = "")))
         application { studioModule(app) }
-        val refused = assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.UnprocessableEntity, "invalid")
+        val refused = assertError(
+            client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"),
+            HttpStatusCode.UnprocessableEntity,
+            "invalid"
+        )
         assertEquals("The creative brief is not complete, so no layout can be made yet.", refused.str("message"))
         assertTrue(refused.getValue("details").jsonObject.getValue("problems").jsonArray.isNotEmpty())
         assertEquals(0, scripted.calls.get())
@@ -970,26 +1207,52 @@ class LayoutDesignTest {
         val scripted = gemini("good-split-window")
         val app = layoutApp(dir, scripted, key = null)
         application { studioModule(app) }
-        val refused = assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.Conflict, "provider_unavailable")
+        val refused = assertError(
+            client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"),
+            HttpStatusCode.Conflict,
+            "provider_unavailable"
+        )
         assertTrue(refused.str("message").startsWith("Not available"), refused.str("message"))
         assertEquals(0, scripted.calls.get())
-        val gemini = client.getText("/api/providers").let { studioJson.parseToJsonElement(it).jsonArray }.map { it.jsonObject }.first { it.str("id") == "gemini" }
+        val gemini = client
+            .getText("/api/providers")
+            .let { studioJson.parseToJsonElement(it).jsonArray }
+            .map { it.jsonObject }
+            .first { it.str("id") == "gemini" }
         assertFalse(gemini.containsKey("layoutModel"))
-        val other = client.getText("/api/providers").let { studioJson.parseToJsonElement(it).jsonArray }.map { it.jsonObject }.first { it.str("id") != "gemini" }
+        val other = client
+            .getText("/api/providers")
+            .let { studioJson.parseToJsonElement(it).jsonArray }
+            .map { it.jsonObject }
+            .first { it.str("id") != "gemini" }
         assertFalse(other.containsKey("layoutModel"))
     }
 
     @Test
     fun `the model that writes layouts is the one named by the setting, the default without it, and a name that cannot be sent makes the provider unavailable for layouts`() = testApplication {
         val plain = layoutApp(dir, gemini("good-split-window"), folder = "plain")
-        val named = layoutApp(dir, gemini("good-split-window"), extra = mapOf("GEMINI_LAYOUT_MODEL" to "gemini-test-1"), folder = "named")
-        val bad = layoutApp(dir, gemini("good-split-window"), extra = mapOf("GEMINI_LAYOUT_MODEL" to "Not A Model"), folder = "bad")
+        val named = layoutApp(
+            dir,
+            gemini("good-split-window"),
+            extra = mapOf("GEMINI_LAYOUT_MODEL" to "gemini-test-1"),
+            folder = "named"
+        )
+        val bad = layoutApp(
+            dir,
+            gemini("good-split-window"),
+            extra = mapOf("GEMINI_LAYOUT_MODEL" to "Not A Model"),
+            folder = "bad"
+        )
         application { studioModule(plain) }
         fun layoutModelOf(app: StudioApp) = runBlocking { io.github.clacy44.creative.studio.run.layoutModelId(app) }
         assertEquals(DEFAULT_GEMINI_LAYOUT_MODEL, layoutModelOf(plain))
         assertEquals("gemini-test-1", layoutModelOf(named))
         assertNull(layoutModelOf(bad))
-        val gemini = client.getText("/api/providers").let { studioJson.parseToJsonElement(it).jsonArray }.map { it.jsonObject }.first { it.str("id") == "gemini" }
+        val gemini = client
+            .getText("/api/providers")
+            .let { studioJson.parseToJsonElement(it).jsonArray }
+            .map { it.jsonObject }
+            .first { it.str("id") == "gemini" }
         assertEquals(DEFAULT_GEMINI_LAYOUT_MODEL, gemini.str("layoutModel"))
         assertEquals(true, gemini.getValue("available").jsonPrimitive.content.toBoolean())
         val failure = runCatching { bad.layoutWriterFor() }.exceptionOrNull()
@@ -999,7 +1262,8 @@ class LayoutDesignTest {
 
     @Test
     fun `the thinking level is the setting, high without it, and a word that is not a level makes the provider unavailable with the sentence and no call`() = testApplication {
-        // The default is medium now (the first live batch: high took 86 to 149 s a request and two answers were cut off); the name of the test is as it was.
+        // The default is medium now (the first live batch: high took 86 to 149 s a request and two answers were cut
+        // off); the name of the test is as it was.
         val none = gemini("good-split-window")
         val plain = layoutApp(dir, none, folder = "plain")
         val blank = layoutApp(dir, none, extra = mapOf("GEMINI_LAYOUT_THINKING" to "  "), folder = "blank")
@@ -1009,7 +1273,12 @@ class LayoutDesignTest {
         assertEquals("medium", plain.layoutWriterFor().thinkingLevel)
         assertEquals("medium", blank.layoutWriterFor().thinkingLevel)
         assertEquals("high", high.layoutWriterFor().thinkingLevel)
-        for (level in listOf("low", "xhigh")) assertEquals(level, layoutApp(dir, none, extra = mapOf("GEMINI_LAYOUT_THINKING" to level), folder = level).layoutWriterFor().thinkingLevel)
+        for (level in listOf("low", "xhigh")) assertEquals(
+            level,
+            layoutApp(dir, none, extra = mapOf("GEMINI_LAYOUT_THINKING" to level), folder = level)
+                .layoutWriterFor()
+                .thinkingLevel
+        )
         val sentence = "The setting GEMINI_LAYOUT_THINKING must be one of low, medium, high or xhigh."
         assertEquals(sentence, (runCatching { minimal.layoutWriterFor() }.exceptionOrNull() as io.github.clacy44.creative.studio.api.ApiException).message)
         assertEquals(sentence, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.Conflict, "provider_unavailable").str("message"))
@@ -1024,7 +1293,16 @@ class LayoutDesignTest {
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
-        assertEquals("high", studioJson.parseToJsonElement(scripted.bodies.single()).jsonObject.getValue("generation_config").jsonObject.getValue("thinking_level").jsonPrimitive.content)
+        assertEquals(
+            "high",
+            studioJson
+                .parseToJsonElement(scripted.bodies.single())
+                .jsonObject
+                .getValue("generation_config")
+                .jsonObject
+                .getValue("thinking_level")
+                .jsonPrimitive.content
+        )
         assertEquals("high", job.events("providerCall").single().data!!.getValue("thinkingLevel").jsonPrimitive.content)
         assertEquals("high", answerFile(app, job, 1, 1).str("thinkingLevel"))
     }
@@ -1040,7 +1318,11 @@ class LayoutDesignTest {
         val app = layoutApp(dir, scripted)
         application { studioModule(app) }
         val jobId = client.startLayouts(GOLDEN, "{\"count\":2}")
-        val second = assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.Conflict, "conflict")
+        val second = assertError(
+            client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"),
+            HttpStatusCode.Conflict,
+            "conflict"
+        )
         assertEquals("Layouts are already being made for this campaign.", second.str("message"))
         withTimeout(120_000) { while (app.jobRunner.find(jobId)?.events?.any { it.type == "layoutSaved" } != true) delay(25) }
         assertEquals(HttpStatusCode.OK, client.postJson("/api/jobs/$jobId/cancel", "").status)
@@ -1061,8 +1343,25 @@ class LayoutDesignTest {
         application { studioModule(app) }
         val sentence = "200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, " +
             "or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish."
-        assertEquals(sentence, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.Conflict, "layout_limit").str("message"))
-        assertEquals(sentence, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}"), HttpStatusCode.Conflict, "layout_limit").str("message"))
+        assertEquals(
+            sentence,
+            assertError(
+                client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"),
+                HttpStatusCode.Conflict,
+                "layout_limit"
+            ).str("message")
+        )
+        assertEquals(
+            sentence,
+            assertError(
+                client.postJson(
+                    "/api/campaigns/$GOLDEN/layouts",
+                    "{\"plan\":" + recordedText("good-split-window") + "}"
+                ),
+                HttpStatusCode.Conflict,
+                "layout_limit"
+            ).str("message")
+        )
         assertEquals(0, scripted.calls.get())
         assertEquals(200, layoutFiles(app).size)
     }
@@ -1107,7 +1406,9 @@ class LayoutDesignTest {
         return response.bodyAsText().obj().str("id")
     }
 
-    private fun storedPlanText(app: StudioApp, id: String): String = encodePlan((app.layouts.lookup(id) as LayoutLookup.Found).accepted.plan)
+    private fun storedPlanText(app: StudioApp, id: String): String = encodePlan(
+        (app.layouts.lookup(id) as LayoutLookup.Found).accepted.plan
+    )
 
     @Test
     fun `a revision sends the plan as the studio stored it and the direction, asks for one layout, and records the layout it came from`() = testApplication {
@@ -1115,28 +1416,39 @@ class LayoutDesignTest {
         val app = layoutApp(dir, scripted)
         application { studioModule(app) }
         val sourceId = client.importLayout()
-        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"  a bigger headline  \"}"))
+        val job = app.awaitJob(
+            client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"  a bigger headline  \"}")
+        )
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(
-            buildJsonObject { put("count", 1); put("direction", "a bigger headline"); put("fromLayoutId", sourceId) }, job.request,
-            "the count is filled in: one for a revision",
+            buildJsonObject { put("count", 1); put("direction", "a bigger headline"); put("fromLayoutId", sourceId) },
+            job.request,
+            "the count is filled in: one for a revision"
         )
         assertEquals(1, scripted.calls.get())
         val input = scripted.inputs.single()
-        assertTrue(storedPlanText(app, sourceId) in input.lines(), "the source plan is on a line of its own, as the studio writes it")
+        assertTrue(
+            storedPlanText(app, sourceId) in input.lines(),
+            "the source plan is on a line of its own, as the studio writes it"
+        )
         assertTrue("THE LAYOUT TO REVISE" in input && "\n\"a bigger headline\"\n" in input, input)
         assertTrue(input.indexOf(storedPlanText(app, sourceId)) < input.indexOf("\"a bigger headline\""), "the plan comes first, then the direction")
         assertTrue(input.trimEnd().endsWith("Answer with ONE complete new layout plan as one JSON object: change what the direction asks and keep everything else of the layout above."), input)
         assertEquals(17, job.events("stageStarted").first().number("promptVersion"), "the job's first event says which version of the instructions asked")
         assertEquals(17, PROMPT_VERSION)
 
-        // The revision is a new layout beside the source, which is as it was; the file says where it came from and with which instructions.
+        // The revision is a new layout beside the source, which is as it was; the file says where it came from and with
+        // which instructions.
         val made = job.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content
         assertEquals(setOf(sourceId, made), layoutFiles(app).toSet())
         val newest = client.getJson("/api/layouts?campaignId=$GOLDEN").getValue("items").jsonArray.map { it.jsonObject }
         assertEquals(listOf(made, sourceId), newest.map { it.str("id") }, "the new layout is listed first")
         assertEquals("candidate", newest.last().str("status"))
-        val file = studioJson.parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/$made.json"))).jsonObject.getValue("provenance").jsonObject
+        val file = studioJson
+            .parseToJsonElement(Files.readString(app.workspace.root.resolve("layouts/$made.json")))
+            .jsonObject
+            .getValue("provenance")
+            .jsonObject
         assertEquals(sourceId, file.str("fromLayoutId"))
         assertEquals("a bigger headline", file.str("direction"))
         assertEquals(PROMPT_VERSION, file.getValue("promptVersion").jsonPrimitive.content.toInt())
@@ -1151,7 +1463,9 @@ class LayoutDesignTest {
         application { studioModule(app) }
         val sourceId = client.importLayout()
         assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$sourceId/reject", "").status)
-        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\",\"count\":2}"))
+        val job = app.awaitJob(
+            client.startLayouts(GOLDEN, "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"calmer\",\"count\":2}")
+        )
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(2, job.request.getValue("count").jsonPrimitive.content.toInt())
         assertEquals(2, scripted.calls.get())
@@ -1170,7 +1484,10 @@ class LayoutDesignTest {
             assertEquals(sentence, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", body), HttpStatusCode.BadRequest, "bad_request").str("message"), body)
         }
         // A direction is not required without a layout to revise.
-        assertEquals(HttpStatusCode.Accepted, client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":1}").status)
+        assertEquals(
+            HttpStatusCode.Accepted,
+            client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":1}").status
+        )
         app.awaitJob(app.jobRunner.active(GOLDEN).single().id)
         assertEquals(1, scripted.calls.get(), "only the request without a source asked")
         assertEquals(1, app.jobs.forCampaign(GOLDEN).size)
@@ -1185,7 +1502,8 @@ class LayoutDesignTest {
         val theirs = client.importLayout("good-split-window", summer)
         val mine = client.importLayout("good-split-window", GOLDEN)
         assertTrue(theirs != mine)
-        // Every status of another brand's layout is as an unknown id: the same status and the same body, with only the id in it differing.
+        // Every status of another brand's layout is as an unknown id: the same status and the same body, with only the
+        // id in it differing.
         suspend fun revise(campaign: String, id: String) = client.postJson("/api/campaigns/$campaign/layouts/generate", "{\"fromLayoutId\":\"$id\",\"direction\":\"calmer\"}")
         val unknown = assertError(revise(GOLDEN, "made-aaaaaaaa"), HttpStatusCode.NotFound, "not_found").toString().replace("made-aaaaaaaa", "ID")
         for (status in listOf("candidate", "accepted", "rejected")) {
@@ -1193,10 +1511,24 @@ class LayoutDesignTest {
                 "accepted" -> assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$theirs/accept", "").status)
                 "rejected" -> assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$theirs/reject", "").status)
             }
-            assertEquals(unknown, assertError(revise(GOLDEN, theirs), HttpStatusCode.NotFound, "not_found").toString().replace(theirs, "ID"), status)
+            assertEquals(
+                unknown,
+                assertError(revise(GOLDEN, theirs), HttpStatusCode.NotFound, "not_found")
+                    .toString()
+                    .replace(theirs, "ID"),
+                status
+            )
         }
-        // Not even the missing direction tells that the layout exists: another brand's is not there, whatever else the request lacks.
-        assertEquals(unknown, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"fromLayoutId\":\"$theirs\"}"), HttpStatusCode.NotFound, "not_found").toString().replace(theirs, "ID"))
+        // Not even the missing direction tells that the layout exists: another brand's is not there, whatever else the
+        // request lacks.
+        assertEquals(
+            unknown,
+            assertError(
+                client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"fromLayoutId\":\"$theirs\"}"),
+                HttpStatusCode.NotFound,
+                "not_found"
+            ).toString().replace(theirs, "ID")
+        )
         assertEquals(0, scripted.calls.get())
         assertTrue(app.jobs.forCampaign(GOLDEN).isEmpty(), "no job was made for a source of another brand")
 
@@ -1204,11 +1536,23 @@ class LayoutDesignTest {
         val broken = app.layouts.newId()
         app.layouts.write(
             MadeLayout(
-                id = broken, name = "Damaged One", idea = "x", status = LayoutStatus.ACCEPTED, plan = recordedPlan("good-split-window"), source = LayoutSource.FILE,
-                provenance = LayoutProvenance(promptVersion = PROMPT_VERSION, campaignId = "gone-campaign", brandId = "migasol", attempts = 0, createdAt = "2026-01-01T00:00:00Z"),
-                // A recorded digest that is not the one of the plan's template: a file with no digest at all is never proved again (LayoutStore.read), and this one is.
-                proof = LayoutProofRecord(0, 0, 0, 0, 0, templateDigest = "0".repeat(64)),
-            ),
+                id = broken,
+                name = "Damaged One",
+                idea = "x",
+                status = LayoutStatus.ACCEPTED,
+                plan = recordedPlan("good-split-window"),
+                source = LayoutSource.FILE,
+                provenance = LayoutProvenance(
+                    promptVersion = PROMPT_VERSION,
+                    campaignId = "gone-campaign",
+                    brandId = "migasol",
+                    attempts = 0,
+                    createdAt = "2026-01-01T00:00:00Z"
+                ),
+                // A recorded digest that is not the one of the plan's template: a file with no digest at all is never
+                // proved again (LayoutStore.read), and this one is.
+                proof = LayoutProofRecord(0, 0, 0, 0, 0, templateDigest = "0".repeat(64))
+            )
         )
         val refused = assertError(revise(GOLDEN, broken), HttpStatusCode.UnprocessableEntity, "invalid")
         assertEquals("The made layout \"Damaged One\" cannot be read: ${staleLayoutProblem("the campaign it was made for no longer exists")}.", refused.str("message"))
@@ -1238,7 +1582,11 @@ class LayoutDesignTest {
         assertTrue("1. The model returned the same layout." in scripted.inputs[1], "the reason goes into the repair")
         assertEquals(2, job.events("layoutSaved").single().number("attempts"))
         assertEquals(2, layoutFiles(app).size)
-        assertEquals(1, job.events("stageStarted").count { it.stage == "prove" }, "the same plan was not proved again: only the one that changed was")
+        assertEquals(
+            1,
+            job.events("stageStarted").count { it.stage == "prove" },
+            "the same plan was not proved again: only the one that changed was"
+        )
     }
 
     @Test
@@ -1252,7 +1600,10 @@ class LayoutDesignTest {
         assertEquals("No layout passed the checks.", job.error)
         assertEquals(4, scripted.calls.get(), "one call and three repairs")
         val refusals = job.refusals()
-        assertEquals(listOf("false", "false", "false", "true"), refusals.map { it.data!!.getValue("final").jsonPrimitive.content })
+        assertEquals(
+            listOf("false", "false", "false", "true"),
+            refusals.map { it.data!!.getValue("final").jsonPrimitive.content }
+        )
         assertEquals(listOf("The model returned the same layout."), refusals.last().problems())
         assertEquals(listOf(sourceId), layoutFiles(app))
         assertTrue(job.events("stageStarted").none { it.stage == "prove" }, "a plan that changes nothing is not proved")
@@ -1285,7 +1636,14 @@ class LayoutDesignTest {
         // Two hundred layouts are stored, every one used by a campaign (the source too): the source is one of them.
         app.storeUsedDesigns(MAX_MADE_LAYOUTS - 1)
         app.useDesign(sourceId)
-        assertEquals(LAYOUT_LIMIT_SENTENCE, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", body), HttpStatusCode.Conflict, "layout_limit").str("message"))
+        assertEquals(
+            LAYOUT_LIMIT_SENTENCE,
+            assertError(
+                client.postJson("/api/campaigns/$GOLDEN/layouts/generate", body),
+                HttpStatusCode.Conflict,
+                "layout_limit"
+            ).str("message")
+        )
         for (id in app.layouts.ids().filter { it != sourceId }) app.layouts.delete(id)
         // The legal line is marked required.
         val c = app.campaigns.require(GOLDEN)
@@ -1296,35 +1654,65 @@ class LayoutDesignTest {
         assertTrue(app.jobs.forCampaign(GOLDEN).isEmpty())
         assertEquals(listOf(sourceId), layoutFiles(app))
 
-        // The proof runs on the campaign's content: a button text over the limit fails every size, whatever the plan is.
+        // The proof runs on the campaign's content: a button text over the limit fails every size, whatever the plan
+        // is.
         val again = app.campaigns.require(GOLDEN)
         app.campaigns.write(again.copy(copy = again.copy.mapValues { it.value.copy(cta = "x".repeat(41)) }))
         val job = app.awaitJob(client.startLayouts(GOLDEN, body))
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals("No layout passed the checks.", job.error)
-        assertTrue(job.refusals().first().problems().first().contains("cta: the button label has 41 characters; the limit is 40"), job.refusals().first().problems().toString())
+        assertTrue(
+            job
+                .refusals()
+                .first()
+                .problems()
+                .first()
+                .contains("cta: the button label has 41 characters; the limit is 40"),
+            job.refusals().first().problems().toString()
+        )
         assertEquals(listOf(sourceId), layoutFiles(app))
     }
 
-    // The loop: the studio corrects, judges every stage at once, keeps the shapes that passed and asks only for the others.
+    // The loop: the studio corrects, judges every stage at once, keeps the shapes that passed and asks only for the
+    // others.
 
-    /** The recorded plan the first candidate of a request for the seeded campaign is answered with when it is good: the arch family, which passes every check. */
+    /**
+     * The recorded plan the first candidate of a request for the seeded campaign is answered with when it is good: the
+     * arch family, which passes every check.
+     */
     private val goodArch: LayoutPlan get() = (decodePlan(recordedText("good-arch-golden")) as PlanOk<LayoutPlan>).value
 
-    /** [goodArch] with the text areas of tall and portrait drawn smaller than the rules allow: a fault of the rules in those two shapes and in no other. */
+    /**
+     * [goodArch] with the text areas of tall and portrait drawn smaller than the rules allow: a fault of the rules in
+     * those two shapes and in no other.
+     */
     private fun LayoutPlan.withSmallWords(): LayoutPlan = copy(
         layouts = layouts.copy(
             tall = layouts.tall.copy(text = layouts.tall.text.copy(area = layouts.tall.text.area.copy(w = 3))),
-            portrait = layouts.portrait.copy(text = layouts.portrait.text.copy(area = layouts.portrait.text.area.copy(w = 3))),
-        ),
+            portrait = layouts.portrait.copy(
+                text = layouts.portrait.text.copy(area = layouts.portrait.text.area.copy(w = 3))
+            )
+        )
     )
 
-    /** The studio's two corrections, both correcting nothing: a test of the loop does not depend on what the corrections do. */
-    private val noCorrections = Corrections(plan = { it to emptyList() }, pictures = { _, _, _, _, _, _ -> null }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
+    /**
+     * The studio's two corrections, both correcting nothing: a test of the loop does not depend on what the corrections
+     * do.
+     */
+    private val noCorrections = Corrections(
+        plan = { it to emptyList() },
+        pictures = { _, _, _, _, _, _ -> null },
+        fill = noFill,
+        airy = noAiry,
+        smallHeadline = noSmallHeadline
+    )
 
     private fun reply(plan: LayoutPlan) = modelReply(encodePlan(plan))
 
-    /** A shape as the plan writes it, with zoom and focus of its picture left out: the studio sets those itself on every plan it saves (fitPlan), so they are not the model's to keep. */
+    /**
+     * A shape as the plan writes it, with zoom and focus of its picture left out: the studio sets those itself on every
+     * plan it saves (fitPlan), so they are not the model's to keep.
+     */
     private fun LayoutPlan.shapeText(shape: AspectClass) = encodeShape(checkNotNull(layouts[shape]).let { it.copy(picture = it.picture?.copy(zoom = 100, focus = PictureFocus.CENTER)) })
 
     private fun storedPlan(app: StudioApp, job: Job): LayoutPlan =
@@ -1335,11 +1723,15 @@ class LayoutDesignTest {
         val broken = goodArch.withSmallWords()
         val scripted = ScriptedGemini { _, _, _ -> reply(broken) }
         val app = layoutApp(dir, scripted)
-        // The correction that puts the two text areas back: what the studio's own correction does for the faults it knows, here in the place of it.
-        val sentences = listOf("tall: the text area was made 10 wide, as the rules ask.", "portrait: the text area was made 10 wide, as the rules ask.")
+        // The correction that puts the two text areas back: what the studio's own correction does for the faults it
+        // knows, here in the place of it.
+        val sentences = listOf(
+            "tall: the text area was made 10 wide, as the rules ask.",
+            "portrait: the text area was made 10 wide, as the rules ask."
+        )
         app.layoutDesign.corrections = Corrections(
             plan = { plan -> plan.copy(layouts = plan.layouts.copy(tall = goodArch.layouts.tall, portrait = goodArch.layouts.portrait)) to listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentences[0]), Mend(AspectClass.PORTRAIT, MendKind.DECOR_CROSSES_WORDS, sentences[1])) },
-            fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline,
+            fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline
         )
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
@@ -1348,12 +1740,28 @@ class LayoutDesignTest {
         assertTrue(job.refusals().isEmpty(), job.refusals().map { it.problems() }.toString())
         val mended = job.events("layoutMended").single()
         assertEquals(sentences, mended.data!!.getValue("sentences").jsonArray.map { it.jsonPrimitive.content })
-        assertEquals(listOf("tall", "portrait"), mended.data!!.getValue("mends").jsonArray.map { it.jsonObject.getValue("shape").jsonPrimitive.content })
-        assertEquals("decorCrossesWords", mended.data!!.getValue("mends").jsonArray.first().jsonObject.getValue("kind").jsonPrimitive.content)
+        assertEquals(
+            listOf("tall", "portrait"),
+            mended.data!!.getValue("mends").jsonArray.map { it.jsonObject.getValue("shape").jsonPrimitive.content }
+        )
+        assertEquals(
+            "decorCrossesWords",
+            mended.data!!.getValue("mends").jsonArray.first().jsonObject.getValue("kind").jsonPrimitive.content
+        )
         val saved = job.events("layoutSaved").single()
-        assertTrue(job.events.indexOf(mended) < job.events.indexOf(saved), "the corrections are told before the layout is saved")
-        assertEquals(saved.data!!.getValue("layoutId").jsonPrimitive.content, mended.data!!.getValue("layoutId").jsonPrimitive.content)
-        assertEquals(goodArch.shapeText(AspectClass.TALL), storedPlan(app, job).shapeText(AspectClass.TALL), "what is stored is the corrected plan")
+        assertTrue(
+            job.events.indexOf(mended) < job.events.indexOf(saved),
+            "the corrections are told before the layout is saved"
+        )
+        assertEquals(
+            saved.data!!.getValue("layoutId").jsonPrimitive.content,
+            mended.data!!.getValue("layoutId").jsonPrimitive.content
+        )
+        assertEquals(
+            goodArch.shapeText(AspectClass.TALL),
+            storedPlan(app, job).shapeText(AspectClass.TALL),
+            "what is stored is the corrected plan"
+        )
         assertEquals("accepted", answerFile(app, job, 1, 1).str("outcome"))
     }
 
@@ -1378,7 +1786,10 @@ class LayoutDesignTest {
         val told = repair.substringAfter("Rewrite only these shapes:\n").substringBefore("Faults beyond").substringBefore("\nThe studio set zoom").substringBefore("\nReturn the whole")
         val headings = told.lines().filter { it.isNotEmpty() && !it[0].isDigit() }
         assertEquals(listOf("tall", "portrait"), headings, told)
-        assertTrue(repair.trimEnd().endsWith("Return the whole plan as JSON only, with the kept shapes copied unchanged."), repair)
+        assertTrue(
+            repair.trimEnd().endsWith("Return the whole plan as JSON only, with the kept shapes copied unchanged."),
+            repair
+        )
         assertEquals(2, job.events("layoutSaved").single().number("attempts"))
     }
 
@@ -1386,10 +1797,11 @@ class LayoutDesignTest {
     fun `a repair answer that also changes a shape that passed is saved with that shape as the first answer had it, and with the first answer's family and headline accent`() = testApplication {
         val first = goodArch.withSmallWords().copy(headlineAccent = HeadlineAccent.FIRST_LINE)
         val square = goodArch.layouts.square
-        // The repair mends tall and portrait, changes the square (its words align the other way), the headline accent, and writes another family.
+        // The repair mends tall and portrait, changes the square (its words align the other way), the headline accent,
+        // and writes another family.
         val second = goodArch.copy(
             headlineAccent = HeadlineAccent.LAST_LINE,
-            layouts = goodArch.layouts.copy(square = square.copy(text = square.text.copy(align = if (square.text.align == TextAlign.LEFT) TextAlign.RIGHT else TextAlign.LEFT))),
+            layouts = goodArch.layouts.copy(square = square.copy(text = square.text.copy(align = if (square.text.align == TextAlign.LEFT) TextAlign.RIGHT else TextAlign.LEFT)))
         )
         assertTrue(second.shapeText(AspectClass.SQUARE) != first.shapeText(AspectClass.SQUARE), "the two answers differ in square, or this test shows nothing")
         val scripted = ScriptedGemini { call, _, _ -> modelReply(if (call == 1) encodePlan(first) else encodePlan(second).replace("\"type\":\"arch\"", "\"type\":\"diagonal\"")) }
@@ -1400,12 +1812,23 @@ class LayoutDesignTest {
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(2, scripted.calls.get(), job.refusals().map { it.problems() }.toString())
         val stored = storedPlan(app, job)
-        for (shape in listOf(AspectClass.SKYSCRAPER, AspectClass.SQUARE, AspectClass.LANDSCAPE)) assertEquals(first.shapeText(shape), stored.shapeText(shape), "${shape.word} is kept as the first answer had it")
-        for (shape in listOf(AspectClass.TALL, AspectClass.PORTRAIT)) assertEquals(second.shapeText(shape), stored.shapeText(shape), "${shape.word} is the repair's")
+        for (shape in listOf(AspectClass.SKYSCRAPER, AspectClass.SQUARE, AspectClass.LANDSCAPE)) assertEquals(
+            first.shapeText(shape),
+            stored.shapeText(shape),
+            "${shape.word} is kept as the first answer had it"
+        )
+        for (shape in listOf(AspectClass.TALL, AspectClass.PORTRAIT)) assertEquals(
+            second.shapeText(shape),
+            stored.shapeText(shape),
+            "${shape.word} is the repair's"
+        )
         assertEquals(first.type, stored.type)
         assertEquals(HeadlineAccent.FIRST_LINE, stored.headlineAccent)
         assertEquals("accepted", answerFile(app, job, 1, 2).str("outcome"))
-        assertTrue("\"type\":\"diagonal\"" in answerFile(app, job, 1, 2).str("answer"), "the answer file keeps the model's answer as it was written")
+        assertTrue(
+            "\"type\":\"diagonal\"" in answerFile(app, job, 1, 2).str("answer"),
+            "the answer file keeps the model's answer as it was written"
+        )
     }
 
     @Test
@@ -1413,7 +1836,8 @@ class LayoutDesignTest {
         val sentence = "tall: the text area was moved one cell."
         val scripted = ScriptedGemini { call, _, _ -> reply(if (call == 1) goodArch.withSmallWords() else goodArch) }
         val app = layoutApp(dir, scripted)
-        // A correction that is made but leaves the answer refused: the studio tells it, shows the model the plan as corrected, and asks only for what is left.
+        // A correction that is made but leaves the answer refused: the studio tells it, shows the model the plan as
+        // corrected, and asks only for what is left.
         app.layoutDesign.corrections = Corrections(plan = { plan -> plan to if (plan == goodArch) emptyList() else listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentence)) }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
@@ -1421,8 +1845,14 @@ class LayoutDesignTest {
         val mended = job.events("layoutMended").single()
         assertEquals(1, mended.number("attempt"))
         assertFalse(mended.data!!.containsKey("layoutId"), "the layout was not saved by this call")
-        assertTrue(job.events.indexOf(mended) < job.events.indexOf(job.refusals().single()), "the corrections are told before the refusal")
-        assertTrue("The studio made these corrections; keep them:\n- $sentence\n" in scripted.inputs[1], scripted.inputs[1])
+        assertTrue(
+            job.events.indexOf(mended) < job.events.indexOf(job.refusals().single()),
+            "the corrections are told before the refusal"
+        )
+        assertTrue(
+            "The studio made these corrections; keep them:\n- $sentence\n" in scripted.inputs[1],
+            scripted.inputs[1]
+        )
     }
 
     @Test
@@ -1449,7 +1879,8 @@ class LayoutDesignTest {
     fun `a merged plan that still fails is refused by the rules and proved again, and the next request keeps the shapes of the first answer, not the changed ones`() = testApplication {
         val first = goodArch.withSmallWords()
         val square = first.layouts.square
-        // The second answer leaves tall and portrait small and also changes the square, which passed: the merge ignores the square and the plan still fails.
+        // The second answer leaves tall and portrait small and also changes the square, which passed: the merge ignores
+        // the square and the plan still fails.
         val second = first.copy(layouts = first.layouts.copy(square = square.copy(text = square.text.copy(align = if (square.text.align == TextAlign.LEFT) TextAlign.RIGHT else TextAlign.LEFT))))
         assertTrue(second.shapeText(AspectClass.SQUARE) != first.shapeText(AspectClass.SQUARE), "the two answers differ in square, or this test shows nothing")
         val scripted = ScriptedGemini { call, _, _ -> reply(when (call) { 1 -> first; 2 -> second; else -> goodArch }) }
@@ -1463,7 +1894,10 @@ class LayoutDesignTest {
         assertEquals(listOf(1, 2), refusals.map { it.number("attempt") })
         assertEquals(listOf("rules", "rules"), refusals.map { it.data!!.getValue("stage").jsonPrimitive.content })
         val provedBeforeSecondRefusal = job.events.take(job.events.indexOf(refusals[1])).count { it.type == "stageStarted" && it.stage == "prove" }
-        assertTrue(provedBeforeSecondRefusal >= 2, "the merged plan was proved again, not only the first answer: $provedBeforeSecondRefusal")
+        assertTrue(
+            provedBeforeSecondRefusal >= 2,
+            "the merged plan was proved again, not only the first answer: $provedBeforeSecondRefusal"
+        )
         val repair = scripted.inputs[2]
         assertTrue("a change you make to them is ignored: skyscraper, square and landscape." in repair, repair)
         assertTrue(encodeShape(first.layouts.square) in repair, "the first answer's square is shown")
@@ -1476,13 +1910,22 @@ class LayoutDesignTest {
         val secret = "ledger-Q7x9-notashape"
         val scripted = ScriptedGemini { _, _, _ -> reply(goodArch) }
         val app = layoutApp(dir, scripted, key = secret)
-        app.layoutDesign.corrections = Corrections(plan = { it.copy(idea = "x " + secret) to emptyList() }, pictures = noCorrections.pictures, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
+        app.layoutDesign.corrections = Corrections(
+            plan = { it.copy(idea = "x " + secret) to emptyList() },
+            pictures = noCorrections.pictures,
+            fill = noFill,
+            airy = noAiry,
+            smallHeadline = noSmallHeadline
+        )
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals(1, scripted.calls.get(), "a plan with a key in it is not repaired")
         assertTrue(app.layouts.ids().isEmpty())
-        assertEquals(listOf("The text holds something that looks like a secret key, so it was not read."), job.refusals().single().problems())
+        assertEquals(
+            listOf("The text holds something that looks like a secret key, so it was not read."),
+            job.refusals().single().problems()
+        )
         assertTrue(job.events.none { secret in it.toString() }, "the key is in no event")
     }
 

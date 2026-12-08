@@ -11,7 +11,9 @@ class PlanRulesTest {
 
     private fun problems(plan: LayoutPlan) = checkPlan(plan)
 
-    private fun problems(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout) = checkPlan(basePlan.withShape(shape, change))
+    private fun problems(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout) = checkPlan(
+        basePlan.withShape(shape, change)
+    )
 
     private fun assertOne(expected: String, actual: List<String>) = assertEquals(listOf(expected), actual)
 
@@ -37,69 +39,105 @@ class PlanRulesTest {
 
     @Test
     fun `an idea that is too long or has a line break is refused`() {
-        assertOne("idea: has 121 characters; use at most 120, on one line", problems(basePlan.copy(idea = "x".repeat(121))))
-        assertOne("idea: has a line break or another control character; use plain text on one line", problems(basePlan.copy(idea = "one\ntwo")))
+        assertOne(
+            "idea: has 121 characters; use at most 120, on one line",
+            problems(basePlan.copy(idea = "x".repeat(121)))
+        )
+        assertOne(
+            "idea: has a line break or another control character; use plain text on one line",
+            problems(basePlan.copy(idea = "one\ntwo"))
+        )
         assertEquals(emptyList(), problems(basePlan.copy(idea = "")))
     }
 
     @Test
     fun `a number outside its range is refused with the range`() {
-        assertOne("square text area x: -1 is too small; use a whole number from 0 to 11", problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(x = -1))) })
-        assertOne("square text area y: 12 is too large; use a whole number from 0 to 11", problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(y = 12))) })
-        assertOne("square text area w: 13 is too large; use a whole number from 1 to 12", problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(w = 13))) })
-        assertOne("square text area h: 0 is too small; use a whole number from 1 to 12", problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(h = 0))) })
-        assertOne("square picture w: 1 is too small; use a whole number from 2 to 18", problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(area = it.picture.area.copy(w = 1))) })
-        assertOne("square picture zoom: 200 is too large; use a whole number from 100 to 180", problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(zoom = 200)) })
-        assertOne("square panel 1 opacity: 10 is too small; use a whole number from 20 to 100", problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(opacity = 10), it.panels[1])) })
-        assertOne("square badge tilt: 13 is too large; use a whole number from -12 to 12", problems(AspectClass.SQUARE) { it.copy(badge = it.badge!!.copy(tilt = 13)) })
-        assertOne("square panels: has 7; use at most 6", problems(AspectClass.SQUARE) { it.copy(panels = it.panels + it.panels + it.panels + it.panels.take(1)) })
+        assertOne(
+            "square text area x: -1 is too small; use a whole number from 0 to 11",
+            problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(x = -1))) }
+        )
+        assertOne(
+            "square text area y: 12 is too large; use a whole number from 0 to 11",
+            problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(y = 12))) }
+        )
+        assertOne(
+            "square text area w: 13 is too large; use a whole number from 1 to 12",
+            problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(w = 13))) }
+        )
+        assertOne(
+            "square text area h: 0 is too small; use a whole number from 1 to 12",
+            problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(h = 0))) }
+        )
+        assertOne(
+            "square picture w: 1 is too small; use a whole number from 2 to 18",
+            problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(area = it.picture.area.copy(w = 1))) }
+        )
+        assertOne(
+            "square picture zoom: 200 is too large; use a whole number from 100 to 180",
+            problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(zoom = 200)) }
+        )
+        assertOne(
+            "square panel 1 opacity: 10 is too small; use a whole number from 20 to 100",
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(opacity = 10), it.panels[1])) }
+        )
+        assertOne(
+            "square badge tilt: 13 is too large; use a whole number from -12 to 12",
+            problems(AspectClass.SQUARE) { it.copy(badge = it.badge!!.copy(tilt = 13)) }
+        )
+        assertOne(
+            "square panels: has 7; use at most 6",
+            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + it.panels + it.panels + it.panels.take(1)) }
+        )
     }
 
     @Test
     fun `an area that runs off the artboard, or is not on it, is refused`() {
         assertOne(
             "square text area: it runs past the right edge (x 8 + w 6 = 14); keep x + w at 12 or less",
-            problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(x = 8))) },
+            problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = it.text.area.copy(x = 8))) }
         )
         assertOne(
             "square legal area: it runs past the bottom edge (y 10 + h 3 = 13); keep y + h at 12 or less",
-            problems(AspectClass.SQUARE) { it.copy(legal = LegalBlock(it.legal.area.copy(h = 3))) },
+            problems(AspectClass.SQUARE) { it.copy(legal = LegalBlock(it.legal.area.copy(h = 3))) }
         )
         assertOne(
             "square picture: only 0 by 12 cells of it are on the artboard; at least 2 by 2 must be",
-            problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(area = Area(-3, 0, 3, 12))) },
+            problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(area = Area(-3, 0, 3, 12))) }
         )
         assertOne(
             "square panel 2: only 0 by 12 cells of it are on the artboard; at least 1 by 1 must be",
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0], it.panels[1].copy(area = Area(-6, 0, 6, 12)))) },
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0], it.panels[1].copy(area = Area(-6, 0, 6, 12)))) }
         )
     }
 
     @Test
     fun `a badge on a skyscraper is refused`() =
-        assertOne("skyscraper badge: this shape has none; use null", problems(AspectClass.SKYSCRAPER) { it.copy(badge = basePlan.layouts.tall.badge) })
+        assertOne(
+            "skyscraper badge: this shape has none; use null",
+            problems(AspectClass.SKYSCRAPER) { it.copy(badge = basePlan.layouts.tall.badge) }
+        )
 
     @Test
     fun `a text, legal or button area below the smallest for its shape is refused`() {
         assertOne(
             "tall text area: it is 9 wide and 5 high; use at least 10 wide and 4 high",
-            problems(AspectClass.TALL) { it.copy(text = it.text.copy(area = it.text.area.copy(w = 9))) },
+            problems(AspectClass.TALL) { it.copy(text = it.text.copy(area = it.text.area.copy(w = 9))) }
         )
         assertOne(
             "skyscraper text area: it is 12 wide and 3 high; use at least 12 wide and 4 high",
-            problems(AspectClass.SKYSCRAPER) { it.copy(text = it.text.copy(area = it.text.area.copy(h = 3))) },
+            problems(AspectClass.SKYSCRAPER) { it.copy(text = it.text.copy(area = it.text.area.copy(h = 3))) }
         )
         assertOne(
             "square legal area: it is 3 wide and 2 high; use at least 4 wide and 1 high",
-            problems(AspectClass.SQUARE) { it.copy(legal = LegalBlock(it.legal.area.copy(w = 3))) },
+            problems(AspectClass.SQUARE) { it.copy(legal = LegalBlock(it.legal.area.copy(w = 3))) }
         )
         assertOne(
             "skyscraper legal area: it is 11 wide and 3 high; use at least 12 wide and 1 high",
-            problems(AspectClass.SKYSCRAPER) { it.copy(legal = LegalBlock(it.legal.area.copy(w = 11))) },
+            problems(AspectClass.SKYSCRAPER) { it.copy(legal = LegalBlock(it.legal.area.copy(w = 11))) }
         )
         assertOne(
             "square button area: it is 2 wide and 1 high; use at least 3 wide and 1 high",
-            problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(0, 9, 2, 1))) },
+            problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(0, 9, 2, 1))) }
         )
     }
 
@@ -107,19 +145,19 @@ class PlanRulesTest {
     fun `text, legal, button and badge areas that share a cell are refused`() {
         assertOne(
             "square text area and legal area: they share cells; move one so that no cell is in both",
-            problems(AspectClass.SQUARE) { it.copy(legal = LegalBlock(it.legal.area.copy(y = 8))) },
+            problems(AspectClass.SQUARE) { it.copy(legal = LegalBlock(it.legal.area.copy(y = 8))) }
         )
         assertOne(
             "square text area and button area: they share cells; move one so that no cell is in both",
-            problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(0, 8, 4, 1))) },
+            problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(0, 8, 4, 1))) }
         )
         assertOne(
             "square button area and legal area: they share cells; move one so that no cell is in both",
-            problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(0, 9, 4, 2))) },
+            problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(0, 9, 4, 2))) }
         )
         assertOne(
             "square badge area and text area: they share cells; move the badge so that it covers none of them",
-            problems(AspectClass.SQUARE) { it.copy(badge = it.badge!!.copy(area = Area(4, 3, 2, 2))) },
+            problems(AspectClass.SQUARE) { it.copy(badge = it.badge!!.copy(area = Area(4, 3, 2, 2))) }
         )
     }
 
@@ -128,37 +166,42 @@ class PlanRulesTest {
         val textAndLegal = { what: String -> listOf("square text area: $what", "square legal area: $what") }
         assertEquals(
             textAndLegal("it sits on the picture; move it, or put an opaque panel over the picture behind it"),
-            problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(area = Area(0, 0, 12, 12))) },
+            problems(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(area = Area(0, 0, 12, 12))) }
         )
         assertEquals(
             textAndLegal("panel 2 crosses it; the panel must cover all of the area or none of it"),
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0], it.panels[1].copy(area = Area(4, 0, 3, 12)))) },
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0], it.panels[1].copy(area = Area(4, 0, 3, 12)))) }
         )
         assertEquals(
             textAndLegal("panel 1 behind it is not a plain rectangle; use a rect or rounded panel there"),
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = PanelShape.ELLIPSE), it.panels[1])) },
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = PanelShape.ELLIPSE), it.panels[1])) }
         )
         assertEquals(
             textAndLegal("panel 1 behind it is see-through; use opacity 100 there"),
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(opacity = 80), it.panels[1])) },
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(opacity = 80), it.panels[1])) }
         )
         assertEquals(
             textAndLegal("panel 1 behind it is secondary, which has no text colour; use primary, accent, surface or ink"),
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.SECONDARY), it.panels[1])) },
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.SECONDARY), it.panels[1])) }
         )
         assertEquals(
-            textAndLegal("the background behind it is secondary, which has no text colour; use primary, accent, surface or ink"),
-            problems(AspectClass.SQUARE) { it.copy(background = Role.SECONDARY, panels = listOf(it.panels[1])) },
+            textAndLegal(
+                "the background behind it is secondary, which has no text colour; use primary, accent, surface or ink"
+            ),
+            problems(AspectClass.SQUARE) { it.copy(background = Role.SECONDARY, panels = listOf(it.panels[1])) }
         )
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = PanelShape.ROUNDED), it.panels[1])) })
     }
 
     @Test
     fun `a button in the colour it sits on is refused`() {
-        assertOne("square button: its colour, primary, is the colour it sits on; use the other colour", problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(color = FillRole.PRIMARY)) })
+        assertOne(
+            "square button: its colour, primary, is the colour it sits on; use the other colour",
+            problems(AspectClass.SQUARE) { it.copy(button = it.button.copy(color = FillRole.PRIMARY)) }
+        )
         assertOne(
             "square button: its colour, accent, is the colour it sits on; use the other colour",
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.ACCENT), it.panels[1])) },
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(color = Role.ACCENT), it.panels[1])) }
         )
     }
 
@@ -166,7 +209,7 @@ class PlanRulesTest {
     fun `opaque panels over more than half of the picture are refused`() =
         assertOne(
             "square picture: opaque panels over it cover 65 percent of it; keep that to 50 or less",
-            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.RECT, Area(6, 0, 6, 7), Role.PRIMARY, 100, true)) },
+            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.RECT, Area(6, 0, 6, 7), Role.PRIMARY, 100, true)) }
         )
 
     @Test
@@ -186,9 +229,9 @@ class PlanRulesTest {
         assertEquals(
             listOf(
                 "name: has 2 characters; $nameAllowed",
-                "square text area w: 13 is too large; use a whole number from 1 to 12",
+                "square text area w: 13 is too large; use a whole number from 1 to 12"
             ),
-            problems(plan),
+            problems(plan)
         )
     }
 
@@ -206,7 +249,7 @@ class PlanRulesTest {
             assertEquals(
                 listOf("square text area: $words", "square legal area: $words"),
                 problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0].copy(shape = shape), it.panels[1])) },
-                shape.name,
+                shape.name
             )
         }
     }
@@ -217,7 +260,7 @@ class PlanRulesTest {
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.RING, whole, Role.PRIMARY, 100, true)) })
         assertOne(
             "square picture: opaque panels over it cover 100 percent of it; keep that to 50 or less",
-            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.CIRCLE, whole, Role.PRIMARY, 100, true)) },
+            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.CIRCLE, whole, Role.PRIMARY, 100, true)) }
         )
     }
 
@@ -248,7 +291,16 @@ class PlanRulesTest {
 
     // ---- the texture marks and the leans ----
 
-    private val markWords = listOf(PanelShape.DOTS, PanelShape.HATCH, PanelShape.PERFORATION, PanelShape.BARCODE, PanelShape.RAYS, PanelShape.RULE, PanelShape.CORNER_MARKS, PanelShape.CHEVRONS)
+    private val markWords = listOf(
+        PanelShape.DOTS,
+        PanelShape.HATCH,
+        PanelShape.PERFORATION,
+        PanelShape.BARCODE,
+        PanelShape.RAYS,
+        PanelShape.RULE,
+        PanelShape.CORNER_MARKS,
+        PanelShape.CHEVRONS
+    )
 
     @Test
     fun `a mark across the words, the legal line and the picture is accepted, where a panel of another word across them is refused`() {
@@ -279,17 +331,17 @@ class PlanRulesTest {
             assertEquals(
                 listOf("square text area: panel 3 behind it is not a plain rectangle; use a rect or rounded panel there"),
                 problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(word, Area(0, 3, 6, 6), Role.SECONDARY, 100, false)) },
-                word.word,
+                word.word
             )
             assertEquals(
                 listOf("square text area: panel 3 crosses it; the panel must cover all of the area or none of it"),
                 problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(word, Area(4, 3, 4, 6), Role.SECONDARY, 100, false)) },
-                word.word,
+                word.word
             )
             assertEquals(
                 listOf("square panel 3: a ${word.word} 6 cells wide needs at least 3 rows at the design's angle; make it at least 3 high or narrower"),
                 problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(word, Area(6, 0, 6, 1), Role.SECONDARY, 100, true)) },
-                word.word,
+                word.word
             )
             assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(word, Area(0, 0, 6, 3), Role.SECONDARY, 100, false)) }, "a lean on free cells")
         }
@@ -301,15 +353,15 @@ class PlanRulesTest {
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + marksOverPicture.take(MAX_PANELS - it.panels.size)) }, "four marks over the whole picture")
         assertOne(
             "square picture: opaque panels over it cover 65 percent of it; keep that to 50 or less",
-            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.RECT, Area(6, 0, 6, 7), Role.PRIMARY, 100, true) + marksOverPicture.take(MAX_PANELS - it.panels.size - 1)) },
+            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.RECT, Area(6, 0, 6, 7), Role.PRIMARY, 100, true) + marksOverPicture.take(MAX_PANELS - it.panels.size - 1)) }
         )
         assertOne(
             "square picture: opaque panels over it cover 65 percent of it; keep that to 50 or less",
-            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0], it.panels[1], Panel(PanelShape.RECT, Area(6, 0, 6, 7), Role.PRIMARY, 100, true))) },
+            problems(AspectClass.SQUARE) { it.copy(panels = listOf(it.panels[0], it.panels[1], Panel(PanelShape.RECT, Area(6, 0, 6, 7), Role.PRIMARY, 100, true))) }
         )
         assertOne(
             "square picture: opaque panels over it cover 100 percent of it; keep that to 50 or less", // a lean counts by its whole area, as a band does
-            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.LEAN_RIGHT, Area(6, 0, 6, 12), Role.PRIMARY, 100, true)) },
+            problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.LEAN_RIGHT, Area(6, 0, 6, 12), Role.PRIMARY, 100, true)) }
         )
     }
 }

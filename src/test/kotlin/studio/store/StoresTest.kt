@@ -44,7 +44,9 @@ class StoresTest {
 
     @Test
     fun `every enum is written in lower camel case`() {
-        fun <T> wire(value: T, serializer: kotlinx.serialization.KSerializer<T>) = studioJson.encodeToString(serializer, value).trim('"')
+        fun <T> wire(value: T, serializer: kotlinx.serialization.KSerializer<T>) = studioJson
+            .encodeToString(serializer, value)
+            .trim('"')
         assertEquals("inProduction", wire(CampaignStatus.IN_PRODUCTION, CampaignStatus.serializer()))
         assertEquals("generateHero", wire(JobKind.GENERATE_HERO, JobKind.serializer()))
         assertEquals("succeeded", wire(JobStatus.SUCCEEDED, JobStatus.serializer()))
@@ -92,7 +94,11 @@ class StoresTest {
     @Test
     fun `documents and the keys they sit under round trip, and keys sort and parse`() {
         val store = DocumentStore(ws())
-        val keys = listOf(DocKey("beta", "story", "en"), DocKey("alpha", "story", "es-MX"), DocKey("alpha", "social-square", "en"))
+        val keys = listOf(
+            DocKey("beta", "story", "en"),
+            DocKey("alpha", "story", "es-MX"),
+            DocKey("alpha", "social-square", "en")
+        )
         keys.forEach { store.write("c", it, documentReferencing("ast_aaaaaaaaaaaa")) }
         assertEquals(keys.sortedBy { it.toString() }, store.keys("c"))
         assertEquals(DocKey("alpha", "story", "es-MX"), DocKey.parse("alpha/story/es-MX"))
@@ -139,7 +145,14 @@ class StoresTest {
     @Test
     fun `jobs and exports are listed newest first for their campaign`() {
         val jobs = JobStore(ws())
-        fun job(id: String, campaign: String, at: String) = Job(id, JobKind.PRODUCE, campaign, JobStatus.SUCCEEDED, buildJsonObject { put("a", 1) }, at)
+        fun job(id: String, campaign: String, at: String) = Job(
+            id,
+            JobKind.PRODUCE,
+            campaign,
+            JobStatus.SUCCEEDED,
+            buildJsonObject { put("a", 1) },
+            at
+        )
         jobs.put(job("job_aaaaaaaaaaaa", "c", "2026-01-01T00:00:00Z"))
         jobs.put(job("job_bbbbbbbbbbbb", "c", "2026-01-03T00:00:00Z"))
         jobs.put(job("job_cccccccccccc", "other", "2026-01-02T00:00:00Z"))
@@ -149,7 +162,14 @@ class StoresTest {
         assertEquals(emptyList(), JobStore(Workspace(dir.resolve("empty"))).all())
 
         val exports = ExportStore(ws())
-        fun record(id: String, at: String) = ExportRecord(id, "c", at, ExportFormat.PNG, listOf(ExportItem("a/story/en", "f.png", 1, Status.PASS, true, 10)), "c-$id.zip")
+        fun record(id: String, at: String) = ExportRecord(
+            id,
+            "c",
+            at,
+            ExportFormat.PNG,
+            listOf(ExportItem("a/story/en", "f.png", 1, Status.PASS, true, 10)),
+            "c-$id.zip"
+        )
         exports.put(record("exp_aaaaaaaaaaaa", "2026-01-01T00:00:00Z"))
         exports.put(record("exp_bbbbbbbbbbbb", "2026-01-02T00:00:00Z"))
         assertEquals(listOf("exp_bbbbbbbbbbbb", "exp_aaaaaaaaaaaa"), exports.list("c").map { it.id })
@@ -163,7 +183,11 @@ class StoresTest {
         val workspace = ws()
         val store = AssetStore(workspace)
         val image = inspectImage(pngBytes(50, 40))
-        val asset = store.create(AssetDraft("Pack", AssetKind.PACKSHOT, "b", fileName = "pack.png"), image, Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t"))
+        val asset = store.create(
+            AssetDraft("Pack", AssetKind.PACKSHOT, "b", fileName = "pack.png"),
+            image,
+            Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t")
+        )
         assertEquals(50, asset.file.width)
         assertTrue(Files.isRegularFile(store.originalPath(asset)))
         assertTrue(Files.isRegularFile(store.thumbnailPath(asset)))
@@ -184,18 +208,29 @@ class StoresTest {
         val store = AssetStore(workspace)
         val image = inspectImage(pngBytes(50, 40))
         assertFailsWith<java.io.IOException> {
-            store.create(AssetDraft("x", AssetKind.HERO, "b", fileName = "x.png"), image, Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t"))
+            store.create(
+                AssetDraft("x", AssetKind.HERO, "b", fileName = "x.png"),
+                image,
+                Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t")
+            )
         }
         assertEquals(emptyList(), store.all())
         val folder = workspace.root.resolve("assets")
-        assertTrue(!Files.exists(folder) || Files.list(folder).use { !it.findAny().isPresent }, "no asset folder may remain")
+        assertTrue(
+            !Files.exists(folder) || Files.list(folder).use { !it.findAny().isPresent },
+            "no asset folder may remain"
+        )
     }
 
     @Test
     fun `one damaged asset json does not hide the rest of the library`() {
         val workspace = ws()
         val store = AssetStore(workspace)
-        val good = store.create(AssetDraft("good", AssetKind.HERO, "b", fileName = "g.png"), inspectImage(pngBytes(10, 10)), Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t"))
+        val good = store.create(
+            AssetDraft("good", AssetKind.HERO, "b", fileName = "g.png"),
+            inspectImage(pngBytes(10, 10)),
+            Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t")
+        )
         val broken = workspace.root.resolve("assets/ast_aaaaaaaaaaaa")
         Files.createDirectories(broken)
         Files.writeString(broken.resolve("asset.json"), "{not json")
@@ -205,7 +240,11 @@ class StoresTest {
     @Test
     fun `modify applies the change to the stored asset as one step`() {
         val store = AssetStore(ws())
-        val a = store.create(AssetDraft("a", AssetKind.HERO, "b", fileName = "a.png"), inspectImage(pngBytes(10, 10)), Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t"))
+        val a = store.create(
+            AssetDraft("a", AssetKind.HERO, "b", fileName = "a.png"),
+            inspectImage(pngBytes(10, 10)),
+            Provenance(origin = AssetOrigin.UPLOADED, createdAt = "t")
+        )
         val threads = (1..8).map { n -> Thread { store.modify(a.id) { it.copy(tags = it.tags + "t$n") } } }
         threads.forEach { it.start() }
         threads.forEach { it.join() }
@@ -226,7 +265,10 @@ class StoresTest {
         val colors = suggestPalette(image)
         assertEquals(listOf("#FF0000", "#00FF00", "#0000FF"), colors)
         assertEquals(colors, suggestPalette(image))
-        assertEquals(listOf("#336699"), suggestPalette(javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(pngBytes(20, 20, 0x336699)))))
+        assertEquals(
+            listOf("#336699"),
+            suggestPalette(javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(pngBytes(20, 20, 0x336699))))
+        )
         assertEquals(emptyList(), suggestPalette(BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB)))
         assertNotNull(suggestPalette(image, k = 2).firstOrNull())
         assertEquals(2, suggestPalette(image, k = 2).size)

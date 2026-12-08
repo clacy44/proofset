@@ -5,7 +5,10 @@ import io.github.clacy44.creative.pipeline.check.Status
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Which creatives an export takes (G.2): the ones named, the ones approved at their current revision, or every one that exists. */
+/**
+ * Which creatives an export takes (G.2): the ones named, the ones approved at their current revision, or every one that
+ * exists.
+ */
 @Serializable
 enum class ExportSelection {
     @SerialName("keys") KEYS,
@@ -34,12 +37,13 @@ data class ExportManifest(
     val format: ExportFormat,
     val items: List<ManifestItem>,
     val zip: String,
-    val skipped: List<ExportSkipped> = emptyList(),
+    val skipped: List<ExportSkipped> = emptyList()
 )
 
 /**
- * One exported creative. [review] is "reviewed" when a review of exactly this revision is stored (then [reviewedAt] and [outcomes]
- * say what it found and [worst] is its worst status) or "not reviewed" (no review, or one of an older revision; [worst] is NOT_CHECKED).
+ * One exported creative. [review] is "reviewed" when a review of exactly this revision is stored (then [reviewedAt] and
+ * [outcomes] say what it found and [worst] is its worst status) or "not reviewed" (no review, or one of an older
+ * revision; [worst] is NOT_CHECKED).
  */
 @Serializable
 data class ManifestItem(
@@ -53,17 +57,26 @@ data class ManifestItem(
     val reviewedAt: String? = null,
     val outcomes: List<CheckOutcome>? = null,
     val hero: ManifestHero? = null,
-    /** The seal of the brand kit the picture was drawn with, and the one the approval and the review were judged against (BrandKitMeta.sealRevision, or revision when absent; never compare it with meta.revision). */
+    /**
+     * The seal of the brand kit the picture was drawn with, and the one the approval and the review were judged against
+     * (BrandKitMeta.sealRevision, or revision when absent; never compare it with meta.revision).
+     */
     val brandRevision: Long? = null,
-    /** Which kit that revision is of (the kit's instance), so that a kit made again under the same id is not mistaken for the one before. */
-    val brandInstance: String? = null,
+    /**
+     * Which kit that revision is of (the kit's instance), so that a kit made again under the same id is not mistaken
+     * for the one before.
+     */
+    val brandInstance: String? = null
 )
 
-/** The picture in the creative's hero layer: its asset and, from the asset's record, where it came from ([provenance] is null when the asset no longer exists). */
+/**
+ * The picture in the creative's hero layer: its asset and, from the asset's record, where it came from ([provenance] is
+ * null when the asset no longer exists).
+ */
 @Serializable
 data class ManifestHero(
     val assetId: String,
     val name: String? = null,
     val sha256: String? = null,
-    val provenance: Provenance? = null,
+    val provenance: Provenance? = null
 )

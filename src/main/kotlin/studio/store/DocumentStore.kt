@@ -17,7 +17,10 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 
-/** The address of one creative inside a campaign: product, format and locale. Its text form "p/f/l" is the key used everywhere. */
+/**
+ * The address of one creative inside a campaign: product, format and locale. Its text form "p/f/l" is the key used
+ * everywhere.
+ */
 data class DocKey(
     val productId: String,
     val formatId: String,
@@ -59,14 +62,18 @@ class DocumentStore(private val ws: Workspace) {
         }.sortedBy { it.toString() }
     }
 
-    fun exists(campaignId: String, key: DocKey): Boolean = Files.isRegularFile(ws.documentFile(campaignId, key.productId, key.formatId, key.locale))
+    fun exists(campaignId: String, key: DocKey): Boolean = Files.isRegularFile(
+        ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
+    )
 
     fun read(campaignId: String, key: DocKey): CreativeDocument? {
         val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
         return if (Files.isRegularFile(file)) decodeDocument(Files.readString(file)) else null
     }
 
-    /** The stored revision and the sha256 of the saved file's bytes, from one read; null when there is no such document. */
+    /**
+     * The stored revision and the sha256 of the saved file's bytes, from one read; null when there is no such document.
+     */
     fun stamp(campaignId: String, key: DocKey): DocStamp? {
         val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
         if (!Files.isRegularFile(file)) return null
@@ -93,8 +100,8 @@ class DocumentStore(private val ws: Workspace) {
     }
 
     /**
-     * Saves [document] with revision = the stored one + 1 (1 for a new document) and returns it. With [baseRevision] set, a
-     * stored revision that differs throws 409 revision_conflict.
+     * Saves [document] with revision = the stored one + 1 (1 for a new document) and returns it. With [baseRevision]
+     * set, a stored revision that differs throws 409 revision_conflict.
      */
     fun write(
         campaignId: String,
@@ -105,7 +112,12 @@ class DocumentStore(private val ws: Workspace) {
         val current = revision(campaignId, key)
         if (baseRevision != null && current != null && current != baseRevision) throw revisionConflict(current)
         val saved = document.copy(revision = (current ?: 0L) + 1)
-        ws.writeJsonAtomic(ws.documentFile(campaignId, key.productId, key.formatId, key.locale), saved, CreativeDocument.serializer(), pretty)
+        ws.writeJsonAtomic(
+            ws.documentFile(campaignId, key.productId, key.formatId, key.locale),
+            saved,
+            CreativeDocument.serializer(),
+            pretty
+        )
         return saved
     }
 
@@ -117,8 +129,9 @@ class DocumentStore(private val ws: Workspace) {
     )
 
     /**
-     * Saves every document of [pending] as [write] saves one, except that the bucket is given all of them a few at a time before any file on disk changes,
-     * so that 60 creatives do not wait for each other. A conflict in any of them is thrown before anything is saved; a refusal of the bucket changes nothing on disk.
+     * Saves every document of [pending] as [write] saves one, except that the bucket is given all of them a few at a
+     * time before any file on disk changes, so that 60 creatives do not wait for each other. A conflict in any of them
+     * is thrown before anything is saved; a refusal of the bucket changes nothing on disk.
      */
     fun writeMany(campaignId: String, pending: List<Pending>) {
         val saved = pending.map { item ->
@@ -129,7 +142,10 @@ class DocumentStore(private val ws: Workspace) {
         ws.writeAll(saved)
     }
 
-    /** The asset references (image and logo layers) of one document, read from the raw JSON so a newer layer type cannot hide one. */
+    /**
+     * The asset references (image and logo layers) of one document, read from the raw JSON so a newer layer type cannot
+     * hide one.
+     */
     fun assetRefs(campaignId: String, key: DocKey): Set<String> {
         val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
         if (!Files.isRegularFile(file)) return emptySet()

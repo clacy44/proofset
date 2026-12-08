@@ -20,9 +20,10 @@ import io.github.clacy44.creative.pipeline.template.LayoutFailure
 import io.github.clacy44.creative.pipeline.model.InputProblem
 
 /**
- * The one rule for a creative that "failed": the template could not lay it out and it has no document to show instead. A failure recorded
- * beside an older document (a rebuild that did not fit keeps the old picture) is not a failed creative: the picture is still there. The
- * campaign's counts and the matrix both ask this, so the band over the matrix and the matrix itself cannot disagree.
+ * The one rule for a creative that "failed": the template could not lay it out and it has no document to show instead.
+ * A failure recorded beside an older document (a rebuild that did not fit keeps the old picture) is not a failed
+ * creative: the picture is still there. The campaign's counts and the matrix both ask this, so the band over the matrix
+ * and the matrix itself cannot disagree.
  */
 fun isFailedCell(built: Boolean, failure: LayoutFailure?): Boolean = !built && failure != null
 
@@ -34,9 +35,12 @@ class CampaignViews(
     private val brands: BrandStore,
     private val documents: DocumentStore,
     private val reviews: ReviewStore,
-    private val assets: AssetStore,
+    private val assets: AssetStore
 ) {
-    /** The locales of the campaign: the pipeline's own rule (English, then the market's language when it has a translation, then every other language the brief has text for). */
+    /**
+     * The locales of the campaign: the pipeline's own rule (English, then the market's language when it has a
+     * translation, then every other language the brief has text for).
+     */
     fun locales(c: Campaign): List<String> = localizedMessages(toBrief(c)).keys.toList()
 
     /** Products x formats x locales, in that order of nesting. */
@@ -52,21 +56,26 @@ class CampaignViews(
         return CampaignView(c, status, locales(c), issues.map { it.message }, counts, issues, heroesOf(c))
     }
 
-    /** One entry per distinct product id of the brief (the first occurrence wins): what the chosen hero picture of that product is. */
+    /**
+     * One entry per distinct product id of the brief (the first occurrence wins): what the chosen hero picture of that
+     * product is.
+     */
     private fun heroesOf(c: Campaign): Map<String, HeroState> =
         c.brief.products.map { it.id }.distinct().associateWith { heroState(c, it) }
 
     /**
-     * What the hero chosen for [productId] is, by the test the run itself uses to tell a stand-in from a real picture (see
-     * PipelineRunner.hasHeroSource): nothing chosen, or a chosen asset that is gone, is NONE; a placeholder provider's output (or a copy of it)
-     * is STAND_IN; a generated picture is GENERATED; anything else (uploaded, edited, derived, seeded, exported) is PHOTO. The asset's status
-     * is not consulted, as the run does not consult it for a chosen hero. A product shown as a product and a backdrop with no real photograph chosen
-     * is what its cut-out is.
+     * What the hero chosen for [productId] is, by the test the run itself uses to tell a stand-in from a real picture
+     * (see PipelineRunner.hasHeroSource): nothing chosen, or a chosen asset that is gone, is NONE; a placeholder
+     * provider's output (or a copy of it) is STAND_IN; a generated picture is GENERATED; anything else (uploaded,
+     * edited, derived, seeded, exported) is PHOTO. The asset's status is not consulted, as the run does not consult it
+     * for a chosen hero. A product shown as a product and a backdrop with no real photograph chosen is what its cut-out
+     * is.
      */
     fun heroState(c: Campaign, productId: String): HeroState {
         val media = c.media[productId]
         val chosen = media?.heroAssetId?.let(assets::get)
-        // A product shown as a product and a backdrop has its picture in the cut-out, whether or not a photograph was ever chosen for it.
+        // A product shown as a product and a backdrop has its picture in the cut-out, whether or not a photograph was
+        // ever chosen for it.
         val asset = chosen?.takeIf { !it.provenance.placeholder } ?: assets.splitPictures(media)?.let { assets.get(it.first.asset) } ?: chosen ?: return HeroState.NONE
         return when {
             asset.provenance.placeholder -> HeroState.STAND_IN
@@ -81,18 +90,32 @@ class CampaignViews(
     fun summary(c: Campaign): CampaignSummary {
         val (counts, status) = progress(c, briefIssues(c))
         val brandName = brands.readBrand(c.brandId)?.name ?: c.brandId
-        return CampaignSummary(c.id, c.name, c.brandId, brandName, status, c.archived, c.seeded, c.updatedAt, coverKey(c), counts)
+        return CampaignSummary(
+            c.id,
+            c.name,
+            c.brandId,
+            brandName,
+            status,
+            c.archived,
+            c.seeded,
+            c.updatedAt,
+            coverKey(c),
+            counts
+        )
     }
 
-    /** A creative to stand for the campaign in lists: the first square social one that exists, else the first that exists. */
+    /**
+     * A creative to stand for the campaign in lists: the first square social one that exists, else the first that
+     * exists.
+     */
     private fun coverKey(c: Campaign): String? {
         val existing = expectedKeys(c).filter { safely(false) { documents.exists(c.id, it) } }
         return (existing.firstOrNull { it.formatId == "social-square" } ?: existing.firstOrNull())?.toString()
     }
 
     /**
-     * A draft brief may name a product or a locale that cannot be a folder name (the brief problems say so); such a key has no
-     * document, and looking for one must not fail the whole view.
+     * A draft brief may name a product or a locale that cannot be a folder name (the brief problems say so); such a key
+     * has no document, and looking for one must not fail the whole view.
      */
     private fun <T> safely(fallback: T, lookup: () -> T): T = try {
         lookup()
@@ -113,7 +136,8 @@ class CampaignViews(
         var reviewed = 0
         for (key in expected) {
             val text = key.toString()
-            // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval count for nothing.
+            // Counts say what is stored: a creative whose brand kit is gone is still built, and its review and approval
+            // count for nothing.
             val stamp = safely<DocStamp?>(null) { documents.stamp(c.id, key) }
             if (isFailedCell(built = stamp != null, failure = failures[text])) failed++
             if (stamp == null) continue

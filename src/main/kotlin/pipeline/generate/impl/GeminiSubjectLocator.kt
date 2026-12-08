@@ -33,8 +33,9 @@ const val LOCATE_MAX_OUTPUT_TOKENS = 4_096
 const val LOCATE_SYSTEM = "You locate one product in one photograph for a layout program. Answer only JSON."
 
 /**
- * What the model is asked for [name] and [description]: the text of the contract word for word, with the two texts filled in. Each is cut as the layout
- * request cuts a product's texts ([cutPromptValue]: trimmed, then its first characters), so that this request tells nothing of the campaign that the layout request
+ * What the model is asked for [name] and [description]: the text of the contract word for word, with the two texts
+ * filled in. Each is cut as the layout request cuts a product's texts ([cutPromptValue]: trimmed, then its first
+ * characters), so that this request tells nothing of the campaign that the layout request
  * of the same job does not; then reduced to one line (every run of white space is one space) and trimmed, so that neither can add a line to the request;
  * an empty description leaves no gap.
  */
@@ -49,18 +50,19 @@ fun locatePrompt(name: String, description: String): String {
 }
 
 /**
- * Asks the Gemini Interactions API where the product is in one photograph. The HTTP call is the function [send], so tests give it scripted replies
- * and never touch the network; [geminiSubjectLocator] builds the one wired to the real service. A call is sent and timed out as the layout writer's
- * is ([sendTextRequest], [timeout]). [holdsKey] is the studio's own test for a text that looks like a secret key (the one the designer applies to a
- * brief); a name or description that fails it, tested whole before it is cut, sends nothing. The photograph is sent as the PNG it is, as one inline
- * image after the text; nothing of it is in any result.
+ * Asks the Gemini Interactions API where the product is in one photograph. The HTTP call is the function [send], so
+ * tests give it scripted replies and never touch the network; [geminiSubjectLocator] builds the one wired to the real
+ * service. A call is sent and timed out as the layout writer's is ([sendTextRequest], [timeout]). [holdsKey] is the
+ * studio's own test for a text that looks like a secret key (the one the designer applies to a brief); a name or
+ * description that fails it, tested whole before it is cut, sends nothing. The photograph is sent as the PNG it is, as
+ * one inline image after the text; nothing of it is in any result.
  */
 class GeminiSubjectLocator(
     override val model: String = DEFAULT_GEMINI_LAYOUT_MODEL,
     private val holdsKey: (String) -> Boolean,
     private val retryWait: Duration = DEFAULT_RETRY_WAIT,
     private val timeout: Duration = LOCATE_CALL_TIMEOUT,
-    private val send: Send,
+    private val send: Send
 ) : SubjectLocator {
     override val id = "gemini"
 
@@ -69,7 +71,9 @@ class GeminiSubjectLocator(
     override suspend fun locate(photograph: ByteArray, name: String, description: String): SubjectLocation {
         if (photograph.isEmpty()) return SubjectFailed("There is no photograph to look at.")
         if (holdsKey(name) || holdsKey(description)) {
-            return SubjectFailed("The product's name or description holds something that looks like a secret key, so nothing was sent.")
+            return SubjectFailed(
+                "The product's name or description holds something that looks like a secret key, so nothing was sent."
+            )
         }
         val body = geminiLocateRequestBody(model, locatePrompt(name, description), photograph)
         return askForAnswer(
@@ -77,12 +81,15 @@ class GeminiSubjectLocator(
             answer = ::readLocation,
             unusable = ::SubjectUnusable,
             failed = ::SubjectFailed,
-            rateLimited = ::SubjectRateLimited,
+            rateLimited = ::SubjectRateLimited
         )
     }
 }
 
-/** Builds the locator for the real service ([url] is the service's, and another only in a test); the [apiKey] only ever travels in a request header. */
+/**
+ * Builds the locator for the real service ([url] is the service's, and another only in a test); the [apiKey] only ever
+ * travels in a request header.
+ */
 fun geminiSubjectLocator(
     apiKey: String,
     model: String,
@@ -92,11 +99,19 @@ fun geminiSubjectLocator(
     GeminiSubjectLocator(model, holdsKey, send = geminiTextSend(apiKey, url))
 
 /**
- * Builds the request JSON: the model, [LOCATE_SYSTEM], the [prompt] and then the [photograph] as one inline PNG image block, nothing kept on the
- * provider's side, thinking [LOCATE_THINKING], at most [LOCATE_MAX_OUTPUT_TOKENS] tokens, and JSON as the answer's type (no schema).
+ * Builds the request JSON: the model, [LOCATE_SYSTEM], the [prompt] and then the [photograph] as one inline PNG image
+ * block, nothing kept on the provider's side, thinking [LOCATE_THINKING], at most [LOCATE_MAX_OUTPUT_TOKENS] tokens,
+ * and JSON as the answer's type (no schema).
  */
 internal fun geminiLocateRequestBody(model: String, prompt: String, photograph: ByteArray): String =
-    geminiTextRequest(model, LOCATE_SYSTEM, prompt, listOf(PromptPicture(photograph, "image/png", "photograph")), LOCATE_THINKING, LOCATE_MAX_OUTPUT_TOKENS).toJson()
+    geminiTextRequest(
+        model,
+        LOCATE_SYSTEM,
+        prompt,
+        listOf(PromptPicture(photograph, "image/png", "photograph")),
+        LOCATE_THINKING,
+        LOCATE_MAX_OUTPUT_TOKENS
+    ).toJson()
 
 /** The answer's text as a location: total, whatever the text is. */
 internal fun readLocation(text: String, facts: LayoutCallFacts): SubjectLocation =

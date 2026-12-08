@@ -21,9 +21,11 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * PlanMinimumAreaTest for every type set: a plan whose text column is the smallest area of its shape, set in the type of each set, builds every format of the shape with
- * copy at the limits of the interface, under every font case, for both example brands and both languages, with no text or button label over its box; and the same column two
- * rows shorter (one for the tall shape) still does. The size factors of PlanTypeSet.kt are the ones that make this true; a set that fails here gets a lower factor, never a looser test.
+ * PlanMinimumAreaTest for every type set: a plan whose text column is the smallest area of its shape, set in the type
+ * of each set, builds every format of the shape with copy at the limits of the interface, under every font case, for
+ * both example brands and both languages, with no text or button label over its box; and the same column two rows
+ * shorter (one for the tall shape) still does. The size factors of PlanTypeSet.kt are the ones that make this true; a
+ * set that fails here gets a lower factor, never a looser test.
  */
 @Tag("slow")
 class PlanTypeSetFitTest {
@@ -33,12 +35,15 @@ class PlanTypeSetFitTest {
         val layout = ShapeLayout(
             Role.PRIMARY, emptyList(), null, TextBlock(text, TextAlign.LEFT, TextValign.TOP, HeadlineSize.LARGE, EyebrowCase.UPPER),
             Button(null, FillRole.ACCENT, ButtonShape.PILL, ButtonIcon.ARROW), LegalBlock(Area(0, 11, 12, 1)),
-            PlanLogo(LogoCorner.BOTTOM_RIGHT, LogoSize.REGULAR), null,
+            PlanLogo(LogoCorner.BOTTOM_RIGHT, LogoSize.REGULAR), null
         )
         return compiled(LayoutPlan("Probe", "", PlanType.DIAGONAL, PlanLayouts(layout, layout, layout, layout, layout), typeSet = typeSet))
     }
 
-    /** Every build of [shape]'s formats in [typeSet] at the limits that fails or has a text or label over its box, as sentences. */
+    /**
+     * Every build of [shape]'s formats in [typeSet] at the limits that fails or has a text or label over its box, as
+     * sentences.
+     */
     private fun failures(shape: AspectClass, text: Area, typeSet: TypeSet): List<String> = buildList {
         val template = probe(text, typeSet)
         for (font in guaranteeFontCases) for (format in formats.filter { aspectClassOf(it) == shape }) for (brand in exampleBrands) for (locale in exampleLocales) {
@@ -67,7 +72,10 @@ class PlanTypeSetFitTest {
 
     private fun assertFits(typeSet: TypeSet) {
         val bad = failuresOf(typeSet)
-        assertTrue(bad.isEmpty(), "text areas that do not fit in ${typeSet.name.lowercase()} (${bad.size}):\n" + groupedProblems(bad))
+        assertTrue(
+            bad.isEmpty(),
+            "text areas that do not fit in ${typeSet.name.lowercase()} (${bad.size}):\n" + groupedProblems(bad)
+        )
     }
 
     @Test

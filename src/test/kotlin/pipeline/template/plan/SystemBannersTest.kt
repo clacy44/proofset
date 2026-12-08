@@ -26,7 +26,10 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
 
-/** The two system plans (layouts/systems) carry their devices into the seven banner sizes, and still pass every check and the proof. */
+/**
+ * The two system plans (layouts/systems) carry their devices into the seven banner sizes, and still pass every check
+ * and the proof.
+ */
 @Tag("slow")
 class SystemBannersTest {
     private fun accepted(id: String): AcceptedPlan {
@@ -51,11 +54,18 @@ class SystemBannersTest {
         for (id in systemPlanIds) {
             val plan = accepted(id)
             assertEquals(emptyList(), checkPlan(plan.plan), id)
-            for (brand in exampleBrands) assertEquals(emptyList(), proveTemplate(plan.template, proofCampaignOf(brand)).problems, "$id ${brand.id}")
+            for (brand in exampleBrands) assertEquals(
+                emptyList(),
+                proveTemplate(plan.template, proofCampaignOf(brand)).problems,
+                "$id ${brand.id}"
+            )
         }
     }
 
-    /** The panels and banner devices of [template] that lie over the product of an example campaign, in any size: "<example> <size>: <slot>". */
+    /**
+     * The panels and banner devices of [template] that lie over the product of an example campaign, in any size:
+     * "<example> <size>: <slot>".
+     */
     private fun coveringProduct(template: Template): List<String> {
         val covered = mutableListOf<String>()
         for (example in splitExamples) for (format in builtInFormats()) {
@@ -65,7 +75,8 @@ class SystemBannersTest {
             if (product < 0) continue
             val box = Rectangle2D.Double(layers[product].x, layers[product].y, layers[product].width, layers[product].height)
             layers.drop(product + 1).filterIsInstance<ShapeLayer>().filter { it.visible && (it.slot?.startsWith("panel-") == true || it.slot?.startsWith("banner-") == true) }.forEach { layer ->
-                // A line is what an outline draws: the area its stroke covers; any other shape covers its whole outline.
+                // A line is what an outline draws: the area its stroke covers; any other shape covers its whole
+                // outline.
                 val outline: Shape = shapePath(layer.shape, Box(layer.x, layer.y, layer.width, layer.height), layer.cornerRadius, layer.points)
                 val drawn = if (layer.fill == null) layer.stroke?.let { BasicStroke(it.width.toFloat()).createStrokedShape(outline) } ?: outline else outline
                 if (OutlineArea(drawn).apply { intersect(OutlineArea(box)) }.isEmpty.not()) covered += "${example.brand.id}/${example.product.id} ${format.id}: ${layer.slot}"
@@ -81,14 +92,16 @@ class SystemBannersTest {
 
     @Test
     fun `the measure finds a panel that is over the product, so that the pass above is not an empty search`() {
-        // A panel the size of the artboard, drawn after the picture in every shape of the plan, covers the product wherever the picture is.
+        // A panel the size of the artboard, drawn after the picture in every shape of the plan, covers the product
+        // wherever the picture is.
         val over = Panel(PanelShape.RECT, Area(0, 0, 12, 12), Role.INK, 100, true)
         val plan = planShapes.fold(checkNotNull(systemPlan("red-geometric"))) { acc, shape -> acc.withShape(shape) { it.copy(panels = it.panels.take(MAX_PANELS - 1) + over) } }
         val compiledPlan = compilePlan(plan, "cover-control")
         assertEquals(emptyList(), (compiledPlan as? PlanRefused)?.problems.orEmpty(), "the control plan compiles")
         val found = coveringProduct((compiledPlan as PlanOk).value)
         assertTrue(found.isNotEmpty(), "positive control: a full panel over the picture is found")
-        // The control panel is the last of its shape's panels, and the shape with the most panels (up to the cap) numbers it highest.
+        // The control panel is the last of its shape's panels, and the shape with the most panels (up to the cap)
+        // numbers it highest.
         val top = planShapes.maxOf { minOf(MAX_PANELS - 1, checkNotNull(systemPlan("red-geometric")!!.layouts[it]).panels.size) } + 1
         assertTrue(found.any { it.endsWith("panel-$top") }, found.take(5).toString())
     }
@@ -99,7 +112,10 @@ class SystemBannersTest {
         for (id in systemPlanIds) {
             val template = accepted(id).template
             for (example in splitExamples) for (format in bannerSizes) {
-                val built = assertIs<Built>(buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts), "$id ${example.brand.id}/${example.product.id} ${format.id}")
+                val built = assertIs<Built>(
+                    buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts),
+                    "$id ${example.brand.id}/${example.product.id} ${format.id}"
+                )
                 if (built.document.layers.none { it.slot?.startsWith("banner-") == true }) bare += "$id ${example.brand.id}/${example.product.id} ${format.id} (${format.width}x${format.height})"
             }
         }
@@ -111,9 +127,21 @@ class SystemBannersTest {
         for (id in systemPlanIds) {
             val template = accepted(id).template
             for (brand in exampleBrands) for (format in bannerSizes) {
-                val built = assertIs<Built>(buildDocument(template, format, brand.content(brand.products.first(), exampleLocales.first()), brand.tokens, exampleFonts), "$id ${brand.id} ${format.id}")
+                val built = assertIs<Built>(
+                    buildDocument(
+                        template,
+                        format,
+                        brand.content(brand.products.first(), exampleLocales.first()),
+                        brand.tokens,
+                        exampleFonts
+                    ),
+                    "$id ${brand.id} ${format.id}"
+                )
                 val devices = built.document.layers.filter { it.slot?.startsWith("banner-") == true }
-                assertTrue(devices.isNotEmpty(), "$id ${brand.id} ${format.id} (${format.width}x${format.height}) has no banner device")
+                assertTrue(
+                    devices.isNotEmpty(),
+                    "$id ${brand.id} ${format.id} (${format.width}x${format.height}) has no banner device"
+                )
             }
         }
     }

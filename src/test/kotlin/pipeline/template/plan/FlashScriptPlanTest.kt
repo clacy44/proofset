@@ -36,18 +36,27 @@ private const val SYSTEM_SHEETS = "build/system-sheets"
 private val offerWords = mapOf("en" to listOf("Up to 40% off"), "es-MX" to listOf("Hasta 40% de descuento"))
 
 /**
- * The system plan "Flash Script": a bright field, brush strokes and a bar at one angle, the photograph in a white frame, a script headline and the offer on a level pill. It is read
- * from the file the studio will ship, accepted as a model's answer is, proved for both example brands in both languages with badge words (the offer) in the content, and drawn at
- * every preset size for a person to look at.
+ * The system plan "Flash Script": a bright field, brush strokes and a bar at one angle, the photograph in a white
+ * frame, a script headline and the offer on a level pill. It is read from the file the studio will ship, accepted as a
+ * model's answer is, proved for both example brands in both languages with badge words (the offer) in the content, and
+ * drawn at every preset size for a person to look at.
  */
 class FlashScriptPlanTest {
     private val plan: LayoutPlan by lazy { readPlan(FLASH_SCRIPT_PLAN) }
 
     /** [brand]'s own words with the offer as its badge words. */
-    private fun offered(brand: ExampleBrand, locale: String) = brand.content(brand.products.first(), locale).copy(badge = offerWords.getValue(locale))
+    private fun offered(brand: ExampleBrand, locale: String) = brand
+        .content(brand.products.first(), locale)
+        .copy(badge = offerWords.getValue(locale))
 
     private fun offerCampaign(brand: ExampleBrand): ProofCampaign = proofCampaignOf(brand).let { base ->
-        ProofCampaign(base.tokens, base.fonts, base.locales, base.customFormats, base.locales.associateWith { offered(brand, it).copy(hero = null) })
+        ProofCampaign(
+            base.tokens,
+            base.fonts,
+            base.locales,
+            base.customFormats,
+            base.locales.associateWith { offered(brand, it).copy(hero = null) }
+        )
     }
 
     /** The plan as the studio reads a model's answer; the sentences of a refusal are the failure message. */
@@ -109,17 +118,30 @@ class FlashScriptPlanTest {
                         val headline = result.document.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }
                         assertEquals("Kaushan Script", headline.font.family, "${brand.id} ${format.id}")
                         val origin = checkNotNull(result.document.origin)
-                        SheetTile(format, renderDocument(result.document, context, 1.0).image, origin.dropped.joinToString { "left out: ${it.slot}" })
+                        SheetTile(
+                            format,
+                            renderDocument(result.document, context, 1.0).image,
+                            origin.dropped.joinToString { "left out: ${it.slot}" }
+                        )
                     }
                 }
             }
             assertEquals(emptyList(), tiles.filter { it.image == null }.map { "${it.format.id} ${it.note}" })
             val suffix = if (locale == "en") "" else "-$locale"
             val path = out.resolve("flash-script-${brand.id}$suffix.png")
-            writeFlat(path, contactSheet("Flash Script, ${brand.id}, $locale", listOf(SheetSection(brand.products.first().name, tiles))))
+            writeFlat(
+                path,
+                contactSheet(
+                    "Flash Script, ${brand.id}, $locale",
+                    listOf(SheetSection(brand.products.first().name, tiles))
+                )
+            )
             assertTrue(Files.size(path) > 10_000, "the sheet has content: $path")
         }
         assertEquals(17, builtInFormats().size)
-        assertEquals(planShapes.toSet(), builtInFormats().map { aspectClassOf(it) }.toSet().intersect(planShapes.toSet()))
+        assertEquals(
+            planShapes.toSet(),
+            builtInFormats().map { aspectClassOf(it) }.toSet().intersect(planShapes.toSet())
+        )
     }
 }

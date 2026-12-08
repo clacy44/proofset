@@ -35,7 +35,7 @@ fun chooseGenerator(name: GeneratorName?, env: Map<String, String>): ImageGenera
 
 private fun missingKey(variable: String, name: GeneratorName): Nothing =
     throw IllegalArgumentException(
-        "$variable is needed for the ${name.flag} generator: set it in the environment or in a .env file",
+        "$variable is needed for the ${name.flag} generator: set it in the environment or in a .env file"
     )
 
 private fun gemini(env: Map<String, String>): ImageGenerator? {

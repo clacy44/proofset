@@ -29,11 +29,11 @@ data class Brief(
     val message: String,
     val translations: Map<String, String> = emptyMap(),
     val products: List<Product>,
-    val aspectRatios: List<AspectRatio> = AspectRatio.entries,
+    val aspectRatios: List<AspectRatio> = AspectRatio.entries
 )
 
-// A locale is a segment of every creative's path, so it must be a language tag: letters and digits joined by hyphens, which
-// cannot hold a separator, a dot segment or a drive colon.
+// A locale is a segment of every creative's path, so it must be a language tag: letters and digits joined by hyphens,
+// which cannot hold a separator, a dot segment or a drive colon.
 private val localePattern = Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*")
 
 /**
@@ -62,23 +62,41 @@ fun validateBrief(brief: Brief): List<String> = briefIssues(brief).map { it.mess
  * Each sentence is made here, once, with its field: nothing reads a sentence back to find out what it is about.
  */
 fun briefIssues(brief: Brief): List<InputProblem> = buildList {
-    // [label] is how the sentence names the value; [field] is the brief field it belongs to, [key] a map key, [index] a list position.
+    // [label] is how the sentence names the value; [field] is the brief field it belongs to, [key] a map key, [index] a
+    // list position.
     fun reportIfBlank(label: String, value: String, field: String, key: String? = null, index: Int? = null) {
-        if (value.isBlank()) add(InputProblem(field, ProblemKind.BLANK, "$label must not be blank, but is \"$value\"", key, index))
+        if (value.isBlank()) add(
+            InputProblem(field, ProblemKind.BLANK, "$label must not be blank, but is \"$value\"", key, index)
+        )
     }
     fun reportIfBadId(label: String, value: String, field: String, index: Int? = null) {
         if (!slugPattern.matches(value)) {
-            add(InputProblem(field, ProblemKind.INVALID, "$label must be lowercase letters, digits and single hyphens, but is \"$value\"", index = index))
+            add(
+                InputProblem(
+                    field,
+                    ProblemKind.INVALID,
+                    "$label must be lowercase letters, digits and single hyphens, but is \"$value\"",
+                    index = index
+                )
+            )
         } else if (isWindowsDeviceName(value)) {
             add(InputProblem(field, ProblemKind.RESERVED, "$label \"$value\" is a name Windows reserves for a device, so it cannot be a folder name: choose another", index = index))
         }
     }
     fun reportIfBadLocale(label: String, value: String, field: String, key: String? = null) {
         if (!localePattern.matches(value)) {
-            add(InputProblem(field, ProblemKind.INVALID, "$label must be a language tag such as es-MX, but is \"$value\"", key))
+            add(
+                InputProblem(
+                    field,
+                    ProblemKind.INVALID,
+                    "$label must be a language tag such as es-MX, but is \"$value\"",
+                    key
+                )
+            )
         } else if (isWindowsDeviceName(value)) {
-            // The locale becomes the file name "<locale>.png", and Windows reserves a device name as a base name, with or without an
-            // extension. Only the whole locale can be one: "con-EC" is a real language tag and a legal file name.
+            // The locale becomes the file name "<locale>.png", and Windows reserves a device name as a base name, with
+            // or without an extension. Only the whole locale can be one: "con-EC" is a real language tag and a legal
+            // file name.
             add(InputProblem(field, ProblemKind.RESERVED, "$label \"$value\" is a name Windows reserves for a device, and the locale becomes the file name \"$value.png\": choose another", key))
         }
     }
@@ -95,18 +113,41 @@ fun briefIssues(brief: Brief): List<InputProblem> = buildList {
     }
 
     if (brief.products.size < 2) {
-        add(InputProblem("products", ProblemKind.TOO_FEW, "at least two products are required, but the brief has ${brief.products.size}", limit = 2, actual = brief.products.size))
+        add(
+            InputProblem(
+                "products",
+                ProblemKind.TOO_FEW,
+                "at least two products are required, but the brief has ${brief.products.size}",
+                limit = 2,
+                actual = brief.products.size
+            )
+        )
     }
     brief.products.forEachIndexed { index, product ->
         reportIfBadId("product id", product.id, "products.id", index)
         reportIfBlank("product \"${product.id}\" name", product.name, "products.name", index = index)
-        reportIfBlank("product \"${product.id}\" description", product.description, "products.description", index = index)
+        reportIfBlank(
+            "product \"${product.id}\" description",
+            product.description,
+            "products.description",
+            index = index
+        )
     }
-    // One sentence per repeated id, in the order the ids first appear; the position is the second product that has the id.
+    // One sentence per repeated id, in the order the ids first appear; the position is the second product that has the
+    // id.
     brief.products.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { id ->
         val second = brief.products.withIndex().filter { it.value.id == id }[1].index
-        add(InputProblem("products.id", ProblemKind.DUPLICATE, "product id \"$id\" is used more than once", index = second))
+        add(
+            InputProblem(
+                "products.id",
+                ProblemKind.DUPLICATE,
+                "product id \"$id\" is used more than once",
+                index = second
+            )
+        )
     }
 
-    if (brief.aspectRatios.isEmpty()) add(InputProblem("aspectRatios", ProblemKind.TOO_FEW, "aspectRatios must not be empty", limit = 1, actual = 0))
+    if (brief.aspectRatios.isEmpty()) add(
+        InputProblem("aspectRatios", ProblemKind.TOO_FEW, "aspectRatios must not be empty", limit = 1, actual = 0)
+    )
 }

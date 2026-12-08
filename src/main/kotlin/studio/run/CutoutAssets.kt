@@ -11,22 +11,34 @@ import io.github.clacy44.creative.studio.store.nowIso
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
-/** [cutOut] of the picture held in [bytes] (a library original). Blocking: it decodes and cuts out inside the [ImageGate], whose permit bounds the memory of both, so call it on the IO dispatcher. */
+/**
+ * [cutOut] of the picture held in [bytes] (a library original). Blocking: it decodes and cuts out inside the
+ * [ImageGate], whose permit bounds the memory of both, so call it on the IO dispatcher.
+ */
 fun cutOutOriginal(bytes: ByteArray): CutOutcome {
     val unreadable = "That picture could not be read; it may be damaged or use a colour mode the studio does not support."
     return ImageGate.decoding { ImageIO.read(ByteArrayInputStream(bytes))?.let { cutOut(it) } } ?: throw invalid(unreadable, listOf(unreadable))
 }
 
 /**
- * Where a picture made from [source] says it came from: a derived picture of the source; but made from a generated picture it keeps the
- * generated picture's provenance (provider, model, prompt, shape and stand-in flag), so a review still sees what the picture was made by.
+ * Where a picture made from [source] says it came from: a derived picture of the source; but made from a generated
+ * picture it keeps the generated picture's provenance (provider, model, prompt, shape and stand-in flag), so a review
+ * still sees what the picture was made by.
  */
 fun derivedProvenance(source: Asset, note: String): Provenance {
     val given = source.provenance
     return if (given.origin == AssetOrigin.GENERATED) {
         Provenance(
-            origin = AssetOrigin.GENERATED, derivedFrom = given.derivedFrom, provider = given.provider, model = given.model, prompt = given.prompt,
-            creativePrompt = given.creativePrompt, shape = given.shape, placeholder = given.placeholder, note = note, createdAt = nowIso(),
+            origin = AssetOrigin.GENERATED,
+            derivedFrom = given.derivedFrom,
+            provider = given.provider,
+            model = given.model,
+            prompt = given.prompt,
+            creativePrompt = given.creativePrompt,
+            shape = given.shape,
+            placeholder = given.placeholder,
+            note = note,
+            createdAt = nowIso()
         )
     } else {
         Provenance(origin = AssetOrigin.DERIVED, derivedFrom = listOf(source.id), note = note, createdAt = nowIso())
@@ -36,6 +48,9 @@ fun derivedProvenance(source: Asset, note: String): Provenance {
 /** The cut-out as a PNG ready to become a library asset. */
 fun CutOut.cutoutPicture(): InspectedImage = inspectImage(encodePng(cutout))
 
-/** The plate in the media type of the picture it was made from ([sourceMediaType]), or null when the source was already transparent. */
+/**
+ * The plate in the media type of the picture it was made from ([sourceMediaType]), or null when the source was already
+ * transparent.
+ */
 fun CutOut.platePicture(sourceMediaType: String): InspectedImage? =
     plate?.let { inspectImage(if (sourceMediaType == "image/png") encodePng(it) else encodeJpeg(it)) }

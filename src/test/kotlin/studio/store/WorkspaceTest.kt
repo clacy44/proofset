@@ -33,7 +33,10 @@ class WorkspaceTest {
     @Test
     fun `resolve joins plain names under the root`() {
         val w = ws()
-        assertEquals(w.root.resolve("campaigns").resolve("golden-mornings").resolve("brief.json"), w.resolve("campaigns", "golden-mornings", "brief.json"))
+        assertEquals(
+            w.root.resolve("campaigns").resolve("golden-mornings").resolve("brief.json"),
+            w.resolve("campaigns", "golden-mornings", "brief.json")
+        )
         assertTrue(w.resolve("assets", "ast_k2m9q4x1c8p7", "original.png").startsWith(w.root))
         assertTrue(w.resolve("campaigns", "c", "documents", "p", "story", "es-MX.json").startsWith(w.root))
     }
@@ -81,7 +84,22 @@ class WorkspaceTest {
 
     @Test
     fun `empty, blank, control and other awkward names are rejected`() {
-        listOf("", " ", "a b", "a\u0000b", "a\nb", "a:b", "a*b", "a?b", "a<b", "a>b", "a|b", "a\"b", "a\u00e9b", "x".repeat(101)).forEach { assertUnsafe(it) }
+        listOf(
+            "",
+            " ",
+            "a b",
+            "a\u0000b",
+            "a\nb",
+            "a:b",
+            "a*b",
+            "a?b",
+            "a<b",
+            "a>b",
+            "a|b",
+            "a\"b",
+            "a\u00e9b",
+            "x".repeat(101)
+        ).forEach { assertUnsafe(it) }
     }
 
     @Test
@@ -93,7 +111,10 @@ class WorkspaceTest {
     fun `the folder layout helpers follow F1`() {
         val w = ws()
         assertEquals(w.resolve("brands", "larkwell"), w.brandDir("larkwell"))
-        assertEquals(w.resolve("campaigns", "c", "documents", "p", "story", "en.json"), w.documentFile("c", "p", "story", "en"))
+        assertEquals(
+            w.resolve("campaigns", "c", "documents", "p", "story", "en.json"),
+            w.documentFile("c", "p", "story", "en")
+        )
         assertEquals(w.resolve("jobs", "job_abcdefghij12.json"), w.jobFile("job_abcdefghij12"))
         assertFailsWith<UnsafePathException> { w.campaignDir("../x") }
     }
@@ -106,7 +127,10 @@ class WorkspaceTest {
         assertEquals(Sample("one"), w.readJson<Sample>(file))
         w.writeJsonAtomic(file, Sample("two", n = 2, note = "x"))
         assertEquals(Sample("two", 2, "x"), w.readJson<Sample>(file))
-        assertEquals(listOf("campaign.json"), Files.list(file.parent).use { s -> s.map { it.fileName.toString() }.toList() })
+        assertEquals(
+            listOf("campaign.json"),
+            Files.list(file.parent).use { s -> s.map { it.fileName.toString() }.toList() }
+        )
     }
 
     @Test
@@ -163,7 +187,7 @@ class WorkspaceTest {
             w.documentFile(id('a'), id('b'), id('c'), "es-MX"),
             w.reviewFile(id('a'), id('b'), id('c'), "es-MX"),
             w.runDir(id('a'), "run_abcdefghij12").resolve("report.json"),
-            w.exportDir(id('a'), "exp_abcdefghij12").resolve(id('a') + "-exp_abcdefghij12.zip"),
+            w.exportDir(id('a'), "exp_abcdefghij12").resolve(id('a') + "-exp_abcdefghij12.zip")
         ).maxBy { it.toString().length }
         println("longest workspace path under a temp folder: ${longest.toString().length} characters (relative to the root: ${w.root.relativize(longest).toString().length})")
         w.writeJsonAtomic(longest, Sample("deep"))

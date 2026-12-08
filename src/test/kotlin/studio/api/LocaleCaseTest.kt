@@ -36,7 +36,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.io.TempDir
 
-/** S4: a locale in another letter case is the campaign's locale, and everything is kept under the campaign's spelling. */
+/**
+ * S4: a locale in another letter case is the campaign's locale, and everything is kept under the campaign's spelling.
+ */
 class LocaleCaseTest {
     @TempDir
     lateinit var dir: Path
@@ -52,7 +54,11 @@ class LocaleCaseTest {
         client.builtSquare()
         val view = client.getJson(cased)
         assertEquals(client.getJson(SQUARE_ES_PATH), view, "the same creative")
-        val saved = client.save(cased, view, view.document().changingLayer("headline") { it.withText("text", "Mañanas doradas") })
+        val saved = client.save(
+            cased,
+            view,
+            view.document().changingLayer("headline") { it.withText("text", "Mañanas doradas") }
+        )
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
         assertEquals(2L, app.documents.revision(GOLDEN, key))
         val review = client.postJson("$cased/review", "").bodyAsText().obj()
@@ -64,10 +70,15 @@ class LocaleCaseTest {
         // A sprite and a preview for the creative as the editor draws it.
         val layer = view.document().layer("headline")
         val sprite = client.postJson("/api/campaigns/$GOLDEN/render/layer", buildJsonObject {
-            put("locale", "ES-MX"); put("artboard", view.document().getValue("artboard")); put("layer", layer); put("scale", 1.0)
+            put("locale", "ES-MX"); put("artboard", view.document().getValue("artboard")); put("layer", layer); put(
+                "scale",
+                1.0
+            )
         }.toString())
         assertEquals(HttpStatusCode.OK, sprite.status, sprite.bodyAsText())
-        val preview = client.get("/api/campaigns/$GOLDEN/preview.png?productId=hot-cake-mix&formatId=social-square&locale=es-mx")
+        val preview = client.get(
+            "/api/campaigns/$GOLDEN/preview.png?productId=hot-cake-mix&formatId=social-square&locale=es-mx"
+        )
         assertEquals(HttpStatusCode.OK, preview.status)
         // Deleting under the other spelling removes the creative and its review and approval.
         assertEquals(HttpStatusCode.NoContent, client.delete(cased).status)
@@ -82,12 +93,24 @@ class LocaleCaseTest {
         application { studioModule(app) }
         val built = client.build(GOLDEN, listOf("hot-cake-mix/social-square/ES-MX"))
         assertEquals(HttpStatusCode.OK, built.status, built.bodyAsText())
-        assertEquals(listOf(SQUARE_ES), built.bodyAsText().obj().getValue("built").jsonArray.map { it.toString().trim('"') })
+        assertEquals(
+            listOf(SQUARE_ES),
+            built.bodyAsText().obj().getValue("built").jsonArray.map { it.toString().trim('"') }
+        )
         assertEquals(listOf(key), app.documents.keys(GOLDEN))
-        val reviewed = client.postJson("/api/campaigns/$GOLDEN/review", "{\"keys\":[\"hot-cake-mix/social-square/es-mx\"]}")
+        val reviewed = client.postJson(
+            "/api/campaigns/$GOLDEN/review",
+            "{\"keys\":[\"hot-cake-mix/social-square/es-mx\"]}"
+        )
         assertEquals(HttpStatusCode.OK, reviewed.status, reviewed.bodyAsText())
-        assertEquals(listOf(SQUARE_ES), reviewed.bodyAsText().obj().getValue("results").jsonArray.map { it.jsonObject.str("key") })
-        val export = client.postJson("/api/campaigns/$GOLDEN/exports", "{\"selection\":\"keys\",\"keys\":[\"hot-cake-mix/social-square/ES-mx\"]}")
+        assertEquals(
+            listOf(SQUARE_ES),
+            reviewed.bodyAsText().obj().getValue("results").jsonArray.map { it.jsonObject.str("key") }
+        )
+        val export = client.postJson(
+            "/api/campaigns/$GOLDEN/exports",
+            "{\"selection\":\"keys\",\"keys\":[\"hot-cake-mix/social-square/ES-mx\"]}"
+        )
         assertEquals(HttpStatusCode.Accepted, export.status, export.bodyAsText())
         app.awaitJob(export.bodyAsText().obj().str("jobId"))
         val exportId = app.jobRunner.find(export.bodyAsText().obj().str("jobId"))!!.result!!.str("exportId")

@@ -18,14 +18,19 @@ import org.junit.jupiter.api.Tag
  * creative at full size under .../full/. The pictures are the way the owner's bar is judged: a person looks at them.
  *
  * Environment (for tuning only; the default writes everything): CONTACT_TEMPLATES (comma-separated ids),
- * CONTACT_BRANDS, CONTACT_LOCALES, CONTACT_FULL=0 to skip the full-size files, CONTACT_FONT=inter to set every brand in the derived
- * default font (Inter 600, as a studio brand with no typography gets it); the files then end in -inter.
+ * CONTACT_BRANDS, CONTACT_LOCALES, CONTACT_FULL=0 to skip the full-size files, CONTACT_FONT=inter to set every brand in
+ * the derived default font (Inter 600, as a studio brand with no typography gets it); the files then end in -inter.
  */
 @Tag("slow")
 class ContactSheetTest {
     private val out: Path = Path.of("build/contact-sheet")
 
-    private fun env(name: String): Set<String>? = System.getenv(name)?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+    private fun env(name: String): Set<String>? = System
+        .getenv(name)
+        ?.split(",")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.toSet()
 
     @Test
     fun `contact sheets of every template, brand and locale are written`() {
@@ -34,7 +39,8 @@ class ContactSheetTest {
         val onlyLocales = env("CONTACT_LOCALES")
         val fullSize = System.getenv("CONTACT_FULL") != "0"
         val derived = System.getenv("CONTACT_FONT") == "inter"
-        // CONTACT_PAIRING="<display family>:<weight>,<text family>:<weight>" sets the brand's typography, e.g. "Playfair Display:900,Inter:400".
+        // CONTACT_PAIRING="<display family>:<weight>,<text family>:<weight>" sets the brand's typography, e.g.
+        // "Playfair Display:900,Inter:400".
         val pairing = System.getenv("CONTACT_PAIRING")?.takeIf { it.isNotBlank() }?.split(",")?.map { part ->
             part.substringBeforeLast(":").trim() to part.substringAfterLast(":").trim().toInt()
         }?.let { (display, text) -> Pairing("${display.first} ${display.second} / ${text.first} ${text.second}", FontRef(display.first, display.second), FontRef(text.first, text.second)) }
@@ -68,7 +74,14 @@ class ContactSheetTest {
                                     val origin = result.document.origin!!
                                     val left = origin.dropped.joinToString { it.slot }
                                     val squeezed = origin.squeezed.joinToString { it.slot }
-                                    SheetTile(format, image, listOfNotNull(left.takeIf { it.isNotEmpty() }?.let { "left out: $it" }, squeezed.takeIf { it.isNotEmpty() }?.let { "squeezed: $it" }).joinToString("; "))
+                                    SheetTile(
+                                        format,
+                                        image,
+                                        listOfNotNull(
+                                            left.takeIf { it.isNotEmpty() }?.let { "left out: $it" },
+                                            squeezed.takeIf { it.isNotEmpty() }?.let { "squeezed: $it" }
+                                        ).joinToString("; ")
+                                    )
                                 }
                             }
                         }
@@ -76,7 +89,10 @@ class ContactSheetTest {
                     }
                     val title = "$name"
                     sections.forEachIndexed { i, section ->
-                        writeFlat(out.resolve("view/$name-p${i + 1}.png"), contactSheet("$title: ${section.title}", listOf(section)))
+                        writeFlat(
+                            out.resolve("view/$name-p${i + 1}.png"),
+                            contactSheet("$title: ${section.title}", listOf(section))
+                        )
                     }
                     val path = out.resolve("$name.png")
                     writeFlat(path, contactSheet(title, sections))

@@ -22,11 +22,12 @@ private val planJson = Json {
 private val fence = Regex("^```[A-Za-z]*[ \\t]*\\r?\\n(.*?)\\r?\\n?```$", RegexOption.DOT_MATCHES_ALL)
 
 /**
- * The first check, then the second (PlanRules.kt lists them in order). Text longer than [MAX_PLAN_TEXT] characters is refused before it
- * is looked at; one surrounding fence of three backticks, with or without a language word, is removed and nothing else is cleaned up.
- * The plan is read strictly (PlanStrict.kt) before the decoder sees it: a key given twice, an unknown or missing key, a word outside its
- * list, a value of the wrong kind (a number or true or false written as a string, text where a number goes), and a whole number with a
- * fraction, an exponent, a plus sign, a leading zero or too large for an Int are all refused, in a sentence that names the JSON path.
+ * The first check, then the second (PlanRules.kt lists them in order). Text longer than [MAX_PLAN_TEXT] characters is
+ * refused before it is looked at; one surrounding fence of three backticks, with or without a language word, is removed
+ * and nothing else is cleaned up. The plan is read strictly (PlanStrict.kt) before the decoder sees it: a key given
+ * twice, an unknown or missing key, a word outside its list, a value of the wrong kind (a number or true or false
+ * written as a string, text where a number goes), and a whole number with a fraction, an exponent, a plus sign, a
+ * leading zero or too large for an Int are all refused, in a sentence that names the JSON path.
  */
 fun decodePlan(text: String): PlanResult<LayoutPlan> {
     if (text.length > MAX_PLAN_TEXT) {
@@ -37,7 +38,8 @@ fun decodePlan(text: String): PlanResult<LayoutPlan> {
     return try {
         PlanOk(planJson.decodeFromString(LayoutPlan.serializer(), body))
     } catch (e: IllegalArgumentException) {
-        // The strict pass has refused every fault it knows; this is for a fault of the text that it has no sentence for.
+        // The strict pass has refused every fault it knows; this is for a fault of the text that it has no sentence
+        // for.
         PlanRefused(listOf(notLayoutData("the text does not fit the layout format")))
     }
 }

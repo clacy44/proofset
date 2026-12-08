@@ -27,7 +27,7 @@ private data class OpenAiImage(@SerialName("b64_json") val b64Json: String? = nu
 class OpenAiImageGenerator(
     override val model: String = DEFAULT_OPENAI_IMAGE_MODEL,
     private val retryWait: Duration = DEFAULT_RETRY_WAIT,
-    private val send: Send,
+    private val send: Send
 ) : ImageGenerator {
     override val id = "openai"
 
@@ -42,7 +42,10 @@ fun openAiImageGenerator(apiKey: String, model: String): OpenAiImageGenerator {
     return OpenAiImageGenerator(model) { body -> postJson(OPENAI_URL, headers, body, "OpenAI") }
 }
 
-/** The request: only these four fields are sent; the models reject response_format. [outputFormat] has no default, because a default would not be written. */
+/**
+ * The request: only these four fields are sent; the models reject response_format. [outputFormat] has no default,
+ * because a default would not be written.
+ */
 @Serializable
 private data class OpenAiRequest(
     val model: String,
@@ -66,7 +69,10 @@ internal fun openAiSize(ratio: AspectRatio): String =
         AspectRatio.LANDSCAPE -> "2048x1152"
     }
 
-/** Finds the Base64 text of the first image in a successful reply, or throws [ImageGenerationException] when it has none. */
+/**
+ * Finds the Base64 text of the first image in a successful reply, or throws [ImageGenerationException] when it has
+ * none.
+ */
 private fun openAiImageData(body: String): String =
     replyJson.decodeFromString<OpenAiReply>(body).data.firstOrNull()?.b64Json
         ?: throw ImageGenerationException("OpenAI returned no image")

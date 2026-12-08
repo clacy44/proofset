@@ -54,15 +54,41 @@ class LengthTest {
     @Test
     fun `anything outside the grammar is an error`() {
         listOf(
-            "", "  ", "5", "w", "0.5", "0.5x", "0.5W", "0.5 %", "1e3w", ".5w", "5.w", "+0.5w", "- 0.5w", "0.5w +", "0.5w 0.5u",
-            "0.5w * 2", "(0.5w)", "0.5w - ", "0.5w--", "pill", "0.5ww", "0.5pxx", "1,5w", "0.5w+-", "0.5w / 2",
+            "",
+            "  ",
+            "5",
+            "w",
+            "0.5",
+            "0.5x",
+            "0.5W",
+            "0.5 %",
+            "1e3w",
+            ".5w",
+            "5.w",
+            "+0.5w",
+            "- 0.5w",
+            "0.5w +",
+            "0.5w 0.5u",
+            "0.5w * 2",
+            "(0.5w)",
+            "0.5w - ",
+            "0.5w--",
+            "pill",
+            "0.5ww",
+            "0.5pxx",
+            "1,5w",
+            "0.5w+-",
+            "0.5w / 2"
         ).forEach { text -> assertFailsWith<LengthException>("\"$text\" should be rejected") { parseLength(text) } }
     }
 
     @Test
     fun `the error names the text and the position`() {
         val ex = assertFailsWith<LengthException> { parseLength("0.5w + x") }
-        assertEquals("\"0.5w + x\" is not a length: expected a number and a unit (w, h, u or px) at position 8", ex.message)
+        assertEquals(
+            "\"0.5w + x\" is not a length: expected a number and a unit (w, h, u or px) at position 8",
+            ex.message
+        )
     }
 
     @Test

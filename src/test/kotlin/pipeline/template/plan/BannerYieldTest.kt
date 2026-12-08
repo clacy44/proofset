@@ -26,7 +26,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** The engine leaves out a banner device whose outline meets the words, the button, the logo, the badge or the product, and says nothing of it (LayoutEngine.kt). */
+/**
+ * The engine leaves out a banner device whose outline meets the words, the button, the logo, the badge or the product,
+ * and says nothing of it (LayoutEngine.kt).
+ */
 class BannerYieldTest {
     private val bannerSizes = builtInFormats().filter { aspectClassOf(it) == AspectClass.WIDE || aspectClassOf(it) == AspectClass.STRIP }
 
@@ -35,19 +38,26 @@ class BannerYieldTest {
     private val everywhere = panel(PanelShape.RECT, Area(0, 0, 12, 12))
 
     private fun template(wide: List<Panel>, strip: List<Panel> = wide): Template =
-        compiled(checkNotNull(builtInPlan("arch")).copy(banners = PlanBanners(BannerDevices(wide), BannerDevices(strip))))
+        compiled(
+            checkNotNull(builtInPlan("arch")).copy(banners = PlanBanners(BannerDevices(wide), BannerDevices(strip)))
+        )
 
     private fun build(template: Template, size: Int, split: Boolean) = assertIs<Built>(
         buildDocument(
             template, bannerSizes[size],
             if (split) splitExamples.first().content("en") else exampleBrands.first().let { it.content(it.products.first(), exampleLocales.first()) },
-            (if (split) splitExamples.first().brand else exampleBrands.first()).tokens, exampleFonts,
-        ),
+            (if (split) splitExamples.first().brand else exampleBrands.first()).tokens, exampleFonts
+        )
     ).document
 
     private fun List<Layer>.devices() = filterIsInstance<ShapeLayer>().filter { isBannerSlot(it.slot) }
 
-    private fun outline(layer: ShapeLayer) = shapePath(layer.shape, Box(layer.x, layer.y, layer.width, layer.height), layer.cornerRadius, layer.points)
+    private fun outline(layer: ShapeLayer) = shapePath(
+        layer.shape,
+        Box(layer.x, layer.y, layer.width, layer.height),
+        layer.cornerRadius,
+        layer.points
+    )
 
     @Test
     fun `the slots of a device are the banner slots, and no other slot is`() {
@@ -61,30 +71,41 @@ class BannerYieldTest {
         for (split in listOf(true, false)) for (size in bannerSizes.indices) {
             val document = build(template, size, split)
             assertEquals(emptyList(), document.layers.devices().map { it.slot }, "${bannerSizes[size].id} split=$split")
-            assertEquals(emptyList(), document.origin?.dropped.orEmpty().filter { it.slot.startsWith("banner") }, "${bannerSizes[size].id} split=$split: a device left out is not a note")
+            assertEquals(
+                emptyList(),
+                document.origin?.dropped.orEmpty().filter { it.slot.startsWith("banner") },
+                "${bannerSizes[size].id} split=$split: a device left out is not a note"
+            )
         }
     }
 
     @Test
     fun `a device that meets nothing is kept, and a device across the words after it is left out, with the kept one's slot unchanged`() {
-        // The first three panels of the red-geometric plan, whose banner devices are placed clear of the words, with and without a panel over the whole banner added after them.
+        // The first three panels of the red-geometric plan, whose banner devices are placed clear of the words, with
+        // and without a panel over the whole banner added after them.
         val system = checkNotNull(systemPlan("red-geometric"))
         fun with(extra: List<Panel>) = compiled(
             system.copy(banners = PlanBanners(
-                BannerDevices(checkNotNull(system.banners?.wide).panels.take(3) + extra), BannerDevices(checkNotNull(system.banners?.strip).panels.take(3) + extra),
+                BannerDevices(checkNotNull(system.banners?.wide).panels.take(3) + extra),
+                BannerDevices(checkNotNull(system.banners?.strip).panels.take(3) + extra)
             )),
-            "system-red-geometric",
+            "system-red-geometric"
         )
         val alone = with(emptyList())
         val withBoth = with(listOf(everywhere))
         val example = splitExamples.first()
         var kept = 0
         for (format in bannerSizes) {
-            fun slots(template: Template) = assertIs<Built>(buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)).document.layers.devices().map { it.slot }
+            fun slots(template: Template) = assertIs<Built>(
+                buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)
+            ).document.layers.devices().map { it.slot }
             assertEquals(slots(alone), slots(withBoth), format.id)
             kept += slots(alone).size
         }
-        assertTrue(kept >= bannerSizes.size, "positive control: the clear devices survive ($kept in all, for ${bannerSizes.size} sizes)")
+        assertTrue(
+            kept >= bannerSizes.size,
+            "positive control: the clear devices survive ($kept in all, for ${bannerSizes.size} sizes)"
+        )
     }
 
     @Test
@@ -93,14 +114,19 @@ class BannerYieldTest {
         for (id in systemPlanIds) {
             val template = compiled(checkNotNull(systemPlan(id)), "system-$id")
             for (example in splitExamples) for (format in bannerSizes) {
-                val document = assertIs<Built>(buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)).document
+                val document = assertIs<Built>(
+                    buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)
+                ).document
                 val boxes = document.layers.filter { it is CtaLayer || (it is ImageLayer && it.slot == "product") || (it is BadgeLayer && it.rotation == 0.0) }
                     .map { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
                 for (device in document.layers.devices()) {
                     val area = OutlineArea(outline(device))
                     for (box in boxes) {
                         val shared = OutlineArea(area).apply { intersect(OutlineArea(box)) }
-                        assertTrue(shared.isEmpty, "$id ${example.brand.id}/${example.product.id} ${format.id}: ${device.slot} meets a box")
+                        assertTrue(
+                            shared.isEmpty,
+                            "$id ${example.brand.id}/${example.product.id} ${format.id}: ${device.slot} meets a box"
+                        )
                     }
                     checked++
                 }
@@ -113,11 +139,25 @@ class BannerYieldTest {
     fun `the shapes of the plan's own five shapes are not banner devices and are never left out by the banner rule`() {
         val square = builtInFormats().first { aspectClassOf(it) == AspectClass.SQUARE }
         val brand = exampleBrands.first()
-        fun panels(plan: LayoutPlan) = assertIs<Built>(buildDocument(compiled(plan), square, brand.content(brand.products.first(), exampleLocales.first()), brand.tokens, exampleFonts))
+        fun panels(plan: LayoutPlan) = assertIs<Built>(
+            buildDocument(
+                compiled(plan),
+                square,
+                brand.content(brand.products.first(), exampleLocales.first()),
+                brand.tokens,
+                exampleFonts
+            )
+        )
             .document.layers.filterIsInstance<ShapeLayer>().filter { it.slot?.startsWith("panel-") == true }.map { it.slot }
         val plan = checkNotNull(systemPlan("red-geometric"))
         val without = panels(plan)
         assertTrue(without.isNotEmpty(), "positive control: the plan has panels in the square")
-        assertEquals(without, panels(plan.copy(banners = PlanBanners(BannerDevices(listOf(everywhere)), BannerDevices(listOf(everywhere))))), "the banner devices change nothing in the square")
+        assertEquals(
+            without,
+            panels(
+                plan.copy(banners = PlanBanners(BannerDevices(listOf(everywhere)), BannerDevices(listOf(everywhere))))
+            ),
+            "the banner devices change nothing in the square"
+        )
     }
 }

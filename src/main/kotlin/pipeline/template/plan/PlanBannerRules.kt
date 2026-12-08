@@ -3,9 +3,10 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.format.AspectClass
 
 /**
- * The refusals of the banner devices (PlanBanners): more than [MAX_BANNER_PANELS] panels in a shape, a fade, an area outside [panelAreaLimits], an opacity outside
- * [MIN_OPACITY] to [MAX_OPACITY] and a pill badge on a strip. Nothing else refuses a plan: a device that would meet the words, the button, the logo, the badge or the
- * product is left out by the engine when the banner is built (LayoutEngine.kt), so a device never decides whether a plan passes.
+ * The refusals of the banner devices (PlanBanners): more than [MAX_BANNER_PANELS] panels in a shape, a fade, an area
+ * outside [panelAreaLimits], an opacity outside [MIN_OPACITY] to [MAX_OPACITY] and a pill badge on a strip. Nothing
+ * else refuses a plan: a device that would meet the words, the button, the logo, the badge or the product is left out
+ * by the engine when the banner is built (LayoutEngine.kt), so a device never decides whether a plan passes.
  */
 internal fun bannerProblems(plan: LayoutPlan): List<String> {
     val banners = plan.banners ?: return emptyList()
@@ -15,7 +16,9 @@ internal fun bannerProblems(plan: LayoutPlan): List<String> {
 private fun deviceProblems(where: String, devices: BannerDevices?): List<String> = buildList {
     if (devices == null) return@buildList
     val at = "banners $where"
-    if (devices.panels.size > MAX_BANNER_PANELS) add("$at panels: has ${devices.panels.size}; use at most $MAX_BANNER_PANELS")
+    if (devices.panels.size > MAX_BANNER_PANELS) add(
+        "$at panels: has ${devices.panels.size}; use at most $MAX_BANNER_PANELS"
+    )
     // A list of thousands is refused above and not walked: its first panels say enough.
     devices.panels.take(MAX_BANNER_PANELS).forEachIndexed { i, panel ->
         val number = i + 1
@@ -26,7 +29,9 @@ private fun deviceProblems(where: String, devices: BannerDevices?): List<String>
             add("$at panel $number opacity: ${panel.opacity} is too ${if (panel.opacity < MIN_OPACITY) "small" else "large"}; use a whole number from $MIN_OPACITY to $MAX_OPACITY")
         }
     }
-    if (where == "strip" && devices.badge == BannerBadge.PILL) add("$at badge: a pill is for the wide banner; use family or none")
+    if (where == "strip" && devices.badge == BannerBadge.PILL) add(
+        "$at badge: a pill is for the wide banner; use family or none"
+    )
 }
 
 private fun MutableList<String>.bannerAreaProblems(at: String, number: Int, area: Area) {

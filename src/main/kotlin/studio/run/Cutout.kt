@@ -19,8 +19,9 @@ const val EDGE_LOST = "The edge of the product is too close in colour to its bac
 sealed interface CutOutcome
 
 /**
- * The product alone ([cutout], trimmed to the product plus two pixels, with transparency), where it stood ([facts]) and the picture without it
- * ([plate], in the size of the source; null when the source was already transparent, so there was no background to keep).
+ * The product alone ([cutout], trimmed to the product plus two pixels, with transparency), where it stood ([facts]) and
+ * the picture without it ([plate], in the size of the source; null when the source was already transparent, so there
+ * was no background to keep).
  */
 class CutOut(
     val cutout: BufferedImage,
@@ -41,11 +42,13 @@ private const val TRANSPARENT_BELOW = 16
 
 /**
  * Removes the plain ground a product photograph stands on. The product must be one thing, whole, on one plain colour ([measurePicture] says so);
- * the ground is found from the picture's border inwards, a cast shadow below the middle of the product is taken with it, and the edge is made
- * soft by how far each pixel is from the ground beside it. A picture that is already transparent is only trimmed. The source is never changed.
+ * the ground is found from the picture's border inwards, a cast shadow below the middle of the product is taken with
+ * it, and the edge is made soft by how far each pixel is from the ground beside it. A picture that is already
+ * transparent is only trimmed. The source is never changed.
  *
- * The answer holds the cut-out, where it stood in the source, and the plate: the source with the product and its shadow taken out and the
- * ground drawn across the gap, row by row. A picture that cannot be cut out is a [NotCut] with the sentence to show the person.
+ * The answer holds the cut-out, where it stood in the source, and the plate: the source with the product and its shadow
+ * taken out and the ground drawn across the gap, row by row. A picture that cannot be cut out is a [NotCut] with the
+ * sentence to show the person.
  */
 fun cutOut(image: BufferedImage): CutOutcome {
     val w = image.width
@@ -68,15 +71,17 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val under = HashMap<Int, Int>()
     val alpha = softEdge(rgb, w, h, removed, under, limit)
     val edgeAlpha = alpha.copyOf()
-    // On a key colour the edge mend, the glass and opening step and the spill limit run here, on the whole picture and before the one thing is kept and the box measured, so that
-    // an opening that let the ground through is no product and the specks it frees are dropped as specks are; the alpha is then what that step left.
+    // On a key colour the edge mend, the glass and opening step and the spill limit run here, on the whole picture and
+    // before the one thing is kept and the box measured, so that an opening that let the ground through is no product
+    // and the specks it frees are dropped as specks are; the alpha is then what that step left.
     val pixels = IntArray(argb.size) { val a = alpha[it]; if (a <= 0f) 0 else colourOf(rgb[it], if (a < 1f) under[it] else null, a) }
     var glass: BooleanArray? = null
     if (keyHueOf(ground) != null) {
         glass = removeKeySpill(pixels, w, h, ground)
         for (p in pixels.indices) alpha[p] = (pixels[p] ushr 24) / 255f
     }
-    // One mask says what is solid, for the one thing and for the box: what was solid before the edge mend and is still shown, and the see-through glass.
+    // One mask says what is solid, for the one thing and for the box: what was solid before the edge mend and is still
+    // shown, and the see-through glass.
     val solid = glass?.let { g -> BooleanArray(alpha.size) { (edgeAlpha[it] >= SOLID && alpha[it] > 0f) || g[it] } }
 
     if (!keepMainThing(alpha, w, h, solid)) return NotCut(MANY_THINGS)
@@ -94,7 +99,19 @@ fun cutOut(image: BufferedImage): CutOutcome {
     }
     cut.setRGB(0, 0, outer.width, outer.height, cutPixels, 0, outer.width)
     val hex = "#%02X%02X%02X".format(groundColour.red, groundColour.green, groundColour.blue)
-    return CutOut(cut, CutoutFacts(w, h, outer.x, outer.y, hex), plateOf(rgb, w, h, ground, BooleanArray(argb.size) { alpha[it] > 0f || (removed[it] && !groundOnly[it]) }, groundOnly, middle))
+    return CutOut(
+        cut,
+        CutoutFacts(w, h, outer.x, outer.y, hex),
+        plateOf(
+            rgb,
+            w,
+            h,
+            ground,
+            BooleanArray(argb.size) { alpha[it] > 0f || (removed[it] && !groundOnly[it]) },
+            groundOnly,
+            middle
+        )
+    )
 }
 
 /** The cut-out of a picture that already has transparency: trimmed, and with no ground to name. */

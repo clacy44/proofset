@@ -11,40 +11,46 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.serializer
 
 /**
- * The version of the instructions below; a made layout records the one it was asked with. A change to any wording or limit raises it.
- * 2: a request may carry the plan of a layout to revise ([PlanBrief.revises]).
- * 3: each candidate has its own concept, worked example and the campaign's pictures; the standing instructions no longer end with an example.
- * 4: the studio fits zoom and focus of a pack shot's window itself; the request gives the smallest window for each shape, the size floors are 28 and 20 percent,
- * and the standing instructions say that the product is the hero.
- * 5: the decoration words (bands, corners, triangles, outlines, arcs, fades, the framed photograph), up to six panels, and a motif and a ground for each candidate.
- * 6: the headline accent (headlineAccent): one line of the headline in the accent colour, or in the secondary colour where the accent does not stand out.
- * 7: no leftovers, no line across the words' panel, which shape slants which edge, outlines not cut in two, the finished worked examples
- * 8: a product on its own backdrop is told and judged as a pack shot; the window shapes are worked out over every size of a shape; a repair repeats them.
- * 9: each candidate is told its direction (family, picture position, motif, ground); the studio checks the family, the colour under the words and, where the family's
- * worked plan has it, the ground; position and motif are told and not checked; no family or motif wording names a sun or a disc; the worked arch is named for its
- * window; the studio enlarges a picture window that is under the size floor and nothing else.
- * 10: type sets, texture marks, studio corrections, repair by shape
+ * The version of the instructions below; a made layout records the one it was asked with. A change to any wording or
+ * limit raises it. 2: a request may carry the plan of a layout to revise ([PlanBrief.revises]). 3: each candidate has
+ * its own concept, worked example and the campaign's pictures; the standing instructions no longer end with an example.
+ * 4: the studio fits zoom and focus of a pack shot's window itself; the request gives the smallest window for each
+ * shape, the size floors are 28 and 20 percent, and the standing instructions say that the product is the hero. 5: the
+ * decoration words (bands, corners, triangles, outlines, arcs, fades, the framed photograph), up to six panels, and a
+ * motif and a ground for each candidate. 6: the headline accent (headlineAccent): one line of the headline in the
+ * accent colour, or in the secondary colour where the accent does not stand out. 7: no leftovers, no line across the
+ * words' panel, which shape slants which edge, outlines not cut in two, the finished worked examples 8: a product on
+ * its own backdrop is told and judged as a pack shot; the window shapes are worked out over every size of a shape; a
+ * repair repeats them. 9: each candidate is told its direction (family, picture position, motif, ground); the studio
+ * checks the family, the colour under the words and, where the family's worked plan has it, the ground; position and
+ * motif are told and not checked; no family or motif wording names a sun or a disc; the worked arch is named for its
+ * window; the studio enlarges a picture window that is under the size floor and nothing else. 10: type sets, texture
+ * marks, studio corrections, repair by shape
  * 11: the picture's tone (none, mono, tinted): a black-and-white or tinted photograph;
  *     the script type set (a brush-script headline), the brush mark, and a level pill for an offer.
- * 12: banners: decoration panels, the button's look and the badge for the wide and strip shapes, left out by the studio where they meet the words.
- * 13: systems: a candidate may carry a system, its worked plan and its devices.
- * 14: the round straddling button (shape circle, straddle true) and words on a photograph tinted by its tone.
- * 15: the studio fills the free room of a plan (PlanFill.kt); the legal line is no longer asked to leave an empty row, and the headline room and window room sentences are gone.
- * 16: the story's safe area is no longer a rule (rule 8 is gone): the studio lays the story out as a 1080 by 1138 square-class size and sets it below the covered top band (StoryFrame.kt), so the request lists the story
+ * 12: banners: decoration panels, the button's look and the badge for the wide and strip shapes, left out by the studio
+ * where they meet the words. 13: systems: a candidate may carry a system, its worked plan and its devices. 14: the
+ * round straddling button (shape circle, straddle true) and words on a photograph tinted by its tone. 15: the studio
+ * fills the free room of a plan (PlanFill.kt); the legal line is no longer asked to leave an empty row, and the
+ * headline room and window room sentences are gone. 16: the story's safe area is no longer a rule (rule 8 is gone): the
+ * studio lays the story out as a 1080 by 1138 square-class size and sets it below the covered top band (StoryFrame.kt),
+ * so the request lists the story
  *     with the square sizes, and the tall shape is the half-page alone, whose smallest text area is 10 by 4.
- * 17: the small-headline check (PlanFillMeasure.kt): the request gives the words area that lets the headline be large in each shape, and says that a square split into two narrow columns sets a small one.
+ * 17: the small-headline check (PlanFillMeasure.kt): the request gives the words area that lets the headline be large
+ * in each shape, and says that a square split into two narrow columns sets a small one.
  */
 const val PROMPT_VERSION = 17
 
 /**
- * The length of "idea" the instructions ask for. The rule ([MAX_IDEA_LENGTH], 120) is unchanged, so an answer that runs a little over
- * what was asked is still accepted and costs no second request.
+ * The length of "idea" the instructions ask for. The rule ([MAX_IDEA_LENGTH], 120) is unchanged, so an answer that runs
+ * a little over what was asked is still accepted and costs no second request.
  */
 const val ASKED_IDEA_LENGTH = 100
 
 /**
- * Where the example plan is kept: a resource that is itself proved by the tests. The model is no longer shown it in the standing instructions; it is the
- * base plan of the tests and the worked example of a request that has none of the four built-in designs to show.
+ * Where the example plan is kept: a resource that is itself proved by the tests. The model is no longer shown it in the
+ * standing instructions; it is the base plan of the tests and the worked example of a request that has none of the four
+ * built-in designs to show.
  */
 private const val EXAMPLE_PLAN_RESOURCE = "/layouts/example-plan.json"
 
@@ -87,15 +93,16 @@ enum class ExampleKind {
 }
 
 /**
- * What the model is told about one campaign. Nothing here is a studio type: the caller fills it from its own campaign and brand.
- * [direction] is a person's wish for the composition, [voice] is how the brand speaks, [guidelines] are the brand's own rules for its advertising
- * and [objective] is what the campaign is for, all free text; each is left out of the text when it is null or blank. [revises] is the plan of a layout
- * the person wants changed, as the studio stored it: with it the text holds that plan and the direction, asks for one complete new plan, and has
- * no concept or worked example (a candidate that keeps what a layout has is not asked to be another family).
- * [concept] is what this candidate is asked to make, [others] are the concepts of the other candidates of the request, [number] and [of] say which
- * candidate this is, [example] is the worked example as compact text ([exampleKind] says what it is: the plan that shows the format only, the family's
- * built-in design, or the family's finished worked plan), [pictures] are the facts about each product's photograph, and [badge] holds the campaign's badge words in the
- * language of its market.
+ * What the model is told about one campaign. Nothing here is a studio type: the caller fills it from its own campaign
+ * and brand. [direction] is a person's wish for the composition, [voice] is how the brand speaks, [guidelines] are the
+ * brand's own rules for its advertising and [objective] is what the campaign is for, all free text; each is left out of
+ * the text when it is null or blank. [revises] is the plan of a layout the person wants changed, as the studio stored
+ * it: with it the text holds that plan and the direction, asks for one complete new plan, and has no concept or worked
+ * example (a candidate that keeps what a layout has is not asked to be another family). [concept] is what this
+ * candidate is asked to make, [others] are the concepts of the other candidates of the request, [number] and [of] say
+ * which candidate this is, [example] is the worked example as compact text ([exampleKind] says what it is: the plan
+ * that shows the format only, the family's built-in design, or the family's finished worked plan), [pictures] are the
+ * facts about each product's photograph, and [badge] holds the campaign's badge words in the language of its market.
  */
 class PlanBrief(
     val brandName: String,
@@ -121,14 +128,15 @@ class PlanBrief(
     val example: String? = null,
     val exampleKind: ExampleKind = ExampleKind.FORMAT_ONLY,
     val pictures: List<PlanPictureNote> = emptyList(),
-    val badge: List<String> = emptyList(),
+    val badge: List<String> = emptyList()
 )
 
 /**
- * What the model is told of the photograph of one product. [product] counts from 1. [attached] is the number of the picture that goes with the text
- * (null when none does), [width] and [height] are the photograph's size in pixels (null when the product has no photograph yet), and [facts] are the
- * sentences that say what the studio measured in it, written by the picture rules. [overLimit] is true for a product that has a photograph that the
- * studio neither sends nor measures, because the request already holds as many photographs as it takes.
+ * What the model is told of the photograph of one product. [product] counts from 1. [attached] is the number of the
+ * picture that goes with the text (null when none does), [width] and [height] are the photograph's size in pixels (null
+ * when the product has no photograph yet), and [facts] are the sentences that say what the studio measured in it,
+ * written by the picture rules. [overLimit] is true for a product that has a photograph that the studio neither sends
+ * nor measures, because the request already holds as many photographs as it takes.
  */
 class PlanPictureNote(
     val product: Int,
@@ -136,7 +144,7 @@ class PlanPictureNote(
     val width: Int?,
     val height: Int?,
     val facts: List<String> = emptyList(),
-    val overLimit: Boolean = false,
+    val overLimit: Boolean = false
 )
 
 /** The most photographs that go with a request: the first products that have one. */
@@ -144,7 +152,10 @@ const val MAX_PROMPT_PICTURES = 3
 
 private val json = Json
 
-/** [text] as the request carries it: trimmed and cut to [MAX_PROMPT_VALUE] characters. The locating request cuts a product's name and description by this same function. */
+/**
+ * [text] as the request carries it: trimmed and cut to [MAX_PROMPT_VALUE] characters. The locating request cuts a
+ * product's name and description by this same function.
+ */
 internal fun cutPromptValue(text: String) = text.trim().take(MAX_PROMPT_VALUE)
 
 private fun quoted(text: String) = json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(cutPromptValue(text)))
@@ -152,9 +163,9 @@ private fun quoted(text: String) = json.encodeToString(JsonPrimitive.serializer(
 private fun cells(shape: AspectClass, table: Map<AspectClass, Cells>) = table.getValue(shape).let { "${it.cols} by ${it.rows}" }
 
 /**
- * The standing instructions: the role, the grid, every field with its allowed values, the rules the checks apply, written from the
- * same constants and tables as the checks, and what a good composition is. The same text for every campaign; they hold no example plan, because
- * each request carries its own.
+ * The standing instructions: the role, the grid, every field with its allowed values, the rules the checks apply,
+ * written from the same constants and tables as the checks, and what a good composition is. The same text for every
+ * campaign; they hold no example plan, because each request carries its own.
  */
 fun planSystemPrompt(): String = buildString {
     appendLine("You compose advertising layouts. You decide where things go. Code sets the type sizes, fits the text, places the logo and keeps everything inside the safe area, so you never write sizes, fonts or colour codes.")
@@ -199,7 +210,7 @@ fun planSystemPrompt(): String = buildString {
             "${pct(PICTURE_MIN_SIZE)} percent of the artboard's width or height (${pct(PICTURE_MIN_SIZE_NARROW)} percent in the skyscraper and tall shapes). The request gives the product's place in " +
             "the photograph and, for each shape, the window shapes that keep it whole and the smallest window that draws it at that size. The studio sets zoom and focus itself so that the whole product shows " +
             "as large as its window allows: choose the windows, and a window smaller than the smallest one the request gives is refused. Every creative uses the same windows whichever product it shows, so with several products a window must be inside the range of every one of them. For every photograph, no run of whole rows (of whole columns in the " +
-            "square and landscape shapes) that is a third of the artboard or more may hold only colour.",
+            "square and landscape shapes) that is a third of the artboard or more may hold only colour."
     )
     appendLine()
     appendLine("The colour of the words is chosen for you from what they sit on, so any brand colour works as a background. Secondary is for decoration only; the studio may also draw the headline's accent line in it.")
@@ -230,22 +241,26 @@ private fun pct(share: Double): Int = Math.round(share * 100).toInt()
 private fun logoSizes(size: LogoSize) = planShapes.joinToString(", ") { it.word + " " + largestLogoCells(it, size).toString() }
 
 /**
- * What the model is told of the two leans and the eight texture marks, one line each after the decoration lines (PlanDecor.kt), in the order of the words. The rules are in
- * PlanRules.kt and PlanMarks.kt: a lean follows the band rules, and a mark is drawn only where it keeps off the words, the button, the badge, the logo's corner and, when drawn over the picture, the photograph, so a
- * mark is never a reason to refuse a plan.
+ * What the model is told of the two leans and the eight texture marks, one line each after the decoration lines
+ * (PlanDecor.kt), in the order of the words. The rules are in PlanRules.kt and PlanMarks.kt: a lean follows the band
+ * rules, and a mark is drawn only where it keeps off the words, the button, the badge, the logo's corner and, when
+ * drawn over the picture, the photograph, so a mark is never a reason to refuse a plan.
  */
 internal val markPromptLines: List<String> = listOf(
     "leanRight, leanLeft: A parallelogram with level top and bottom whose sides lean right or left; the band rules above apply to it as to bandUp.",
     "Texture marks (dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons) go with any motif and count as one panel each. The studio draws many small shapes in the area, only those that keep off the text, legal, button and badge areas, the logo's corner and, with overPicture true, the photograph unless an opaque rect or rounded panel lies over it there; a mark never makes a plan refused, so lay it behind the picture or on free ground.",
     "brush: two or three ragged paint strokes side by side at the design's one angle, a texture mark like the others; lay it in a corner of the ground, behind the picture.",
     "dots: round dots in a grid, small at one end of the area and large at the other. hatch: slanted parallel stripes. perforation: a row of small round holes along the middle of the area's long side, like a ticket's tear line. barcode: upright bars of different widths.",
-    "rays: eight narrow wedges fanning up from the middle of the area's bottom edge. rule: one thin line across the middle of the area. cornerMarks: short thin lines at the four corners of the area, like crop marks. chevrons: three arrow heads in a row.",
+    "rays: eight narrow wedges fanning up from the middle of the area's bottom edge. rule: one thin line across the middle of the area. cornerMarks: short thin lines at the four corners of the area, like crop marks. chevrons: three arrow heads in a row."
 )
 
 /** The panel words the instructions name, in quotes and in the order of the enum: every word of [PanelShape]. */
 private fun shapeWords(): String = PanelShape.entries.joinToString { "\"" + it.word + "\"" }
 
-/** The words an enum is written with in a plan, in quotes: its serial names, so that the instructions cannot name a word the decoder does not take. */
+/**
+ * The words an enum is written with in a plan, in quotes: its serial names, so that the instructions cannot name a word
+ * the decoder does not take.
+ */
 private inline fun <reified T : Enum<T>> words(): String =
     serializer<T>().descriptor.let { d -> (0 until d.elementsCount).joinToString { "\"" + d.getElementName(it) + "\"" } }
 
@@ -259,7 +274,10 @@ private fun describe(color: Color): String {
     return "$hex, ${if (luminance(color) > 0.4) "light" else "dark"}"
 }
 
-/** The words of one campaign to compose for: its brand, message, products, the pictures, formats grouped by shape, this candidate's concept and the person's direction. */
+/**
+ * The words of one campaign to compose for: its brand, message, products, the pictures, formats grouped by shape, this
+ * candidate's concept and the person's direction.
+ */
 fun planUserPrompt(brief: PlanBrief): String = buildString {
     appendLine("BRAND")
     appendLine("name: ${quoted(brief.brandName)}")
@@ -276,7 +294,8 @@ fun planUserPrompt(brief: PlanBrief): String = buildString {
     brief.objective?.takeIf { it.isNotBlank() }?.let { appendLine("objective: ${quoted(it)}") }
     brief.cta?.takeIf { it.isNotBlank() }?.let { appendLine("button label: ${quoted(it)}") }
     brief.eyebrow?.takeIf { it.isNotBlank() }?.let { appendLine("eyebrow: ${quoted(it)}") }
-    // The engine shows at most three badge lines and none when there are no words (LayoutEngine), so that is what the model is told.
+    // The engine shows at most three badge lines and none when there are no words (LayoutEngine), so that is what the
+    // model is told.
     val badgeWords = brief.badge.map { it.trim() }.filter { it.isNotEmpty() }.take(MAX_BADGE_WORDS)
     appendLine("badge words: " + if (badgeWords.isEmpty()) "none" else badgeWords.joinToString(", ") { quoted(it) })
     appendLine("legal text is ${if (brief.legalRequired) "required" else "optional"}")
@@ -324,7 +343,9 @@ fun planUserPrompt(brief: PlanBrief): String = buildString {
     else append("Answer with ONE complete new layout plan as one JSON object: change what the direction asks and keep everything else of the layout above.")
 }
 
-/** The most badge words the engine shows (LayoutEngine takes at most three lines), and so the most the model is told of. */
+/**
+ * The most badge words the engine shows (LayoutEngine takes at most three lines), and so the most the model is told of.
+ */
 private const val MAX_BADGE_WORDS = 3
 
 private fun StringBuilder.appendPicture(note: PlanPictureNote) {
@@ -338,7 +359,10 @@ private fun StringBuilder.appendPicture(note: PlanPictureNote) {
     for (fact in note.facts) appendLine("  $fact")
 }
 
-/** The word of a type set as the plan writes it, from the serial names of the enum, so that the instructions cannot name a word the decoder does not take. */
+/**
+ * The word of a type set as the plan writes it, from the serial names of the enum, so that the instructions cannot name
+ * a word the decoder does not take.
+ */
 internal fun TypeSet.promptWord(): String = TypeSet.serializer().descriptor.getElementName(ordinal)
 
 /** "a diagonal" or "an orbit": the article by the first letter of the word. */
@@ -369,8 +393,9 @@ private fun StringBuilder.appendConcept(concept: PlanConcept, brief: PlanBrief) 
 }
 
 /**
- * What a candidate that carries a system is told of it, after its type set: the system and its idea, the devices, type set and tone to keep, and that the studio refuses an answer
- * without them ([systemProblems]). Nothing for a candidate with no system, or whose system is no longer on file.
+ * What a candidate that carries a system is told of it, after its type set: the system and its idea, the devices, type
+ * set and tone to keep, and that the studio refuses an answer without them ([systemProblems]). Nothing for a candidate
+ * with no system, or whose system is no longer on file.
  */
 private fun StringBuilder.appendSystem(concept: PlanConcept) {
     val spec = concept.system?.let { id -> systemSpecs.firstOrNull { it.id == id } } ?: return
@@ -378,7 +403,7 @@ private fun StringBuilder.appendSystem(concept: PlanConcept) {
     appendLine("system: \"${spec.id}\" (${spec.plan.name}): ${spec.plan.idea}")
     appendLine(
         "This candidate is a system: the worked example below is its target. Keep its devices: ${spec.devices.joinToString(", ") { it.word }}, the type set \"${spec.typeSet.promptWord()}\"$tone. " +
-            "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. Where COMPOSITION in the standing instructions differs from the system, follow the system.",
+            "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. Where COMPOSITION in the standing instructions differs from the system, follow the system."
     )
 }
 
@@ -411,8 +436,9 @@ private fun StringBuilder.appendExample(example: String, brief: PlanBrief) {
 private const val NOT_MADE_FOR_THIS_CAMPAIGN = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the colour under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
 
 /**
- * A plan as compact text for a prompt: its first line holds the name, the idea and the type, and then each of the five shapes is one line of
- * JSON, so that a plan the model reads is about a third shorter than the pretty-printed one. [decodePlan] reads it back to the same plan.
+ * A plan as compact text for a prompt: its first line holds the name, the idea and the type, and then each of the five
+ * shapes is one line of JSON, so that a plan the model reads is about a third shorter than the pretty-printed one.
+ * [decodePlan] reads it back to the same plan.
  */
 fun compactPlanText(plan: LayoutPlan): String = buildString {
     appendLine("{\"name\":${json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(plan.name))},\"idea\":${json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(plan.idea))},\"type\":\"${planTypeWord(plan.type)}\",\"layouts\":{")
@@ -422,7 +448,10 @@ fun compactPlanText(plan: LayoutPlan): String = buildString {
     }
 }
 
-/** The plan-level keys after the layouts, as the plan writes them: the headline accent, the type set and the banners, each only when it is not its default. */
+/**
+ * The plan-level keys after the layouts, as the plan writes them: the headline accent, the type set and the banners,
+ * each only when it is not its default.
+ */
 private fun planTail(plan: LayoutPlan): String =
     (if (plan.headlineAccent == HeadlineAccent.NONE) "" else ",\"headlineAccent\":" + json.encodeToString(HeadlineAccent.serializer(), plan.headlineAccent)) +
         (if (plan.typeSet == TypeSet.CLASSIC) "" else ",\"typeSet\":" + json.encodeToString(TypeSet.serializer(), plan.typeSet)) +

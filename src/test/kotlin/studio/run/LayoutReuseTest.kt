@@ -30,8 +30,9 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Taking an accepted design of one brand into a campaign of another: the listing (GET .../layouts/reusable) and the taking (POST .../layouts/from/{layoutId}). The
- * campaigns are the seeded Golden Mornings (brand MigaSol) and Summer Refresh (brand Larkwell). No provider is ever called.
+ * Taking an accepted design of one brand into a campaign of another: the listing (GET .../layouts/reusable) and the
+ * taking (POST .../layouts/from/{layoutId}). The campaigns are the seeded Golden Mornings (brand MigaSol) and Summer
+ * Refresh (brand Larkwell). No provider is ever called.
  */
 @Tag("slow")
 class LayoutReuseTest {
@@ -58,7 +59,10 @@ class LayoutReuseTest {
         return response.bodyAsText().obj().getValue("items").jsonArray.map { it.jsonObject }
     }
 
-    private suspend fun HttpClient.take(campaign: String, id: String) = postJson("/api/campaigns/$campaign/layouts/from/$id", "")
+    private suspend fun HttpClient.take(campaign: String, id: String) = postJson(
+        "/api/campaigns/$campaign/layouts/from/$id",
+        ""
+    )
 
     private fun StudioApp.wroteBy(id: String, provider: String, model: String) {
         val layout = layouts.peek(id)!!
@@ -76,8 +80,16 @@ class LayoutReuseTest {
         val newer = client.acceptedDesign(GOLDEN, "good-arch-and-sun")
         app.wroteBy(older, "gemini", "gemini-test-model")
         // Not listed: a candidate and a rejected design of the other brand, and the design of the campaign's own brand.
-        val candidate = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}").bodyAsText().obj().str("id")
-        val rejected = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}").bodyAsText().obj().str("id")
+        val candidate = client
+            .postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+            .bodyAsText()
+            .obj()
+            .str("id")
+        val rejected = client
+            .postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+            .bodyAsText()
+            .obj()
+            .str("id")
         assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$rejected/reject", "").status)
         val own = client.acceptedDesign(summer)
 
@@ -85,7 +97,11 @@ class LayoutReuseTest {
         assertEquals(listOf(newer, older), items.map { it.str("id") }, "newest first, accepted ones of the other brand only")
         assertTrue(candidate !in items.map { it.str("id") } && rejected !in items.map { it.str("id") } && own !in items.map { it.str("id") })
         val brand = app.brands.readBrand("migasol")!!.name
-        assertEquals(setOf("id", "name", "idea", "brandName", "createdAt"), items[0].keys, "nothing of the plan, and no writer for a plan that was imported")
+        assertEquals(
+            setOf("id", "name", "idea", "brandName", "createdAt"),
+            items[0].keys,
+            "nothing of the plan, and no writer for a plan that was imported"
+        )
         assertEquals(setOf("id", "name", "idea", "brandName", "createdAt", "provider", "model"), items[1].keys)
         assertEquals(brand, items[0].str("brandName"))
         assertEquals("gemini", items[1].str("provider"))
@@ -93,10 +109,15 @@ class LayoutReuseTest {
         assertEquals(app.layouts.peek(newer)!!.provenance.createdAt, items[0].str("createdAt"))
         assertEquals(app.layouts.peek(newer)!!.name, items[0].str("name"))
         assertTrue(items.all { "\"plan\"" !in it.toString() && "\"layouts\"" !in it.toString() })
-        // The same brand's own list is the other way round: Larkwell's design is listed for Golden Mornings, and its own accepted ones are not.
+        // The same brand's own list is the other way round: Larkwell's design is listed for Golden Mornings, and its
+        // own accepted ones are not.
         assertEquals(listOf(own), client.reusable(GOLDEN).map { it.str("id") })
         assertEquals(app.brands.readBrand("larkwell")!!.name, client.reusable(GOLDEN).single().str("brandName"))
-        assertError(client.get("/api/campaigns/no-such-campaign/layouts/reusable"), HttpStatusCode.NotFound, "not_found")
+        assertError(
+            client.get("/api/campaigns/no-such-campaign/layouts/reusable"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
         assertEquals(0, noCalls.calls.get())
     }
 
@@ -118,18 +139,27 @@ class LayoutReuseTest {
         assertEquals("file", view.str("source"))
         assertEquals(summer, view.str("campaignId"))
         assertEquals("gemini", view.str("provider"))
-        assertTrue(view.getValue("proof").jsonObject.getValue("sizes").jsonPrimitive.content.toInt() > 0, "it was proved on the campaign's sizes")
+        assertTrue(
+            view.getValue("proof").jsonObject.getValue("sizes").jsonPrimitive.content.toInt() > 0,
+            "it was proved on the campaign's sizes"
+        )
         val stored = app.layouts.peek(taken)!!
         assertEquals("larkwell", stored.provenance.brandId)
         assertEquals(summer, stored.provenance.campaignId)
         assertEquals(source, stored.provenance.fromLayoutId)
         assertEquals(LayoutStatus.ACCEPTED, stored.status)
         assertEquals(app.layouts.peek(source)!!.plan, stored.plan, "the plan is the one that was taken")
-        assertTrue(Files.readAllBytes(app.workspace.resolve("layouts", "$source.json")).contentEquals(sourceFile), "the design it was taken from is as it was")
+        assertTrue(
+            Files.readAllBytes(app.workspace.resolve("layouts", "$source.json")).contentEquals(sourceFile),
+            "the design it was taken from is as it was"
+        )
         // It is on the catalogue of the campaign's brand, and the campaign may use it.
         val templates = client.get("/api/templates?campaignId=$summer").bodyAsText()
         assertTrue(templates.contains(taken), templates)
-        assertFalse(client.get("/api/templates?campaignId=$GOLDEN").bodyAsText().contains(taken), "and not on the catalogue of the brand it was taken from")
+        assertFalse(
+            client.get("/api/templates?campaignId=$GOLDEN").bodyAsText().contains(taken),
+            "and not on the catalogue of the brand it was taken from"
+        )
         assertEquals(0, noCalls.calls.get(), "no provider was asked")
     }
 
@@ -156,14 +186,32 @@ class LayoutReuseTest {
         val app = app()
         application { studioModule(app) }
         val accepted = client.acceptedDesign(GOLDEN)
-        val candidate = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}").bodyAsText().obj().str("id")
-        val rejected = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}").bodyAsText().obj().str("id")
+        val candidate = client
+            .postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+            .bodyAsText()
+            .obj()
+            .str("id")
+        val rejected = client
+            .postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+            .bodyAsText()
+            .obj()
+            .str("id")
         assertEquals(HttpStatusCode.OK, client.postJson("/api/layouts/$rejected/reject", "").status)
         val before = app.layouts.ids()
-        val unknown = assertError(client.take(summer, "made-aaaaaaaa"), HttpStatusCode.NotFound, "not_found").str("message")
+        val unknown = assertError(client.take(summer, "made-aaaaaaaa"), HttpStatusCode.NotFound, "not_found").str(
+            "message"
+        )
         assertEquals("There is no such design.", unknown)
-        assertEquals(unknown, assertError(client.take(summer, candidate), HttpStatusCode.NotFound, "not_found").str("message"), "a candidate is not an accepted design")
-        assertEquals(unknown, assertError(client.take(summer, rejected), HttpStatusCode.NotFound, "not_found").str("message"), "nor is a rejected one")
+        assertEquals(
+            unknown,
+            assertError(client.take(summer, candidate), HttpStatusCode.NotFound, "not_found").str("message"),
+            "a candidate is not an accepted design"
+        )
+        assertEquals(
+            unknown,
+            assertError(client.take(summer, rejected), HttpStatusCode.NotFound, "not_found").str("message"),
+            "nor is a rejected one"
+        )
         assertError(client.take(summer, "nope"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.take("no-such-campaign", accepted), HttpStatusCode.NotFound, "not_found")
         // The brand's own design, taken into a campaign of the same brand: 409 whatever else is true of it.
@@ -175,7 +223,8 @@ class LayoutReuseTest {
 
     @Test
     fun `a design whose idea holds the configured key is refused when it is taken, by the key check of an import, and nothing is stored`() {
-        // The phrase is in the idea of the recorded plan: a studio that was given it as a key must not read the plan again, whoever wrote it.
+        // The phrase is in the idea of the recorded plan: a studio that was given it as a key must not read the plan
+        // again, whoever wrote it.
         val phrase = "colour panel carrying the words"
         var source = ""
         testApplication {
@@ -206,12 +255,16 @@ class LayoutReuseTest {
         application { studioModule(app) }
         val source = client.acceptedDesign(GOLDEN)
         app.storeUsedDesigns(MAX_MADE_LAYOUTS - 2)
-        // Newer than the source: without the source being kept, the source, the oldest unused accepted design, would be the one to go.
+        // Newer than the source: without the source being kept, the source, the oldest unused accepted design, would be
+        // the one to go.
         val other = app.storeDesign("Newer Unused", LayoutStatus.ACCEPTED, "2099-01-01T00:00:00Z")
         val holder = app.useDesign(other)
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         val refused = assertError(client.take(summer, source), HttpStatusCode.Conflict, "layout_limit")
-        assertEquals("The only made design that could be removed to make room is the one being taken.", refused.str("message"))
+        assertEquals(
+            "The only made design that could be removed to make room is the one being taken.",
+            refused.str("message")
+        )
         assertTrue(source in app.layouts.ids() && other in app.layouts.ids())
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
 
@@ -219,7 +272,10 @@ class LayoutReuseTest {
         val response = client.take(summer, source)
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val notes = response.bodyAsText().obj().getValue("proof").jsonObject.getValue("notes").jsonArray.map { it.jsonPrimitive.content }
-        assertTrue("The oldest unused made design, Newer Unused, was removed to make room for a new one." in notes, notes.toString())
+        assertTrue(
+            "The oldest unused made design, Newer Unused, was removed to make room for a new one." in notes,
+            notes.toString()
+        )
         assertTrue(source in app.layouts.ids(), "the design that was taken is still there")
         assertFalse(other in app.layouts.ids())
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
@@ -238,7 +294,7 @@ class LayoutReuseTest {
         assertEquals(
             "200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, " +
                 "or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish.",
-            refused.str("message"),
+            refused.str("message")
         )
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         assertEquals(0, noCalls.calls.get())

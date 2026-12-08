@@ -7,19 +7,45 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** What a candidate that carries a system is told (PlanPrompt.kt), and that a candidate that carries none is told what it always was. */
+/**
+ * What a candidate that carries a system is told (PlanPrompt.kt), and that a candidate that carries none is told what
+ * it always was.
+ */
 class SystemPromptTest {
     private fun brief(concept: PlanConcept, all: List<PlanConcept>) = PlanBrief(
-        brandName = "MigaSol", voice = "Warm and plain", tokens = migasol.tokens, message = "Make mornings golden", cta = "Find a store", eyebrow = "New in Mexico",
-        legalRequired = true, products = listOf(PlanProduct("Hot Cake Mix", "Classic pancake mix")), audience = "Families", region = "Mexico", languages = listOf("en", "es-MX"),
-        formats = builtInFormats(), concept = concept, others = all.filter { it !== concept }, number = all.indexOf(concept) + 1, of = all.size,
-        example = workedExampleFor(concept)?.let { compactPlanText(it.plan) }, exampleKind = workedExampleFor(concept)?.kind ?: ExampleKind.FORMAT_ONLY,
+        brandName = "MigaSol",
+        voice = "Warm and plain",
+        tokens = migasol.tokens,
+        message = "Make mornings golden",
+        cta = "Find a store",
+        eyebrow = "New in Mexico",
+        legalRequired = true,
+        products = listOf(PlanProduct("Hot Cake Mix", "Classic pancake mix")),
+        audience = "Families",
+        region = "Mexico",
+        languages = listOf("en", "es-MX"),
+        formats = builtInFormats(),
+        concept = concept,
+        others = all.filter { it !== concept },
+        number = all.indexOf(concept) + 1,
+        of = all.size,
+        example = workedExampleFor(concept)?.let { compactPlanText(it.plan) },
+        exampleKind = workedExampleFor(concept)?.kind ?: ExampleKind.FORMAT_ONLY
     )
 
     private fun lines(concept: PlanConcept, all: List<PlanConcept>) = planUserPrompt(brief(concept, all)).lines()
 
-    // A scene shown as a cut-out: the systems that keep the product free are offered only then (PlanConcept.kt, conceptsFor cutOut).
-    private val scene = conceptsFor(3, PictureKind.SCENE, migasol.tokens, 0, TypeSet.entries, systemSpecs, cutOut = true)
+    // A scene shown as a cut-out: the systems that keep the product free are offered only then (PlanConcept.kt,
+    // conceptsFor cutOut).
+    private val scene = conceptsFor(
+        3,
+        PictureKind.SCENE,
+        migasol.tokens,
+        0,
+        TypeSet.entries,
+        systemSpecs,
+        cutOut = true
+    )
     private val pack = conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens, 0, TypeSet.entries, systemSpecs)
 
     private fun header(id: String) =
@@ -38,14 +64,20 @@ class SystemPromptTest {
         assertEquals(
             "This candidate is a system: the worked example below is its target. Keep its devices: bandDown, triangleOutline, bandDownOutline, leanRight, the type set \"${spec.typeSet.promptWord()}\", the photograph tone \"${spec.tone.promptWord()}\". " +
                 "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. Where COMPOSITION in the standing instructions differs from the system, follow the system.",
-            text[at + 2],
+            text[at + 2]
         )
-        assertTrue(text[at + 3].startsWith("the words sit on: ${concept.wordsOn.name.lowercase()}"), "the words' line follows the system block")
+        assertTrue(
+            text[at + 3].startsWith("the words sit on: ${concept.wordsOn.name.lowercase()}"),
+            "the words' line follows the system block"
+        )
         val example = text.indexOf("WORKED EXAMPLE")
         assertEquals(header("red-geometric"), text[example + 1])
         assertEquals(notMade, text[example + 2])
         assertEquals(compactPlanText(spec.plan).lines().first(), text[example + 3])
-        for (other in listOf("A finished ", "The studio's own ", "It shows the format only")) assertFalse(text.any { it.startsWith(other) }, other)
+        for (other in listOf("A finished ", "The studio's own ", "It shows the format only")) assertFalse(
+            text.any { it.startsWith(other) },
+            other
+        )
         assertEquals(1, text.count { it.startsWith("system: ") })
     }
 
@@ -58,7 +90,7 @@ class SystemPromptTest {
         assertEquals(
             "This candidate is a system: the worked example below is its target. Keep its devices: bandUp, brush, the type set \"script\". " +
                 "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. Where COMPOSITION in the standing instructions differs from the system, follow the system.",
-            text[at + 1],
+            text[at + 1]
         )
         assertEquals(header("flash-script"), text[text.indexOf("WORKED EXAMPLE") + 1])
     }
@@ -70,18 +102,25 @@ class SystemPromptTest {
         assertTrue("a \"diagonal\" layout with the words on accent in the \"script\" type set in the \"flash-script\" system" in text, text)
         assertEquals(1, Regex("in the \"flash-script\" system").findAll(text).count(), "named once, for the candidate that carries it")
         val plainOthers = pack.map { it.copy(system = null) }
-        assertFalse("system\"" in planUserPrompt(brief(plainOthers.first(), plainOthers)).substringAfter("The other candidates"))
+        assertFalse(
+            "system\"" in planUserPrompt(brief(plainOthers.first(), plainOthers)).substringAfter("The other candidates")
+        )
     }
 
     @Test
     fun `the prompt of a candidate with no system is byte for byte what it was before systems`() {
-        // Nothing offered (none of the caps, script and kicker type sets), so no candidate carries a system: every prompt is the plain one.
+        // Nothing offered (none of the caps, script and kicker type sets), so no candidate carries a system: every
+        // prompt is the plain one.
         val offered = TypeSet.entries - TypeSet.SCRIPT - TypeSet.CAPS - TypeSet.KICKER
         for (kind in PictureKind.entries + null) {
             val plain = conceptsFor(3, kind, migasol.tokens, 0, offered)
             val laid = conceptsFor(3, kind, migasol.tokens, 0, offered, systemSpecs)
             assertEquals(plain, laid, "${kind}")
-            for ((p, l) in plain.zip(laid)) assertEquals(planUserPrompt(brief(p, plain)), planUserPrompt(brief(l, laid)), "${kind} ${p.id}")
+            for ((p, l) in plain.zip(laid)) assertEquals(
+                planUserPrompt(brief(p, plain)),
+                planUserPrompt(brief(l, laid)),
+                "${kind} ${p.id}"
+            )
         }
         // The standing instructions are not touched either.
         assertFalse("system:" in planSystemPrompt())
@@ -93,9 +132,21 @@ class SystemPromptTest {
         val base = brief(pack.first(), pack)
         val revision = planUserPrompt(
             PlanBrief(
-                base.brandName, base.voice, base.tokens, base.message, base.cta, base.eyebrow, base.legalRequired, base.products, base.audience, base.region, base.languages, base.formats,
-                revises = encodePlan(examplePlan), direction = "bigger",
-            ),
+                base.brandName,
+                base.voice,
+                base.tokens,
+                base.message,
+                base.cta,
+                base.eyebrow,
+                base.legalRequired,
+                base.products,
+                base.audience,
+                base.region,
+                base.languages,
+                base.formats,
+                revises = encodePlan(examplePlan),
+                direction = "bigger"
+            )
         )
         assertFalse("system: " in revision)
     }

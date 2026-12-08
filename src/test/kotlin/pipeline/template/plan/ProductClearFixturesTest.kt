@@ -25,10 +25,12 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Two plans written to prove the product's place in the clear part of its window (ProductClear.kt), kept under src/test/resources/product-clear: the tall and square shapes of
- * Red Geometric with a ground-coloured corner cutting the photograph at the design angle and lean bands riding the cut (the owner's reference 5), and the tall shape of Calm
- * Round with the photograph across the top, a ground-coloured oval cutting its lower edge into a curve and the round button straddling the curve (reference 4). Each is built with
- * the product alone over its backdrop, as the seeded campaigns show it, for both example brands.
+ * Two plans written to prove the product's place in the clear part of its window (ProductClear.kt), kept under
+ * src/test/resources/product-clear: the tall and square shapes of Red Geometric with a ground-coloured corner cutting
+ * the photograph at the design angle and lean bands riding the cut (the owner's reference 5), and the tall shape of
+ * Calm Round with the photograph across the top, a ground-coloured oval cutting its lower edge into a curve and the
+ * round button straddling the curve (reference 4). Each is built with the product alone over its backdrop, as the
+ * seeded campaigns show it, for both example brands.
  */
 class ProductClearFixturesTest {
     private val files = listOf("red-geometric-cut", "calm-round-curve")
@@ -52,15 +54,39 @@ class ProductClearFixturesTest {
                 val content = example.content(locale)
                 val cut = checkNotNull(content.product)
                 val facts = PictureFacts(
-                    cut.canvasWidth, cut.canvasHeight, PictureKind.PRODUCT,
-                    Frac(cut.x.toDouble() / cut.canvasWidth, cut.y.toDouble() / cut.canvasHeight, cut.width.toDouble() / cut.canvasWidth, cut.height.toDouble() / cut.canvasHeight), null,
+                    cut.canvasWidth,
+                    cut.canvasHeight,
+                    PictureKind.PRODUCT,
+                    Frac(
+                        cut.x.toDouble() / cut.canvasWidth,
+                        cut.y.toDouble() / cut.canvasHeight,
+                        cut.width.toDouble() / cut.canvasWidth,
+                        cut.height.toDouble() / cut.canvasHeight
+                    ),
+                    null
                 )
                 val pictures = listOf(LabelledFacts("product 1", cut.asset, facts))
                 val fitted = fitPlan(accepted, builtInFormats(), content, example.brand.tokens, exampleFonts, pictures).accepted.template
-                assertEquals(emptyList(), pictureProblems(fitted, builtInFormats(), content, example.brand.tokens, exampleFonts, pictures), "$name ${example.brand.id}/${example.product.id} $locale")
-                // Positive control: the rules read the product layer's box, so they judge where the engine puts the product.
-                val windows = heroWindowsOf(fitted, AspectClass.TALL, builtInFormats(), content, example.brand.tokens, exampleFonts, pictures)
-                assertTrue(windows.isNotEmpty() && windows.all { it.product != null }, "$name ${example.brand.id}/${example.product.id} $locale: the rules see the product layer")
+                assertEquals(
+                    emptyList(),
+                    pictureProblems(fitted, builtInFormats(), content, example.brand.tokens, exampleFonts, pictures),
+                    "$name ${example.brand.id}/${example.product.id} $locale"
+                )
+                // Positive control: the rules read the product layer's box, so they judge where the engine puts the
+                // product.
+                val windows = heroWindowsOf(
+                    fitted,
+                    AspectClass.TALL,
+                    builtInFormats(),
+                    content,
+                    example.brand.tokens,
+                    exampleFonts,
+                    pictures
+                )
+                assertTrue(
+                    windows.isNotEmpty() && windows.all { it.product != null },
+                    "$name ${example.brand.id}/${example.product.id} $locale: the rules see the product layer"
+                )
                 checked++
             }
         }
@@ -69,18 +95,25 @@ class ProductClearFixturesTest {
 
     @Test
     fun `the product stands at 40 percent of the window's shorter side or more in the tall and square shapes, in both brands`() {
-        val shapes = mapOf("red-geometric-cut" to listOf(AspectClass.TALL, AspectClass.SQUARE), "calm-round-curve" to listOf(AspectClass.TALL))
+        val shapes = mapOf(
+            "red-geometric-cut" to listOf(AspectClass.TALL, AspectClass.SQUARE),
+            "calm-round-curve" to listOf(AspectClass.TALL)
+        )
         var checked = 0
         for ((name, wanted) in shapes) {
             val template = accepted(name).template
             for (example in splitExamples) for (format in builtInFormats().filter { aspectClassOf(it) in wanted }) {
-                val built = assertIs<Built>(buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts), "$name ${format.id}")
+                val built = assertIs<Built>(
+                    buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts),
+                    "$name ${format.id}"
+                )
                 val product = built.document.layers.filterIsInstance<ImageLayer>().first { it.slot == "product" }
                 val window = built.document.layers.filterIsInstance<ImageLayer>().first { it.slot == "backdrop" }
                 val shorter = min(min(window.x + window.width, format.width.toDouble()) - max(window.x, 0.0), min(window.y + window.height, format.height.toDouble()) - max(window.y, 0.0))
                 assertTrue(max(product.width, product.height) >= 0.40 * shorter - 0.5, "$name ${format.id} ${example.brand.id}/${example.product.id}: the product is ${product.width} x ${product.height} in a window whose shorter side is $shorter")
                 assertNotNull(product.asset)
-                // The product was set in the clear part, not left where it stood: no shape drawn over the picture that hides what is under it meets it.
+                // The product was set in the clear part, not left where it stood: no shape drawn over the picture that
+                // hides what is under it meets it.
                 val box = Area(Rectangle2D.Double(product.x, product.y, product.width, product.height))
                 built.document.layers.filterIsInstance<ShapeLayer>().filter { it.fill != null && it.opacity >= MIN_COVER_OPACITY / 100.0 && it.slot?.startsWith("panel") == true }.forEach { panel ->
                     val outline = Area(shapePath(panel.shape, Box(panel.x, panel.y, panel.width, panel.height), panel.cornerRadius, panel.points))

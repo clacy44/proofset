@@ -9,9 +9,10 @@ import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
 
-// A plan whose only fault is a product drawn under the size floor is mended by the studio and not sent back to the model: the window grows into the room the plan leaves
-// free, one cell at a time, until the product is drawn at the floor. The same growth mends a product that the window cuts or leaves too near an edge, on the side the
-// fault names (PlanMend.kt). Nothing here lowers a limit; the caller runs every check again on what this makes.
+// A plan whose only fault is a product drawn under the size floor is mended by the studio and not sent back to the
+// model: the window grows into the room the plan leaves free, one cell at a time, until the product is drawn at the
+// floor. The same growth mends a product that the window cuts or leaves too near an edge, on the side the fault names
+// (PlanMend.kt). Nothing here lowers a limit; the caller runs every check again on what this makes.
 
 /** One picture window that was enlarged: the [shape] it is in, and its area [before] and [after] in cells. */
 data class WindowGrowth(
@@ -23,7 +24,10 @@ data class WindowGrowth(
     val cellsAfter: Int get() = after.w * after.h
 }
 
-/** A plan with its small windows enlarged: [accepted] is the plan as the studio fitted it, and [growth] says which windows grew and by how much. */
+/**
+ * A plan with its small windows enlarged: [accepted] is the plan as the studio fitted it, and [growth] says which
+ * windows grew and by how much.
+ */
 class EnlargedPlan(
     val accepted: AcceptedPlan,
     val growth: List<WindowGrowth>
@@ -38,25 +42,42 @@ internal class PictureJob(
     val content: CreativeContent,
     val tokens: BrandTokens,
     val fonts: FontRegistry,
-    val pictures: List<LabelledFacts>,
+    val pictures: List<LabelledFacts>
 ) {
     /** The sizes of [formats] that fall into [shape]. */
     fun sizesOf(shape: AspectClass): List<Format> = formats.filter { layoutClassOf(it) == shape }
 
     /** The faults the picture rules find in [template] in [sizes] (every size of the job when none is given). */
-    fun findings(template: Template, sizes: List<Format> = formats): List<Finding> = pictureFindings(template, sizes, content, tokens, fonts, pictures)
+    fun findings(template: Template, sizes: List<Format> = formats): List<Finding> = pictureFindings(
+        template,
+        sizes,
+        content,
+        tokens,
+        fonts,
+        pictures
+    )
 
     /** [accepted] with zoom and focus fitted again for [sizes] (every size of the job when none is given). */
-    fun fitted(accepted: AcceptedPlan, sizes: List<Format> = formats): AcceptedPlan = fitPlan(accepted, sizes, content, tokens, fonts, pictures).accepted
+    fun fitted(accepted: AcceptedPlan, sizes: List<Format> = formats): AcceptedPlan = fitPlan(
+        accepted,
+        sizes,
+        content,
+        tokens,
+        fonts,
+        pictures
+    ).accepted
 }
 
 /**
- * The plan [accepted] with every picture window that draws the product under the size floor enlarged, or null. Null when the plan has no fault in its pictures, when it has
- * any fault other than the size floor (the floor is then not the only reason it is refused), when a window has no room to grow, and when a plan with the larger windows
- * does not pass the written rules and compile or still draws the product too small. A window grows by one cell on each side that is free (inside the artboard and not
- * sharing a cell with the text, the legal line, the button or the badge), and zoom and focus are fitted again after each step. The first size at which the shape has no
- * fault at all is the one taken, so a window is never larger than it needs to be. The caller runs the written rules, the concept, the picture rules and the proof on the
- * plan returned, as it does for any answer. [mendPictures] is the wider call, which also mends a cut and a margin; this one stays for the callers that ask for the floor alone.
+ * The plan [accepted] with every picture window that draws the product under the size floor enlarged, or null. Null
+ * when the plan has no fault in its pictures, when it has any fault other than the size floor (the floor is then not
+ * the only reason it is refused), when a window has no room to grow, and when a plan with the larger windows does not
+ * pass the written rules and compile or still draws the product too small. A window grows by one cell on each side that
+ * is free (inside the artboard and not sharing a cell with the text, the legal line, the button or the badge), and zoom
+ * and focus are fitted again after each step. The first size at which the shape has no fault at all is the one taken,
+ * so a window is never larger than it needs to be. The caller runs the written rules, the concept, the picture rules
+ * and the proof on the plan returned, as it does for any answer. [mendPictures] is the wider call, which also mends a
+ * cut and a margin; this one stays for the callers that ask for the floor alone.
  */
 fun enlargeToSizeFloor(
     accepted: AcceptedPlan,
@@ -64,7 +85,7 @@ fun enlargeToSizeFloor(
     content: CreativeContent,
     tokens: BrandTokens,
     fonts: FontRegistry,
-    pictures: List<LabelledFacts>,
+    pictures: List<LabelledFacts>
 ): EnlargedPlan? {
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)
@@ -76,8 +97,9 @@ fun enlargeToSizeFloor(
 }
 
 /**
- * The growth of the window of [shape] in [accepted], or null when no size of it within the room draws the product with the fault mended. The window grows one cell at a time on
- * the [sides] that have room; the first size at which [settled] says yes to the faults of the shape's own sizes is the one taken.
+ * The growth of the window of [shape] in [accepted], or null when no size of it within the room draws the product with
+ * the fault mended. The window grows one cell at a time on the [sides] that have room; the first size at which
+ * [settled] says yes to the faults of the shape's own sizes is the one taken.
  */
 internal fun enlargedWindow(
     job: PictureJob,
@@ -100,15 +122,18 @@ internal fun enlargedWindow(
     return null
 }
 
-/** [plan] checked by the written rules and compiled under the id of [like]'s template, or null when either refuses it. */
+/**
+ * [plan] checked by the written rules and compiled under the id of [like]'s template, or null when either refuses it.
+ */
 internal fun acceptedOrNull(plan: LayoutPlan, like: AcceptedPlan): AcceptedPlan? {
     if (checkPlan(plan).isNotEmpty()) return null
     return (compilePlan(plan, like.template.id) as? PlanOk)?.let { AcceptedPlan(plan, it.value) }
 }
 
 /**
- * This area with one more cell on each of [sides] that has one to give: a side that lies inside the artboard and whose new row or column shares no cell with [room]. Null when
- * no side can grow. The sides are tried in the order left, right, top, bottom, each on the area as the sides before it left it, so that a corner is counted too.
+ * This area with one more cell on each of [sides] that has one to give: a side that lies inside the artboard and whose
+ * new row or column shares no cell with [room]. Null when no side can grow. The sides are tried in the order left,
+ * right, top, bottom, each on the area as the sides before it left it, so that a corner is counted too.
  */
 internal fun Area.grownInto(room: List<Area>, sides: Set<Side>): Area? {
     var next = this

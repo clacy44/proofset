@@ -25,9 +25,9 @@ private val generatedName = Regex("($SLUG)/generated-(1x1|9x16|16x9)-[A-Za-z0-9]
 private val shapeOfFolder = AspectRatio.entries.associateBy { it.folder }
 
 /**
- * The pipeline's view of the asset library for one campaign (F.4): the Storage that the pipeline's prepareRun reads heroes and reference photos
- * from and writes generated heroes to, so a studio run follows the pipeline's own lookup order exactly (the campaign's chosen hero,
- * then a picture generated earlier for the same prompt, then generation).
+ * The pipeline's view of the asset library for one campaign (F.4): the Storage that the pipeline's prepareRun reads
+ * heroes and reference photos from and writes generated heroes to, so a studio run follows the pipeline's own lookup
+ * order exactly (the campaign's chosen hero, then a picture generated earlier for the same prompt, then generation).
  *
  * | the pipeline asks for | the answer |
  * |---|---|
@@ -37,15 +37,15 @@ private val shapeOfFolder = AspectRatio.entries.associateBy { it.folder }
  * | write of a generated name | a new ACTIVE HERO asset, origin GENERATED, with the provider, model and prompt |
  * | anything else | exists is false, read throws IOException, write throws IllegalArgumentException |
  *
- * [promptFor] gives the prompt of a (product id, shape label) pair; the runner fills it from the run's heroStarted events, which
- * come before any lookup.
+ * [promptFor] gives the prompt of a (product id, shape label) pair; the runner fills it from the run's heroStarted
+ * events, which come before any lookup.
  */
 class AssetLibraryStorage(
     private val store: AssetStore,
     private val campaign: Campaign,
     private val jobId: String,
     private val generator: ImageGenerator,
-    private val promptFor: (productId: String, shape: String) -> String?,
+    private val promptFor: (productId: String, shape: String) -> String?
 ) : Storage {
     override fun exists(key: String): Boolean = assetFor(key) != null
 
@@ -63,13 +63,16 @@ class AssetLibraryStorage(
             inspectImage(bytes)
         } catch (e: Exception) {
             serverLog.warn("A picture from {} could not be stored: {}", generator.id, e.toString())
-            throw JobFailure("The picture from ${generator.id} cannot be stored: it is not an image the studio can read.", e)
+            throw JobFailure(
+                "The picture from ${generator.id} cannot be stored: it is not an image the studio can read.",
+                e
+            )
         }
         // The same rule as the hero stage: a reference photo went to the provider only when the generator can use one.
         val reference = campaign.media[productId]?.referenceAssetId?.takeIf { generator.usesReference }
         val provenance = Provenance(
             origin = AssetOrigin.GENERATED, derivedFrom = listOfNotNull(reference), provider = generator.id, model = generator.model,
-            prompt = promptFor(productId, shape), shape = shape, jobId = jobId, pipelineKey = key, createdAt = nowIso(),
+            prompt = promptFor(productId, shape), shape = shape, jobId = jobId, pipelineKey = key, createdAt = nowIso()
         )
         val draft = AssetDraft("${productName(productId)} hero ($shape)", AssetKind.HERO, campaign.brandId, campaign.id, productId, fileName = key.substringAfter('/'))
         store.create(draft, image, provenance)
@@ -77,13 +80,16 @@ class AssetLibraryStorage(
 
     override fun locationOf(key: String): String = "the asset library ($key)"
 
-    /** The id of the asset the pipeline's [key] names, or null; the runner turns a hero's storage key into the id a document refers to. */
+    /**
+     * The id of the asset the pipeline's [key] names, or null; the runner turns a hero's storage key into the id a
+     * document refers to.
+     */
     fun assetIdFor(key: String): String? = assetFor(key)?.id
 
     /**
-     * A placeholder hero is never written through [write] (the pipeline does not save stand-in pictures), but a document has to show
-     * something the renderer can find: the picture is kept as an asset flagged placeholder, once for each (product, shape, prompt).
-     * The review then reports it as blocking, as it does for any placeholder output.
+     * A placeholder hero is never written through [write] (the pipeline does not save stand-in pictures), but a
+     * document has to show something the renderer can find: the picture is kept as an asset flagged placeholder, once
+     * for each (product, shape, prompt). The review then reports it as blocking, as it does for any placeholder output.
      */
     fun placeholderAssetId(productId: String, shape: AspectRatio, hero: Hero): String {
         val prompt = promptFor(productId, shape.label)
@@ -93,7 +99,7 @@ class AssetLibraryStorage(
         val image = inspectImage(encodePng(hero.image))
         val provenance = Provenance(
             origin = AssetOrigin.GENERATED, provider = generator.id, prompt = prompt, shape = shape.label, jobId = jobId, placeholder = true,
-            note = "A stand-in picture drawn by the placeholder generator; no provider was called.", createdAt = nowIso(),
+            note = "A stand-in picture drawn by the placeholder generator; no provider was called.", createdAt = nowIso()
         )
         val draft = AssetDraft("${productName(productId)} placeholder hero (${shape.label})", AssetKind.HERO, campaign.brandId, campaign.id, productId, fileName = "placeholder-${shape.folder}.png")
         return store.create(draft, image, provenance).id
@@ -102,8 +108,8 @@ class AssetLibraryStorage(
     private fun productName(productId: String) = campaign.brief.products.firstOrNull { it.id == productId }?.name ?: productId
 
     /**
-     * The chosen hero when it is a real picture. A product shown as a product and a backdrop needs no photograph, so its backdrop stands in and the run
-     * asks the provider for none; a stand-in hero is no hero.
+     * The chosen hero when it is a real picture. A product shown as a product and a backdrop needs no photograph, so
+     * its backdrop stands in and the run asks the provider for none; a stand-in hero is no hero.
      */
     private fun heroOf(media: ProductMedia): Asset? =
         media.heroAssetId?.let(store::get)?.takeIf { !it.provenance.placeholder } ?: store.splitPictures(media)?.second?.let(store::get)

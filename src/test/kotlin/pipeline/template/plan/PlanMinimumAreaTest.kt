@@ -22,10 +22,10 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 /**
- * How the smallest text areas of PlanRules.kt were chosen. A plan whose text column is that size and nothing else builds every format of its
- * shape with copy at the limits of the interface, under every font case, for both example brands and both languages, with no text or button
- * label over its box; and the same column two rows shorter still does, which is the margin: the areas are above the measured smallest by at
- * least one row (tall) or two (the others).
+ * How the smallest text areas of PlanRules.kt were chosen. A plan whose text column is that size and nothing else
+ * builds every format of its shape with copy at the limits of the interface, under every font case, for both example
+ * brands and both languages, with no text or button label over its box; and the same column two rows shorter still
+ * does, which is the margin: the areas are above the measured smallest by at least one row (tall) or two (the others).
  */
 @Tag("slow")
 class PlanMinimumAreaTest {
@@ -33,9 +33,14 @@ class PlanMinimumAreaTest {
 
     private fun probe(text: Area): Template {
         val layout = ShapeLayout(
-            Role.PRIMARY, emptyList(), null, TextBlock(text, TextAlign.LEFT, TextValign.TOP, HeadlineSize.LARGE, EyebrowCase.UPPER),
-            Button(null, FillRole.ACCENT, ButtonShape.PILL, ButtonIcon.ARROW), LegalBlock(Area(0, 11, 12, 1)),
-            PlanLogo(LogoCorner.BOTTOM_RIGHT, LogoSize.REGULAR), null,
+            Role.PRIMARY,
+            emptyList(),
+            null,
+            TextBlock(text, TextAlign.LEFT, TextValign.TOP, HeadlineSize.LARGE, EyebrowCase.UPPER),
+            Button(null, FillRole.ACCENT, ButtonShape.PILL, ButtonIcon.ARROW),
+            LegalBlock(Area(0, 11, 12, 1)),
+            PlanLogo(LogoCorner.BOTTOM_RIGHT, LogoSize.REGULAR),
+            null
         )
         return compiled(LayoutPlan("Probe", "", PlanType.DIAGONAL, PlanLayouts(layout, layout, layout, layout, layout)))
     }

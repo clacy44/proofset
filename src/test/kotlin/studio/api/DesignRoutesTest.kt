@@ -51,21 +51,37 @@ import kotlinx.serialization.json.put
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
-/** Who designs a campaign: its mode and direction, the two routes that describe a design, and what a campaign file without them means. No provider is called. */
+/**
+ * Who designs a campaign: its mode and direction, the two routes that describe a design, and what a campaign file
+ * without them means. No provider is called.
+ */
 @Tag("slow")
 class DesignRoutesTest {
     @TempDir
     lateinit var dir: Path
 
-    /** Each candidate is answered with the recorded plan that keeps to its concept (its family and the ground of its words); an answer that leaves them is refused at the concept stage. */
+    /**
+     * Each candidate is answered with the recorded plan that keeps to its concept (its family and the ground of its
+     * words); an answer that leaves them is refused at the concept stage.
+     */
     private val answers = conceptAnswers()
     private val archName = builtInTemplate("arch")!!.name
 
-    private fun app(key: String? = FAKE_KEY, folder: String = "workspace") = designApp(dir, answers, key = key, folder = folder)
+    private fun app(key: String? = FAKE_KEY, folder: String = "workspace") = designApp(
+        dir,
+        answers,
+        key = key,
+        folder = folder
+    )
 
-    private suspend fun HttpClient.campaignOf(id: String): JsonObject = getJson("/api/campaigns/$id").getValue("campaign").jsonObject
+    private suspend fun HttpClient.campaignOf(id: String): JsonObject = getJson("/api/campaigns/$id")
+        .getValue("campaign")
+        .jsonObject
 
-    private suspend fun HttpClient.create(id: String, extra: String = "") = postJson("/api/campaigns", campaignJson(id, "larkwell", extra = extra))
+    private suspend fun HttpClient.create(id: String, extra: String = "") = postJson(
+        "/api/campaigns",
+        campaignJson(id, "larkwell", extra = extra)
+    )
 
     private suspend fun HttpClient.save(id: String, change: (JsonObject) -> JsonObject): HttpResponse {
         val view = getJson("/api/campaigns/$id")
@@ -91,13 +107,24 @@ class DesignRoutesTest {
         val plain = client.campaignOf("plain-one")
         assertEquals("standard", plain.str("designMode"), "the mode is always sent")
         assertFalse(plain.containsKey("designDirection"))
-        assertEquals(HttpStatusCode.Created, client.create("model-one", ",'designMode':'ai','designDirection':'  warm and calm  '").status)
+        assertEquals(
+            HttpStatusCode.Created,
+            client.create("model-one", ",'designMode':'ai','designDirection':'  warm and calm  '").status
+        )
         val model = client.campaignOf("model-one")
         assertEquals("ai", model.str("designMode"))
         assertEquals("warm and calm", model.str("designDirection"))
-        assertEquals(HttpStatusCode.Created, client.create("blank-one", ",'designMode':'ai','designDirection':'   '").status)
+        assertEquals(
+            HttpStatusCode.Created,
+            client.create("blank-one", ",'designMode':'ai','designDirection':'   '").status
+        )
         assertFalse(client.campaignOf("blank-one").containsKey("designDirection"), "a blank direction is none")
-        assertEquals("ai", app.campaigns.require("model-one").designMode.let { studioJson.encodeToString(DesignMode.serializer(), it).trim('"') })
+        assertEquals(
+            "ai",
+            app.campaigns.require("model-one").designMode.let { studioJson
+                .encodeToString(DesignMode.serializer(), it)
+                .trim('"') }
+        )
         assertError(client.create("odd-one", ",'designMode':'robot'"), HttpStatusCode.BadRequest, "bad_request")
         val file = Files.readString(app.workspace.root.resolve("campaigns/model-one/campaign.json"))
         assertTrue("\"designMode\": \"ai\"" in file && "\"designDirection\": \"warm and calm\"" in file, file)
@@ -110,7 +137,10 @@ class DesignRoutesTest {
         val path = app.workspace.root.resolve("campaigns/$GOLDEN/campaign.json")
         val stored = studioJson.parseToJsonElement(Files.readString(path)).jsonObject
         assertEquals("standard", stored.str("designMode"))
-        Files.writeString(path, studioJson.encodeToString(JsonObject.serializer(), JsonObject(stored - "designMode" - "designDirection")))
+        Files.writeString(
+            path,
+            studioJson.encodeToString(JsonObject.serializer(), JsonObject(stored - "designMode" - "designDirection"))
+        )
         assertEquals(DesignMode.STANDARD, app.campaigns.require(GOLDEN).designMode)
         assertEquals("standard", client.campaignOf(GOLDEN).str("designMode"))
         assertEquals("standard", client.design().str("mode"))
@@ -128,16 +158,37 @@ class DesignRoutesTest {
         assertEquals("200", issue.getValue("limit").jsonPrimitive.content)
         assertEquals("201", issue.getValue("actual").jsonPrimitive.content)
         assertEquals("The design direction must be at most 200 characters, but has 201.", tooLong.str("message"))
-        val lines = assertError(client.create("lines-one", ",'designDirection':'one\\ntwo'"), HttpStatusCode.BadRequest, "bad_request")
+        val lines = assertError(
+            client.create("lines-one", ",'designDirection':'one\\ntwo'"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertEquals("The design direction must be one line of plain text.", lines.str("message"))
-        assertEquals("invalid", lines.getValue("details").jsonObject.getValue("issues").jsonArray.single().jsonObject.str("kind"))
-        val shaped = assertError(client.create("shaped-one", ",'designDirection':'use AIzaSy0123456789abcdef'"), HttpStatusCode.BadRequest, "bad_request")
+        assertEquals(
+            "invalid",
+            lines.getValue("details").jsonObject.getValue("issues").jsonArray.single().jsonObject.str("kind")
+        )
+        val shaped = assertError(
+            client.create("shaped-one", ",'designDirection':'use AIzaSy0123456789abcdef'"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertEquals("The design direction holds something that looks like a secret key.", shaped.str("message"))
-        assertEquals("designDirection", shaped.getValue("details").jsonObject.getValue("issues").jsonArray.single().jsonObject.str("field"))
-        val configured = assertError(client.create("keyed-one", ",'designDirection':'say $FAKE_KEY'"), HttpStatusCode.BadRequest, "bad_request")
+        assertEquals(
+            "designDirection",
+            shaped.getValue("details").jsonObject.getValue("issues").jsonArray.single().jsonObject.str("field")
+        )
+        val configured = assertError(
+            client.create("keyed-one", ",'designDirection':'say $FAKE_KEY'"),
+            HttpStatusCode.BadRequest,
+            "bad_request"
+        )
         assertEquals("The design direction holds something that looks like a secret key.", configured.str("message"))
         assertEquals(setOf("summer-refresh", GOLDEN), app.campaigns.ids().toSet(), "no campaign was stored")
-        assertFalse(app.workspace.root.toFile().walkTopDown().any { it.isFile && it.readText().contains(FAKE_KEY) }, "the key is in no file")
+        assertFalse(
+            app.workspace.root.toFile().walkTopDown().any { it.isFile && it.readText().contains(FAKE_KEY) },
+            "the key is in no file"
+        )
         // The same rules on a save.
         val saved = client.save(GOLDEN) { it.with("designDirection" to JsonPrimitive("x".repeat(201))) }
         assertError(saved, HttpStatusCode.BadRequest, "bad_request")
@@ -152,10 +203,18 @@ class DesignRoutesTest {
         assertEquals("ai", client.campaignOf(GOLDEN).str("designMode"))
         assertEquals("bold", client.campaignOf(GOLDEN).str("designDirection"))
         // The same template again, with a new direction: the mode is the body's.
-        assertEquals(HttpStatusCode.OK, client.save(GOLDEN) { it.with("designDirection" to JsonPrimitive("bolder")) }.status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client.save(GOLDEN) { it.with("designDirection" to JsonPrimitive("bolder")) }.status
+        )
         assertEquals("ai", client.campaignOf(GOLDEN).str("designMode"))
         // Another standard design chosen, with the body still saying ai: the choice wins.
-        assertEquals(HttpStatusCode.OK, client.save(GOLDEN) { it.with("templateId" to JsonPrimitive("orbit"), "designMode" to JsonPrimitive("ai")) }.status)
+        assertEquals(
+            HttpStatusCode.OK,
+            client
+                .save(GOLDEN) { it.with("templateId" to JsonPrimitive("orbit"), "designMode" to JsonPrimitive("ai")) }
+                .status
+        )
         val after = client.campaignOf(GOLDEN)
         assertEquals("orbit", after.str("templateId"))
         assertEquals("standard", after.str("designMode"))
@@ -170,7 +229,12 @@ class DesignRoutesTest {
         val app = app()
         application { studioModule(app) }
         app.asAi(GOLDEN, "quiet")
-        assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns/$GOLDEN/duplicate", "{\"id\":\"golden-copy\",\"name\":\"Golden copy\"}").status)
+        assertEquals(
+            HttpStatusCode.Created,
+            client
+                .postJson("/api/campaigns/$GOLDEN/duplicate", "{\"id\":\"golden-copy\",\"name\":\"Golden copy\"}")
+                .status
+        )
         val copy = client.campaignOf("golden-copy")
         assertEquals("ai", copy.str("designMode"))
         assertEquals("quiet", copy.str("designDirection"))
@@ -183,7 +247,10 @@ class DesignRoutesTest {
         val app = app()
         application { studioModule(app) }
         val view = client.design()
-        assertEquals(setOf("campaignId", "mode", "writerAvailable", "writerModel", "legalRequired", "next", "current"), view.keys)
+        assertEquals(
+            setOf("campaignId", "mode", "writerAvailable", "writerModel", "legalRequired", "next", "current"),
+            view.keys
+        )
         assertEquals("standard", view.str("mode"))
         assertEquals("standard", view.str("next"))
         assertEquals("true", view.getValue("writerAvailable").toString())
@@ -206,7 +273,19 @@ class DesignRoutesTest {
         assertEquals("airy", ask.str("direction"))
         assertEquals("design", ask.str("next"))
         assertFalse(ask.containsKey("nextReason"))
-        assertEquals(setOf("campaignId", "mode", "direction", "writerAvailable", "writerModel", "legalRequired", "next", "current"), ask.keys)
+        assertEquals(
+            setOf(
+                "campaignId",
+                "mode",
+                "direction",
+                "writerAvailable",
+                "writerModel",
+                "legalRequired",
+                "next",
+                "current"
+            ),
+            ask.keys
+        )
 
         val c = app.campaigns.require(GOLDEN)
         app.campaigns.write(c.copy(copy = c.copy.mapValues { it.value.copy(legalRequired = true) }))
@@ -227,7 +306,10 @@ class DesignRoutesTest {
         assertEquals("fallback", note.str("next"))
         assertEquals("unavailable", note.str("nextReason"))
         assertEquals("false", note.getValue("writerAvailable").toString())
-        assertEquals("Not available: set GEMINI_API_KEY in the .env file and restart the studio.", note.str("unavailableNote"))
+        assertEquals(
+            "Not available: set GEMINI_API_KEY in the .env file and restart the studio.",
+            note.str("unavailableNote")
+        )
         assertFalse(note.containsKey("writerModel"))
     }
 
@@ -259,9 +341,15 @@ class DesignRoutesTest {
         // A later production that keeps it is the newest, and a standard production has no block to show.
         val kept = app.awaitJob(client.startedProduction(GOLDEN))
         assertEquals(kept.id, client.design().getValue("lastProduction").jsonObject.str("jobId"))
-        assertEquals("kept", client.design().getValue("lastProduction").jsonObject.getValue("design").jsonObject.str("outcome"))
+        assertEquals(
+            "kept",
+            client.design().getValue("lastProduction").jsonObject.getValue("design").jsonObject.str("outcome")
+        )
         // The catalogue says the same of it, and says nothing new of a standard design.
-        val templates = studioJson.parseToJsonElement(client.getText("/api/templates?campaignId=$GOLDEN")).jsonArray.map { it.jsonObject }
+        val templates = studioJson
+            .parseToJsonElement(client.getText("/api/templates?campaignId=$GOLDEN"))
+            .jsonArray
+            .map { it.jsonObject }
         val entry = templates.single { it.str("id") == made }
         assertEquals("made", entry.str("source"))
         assertEquals("gemini", entry.str("provider"))
@@ -269,7 +357,10 @@ class DesignRoutesTest {
         assertEquals(builtInTemplate(family)!!.name, entry.str("familyName"))
         assertTrue(entry.containsKey("model"))
         for (standard in templates.filter { it.str("id") != made }) {
-            assertTrue(standard.keys.none { it in setOf("provider", "model", "family", "familyName") }, standard.toString())
+            assertTrue(
+                standard.keys.none { it in setOf("provider", "model", "family", "familyName") },
+                standard.toString()
+            )
         }
     }
 
@@ -278,7 +369,17 @@ class DesignRoutesTest {
         val app = app()
         application { studioModule(app) }
         val id = app.layouts.newId()
-        writeLayoutFile(app, id, madeLayoutFile(id, "accepted", recordedText("good-split-window"), name = "Hand Made", templateDigest = "0".repeat(64)).replace("migasol-golden-mornings", "gone-campaign"))
+        writeLayoutFile(
+            app,
+            id,
+            madeLayoutFile(
+                id,
+                "accepted",
+                recordedText("good-split-window"),
+                name = "Hand Made",
+                templateDigest = "0".repeat(64)
+            ).replace("migasol-golden-mornings", "gone-campaign")
+        )
         app.asAi(GOLDEN)
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = id))
         val unreadable = client.design().getValue("current").jsonObject
@@ -300,20 +401,38 @@ class DesignRoutesTest {
     fun `a design is described for its own brand only, a standard one or a candidate, and another brand's is not there`() = testApplication {
         val app = app()
         application { studioModule(app) }
-        val imported = client.postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}").bodyAsText().obj().str("id")
+        val imported = client
+            .postJson("/api/campaigns/$GOLDEN/layouts", "{\"plan\":" + recordedText("good-split-window") + "}")
+            .bodyAsText()
+            .obj()
+            .str("id")
         val own = client.getJson("/api/campaigns/$GOLDEN/designs/$imported")
         assertEquals("candidate", own.str("status"))
         assertEquals("file", own.str("source"))
         assertFalse(own.containsKey("provider"))
-        assertEquals(setOf("templateId", "source", "name", "idea", "status", "createdAt", "family", "familyName"), own.keys)
+        assertEquals(
+            setOf("templateId", "source", "name", "idea", "status", "createdAt", "family", "familyName"),
+            own.keys
+        )
         val standard = client.getJson("/api/campaigns/$GOLDEN/designs/orbit")
         assertEquals("standard", standard.str("source"))
         assertEquals(builtInTemplate("orbit")!!.name, standard.str("name"))
         assertEquals(setOf("templateId", "source", "name", "idea"), standard.keys)
         // The other brand's campaign does not see it, and says what it says of a design that does not exist.
-        val elsewhere = assertError(client.get("/api/campaigns/summer-refresh/designs/$imported"), HttpStatusCode.NotFound, "not_found")
+        val elsewhere = assertError(
+            client.get("/api/campaigns/summer-refresh/designs/$imported"),
+            HttpStatusCode.NotFound,
+            "not_found"
+        )
         assertEquals("There is no such design.", elsewhere.str("message"))
-        assertEquals(elsewhere.str("message"), assertError(client.get("/api/campaigns/summer-refresh/designs/made-zzzzzzzz"), HttpStatusCode.NotFound, "not_found").str("message"))
+        assertEquals(
+            elsewhere.str("message"),
+            assertError(
+                client.get("/api/campaigns/summer-refresh/designs/made-zzzzzzzz"),
+                HttpStatusCode.NotFound,
+                "not_found"
+            ).str("message")
+        )
         assertError(client.get("/api/campaigns/$GOLDEN/designs/no-such-design"), HttpStatusCode.NotFound, "not_found")
         assertError(client.get("/api/campaigns/$GOLDEN/designs/Not%20Valid"), HttpStatusCode.BadRequest, "bad_request")
     }

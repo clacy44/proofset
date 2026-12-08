@@ -27,14 +27,15 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.Serializable
 
 /**
- * The two catalogues that come from the pipeline's resources rather than from the workspace: the template families and the
- * font families. A function each so tests can replace them (the renderer's font loader needs the whole font manifest).
+ * The two catalogues that come from the pipeline's resources rather than from the workspace: the template families and
+ * the font families. A function each so tests can replace them (the renderer's font loader needs the whole font
+ * manifest).
  */
 class CatalogSources(
     val templates: () -> List<TemplateInfo>,
     val fonts: () -> List<FontFamilyInfo>,
     /** The TrueType file of a bundled face, or null when there is none (GET /api/fonts/{family}/{weight}). */
-    val fontFile: (family: String, weight: Int) -> ByteArray? = { family, weight -> bundledFontFile(family, weight) },
+    val fontFile: (family: String, weight: Int) -> ByteArray? = { family, weight -> bundledFontFile(family, weight) }
 )
 
 /** The template families the pipeline ships, straight from its template catalogue (template/Templates.kt). */
@@ -56,7 +57,10 @@ private val fontFileType = ContentType("font", "ttf")
 /** The validator of a font file: the first 16 hex digits of the sha256 of its bytes, quoted. */
 private fun fontEtag(bytes: ByteArray) = "\"" + sha256Hex(bytes).take(16) + "\""
 
-/** A bundled face as served: its bytes and their validator, worked out once because a bundled file never changes while the server runs. */
+/**
+ * A bundled face as served: its bytes and their validator, worked out once because a bundled file never changes while
+ * the server runs.
+ */
 private class ServedFont(
     val bytes: ByteArray,
     val etag: String
@@ -64,9 +68,11 @@ private class ServedFont(
 
 /** GET /api/templates (with an optional campaignId), /formats, /fonts and /providers, and the custom formats (G.2). */
 fun Route.catalogRoutes(app: StudioApp) {
-    // Only faces that exist are kept, and the weights are the ones /api/fonts lists, so this stays as small as the bundled set.
+    // Only faces that exist are kept, and the weights are the ones /api/fonts lists, so this stays as small as the
+    // bundled set.
     val servedFonts = ConcurrentHashMap<Pair<String, Int>, ServedFont>()
-    // The standard designs, and with a campaign the accepted layouts made for its brand: a made layout belongs to the brand it was made for.
+    // The standard designs, and with a campaign the accepted layouts made for its brand: a made layout belongs to the
+    // brand it was made for.
     get("/templates") {
         val campaignId = call.request.queryParameters["campaignId"]?.let { requireSlug("campaignId", it) }
         val made = campaignId?.let { app.layoutLibrary.acceptedTemplates(app.campaigns.require(it).brandId) }.orEmpty()
@@ -74,11 +80,14 @@ fun Route.catalogRoutes(app: StudioApp) {
     }
     get("/fonts") { call.respond(app.catalog.fonts()) }
 
-    // The bundled face itself, so a page can draw a brand font choice in that font from the files the renderer draws with. A weight must be
-    // one /api/fonts lists: no nearest weight is chosen, and the kit's own font ("brand") is not served.
+    // The bundled face itself, so a page can draw a brand font choice in that font from the files the renderer draws
+    // with. A weight must be one /api/fonts lists: no nearest weight is chosen, and the kit's own font ("brand") is not
+    // served.
     get("/fonts/{family}/{weight}") {
         val family = call.parameters["family"].orEmpty()
-        if (family.length > MAX_FONT_FAMILY_LENGTH) throw badRequest("The font family must be at most $MAX_FONT_FAMILY_LENGTH characters.")
+        if (family.length > MAX_FONT_FAMILY_LENGTH) throw badRequest(
+            "The font family must be at most $MAX_FONT_FAMILY_LENGTH characters."
+        )
         val weight = call.parameters["weight"]?.takeIf { fontWeightPattern.matches(it) }?.toInt()?.takeIf { it in 1..1000 }
             ?: throw badRequest("The font weight must be a whole number from 1 to 1000.")
         val font = servedFonts[family to weight] ?: run {
@@ -104,20 +113,25 @@ fun Route.catalogRoutes(app: StudioApp) {
             val format = Format(id, name, FormatGroup.CUSTOM, request.width, request.height, inDefaultSet = false)
             val problems = formatProblems(format)
             if (problems.isNotEmpty()) throw badRequest(problems.first())
-            if (app.formats.find(id) != null) throw conflict("conflict", "A format of ${request.width} x ${request.height} px already exists.")
+            if (app.formats.find(id) != null) throw conflict(
+                "conflict",
+                "A format of ${request.width} x ${request.height} px already exists."
+            )
             app.formats.add(format)
             call.respond(HttpStatusCode.Created, format)
         }
 
         delete("/{formatId}") {
             val id = call.slug("formatId")
-            if (app.formats.presets().any { it.id == id }) throw badRequest("\"$id\" is one of the built-in formats and cannot be deleted.")
+            if (app.formats.presets().any { it.id == id }) throw badRequest(
+                "\"$id\" is one of the built-in formats and cannot be deleted."
+            )
             if (app.formats.custom().none { it.id == id }) throw notFound("There is no custom format $id.")
             val users = app.campaigns.all().filter { id in it.formatIds }
             if (users.isNotEmpty()) {
                 throw conflict(
                     "conflict", "That format is a deliverable of: ${users.joinToString { it.name }}.",
-                    detailsOf("campaignIds", users.map { it.id }),
+                    detailsOf("campaignIds", users.map { it.id })
                 )
             }
             app.formats.remove(id)

@@ -36,9 +36,17 @@ class BuiltInPlanTest {
 
     private fun shapeOf(shape: AspectClass, template: Template): ClassLayout = template.layouts.getValue(shape)
 
-    /** The edges of [box] in cells, which are a twelfth of the width across and of the height down: left, top, right, bottom. */
+    /**
+     * The edges of [box] in cells, which are a twelfth of the width across and of the height down: left, top, right,
+     * bottom.
+     */
     private fun edges(box: Box, width: Double, height: Double): List<Double> =
-        listOf(box.x / width * GRID, box.y / height * GRID, (box.x + box.width) / width * GRID, (box.y + box.height) / height * GRID)
+        listOf(
+            box.x / width * GRID,
+            box.y / height * GRID,
+            (box.x + box.width) / width * GRID,
+            (box.y + box.height) / height * GRID
+        )
 
     @Test
     fun `every built-in family has a plan of its own type and name, with an idea of the length the instructions ask for, and no other id has one`() {
@@ -46,7 +54,10 @@ class BuiltInPlanTest {
             val plan = plan(id)
             assertEquals(id, plan.type.name.lowercase(), id)
             assertEquals(family(id).name, plan.name, id)
-            assertTrue(plan.idea.isNotBlank() && plan.idea.length <= ASKED_IDEA_LENGTH, "$id idea has ${plan.idea.length} characters")
+            assertTrue(
+                plan.idea.isNotBlank() && plan.idea.length <= ASKED_IDEA_LENGTH,
+                "$id idea has ${plan.idea.length} characters"
+            )
         }
         assertEquals(4, planFamilyIds.size)
         assertNull(builtInPlan("square"))
@@ -64,13 +75,19 @@ class BuiltInPlanTest {
             val ownHero = edges(frame.box(checkNotNull(own.hero).box), frame.width, frame.height)
             val madeHero = edges(frame.box(checkNotNull(made.hero).box), frame.width, frame.height)
             listOf("left", "top", "right", "bottom").forEachIndexed { i, edge ->
-                assertTrue(abs(madeHero[i] - ownHero[i]) <= HERO_TOLERANCE, "$where hero $edge: plan ${madeHero[i]} cells, built-in ${ownHero[i]} cells")
+                assertTrue(
+                    abs(madeHero[i] - ownHero[i]) <= HERO_TOLERANCE,
+                    "$where hero $edge: plan ${madeHero[i]} cells, built-in ${ownHero[i]} cells"
+                )
             }
             val ownMain = edges(frame.box(own.stacks.first { it.id == "main" }.box), frame.width, frame.height)
             val madeMain = edges(frame.box(made.stacks.first { it.id == "main" }.box), frame.width, frame.height)
             // The bottom edge is not held: the legal line leaves the column in a plan.
             listOf("left" to 0, "top" to 1, "right" to 2).forEach { (edge, i) ->
-                assertTrue(abs(madeMain[i] - ownMain[i]) <= COLUMN_TOLERANCE, "$where main $edge: plan ${madeMain[i]} cells, built-in ${ownMain[i]} cells")
+                assertTrue(
+                    abs(madeMain[i] - ownMain[i]) <= COLUMN_TOLERANCE,
+                    "$where main $edge: plan ${madeMain[i]} cells, built-in ${ownMain[i]} cells"
+                )
             }
         }
     }
@@ -94,8 +111,16 @@ class BuiltInPlanTest {
             assertEquals(ownMain.align, madeMain.align, where)
             assertEquals(ownMain.valign, madeMain.valign, where)
             assertEquals(own.logo.anchor, made.logo.anchor, where)
-            assertEquals(own.stacks.any { it.id == "cta" }, made.stacks.any { it.id == "cta" }, "$where separate button")
-            assertEquals(plan(id).layouts[shape]!!.button.area == null, own.stacks.none { it.id == "cta" }, "$where button area")
+            assertEquals(
+                own.stacks.any { it.id == "cta" },
+                made.stacks.any { it.id == "cta" },
+                "$where separate button"
+            )
+            assertEquals(
+                plan(id).layouts[shape]!!.button.area == null,
+                own.stacks.none { it.id == "cta" },
+                "$where button area"
+            )
         }
     }
 
@@ -117,12 +142,26 @@ class BuiltInPlanTest {
             val own = shapeOf(shape, family("arch")).shapes
             val made = shapeOf(shape, made("arch")).shapes
             assertEquals(2, made.size, "planned arch ${shape.word}")
-            for (circle in made) assertEquals(1.0, circle.box.aspect, "planned arch ${shape.word} ${circle.slot} is a true circle")
+            for (circle in made) assertEquals(
+                1.0,
+                circle.box.aspect,
+                "planned arch ${shape.word} ${circle.slot} is a true circle"
+            )
             val ownEdges = own.map { edges(frame.box(it.box), frame.width, frame.height) }
             val madeEdges = made.map { edges(frame.box(it.box), frame.width, frame.height) }
             val (halo, sun) = madeEdges
-            assertEquals((halo[0] + halo[2]) / 2, (sun[0] + sun[2]) / 2, 1e-3, "planned arch ${shape.word} centres, across")
-            assertEquals((halo[1] + halo[3]) / 2, (sun[1] + sun[3]) / 2, 1e-3, "planned arch ${shape.word} centres, down")
+            assertEquals(
+                (halo[0] + halo[2]) / 2,
+                (sun[0] + sun[2]) / 2,
+                1e-3,
+                "planned arch ${shape.word} centres, across"
+            )
+            assertEquals(
+                (halo[1] + halo[3]) / 2,
+                (sun[1] + sun[3]) / 2,
+                1e-3,
+                "planned arch ${shape.word} centres, down"
+            )
             assertTrue(halo[2] - halo[0] > sun[2] - sun[0], "planned arch ${shape.word} halo is the larger")
             // The same centre as the built-in's, to within a cell and a half either way.
             for (i in 0..1) {
@@ -172,16 +211,28 @@ class BuiltInPlanTest {
     @Test
     fun `the full-bleed plans lose the gradient fade of the colour panel in every shape`() {
         for (shape in planShapes) {
-            assertTrue(shapeOf(shape, family("fullbleed")).shapes.any { it.fill?.gradient != null }, "built-in full-bleed ${shape.word} has a gradient")
-            assertTrue(shapeOf(shape, made("fullbleed")).shapes.none { it.fill?.gradient != null }, "planned full-bleed ${shape.word} has a gradient")
+            assertTrue(
+                shapeOf(shape, family("fullbleed")).shapes.any { it.fill?.gradient != null },
+                "built-in full-bleed ${shape.word} has a gradient"
+            )
+            assertTrue(
+                shapeOf(shape, made("fullbleed")).shapes.none { it.fill?.gradient != null },
+                "planned full-bleed ${shape.word} has a gradient"
+            )
         }
     }
 
     @Test
     fun `the diagonal plans lose the free polygon of the slanted panel on the square and the landscape`() {
         for (shape in listOf(AspectClass.SQUARE, AspectClass.LANDSCAPE)) {
-            assertTrue(shapeOf(shape, family("diagonal")).shapes.any { it.shape == ShapeKind.POLYGON }, "built-in diagonal ${shape.word} has a polygon")
-            assertTrue(shapeOf(shape, made("diagonal")).shapes.none { it.shape == ShapeKind.POLYGON }, "planned diagonal ${shape.word} has a polygon")
+            assertTrue(
+                shapeOf(shape, family("diagonal")).shapes.any { it.shape == ShapeKind.POLYGON },
+                "built-in diagonal ${shape.word} has a polygon"
+            )
+            assertTrue(
+                shapeOf(shape, made("diagonal")).shapes.none { it.shape == ShapeKind.POLYGON },
+                "planned diagonal ${shape.word} has a polygon"
+            )
         }
     }
 
@@ -197,7 +248,11 @@ class BuiltInPlanTest {
     @Test
     fun `the wide and strip layouts of each plan are the family's own`() {
         for (id in planFamilyIds) for (shape in listOf(AspectClass.WIDE, AspectClass.STRIP)) {
-            assertOwnWithPicture(family(id).layouts.getValue(shape), made(id).layouts.getValue(shape), "$id ${shape.word}")
+            assertOwnWithPicture(
+                family(id).layouts.getValue(shape),
+                made(id).layouts.getValue(shape),
+                "$id ${shape.word}"
+            )
         }
     }
 }
