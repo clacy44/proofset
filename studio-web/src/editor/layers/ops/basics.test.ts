@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { coversArtboard, moveLayers } from './basics'
+import type { ImageLayer } from '../../../api/types'
+import { coversArtboard, moveLayers, patchLayers } from './basics'
 import { doc, group, shape, text } from '../../testing'
 
 const base = () => doc([shape('bg', 0, 0, 1000, 1000), shape('a', 100, 100, 100, 100), text('b', 300, 100, 100, 50), shape('c', 500, 100, 100, 100)])
@@ -28,6 +29,22 @@ describe('moveLayers', () => {
     const d0 = doc([...group('g', [shape('m1', 100, 100, 50, 50), shape('m2', 200, 100, 50, 50)])])
     const d = moveLayers(d0, ['g', 'm1'], 20, 0)
     expect(d.layers.map((l) => l.x)).toEqual([120, 120, 220])
+  })
+})
+
+describe('a toned picture', () => {
+  // Saving sends the layers as they are in the document: an edit of the box or the crop must not drop the tone.
+  const toned: ImageLayer = {
+    type: 'image', id: 'hero', name: 'Hero', x: 0, y: 0, width: 400, height: 400, rotation: 0, opacity: 1, visible: true, locked: false, overrides: [],
+    asset: 'a1', fit: 'cover', crop: { focusX: 0.5, focusY: 0.5, zoom: 1 }, tone: { mode: 'tinted', tint: 'brand:surface', amount: 55 },
+  }
+
+  it('keeps its tone when it is moved and when its crop is patched', () => {
+    const moved = moveLayers(doc([toned]), ['hero'], 10, 5)
+    expect((moved.layers[0] as ImageLayer).tone).toEqual(toned.tone)
+    const cropped = patchLayers(moved, ['hero'], () => ({ crop: { focusX: 0.3, focusY: 0.5, zoom: 2 } }))
+    expect((cropped.layers[0] as ImageLayer).tone).toEqual(toned.tone)
+    expect((cropped.layers[0] as ImageLayer).crop.zoom).toBe(2)
   })
 })
 

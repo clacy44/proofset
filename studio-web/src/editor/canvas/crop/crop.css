@@ -5,6 +5,10 @@
   transform-origin: 50% 50%;
   pointer-events: none;
 }
+.ed-crop-tint {
+  position: absolute;
+  pointer-events: none;
+}
 .ed-crop-pic,
 .ed-crop-live {
   position: absolute;

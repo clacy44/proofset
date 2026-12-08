@@ -56,6 +56,7 @@ describe('what blocks an approval', () => {
 describe('words', () => {
   it('names a check in plain words, and makes an unknown id readable', () => {
     expect(checkName('text_squeezed')).toBe('Text size')
+    expect(checkName('copy_spacing')).toBe('Copy spacing')
     expect(checkName('generated_lettering')).toBe('Lettering in generated pictures')
     expect(checkName('placeholder_image')).toBe('Stand-in picture')
     expect(checkName('some_new_check')).toBe('Some new check')
@@ -248,7 +249,7 @@ describe('machine translation', () => {
 describe('every check the studio can report has a name', () => {
   // The ids of every CheckOutcome the studio can emit, read from the Kotlin source: pipeline/check/Review.kt (legal_prohibited_word, placeholder_image, logo_present,
   // machine_translated, product_fidelity, generated_lettering, and the checks it passes on from DocumentChecks.kt), pipeline/check/DocumentChecks.kt (required_content, missing_image,
-  // missing_glyphs, font_fallback, text_overflow, safe_area, logo_min_size, logo_readable, text_contrast, image_resolution, layout_dropped, text_squeezed) and
+  // missing_glyphs, font_fallback, text_overflow, copy_spacing, safe_area, logo_min_size, logo_readable, text_contrast, image_resolution, layout_dropped, text_squeezed) and
   // pipeline/check/BrandCheck.kt (logo_present, brand_color_used). When a check is added there, add its id here and a name in CHECK_NAMES.
   const SERVER_CHECK_IDS = [
     'legal_prohibited_word',
@@ -257,6 +258,7 @@ describe('every check the studio can report has a name', () => {
     'placeholder_image',
     'missing_glyphs',
     'text_overflow',
+    'copy_spacing',
     'safe_area',
     'logo_present',
     'text_contrast',

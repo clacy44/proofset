@@ -16,6 +16,7 @@ export const CHECK_NAMES: Record<string, string> = {
   placeholder_image: 'Stand-in picture',
   missing_glyphs: 'Characters in the font',
   text_overflow: 'Text fits its box',
+  copy_spacing: 'Copy spacing',
   safe_area: 'Safe area',
   logo_present: 'Logo present',
   text_contrast: 'Text contrast',

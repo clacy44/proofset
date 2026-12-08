@@ -45,6 +45,19 @@ describe('spriteKey', () => {
     expect(spriteKey({ ...picture, shadow: undefined }, 1, 0, 'en')).toBe(k)
   })
 
+  it('changes with a picture layer\'s tone, and a picture without one keeps the key it had', () => {
+    const picture: ImageLayer = {
+      type: 'image', id: 'hero', name: 'Hero', x: 0, y: 0, width: 200, height: 300, rotation: 0, opacity: 1, visible: true, locked: false, overrides: [],
+      asset: 'a1', fit: 'cover', crop: { focusX: 0.5, focusY: 0.5, zoom: 1 },
+    }
+    const k = spriteKey(picture, 1, 0, 'en')
+    const mono = spriteKey({ ...picture, tone: { mode: 'mono' } }, 1, 0, 'en')
+    expect(mono).not.toBe(k)
+    expect(spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000' } }, 1, 0, 'en')).not.toBe(mono)
+    expect(spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000', amount: 40 } }, 1, 0, 'en')).not.toBe(spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000' } }, 1, 0, 'en'))
+    expect(spriteKey({ ...picture, tone: undefined }, 1, 0, 'en')).toBe(k)
+  })
+
   it('starts with the layer type, so two types never collide', () => {
     expect(spriteKey(shape('a', 0, 0, 10, 10), 1, 0, 'en').startsWith('shape|')).toBe(true)
     expect(spriteKey(base, 1, 0, 'en').startsWith('text|')).toBe(true)

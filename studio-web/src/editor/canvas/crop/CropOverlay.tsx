@@ -2,10 +2,14 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import { urls } from '../../../api/http'
 import type { ImageLayer } from '../../../api/types'
 import { Button } from '../../../ui'
-import { useSessionState } from '../../context'
+import { useEditorEnv, useSessionState } from '../../context'
 import { CROP_MAX_ZOOM, CROP_MIN_ZOOM, DEFAULT_CROP, cropGeometry, sameCrop, useCrop } from './crop'
 import { maskStyle } from '../../inspectors/shapeModel'
 import type { Viewport } from '../viewport'
+import { toneFilter, toneTint } from './tone'
+
+/** How much of itself the picture outside the window keeps (the opacity of .ed-crop-pic in crop.css), which a tint over it keeps too. */
+const DIMMED = 0.38
 
 function useLatest<T>(value: T) {
   const r = useRef(value)
@@ -19,6 +23,7 @@ function useLatest<T>(value: T) {
  */
 export function CropOverlay({ vp }: { vp: Viewport }) {
   const crop = useCrop()
+  const { brand } = useEditorEnv()
   const vpRef = useLatest(vp)
   const layer = useSessionState((s) => (crop.layerId ? s.doc.layers.find((l) => l.id === crop.layerId) : undefined)) as ImageLayer | undefined
 
@@ -54,12 +59,17 @@ export function CropOverlay({ vp }: { vp: Viewport }) {
   }
   const pic = g ? { left: g.x * z, top: g.y * z, width: g.width * z, height: g.height * z } : undefined
   const mask = maskStyle(layer.mask, layer.width * z, layer.height * z)
+  // A toned picture is shown toned while it is cropped, as the server draws it: greys, and for a tinted one the colour laid over them.
+  const filter = toneFilter(layer.tone)
+  const tint = toneTint(layer.tone, brand?.tokens)
   return (
     <>
       <div className="ed-crop" style={frame} data-testid="crop-frame">
-        {pic ? <img className="ed-crop-pic" data-crop-surface src={src} alt="" draggable={false} style={pic} /> : null}
+        {pic ? <img className="ed-crop-pic" data-crop-surface src={src} alt="" draggable={false} style={{ ...pic, filter }} /> : null}
+        {pic && tint ? <div className="ed-crop-tint ed-crop-tint-dim" style={{ ...pic, background: tint.color, opacity: tint.opacity * DIMMED }} /> : null}
         <div className="ed-crop-window" data-crop-surface style={mask}>
-          {pic ? <img className="ed-crop-live" src={src} alt="" draggable={false} style={pic} /> : null}
+          {pic ? <img className="ed-crop-live" src={src} alt="" draggable={false} style={{ ...pic, filter }} /> : null}
+          {pic && tint ? <div className="ed-crop-tint" style={{ ...pic, background: tint.color, opacity: tint.opacity }} /> : null}
         </div>
         <div className="ed-crop-edge" style={mask} />
         {pic ? <div className="ed-crop-extent" style={pic} /> : null}

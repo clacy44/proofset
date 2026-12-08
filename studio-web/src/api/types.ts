@@ -74,6 +74,15 @@ export interface Shadow {
   opacity: number
 }
 
+export type ToneMode = 'none' | 'mono' | 'tinted' | 'deep'
+
+/** How a picture is toned: mono draws it in greys, deep in darker greys with more contrast, tinted lays `tint` over the greys at `amount` in 100 (70 when left out). */
+export interface ImageTone {
+  mode: ToneMode
+  tint?: ColorRef
+  amount?: number
+}
+
 export interface Crop {
   focusX: number
   focusY: number
@@ -207,6 +216,8 @@ export interface ImageLayer extends LayerCommon {
   stroke?: Stroke
   /** Drawn by the server under the picture, following what is drawn: a cut-out's own transparency, else the mask or the box. */
   shadow?: Shadow
+  /** Applied to the picture's pixels before they are drawn; left out for a picture that keeps its colours. */
+  tone?: ImageTone
 }
 
 export interface LogoLayer extends LayerCommon {
@@ -1238,6 +1249,8 @@ export interface PromptQuery {
   withReference?: boolean
   /** Left out for a hero picture. */
   purpose?: GeneratePurpose
+  /** The provider the picture is made with: one that takes a reference is sent the brand's logo when no photograph is chosen, and the prompt says so. */
+  provider?: string
 }
 
 export interface PromptSuggestion {

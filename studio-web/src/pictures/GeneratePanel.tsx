@@ -226,8 +226,8 @@ export function GeneratePanel(props: GeneratePanelProps) {
   const currentChecked = currentOffered && reference === currentAssetId
 
   const prompt = useLoad(
-    (signal) => getPrompt(campaignId, { productId, shape, withReference: useReference, purpose: purpose === 'hero' ? undefined : purpose }, { signal }),
-    [campaignId, productId, shape, useReference, purpose],
+    (signal) => getPrompt(campaignId, { productId, shape, withReference: useReference, purpose: purpose === 'hero' ? undefined : purpose, provider: provider?.id }, { signal }),
+    [campaignId, productId, shape, useReference, purpose, provider?.id],
   )
   const currentAsset = useAssetsById([currentAssetId]).get(currentAssetId ?? '')
   const referenceAsset = useAssetsById([reference]).get(reference ?? '')
