@@ -62,9 +62,9 @@ internal class RepairBrief(
             appendLine("These shapes passed every check and are kept exactly as they are; a change you make to them is ignored: ${wordsOf(keptWords)}. The type, the type set and the headline accent are kept as they are too.")
         }
         appendLine(if (keptWords.isEmpty()) "Rewrite these shapes:" else "Rewrite only these shapes:")
-        for ((first1, second) in groupsOf(shown)) {
-            appendLine(first1)
-            second.forEachIndexed { i, fault -> appendLine("${i + 1}. ${fault.sentence.take(MAX_REASON_LENGTH)}") }
+        for ((heading, shapeFaults) in groupsOf(shown)) {
+            appendLine(heading)
+            shapeFaults.forEachIndexed { i, fault -> appendLine("${i + 1}. ${fault.sentence.take(MAX_REASON_LENGTH)}") }
         }
         if (shown.size < faults.distinctBy { it.shape to it.sentence.take(MAX_REASON_LENGTH) }.size) {
             appendLine(

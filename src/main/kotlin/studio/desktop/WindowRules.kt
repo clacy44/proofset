@@ -59,7 +59,7 @@ private fun withoutDotSegments(path: String): String {
         when (part) {
             "." -> if (last) kept += ""
             ".." -> {
-                if (kept.size > 1) kept.removeLast()
+                if (kept.size > 1) kept.removeAt(kept.lastIndex)
                 if (last) kept += ""
             }
             else -> kept += part

@@ -134,7 +134,7 @@ private class Read(
  * is used only if it is a layout file of at most [MAX_LAYOUT_FILE_BYTES] bytes and no deeper than 32 levels (what a
  * stored plan needs is far less), and only if its plan compiles to the very template whose digest the proof recorded
  * ([templateDigest]); anything else is listed as unreadable with a sentence, and a request that never named it is not
- * affected. Changes are made under [LAYOUTS_LOCK] by the callers.
+ * affected. Changes are made under [io.github.clacy44.creative.studio.run.LAYOUTS_LOCK] by the callers.
  *
  * The compiler changes with the studio, so a design stored by an earlier version may compile to another template than
  * the one it was proved as. When [reprover] is set (the layout library sets it) a candidate or an accepted design in
@@ -327,8 +327,9 @@ class LayoutStore(private val ws: Workspace) {
 
     /**
      * Writes [proved], the layout that was read from [path] with the record of its new proof, in place of the file,
-     * unless the file changed since it was read (a person's change or a decision made under [LAYOUTS_LOCK] is never
-     * overwritten by what was read before it); the layout is found either way.
+     * unless the file changed since it was read (a person's change or a decision made under
+     * [io.github.clacy44.creative.studio.run.LAYOUTS_LOCK] is never overwritten by what was read before it); the
+     * layout is found either way.
      */
     private fun keep(proved: MadeLayout, accepted: AcceptedPlan, path: Path, size: Long, modified: Long): Read = synchronized(writes) {
         try {
