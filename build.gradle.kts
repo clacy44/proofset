@@ -36,6 +36,8 @@ dependencies {
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
+        // The compiler checks every call against the Java 17 class library, whichever newer JDK runs the build, so a call that only a later Java has is an error here and not first in CI.
+        freeCompilerArgs.add("-Xjdk-release=17")
     }
 }
 

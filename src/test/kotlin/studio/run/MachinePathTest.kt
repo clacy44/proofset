@@ -70,7 +70,7 @@ class MachinePathTest {
         application { studioModule(app) }
         assertTrue(client.build(GOLDEN, listOf(SQUARE_ES)).status.value == 200)
         val kit = app.workspace.resolve("brands", "migasol")
-        val font = kit.resolve("fonts", "brand.ttf")
+        val font = kit.resolve("fonts").resolve("brand.ttf")
         val saved = Files.readAllBytes(font)
         val problems = mutableListOf<String>()
         // A missing font file.
