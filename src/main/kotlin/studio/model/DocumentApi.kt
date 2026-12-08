@@ -25,6 +25,8 @@ data class BuildDocumentsRequest(
     val mode: BuildMode
 )
 
+// Read from the page request (`mode`); no Kotlin code names `MISSING`.
+@Suppress("unused")
 @Serializable
 enum class BuildMode {
     @SerialName("missing") MISSING,

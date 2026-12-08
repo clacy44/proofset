@@ -4,6 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** What is wrong with one input value, in a form a page can act on without reading the sentence. */
+// Sent to the page as `kind`; `TOO_MANY` is named only by the serializer.
+@Suppress("unused")
 @Serializable
 enum class ProblemKind {
     @SerialName("blank") BLANK, // required text empty or whitespace; a required choice absent

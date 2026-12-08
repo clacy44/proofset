@@ -52,6 +52,7 @@ private val KeyRouteGuard = createRouteScopedPlugin("KeyRouteGuard") {
         }
         if (call.request.httpMethod in safeMethods) return@onCall
         val origin = call.request.headers[HttpHeaders.Origin]
+        @Suppress("HttpUrlsUsage") // The Host header is the studio's own loopback address, served without TLS.
         val ownOrigin = "http://" + call.request.headers[HttpHeaders.Host]
         if (origin != null && !origin.equals(ownOrigin, ignoreCase = true)) throw refusal(
             HttpStatusCode.Forbidden,

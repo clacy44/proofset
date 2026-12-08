@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.desktop
 
+import io.github.clacy44.creative.studio.loopbackOrigin
 import java.io.ByteArrayInputStream
 import org.eclipse.swt.SWT
 import org.eclipse.swt.SWTError
@@ -145,7 +146,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         cover?.moveAbove(null)
         fillShell()
         display.timerExec(COVER_LIMIT_MS) { removeCover() }
-        page.url = "http://${origin.host}:${origin.port}/"
+        page.url = loopbackOrigin(port)
         return true
     }
 

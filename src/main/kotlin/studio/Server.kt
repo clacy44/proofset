@@ -26,6 +26,10 @@ import kotlinx.coroutines.withContext
 /** The studio has one local user and no login, so it listens on the loopback address only. */
 const val LOOPBACK_HOST = "127.0.0.1"
 
+// The studio serves its own page on the loopback interface, where TLS has nothing to protect.
+@Suppress("HttpUrlsUsage")
+fun loopbackOrigin(port: Int): String = "http://$LOOPBACK_HOST:$port/"
+
 /**
  * The server for [app], on [port] and not yet started (port 0 lets the system pick one). [configure] adjusts the Netty
  * engine; the studio gives none, and a test uses it to shrink the call thread group.

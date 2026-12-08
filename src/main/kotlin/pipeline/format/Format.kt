@@ -6,6 +6,8 @@ import kotlin.math.min
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+// Read from formats.json and sent to the page; no Kotlin code names an entry.
+@Suppress("unused")
 @Serializable
 enum class FormatGroup {
     @SerialName("social") SOCIAL,

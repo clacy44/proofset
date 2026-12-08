@@ -207,8 +207,12 @@ class LiveJob internal constructor(
             unsaved = false
         } catch (e: ObjectStoreException) {
             if (required) throw e
-            serverLog.warn("The file of job {} could not be saved: {}", id, e.message)
+            logSaveFailure(e)
         }
+    }
+
+    private fun logSaveFailure(e: Exception) {
+        serverLog.warn("The file of job {} could not be saved: {}", id, e.message)
     }
 
     /**
@@ -230,7 +234,7 @@ class LiveJob internal constructor(
         try {
             store.put(snapshot)
         } catch (e: Exception) {
-            serverLog.warn("The file of job {} could not be saved: {}", id, e.message)
+            logSaveFailure(e)
             return false
         }
         synchronized(lock) { unsaved = false }

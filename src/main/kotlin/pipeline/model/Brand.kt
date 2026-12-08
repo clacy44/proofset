@@ -105,7 +105,7 @@ fun parseHexColor(text: String): Color? =
 /** Loads brand.json and the logo and font beside it. Throws [InvalidInputException] listing every problem. */
 fun loadBrandKit(brandFile: Path): BrandKit =
     // Absolute first: a bare file name has no parent.
-    loadBrandKit(readInputFile("brand kit", brandFile), brandFile.toAbsolutePath().parent, "brand kit")
+    loadKitText(readInputFile("brand kit", brandFile), brandFile.toAbsolutePath().parent)
 
 /**
  * Loads the kit whose brand.json says [brandText], with the logo, the logo variants and the font that it names found
@@ -113,14 +113,10 @@ fun loadBrandKit(brandFile: Path): BrandKit =
  * text (so that what it validates is exactly what it read, and nothing has to be written beside the file to be read
  * again). Throws [InvalidInputException] listing every problem.
  */
-fun loadBrandKit(brandText: String, folder: Path): BrandKit = loadBrandKit(
-    brandText,
-    folder.toAbsolutePath(),
-    "brand kit"
-)
+fun loadBrandKit(brandText: String, folder: Path): BrandKit = loadKitText(brandText, folder.toAbsolutePath())
 
-private fun loadBrandKit(brandText: String, folder: Path, what: String): BrandKit {
-    val brand = parseBrandText(brandText, what)
+private fun loadKitText(brandText: String, folder: Path): BrandKit {
+    val brand = parseBrandText(brandText)
     val logo = try {
         ImageIO.read(folder.resolve(brand.logo).toFile())
     } catch (_: IOException) {
@@ -329,9 +325,9 @@ private fun promptTemplateProblems(template: String): List<InputProblem> {
     return unknownNames.map { InputProblem("promptTemplate", ProblemKind.UNKNOWN, "promptTemplate uses {$it}, but only $known are known") }.toList()
 }
 
-private fun parseBrandText(text: String, what: String): Brand =
+private fun parseBrandText(text: String): Brand =
     try {
         Json.decodeFromString<Brand>(text)
     } catch (e: SerializationException) {
-        throw invalidInput(what, listOf(jsonIssue(e)))
+        throw invalidInput("brand kit", listOf(jsonIssue(e)))
     }
