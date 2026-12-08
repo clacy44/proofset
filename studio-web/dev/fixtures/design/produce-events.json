@@ -1,394 +1,386 @@
 {
- "note": "The events and result block of a production that designs, as the studio writes them (the server as built). The stage 'design' wraps the maker's own events, which keep their old stages ('ask', 'prove') and their old sentences. Recorded by hand from the server's description; no model was called.",
- "running": [
-  {
-   "seq": 1,
-   "at": "2026-12-06T16:00:01.000Z",
-   "type": "started",
-   "message": "Production started."
-  },
-  {
-   "seq": 2,
-   "at": "2026-12-06T16:00:02.000Z",
-   "type": "stageStarted",
-   "message": "Designing the creatives from the brief and the brand kit.",
-   "stage": "design",
-   "data": {
-    "count": 3,
-    "provider": "gemini",
-    "model": "gemini-3.8-flash"
-   }
-  },
-  {
-   "seq": 3,
-   "at": "2026-12-06T16:00:03.000Z",
-   "type": "stageStarted",
-   "message": "Asking Gemini for 3 layouts.",
-   "stage": "ask",
-   "data": {
-    "count": 3,
-    "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "promptVersion": "v1"
-   }
-  },
-  {
-   "seq": 4,
-   "at": "2026-12-06T16:00:04.000Z",
-   "type": "providerCall",
-   "message": "Gemini returned a layout in 4 s.",
-   "data": {
-    "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "purpose": "layout",
-    "index": 1,
-    "attempt": 1,
-    "ok": true
-   }
-  },
-  {
-   "seq": 5,
-   "at": "2026-12-06T16:00:05.000Z",
-   "type": "stageStarted",
-   "message": "Checking layout 1 on 5 sizes.",
-   "stage": "prove",
-   "data": {
-    "index": 1,
-    "sizes": 5
-   }
-  },
-  {
-   "seq": 6,
-   "at": "2026-12-06T16:00:06.000Z",
-   "type": "layoutSaved",
-   "message": "Layout 1 is ready: Harbour Dusk.",
-   "stage": "ask",
-   "data": {
-    "layoutId": "made-aaaa1111",
-    "index": 1,
-    "name": "Harbour Dusk",
-    "attempts": 1
-   }
-  },
-  {
-   "seq": 7,
-   "at": "2026-12-06T16:00:07.000Z",
-   "type": "providerCall",
-   "message": "Gemini returned a layout in 5 s.",
-   "data": {
-    "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "purpose": "layout",
-    "index": 2,
-    "attempt": 1,
-    "ok": true
-   }
-  }
- ],
- "made": {
-  "events": [
-   {
-    "seq": 1,
-    "at": "2026-12-06T16:00:01.000Z",
-    "type": "started",
-    "message": "Production started."
-   },
-   {
-    "seq": 2,
-    "at": "2026-12-06T16:00:02.000Z",
-    "type": "stageStarted",
-    "message": "Designing the creatives from the brief and the brand kit.",
-    "stage": "design",
-    "data": {
-     "count": 3,
-     "provider": "gemini",
-     "model": "gemini-3.8-flash"
+  "note": "The events and result block of a production that designs, as the studio writes them (the server as built). The stage 'design' wraps the maker's own events, which keep their old stages ('ask', 'prove') and their old sentences. Recorded by hand from the server's description; no model was called.",
+  "running": [
+    {
+      "seq": 1,
+      "at": "2026-12-06T16:00:01.000Z",
+      "type": "started",
+      "message": "Production started."
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-06T16:00:02.000Z",
+      "type": "stageStarted",
+      "message": "Designing the creatives from the brief and the brand kit.",
+      "stage": "design",
+      "data": {
+        "count": 3,
+        "provider": "gemini",
+        "model": "gemini-3.8-flash"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-06T16:00:03.000Z",
+      "type": "stageStarted",
+      "message": "Asking Gemini for 3 layouts.",
+      "stage": "ask",
+      "data": {
+        "count": 3,
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "promptVersion": "v1"
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-06T16:00:04.000Z",
+      "type": "providerCall",
+      "message": "Gemini returned a layout in 4 s.",
+      "data": {
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "purpose": "layout",
+        "index": 1,
+        "attempt": 1,
+        "ok": true
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-06T16:00:05.000Z",
+      "type": "stageStarted",
+      "message": "Checking layout 1 on 5 sizes.",
+      "stage": "prove",
+      "data": {
+        "index": 1,
+        "sizes": 5
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-06T16:00:06.000Z",
+      "type": "layoutSaved",
+      "message": "Layout 1 is ready: Harbour Dusk.",
+      "stage": "ask",
+      "data": {
+        "layoutId": "made-aaaa1111",
+        "index": 1,
+        "name": "Harbour Dusk",
+        "attempts": 1
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-06T16:00:07.000Z",
+      "type": "providerCall",
+      "message": "Gemini returned a layout in 5 s.",
+      "data": {
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "purpose": "layout",
+        "index": 2,
+        "attempt": 1,
+        "ok": true
+      }
     }
-   },
-   {
-    "seq": 3,
-    "at": "2026-12-06T16:00:03.000Z",
-    "type": "stageStarted",
-    "message": "Asking Gemini for 3 layouts.",
-    "stage": "ask",
-    "data": {
-     "count": 3,
-     "provider": "gemini",
-     "model": "gemini-3.8-flash",
-     "promptVersion": "v1"
-    }
-   },
-   {
-    "seq": 4,
-    "at": "2026-12-06T16:00:04.000Z",
-    "type": "providerCall",
-    "message": "Gemini returned a layout in 4 s.",
-    "data": {
-     "provider": "gemini",
-     "model": "gemini-3.8-flash",
-     "purpose": "layout",
-     "index": 1,
-     "attempt": 1,
-     "ok": true
-    }
-   },
-   {
-    "seq": 5,
-    "at": "2026-12-06T16:00:05.000Z",
-    "type": "stageStarted",
-    "message": "Checking layout 1 on 5 sizes.",
-    "stage": "prove",
-    "data": {
-     "index": 1,
-     "sizes": 5
-    }
-   },
-   {
-    "seq": 6,
-    "at": "2026-12-06T16:00:06.000Z",
-    "type": "layoutSaved",
-    "message": "Layout 1 is ready: Harbour Dusk.",
-    "stage": "ask",
-    "data": {
-     "layoutId": "made-aaaa1111",
-     "index": 1,
-     "name": "Harbour Dusk",
-     "attempts": 1
-    }
-   },
-   {
-    "seq": 7,
-    "at": "2026-12-06T16:00:07.000Z",
-    "type": "providerCall",
-    "message": "Gemini returned a layout in 5 s.",
-    "data": {
-     "provider": "gemini",
-     "model": "gemini-3.8-flash",
-     "purpose": "layout",
-     "index": 2,
-     "attempt": 1,
-     "ok": true
-    }
-   },
-   {
-    "seq": 8,
-    "at": "2026-12-06T16:00:08.000Z",
-    "type": "stageStarted",
-    "message": "Checking layout 2 on 5 sizes.",
-    "stage": "prove",
-    "data": {
-     "index": 2,
-     "sizes": 5
-    }
-   },
-   {
-    "seq": 9,
-    "at": "2026-12-06T16:00:09.000Z",
-    "type": "layoutSaved",
-    "message": "Layout 2 is ready: Orbit Glow.",
-    "stage": "ask",
-    "data": {
-     "layoutId": "made-bbbb2222",
-     "index": 2,
-     "name": "Orbit Glow",
-     "attempts": 1
-    }
-   },
-   {
-    "seq": 10,
-    "at": "2026-12-06T16:00:10.000Z",
-    "type": "providerCall",
-    "message": "Gemini returned a layout in 6 s.",
-    "data": {
-     "provider": "gemini",
-     "model": "gemini-3.8-flash",
-     "purpose": "layout",
-     "index": 3,
-     "attempt": 1,
-     "ok": true
-    }
-   },
-   {
-    "seq": 11,
-    "at": "2026-12-06T16:00:11.000Z",
-    "type": "layoutRefused",
-    "message": "Layout 3 was not made: the headline does not fit.",
-    "stage": "ask",
-    "data": {
-     "index": 3,
-     "attempt": 1,
-     "final": true,
-     "stage": "rules",
-     "problems": [
-      "x"
-     ]
-    }
-   },
-   {
-    "seq": 12,
-    "at": "2026-12-06T16:00:12.000Z",
-    "type": "stageFinished",
-    "message": "Made 2 of 3 designs in 12 s.",
-    "stage": "ask"
-   },
-   {
-    "seq": 13,
-    "at": "2026-12-06T16:00:13.000Z",
-    "type": "stageFinished",
-    "message": "The creatives use Orbit Glow, the design by Gemini that leaves out and squeezes the least of the 2 that passed.",
-    "stage": "design",
-    "data": {
-     "outcome": "made",
-     "templateId": "made-bbbb2222",
-     "name": "Orbit Glow",
-     "index": 2,
-     "candidates": [
-      "made-aaaa1111",
-      "made-bbbb2222"
-     ],
-     "provider": "gemini",
-     "model": "gemini-3.8-flash",
-     "dropped": 0,
-     "squeezed": 1
-    }
-   },
-   {
-    "seq": 14,
-    "at": "2026-12-06T16:00:14.000Z",
-    "type": "stageStarted",
-    "message": "Preparing the languages.",
-    "stage": "localize"
-   },
-   {
-    "seq": 15,
-    "at": "2026-12-06T16:00:15.000Z",
-    "type": "stageStarted",
-    "message": "Creating and checking the creatives.",
-    "stage": "composeAndCheck"
-   },
-   {
-    "seq": 16,
-    "at": "2026-12-06T16:00:16.000Z",
-    "type": "creativeDone",
-    "message": "Made a creative.",
-    "stage": "composeAndCheck",
-    "data": {
-     "key": "citrus-sparkling-water/social-square/en"
-    }
-   },
-   {
-    "seq": 17,
-    "at": "2026-12-06T16:00:17.000Z",
-    "type": "finished",
-    "message": "Production finished."
-   }
   ],
-  "result": {
-   "runId": "run_designdrive",
-   "built": 30,
-   "failed": 0,
-   "blocked": 0,
-   "design": {
-    "outcome": "made",
-    "templateId": "made-bbbb2222",
-    "name": "Orbit Glow",
-    "source": "model",
-    "candidates": [
-     "made-aaaa1111",
-     "made-bbbb2222"
+  "made": {
+    "events": [
+      {
+        "seq": 1,
+        "at": "2026-12-06T16:00:01.000Z",
+        "type": "started",
+        "message": "Production started."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-06T16:00:02.000Z",
+        "type": "stageStarted",
+        "message": "Designing the creatives from the brief and the brand kit.",
+        "stage": "design",
+        "data": {
+          "count": 3,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash"
+        }
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-06T16:00:03.000Z",
+        "type": "stageStarted",
+        "message": "Asking Gemini for 3 layouts.",
+        "stage": "ask",
+        "data": {
+          "count": 3,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": "v1"
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-06T16:00:04.000Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 4 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ok": true
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-06T16:00:05.000Z",
+        "type": "stageStarted",
+        "message": "Checking layout 1 on 5 sizes.",
+        "stage": "prove",
+        "data": {
+          "index": 1,
+          "sizes": 5
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-06T16:00:06.000Z",
+        "type": "layoutSaved",
+        "message": "Layout 1 is ready: Harbour Dusk.",
+        "stage": "ask",
+        "data": {
+          "layoutId": "made-aaaa1111",
+          "index": 1,
+          "name": "Harbour Dusk",
+          "attempts": 1
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-06T16:00:07.000Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 5 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 2,
+          "attempt": 1,
+          "ok": true
+        }
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-06T16:00:08.000Z",
+        "type": "stageStarted",
+        "message": "Checking layout 2 on 5 sizes.",
+        "stage": "prove",
+        "data": {
+          "index": 2,
+          "sizes": 5
+        }
+      },
+      {
+        "seq": 9,
+        "at": "2026-12-06T16:00:09.000Z",
+        "type": "layoutSaved",
+        "message": "Layout 2 is ready: Orbit Glow.",
+        "stage": "ask",
+        "data": {
+          "layoutId": "made-bbbb2222",
+          "index": 2,
+          "name": "Orbit Glow",
+          "attempts": 1
+        }
+      },
+      {
+        "seq": 10,
+        "at": "2026-12-06T16:00:10.000Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 6 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 3,
+          "attempt": 1,
+          "ok": true
+        }
+      },
+      {
+        "seq": 11,
+        "at": "2026-12-06T16:00:11.000Z",
+        "type": "layoutRefused",
+        "message": "Layout 3 was not made: the headline does not fit.",
+        "stage": "ask",
+        "data": {
+          "index": 3,
+          "attempt": 1,
+          "final": true,
+          "stage": "rules",
+          "problems": ["x"]
+        }
+      },
+      {
+        "seq": 12,
+        "at": "2026-12-06T16:00:12.000Z",
+        "type": "stageFinished",
+        "message": "Made 2 of 3 designs in 12 s.",
+        "stage": "ask"
+      },
+      {
+        "seq": 13,
+        "at": "2026-12-06T16:00:13.000Z",
+        "type": "stageFinished",
+        "message": "The creatives use Orbit Glow, the design by Gemini that leaves out and squeezes the least of the 2 that passed.",
+        "stage": "design",
+        "data": {
+          "outcome": "made",
+          "templateId": "made-bbbb2222",
+          "name": "Orbit Glow",
+          "index": 2,
+          "candidates": ["made-aaaa1111", "made-bbbb2222"],
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "dropped": 0,
+          "squeezed": 1
+        }
+      },
+      {
+        "seq": 14,
+        "at": "2026-12-06T16:00:14.000Z",
+        "type": "stageStarted",
+        "message": "Preparing the languages.",
+        "stage": "localize"
+      },
+      {
+        "seq": 15,
+        "at": "2026-12-06T16:00:15.000Z",
+        "type": "stageStarted",
+        "message": "Creating and checking the creatives.",
+        "stage": "composeAndCheck"
+      },
+      {
+        "seq": 16,
+        "at": "2026-12-06T16:00:16.000Z",
+        "type": "creativeDone",
+        "message": "Made a creative.",
+        "stage": "composeAndCheck",
+        "data": {
+          "key": "citrus-sparkling-water/social-square/en"
+        }
+      },
+      {
+        "seq": 17,
+        "at": "2026-12-06T16:00:17.000Z",
+        "type": "finished",
+        "message": "Production finished."
+      }
     ],
-    "index": 2
-   }
+    "result": {
+      "runId": "run_designdrive",
+      "built": 30,
+      "failed": 0,
+      "blocked": 0,
+      "design": {
+        "outcome": "made",
+        "templateId": "made-bbbb2222",
+        "name": "Orbit Glow",
+        "source": "model",
+        "candidates": ["made-aaaa1111", "made-bbbb2222"],
+        "index": 2
+      }
+    }
+  },
+  "fallback": {
+    "events": [
+      {
+        "seq": 1,
+        "at": "2026-12-06T16:00:01.000Z",
+        "type": "started",
+        "message": "Production started."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-06T16:00:02.000Z",
+        "type": "stageStarted",
+        "message": "Designing the creatives from the brief and the brand kit.",
+        "stage": "design",
+        "data": {
+          "count": 3
+        }
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-06T16:00:03.000Z",
+        "type": "warning",
+        "message": "The model did not design these creatives because Gemini is not set up for designs. The creatives use the standard design Diagonal.",
+        "stage": "design",
+        "data": {
+          "reason": "unavailable",
+          "templateId": "diagonal"
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-06T16:00:04.000Z",
+        "type": "stageFinished",
+        "message": "The creatives use the standard design Diagonal.",
+        "stage": "design",
+        "data": {
+          "outcome": "fallback",
+          "reason": "unavailable",
+          "templateId": "diagonal",
+          "name": "Diagonal",
+          "candidates": []
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-06T16:00:05.000Z",
+        "type": "stageStarted",
+        "message": "Preparing the languages.",
+        "stage": "localize"
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-06T16:00:06.000Z",
+        "type": "stageStarted",
+        "message": "Creating and checking the creatives.",
+        "stage": "composeAndCheck"
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-06T16:00:07.000Z",
+        "type": "creativeDone",
+        "message": "Made a creative.",
+        "stage": "composeAndCheck",
+        "data": {
+          "key": "citrus-sparkling-water/social-square/en"
+        }
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-06T16:00:08.000Z",
+        "type": "finished",
+        "message": "Production finished."
+      }
+    ],
+    "result": {
+      "runId": "run_designdrive",
+      "built": 30,
+      "failed": 0,
+      "blocked": 0,
+      "design": {
+        "outcome": "fallback",
+        "templateId": "diagonal",
+        "name": "Diagonal",
+        "source": "standard",
+        "candidates": [],
+        "reason": "unavailable",
+        "message": "The model did not design these creatives because Gemini is not set up for designs. The creatives use the standard design Diagonal."
+      }
+    }
   }
- },
- "fallback": {
-  "events": [
-   {
-    "seq": 1,
-    "at": "2026-12-06T16:00:01.000Z",
-    "type": "started",
-    "message": "Production started."
-   },
-   {
-    "seq": 2,
-    "at": "2026-12-06T16:00:02.000Z",
-    "type": "stageStarted",
-    "message": "Designing the creatives from the brief and the brand kit.",
-    "stage": "design",
-    "data": {
-     "count": 3
-    }
-   },
-   {
-    "seq": 3,
-    "at": "2026-12-06T16:00:03.000Z",
-    "type": "warning",
-    "message": "The model did not design these creatives because Gemini is not set up for designs. The creatives use the standard design Diagonal.",
-    "stage": "design",
-    "data": {
-     "reason": "unavailable",
-     "templateId": "diagonal"
-    }
-   },
-   {
-    "seq": 4,
-    "at": "2026-12-06T16:00:04.000Z",
-    "type": "stageFinished",
-    "message": "The creatives use the standard design Diagonal.",
-    "stage": "design",
-    "data": {
-     "outcome": "fallback",
-     "reason": "unavailable",
-     "templateId": "diagonal",
-     "name": "Diagonal",
-     "candidates": []
-    }
-   },
-   {
-    "seq": 5,
-    "at": "2026-12-06T16:00:05.000Z",
-    "type": "stageStarted",
-    "message": "Preparing the languages.",
-    "stage": "localize"
-   },
-   {
-    "seq": 6,
-    "at": "2026-12-06T16:00:06.000Z",
-    "type": "stageStarted",
-    "message": "Creating and checking the creatives.",
-    "stage": "composeAndCheck"
-   },
-   {
-    "seq": 7,
-    "at": "2026-12-06T16:00:07.000Z",
-    "type": "creativeDone",
-    "message": "Made a creative.",
-    "stage": "composeAndCheck",
-    "data": {
-     "key": "citrus-sparkling-water/social-square/en"
-    }
-   },
-   {
-    "seq": 8,
-    "at": "2026-12-06T16:00:08.000Z",
-    "type": "finished",
-    "message": "Production finished."
-   }
-  ],
-  "result": {
-   "runId": "run_designdrive",
-   "built": 30,
-   "failed": 0,
-   "blocked": 0,
-   "design": {
-    "outcome": "fallback",
-    "templateId": "diagonal",
-    "name": "Diagonal",
-    "source": "standard",
-    "candidates": [],
-    "reason": "unavailable",
-    "message": "The model did not design these creatives because Gemini is not set up for designs. The creatives use the standard design Diagonal."
-   }
-  }
- }
 }

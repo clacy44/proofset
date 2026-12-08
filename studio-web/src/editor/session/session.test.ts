@@ -23,17 +23,21 @@ function makeApi(opts: { fail?: (n: number) => unknown } = {}) {
       if (f) throw f
       server = { ...body.document, revision: body.baseRevision + 1 }
       return view(server)
-    },
+    }
   }
   return {
     api,
     saves,
-    setServer: (d: CreativeDocument) => (server = d),
+    setServer: (d: CreativeDocument) => (server = d)
   }
 }
 
 const start = () =>
-  doc([shape('bg', 0, 0, 1000, 1000), text('h', 100, 100, 300, 100, { slot: 'headline', link: 'headline' }), shape('s', 600, 600, 100, 100, { slot: 'sun' })])
+  doc([
+    shape('bg', 0, 0, 1000, 1000),
+    text('h', 100, 100, 300, 100, { slot: 'headline', link: 'headline' }),
+    shape('s', 600, 600, 100, 100, { slot: 'sun' })
+  ])
 
 describe('EditorSession', () => {
   beforeEach(() => vi.useFakeTimers())
@@ -133,7 +137,7 @@ describe('EditorSession', () => {
         await gate
         const normalised = patchLayers(body.document, ['s'], () => ({ width: 120 }))
         return view({ ...normalised, revision: body.baseRevision + 1 })
-      },
+      }
     }
     const s = new EditorSession(ref, view(start()), api)
     s.apply((d) => moveLayers(d, ['s'], 10, 0))
@@ -151,7 +155,11 @@ describe('EditorSession', () => {
     const api: SessionApi = {
       get: async () => view(start()),
       rebuild: async () => view(start()),
-      save: async (_r, body) => view({ ...patchLayers(body.document, ['s'], () => ({ width: 120, overrides: ['x'] })), revision: body.baseRevision + 1 }),
+      save: async (_r, body) =>
+        view({
+          ...patchLayers(body.document, ['s'], () => ({ width: 120, overrides: ['x'] })),
+          revision: body.baseRevision + 1
+        })
     }
     const s = new EditorSession(ref, view(start()), api)
     s.apply((d) => moveLayers(d, ['s'], 10, 0))
@@ -167,7 +175,12 @@ describe('EditorSession', () => {
 
   it('a 409 reloads the server document, clears the history and says why', async () => {
     const server = { ...start(), revision: 7 }
-    const conflict = new ApiError({ status: 409, code: 'revision_conflict', message: 'x', details: { currentRevision: 7 } })
+    const conflict = new ApiError({
+      status: 409,
+      code: 'revision_conflict',
+      message: 'x',
+      details: { currentRevision: 7 }
+    })
     const { api, saves, setServer } = makeApi({ fail: (n) => (n === 1 ? conflict : undefined) })
     setServer(server)
     const s = new EditorSession(ref, view(start()), api)
@@ -182,7 +195,12 @@ describe('EditorSession', () => {
   })
 
   it('a 422 keeps the local state and lists the problems', async () => {
-    const invalid = new ApiError({ status: 422, code: 'invalid', message: 'invalid', details: { problems: ['layer h: text is empty'] } })
+    const invalid = new ApiError({
+      status: 422,
+      code: 'invalid',
+      message: 'invalid',
+      details: { problems: ['layer h: text is empty'] }
+    })
     const { api } = makeApi({ fail: () => invalid })
     const s = new EditorSession(ref, view(start()), api)
     s.apply((d) => moveLayers(d, ['s'], 10, 0))
@@ -208,7 +226,9 @@ describe('EditorSession', () => {
   })
 
   it('a save that comes through after a lost connection takes its notice down', async () => {
-    const { api } = makeApi({ fail: (n) => (n === 1 ? new ApiError({ status: 0, code: 'network', message: 'offline' }) : undefined) })
+    const { api } = makeApi({
+      fail: (n) => (n === 1 ? new ApiError({ status: 0, code: 'network', message: 'offline' }) : undefined)
+    })
     const s = new EditorSession(ref, view(start()), api)
     s.apply((d) => moveLayers(d, ['s'], 10, 0))
     await vi.advanceTimersByTimeAsync(900)
@@ -250,7 +270,7 @@ describe('EditorSession', () => {
         const hasMove = body.document.layers[2]?.x !== 600
         const out = patchLayers(body.document, ['s'], () => ({ overrides: hasMove ? ['x'] : [] }))
         return view({ ...out, revision: body.baseRevision + 1 })
-      },
+      }
     }
     const s = new EditorSession(ref, view(opened), api)
     s.apply((d) => moveLayers(d, ['s'], 10, 0))
@@ -270,9 +290,11 @@ describe('EditorSession', () => {
       save: async (_r, body) => {
         saves.push(body)
         const reset = body.reset?.some((r) => r.layerId === 'h')
-        const out = reset ? patchLayers(body.document, ['h'], () => ({ text: 'Campaign copy' }) as never) : body.document
+        const out = reset
+          ? patchLayers(body.document, ['h'], () => ({ text: 'Campaign copy' }) as never)
+          : body.document
         return view({ ...out, revision: body.baseRevision + 1 })
-      },
+      }
     }
     const s = new EditorSession(ref, view(opened), api)
     s.applyCoalesced('text:h', (d) => patchLayers(d, ['h'], () => ({ text: 'My words' }) as never))
@@ -324,10 +346,18 @@ describe('EditorSession: the slots with no layer', () => {
     expect(s.getState().notShown).toEqual(gone)
   })
 
-  it('a rebuild resolves to the studio\'s answer, says per slot whether it is back, and replaces the list', async () => {
+  it("a rebuild resolves to the studio's answer, says per slot whether it is back, and replaces the list", async () => {
     const { api } = makeApi()
-    const answer: DocumentView = { ...view(start()), notShown: gone, restored: [{ slot: 'legal', shown: false, kind: 'noRoom' }] }
-    const s = new EditorSession(ref, { ...view(start()), notShown: [{ slot: 'legal', kind: 'deleted' }] }, { ...api, rebuild: async () => answer })
+    const answer: DocumentView = {
+      ...view(start()),
+      notShown: gone,
+      restored: [{ slot: 'legal', shown: false, kind: 'noRoom' }]
+    }
+    const s = new EditorSession(
+      ref,
+      { ...view(start()), notShown: [{ slot: 'legal', kind: 'deleted' }] },
+      { ...api, rebuild: async () => answer }
+    )
     const got = await s.rebuild({ restoreSlots: ['legal'] })
     expect(got.restored).toEqual([{ slot: 'legal', shown: false, kind: 'noRoom' }])
     expect(s.getState().notShown).toEqual(gone)
@@ -336,7 +366,11 @@ describe('EditorSession: the slots with no layer', () => {
   it('keeps the very same list when the studio says the same again (a screen reading it does not redraw)', async () => {
     const { api } = makeApi()
     const first = [...gone]
-    const s = new EditorSession(ref, { ...view(start()), notShown: first }, { ...api, rebuild: async () => ({ ...view(start()), notShown: [{ ...gone[0]! }] }) })
+    const s = new EditorSession(
+      ref,
+      { ...view(start()), notShown: first },
+      { ...api, rebuild: async () => ({ ...view(start()), notShown: [{ ...gone[0]! }] }) }
+    )
     await s.rebuild({})
     expect(s.getState().notShown).toBe(first)
   })

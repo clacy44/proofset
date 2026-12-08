@@ -47,7 +47,8 @@
   animation: ed-row-in var(--reorder-t) var(--reorder-ease) both;
 }
 .ed-row[data-ring] {
-  background: var(--vm-t); /* the group is the target: no gap opens, the row takes a tint (the card carries the ring and the name) */
+  /* the group is the target: no gap opens, the row takes a tint (the card carries the ring and the name) */
+  background: var(--vm-t);
 }
 .ed-layer-list[data-drag='drag'] .ed-row,
 .ed-layer-list[data-drag='cancel'] .ed-row {
@@ -65,7 +66,9 @@
   left: var(--sp-2);
   right: var(--sp-2);
   height: var(--gap-h);
-  margin-left: calc(var(--gap-depth) * var(--sp-5)); /* the left edge sits at the indent of the depth the drop lands at */
+  margin-left: calc(
+    var(--gap-depth) * var(--sp-5)
+  ); /* the left edge sits at the indent of the depth the drop lands at */
   transform: translateY(var(--gap-y));
   border-radius: var(--radius);
   background: var(--paper-2);
@@ -333,4 +336,3 @@ html[data-reordering] * {
   gap: var(--sp-2);
   padding-right: var(--sp-3);
 }
-

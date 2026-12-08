@@ -11,7 +11,7 @@ export function stubFetch(answer: (url: string, init: RequestInit) => Response |
     vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, init })
       return answer(url, init)
-    }),
+    })
   )
   return calls
 }

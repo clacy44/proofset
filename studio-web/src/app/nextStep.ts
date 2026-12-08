@@ -51,7 +51,7 @@ export function nextStep(f: CampaignFacts): NextStep | undefined {
       title: 'Complete the brief',
       why: f.view.briefProblems[0],
       action: { label: 'Open the brief', hereLabel: 'Show me', to: briefPath(id, 'problem'), here: true },
-      page: page('brief'),
+      page: page('brief')
     }
   }
   if (missing.length > 0) {
@@ -59,10 +59,12 @@ export function nextStep(f: CampaignFacts): NextStep | undefined {
     const one = missing.length === 1
     return {
       step: 2,
-      title: one ? 'Add a picture for ' + shortName(first.name) : 'Add pictures for ' + plural(missing.length, 'product'),
+      title: one
+        ? 'Add a picture for ' + shortName(first.name)
+        : 'Add pictures for ' + plural(missing.length, 'product'),
       why: 'A product with no picture is made without one.',
       action: { label: one ? 'Add picture' : 'Add pictures', to: picturesPath(id, one ? first.id : undefined) },
-      page: page('assets'),
+      page: page('assets')
     }
   }
   // A stand-in the person chose is a picture: with no creative yet the next step is to create them (ruling G1); replacing it
@@ -72,19 +74,24 @@ export function nextStep(f: CampaignFacts): NextStep | undefined {
     const one = standIns.length === 1
     return {
       step: 2,
-      title: one ? 'Replace stand-in picture for ' + shortName(first.name) : 'Replace ' + plural(standIns.length, 'stand-in picture'),
+      title: one
+        ? 'Replace stand-in picture for ' + shortName(first.name)
+        : 'Replace ' + plural(standIns.length, 'stand-in picture'),
       why: 'A creative that uses a stand-in picture cannot be approved.',
       action: { label: one ? 'Replace picture' : 'Replace pictures', to: picturesPath(id, one ? first.id : undefined) },
-      page: page('assets'),
+      page: page('assets')
     }
   }
   if (b.documents + b.failed < b.expected) {
     const n = b.expected - b.documents - b.failed
     return {
       step: 3,
-      title: b.documents === 0 ? 'Create the ' + plural(b.expected, 'creative') : 'Create the ' + plural(n, 'missing creative'),
+      title:
+        b.documents === 0
+          ? 'Create the ' + plural(b.expected, 'creative')
+          : 'Create the ' + plural(n, 'missing creative'),
       action: { label: b.documents === 0 ? 'Create creatives' : 'Create missing', run: 'create' },
-      page: page('design'),
+      page: page('design')
     }
   }
   if (b.failed > 0) {
@@ -93,7 +100,7 @@ export function nextStep(f: CampaignFacts): NextStep | undefined {
       title: plural(b.failed, 'creative') + ' could not be laid out',
       why: failure?.reason,
       action: { label: 'See what does not fit', to: page('design') },
-      page: page('design'),
+      page: page('design')
     }
   }
   if (b.blocking > 0) {
@@ -102,7 +109,7 @@ export function nextStep(f: CampaignFacts): NextStep | undefined {
       title: 'Fix ' + plural(b.blocking, 'creative') + ' in Review',
       why: 'A creative that is to fix cannot be approved yet.',
       action: { label: 'Fix in review', to: page('review') },
-      page: page('review'),
+      page: page('review')
     }
   }
   if (b.stale && b.stale.total > 0 && b.approved < b.expected) {
@@ -112,35 +119,58 @@ export function nextStep(f: CampaignFacts): NextStep | undefined {
     return {
       step: 4,
       title: 'Review ' + plural(n, 'creative') + (n === b.stale.total ? ' again' : ''),
-      why: 'Needs review: ' + staleBecause(b.stale) + ' since ' + (b.stale.total === 1 ? 'its' : 'their') + ' review, so ' + (b.stale.total === 1 ? 'it' : 'they') + ' cannot be approved yet.',
+      why:
+        'Needs review: ' +
+        staleBecause(b.stale) +
+        ' since ' +
+        (b.stale.total === 1 ? 'its' : 'their') +
+        ' review, so ' +
+        (b.stale.total === 1 ? 'it' : 'they') +
+        ' cannot be approved yet.',
       action: { label: 'Review creatives', to: page('review') },
-      page: page('review'),
+      page: page('review')
     }
   }
   if (b.reviewed === 0) {
-    return { step: 4, title: 'Review the ' + plural(b.documents, 'creative'), action: { label: 'Review creatives', to: page('review') }, page: page('review') }
+    return {
+      step: 4,
+      title: 'Review the ' + plural(b.documents, 'creative'),
+      action: { label: 'Review creatives', to: page('review') },
+      page: page('review')
+    }
   }
   if (b.reviewed < b.documents && b.approved < b.expected) {
     const n = b.documents - b.reviewed
     return {
       step: 4,
       title: 'Review ' + plural(n, 'creative') + ' again',
-      why: n === 1 ? 'Its review no longer counts, so it cannot be approved yet.' : 'Their reviews no longer count, so they cannot be approved yet.',
+      why:
+        n === 1
+          ? 'Its review no longer counts, so it cannot be approved yet.'
+          : 'Their reviews no longer count, so they cannot be approved yet.',
       action: { label: 'Review creatives', to: page('review') },
-      page: page('review'),
+      page: page('review')
     }
   }
   if (b.approved < b.expected) {
     return {
       step: 4,
       title: 'Approve the ' + (b.approved === 0 ? '' : 'remaining ') + plural(b.expected - b.approved, 'creative'),
-      why: b.warnings > 0 ? plural(b.warnings, 'creative') + (b.warnings === 1 ? ' has' : ' have') + ' a warning to read first.' : undefined,
+      why:
+        b.warnings > 0
+          ? plural(b.warnings, 'creative') + (b.warnings === 1 ? ' has' : ' have') + ' a warning to read first.'
+          : undefined,
       action: { label: 'Approve creatives', to: page('review') },
-      page: page('review'),
+      page: page('review')
     }
   }
   if (b.exports === 0) {
-    return { step: 5, title: 'Export the ' + plural(b.approved, 'approved creative'), action: { label: 'Export creatives', to: page('export') }, page: page('export') }
+    return {
+      step: 5,
+      title: 'Export the ' + plural(b.approved, 'approved creative'),
+      action: { label: 'Export creatives', to: page('export') },
+      page: page('export')
+    }
   }
   return { step: 5, title: 'Every creative is approved and exported', done: true, page: page('export') }
 }

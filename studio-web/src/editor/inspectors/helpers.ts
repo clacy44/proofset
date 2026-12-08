@@ -11,4 +11,3 @@ export function changer<L extends Layer>(commit: Commit<L>) {
     else commit(patch, { coalesce: typeof run === 'string' ? run : Object.keys(patch).join('+') })
   }
 }
-

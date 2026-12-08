@@ -27,10 +27,13 @@ describe('the change count of the provider keys', () => {
 
 describe('every screen that reads the providers', () => {
   const readers: [string, RegExp][] = [
-    ['../design/useMakerAvailability.ts', /listProviders\(\{ signal \}\), \[keys\]\)[\s\S]*listProviders\(\{ signal \}\)\), \[i\.writer === undefined, keys\]\)/],
+    [
+      '../design/useMakerAvailability.ts',
+      /listProviders\(\{ signal \}\), \[keys\]\)[\s\S]*listProviders\(\{ signal \}\)\), \[i\.writer === undefined, keys\]\)/
+    ],
     ['../pictures/GeneratePanel.tsx', /listProviders\(\{ signal \}\), \[keys\]\)/],
     ['../design/MatrixDesign.tsx', /getCampaignDesign\(campaignId, \{ signal \}\), \[[^\]]*, keys\]\)/],
-    ['../campaign-page/creatives/useCreateProduction.ts', /listProviders\(\{ signal \}\), \[keys\]\)/],
+    ['../campaign-page/creatives/useCreateProduction.ts', /listProviders\(\{ signal \}\), \[keys\]\)/]
   ]
 
   it('has the change count among the dependencies of its read, so a saved or removed key is read at once without a reload', () => {

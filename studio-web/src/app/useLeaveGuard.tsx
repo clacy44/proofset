@@ -40,14 +40,25 @@ const IDLE: Blocker = { state: 'unblocked', reset: undefined, proceed: undefined
  * page would be refused. A change of the query string alone (a sheet opened with ?product=, a ?focus= dropped) is not
  * a move away and is let through, unless ignoreSearch is false.
  */
-export function useLeaveGuard({ dirty, onSave, onDiscard, ignoreSearch = true, message }: LeaveGuardOptions): LeaveGuard {
+export function useLeaveGuard({
+  dirty,
+  onSave,
+  onDiscard,
+  ignoreSearch = true,
+  message
+}: LeaveGuardOptions): LeaveGuard {
   const dirtyRef = useRef(dirty)
   dirtyRef.current = dirty
   const hasRouter = useContext(UNSAFE_DataRouterContext) !== null
   const stop = useCallback(
-    ({ currentLocation, nextLocation }: { currentLocation: { pathname: string; search: string }; nextLocation: { pathname: string; search: string } }) =>
-      shouldStopMove(dirtyRef.current, currentLocation, nextLocation, ignoreSearch),
-    [ignoreSearch],
+    ({
+      currentLocation,
+      nextLocation
+    }: {
+      currentLocation: { pathname: string; search: string }
+      nextLocation: { pathname: string; search: string }
+    }) => shouldStopMove(dirtyRef.current, currentLocation, nextLocation, ignoreSearch),
+    [ignoreSearch]
   )
   // Whether there is a data router above does not change while this screen is mounted, so the hook is called or not for good.
   // eslint-disable-next-line react-hooks/rules-of-hooks

@@ -31,9 +31,26 @@ export function Row({ row, format, campaignId, selected, reason, showLanguage, o
   }, [selected, cell.key])
   return (
     <li>
-      <button ref={ref} type="button" className="rv-row" data-key={cell.key} data-state={row.state} aria-current={selected ? 'true' : undefined} onClick={() => onSelect(cell.key)}>
+      <button
+        ref={ref}
+        type="button"
+        className="rv-row"
+        data-key={cell.key}
+        data-state={row.state}
+        aria-current={selected ? 'true' : undefined}
+        onClick={() => onSelect(cell.key)}
+      >
         <span className="rv-thumb">
-          <img src={renderSrc({ campaignId, productId: cell.productId, formatId: cell.formatId, locale: cell.locale }, 0.25, cell.revision)} alt="" loading="lazy" decoding="async" />
+          <img
+            src={renderSrc(
+              { campaignId, productId: cell.productId, formatId: cell.formatId, locale: cell.locale },
+              0.25,
+              cell.revision
+            )}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
         </span>
         <span className="rv-row-title">
           <b>{format?.name ?? cell.formatId}</b>

@@ -6,7 +6,15 @@
  * It is not kept, logged, stored or put in any phase: the caller drops its own copy through dropText as soon as the save has an
  * answer (a saved key, a refusal or a failure alike), before the check starts.
  */
-import { checkKey, isCheckNotSetUp, isCheckStale, removeKey, saveKey, type KeyCheckView, type ProviderKeyView } from '../api/keys'
+import {
+  checkKey,
+  isCheckNotSetUp,
+  isCheckStale,
+  removeKey,
+  saveKey,
+  type KeyCheckView,
+  type ProviderKeyView
+} from '../api/keys'
 import { isAbortError, isApiError } from '../api/http'
 import { errorText } from '../shared/errors'
 import type { Phase } from './settingsModel'
@@ -46,7 +54,13 @@ const overtaken = (hooks: FlowHooks, e: unknown): boolean => isAbortError(e) || 
 function failed(action: 'save' | 'remove' | 'check', e: unknown): Phase {
   // A 400 on a save is about the key itself: it goes under the field. Every other refusal goes in a notice.
   const reached = isApiError(e) && e.status > 0
-  return { kind: 'failed', action, message: errorText(e), field: action === 'save' && isApiError(e) && e.status === 400, reached }
+  return {
+    kind: 'failed',
+    action,
+    message: errorText(e),
+    field: action === 'save' && isApiError(e) && e.status === 400,
+    reached
+  }
 }
 
 /**

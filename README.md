@@ -361,6 +361,7 @@ From the repository root:
 cd studio-web
 npm ci
 npm run typecheck
+npm run format:check
 npm test
 npm run build
 ```
@@ -371,5 +372,5 @@ npm run build
 - **Server.** Routes run in Ktor's test host with no network: the request guard (`src/test/kotlin/studio/api/RequestGuardTest.kt`), the export folder and ZIP (`src/test/kotlin/studio/export/ExporterTest.kt`), keys and machine paths never reaching an answer or a file (`src/test/kotlin/studio/run/KeyLeakTest.kt`, `src/test/kotlin/studio/run/MachinePathTest.kt`).
 - **Storage.** The S3 store, the first-start level with a bucket and the mirror are tested against an in-memory bucket and a fake client (`src/test/kotlin/pipeline/storage/S3ObjectStoreTest.kt`, `src/test/kotlin/studio/store/BucketSyncTest.kt`, `src/test/kotlin/studio/store/MirrorTest.kt`). No test reads a bucket name from the environment, so none uses a real bucket.
 - **Boundaries and documents.** `src/test/kotlin/pipeline/PipelineBoundaryTest.kt` keeps the engine from naming the server. `src/test/kotlin/studio/docs/StudioDocTest.kt` fails when a file or function named in these documents does not exist, or a link, a section title or a diagram's brackets are wrong. Gradle does not track the documents as inputs of the test, so after editing only a document run it with `cleanTest` (`.\gradlew.bat cleanTest test --tests "*StudioDocTest*"`).
-- **Page.** `npm run typecheck` is the TypeScript check, `npm test` is `vitest run` over the page's models and components, and `npm run build` is the typecheck followed by the production build. The same steps run in CI (`.github/workflows/test.yml`).
+- **Page.** `npm run typecheck` is the TypeScript check, `npm test` is `vitest run` over the page's models and components, and `npm run build` is the typecheck followed by the production build. The same steps run in CI (`.github/workflows/test.yml`). Prettier keeps the page's code in one form (`studio-web/.prettierrc.json`), and CI checks it with `npm run format:check`.
 - **Browser-driven suite.** `npm run drive` drives the built page in a real browser against the development server (`.\gradlew.bat devServerInstall`, `build/dev/bin/dev-server`); `npm run drive:desktop` checks the packaged `Proofset.exe` through its window, by hand. Setup and what each script covers are in `studio-web/dev/README.md`.

@@ -10,7 +10,15 @@ import { creativeStateOfState, type CreativeStateKey } from '../shared/creativeS
 export type ReviewState = 'blocked' | 'warning' | 'notChecked' | 'passed' | 'approved' | 'notReviewed' | 'outOfDate'
 
 /** In the order the summary lists them. */
-export const REVIEW_STATES: readonly ReviewState[] = ['blocked', 'warning', 'notChecked', 'passed', 'approved', 'notReviewed', 'outOfDate']
+export const REVIEW_STATES: readonly ReviewState[] = [
+  'blocked',
+  'warning',
+  'notChecked',
+  'passed',
+  'approved',
+  'notReviewed',
+  'outOfDate'
+]
 
 /** The review state as the one word every screen uses for it ("To fix", "To look at", "Ready", "Approved", "Needs review"). */
 export function stateKeyOf(state: StateOrUnknown): CreativeStateKey | undefined {
@@ -71,12 +79,22 @@ export function staleSentence(reason: StaleReason | undefined): string {
  * which words; an approval that no longer counts is said once, here. (staleSentence is the older wording other screens use.)
  */
 export function needsReviewSentence(reason: StaleReason | undefined, hadApproval: boolean): string {
-  const base = reason === 'creativeChanged' ? 'Changed since the review.' : reason === 'brandKitChanged' ? 'The brand kit changed since the review.' : 'Needs a new review.'
+  const base =
+    reason === 'creativeChanged'
+      ? 'Changed since the review.'
+      : reason === 'brandKitChanged'
+        ? 'The brand kit changed since the review.'
+        : 'Needs a new review.'
   return hadApproval ? base + ' The approval no longer counts.' : base
 }
 
 /** How many reviews are out of date, by the reason the studio gave. */
-export function staleTally(results: readonly Pick<ReviewResult, 'stale' | 'staleReason'>[]): { total: number; creative: number; brandKit: number; other: number } {
+export function staleTally(results: readonly Pick<ReviewResult, 'stale' | 'staleReason'>[]): {
+  total: number
+  creative: number
+  brandKit: number
+  other: number
+} {
   const tally = { total: 0, creative: 0, brandKit: 0, other: 0 }
   for (const r of results) {
     if (!r.stale) continue
@@ -92,7 +110,10 @@ export function staleTally(results: readonly Pick<ReviewResult, 'stale' | 'stale
 export function staleBecause(t: ReturnType<typeof staleTally>): string {
   if (t.brandKit === 0 && t.other === 0) return 'the creative changed'
   if (t.creative === 0 && t.other === 0) return 'the brand kit changed'
-  const parts = [t.creative > 0 ? t.creative + ' because the creative changed' : '', t.brandKit > 0 ? t.brandKit + ' because the brand kit changed' : '']
+  const parts = [
+    t.creative > 0 ? t.creative + ' because the creative changed' : '',
+    t.brandKit > 0 ? t.brandKit + ' because the brand kit changed' : ''
+  ]
   return parts.filter(Boolean).join(', ')
 }
 
@@ -103,7 +124,16 @@ export interface ReviewRow {
 }
 
 /** Most in need of a person first; the matrix's own order (product, format, language) within a state. */
-const ATTENTION: Record<StateOrUnknown, number> = { blocked: 0, warning: 1, notChecked: 2, outOfDate: 3, notReviewed: 4, unknown: 5, passed: 6, approved: 7 }
+const ATTENTION: Record<StateOrUnknown, number> = {
+  blocked: 0,
+  warning: 1,
+  notChecked: 2,
+  outOfDate: 3,
+  notReviewed: 4,
+  unknown: 5,
+  passed: 6,
+  approved: 7
+}
 
 /** The created creatives with their state, in the order the list shows them. */
 export function buildRows(cells: readonly MatrixCell[], lookup: (key: string) => ReviewLookup): ReviewRow[] {
@@ -114,7 +144,9 @@ export function buildRows(cells: readonly MatrixCell[], lookup: (key: string) =>
     if (state) rows.push({ cell, state, result })
   })
   const order = new Map(rows.map((r, i) => [r.cell.key, i]))
-  return rows.sort((a, b) => ATTENTION[a.state] - ATTENTION[b.state] || (order.get(a.cell.key) ?? 0) - (order.get(b.cell.key) ?? 0))
+  return rows.sort(
+    (a, b) => ATTENTION[a.state] - ATTENTION[b.state] || (order.get(a.cell.key) ?? 0) - (order.get(b.cell.key) ?? 0)
+  )
 }
 
 /** The creatives of each state in the five words of the vocabulary; a result still being read is counted apart. */
@@ -143,7 +175,12 @@ export interface ReviewFilter {
 }
 
 export function applyFilter(rows: readonly ReviewRow[], f: ReviewFilter): ReviewRow[] {
-  return rows.filter((r) => (f.state === undefined || stateKeyOf(r.state) === f.state) && (f.productId === undefined || r.cell.productId === f.productId) && (f.locale === undefined || r.cell.locale === f.locale))
+  return rows.filter(
+    (r) =>
+      (f.state === undefined || stateKeyOf(r.state) === f.state) &&
+      (f.productId === undefined || r.cell.productId === f.productId) &&
+      (f.locale === undefined || r.cell.locale === f.locale)
+  )
 }
 
 /** The creative a person approves after this one: the next row, in the order shown, that is Ready or To look at; after the last, the first before this one. Never the row itself. */
@@ -183,7 +220,10 @@ export function approvedBeforeLine(approvalStale: boolean): string | undefined {
 }
 
 /** Counts of the rows that pass the other two filters, so a pill says what choosing it would show. */
-export function countBy<K extends string>(rows: readonly ReviewRow[], key: (r: ReviewRow) => K | undefined): Map<K, number> {
+export function countBy<K extends string>(
+  rows: readonly ReviewRow[],
+  key: (r: ReviewRow) => K | undefined
+): Map<K, number> {
   const out = new Map<K, number>()
   for (const r of rows) {
     const k = key(r)
@@ -194,11 +234,14 @@ export function countBy<K extends string>(rows: readonly ReviewRow[], key: (r: R
 
 /** The creatives "Approve all that passed" would approve: a current review of pass or info, not approved. */
 export function approvable(rows: readonly ReviewRow[]): ReviewRow[] {
-  return rows.filter((r) => r.state === 'passed' && (r.cell.worst === 'pass' || r.cell.worst === 'info') && r.cell.revision !== undefined)
+  return rows.filter(
+    (r) => r.state === 'passed' && (r.cell.worst === 'pass' || r.cell.worst === 'info') && r.cell.revision !== undefined
+  )
 }
 
 /** The creatives that need a review: never reviewed, or changed since their review. "Review again" runs exactly these. */
-export const needsReviewKeys = (rows: readonly ReviewRow[]): string[] => rows.filter((r) => r.state === 'outOfDate' || r.state === 'notReviewed').map((r) => r.cell.key)
+export const needsReviewKeys = (rows: readonly ReviewRow[]): string[] =>
+  rows.filter((r) => r.state === 'outOfDate' || r.state === 'notReviewed').map((r) => r.cell.key)
 
 /** The one review button of the page: which run it starts, its words, and whether it is the page's filled button. */
 export interface ReviewButton {
@@ -213,6 +256,7 @@ export interface ReviewButton {
 /** "Review again (N)" when some, but not all, creatives need a review; otherwise "Review all creatives". */
 export function reviewButton(rows: readonly ReviewRow[]): ReviewButton {
   const keys = needsReviewKeys(rows)
-  if (keys.length > 0 && keys.length < rows.length) return { mode: 'again', label: 'Review again (' + keys.length + ')', primary: true, keys }
+  if (keys.length > 0 && keys.length < rows.length)
+    return { mode: 'again', label: 'Review again (' + keys.length + ')', primary: true, keys }
   return { mode: 'all', label: 'Review all creatives', primary: keys.length > 0, keys: [] }
 }

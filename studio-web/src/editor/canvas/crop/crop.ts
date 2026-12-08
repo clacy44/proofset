@@ -58,7 +58,7 @@ export function cropGeometry(box: Size, image: Size, crop: Crop): CropGeometry {
     width,
     height,
     x: clamp(box.width / 2 - crop.focusX * width, box.width - width, 0),
-    y: clamp(box.height / 2 - crop.focusY * height, box.height - height, 0),
+    y: clamp(box.height / 2 - crop.focusY * height, box.height - height, 0)
   }
 }
 
@@ -70,14 +70,18 @@ export function clampCrop(box: Size, image: Size, crop: Crop): Crop {
   return {
     zoom: round4(zoom),
     focusX: round4(clamp(crop.focusX, lo(box.width / 2, g.width), 1 - lo(box.width / 2, g.width))),
-    focusY: round4(clamp(crop.focusY, lo(box.height / 2, g.height), 1 - lo(box.height / 2, g.height))),
+    focusY: round4(clamp(crop.focusY, lo(box.height / 2, g.height), 1 - lo(box.height / 2, g.height)))
   }
 }
 
 /** Moving the picture by (dx, dy) box pixels moves the focus the other way. */
 export function dragCrop(box: Size, image: Size, start: Crop, dx: number, dy: number): Crop {
   const g = cropGeometry(box, image, start)
-  return clampCrop(box, image, { zoom: start.zoom, focusX: start.focusX - dx / g.width, focusY: start.focusY - dy / g.height })
+  return clampCrop(box, image, {
+    zoom: start.zoom,
+    focusX: start.focusX - dx / g.width,
+    focusY: start.focusY - dy / g.height
+  })
 }
 
 /** A new zoom that keeps the picture point under an anchor (box pixels; the centre when omitted) where it is. */
@@ -91,11 +95,17 @@ export function zoomCrop(box: Size, image: Size, crop: Crop, zoom: number, ancho
   const v = (a.y - before.y) / before.height
   const left = a.x - u * after.width
   const top = a.y - v * after.height
-  return clampCrop(box, image, { zoom: next, focusX: (box.width / 2 - left) / after.width, focusY: (box.height / 2 - top) / after.height })
+  return clampCrop(box, image, {
+    zoom: next,
+    focusX: (box.width / 2 - left) / after.width,
+    focusY: (box.height / 2 - top) / after.height
+  })
 }
 
 export function sameCrop(a: Crop, b: Crop): boolean {
-  return Math.abs(a.focusX - b.focusX) < 1e-6 && Math.abs(a.focusY - b.focusY) < 1e-6 && Math.abs(a.zoom - b.zoom) < 1e-6
+  return (
+    Math.abs(a.focusX - b.focusX) < 1e-6 && Math.abs(a.focusY - b.focusY) < 1e-6 && Math.abs(a.zoom - b.zoom) < 1e-6
+  )
 }
 
 /** A vector in artboard pixels, as it is in the layer's own (rotated) box. */
@@ -107,7 +117,10 @@ export function toBoxVector(dx: number, dy: number, rotation: number): { x: numb
 }
 
 /** A point in artboard pixels, as it is in the layer's box: its top left corner is (0, 0). */
-export function toBoxPoint(box: { x: number; y: number; width: number; height: number; rotation: number }, p: { x: number; y: number }): { x: number; y: number } {
+export function toBoxPoint(
+  box: { x: number; y: number; width: number; height: number; rotation: number },
+  p: { x: number; y: number }
+): { x: number; y: number } {
   const cx = box.x + box.width / 2
   const cy = box.y + box.height / 2
   const v = toBoxVector(p.x - cx, p.y - cy, box.rotation)
@@ -194,7 +207,10 @@ export class CropController {
       return false
     }
     if (layer.fit !== 'cover') {
-      session.setNotice({ tone: 'info', text: 'Crop works on a picture that fills its box. Set Fit to "Fill the box" first.' })
+      session.setNotice({
+        tone: 'info',
+        text: 'Crop works on a picture that fills its box. Set Fit to "Fill the box" first.'
+      })
       return false
     }
     if (layer.locked) {
@@ -215,7 +231,13 @@ export class CropController {
     } catch (e) {
       if (ticket === this.ticket) {
         this.finish('cancel')
-        session.setNotice({ tone: 'error', text: isApiError(e) && e.status === 404 ? 'The picture is not in the library any more, so it cannot be cropped.' : 'The picture could not be opened for cropping.' })
+        session.setNotice({
+          tone: 'error',
+          text:
+            isApiError(e) && e.status === 404
+              ? 'The picture is not in the library any more, so it cannot be cropped.'
+              : 'The picture could not be opened for cropping.'
+        })
       }
       return false
     }
@@ -278,7 +300,13 @@ export class CropController {
   private write(next: Crop, mode: 'drag' | 'immediate' = 'drag'): void {
     const id = this.state.layerId
     if (!id) return
-    this.session.previewChange((d) => patchLayers(d, [id], (l) => (l.type === 'image' && !sameCrop(l.crop, next) ? ({ crop: next } as Partial<Layer>) : null)), mode)
+    this.session.previewChange(
+      (d) =>
+        patchLayers(d, [id], (l) =>
+          l.type === 'image' && !sameCrop(l.crop, next) ? ({ crop: next } as Partial<Layer>) : null
+        ),
+      mode
+    )
   }
 
   /** The zoom of the slider; the picture point at the centre stays there. */
@@ -297,7 +325,11 @@ export class CropController {
   }
 
   /** The wheel: zoom about the pointer when it is over the window. */
-  wheel(e: { clientX: number; clientY: number; deltaY: number; deltaMode: number }, stage: DOMRect, vp: Viewport): void {
+  wheel(
+    e: { clientX: number; clientY: number; deltaY: number; deltaMode: number },
+    stage: DOMRect,
+    vp: Viewport
+  ): void {
     const layer = this.layer()
     if (!layer) return
     const doc = screenToDoc(vp, { x: e.clientX - stage.left, y: e.clientY - stage.top })
@@ -314,7 +346,12 @@ export class CropController {
     if (e.target?.closest('[data-crop-ui]')) return false
     const layer = this.layer()
     if (!layer) return true
-    this.drag = { from: { x: e.x, y: e.y }, start: layer.crop, moved: false, onPicture: !!e.target?.closest('[data-crop-surface]') }
+    this.drag = {
+      from: { x: e.x, y: e.y },
+      start: layer.crop,
+      moved: false,
+      onPicture: !!e.target?.closest('[data-crop-surface]')
+    }
     return true
   }
 

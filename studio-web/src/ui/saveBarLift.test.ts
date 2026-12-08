@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { barLift } from './saveBarLift'
 
 describe('barLift: where the toasts stand above a save bar', () => {
-  it('is the bar\'s height and its 12 px gap when the bar sticks to the foot of the window', () => {
+  it("is the bar's height and its 12 px gap when the bar sticks to the foot of the window", () => {
     expect(barLift(1290, 1222)).toBe(68)
     expect(barLift(900, 832)).toBe(68)
   })

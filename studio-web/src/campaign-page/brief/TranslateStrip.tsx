@@ -7,7 +7,16 @@ import { languageName } from '../../shared/languages'
 import { Button, ConfirmSheet, Icon } from '../../ui'
 import type { Writer } from '../../design/designModel'
 import type { BriefDraft } from './brief'
-import { FIELD_LABELS, markedFields, snapshotOf, translateAvailability, translateRequest, TRANSLATE_WORDS, wordsToReplace, type WrittenField } from './translation'
+import {
+  FIELD_LABELS,
+  markedFields,
+  snapshotOf,
+  translateAvailability,
+  translateRequest,
+  TRANSLATE_WORDS,
+  wordsToReplace,
+  type WrittenField
+} from './translation'
 import './translate.css'
 
 /** What the last call did to a language, as the strip tells it: the sentence with the measured time, the counts the provider sent, and the model. */
@@ -74,13 +83,27 @@ export function TranslateStrip({ draft, locale, writer, last, onWritten, onConfi
   const names = (fields: readonly WrittenField[]) => fields.map((f) => FIELD_LABELS[f]).join(', ')
 
   return (
-    <section className="tr" aria-label={'Write ' + language + ' with Gemini'} data-state={busy ? 'busy' : can.ready ? 'ready' : 'off'}>
+    <section
+      className="tr"
+      aria-label={'Write ' + language + ' with Gemini'}
+      data-state={busy ? 'busy' : can.ready ? 'ready' : 'off'}
+    >
       <div className="tr-row">
         <span className="tr-spark" aria-hidden="true">
           <Icon name="spark" size={16} strokeWidth={2} />
         </span>
-        <p className="tr-lead">Adapted from the English words for the market, in the brand&rsquo;s tone. You edit it like anything you type.</p>
-        <Button variant="secondary" size="sm" icon="spark" loading={busy} disabled={!can.ready} aria-describedby={!can.ready ? why : undefined} onClick={ask}>
+        <p className="tr-lead">
+          Adapted from the English words for the market, in the brand&rsquo;s tone. You edit it like anything you type.
+        </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="spark"
+          loading={busy}
+          disabled={!can.ready}
+          aria-describedby={!can.ready ? why : undefined}
+          onClick={ask}
+        >
           {busy ? TRANSLATE_WORDS.writing : 'Write in ' + language + ' with Gemini'}
         </Button>
       </div>
@@ -122,7 +145,7 @@ export function TranslateStrip({ draft, locale, writer, last, onWritten, onConfi
           onClick: () => {
             setAsking(false)
             void run()
-          },
+          }
         }}
       >
         {'Gemini writes ' + names(replaced).toLowerCase() + ' again, and what is there now is replaced.'}

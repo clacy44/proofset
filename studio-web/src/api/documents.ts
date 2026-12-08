@@ -1,5 +1,12 @@
 /** The studio API: the matrix and the creative documents. */
-import type { BuildDocumentsRequest, BuildDocumentsResponse, DocumentView, Matrix, RebuildDocumentRequest, SaveDocumentRequest } from './types'
+import type {
+  BuildDocumentsRequest,
+  BuildDocumentsResponse,
+  DocumentView,
+  Matrix,
+  RebuildDocumentRequest,
+  SaveDocumentRequest
+} from './types'
 import { type RequestOptions, request, seg, type CreativeRef, docPath } from './http'
 
 export const getMatrix = (campaignId: string, o?: RequestOptions) =>

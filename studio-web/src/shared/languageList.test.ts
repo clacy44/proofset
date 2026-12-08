@@ -7,7 +7,7 @@ import {
   languageOptions,
   likelyLocaleFor,
   regionName,
-  regionOptions,
+  regionOptions
 } from './languageList'
 import { LANGUAGE_TAG_PATTERN } from './languages'
 
@@ -16,7 +16,8 @@ describe('REGION_CODES', () => {
     expect(REGION_CODES).toHaveLength(249)
     expect(new Set(REGION_CODES).size).toBe(REGION_CODES.length)
     for (const code of REGION_CODES) expect(code).toMatch(/^[A-Z]{2}$/)
-    for (const code of ['MX', 'US', 'GB', 'BR', 'JP', 'AX', 'SS', 'XK'].filter((c) => c !== 'XK')) expect(REGION_CODES).toContain(code)
+    for (const code of ['MX', 'US', 'GB', 'BR', 'JP', 'AX', 'SS', 'XK'].filter((c) => c !== 'XK'))
+      expect(REGION_CODES).toContain(code)
     expect(REGION_CODES).not.toContain('XK')
   })
 })
@@ -70,7 +71,8 @@ describe('isRightToLeft', () => {
 
 describe('LANGUAGE_TAGS', () => {
   it('holds the likely locales and the bare languages', () => {
-    for (const tag of ['en', 'en-US', 'es', 'es-MX', 'pt-BR', 'fr-FR', 'ja', 'ja-JP']) expect(LANGUAGE_TAGS).toContain(tag)
+    for (const tag of ['en', 'en-US', 'es', 'es-MX', 'pt-BR', 'fr-FR', 'ja', 'ja-JP'])
+      expect(LANGUAGE_TAGS).toContain(tag)
   })
 
   it('leaves out right-to-left languages', () => {

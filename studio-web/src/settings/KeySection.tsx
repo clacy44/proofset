@@ -26,7 +26,7 @@ import {
   statusBadge,
   statusWord,
   usageLine,
-  type Phase,
+  type Phase
 } from './settingsModel'
 
 export interface KeySectionViewProps {
@@ -54,7 +54,18 @@ function liveTone(view: ProviderKeyView, phase: Phase): 'ok' | 'block' | 'warn' 
  * One provider's part of the dialog, drawn from what the studio reports and where the last request stands. It holds no state of its
  * own, so every state can be drawn from props (the style guide and the tests do).
  */
-export function KeySectionView({ view, phase, replacing, value, onValue, onSave, onCheck, onReplace, onCancelReplace, onRemove }: KeySectionViewProps) {
+export function KeySectionView({
+  view,
+  phase,
+  replacing,
+  value,
+  onValue,
+  onSave,
+  onCheck,
+  onReplace,
+  onCancelReplace,
+  onRemove
+}: KeySectionViewProps) {
   const heading = useId()
   const kind = sectionKind(view)
   const busy = isBusy(phase)
@@ -69,7 +80,12 @@ export function KeySectionView({ view, phase, replacing, value, onValue, onSave,
   const buttons = (
     <div className="key-actions">
       {showField ? (
-        <Button variant="primary" type="submit" loading={phase.kind === 'saving'} disabled={!canSave(value.length > 0, phase)}>
+        <Button
+          variant="primary"
+          type="submit"
+          loading={phase.kind === 'saving'}
+          disabled={!canSave(value.length > 0, phase)}
+        >
           {SETTINGS_WORDS.save}
         </Button>
       ) : null}
@@ -105,7 +121,9 @@ export function KeySectionView({ view, phase, replacing, value, onValue, onSave,
       </div>
       <p className="key-use">{usageLine(view.provider)}</p>
       {kind === 'environment' ? <p className="key-note">{environmentLine(view)}</p> : null}
-      {kind === 'environment' && environmentUnusable(view) ? <p className="key-note key-note-warn">{environmentUnusableLine(view)}</p> : null}
+      {kind === 'environment' && environmentUnusable(view) ? (
+        <p className="key-note key-note-warn">{environmentUnusableLine(view)}</p>
+      ) : null}
       {kind === 'environment' && view.fileAlsoHolds ? <p className="key-note">{fileAlsoLine(view)}</p> : null}
       {kind === 'locked' && view.lockedReason ? <p className="key-note">{view.lockedReason}</p> : null}
       {kind === 'unusable' ? <p className="key-note key-note-warn">{SETTINGS_WORDS.unusable}</p> : null}
@@ -168,7 +186,8 @@ export function KeySection({ view, onView, onRefresh, signal, api = studioKeyApi
   const root = useRef<HTMLDivElement>(null)
   const provider: KeyProvider = view.provider
   const sheet = removeSheet(view)
-  const focusIn = (selector: string) => requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(selector)?.focus())
+  const focusIn = (selector: string) =>
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(selector)?.focus())
   const hooks = () => ({
     ...(signal() ? { signal: signal() } : {}),
     phase: setPhase,
@@ -178,7 +197,7 @@ export function KeySection({ view, onView, onRefresh, signal, api = studioKeyApi
     },
     changed: keysChanged,
     dropText: () => setText(''),
-    refresh: onRefresh,
+    refresh: onRefresh
   })
   /** The hooks of a save: a saved key puts the focus on the section's status line (always drawn; Check is disabled while the check runs); a failed save puts it on the field. */
   const saveHooks = () => ({ ...hooks(), answered: (ok: boolean) => focusIn(ok ? '.key-live' : 'input') })
@@ -214,7 +233,7 @@ export function KeySection({ view, onView, onRefresh, signal, api = studioKeyApi
         danger={{
           label: sheet.confirm,
           busy: phase.kind === 'removing',
-          onClick: () => void removeSavedKey(api, provider, removeHooks()).then(() => setConfirming(false)),
+          onClick: () => void removeSavedKey(api, provider, removeHooks()).then(() => setConfirming(false))
         }}
         busy={phase.kind === 'removing'}
       >

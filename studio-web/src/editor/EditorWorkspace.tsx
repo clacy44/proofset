@@ -46,11 +46,17 @@ const CONTENT_FIELD = '[data-content-field]'
 /** Opens a session and the sprite store for one creative and gives them to the editor; closes them when it is left. */
 export function EditorWorkspace(props: WorkspaceProps) {
   const { creative, view, campaign, brand, fonts, matrix } = props
-  const [core, setCore] = useState<{ session: EditorSession; sprites: SpriteStore; pointer: PointerStatus } | null>(null)
+  const [core, setCore] = useState<{ session: EditorSession; sprites: SpriteStore; pointer: PointerStatus } | null>(
+    null
+  )
 
   useEffect(() => {
     const session = new EditorSession(creative, view)
-    const sprites = new SpriteStore({ campaignId: creative.campaignId, locale: creative.locale, onMetrics: (m) => session.setMetrics(m) })
+    const sprites = new SpriteStore({
+      campaignId: creative.campaignId,
+      locale: creative.locale,
+      onMetrics: (m) => session.setMetrics(m)
+    })
     setCore({ session, sprites, pointer: new PointerStatus() })
     const warn = (e: BeforeUnloadEvent) => {
       if (session.hasUnsaved) {
@@ -71,8 +77,21 @@ export function EditorWorkspace(props: WorkspaceProps) {
 
   const format = useMemo(() => matrix?.formats.find((f) => f.id === creative.formatId), [matrix, creative.formatId])
   const env: EditorEnv | null = useMemo(
-    () => (core ? { ref: creative, session: core.session, sprites: core.sprites, pointer: core.pointer, campaign, brand, fonts, matrix, format } : null),
-    [core, creative, campaign, brand, fonts, matrix, format],
+    () =>
+      core
+        ? {
+            ref: creative,
+            session: core.session,
+            sprites: core.sprites,
+            pointer: core.pointer,
+            campaign,
+            brand,
+            fonts,
+            matrix,
+            format
+          }
+        : null,
+    [core, creative, campaign, brand, fonts, matrix, format]
   )
   if (!env) return null
   return (
@@ -137,7 +156,11 @@ function Workspace() {
   const [keys, setKeys] = useState(false)
   /** The picture generator in add mode: what it opens on, the control that opened it, and a count so each opening starts fresh. */
   const [gen, setGen] = useState<{ purpose: Purpose; opener: HTMLElement | null; opened: number; open: boolean }>()
-  const generate = useCallback((purpose: Purpose, opener: HTMLElement | null) => setGen((g) => ({ purpose, opener, opened: (g?.opened ?? 0) + 1, open: true })), [])
+  const generate = useCallback(
+    (purpose: Purpose, opener: HTMLElement | null) =>
+      setGen((g) => ({ purpose, opener, opened: (g?.opened ?? 0) + 1, open: true })),
+    []
+  )
   const scale = useSettledScale(vpc.vp.zoom, vpc.size.width > 0)
   useSpriteSync(scale)
   const openImage = useCallback(() => setPicking(true), [])
@@ -160,7 +183,7 @@ function Workspace() {
         el.focus()
         if (mode === 'all') el.select()
         else el.setSelectionRange(el.value.length, el.value.length)
-      }),
+      })
     )
   }, [])
 
@@ -180,18 +203,27 @@ function Workspace() {
       if (!l || vpc.size.width === 0) return
       const next = revealViewport(vpc.current(), vpc.size, l)
       if (next !== vpc.current()) vpc.set(next)
-      requestAnimationFrame(() => document.querySelector('.ed-row[data-selected="true"], .ed-row[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }))
+      requestAnimationFrame(() =>
+        document
+          .querySelector('.ed-row[data-selected="true"], .ed-row[aria-selected="true"]')
+          ?.scrollIntoView({ block: 'nearest' })
+      )
     },
-    [session, vpc],
+    [session, vpc]
   )
 
   const place = useCallback(
     (t: Tool, where: PlaceRequest) => {
-      const id = addPreset(session, t === 'text' ? 'text:body' : t === 'rect' ? 'shape:rect' : 'shape:ellipse', where, brand?.tokens)
+      const id = addPreset(
+        session,
+        t === 'text' ? 'text:body' : t === 'rect' ? 'shape:rect' : 'shape:ellipse',
+        where,
+        brand?.tokens
+      )
       setTool('select')
       if (id && t === 'text') focusContent('all')
     },
-    [session, focusContent, brand],
+    [session, focusContent, brand]
   )
 
   const picked = (asset: Asset) => {
@@ -206,7 +238,15 @@ function Workspace() {
       <section className="ed-panel ed-center" aria-label="Canvas">
         <StageHeader />
         <div className="ed-stagewrap">
-          <Stage vpc={vpc} tool={tool} spaceHeld={space} safeArea={safeArea} focusContent={focusContent} onPlace={place} scale={scale ?? 1} />
+          <Stage
+            vpc={vpc}
+            tool={tool}
+            spaceHeld={space}
+            safeArea={safeArea}
+            focusContent={focusContent}
+            onPlace={place}
+            scale={scale ?? 1}
+          />
           <NoticeBanner />
         </div>
         <StageFooter vpc={vpc} safeArea={safeArea} onSafeArea={setSafeArea} />
@@ -223,7 +263,15 @@ function Workspace() {
         onPick={picked}
         onClose={() => setPicking(false)}
       />
-      {gen ? <EditorGenerate key={gen.opened} mode={{ kind: 'add', purpose: gen.purpose }} open={gen.open} opener={gen.opener} onClose={() => setGen((g) => (g ? { ...g, open: false } : g))} /> : null}
+      {gen ? (
+        <EditorGenerate
+          key={gen.opened}
+          mode={{ kind: 'add', purpose: gen.purpose }}
+          open={gen.open}
+          opener={gen.opener}
+          onClose={() => setGen((g) => (g ? { ...g, open: false } : g))}
+        />
+      ) : null}
       <ShortcutsSheet open={keys} onClose={() => setKeys(false)} />
     </div>
   )

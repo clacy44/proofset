@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { affordableScale, centeredViewport, clampZoom, fitViewport, revealViewport, screenToDoc, spriteScale, stepZoom, wheelFactor, zoomAround } from './viewport'
+import {
+  affordableScale,
+  centeredViewport,
+  clampZoom,
+  fitViewport,
+  revealViewport,
+  screenToDoc,
+  spriteScale,
+  stepZoom,
+  wheelFactor,
+  zoomAround
+} from './viewport'
 
 describe('viewport', () => {
   it('fits the artboard with padding and centres it', () => {

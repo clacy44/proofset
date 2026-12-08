@@ -3,16 +3,31 @@ import type { JobEvent } from '../api/types'
 import { foldJob } from './jobView'
 
 /** Sentences of one real production, as the server sent them (layoutRefused, then the warning that follows it). */
-const REFUSED_1 = "Layout 1 was refused: tall picture (Half-page 300x600): product 1 is drawn at 18.9% of the artboard; it needs at least 20%; make the window larger"
-const REFUSED_2 = "Layout 2 was refused: portrait panel 1 (Portrait social 1080x1350): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it"
-const REFUSED_3 = "Layout 3 was refused: Vertical story 1080×1920 (tall, en, campaign copy): copy too close: cta and legal are 6.4 px apart"
+const REFUSED_1 =
+  'Layout 1 was refused: tall picture (Half-page 300x600): product 1 is drawn at 18.9% of the artboard; it needs at least 20%; make the window larger'
+const REFUSED_2 =
+  'Layout 2 was refused: portrait panel 1 (Portrait social 1080x1350): only 50% of it is on the artboard; keep an angular shape inside the artboard or remove it'
+const REFUSED_3 =
+  'Layout 3 was refused: Vertical story 1080×1920 (tall, en, campaign copy): copy too close: cta and legal are 6.4 px apart'
 const ASKING = (n: number) => 'Layout ' + n + ': asking again with the reasons.'
 
 const at = '2026-12-07T06:39:10.000Z'
 const refused = (seq: number, index: number, message: string, final = false): JobEvent => ({
-  seq, at, type: 'layoutRefused', stage: 'ask', message, data: { index, attempt: 1, final, stage: 'picture' },
+  seq,
+  at,
+  type: 'layoutRefused',
+  stage: 'ask',
+  message,
+  data: { index, attempt: 1, final, stage: 'picture' }
 })
-const asking = (seq: number, index: number): JobEvent => ({ seq, at, type: 'warning', stage: 'ask', message: ASKING(index), data: { index } })
+const asking = (seq: number, index: number): JobEvent => ({
+  seq,
+  at,
+  type: 'warning',
+  stage: 'ask',
+  message: ASKING(index),
+  data: { index }
+})
 
 const R1_REASON = REFUSED_1.replace('Layout 1 was refused: ', '')
 
@@ -55,12 +70,19 @@ describe('foldJob: the reason of a refusal under the line that follows it', () =
   })
 
   it('pairs designs by index when their events interleave', () => {
-    const view = foldJob([refused(1, 1, REFUSED_1), refused(2, 2, REFUSED_2), refused(3, 3, REFUSED_3), asking(4, 2), asking(5, 3), asking(6, 1)])
+    const view = foldJob([
+      refused(1, 1, REFUSED_1),
+      refused(2, 2, REFUSED_2),
+      refused(3, 3, REFUSED_3),
+      asking(4, 2),
+      asking(5, 3),
+      asking(6, 1)
+    ])
     expect(view.warnings.map((w) => w.message)).toEqual([ASKING(2), ASKING(3), ASKING(1)])
     expect(view.warnings.map((w) => w.detail)).toEqual([
       REFUSED_2.replace('Layout 2 was refused: ', ''),
       REFUSED_3.replace('Layout 3 was refused: ', ''),
-      R1_REASON,
+      R1_REASON
     ])
   })
 
@@ -73,7 +95,14 @@ describe('foldJob: the reason of a refusal under the line that follows it', () =
   })
 
   it('does not attach a refusal to an indexed warning of another stage', () => {
-    const other: JobEvent = { seq: 2, at, type: 'warning', stage: 'generate', message: 'Picture 1 of 3 was not made: x', data: { index: 1 } }
+    const other: JobEvent = {
+      seq: 2,
+      at,
+      type: 'warning',
+      stage: 'generate',
+      message: 'Picture 1 of 3 was not made: x',
+      data: { index: 1 }
+    }
     const view = foldJob([refused(1, 1, REFUSED_1), other, asking(3, 1)])
     expect(view.warnings).toHaveLength(2)
     expect(view.warnings[0].detail).toBeUndefined()

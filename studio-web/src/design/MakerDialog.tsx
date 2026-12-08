@@ -3,7 +3,21 @@ import { Button, cx } from '../ui'
 import { LAYOUT_WORDS } from './layoutModel'
 
 /** The dialog the maker lives in (the editor's and the matrix's): its own title and Close, the maker inside without a frame of its own. */
-export function MakerDialog({ open, titleId, returnTo, onClose, className, children }: { open: boolean; titleId: string; /** The id of the button that opens it: the focus goes back there once it is closed. */ returnTo: string; onClose: () => void; /** Added to the dialog's box: the matrix says where it is. */ className?: string; children: ReactNode }) {
+export function MakerDialog({
+  open,
+  titleId,
+  returnTo,
+  onClose,
+  className,
+  children
+}: {
+  open: boolean
+  titleId: string
+  /** The id of the button that opens it: the focus goes back there once it is closed. */ returnTo: string
+  onClose: () => void
+  /** Added to the dialog's box: the matrix says where it is. */ className?: string
+  children: ReactNode
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   /** What had the focus when the dialog opened (Redesign, Revise or the review link): the focus goes back to it. */
   const opener = useRef<HTMLElement | null>(null)

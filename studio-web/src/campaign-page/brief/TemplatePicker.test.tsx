@@ -3,13 +3,35 @@ import { describe, expect, it } from 'vitest'
 import type { TemplateInfo } from '../../api/types'
 import { TemplatePicker } from './TemplatePicker'
 
-const built = (id: string, name: string): TemplateInfo => ({ id, name, description: 'A built-in layout.', categories: [], source: 'builtIn' })
-const made: TemplateInfo = { id: 'made-v8co4768', name: 'Split Window', description: 'A picture window on one side.', categories: [], source: 'made' }
+const built = (id: string, name: string): TemplateInfo => ({
+  id,
+  name,
+  description: 'A built-in layout.',
+  categories: [],
+  source: 'builtIn'
+})
+const made: TemplateInfo = {
+  id: 'made-v8co4768',
+  name: 'Split Window',
+  description: 'A picture window on one side.',
+  categories: [],
+  source: 'made'
+}
 const list = [built('diagonal', 'Diagonal'), built('orbit', 'Orbit'), made]
-const html = (props: Partial<Parameters<typeof TemplatePicker>[0]> = {}) => renderToStaticMarkup(<TemplatePicker templates={list} value="diagonal" brand={undefined} onChange={() => undefined} {...props} />)
+const html = (props: Partial<Parameters<typeof TemplatePicker>[0]> = {}) =>
+  renderToStaticMarkup(
+    <TemplatePicker templates={list} value="diagonal" brand={undefined} onChange={() => undefined} {...props} />
+  )
 
 const gemini: TemplateInfo = { ...made, id: 'made-gem12345', name: 'Wide Door', provider: 'gemini' }
-const tile = (over: Partial<NonNullable<Parameters<typeof TemplatePicker>[0]['newTile']>> = {}) => ({ label: 'Design now', disabled: false, open: false, controls: 'maker', onPress: () => undefined, ...over })
+const tile = (over: Partial<NonNullable<Parameters<typeof TemplatePicker>[0]['newTile']>> = {}) => ({
+  label: 'Design now',
+  disabled: false,
+  open: false,
+  controls: 'maker',
+  onPress: () => undefined,
+  ...over
+})
 
 describe('the design picker', () => {
   it('draws a made design with the picture the studio drew, and a spark', () => {
@@ -20,9 +42,12 @@ describe('the design picker', () => {
     expect(card.slice(0, card.indexOf('</button>'))).not.toContain('<svg viewBox="0 0 120 80"')
   })
 
-  it('draws a standard design with the studio\'s own picture of it on this campaign, and no spark, when the page has an address for one', () => {
+  it("draws a standard design with the studio's own picture of it on this campaign, and no spark, when the page has an address for one", () => {
     const out = html({ previewFor: (id) => '/api/campaigns/c/preview.png?templateId=' + id })
-    const card = out.slice(out.indexOf('data-template="diagonal"'), out.indexOf('</button>', out.indexOf('data-template="diagonal"')))
+    const card = out.slice(
+      out.indexOf('data-template="diagonal"'),
+      out.indexOf('</button>', out.indexOf('data-template="diagonal"'))
+    )
     expect(card).toContain('<img src="/api/campaigns/c/preview.png?templateId=diagonal"')
     expect(card).not.toContain('bf-tpl-spark')
     expect(card).not.toContain('<svg')
@@ -39,19 +64,32 @@ describe('the design picker', () => {
 
   it('never draws a stand-in for a made design: with no picture it says so', () => {
     const out = html()
-    const card = out.slice(out.indexOf('data-template="made-v8co4768"'), out.indexOf('</button>', out.indexOf('data-template="made-v8co4768"')))
+    const card = out.slice(
+      out.indexOf('data-template="made-v8co4768"'),
+      out.indexOf('</button>', out.indexOf('data-template="made-v8co4768"'))
+    )
     expect(card).toContain('No preview')
     expect(card).not.toContain('<img')
     expect(card).not.toContain('viewBox="0 0 120 80"')
   })
 
-  it('does not show a made design\'s identifier', () => {
+  it("does not show a made design's identifier", () => {
     const visible = html({ previewFor: () => undefined }).replace(/ (data-template|id|src)="[^"]*"/g, '')
     expect(visible).not.toContain('made-v8co4768')
   })
 
-  it('ends with the tile that asks for designs, named by its label, disabled with its reason and the studio\'s own sentence', () => {
-    const out = html({ newTile: { label: 'Design now', disabled: true, note: 'Needs a Gemini key', tip: 'Not available: set GEMINI_API_KEY in the .env file and restart the studio.', open: false, controls: 'x', onPress: () => undefined } })
+  it("ends with the tile that asks for designs, named by its label, disabled with its reason and the studio's own sentence", () => {
+    const out = html({
+      newTile: {
+        label: 'Design now',
+        disabled: true,
+        note: 'Needs a Gemini key',
+        tip: 'Not available: set GEMINI_API_KEY in the .env file and restart the studio.',
+        open: false,
+        controls: 'x',
+        onPress: () => undefined
+      }
+    })
     expect(out.indexOf('bf-new')).toBeGreaterThan(out.indexOf('role="radiogroup"'))
     expect(out).toContain('disabled=""')
     expect(out).toContain('<b>Design now</b>')
@@ -69,7 +107,7 @@ describe('the design picker', () => {
     expect(out).toContain('aria-controls="maker"')
   })
 
-  it('gives a made design\'s card a menu with Revise and Remove, and the standard designs none', () => {
+  it("gives a made design's card a menu with Revise and Remove, and the standard designs none", () => {
     const out = html({ madeActions: { onRevise: () => undefined, onRemove: () => undefined } })
     expect(out.match(/More for /g)).toHaveLength(1)
     expect(out).toContain('More for Split Window')
@@ -122,7 +160,9 @@ describe('the design picker', () => {
     expect(out).not.toContain('data-template="diagonal"')
     expect(out).not.toContain('bf-tpl-cap')
     expect(html({ showStandard: false, templates: [built('diagonal', 'Diagonal')] })).not.toContain('radiogroup')
-    expect(html({ showStandard: false, templates: [built('diagonal', 'Diagonal')], newTile: tile() })).toContain('bf-new')
+    expect(html({ showStandard: false, templates: [built('diagonal', 'Diagonal')], newTile: tile() })).toContain(
+      'bf-new'
+    )
   })
 
   it('checks nothing when the value is blank (the model designs), and marks the standard cells so they can be told apart', () => {
@@ -148,18 +188,28 @@ describe('the design picker', () => {
     expect(out).toContain('aria-label="Imported" title="Imported"')
   })
 
-  it('does not read the standard designs\' drawings out: the card is named by its own name', () => {
+  it("does not read the standard designs' drawings out: the card is named by its own name", () => {
     const out = html()
     expect(out).not.toContain('role="img" aria-label="diagonal')
     expect(out.match(/<svg viewBox="0 0 120 80"[^>]*aria-hidden="true"/g)).toHaveLength(2)
     expect(out).not.toContain(' layout"')
   })
-
 })
 
 describe('twelve standard designs', () => {
   const twelve = [
-    'diagonal', 'orbit', 'arch', 'fullbleed', 'quiet-arcs', 'swiss-grid', 'poster-type', 'gallery-mat', 'mid-band', 'quarter-disc', 'ticket-stub', 'bottom-shelf',
+    'diagonal',
+    'orbit',
+    'arch',
+    'fullbleed',
+    'quiet-arcs',
+    'swiss-grid',
+    'poster-type',
+    'gallery-mat',
+    'mid-band',
+    'quarter-disc',
+    'ticket-stub',
+    'bottom-shelf'
   ].map((id) => built(id, id))
   const cards = (out: string) => [...out.matchAll(/data-template="([^"]+)"/g)].map((m) => m[1])
 
@@ -172,7 +222,12 @@ describe('twelve standard designs', () => {
   })
 
   it('keeps the made designs first and all of them, whatever the fold hides', () => {
-    const many = [made, { ...made, id: 'made-two22222', name: 'Two' }, { ...made, id: 'made-three333', name: 'Three' }, ...twelve]
+    const many = [
+      made,
+      { ...made, id: 'made-two22222', name: 'Two' },
+      { ...made, id: 'made-three333', name: 'Three' },
+      ...twelve
+    ]
     const out = html({ templates: many, value: 'diagonal' })
     expect(cards(out).slice(0, 3)).toEqual(['made-v8co4768', 'made-two22222', 'made-three333'])
     expect(cards(out)).toHaveLength(3 + 6)

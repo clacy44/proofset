@@ -25,9 +25,20 @@ export interface DialogPanelProps {
 }
 
 /** The sheet's actions for a confirmation: cancel is the safe one; confirm is the danger action when danger is set, otherwise the primary one. */
-function actionsOf({ confirmLabel, cancelLabel = 'Cancel', danger, busy, onConfirm, onCancel }: Pick<DialogPanelProps, 'confirmLabel' | 'cancelLabel' | 'danger' | 'busy' | 'onConfirm' | 'onCancel'>) {
+function actionsOf({
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  danger,
+  busy,
+  onConfirm,
+  onCancel
+}: Pick<DialogPanelProps, 'confirmLabel' | 'cancelLabel' | 'danger' | 'busy' | 'onConfirm' | 'onCancel'>) {
   const confirm = { label: confirmLabel, onClick: onConfirm, busy }
-  return { safe: { label: cancelLabel, onClick: onCancel }, danger: danger ? confirm : undefined, primary: danger ? undefined : confirm }
+  return {
+    safe: { label: cancelLabel, onClick: onCancel },
+    danger: danger ? confirm : undefined,
+    primary: danger ? undefined : confirm
+  }
 }
 
 /**

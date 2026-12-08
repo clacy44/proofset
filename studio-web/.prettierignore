@@ -1,0 +1,11 @@
+dist
+node_modules
+package-lock.json
+dev/.logs
+dev/.shots
+*.tsbuildinfo
+# read as text by src/shared/keysVersion.test.ts, which matches their exact line breaks
+src/design/useMakerAvailability.ts
+src/pictures/GeneratePanel.tsx
+src/design/MatrixDesign.tsx
+src/campaign-page/creatives/useCreateProduction.ts

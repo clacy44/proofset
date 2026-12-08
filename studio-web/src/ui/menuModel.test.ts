@@ -3,7 +3,12 @@ import { arrangeItems, nextItem, placeMenu, TYPEAHEAD_MS, typeaheadBuffer, typea
 
 describe('arranging items', () => {
   it('puts destructive items last, whatever order they came in', () => {
-    const items = [{ label: 'Delete', tone: 'danger' as const }, { label: 'Rename' }, { label: 'Remove picture', tone: 'danger' as const }, { label: 'Download' }]
+    const items = [
+      { label: 'Delete', tone: 'danger' as const },
+      { label: 'Rename' },
+      { label: 'Remove picture', tone: 'danger' as const },
+      { label: 'Download' }
+    ]
     const a = arrangeItems(items)
     expect(a.main.map((i) => i.label)).toEqual(['Rename', 'Download'])
     expect(a.danger.map((i) => i.label)).toEqual(['Delete', 'Remove picture'])
@@ -39,17 +44,23 @@ describe('where the separators go', () => {
     expect(rules([{ label: 'a' }, { label: 'New', separatorBefore: true }, { label: 'b' }])).toEqual([1])
   })
 
-  it('draws one rule, not two, where the request meets the destructive group\'s own', () => {
+  it("draws one rule, not two, where the request meets the destructive group's own", () => {
     const items = [{ label: 'a' }, { label: 'Delete', tone: 'danger' as const, separatorBefore: true }]
     expect(rules(items)).toEqual([1])
   })
 
   it('counts places in the order shown, not the order given', () => {
-    expect(rules([{ label: 'Delete', tone: 'danger' }, { label: 'a' }, { label: 'New', separatorBefore: true }])).toEqual([1, 2])
+    expect(
+      rules([{ label: 'Delete', tone: 'danger' }, { label: 'a' }, { label: 'New', separatorBefore: true }])
+    ).toEqual([1, 2])
   })
 
   it('does not change what the keys move through: the rules are not items', () => {
-    const a = arrangeItems([{ label: 'a' }, { label: 'New', separatorBefore: true }, { label: 'Delete', tone: 'danger' }])
+    const a = arrangeItems([
+      { label: 'a' },
+      { label: 'New', separatorBefore: true },
+      { label: 'Delete', tone: 'danger' }
+    ])
     expect(a.all.map((i) => i.label)).toEqual(['a', 'New', 'Delete'])
     expect([...a.rules]).toEqual([1, 2])
     expect(nextItem(a.all.length, 0, 'ArrowDown')).toBe(1)
@@ -115,32 +126,56 @@ describe('placing the menu', () => {
   const menu = { width: 220, height: 160 }
 
   it('lines up its right edge with the button, under it', () => {
-    expect(placeMenu({ left: 500, top: 100, width: 36, height: 36 }, menu, view, 'end')).toEqual({ left: 316, top: 142 })
+    expect(placeMenu({ left: 500, top: 100, width: 36, height: 36 }, menu, view, 'end')).toEqual({
+      left: 316,
+      top: 142
+    })
   })
 
   it('lines up its left edge with the button for align start', () => {
-    expect(placeMenu({ left: 100, top: 100, width: 36, height: 36 }, menu, view, 'start')).toEqual({ left: 100, top: 142 })
+    expect(placeMenu({ left: 100, top: 100, width: 36, height: 36 }, menu, view, 'start')).toEqual({
+      left: 100,
+      top: 142
+    })
   })
 
   it('goes above the button when there is no room below', () => {
-    expect(placeMenu({ left: 500, top: 540, width: 36, height: 36 }, menu, view, 'end')).toEqual({ left: 316, top: 374 })
+    expect(placeMenu({ left: 500, top: 540, width: 36, height: 36 }, menu, view, 'end')).toEqual({
+      left: 316,
+      top: 374
+    })
   })
 
   it('stays below when there is no room above either', () => {
-    expect(placeMenu({ left: 500, top: 20, width: 36, height: 36 }, { width: 220, height: 590 }, view, 'end').top).toBe(62)
+    expect(placeMenu({ left: 500, top: 20, width: 36, height: 36 }, { width: 220, height: 590 }, view, 'end').top).toBe(
+      62
+    )
   })
 
   it('gets a maxHeight when it fits on neither side, on the side with more room, so its own list can scroll', () => {
     // the window is 600 high; the menu is 590 high: below the button at 20 there are 530 px, above 6
-    expect(placeMenu({ left: 500, top: 20, width: 36, height: 36 }, { width: 220, height: 590 }, view, 'end')).toEqual({ left: 316, top: 62, maxHeight: 530 })
+    expect(placeMenu({ left: 500, top: 20, width: 36, height: 36 }, { width: 220, height: 590 }, view, 'end')).toEqual({
+      left: 316,
+      top: 62,
+      maxHeight: 530
+    })
     // a button near the foot: 20 px below it, 420 above it
-    expect(placeMenu({ left: 500, top: 440, width: 36, height: 36 }, { width: 220, height: 590 }, view, 'end')).toEqual({ left: 316, top: 8, maxHeight: 426 })
+    expect(placeMenu({ left: 500, top: 440, width: 36, height: 36 }, { width: 220, height: 590 }, view, 'end')).toEqual(
+      { left: 316, top: 8, maxHeight: 426 }
+    )
     // a menu that fits has no maxHeight
     expect(placeMenu({ left: 500, top: 100, width: 36, height: 36 }, menu, view, 'end').maxHeight).toBeUndefined()
   })
 
   it('never makes a menu shorter than a few rows, whatever the window', () => {
-    expect(placeMenu({ left: 10, top: 20, width: 36, height: 36 }, { width: 220, height: 400 }, { width: 800, height: 100 }, 'end').maxHeight).toBe(96)
+    expect(
+      placeMenu(
+        { left: 10, top: 20, width: 36, height: 36 },
+        { width: 220, height: 400 },
+        { width: 800, height: 100 },
+        'end'
+      ).maxHeight
+    ).toBe(96)
   })
 
   it('stays inside the window at both sides', () => {

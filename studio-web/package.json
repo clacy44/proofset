@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "drive": "node dev/drive-all.mjs",
     "drive:found": "node dev/drive-found.mjs",
     "drive:desktop": "node dev/drive-desktop.mjs"
@@ -30,6 +32,7 @@
     "@types/react-dom": "19.2.7",
     "@vitejs/plugin-react": "5.2.0",
     "playwright": "1.65.2",
+    "prettier": "3.10.2",
     "typescript": "5.9.3",
     "vite": "7.3.8",
     "vitest": "4.1.12"

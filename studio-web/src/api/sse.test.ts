@@ -17,16 +17,16 @@ function stream(chunks: string[], opts: { hold?: boolean; signal?: AbortSignal }
         for (const c of chunks) controller.enqueue(enc.encode(c))
         if (!opts.hold) controller.close()
         else opts.signal?.addEventListener('abort', () => controller.error(new DOMException('aborted', 'AbortError')))
-      },
+      }
     }),
-    { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
+    { status: 200, headers: { 'Content-Type': 'text/event-stream' } }
   )
 }
 
 function failure(status: number, code = 'internal'): Response {
   return new Response(JSON.stringify({ error: { code, message: 'No.' } }), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' }
   })
 }
 
@@ -42,10 +42,19 @@ type Harness = {
 }
 
 /** Runs subscribeJob against a scripted sequence of answers; resolves when it ends or gives up. */
-function harness(script: (call: number, signal: AbortSignal | undefined) => Response | Promise<Response>, extra: SubscribeOptions = {}): Harness {
+function harness(
+  script: (call: number, signal: AbortSignal | undefined) => Response | Promise<Response>,
+  extra: SubscribeOptions = {}
+): Harness {
   const h: Harness = {
-    events: [], states: [], delays: [], requests: [], ended: 0, errors: [],
-    done: Promise.resolve(), options: {},
+    events: [],
+    states: [],
+    delays: [],
+    requests: [],
+    ended: 0,
+    errors: [],
+    done: Promise.resolve(),
+    options: {}
   }
   let call = 0
   let resolve!: () => void
@@ -68,7 +77,7 @@ function harness(script: (call: number, signal: AbortSignal | undefined) => Resp
       h.errors.push({ status: e.status, code: e.code })
       resolve()
     },
-    ...extra,
+    ...extra
   }
   return h
 }
@@ -134,10 +143,11 @@ describe('subscribeJob', () => {
   })
 
   it('reconnects after the stream drops and resumes from the last event id', async () => {
-    const h = harness((call) =>
-      call === 0
-        ? stream([frame(1), frame(2)]) // closes with no "end"
-        : stream([frame(2), frame(3), 'event: end\ndata: {}\n\n']), // a replay that overlaps
+    const h = harness(
+      (call) =>
+        call === 0
+          ? stream([frame(1), frame(2)]) // closes with no "end"
+          : stream([frame(2), frame(3), 'event: end\ndata: {}\n\n']) // a replay that overlaps
     )
     subscribeJob('job_abcdefghijkl', (e) => h.events.push(e), h.options)
     await h.done
@@ -150,7 +160,7 @@ describe('subscribeJob', () => {
   it('reassembles an event split across the reconnect boundary only from complete frames', async () => {
     const whole = frame(5)
     const h = harness((call) =>
-      call === 0 ? stream([frame(4), whole.slice(0, 20)]) : stream([frame(5), 'event: end\ndata: {}\n\n']),
+      call === 0 ? stream([frame(4), whole.slice(0, 20)]) : stream([frame(5), 'event: end\ndata: {}\n\n'])
     )
     subscribeJob('job_abcdefghijkl', (e) => h.events.push(e), h.options)
     await h.done
@@ -177,7 +187,7 @@ describe('subscribeJob', () => {
 
   it('recovers from a failure and resumes', async () => {
     const h = harness((call) =>
-      call === 0 ? stream([frame(1)]) : call === 1 ? failure(502) : stream([frame(2), 'event: end\ndata: {}\n\n']),
+      call === 0 ? stream([frame(1)]) : call === 1 ? failure(502) : stream([frame(2), 'event: end\ndata: {}\n\n'])
     )
     subscribeJob('job_abcdefghijkl', (e) => h.events.push(e), h.options)
     await h.done
@@ -208,7 +218,7 @@ describe('subscribeJob', () => {
 
   it('honours the retry: value the server sent', async () => {
     const h = harness((call) =>
-      call === 0 ? stream(['retry: 2500\n\n', frame(1)]) : stream(['event: end\ndata: {}\n\n']),
+      call === 0 ? stream(['retry: 2500\n\n', frame(1)]) : stream(['event: end\ndata: {}\n\n'])
     )
     subscribeJob('job_abcdefghijkl', (e) => h.events.push(e), h.options)
     await h.done
@@ -226,7 +236,7 @@ describe('subscribeJob', () => {
   it('drops a message that is not a job event and says so', async () => {
     const bad: string[] = []
     const h = harness(() => stream(['event: stageStarted\ndata: not json\n\n', frame(1), 'event: end\ndata: {}\n\n']), {
-      onMalformed: (d) => bad.push(d),
+      onMalformed: (d) => bad.push(d)
     })
     subscribeJob('job_abcdefghijkl', (e) => h.events.push(e), h.options)
     await h.done

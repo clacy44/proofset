@@ -13,7 +13,11 @@ import type { InspectorProps } from './types'
 /** A fit range for a text that has none: the current size is the largest, half of it the smallest. */
 function startFit(l: TextLayer, lines: number) {
   const max = Math.round(l.fontSize * 100) / 100
-  return { minSize: Math.max(6, Math.round(l.fontSize * 0.5)), maxSize: max, maxLines: l.maxLines ?? Math.max(1, lines || 3) }
+  return {
+    minSize: Math.max(6, Math.round(l.fontSize * 0.5)),
+    maxSize: max,
+    maxLines: l.maxLines ?? Math.max(1, lines || 3)
+  }
 }
 
 /** The text of a text layer and how it is set: font, size and fit, spacing, alignment, case, colour, effects. */
@@ -44,11 +48,22 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
         <Toggle
           label="Fit to box"
           checked={Boolean(fit)}
-          onChange={(on) => set(on ? { fit: startFit(layer, metrics?.text?.lines ?? 0) } : { fit: undefined, maxLines: fit?.maxLines })}
+          onChange={(on) =>
+            set(on ? { fit: startFit(layer, metrics?.text?.lines ?? 0) } : { fit: undefined, maxLines: fit?.maxLines })
+          }
         />
         {fit ? (
           <div className="ed-grid2">
-            <NumberInput caption="Smallest" label="Smallest size" unit="px" min={4} max={fit.maxSize} digits={0} value={fit.minSize} onChange={(v, co) => set({ fit: { ...fit, minSize: v } }, co && 'fit-min')} />
+            <NumberInput
+              caption="Smallest"
+              label="Smallest size"
+              unit="px"
+              min={4}
+              max={fit.maxSize}
+              digits={0}
+              value={fit.minSize}
+              onChange={(v, co) => set({ fit: { ...fit, minSize: v } }, co && 'fit-min')}
+            />
             <NumberInput
               caption="Largest"
               label="Largest size"
@@ -62,15 +77,40 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
           </div>
         ) : (
           <Row label="Size">
-            <NumberInput label="Font size" unit="px" min={4} max={600} digits={0} value={layer.fontSize} onChange={(v, co) => set({ fontSize: v }, co && 'fontSize')} />
+            <NumberInput
+              label="Font size"
+              unit="px"
+              min={4}
+              max={600}
+              digits={0}
+              value={layer.fontSize}
+              onChange={(v, co) => set({ fontSize: v }, co && 'fontSize')}
+            />
           </Row>
         )}
         <div className="ed-grid2">
           <Row label="Line height">
-            <NumberInput label="Line height" min={0.6} max={3} step={0.05} digits={2} value={layer.lineHeight} onChange={(v, co) => set({ lineHeight: v }, co && 'lineHeight')} />
+            <NumberInput
+              label="Line height"
+              min={0.6}
+              max={3}
+              step={0.05}
+              digits={2}
+              value={layer.lineHeight}
+              onChange={(v, co) => set({ lineHeight: v }, co && 'lineHeight')}
+            />
           </Row>
           <Row label="Letter spacing">
-            <NumberInput label="Letter spacing" unit="em" min={-0.1} max={0.5} step={0.01} digits={2} value={layer.letterSpacing} onChange={(v, co) => set({ letterSpacing: v }, co && 'letterSpacing')} />
+            <NumberInput
+              label="Letter spacing"
+              unit="em"
+              min={-0.1}
+              max={0.5}
+              step={0.01}
+              digits={2}
+              value={layer.letterSpacing}
+              onChange={(v, co) => set({ letterSpacing: v }, co && 'letterSpacing')}
+            />
           </Row>
         </div>
         <Row label="Max lines" hint={fit ? undefined : '0 means no limit'}>
@@ -80,7 +120,12 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
             max={30}
             digits={0}
             value={fit ? fit.maxLines : (layer.maxLines ?? 0)}
-            onChange={(v, co) => set(fit ? { fit: { ...fit, maxLines: Math.round(v) } } : { maxLines: v >= 1 ? Math.round(v) : undefined }, co && 'maxLines')}
+            onChange={(v, co) =>
+              set(
+                fit ? { fit: { ...fit, maxLines: Math.round(v) } } : { maxLines: v >= 1 ? Math.round(v) : undefined },
+                co && 'maxLines'
+              )
+            }
           />
         </Row>
       </Section>
@@ -92,7 +137,7 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
           options={[
             { value: 'left', label: 'Left' },
             { value: 'center', label: 'Centre' },
-            { value: 'right', label: 'Right' },
+            { value: 'right', label: 'Right' }
           ]}
         />
         <Segmented
@@ -102,13 +147,22 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
           options={[
             { value: 'top', label: 'Top' },
             { value: 'middle', label: 'Middle' },
-            { value: 'bottom', label: 'Bottom' },
+            { value: 'bottom', label: 'Bottom' }
           ]}
         />
-        <Toggle label="Capital letters" checked={layer.transform === 'uppercase'} onChange={(on) => set({ transform: on ? 'uppercase' : 'none' })} />
+        <Toggle
+          label="Capital letters"
+          checked={layer.transform === 'uppercase'}
+          onChange={(on) => set({ transform: on ? 'uppercase' : 'none' })}
+        />
       </Section>
       <Section title="Colour">
-        <ColorField label="Text colour" hideLabel value={layer.color} onChange={(color, co) => set({ color }, co && 'color')} />
+        <ColorField
+          label="Text colour"
+          hideLabel
+          value={layer.color}
+          onChange={(color, co) => set({ color }, co && 'color')}
+        />
         <Row label="Accent line" hint="Follows the line breaks of each size; a text on one line shows in one colour.">
           <Segmented
             label="Accent line"
@@ -117,7 +171,7 @@ export function TextInspector({ layer, commit }: InspectorProps<TextLayer>) {
             options={[
               { value: 'none', label: 'None' },
               { value: 'first', label: 'First line' },
-              { value: 'last', label: 'Last line' },
+              { value: 'last', label: 'Last line' }
             ]}
           />
         </Row>

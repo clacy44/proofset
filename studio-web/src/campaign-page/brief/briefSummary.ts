@@ -19,7 +19,8 @@ export function languagesWords(locales: readonly string[]): string {
 }
 
 /** A market in a few words: "Mexico \u00b7 Spanish". */
-export const marketWords = (region: string, locales: readonly string[]): string => region + ' \u00b7 ' + languagesWords(locales)
+export const marketWords = (region: string, locales: readonly string[]): string =>
+  region + ' \u00b7 ' + languagesWords(locales)
 
 /** A language of the copy, with its state: "Spanish (Mexico) \u00b7 not made" (the last two words kept together) until it has a headline. The base language is always made. */
 export function copyLanguageLabel(locale: string, headline: string): string {
@@ -42,11 +43,15 @@ export interface SummaryContext {
 export function partSummary(part: PartKey, d: BriefDraft, ctx: SummaryContext): PartSummary {
   switch (part) {
     case 'campaign':
-      return d.region.trim() === '' ? { text: 'No market yet', empty: true } : { text: marketWords(d.region.trim(), formLocales(d)), empty: false }
+      return d.region.trim() === ''
+        ? { text: 'No market yet', empty: true }
+        : { text: marketWords(d.region.trim(), formLocales(d)), empty: false }
     case 'brand':
       return ctx.brandName ? { text: ctx.brandName, empty: false } : { text: 'Choose one', empty: true }
     case 'products':
-      return d.products.length === 0 ? { text: 'None yet', empty: true } : { text: plural(d.products.length, 'product'), empty: false }
+      return d.products.length === 0
+        ? { text: 'None yet', empty: true }
+        : { text: plural(d.products.length, 'product'), empty: false }
     case 'copy': {
       const headline = d.message.trim()
       return headline ? { text: headline, empty: false } : { text: 'No headline yet', empty: true }

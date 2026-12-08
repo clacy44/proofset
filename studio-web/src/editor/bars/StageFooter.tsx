@@ -11,21 +11,53 @@ function PointerReadout() {
 }
 
 /** Under the stage: zoom, the safe-area guides, and the size of the artboard (the format and the language are in the bars above it). */
-export function StageFooter({ vpc, safeArea, onSafeArea }: { vpc: ViewportController; safeArea: boolean; onSafeArea: (on: boolean) => void }) {
+export function StageFooter({
+  vpc,
+  safeArea,
+  onSafeArea
+}: {
+  vpc: ViewportController
+  safeArea: boolean
+  onSafeArea: (on: boolean) => void
+}) {
   const art = useSessionState((s) => s.doc.artboard)
   return (
     <div className="ed-stagefoot">
       <div className="ed-zoom" role="group" aria-label="Zoom">
-        <button type="button" className="ed-icon-btn" aria-label="Zoom out" title="Zoom out (Ctrl+minus)" onClick={() => vpc.zoomStep(-1)}>
+        <button
+          type="button"
+          className="ed-icon-btn"
+          aria-label="Zoom out"
+          title="Zoom out (Ctrl+minus)"
+          onClick={() => vpc.zoomStep(-1)}
+        >
           <EditorIcon name="zoomOut" />
         </button>
-        <button type="button" className="ed-zoom-pct mono" aria-label="Zoom to 100 percent" title="100 percent (Ctrl+1)" onClick={vpc.actual}>
+        <button
+          type="button"
+          className="ed-zoom-pct mono"
+          aria-label="Zoom to 100 percent"
+          title="100 percent (Ctrl+1)"
+          onClick={vpc.actual}
+        >
           {Math.round(vpc.vp.zoom * 100)}%
         </button>
-        <button type="button" className="ed-icon-btn" aria-label="Zoom in" title="Zoom in (Ctrl+plus)" onClick={() => vpc.zoomStep(1)}>
+        <button
+          type="button"
+          className="ed-icon-btn"
+          aria-label="Zoom in"
+          title="Zoom in (Ctrl+plus)"
+          onClick={() => vpc.zoomStep(1)}
+        >
           <EditorIcon name="zoomIn" />
         </button>
-        <button type="button" className="ed-fit" aria-pressed={vpc.isFit} title="Fit the creative in the window (Ctrl+0)" onClick={vpc.fit}>
+        <button
+          type="button"
+          className="ed-fit"
+          aria-pressed={vpc.isFit}
+          title="Fit the creative in the window (Ctrl+0)"
+          onClick={vpc.fit}
+        >
           Fit
         </button>
       </div>

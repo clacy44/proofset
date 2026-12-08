@@ -96,7 +96,13 @@ export function Pop({ open, anchor, matchWidth, size, onClose, className, childr
     el.style.maxHeight = ''
     if (matchWidth) el.style.width = t.width + 'px'
     const m = el.getBoundingClientRect()
-    const place = placeMenu({ left: t.left, top: t.top, width: t.width, height: t.height }, m, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, 'start', 4)
+    const place = placeMenu(
+      { left: t.left, top: t.top, width: t.width, height: t.height },
+      m,
+      { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      'start',
+      4
+    )
     el.style.left = place.left + 'px'
     el.style.top = place.top + 'px'
     el.style.maxHeight = place.maxHeight !== undefined ? place.maxHeight + 'px' : ''

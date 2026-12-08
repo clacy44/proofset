@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { CreativeDocument } from '../../api/types'
-import { arrangementChanged, awayFromList, edgeSpeed, edgeVelocity, GROUP_BAND, liftedIds, planDrag, sway, type RowBox } from './layerDrag'
+import {
+  arrangementChanged,
+  awayFromList,
+  edgeSpeed,
+  edgeVelocity,
+  GROUP_BAND,
+  liftedIds,
+  planDrag,
+  sway,
+  type RowBox
+} from './layerDrag'
 import { layerRows } from './ops/rows'
 import { dropLayers } from './ops/order'
 import { doc, group, shape } from '../testing'
@@ -15,7 +25,7 @@ function boxes(d: CreativeDocument, collapsed: ReadonlySet<string> = new Set(), 
     height: H,
     depth: r.depth,
     group: r.layer.type === 'group',
-    expanded: r.layer.type === 'group' && !collapsed.has(r.layer.id),
+    expanded: r.layer.type === 'group' && !collapsed.has(r.layer.id)
   }))
 }
 /** A place in the list as the pointer sees it: row i of the list as it is laid out (the lifted rows closed up for `pk`, where they were for `nat`). */
@@ -25,9 +35,21 @@ const nat = pk
 /** Five layers; the panel lists them a b c d e, top of the stack first. */
 const flat = () => doc(['e', 'd', 'c', 'b', 'a'].map((id) => shape(id, 0, 0, 10, 10)))
 /** y x [g: m2 m1] bg, top first. */
-const grouped = () => doc([shape('bg', 0, 0, 10, 10), ...group('g', [shape('m1', 0, 0, 10, 10), shape('m2', 0, 0, 10, 10)]), shape('x', 0, 0, 10, 10), shape('y', 0, 0, 10, 10)])
+const grouped = () =>
+  doc([
+    shape('bg', 0, 0, 10, 10),
+    ...group('g', [shape('m1', 0, 0, 10, 10), shape('m2', 0, 0, 10, 10)]),
+    shape('x', 0, 0, 10, 10),
+    shape('y', 0, 0, 10, 10)
+  ])
 /** a [g1: p] [g2: q r] b, top first. */
-const twoGroups = () => doc([shape('b', 0, 0, 10, 10), ...group('g2', [shape('r', 0, 0, 10, 10), shape('q', 0, 0, 10, 10)]), ...group('g1', [shape('p', 0, 0, 10, 10)]), shape('a', 0, 0, 10, 10)])
+const twoGroups = () =>
+  doc([
+    shape('b', 0, 0, 10, 10),
+    ...group('g2', [shape('r', 0, 0, 10, 10), shape('q', 0, 0, 10, 10)]),
+    ...group('g1', [shape('p', 0, 0, 10, 10)]),
+    shape('a', 0, 0, 10, 10)
+  ])
 
 interface Opts {
   collapsed?: Set<string>
@@ -38,7 +60,16 @@ interface Opts {
   home?: boolean
 }
 const plan = (d: CreativeDocument, ids: string[], y: number, o: Opts = {}) =>
-  planDrag({ doc: d, rows: boxes(d, o.collapsed, o.spacing), ids, pressedId: o.pressed ?? (ids[0] as string), y, outside: o.outside, armed: o.armed, home: o.home })
+  planDrag({
+    doc: d,
+    rows: boxes(d, o.collapsed, o.spacing),
+    ids,
+    pressedId: o.pressed ?? (ids[0] as string),
+    y,
+    outside: o.outside,
+    armed: o.armed,
+    home: o.home
+  })
 
 describe('a plain row: the gap opens in its place', () => {
   it('keeps the gap at home while the pointer has not left the place of the lifted row, and nothing moves', () => {
@@ -80,7 +111,7 @@ describe('a plain row: the gap opens in its place', () => {
       expect(p.gap?.index).toBe(0)
       expect([...p.offsets]).toEqual([
         ['a', H],
-        ['b', H],
+        ['b', H]
       ])
     }
   })
@@ -91,7 +122,7 @@ describe('a plain row: the gap opens in its place', () => {
       expect(p.gap).toEqual({ index: 4, top: 4 * H, height: H, depth: 0 })
       expect([...p.offsets]).toEqual([
         ['d', -H],
-        ['e', -H],
+        ['e', -H]
       ])
     }
   })
@@ -117,7 +148,7 @@ describe('a plain row: the gap opens in its place', () => {
     expect(p.gap).toEqual({ index: 2, top: 2 * H, height: H, depth: 0 })
     expect([...p.offsets]).toEqual([
       ['b', -H],
-      ['c', -H],
+      ['c', -H]
     ])
   })
   it('is no target while the pointer is away from the list: the gap stays at home, so the list does not move', () => {

@@ -21,7 +21,8 @@ export const tooLargeMessage = (name: string): string => name + ' is larger than
 export function uploadWithProgress(file: File, meta: AssetUploadMeta, options: UploadOptions = {}): Promise<Asset> {
   // The server stops reading a body this large and drops the connection, which a browser cannot tell from an outage,
   // so the size is checked here first.
-  if (file.size > MAX_UPLOAD_BYTES) return Promise.reject(new ApiError({ status: 413, code: 'too_large', message: tooLargeMessage(file.name) }))
+  if (file.size > MAX_UPLOAD_BYTES)
+    return Promise.reject(new ApiError({ status: 413, code: 'too_large', message: tooLargeMessage(file.name) }))
   return new Promise<Asset>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', '/api/assets')
@@ -36,14 +37,28 @@ export function uploadWithProgress(file: File, meta: AssetUploadMeta, options: U
         try {
           resolve(JSON.parse(xhr.responseText) as Asset)
         } catch {
-          reject(new ApiError({ status: xhr.status, code: 'unknown', message: 'The studio answered with something that is not JSON.' }))
+          reject(
+            new ApiError({
+              status: xhr.status,
+              code: 'unknown',
+              message: 'The studio answered with something that is not JSON.'
+            })
+          )
         }
         return
       }
-      void errorFromResponse(new Response(xhr.responseText, { status: xhr.status >= 200 ? xhr.status : 500 })).then(reject)
+      void errorFromResponse(new Response(xhr.responseText, { status: xhr.status >= 200 ? xhr.status : 500 })).then(
+        reject
+      )
     }
     xhr.onerror = () =>
-      reject(new ApiError({ status: 0, code: 'network', message: 'The studio server could not be reached. Check that it is running, then try again.' }))
+      reject(
+        new ApiError({
+          status: 0,
+          code: 'network',
+          message: 'The studio server could not be reached. Check that it is running, then try again.'
+        })
+      )
     const abort = () => {
       xhr.abort()
       reject(new DOMException('The upload was cancelled.', 'AbortError'))

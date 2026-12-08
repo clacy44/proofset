@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { alignLayers, distributeLayers } from './align'
 import { doc, shape, text } from '../../testing'
 
-const base = () => doc([shape('bg', 0, 0, 1000, 1000), shape('a', 100, 100, 100, 100), text('b', 300, 100, 100, 50), shape('c', 500, 100, 100, 100)])
+const base = () =>
+  doc([
+    shape('bg', 0, 0, 1000, 1000),
+    shape('a', 100, 100, 100, 100),
+    text('b', 300, 100, 100, 50),
+    shape('c', 500, 100, 100, 100)
+  ])
 
 describe('align and distribute', () => {
   it('aligns several layers to the left-most', () => {

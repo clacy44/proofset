@@ -11,13 +11,19 @@ export const GEMINI: ProviderKeyView = {
   editable: true,
   lockedReason: null,
   fileAlsoHolds: false,
-  version: 0,
+  version: 0
 }
 
 export const OPENAI: ProviderKeyView = { ...GEMINI, provider: 'openai', name: 'OpenAI', setting: 'OPENAI_API_KEY' }
 
 /** A key kept in the settings file that can be sent. */
-export const saved = (v: ProviderKeyView, version = 2): ProviderKeyView => ({ ...v, configured: true, usable: true, source: 'file', version })
+export const saved = (v: ProviderKeyView, version = 2): ProviderKeyView => ({
+  ...v,
+  configured: true,
+  usable: true,
+  source: 'file',
+  version
+})
 
 /** A key that comes from the environment variable. */
 export const fromEnvironment = (v: ProviderKeyView, fileAlsoHolds = false): ProviderKeyView => ({
@@ -27,16 +33,34 @@ export const fromEnvironment = (v: ProviderKeyView, fileAlsoHolds = false): Prov
   source: 'environment',
   editable: false,
   fileAlsoHolds,
-  version: 1,
+  version: 1
 })
 
 /** A key from the environment variable that has a character a key cannot have: the studio reports it set, not usable. */
-export const fromEnvironmentUnusable = (v: ProviderKeyView): ProviderKeyView => ({ ...fromEnvironment(v), usable: false })
+export const fromEnvironmentUnusable = (v: ProviderKeyView): ProviderKeyView => ({
+  ...fromEnvironment(v),
+  usable: false
+})
 
 /** The studio's check answer for a version of a key. */
-export const checkResult = (v: ProviderKeyView, outcome: KeyCheckView['outcome'], sentence: string): KeyCheckView => ({ provider: v.provider, version: v.version, outcome, sentence })
+export const checkResult = (v: ProviderKeyView, outcome: KeyCheckView['outcome'], sentence: string): KeyCheckView => ({
+  provider: v.provider,
+  version: v.version,
+  outcome,
+  sentence
+})
 
 export const ACCEPTED = (v: ProviderKeyView) =>
-  checkResult(v, 'accepted', v.name + ' accepted this key. The check asked ' + v.name + ' which models the key can use; nothing was made.')
-export const REFUSED = (v: ProviderKeyView) => checkResult(v, 'refused', v.name + ' refused this key (API_KEY_INVALID). It is saved: replace it or remove it.')
-export const UNREACHED = (v: ProviderKeyView) => checkResult(v, 'unanswered', v.name + ' could not be reached, so the key was not checked. It is saved. Check the internet connection.')
+  checkResult(
+    v,
+    'accepted',
+    v.name + ' accepted this key. The check asked ' + v.name + ' which models the key can use; nothing was made.'
+  )
+export const REFUSED = (v: ProviderKeyView) =>
+  checkResult(v, 'refused', v.name + ' refused this key (API_KEY_INVALID). It is saved: replace it or remove it.')
+export const UNREACHED = (v: ProviderKeyView) =>
+  checkResult(
+    v,
+    'unanswered',
+    v.name + ' could not be reached, so the key was not checked. It is saved. Check the internet connection.'
+  )

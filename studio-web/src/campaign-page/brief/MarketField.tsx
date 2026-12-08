@@ -61,7 +61,8 @@ export function MarketField({ id, value, error, onType, onChoose }: MarketFieldP
   }
   // A country typed in full is a choice too: it takes the platform's name for it and proposes its language.
   const settle = () => {
-    if (typed !== undefined && value.trim() !== '' && (regionNamed(value) || !sameMarket(value, from.current))) choose(value)
+    if (typed !== undefined && value.trim() !== '' && (regionNamed(value) || !sameMarket(value, from.current)))
+      choose(value)
     close()
   }
   const current = options.findIndex((o) => o.value === value)
@@ -118,9 +119,24 @@ export function MarketField({ id, value, error, onType, onChoose }: MarketFieldP
         onBlur={settle}
         onKeyDown={onKey}
       />
-      <Pop open={open} anchor={() => document.getElementById(id)} matchWidth size={options.length} onClose={close} popRef={pop}>
+      <Pop
+        open={open}
+        anchor={() => document.getElementById(id)}
+        matchWidth
+        size={options.length}
+        onClose={close}
+        popRef={pop}
+      >
         {options.length > 0 ? (
-          <PickList id={list} label="Countries and regions" options={options} active={active} selected={value} onPick={pick} onActive={setActive} />
+          <PickList
+            id={list}
+            label="Countries and regions"
+            options={options}
+            active={active}
+            selected={value}
+            onPick={pick}
+            onActive={setActive}
+          />
         ) : (
           <p className="bf-opts-none">No country matches. What you typed is used as it is.</p>
         )}

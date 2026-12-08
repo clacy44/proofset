@@ -2,15 +2,27 @@ import { describe, expect, it } from 'vitest'
 import type { Format, FormatGroup } from '../../api/types'
 import { aspectBox, neighbourSize, pixelsOf, sizeGroups, sizeOrder, sizeSpoken } from './sizeModel'
 
-const fmt = (id: string, group: FormatGroup, width: number, height: number): Format => ({ id, name: id.toUpperCase(), group, width, height, inDefaultSet: true })
+const fmt = (id: string, group: FormatGroup, width: number, height: number): Format => ({
+  id,
+  name: id.toUpperCase(),
+  group,
+  width,
+  height,
+  inDefaultSet: true
+})
 
-const formats = [fmt('sq', 'social', 1080, 1080), fmt('lb', 'display', 728, 90), fmt('st', 'social', 1080, 1920), fmt('sk', 'display', 160, 600)]
+const formats = [
+  fmt('sq', 'social', 1080, 1080),
+  fmt('lb', 'display', 728, 90),
+  fmt('st', 'social', 1080, 1920),
+  fmt('sk', 'display', 160, 600)
+]
 
 describe('the order of the sizes', () => {
   it('keeps a group together where its first format sits', () => {
     expect(sizeGroups(formats).map((g) => [g.label, g.formats.map((f) => f.id)])).toEqual([
       ['Social', ['sq', 'st']],
-      ['Display', ['lb', 'sk']],
+      ['Display', ['lb', 'sk']]
     ])
   })
   it('walks the arrows through the groups in the order of the menu', () => {

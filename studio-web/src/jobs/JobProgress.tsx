@@ -2,7 +2,19 @@ import { useMemo, useRef, useEffect, useState, type ReactNode } from 'react'
 import type { Job, JobEvent } from '../api/types'
 import { Button, cx, Disclosure, Icon, ProgressLine, Spinner } from '../ui'
 import { heroLine, foldFacts, workLines } from './jobFacts'
-import { counterText, elapsedMs, foldJob, formatElapsed, fractionOf, isFinishedStatus, type JobView, notesLabel, notesTone, type Note, type StageView } from './jobView'
+import {
+  counterText,
+  elapsedMs,
+  foldJob,
+  formatElapsed,
+  fractionOf,
+  isFinishedStatus,
+  type JobView,
+  notesLabel,
+  notesTone,
+  type Note,
+  type StageView
+} from './jobView'
 import { useJobFollower } from './useJobFollower'
 import './job-progress.css'
 
@@ -55,8 +67,7 @@ function Notes({ notes, tone, label }: { notes: readonly Note[]; tone: 'warn' | 
   const rest = notes.slice(SHOWN)
   const line = (n: Note) => (
     <li key={n.seq} data-kind={n.kind}>
-      {n.message}{' '}
-      {n.detail ? <small className="jp-detail">{n.detail}</small> : null}
+      {n.message} {n.detail ? <small className="jp-detail">{n.detail}</small> : null}
     </li>
   )
   return (
@@ -81,7 +92,13 @@ function Step({ stage }: { stage: StageView }) {
   return (
     <li className={cx('jp-stage', 'jp-' + stage.state)} data-stage={stage.id} data-state={stage.state}>
       <span className="jp-mark" aria-hidden="true">
-        {stage.state === 'running' ? <Spinner size={12} label="" /> : stage.state === 'done' ? <Icon name="check" size={12} strokeWidth={2.4} /> : <span className="jp-dash" />}
+        {stage.state === 'running' ? (
+          <Spinner size={12} label="" />
+        ) : stage.state === 'done' ? (
+          <Icon name="check" size={12} strokeWidth={2.4} />
+        ) : (
+          <span className="jp-dash" />
+        )}
       </span>
       <span className="jp-text">
         <b>{stage.label}</b>
@@ -98,7 +115,22 @@ function Step({ stage }: { stage: StageView }) {
  * list, and holds the log of steps behind "Show steps". It follows what the server reports and nothing else; opening it on
  * a job that is already running (after a reload) or already over (its details in the history) shows the same thing.
  */
-export function JobProgress({ jobId, title, endedTitle, onFinished, onEvents, cancellable = true, outcome, variant = 'card', onDismiss, focusOnStart, totalHint, cancelNote, hideWarning, className }: JobProgressProps) {
+export function JobProgress({
+  jobId,
+  title,
+  endedTitle,
+  onFinished,
+  onEvents,
+  cancellable = true,
+  outcome,
+  variant = 'card',
+  onDismiss,
+  focusOnStart,
+  totalHint,
+  cancelNote,
+  hideWarning,
+  className
+}: JobProgressProps) {
   const follower = useJobFollower(jobId, onFinished)
   const { job, events, error } = follower
   const eventsRef = useRef(onEvents)
@@ -115,7 +147,10 @@ export function JobProgress({ jobId, title, endedTitle, onFinished, onEvents, ca
   const [cancelMessage, setCancelMessage] = useState<string>()
   const [steps, setSteps] = useState(false)
   const ended = job ? isFinishedStatus(job.status) : false
-  const view = useMemo(() => foldJob(events, ended ? job?.status : undefined, job?.error, totalHint), [events, ended, job?.status, job?.error, totalHint])
+  const view = useMemo(
+    () => foldJob(events, ended ? job?.status : undefined, job?.error, totalHint),
+    [events, ended, job?.status, job?.error, totalHint]
+  )
   const active = !ended && !error
   const facts = useMemo(() => foldFacts(events), [events])
   const factLines = useMemo(() => {
@@ -175,7 +210,13 @@ export function JobProgress({ jobId, title, endedTitle, onFinished, onEvents, ca
   }
 
   return (
-    <section className={cx('jp', details && 'jp-details', className)} data-phase={loading ? 'loading' : view.phase} data-job={jobId} aria-label={heading} aria-busy={active || undefined}>
+    <section
+      className={cx('jp', details && 'jp-details', className)}
+      data-phase={loading ? 'loading' : view.phase}
+      data-job={jobId}
+      aria-label={heading}
+      aria-busy={active || undefined}
+    >
       <header className="jp-head">
         <div className="jp-title">
           {details ? null : (
@@ -217,7 +258,11 @@ export function JobProgress({ jobId, title, endedTitle, onFinished, onEvents, ca
           {view.counter ? <span className="jp-count mono">{counterText(view.counter)}</span> : null}
         </div>
       ) : null}
-      {next ? <div className="jp-next" role="status">{next}</div> : null}
+      {next ? (
+        <div className="jp-next" role="status">
+          {next}
+        </div>
+      ) : null}
       {view.phase === 'failed' && job?.error && view.failures.every((f) => f.message !== job.error) ? (
         <div className="jp-notes jp-fail" role="alert">
           <ul>
@@ -225,13 +270,23 @@ export function JobProgress({ jobId, title, endedTitle, onFinished, onEvents, ca
           </ul>
         </div>
       ) : null}
-      <Notes notes={view.failures} tone="fail" label={view.failures.length === 1 ? '1 problem' : view.failures.length + ' problems'} />
+      <Notes
+        notes={view.failures}
+        tone="fail"
+        label={view.failures.length === 1 ? '1 problem' : view.failures.length + ' problems'}
+      />
       {next ? null : warnings}
       {view.stages.length > 0 ? (
         details ? (
           stageList
         ) : (
-          <Disclosure variant="plain" className="jp-steps-box" title={steps ? 'Hide steps' : 'Show steps'} open={steps} onOpenChange={setSteps}>
+          <Disclosure
+            variant="plain"
+            className="jp-steps-box"
+            title={steps ? 'Hide steps' : 'Show steps'}
+            open={steps}
+            onOpenChange={setSteps}
+          >
             {next ? warnings : null}
             {stageList}
           </Disclosure>

@@ -36,7 +36,9 @@ export function reduceSave(s: SaveState, e: SaveEvent): SaveState {
     case 'start':
       return { status: 'saving', editedWhileSaving: false }
     case 'ok':
-      return s.editedWhileSaving ? { status: 'unsaved', editedWhileSaving: false } : { status: 'saved', editedWhileSaving: false }
+      return s.editedWhileSaving
+        ? { status: 'unsaved', editedWhileSaving: false }
+        : { status: 'saved', editedWhileSaving: false }
     case 'fail':
       return { status: 'failed', kind: e.kind, reason: e.reason, problems: e.problems, editedWhileSaving: false }
     case 'reload':
@@ -141,7 +143,8 @@ export class Saver {
       this.timer = undefined
     }
     if (this.inflight) await this.inflight
-    if (this.state.status === 'unsaved' || (this.state.status === 'failed' && this.state.kind === 'network')) await this.run()
+    if (this.state.status === 'unsaved' || (this.state.status === 'failed' && this.state.kind === 'network'))
+      await this.run()
   }
 
   dispose(): void {

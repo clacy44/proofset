@@ -1,5 +1,13 @@
 /** The studio API: campaigns. */
-import type { CampaignDesignView, CampaignView, CampaignSummary, CreateCampaignRequest, DuplicateCampaignRequest, PipelineBrief, UpdateCampaignRequest } from './types'
+import type {
+  CampaignDesignView,
+  CampaignView,
+  CampaignSummary,
+  CreateCampaignRequest,
+  DuplicateCampaignRequest,
+  PipelineBrief,
+  UpdateCampaignRequest
+} from './types'
 import { type RequestOptions, request, seg } from './http'
 
 export const listCampaigns = (archived = false, o: RequestOptions = {}) =>

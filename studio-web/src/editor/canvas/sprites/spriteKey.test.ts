@@ -18,7 +18,21 @@ describe('spriteKey', () => {
 
   it('is the same when only position, rotation, opacity, visibility, lock, name or links change', () => {
     const k = spriteKey(base, 1, 0, 'en')
-    const moved = { ...base, x: 500, y: 600, rotation: 12, opacity: 0.4, visible: false, locked: true, name: 'Other', id: 'x', slot: 'y', link: 'headline' as const, overrides: ['x'], groupId: 'g' }
+    const moved = {
+      ...base,
+      x: 500,
+      y: 600,
+      rotation: 12,
+      opacity: 0.4,
+      visible: false,
+      locked: true,
+      name: 'Other',
+      id: 'x',
+      slot: 'y',
+      link: 'headline' as const,
+      overrides: ['x'],
+      groupId: 'g'
+    }
     expect(spriteKey(moved, 1, 0, 'en')).toBe(k)
   })
 
@@ -33,28 +47,58 @@ describe('spriteKey', () => {
     expect(spriteKey(base, 1, 0, 'es-MX')).not.toBe(k)
   })
 
-  it('changes with a picture layer\'s shadow, and a picture without one keeps the key it had', () => {
+  it("changes with a picture layer's shadow, and a picture without one keeps the key it had", () => {
     const picture: ImageLayer = {
-      type: 'image', id: 'product', name: 'Product', x: 0, y: 0, width: 200, height: 300, rotation: 0, opacity: 1, visible: true, locked: false, overrides: [],
-      asset: 'a1', fit: 'contain', crop: { focusX: 0.5, focusY: 0.5, zoom: 1 },
+      type: 'image',
+      id: 'product',
+      name: 'Product',
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 300,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      overrides: [],
+      asset: 'a1',
+      fit: 'contain',
+      crop: { focusX: 0.5, focusY: 0.5, zoom: 1 }
     }
     const shadow = { color: '#000000', dx: 0, dy: 13, blur: 32, opacity: 0.28 }
     const k = spriteKey(picture, 1, 0, 'en')
     expect(spriteKey({ ...picture, shadow }, 1, 0, 'en')).not.toBe(k)
-    expect(spriteKey({ ...picture, shadow: { ...shadow, blur: 40 } }, 1, 0, 'en')).not.toBe(spriteKey({ ...picture, shadow }, 1, 0, 'en'))
+    expect(spriteKey({ ...picture, shadow: { ...shadow, blur: 40 } }, 1, 0, 'en')).not.toBe(
+      spriteKey({ ...picture, shadow }, 1, 0, 'en')
+    )
     expect(spriteKey({ ...picture, shadow: undefined }, 1, 0, 'en')).toBe(k)
   })
 
-  it('changes with a picture layer\'s tone, and a picture without one keeps the key it had', () => {
+  it("changes with a picture layer's tone, and a picture without one keeps the key it had", () => {
     const picture: ImageLayer = {
-      type: 'image', id: 'hero', name: 'Hero', x: 0, y: 0, width: 200, height: 300, rotation: 0, opacity: 1, visible: true, locked: false, overrides: [],
-      asset: 'a1', fit: 'cover', crop: { focusX: 0.5, focusY: 0.5, zoom: 1 },
+      type: 'image',
+      id: 'hero',
+      name: 'Hero',
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 300,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      overrides: [],
+      asset: 'a1',
+      fit: 'cover',
+      crop: { focusX: 0.5, focusY: 0.5, zoom: 1 }
     }
     const k = spriteKey(picture, 1, 0, 'en')
     const mono = spriteKey({ ...picture, tone: { mode: 'mono' } }, 1, 0, 'en')
     expect(mono).not.toBe(k)
     expect(spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000' } }, 1, 0, 'en')).not.toBe(mono)
-    expect(spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000', amount: 40 } }, 1, 0, 'en')).not.toBe(spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000' } }, 1, 0, 'en'))
+    expect(spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000', amount: 40 } }, 1, 0, 'en')).not.toBe(
+      spriteKey({ ...picture, tone: { mode: 'tinted', tint: '#FF0000' } }, 1, 0, 'en')
+    )
     expect(spriteKey({ ...picture, tone: undefined }, 1, 0, 'en')).toBe(k)
   })
 

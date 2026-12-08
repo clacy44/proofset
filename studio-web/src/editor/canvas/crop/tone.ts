@@ -18,7 +18,10 @@ export interface ToneTint {
 }
 
 /** The colour that a tinted picture has laid over its greys, and how much of it; null for any other tone, and for a tint the brand has no colour for. */
-export function toneTint(tone: ImageTone | undefined, tokens: Readonly<Record<string, string>> | undefined): ToneTint | null {
+export function toneTint(
+  tone: ImageTone | undefined,
+  tokens: Readonly<Record<string, string>> | undefined
+): ToneTint | null {
   if (!tone || tone.mode !== 'tinted' || !tone.tint) return null
   const color = resolveColor(tone.tint as ColorRef, tokens)
   if (!color) return null

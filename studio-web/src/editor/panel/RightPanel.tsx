@@ -22,7 +22,11 @@ export function ReviewSign({ flag }: { flag: ReviewFlag | undefined }) {
   }
   if ((flag.state === 'blocked' || flag.state === 'warning') && flag.count > 0) {
     return (
-      <span className="ed-tab-sign" data-tone={flag.state} title={flag.state === 'blocked' ? flag.count + ' to fix' : flag.count + ' to look at'}>
+      <span
+        className="ed-tab-sign"
+        data-tone={flag.state}
+        title={flag.state === 'blocked' ? flag.count + ' to fix' : flag.count + ' to look at'}
+      >
         {flag.count}
       </span>
     )
@@ -78,7 +82,7 @@ export function RightPanel({ reveal }: { reveal: (layerId: string) => void }) {
       setTab('design')
       reveal(layerId)
     },
-    [session, reveal],
+    [session, reveal]
   )
 
   const options: readonly Choice<PanelTab>[] = [
@@ -90,8 +94,8 @@ export function RightPanel({ reveal }: { reveal: (layerId: string) => void }) {
           Review
           <ReviewSign flag={flag} />
         </span>
-      ),
-    },
+      )
+    }
   ]
   return (
     <aside className="ed-panel ed-inspector" aria-label="Inspector">

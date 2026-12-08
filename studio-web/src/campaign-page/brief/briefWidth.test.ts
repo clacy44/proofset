@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { currentWidth, limitsFor } from '../../ui'
-import { BRIEF_SPLIT, BRIEF_SPLIT_EARLY, BRIEF_WIDTH_EARLY_KEY, BRIEF_WIDTH_KEY, defaultBriefWidth, earlyBriefWidth } from './briefWidth'
+import {
+  BRIEF_SPLIT,
+  BRIEF_SPLIT_EARLY,
+  BRIEF_WIDTH_EARLY_KEY,
+  BRIEF_WIDTH_KEY,
+  defaultBriefWidth,
+  earlyBriefWidth
+} from './briefWidth'
 
 describe('the width of the brief sidebar', () => {
   it('is remembered under one key for a campaign with creatives and another for one without', () => {

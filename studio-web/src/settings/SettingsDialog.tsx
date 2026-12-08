@@ -31,7 +31,11 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
   const put = (view: ProviderKeyView) => {
     if (latest.current) keys.set(withView(latest.current, view))
   }
-  const ordered = list ? KEY_PROVIDERS.map((p) => list.keys.find((k) => k.provider === p)).filter((k): k is ProviderKeyView => k !== undefined) : []
+  const ordered = list
+    ? KEY_PROVIDERS.map((p) => list.keys.find((k) => k.provider === p)).filter(
+        (k): k is ProviderKeyView => k !== undefined
+      )
+    : []
   return (
     <>
       <div className="dlg-b settings-body">
@@ -47,7 +51,14 @@ function SettingsBody({ onClose }: { onClose: () => void }) {
               ))}
             </div>
           ) : keys.error ? (
-            <Notice tone="hold" action={<Button variant="secondary" size="sm" onClick={keys.reload}>{SETTINGS_WORDS.tryAgain}</Button>}>
+            <Notice
+              tone="hold"
+              action={
+                <Button variant="secondary" size="sm" onClick={keys.reload}>
+                  {SETTINGS_WORDS.tryAgain}
+                </Button>
+              }
+            >
               {'The settings could not be read. ' + errorText(keys.error)}
             </Notice>
           ) : (

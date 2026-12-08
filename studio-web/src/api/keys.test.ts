@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { checkKey, getKeySettings, isCheckNotSetUp, isCheckStale, KEY_PROVIDERS, removeKey, saveKey, type ProviderKeyView } from './keys'
+import {
+  checkKey,
+  getKeySettings,
+  isCheckNotSetUp,
+  isCheckStale,
+  KEY_PROVIDERS,
+  removeKey,
+  saveKey,
+  type ProviderKeyView
+} from './keys'
 import { ApiError } from './http'
 import { json, stubFetch } from './testing'
 
@@ -17,7 +26,7 @@ const view: ProviderKeyView = {
   editable: true,
   lockedReason: null,
   fileAlsoHolds: false,
-  version: 3,
+  version: 3
 }
 
 describe('the key routes', () => {
@@ -47,12 +56,14 @@ describe('the key routes', () => {
   })
 
   it('removes and checks with no body, and with the guard header', async () => {
-    const calls = stubFetch((url) => json(200, url.endsWith('/check') ? { provider: 'openai', version: 1, outcome: 'accepted', sentence: 's' } : view))
+    const calls = stubFetch((url) =>
+      json(200, url.endsWith('/check') ? { provider: 'openai', version: 1, outcome: 'accepted', sentence: 's' } : view)
+    )
     await removeKey('openai')
     await checkKey('openai')
     expect(calls.map((c) => [c.init.method, c.url, c.init.body])).toEqual([
       ['DELETE', '/api/settings/keys/openai', undefined],
-      ['POST', '/api/settings/keys/openai/check', undefined],
+      ['POST', '/api/settings/keys/openai/check', undefined]
     ])
     for (const c of calls) expect((c.init.headers as Record<string, string>)['X-Studio-Request']).toBe('1')
   })
@@ -64,17 +75,22 @@ describe('the key routes', () => {
   })
 
   it('keeps the studio\'s sentence for a refusal and tells the one 409 that means "not set up to check keys"', async () => {
-    const message = "Gemini's key comes from the environment variable GEMINI_API_KEY, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset."
+    const message =
+      "Gemini's key comes from the environment variable GEMINI_API_KEY, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset."
     stubFetch(() => json(409, { error: { code: 'key_from_environment', message } }))
     const e = (await saveKey('gemini', FAKE).catch((err: unknown) => err)) as ApiError
     expect([e.status, e.message]).toEqual([409, message])
     expect(isCheckNotSetUp(e)).toBe(false)
 
-    stubFetch(() => json(409, { error: { code: 'provider_unavailable', message: 'This studio was not set up to check keys.' } }))
+    stubFetch(() =>
+      json(409, { error: { code: 'provider_unavailable', message: 'This studio was not set up to check keys.' } })
+    )
     const n = await checkKey('gemini').catch((err: unknown) => err)
     expect(isCheckNotSetUp(n)).toBe(true)
 
-    stubFetch(() => json(409, { error: { code: 'no_key', message: 'There is no Gemini key to check. Save one first.' } }))
+    stubFetch(() =>
+      json(409, { error: { code: 'no_key', message: 'There is no Gemini key to check. Save one first.' } })
+    )
     expect(isCheckNotSetUp(await checkKey('gemini').catch((err: unknown) => err))).toBe(false)
   })
 
@@ -83,10 +99,22 @@ describe('the key routes', () => {
       [403, 'forbidden', "Keys can be changed only from the studio's own pages."],
       [415, 'unsupported_media', 'The key must be sent as JSON.'],
       [409, 'keys_fixed', 'This studio was started without a settings file, so its keys cannot be changed here.'],
-      [409, 'settings_file_unsafe', 'Keys cannot be saved here: the settings file is inside a folder the studio stores, serves or starts from. Start the studio from another folder.'],
-      [409, 'settings_file_unreadable', "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or remove the file, then try again."],
+      [
+        409,
+        'settings_file_unsafe',
+        'Keys cannot be saved here: the settings file is inside a folder the studio stores, serves or starts from. Start the studio from another folder.'
+      ],
+      [
+        409,
+        'settings_file_unreadable',
+        "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or remove the file, then try again."
+      ],
       [409, 'key_from_environment', "Gemini's key comes from the environment variable GEMINI_API_KEY."],
-      [500, 'settings_not_saved', "The key could not be saved: Proofset's settings file could not be written. Nothing was changed."],
+      [
+        500,
+        'settings_not_saved',
+        "The key could not be saved: Proofset's settings file could not be written. Nothing was changed."
+      ]
     ]
     for (const [status, code, message] of cases) {
       stubFetch(() => json(status, { error: { code, message } }))
@@ -96,7 +124,14 @@ describe('the key routes', () => {
   })
 
   it('reads a view with a locked reason, a file that also holds a key and a null reason, as sent', async () => {
-    const locked = { ...view, editable: false, source: 'none', configured: false, usable: false, lockedReason: 'Keys cannot be saved here.' }
+    const locked = {
+      ...view,
+      editable: false,
+      source: 'none',
+      configured: false,
+      usable: false,
+      lockedReason: 'Keys cannot be saved here.'
+    }
     const env = { ...view, provider: 'openai', source: 'environment', editable: false, fileAlsoHolds: true, version: 0 }
     stubFetch(() => json(200, { keys: [locked, env] }))
     const got = await getKeySettings()

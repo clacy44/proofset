@@ -35,7 +35,16 @@ export interface HeroOutcome {
  * Making a picture the product's hero, product or backdrop in every format, and putting the earlier one back. The studio changes the hero of
  * every creative and counts how many use it; this hook only asks and reports what it answered.
  */
-export function useHeroChoice({ campaignId, productId, heroAssetId, role = 'hero', beforeAccept, prepare, onUsed, onChanged }: HeroChoiceOptions) {
+export function useHeroChoice({
+  campaignId,
+  productId,
+  heroAssetId,
+  role = 'hero',
+  beforeAccept,
+  prepare,
+  onUsed,
+  onChanged
+}: HeroChoiceOptions) {
   const [busy, setBusy] = useState<string>()
   const [outcome, setOutcome] = useState<HeroOutcome>()
   const [problem, setProblem] = useState<string>()
@@ -49,7 +58,7 @@ export function useHeroChoice({ campaignId, productId, heroAssetId, role = 'hero
       rememberAsset(done)
       const creatives = await getAssetUsage(done.id).then(
         (u) => documentCount(u),
-        () => undefined,
+        () => undefined
       )
       setOutcome({ asset: done, creatives, previous, back })
       onUsed?.(done, creatives)
@@ -99,6 +108,6 @@ export function useHeroChoice({ campaignId, productId, heroAssetId, role = 'hero
     clear: () => {
       setOutcome(undefined)
       setProblem(undefined)
-    },
+    }
   }
 }

@@ -1,7 +1,15 @@
 import { useCallback, useMemo } from 'react'
 import type { Layer } from '../../api/types'
 import { Button } from '../../ui'
-import { alignSelection, deleteSelection, distributeSelection, duplicateSelection, groupSelection, reorderSelection, ungroupSelection } from '../session/commands'
+import {
+  alignSelection,
+  deleteSelection,
+  distributeSelection,
+  duplicateSelection,
+  groupSelection,
+  reorderSelection,
+  ungroupSelection
+} from '../session/commands'
 import { useEditorEnv, useSessionState } from '../context'
 import { EditorIcon, type EditorIconName } from '../icons'
 import { iconFor } from '../layers/LayersPanel'
@@ -20,12 +28,29 @@ const TYPE_WORDS: Record<Layer['type'], string> = {
   logo: 'Logo',
   cta: 'Button',
   badge: 'Badge',
-  group: 'Group',
+  group: 'Group'
 }
 
-function IconButton({ icon, label, onClick, disabled }: { icon: EditorIconName; label: string; onClick: () => void; disabled?: boolean }) {
+function IconButton({
+  icon,
+  label,
+  onClick,
+  disabled
+}: {
+  icon: EditorIconName
+  label: string
+  onClick: () => void
+  disabled?: boolean
+}) {
   return (
-    <button type="button" className="ed-icon-btn" aria-label={label} title={label} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      className="ed-icon-btn"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
       <EditorIcon name={icon} />
     </button>
   )
@@ -56,13 +81,31 @@ function MultiInspector({ count }: { count: number }) {
       <Section title="Align">
         <div className="ed-alignbar" role="toolbar" aria-label="Align">
           <IconButton icon="alignLeft" label="Align left edges" onClick={() => alignSelection(session, 'left')} />
-          <IconButton icon="alignCenterH" label="Align centres horizontally" onClick={() => alignSelection(session, 'hcenter')} />
+          <IconButton
+            icon="alignCenterH"
+            label="Align centres horizontally"
+            onClick={() => alignSelection(session, 'hcenter')}
+          />
           <IconButton icon="alignRight" label="Align right edges" onClick={() => alignSelection(session, 'right')} />
           <IconButton icon="alignTop" label="Align top edges" onClick={() => alignSelection(session, 'top')} />
-          <IconButton icon="alignMiddleV" label="Align centres vertically" onClick={() => alignSelection(session, 'vmiddle')} />
+          <IconButton
+            icon="alignMiddleV"
+            label="Align centres vertically"
+            onClick={() => alignSelection(session, 'vmiddle')}
+          />
           <IconButton icon="alignBottom" label="Align bottom edges" onClick={() => alignSelection(session, 'bottom')} />
-          <IconButton icon="distributeH" label="Distribute horizontally" disabled={count < 3} onClick={() => distributeSelection(session, 'x')} />
-          <IconButton icon="distributeV" label="Distribute vertically" disabled={count < 3} onClick={() => distributeSelection(session, 'y')} />
+          <IconButton
+            icon="distributeH"
+            label="Distribute horizontally"
+            disabled={count < 3}
+            onClick={() => distributeSelection(session, 'x')}
+          />
+          <IconButton
+            icon="distributeV"
+            label="Distribute vertically"
+            disabled={count < 3}
+            onClick={() => distributeSelection(session, 'y')}
+          />
         </div>
         {count < 3 ? <p className="ed-hint">Distribute needs three layers</p> : null}
       </Section>
@@ -96,7 +139,7 @@ export function InspectorPanel() {
       if (options?.coalesce) session.applyCoalesced(id + ':' + options.coalesce, run, 'type')
       else session.apply(run)
     },
-    [id, session],
+    [id, session]
   )
 
   if (top.length > 1) {
@@ -127,7 +170,12 @@ export function InspectorPanel() {
       <div className="ed-insp-actions">
         <ArrangeBar canGroup={false} canUngroup={layer.type === 'group'} />
         {layer.locked ? (
-          <Button size="sm" variant="secondary" icon="lock" onClick={() => session.apply((d) => patchLayers(d, [layer.id], () => ({ locked: false })))}>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon="lock"
+            onClick={() => session.apply((d) => patchLayers(d, [layer.id], () => ({ locked: false })))}
+          >
             Unlock
           </Button>
         ) : null}

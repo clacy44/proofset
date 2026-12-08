@@ -16,7 +16,7 @@ import {
   removeStop,
   resolveColor,
   rgbaOf,
-  tokenOf,
+  tokenOf
 } from './colorModel'
 
 const TOKENS = { primary: '#472914', accent: '#ff7a1a', onAccent: '#472914' }
@@ -46,7 +46,11 @@ describe('colour references', () => {
   })
 
   it('names a brand colour by its role and a custom one by its hex', () => {
-    expect(describeColor('brand:onPrimary', TOKENS)).toEqual({ name: 'Text on brand', hex: undefined, token: 'onPrimary' })
+    expect(describeColor('brand:onPrimary', TOKENS)).toEqual({
+      name: 'Text on brand',
+      hex: undefined,
+      token: 'onPrimary'
+    })
     expect(describeColor('brand:primary', TOKENS)).toEqual({ name: 'Brand', hex: '#472914', token: 'primary' })
     expect(describeColor('#ff7a1a', TOKENS)).toEqual({ name: '#FF7A1A', hex: '#FF7A1A', token: null })
   })
@@ -74,7 +78,10 @@ describe('recent colours', () => {
 
   it('is kept in storage and read back, ignoring junk', () => {
     const mem = new Map<string, string>()
-    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) }
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v)
+    }
     const a = createRecentStore(storage)
     let heard = 0
     a.subscribe(() => heard++)
@@ -130,7 +137,14 @@ describe('fills', () => {
   })
 
   it('draws a gradient with the contract angle (0 is left to right, 90 top to bottom)', () => {
-    const fill: LinearFill = { type: 'linear', angle: 90, stops: [{ offset: 0, color: 'brand:accent', opacity: 1 }, { offset: 1, color: '#000000', opacity: 0.5 }] }
+    const fill: LinearFill = {
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { offset: 0, color: 'brand:accent', opacity: 1 },
+        { offset: 1, color: '#000000', opacity: 0.5 }
+      ]
+    }
     expect(gradientCss(fill, TOKENS)).toBe('linear-gradient(180deg, rgba(255, 122, 26, 1) 0%, rgba(0, 0, 0, 0.5) 100%)')
     expect(gradientCss({ ...fill, angle: 0 }, TOKENS)).toMatch(/^linear-gradient\(90deg/)
   })

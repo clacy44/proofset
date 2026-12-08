@@ -47,7 +47,7 @@ function Chrome({
   id,
   chrome,
   length,
-  children,
+  children
 }: {
   id: string
   chrome: FieldChrome
@@ -56,7 +56,12 @@ function Chrome({
 }) {
   const { label, help, info, optional, meta, error, maxLength, size = 'normal', className } = chrome
   const note = error ?? help
-  const count = maxLength !== undefined ? <Count length={length} max={maxLength} /> : meta ? <span className="cnt">{meta}</span> : null
+  const count =
+    maxLength !== undefined ? (
+      <Count length={length} max={maxLength} />
+    ) : meta ? (
+      <span className="cnt">{meta}</span>
+    ) : null
   const name = (
     <span>
       {label}
@@ -92,7 +97,22 @@ function Chrome({
 export interface FieldProps extends FieldChrome, Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'className'> {}
 
 /** A single-line text field in a box: a visible ring shows the focus. */
-export function Field({ label, help, info, optional, meta, error, maxLength, size, mono, icon, search, className, id, ...input }: FieldProps) {
+export function Field({
+  label,
+  help,
+  info,
+  optional,
+  meta,
+  error,
+  maxLength,
+  size,
+  mono,
+  icon,
+  search,
+  className,
+  id,
+  ...input
+}: FieldProps) {
   const auto = useId()
   const fid = id ?? auto
   const value = input.value ?? input.defaultValue ?? ''
@@ -100,7 +120,11 @@ export function Field({ label, help, info, optional, meta, error, maxLength, siz
   return (
     <Chrome id={fid} chrome={chrome} length={String(value).length}>
       <div className={cx('in-wrap', search && 'in-wrap-search')}>
-        {search ? <Icon name="search" className="in-icon in-icon-in" /> : icon ? <Icon name={icon} className="in-icon" /> : null}
+        {search ? (
+          <Icon name="search" className="in-icon in-icon-in" />
+        ) : icon ? (
+          <Icon name={icon} className="in-icon" />
+        ) : null}
         <input
           id={fid}
           type={search ? 'search' : undefined}
@@ -117,7 +141,23 @@ export function Field({ label, help, info, optional, meta, error, maxLength, siz
 export interface TextAreaProps extends FieldChrome, Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'> {}
 
 /** A multi-line field with the same label, help line and count. */
-export function TextArea({ label, help, info, optional, meta, error, maxLength, size, mono, icon: _icon, search: _search, className, id, rows = 3, ...input }: TextAreaProps) {
+export function TextArea({
+  label,
+  help,
+  info,
+  optional,
+  meta,
+  error,
+  maxLength,
+  size,
+  mono,
+  icon: _icon,
+  search: _search,
+  className,
+  id,
+  rows = 3,
+  ...input
+}: TextAreaProps) {
   const auto = useId()
   const fid = id ?? auto
   const value = input.value ?? input.defaultValue ?? ''

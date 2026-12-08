@@ -11,7 +11,9 @@ export function alignLayers(doc: CreativeDocument, ids: readonly string[], mode:
   if (top.length === 0) return doc
   const rects = new Map(top.map((id) => [id, layerBounds(layerById(doc, id) as Layer)]))
   const frame: Rect =
-    top.length === 1 ? { x: 0, y: 0, width: doc.artboard.width, height: doc.artboard.height } : (unionRects([...rects.values()]) as Rect)
+    top.length === 1
+      ? { x: 0, y: 0, width: doc.artboard.width, height: doc.artboard.height }
+      : (unionRects([...rects.values()]) as Rect)
   let next = doc
   for (const id of top) {
     const r = rects.get(id) as Rect

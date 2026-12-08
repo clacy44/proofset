@@ -20,7 +20,8 @@ export interface PartsProps {
  * product from its backdrop; the Backdrop and the Product say what they are; any other picture offers to remove its background.
  */
 export function PictureParts({ layer, commit, asset }: PartsProps) {
-  if (layer.link === 'hero') return <SeparateControls layer={layer} lead={<p className="ed-hint">{ONE_PHOTOGRAPH}</p>} />
+  if (layer.link === 'hero')
+    return <SeparateControls layer={layer} lead={<p className="ed-hint">{ONE_PHOTOGRAPH}</p>} />
   if (layer.link === 'backdrop') return <p className="ed-hint">The picture behind the product.</p>
   if (layer.link === 'product') return <p className="ed-hint">The product on its own, above the backdrop.</p>
   if (asset && !asset.cutout) return <RemoveBackground layer={layer} commit={commit} />
@@ -58,11 +59,7 @@ function RemoveBackground({ layer, commit }: { layer: ImageLayer; commit: Commit
           Remove background
         </Button>
       </div>
-      {problem ? (
-        <Notice tone="hold">
-          {problem}
-        </Notice>
-      ) : null}
+      {problem ? <Notice tone="hold">{problem}</Notice> : null}
     </>
   )
 }

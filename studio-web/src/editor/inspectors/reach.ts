@@ -14,7 +14,7 @@ const KEYS: Readonly<Record<string, BriefKey>> = {
   eyebrow: 'eyebrow',
   cta: 'button',
   badge: 'badge',
-  legal: 'legal',
+  legal: 'legal'
 }
 
 /** The brief field for a slot or link name; undefined for one that is not copy (the picture, the logo, a decoration). */
@@ -39,11 +39,19 @@ export const LINK_PROPERTY: Readonly<Record<LinkField, string>> = {
   hero: 'asset',
   backdrop: 'asset',
   product: 'asset',
-  logo: 'variant',
+  logo: 'variant'
 }
 
 /** The links that get a "This size only" line: the words of the brief and the hero picture. */
-const REACHING: ReadonlySet<LinkField> = new Set<LinkField>(['eyebrow', 'headline', 'subheadline', 'cta', 'legal', 'badge', 'hero'])
+const REACHING: ReadonlySet<LinkField> = new Set<LinkField>([
+  'eyebrow',
+  'headline',
+  'subheadline',
+  'cta',
+  'legal',
+  'badge',
+  'hero'
+])
 
 /**
  * The links that can be reverted but have no place in the campaign to edit for every size: the logo's version is chosen here,

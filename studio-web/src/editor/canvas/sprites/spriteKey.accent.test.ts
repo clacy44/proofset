@@ -10,10 +10,10 @@ describe('spriteKey of a text with an accent', () => {
     const k = spriteKey(base, 1, 0, 'en')
     expect(spriteKey({ ...base, accent: { line: 'last', color: 'brand:accent' } }, 1, 0, 'en')).not.toBe(k)
     expect(spriteKey({ ...base, accent: { line: 'first', color: 'brand:accent' } }, 1, 0, 'en')).not.toBe(
-      spriteKey({ ...base, accent: { line: 'last', color: 'brand:accent' } }, 1, 0, 'en'),
+      spriteKey({ ...base, accent: { line: 'last', color: 'brand:accent' } }, 1, 0, 'en')
     )
     expect(spriteKey({ ...base, accent: { line: 'last', color: '#FF0000' } }, 1, 0, 'en')).not.toBe(
-      spriteKey({ ...base, accent: { line: 'last', color: 'brand:accent' } }, 1, 0, 'en'),
+      spriteKey({ ...base, accent: { line: 'last', color: 'brand:accent' } }, 1, 0, 'en')
     )
   })
 

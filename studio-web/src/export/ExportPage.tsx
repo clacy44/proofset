@@ -12,22 +12,53 @@ import { languageName } from '../shared/languages'
 import { StateBadge } from '../shared/StateBadge'
 import { exportBucketPlace } from '../shared/storage'
 import { useStorage } from '../shared/useStorage'
-import { Button, buttonClass, cx, EmptyState, Icon, Notice, PageHeader, Panel, SegmentedControl, Spinner, useToast } from '../ui'
+import {
+  Button,
+  buttonClass,
+  cx,
+  EmptyState,
+  Icon,
+  Notice,
+  PageHeader,
+  Panel,
+  SegmentedControl,
+  Spinner,
+  useToast
+} from '../ui'
 import { useLoad } from '../shared/useLoad'
 import { JobProgress } from '../jobs/JobProgress'
 import { findActiveJob } from '../jobs/jobView'
-import { choices, creativeName, creativeParts, defaultSelection, earlierExports, exportActionTitle, exportIdOf, exportRequest, exportTitle, exportTree, finishedExportTitle, formatName, itemState, requestTitle, totalBytes, unreviewedCount, type Choice, type ExportChoice } from './exportModel'
+import {
+  choices,
+  creativeName,
+  creativeParts,
+  defaultSelection,
+  earlierExports,
+  exportActionTitle,
+  exportIdOf,
+  exportRequest,
+  exportTitle,
+  exportTree,
+  finishedExportTitle,
+  formatName,
+  itemState,
+  requestTitle,
+  totalBytes,
+  unreviewedCount,
+  type Choice,
+  type ExportChoice
+} from './exportModel'
 import './export.css'
 
 /** The choices in the words of the review: Approved is the state, All and Selected say how many. */
 const TITLES: Record<ExportChoice, { title: string; detail: string }> = {
   approved: { title: 'Approved', detail: 'Creatives you have approved' },
-  all: { title: 'All', detail: 'Approved or not' },
+  all: { title: 'All', detail: 'Approved or not' }
 }
 
 const FILE_TYPES: Record<ExportFormat, string> = {
   png: 'Keeps transparency',
-  jpeg: 'Smaller files, flattened on white',
+  jpeg: 'Smaller files, flattened on white'
 }
 
 /** The name of a creative from the campaign's products and formats; an id the campaign does not know is shown as it is. */
@@ -57,7 +88,10 @@ function ChoiceRow({ choice, checked, onChoose }: { choice: Choice; checked: boo
 }
 
 /** What a creative is called on this screen: the product, the format and the language by name, never the key. */
-type Namer = ((key: string) => string) & { parts: (key: string) => { product: string; detail: string }; product: (productId: string) => string }
+type Namer = ((key: string) => string) & {
+  parts: (key: string) => { product: string; detail: string }
+  product: (productId: string) => string
+}
 
 /** The files of an export as the folders they sit in: the product, under it each aspect ratio with its count (what the ZIP holds, said without opening it). */
 function ExportTree({ record, name }: { record: ExportRecord; name: Namer }) {
@@ -67,7 +101,9 @@ function ExportTree({ record, name }: { record: ExportRecord; name: Namer }) {
     <ul className="ex-tree" aria-label="Folders in the ZIP">
       {products.map((p) => (
         <li key={p.product}>
-          <span className="ex-tree-product" title={p.product + '/'}>{name.product(p.product)}</span>
+          <span className="ex-tree-product" title={p.product + '/'}>
+            {name.product(p.product)}
+          </span>
           <ul>
             {p.ratios.map((r) => (
               <li key={r.ratio}>
@@ -103,7 +139,10 @@ function FileList({ record, name }: { record: ExportRecord; name: Namer }) {
         p.ratios.map((r) => (
           <section key={p.product + '/' + r.ratio} className="ex-group">
             <h4>
-              {name.product(p.product)} <span className="mono">{p.product}/{r.ratio}/</span>
+              {name.product(p.product)}{' '}
+              <span className="mono">
+                {p.product}/{r.ratio}/
+              </span>
             </h4>
             <ul className="ex-files">
               {r.items.map((i) => (
@@ -111,7 +150,7 @@ function FileList({ record, name }: { record: ExportRecord; name: Namer }) {
               ))}
             </ul>
           </section>
-        )),
+        ))
       )}
       {loose.length > 0 ? (
         <ul className="ex-files">
@@ -155,14 +194,22 @@ function Result({ record, campaignId, name }: { record: ExportRecord; campaignId
           <p className="ex-result-sub mono">{formatBytes(totalBytes(record.items))} of files, packed in one ZIP</p>
           {inBucket ? <p className="ex-result-sub mono ex-where">In Amazon S3: {inBucket}</p> : null}
         </div>
-        <a ref={download} className={buttonClass({ variant: 'primary' })} href={urls.exportZip(campaignId, record.id)} download>
+        <a
+          ref={download}
+          className={buttonClass({ variant: 'primary' })}
+          href={urls.exportZip(campaignId, record.id)}
+          download
+        >
           <Icon name="down" />
           Download ZIP
         </a>
       </div>
       {notApproved > 0 ? (
         <Notice tone="note" icon="warn">
-          {notApproved === record.items.length ? 'None of these creatives is approved.' : plural(notApproved, 'creative') + (notApproved === 1 ? ' is' : ' are') + ' not approved.'} Each file below says where it stands.
+          {notApproved === record.items.length
+            ? 'None of these creatives is approved.'
+            : plural(notApproved, 'creative') + (notApproved === 1 ? ' is' : ' are') + ' not approved.'}{' '}
+          Each file below says where it stands.
         </Notice>
       ) : null}
       <ExportTree record={record} name={name} />
@@ -174,7 +221,17 @@ function Result({ record, campaignId, name }: { record: ExportRecord; campaignId
   )
 }
 
-function HistoryRow({ record, campaignId, latest, name }: { record: ExportRecord; campaignId: string; latest: boolean; name: Namer }) {
+function HistoryRow({
+  record,
+  campaignId,
+  latest,
+  name
+}: {
+  record: ExportRecord
+  campaignId: string
+  latest: boolean
+  name: Namer
+}) {
   const [open, setOpen] = useState(false)
   return (
     <div className="ex-hrow">
@@ -184,14 +241,19 @@ function HistoryRow({ record, campaignId, latest, name }: { record: ExportRecord
             {dayAndTime(record.createdAt)} {latest ? <span className="ex-latest">Latest</span> : null}
           </b>
           <small>
-            {plural(record.items.length, 'creative')} &middot; {formatName(record.format)} &middot; <span className="mono">{formatBytes(totalBytes(record.items))}</span>
+            {plural(record.items.length, 'creative')} &middot; {formatName(record.format)} &middot;{' '}
+            <span className="mono">{formatBytes(totalBytes(record.items))}</span>
             {record.skipped.length > 0 ? ' · ' + record.skipped.length + ' left out' : ''}
           </small>
         </div>
         <Button size="sm" variant="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Hide files' : 'Files'}
         </Button>
-        <a className={buttonClass({ variant: 'secondary', size: 'sm' })} href={urls.exportZip(campaignId, record.id)} download>
+        <a
+          className={buttonClass({ variant: 'secondary', size: 'sm' })}
+          href={urls.exportZip(campaignId, record.id)}
+          download
+        >
           <Icon name="down" />
           Download ZIP
         </a>
@@ -246,7 +308,11 @@ function ExportScreen() {
     setRecordError(undefined)
     try {
       const out = await createExport(campaignId, exportRequest(chosen.selection, format))
-      setTitle(chosen.selection === 'approved' && count === 0 ? requestTitle({ selection: 'approved', format }) : exportTitle(count, format))
+      setTitle(
+        chosen.selection === 'approved' && count === 0
+          ? requestTitle({ selection: 'approved', format })
+          : exportTitle(count, format)
+      )
       setJobId(out.jobId)
     } catch (e) {
       setJobId(undefined)
@@ -267,7 +333,7 @@ function ExportScreen() {
       (e: unknown) => {
         setRecordError(errorText(e))
         toast.show({ tone: 'error', message: errorText(e) })
-      },
+      }
     )
   }
 
@@ -285,7 +351,9 @@ function ExportScreen() {
         >
           Create the creatives first.
         </EmptyState>
-        {(history.data ?? []).length > 0 ? <History records={history.data ?? []} campaignId={campaignId} name={name} /> : null}
+        {(history.data ?? []).length > 0 ? (
+          <History records={history.data ?? []} campaignId={campaignId} name={name} />
+        ) : null}
       </div>
     )
   }
@@ -298,7 +366,12 @@ function ExportScreen() {
           <Panel title="What to export" padding="none">
             <div className="ex-choices" role="radiogroup" aria-label="What to export">
               {options.map((o) => (
-                <ChoiceRow key={o.selection} choice={o} checked={chosen?.selection === o.selection} onChoose={() => setSelection(o.selection)} />
+                <ChoiceRow
+                  key={o.selection}
+                  choice={o}
+                  checked={chosen?.selection === o.selection}
+                  onChoose={() => setSelection(o.selection)}
+                />
               ))}
             </div>
           </Panel>
@@ -309,7 +382,7 @@ function ExportScreen() {
               value={format}
               options={[
                 { value: 'png', label: 'PNG' },
-                { value: 'jpeg', label: 'JPEG' },
+                { value: 'jpeg', label: 'JPEG' }
               ]}
               onChange={setFormat}
             />
@@ -317,7 +390,13 @@ function ExportScreen() {
           </Panel>
 
           <div className="ex-start">
-            <Button variant="primary" size="lg" loading={starting} disabled={running || !chosen} onClick={() => void start()}>
+            <Button
+              variant="primary"
+              size="lg"
+              loading={starting}
+              disabled={running || !chosen}
+              onClick={() => void start()}
+            >
               {count > 0 ? 'Export ' + plural(count, 'creative') : 'Export approved creatives'}
             </Button>
             {running ? <span className="ex-start-note">An export is running. Start another when it ends.</span> : null}
@@ -330,7 +409,19 @@ function ExportScreen() {
         </div>
 
         <div className="ex-side">
-          {jobId ? <JobProgress key={jobId} jobId={jobId} title={title || 'Exporting'} endedTitle={(job) => (job.status === 'succeeded' ? finishedExportTitle(title || 'Exporting', record) : exportActionTitle(title || 'Exporting'))} onFinished={onFinished} /> : null}
+          {jobId ? (
+            <JobProgress
+              key={jobId}
+              jobId={jobId}
+              title={title || 'Exporting'}
+              endedTitle={(job) =>
+                job.status === 'succeeded'
+                  ? finishedExportTitle(title || 'Exporting', record)
+                  : exportActionTitle(title || 'Exporting')
+              }
+              onFinished={onFinished}
+            />
+          ) : null}
           {record ? <Result record={record} campaignId={campaignId} name={name} /> : null}
           {recordError ? (
             <Notice tone="hold" title="The export finished, but its files could not be listed">
@@ -355,7 +446,17 @@ function ExportScreen() {
 }
 
 /** Every export but the one "Your export" shows above: one export is listed once. */
-function History({ records, shownId, campaignId, name }: { records: ExportRecord[]; shownId?: string; campaignId: string; name: Namer }) {
+function History({
+  records,
+  shownId,
+  campaignId,
+  name
+}: {
+  records: ExportRecord[]
+  shownId?: string
+  campaignId: string
+  name: Namer
+}) {
   const { list, latestId } = earlierExports(records, shownId)
   if (list.length === 0) return null
   return (

@@ -12,11 +12,14 @@ export const CTA_PRESETS: readonly { id: CtaPresetId; label: string }[] = [
   { id: 'pillOutline', label: 'Pill outline' },
   { id: 'rounded', label: 'Rounded' },
   { id: 'square', label: 'Square' },
-  { id: 'ghost', label: 'Ghost' },
+  { id: 'ghost', label: 'Ghost' }
 ]
 
 const solid = (color: string): Fill => ({ type: 'solid', color })
-const border = (color: string, fontSize: number): Stroke => ({ color, width: Math.max(2, Math.round(fontSize * 0.07 * 10) / 10) })
+const border = (color: string, fontSize: number): Stroke => ({
+  color,
+  width: Math.max(2, Math.round(fontSize * 0.07 * 10) / 10)
+})
 
 /** The radius that makes a pill of a button this tall. */
 export function pillRadius(height: number): number {
@@ -24,13 +27,26 @@ export function pillRadius(height: number): number {
 }
 
 /** The properties a preset sets, for a button of this size. */
-export function ctaPreset(id: CtaPresetId, box: { height: number; fontSize: number }): Pick<CtaLayer, 'fill' | 'stroke' | 'textColor' | 'cornerRadius'> {
+export function ctaPreset(
+  id: CtaPresetId,
+  box: { height: number; fontSize: number }
+): Pick<CtaLayer, 'fill' | 'stroke' | 'textColor' | 'cornerRadius'> {
   const soft = Math.round(box.fontSize * 0.35 * 100) / 100
   switch (id) {
     case 'pill':
-      return { fill: solid('brand:accent'), stroke: undefined, textColor: 'brand:onAccent', cornerRadius: pillRadius(box.height) }
+      return {
+        fill: solid('brand:accent'),
+        stroke: undefined,
+        textColor: 'brand:onAccent',
+        cornerRadius: pillRadius(box.height)
+      }
     case 'pillOutline':
-      return { fill: undefined, stroke: border('brand:primary', box.fontSize), textColor: 'brand:primary', cornerRadius: pillRadius(box.height) }
+      return {
+        fill: undefined,
+        stroke: border('brand:primary', box.fontSize),
+        textColor: 'brand:primary',
+        cornerRadius: pillRadius(box.height)
+      }
     case 'rounded':
       return { fill: solid('brand:accent'), stroke: undefined, textColor: 'brand:onAccent', cornerRadius: soft }
     case 'square':

@@ -54,7 +54,8 @@ export interface KeyCheckView {
   sentence: string
 }
 
-export const getKeySettings = (o?: RequestOptions) => request<KeySettingsView>('GET', '/api/settings/keys', undefined, o)
+export const getKeySettings = (o?: RequestOptions) =>
+  request<KeySettingsView>('GET', '/api/settings/keys', undefined, o)
 
 /** Sends the typed key as the JSON body of one PUT. The address holds the provider and nothing else. */
 export const saveKey = (provider: string, key: string, o?: RequestOptions) =>
@@ -73,6 +74,8 @@ export const checkKey = (provider: string, o?: RequestOptions) =>
  * are known to the client too; the page branches on the status and shows the studio's sentence as it is.
  */
 /** 409 no_key or key_unusable on a check: the page's picture of the key is out of date (it was removed, or it cannot be sent). */
-export const isCheckStale = (e: unknown): boolean => isApiError(e) && e.status === 409 && (e.code === 'no_key' || e.code === 'key_unusable')
+export const isCheckStale = (e: unknown): boolean =>
+  isApiError(e) && e.status === 409 && (e.code === 'no_key' || e.code === 'key_unusable')
 
-export const isCheckNotSetUp = (e: unknown): boolean => isApiError(e) && e.status === 409 && e.code === 'provider_unavailable'
+export const isCheckNotSetUp = (e: unknown): boolean =>
+  isApiError(e) && e.status === 409 && e.code === 'provider_unavailable'

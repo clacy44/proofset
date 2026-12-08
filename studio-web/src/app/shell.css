@@ -78,5 +78,9 @@
   display: block;
   max-width: none;
 }
-.app:has(> .storage-line) { --chrome-h: calc(var(--topbar-h) + 1px + var(--storage-line-h)); }
-.app-guided:has(> .storage-line) { --chrome-h: calc(var(--topbar-h) + 1px + var(--guide-h) + var(--sp-6) + var(--storage-line-h)); }
+.app:has(> .storage-line) {
+  --chrome-h: calc(var(--topbar-h) + 1px + var(--storage-line-h));
+}
+.app-guided:has(> .storage-line) {
+  --chrome-h: calc(var(--topbar-h) + 1px + var(--guide-h) + var(--sp-6) + var(--storage-line-h));
+}

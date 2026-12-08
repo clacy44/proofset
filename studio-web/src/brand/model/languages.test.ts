@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { BrandInput } from '../../api/types'
 import { languageName } from '../../shared/languages'
-import { addableLanguages, addOptions, languageChoices, typedLanguage, brandLanguages, copyOf, withCopy, withLanguage, withoutLanguage, withWords, wordsOf } from './languages'
+import {
+  addableLanguages,
+  addOptions,
+  languageChoices,
+  typedLanguage,
+  brandLanguages,
+  copyOf,
+  withCopy,
+  withLanguage,
+  withoutLanguage,
+  withWords,
+  wordsOf
+} from './languages'
 
 const brand: BrandInput = {
   name: 'MigaSol',
@@ -14,15 +26,24 @@ const brand: BrandInput = {
   colors: { primary: '#4A2410', secondary: '#E9A21E', surface: '#FBF2E1', ink: '#2B1608', onAccent: '#2B1608' },
   template: 'orbit',
   formats: [],
-  adCopy: {},
+  adCopy: {}
 }
 
 describe('languages', () => {
-  const b: BrandInput = { ...brand, prohibitedWords: ['free'], prohibitedWordsByLocale: { 'es-MX': ['gratis'], fr: [] }, adCopy: { en: { cta: 'Shop now' }, 'es-MX': { cta: 'Compra ahora', legal: 'Aviso' } } }
+  const b: BrandInput = {
+    ...brand,
+    prohibitedWords: ['free'],
+    prohibitedWordsByLocale: { 'es-MX': ['gratis'], fr: [] },
+    adCopy: { en: { cta: 'Shop now' }, 'es-MX': { cta: 'Compra ahora', legal: 'Aviso' } }
+  }
 
   it('lists English first, then every tag the kit holds copy or words for, by the name a person reads', () => {
     expect(brandLanguages(b)).toEqual(['en', 'fr', 'es-MX'])
-    const many: BrandInput = { ...b, prohibitedWordsByLocale: {}, adCopy: { 'pt-BR': {}, 'es-MX': {}, 'it-IT': {}, 'es-ES': {}, 'fr-FR': {}, 'de-DE': {}, en: {} } }
+    const many: BrandInput = {
+      ...b,
+      prohibitedWordsByLocale: {},
+      adCopy: { 'pt-BR': {}, 'es-MX': {}, 'it-IT': {}, 'es-ES': {}, 'fr-FR': {}, 'de-DE': {}, en: {} }
+    }
     // French before German; Spanish (Mexico) before Spanish (Spain), though 'es-ES' sorts before 'es-MX'
     expect(brandLanguages(many)).toEqual(['en', 'fr-FR', 'de-DE', 'it-IT', 'pt-BR', 'es-MX', 'es-ES'])
     expect(brandLanguages({ ...b, adCopy: {}, prohibitedWordsByLocale: {} })).toEqual(['en'])
@@ -32,7 +53,9 @@ describe('languages', () => {
     const offered = addableLanguages(b)
     expect(offered).not.toContain('es-MX')
     expect(offered).not.toContain('en')
-    expect(offered).toEqual(expect.arrayContaining(['en-US', 'en-GB', 'es-ES', 'es', 'fr-FR', 'de-DE', 'it-IT', 'pt-BR', 'ja-JP']))
+    expect(offered).toEqual(
+      expect.arrayContaining(['en-US', 'en-GB', 'es-ES', 'es', 'fr-FR', 'de-DE', 'it-IT', 'pt-BR', 'ja-JP'])
+    )
     expect(offered.length).toBeGreaterThan(100)
     expect(offered).not.toContain('ar')
     // the kit's tags are left out whatever their case
@@ -110,8 +133,14 @@ describe('languages', () => {
     expect(copyOf(cleared, 'es-MX', 'cta')).toBe('')
     // an entry left empty stays when it is what keeps the language, and goes when something else does
     expect(withCopy(withCopy(b, 'es-MX', 'legal', ''), 'es-MX', 'cta', '').adCopy['es-MX']).toBeUndefined()
-    expect(withCopy({ ...b, prohibitedWordsByLocale: {} }, 'es-MX', 'legal', '').adCopy['es-MX']).toEqual({ cta: 'Compra ahora' })
-    expect(withCopy({ ...b, prohibitedWordsByLocale: {}, adCopy: { 'de-DE': { cta: 'Jetzt' } } }, 'de-DE', 'cta', '').adCopy['de-DE']).toEqual({})
+    expect(withCopy({ ...b, prohibitedWordsByLocale: {} }, 'es-MX', 'legal', '').adCopy['es-MX']).toEqual({
+      cta: 'Compra ahora'
+    })
+    expect(
+      withCopy({ ...b, prohibitedWordsByLocale: {}, adCopy: { 'de-DE': { cta: 'Jetzt' } } }, 'de-DE', 'cta', '').adCopy[
+        'de-DE'
+      ]
+    ).toEqual({})
     expect(withCopy(b, 'en', 'cta', '').adCopy.en).toBeUndefined()
   })
 

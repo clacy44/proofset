@@ -62,14 +62,29 @@ interface MadeMenu {
   onRemove: () => void
 }
 
-function LayoutCard({ template, url, current, onChoose, menu }: { template: TemplateInfo; url: string; current: boolean; onChoose: () => void; menu?: MadeMenu }) {
+function LayoutCard({
+  template,
+  url,
+  current,
+  onChoose,
+  menu
+}: {
+  template: TemplateInfo
+  url: string
+  current: boolean
+  onChoose: () => void
+  menu?: MadeMenu
+}) {
   const [preview, setPreview] = useState<Preview | null>(null)
   useEffect(() => {
     const ctl = new AbortController()
     setPreview(null)
     loadPreview(url, ctl.signal).then(
       (p) => !ctl.signal.aborted && setPreview(p),
-      (e: unknown) => !ctl.signal.aborted && !isAbortError(e) && setPreview({ state: 'failed', reason: 'The studio could not be reached.' }),
+      (e: unknown) =>
+        !ctl.signal.aborted &&
+        !isAbortError(e) &&
+        setPreview({ state: 'failed', reason: 'The studio could not be reached.' })
     )
     return () => ctl.abort()
   }, [url])
@@ -113,8 +128,17 @@ function LayoutCard({ template, url, current, onChoose, menu }: { template: Temp
         className="ed-layout-more"
         label={'More for ' + template.name}
         items={[
-          ...(menu.revisable ? [{ label: LAYOUT_WORDS.revise, onSelect: menu.onRevise, disabled: menu.reviseOff !== undefined, reason: menu.reviseOff?.reason || undefined }] : []),
-          { label: LAYOUT_WORDS.remove, tone: 'danger' as const, onSelect: menu.onRemove },
+          ...(menu.revisable
+            ? [
+                {
+                  label: LAYOUT_WORDS.revise,
+                  onSelect: menu.onRevise,
+                  disabled: menu.reviseOff !== undefined,
+                  reason: menu.reviseOff?.reason || undefined
+                }
+              ]
+            : []),
+          { label: LAYOUT_WORDS.remove, tone: 'danger' as const, onSelect: menu.onRemove }
         ]}
       />
     </div>
@@ -147,7 +171,7 @@ export function ArtboardInspector() {
     onChanged: () => {
       forgetTemplateList(ref.campaignId)
       templates.reload()
-    },
+    }
   })
 
   const readapt = async () => {
@@ -158,7 +182,12 @@ export function ArtboardInspector() {
       const before = session.doc
       await session.rebuild({})
       // Said after the studio answered, and only what happened: a creative nobody edited comes back as it was.
-      toast.show({ tone: 'info', message: laidOutWords(sameValue(before.layers, session.doc.layers) && sameValue(before.artboard, session.doc.artboard)) })
+      toast.show({
+        tone: 'info',
+        message: laidOutWords(
+          sameValue(before.layers, session.doc.layers) && sameValue(before.artboard, session.doc.artboard)
+        )
+      })
     } catch (e) {
       setProblem(layoutProblem(e))
     } finally {
@@ -182,13 +211,20 @@ export function ArtboardInspector() {
 
   const by = current ? byParts(current) : { who: '' }
   // A made design's wide and strip sizes follow the standard design it is built on, so a banner creative says which.
-  const banner = current && isMade(current) && format && isBanner(format) ? familyName(current, templates.data ?? []) : undefined
+  const banner =
+    current && isMade(current) && format && isBanner(format) ? familyName(current, templates.data ?? []) : undefined
   const card = (t: TemplateInfo) => (
     <LayoutCard
       key={t.id}
       template={t}
       current={t.id === currentTemplate}
-      url={urls.preview(ref.campaignId, { productId: ref.productId, formatId: ref.formatId, locale: ref.locale, templateId: t.id, scale: 0.25 })}
+      url={urls.preview(ref.campaignId, {
+        productId: ref.productId,
+        formatId: ref.formatId,
+        locale: ref.locale,
+        templateId: t.id,
+        scale: 0.25
+      })}
       onChoose={() => {
         setSwitchProblem(null)
         setChosen(t)
@@ -199,7 +235,7 @@ export function ArtboardInspector() {
               reviseOff: layouts.available.ready ? undefined : { reason: layouts.available.reason },
               revisable: canRevise(t),
               onRevise: () => layouts.revise(t),
-              onRemove: () => layouts.remove(t),
+              onRemove: () => layouts.remove(t)
             }
           : undefined
       }
@@ -233,7 +269,9 @@ export function ArtboardInspector() {
                 ) : null}
               </span>
               {banner ? <span className="ed-design-family">{LAYOUT_WORDS.sizeFollows + ' ' + banner}</span> : null}
-              {doc.origin?.templateOverridden ? <span className="ed-design-own">{LAYOUT_WORDS.thisCreativeOnly}</span> : null}
+              {doc.origin?.templateOverridden ? (
+                <span className="ed-design-own">{LAYOUT_WORDS.thisCreativeOnly}</span>
+              ) : null}
             </div>
           ) : null}
           {current && canRevise(current) ? (
@@ -258,16 +296,30 @@ export function ArtboardInspector() {
           {templates.error ? <span className="hint hint-error">{errorText(templates.error)}</span> : null}
           {made.length > 0 ? <h4 className="ed-design-cap">{LAYOUT_WORDS.designs}</h4> : null}
           {made.length > 0 ? <div className="ed-layouts ed-layouts-made">{made.map(card)}</div> : null}
-          {made.length > 0 && standard.length > 0 ? <h4 className="ed-design-cap">{LAYOUT_WORDS.standardDesigns}</h4> : null}
+          {made.length > 0 && standard.length > 0 ? (
+            <h4 className="ed-design-cap">{LAYOUT_WORDS.standardDesigns}</h4>
+          ) : null}
           {standard.length > 0 ? <div className="ed-layouts ed-layouts-std">{standardFold.shown.map(card)}</div> : null}
           {standardFold.foldable && standardFold.canFold ? (
-            <button type="button" className="linkbtn ed-design-fold" aria-expanded={standardFold.open} onClick={standardFold.toggle}>
+            <button
+              type="button"
+              className="linkbtn ed-design-fold"
+              aria-expanded={standardFold.open}
+              onClick={standardFold.toggle}
+            >
               {foldWords(standard.length, standardFold.open)}
             </button>
           ) : null}
           {canReapply(doc) ? (
             <div className="ed-reapply">
-              <button type="button" className="linkbtn ed-reapply-link" title={LAID_OUT_AGAIN.full} disabled={busy} aria-busy={busy || undefined} onClick={() => void readapt()}>
+              <button
+                type="button"
+                className="linkbtn ed-reapply-link"
+                title={LAID_OUT_AGAIN.full}
+                disabled={busy}
+                aria-busy={busy || undefined}
+                onClick={() => void readapt()}
+              >
                 {busy ? <Spinner size={14} label="Fitting this size to the design" /> : <Icon name="regen" size={14} />}
                 {LAID_OUT_AGAIN.link}
               </button>
@@ -289,7 +341,7 @@ export function ArtboardInspector() {
         consequences={[
           { label: 'Kept: your words, badge lines and chosen picture' },
           { label: 'Follows the new design: positions, sizes and styling' },
-          { label: 'Layers you added stay; the undo history is cleared' },
+          { label: 'Layers you added stay; the undo history is cleared' }
         ]}
         onConfirm={() => void switchTo()}
         onCancel={() => setChosen(null)}

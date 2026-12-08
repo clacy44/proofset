@@ -11,7 +11,7 @@ export type FontSlot = 'headlines' | 'body'
 
 export const FONT_SLOTS: readonly { slot: FontSlot; key: keyof Typography; label: string }[] = [
   { slot: 'headlines', key: 'display', label: 'Headlines' },
-  { slot: 'body', key: 'text', label: 'Body text' },
+  { slot: 'body', key: 'text', label: 'Body text' }
 ]
 
 export const isFontSlot = (s: string | null): s is FontSlot => s === 'headlines' || s === 'body'
@@ -34,7 +34,17 @@ interface FontsProps {
 type Face = ReturnType<typeof useFontFaces>
 
 /** The sample: the kit's name in its headline font, its button text in its body font. It stays above the rows, so it shows each choice as it is made. */
-function Sample({ typography, name, buttonText, face }: { typography: Typography; name: string; buttonText: string; face: Face }) {
+function Sample({
+  typography,
+  name,
+  buttonText,
+  face
+}: {
+  typography: Typography
+  name: string
+  buttonText: string
+  face: Face
+}) {
   const head = (
     <span className="bk-sample-h" style={face(typography.display.family, typography.display.weight)}>
       {name || 'Your brand'}
@@ -49,7 +59,21 @@ function Sample({ typography, name, buttonText, face }: { typography: Typography
 }
 
 /** One choice of a group (a font or a weight): a radio button, so the arrow keys move through the group, drawn as a box that says the word in its own face. */
-function Choice({ group, label, style, chosen, pill, onChoose }: { group: string; label: string; style?: CSSProperties; chosen: boolean; pill?: boolean; onChoose: () => void }) {
+function Choice({
+  group,
+  label,
+  style,
+  chosen,
+  pill,
+  onChoose
+}: {
+  group: string
+  label: string
+  style?: CSSProperties
+  chosen: boolean
+  pill?: boolean
+  onChoose: () => void
+}) {
   return (
     <label className={'bk-opt' + (pill ? ' bk-opt-pill' : '')}>
       <input type="radio" name={group} checked={chosen} onChange={onChoose} />
@@ -62,7 +86,19 @@ function Choice({ group, label, style, chosen, pill, onChoose }: { group: string
 }
 
 /** What one font row opens to: the families, each set in its own face, and the weights of the chosen family in words. */
-function FontChoice({ slot, typography, fonts, face, onChange }: { slot: FontSlot; typography: Typography; fonts: FontsProps['fonts']; face: Face; onChange: (next: Typography) => void }) {
+function FontChoice({
+  slot,
+  typography,
+  fonts,
+  face,
+  onChange
+}: {
+  slot: FontSlot
+  typography: Typography
+  fonts: FontsProps['fonts']
+  face: Face
+  onChange: (next: Typography) => void
+}) {
   const key = FONT_SLOTS.find((s) => s.slot === slot)!.key
   const value = typography[key]
   const families = fonts.data ?? []
@@ -77,10 +113,21 @@ function FontChoice({ slot, typography, fonts, face, onChange }: { slot: FontSlo
       <fieldset className="bk-opts">
         <legend>Font</legend>
         <div className="bk-opts-grid">
-          {families.length === 0 || isBrandFont(value.family) ? <Choice group={'font-' + slot} label={fontName(value.family)} chosen onChoose={() => undefined} /> : null}
+          {families.length === 0 || isBrandFont(value.family) ? (
+            <Choice group={'font-' + slot} label={fontName(value.family)} chosen onChoose={() => undefined} />
+          ) : null}
           {families.map((f) => {
             const at = nearest(wanted.current, f.weights)
-            return <Choice key={f.family} group={'font-' + slot} label={f.family} style={face(f.family, at)} chosen={f.family === value.family} onChoose={() => set({ ...value, family: f.family, weight: at })} />
+            return (
+              <Choice
+                key={f.family}
+                group={'font-' + slot}
+                label={f.family}
+                style={face(f.family, at)}
+                chosen={f.family === value.family}
+                onChoose={() => set({ ...value, family: f.family, weight: at })}
+              />
+            )
           })}
         </div>
       </fieldset>
@@ -89,10 +136,18 @@ function FontChoice({ slot, typography, fonts, face, onChange }: { slot: FontSlo
           <legend>Weight</legend>
           <div className="bk-opts-row">
             {weights.map((w) => (
-              <Choice key={w} group={'weight-' + slot} label={weightWord(w)} style={face(value.family, w)} chosen={w === value.weight} pill onChoose={() => {
+              <Choice
+                key={w}
+                group={'weight-' + slot}
+                label={weightWord(w)}
+                style={face(value.family, w)}
+                chosen={w === value.weight}
+                pill
+                onChoose={() => {
                   wanted.current = w
                   set({ ...value, weight: w })
-                }} />
+                }}
+              />
             ))}
           </div>
         </fieldset>
@@ -108,7 +163,10 @@ export function FontsGroup({ typography, name, buttonText, fonts, problems, open
   const wants = FONT_SLOTS.filter((s) => open.includes(s.slot)).flatMap(({ key }) => {
     const value = typography[key]
     const weights = families.find((f) => f.family === value.family)?.weights ?? [value.weight]
-    return [...families.map((f) => ({ family: f.family, weight: nearest(value.weight, f.weights) })), ...weights.map((w) => ({ family: value.family, weight: w }))]
+    return [
+      ...families.map((f) => ({ family: f.family, weight: nearest(value.weight, f.weights) })),
+      ...weights.map((w) => ({ family: value.family, weight: w }))
+    ]
   })
   const face = useFontFaces([typography.display, typography.text, ...wants])
   return (
@@ -131,7 +189,14 @@ export function FontsGroup({ typography, name, buttonText, fonts, problems, open
             open={open.includes(slot)}
             onOpenChange={(o) => onToggle(slot, o)}
           >
-            <FontChoice key={slot + (open.includes(slot) ? ':open' : '')} slot={slot} typography={typography} fonts={fonts} face={face} onChange={onChange} />
+            <FontChoice
+              key={slot + (open.includes(slot) ? ':open' : '')}
+              slot={slot}
+              typography={typography}
+              fonts={fonts}
+              face={face}
+              onChange={onChange}
+            />
           </Disclosure>
         )
       })}

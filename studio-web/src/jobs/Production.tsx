@@ -26,7 +26,10 @@ export interface StartPlan {
  * "Use anyway" on a stand-in has decided, so nothing more is asked of them. False when a product with no picture at all is among them,
  * and false when the refusal names no product.
  */
-export function refusedOnlyForStandIns(productIds: readonly string[] | undefined, standIns: readonly string[]): boolean {
+export function refusedOnlyForStandIns(
+  productIds: readonly string[] | undefined,
+  standIns: readonly string[]
+): boolean {
   return productIds !== undefined && productIds.length > 0 && productIds.every((id) => standIns.includes(id))
 }
 
@@ -88,7 +91,7 @@ export function useProduction(campaignId: string, onEnded: () => void): Producti
       },
       () => {
         if (alive) setChecked(true)
-      },
+      }
     )
     return () => {
       alive = false
@@ -145,7 +148,7 @@ export function useProduction(campaignId: string, onEnded: () => void): Producti
       forgetTemplates(campaignId)
       forgetCandidates(campaignId)
       ended.current()
-    },
+    }
   }
 }
 
@@ -168,11 +171,18 @@ export interface ProductionCardProps {
   focusOnStart?: boolean
 }
 
-function OutcomeRow({ outcome, campaignId, standIns }: { outcome: Outcome } & Pick<ProductionCardProps, 'campaignId' | 'standIns'>) {
+function OutcomeRow({
+  outcome,
+  campaignId,
+  standIns
+}: { outcome: Outcome } & Pick<ProductionCardProps, 'campaignId' | 'standIns'>) {
   const action =
     outcome.kind === 'blocked' ? (
       standIns.length > 0 ? (
-        <Link className={buttonClass({ variant: 'secondary', size: 'sm' })} to={picturesPath(campaignId, standIns.length === 1 ? standIns[0]?.id : undefined)}>
+        <Link
+          className={buttonClass({ variant: 'secondary', size: 'sm' })}
+          to={picturesPath(campaignId, standIns.length === 1 ? standIns[0]?.id : undefined)}
+        >
           Replace picture
         </Link>
       ) : (
@@ -222,7 +232,14 @@ export function keptLine(kept: number | undefined): string | undefined {
 }
 
 /** One card for the production: the bar while it runs; then its outcomes, worst first, each with what to do next; the steps behind "Show steps". */
-export function ProductionCard({ production, campaignId, standIns, ready = true, kept, focusOnStart }: ProductionCardProps) {
+export function ProductionCard({
+  production,
+  campaignId,
+  standIns,
+  ready = true,
+  kept,
+  focusOnStart
+}: ProductionCardProps) {
   if (!production.jobId) return null
   // The card is put away with Dismiss, in its header.
   const done = production.finished
@@ -243,7 +260,10 @@ export function ProductionCard({ production, campaignId, standIns, ready = true,
         hideWarning={shown?.kind === 'fallback' ? (n) => n.message === shown.message : undefined}
         outcome={(job) => {
           if (!ready) return <p className="jp-sentence">Reading the result</p>
-          const outs = produceOutcomes(job.result, standIns.map((s) => s.name))
+          const outs = produceOutcomes(
+            job.result,
+            standIns.map((s) => s.name)
+          )
           const line = designLine(job)
           // Nothing to list: the card says how long it took; Dismiss is in its header.
           if (outs.length === 0 && !line) return undefined
@@ -311,14 +331,29 @@ export function providerOfProduction(providers: readonly ProviderInfo[] | undefi
 }
 
 /** The first row of the sheet: what the studio would make the missing pictures with. Undefined when it cannot (no real provider set up, or not read yet). */
-export function generateRow(providers: readonly ProviderInfo[] | undefined, products: number): { title: string; secondary: string } | undefined {
+export function generateRow(
+  providers: readonly ProviderInfo[] | undefined,
+  products: number
+): { title: string; secondary: string } | undefined {
   const maker = providerOfProduction(providers)
   if (!maker) return undefined
-  return { title: products === 1 ? 'Generate it now' : 'Generate them now', secondary: 'Made with ' + providerName(maker) }
+  return {
+    title: products === 1 ? 'Generate it now' : 'Generate them now',
+    secondary: 'Made with ' + providerName(maker)
+  }
 }
 
 /** "1 product has no picture": generate it now (when an image provider is set up), use a stand-in and create the creatives now, or go and choose a picture. */
-export function NoPictureSheet({ open, campaignId, products, busy, providers, onGenerate, onStandIn, onCancel }: NoPictureSheetProps) {
+export function NoPictureSheet({
+  open,
+  campaignId,
+  products,
+  busy,
+  providers,
+  onGenerate,
+  onStandIn,
+  onCancel
+}: NoPictureSheetProps) {
   const navigate = useNavigate()
   const first = products[0]
   const generate = onGenerate ? generateRow(providers, products.length) : undefined
@@ -331,9 +366,21 @@ export function NoPictureSheet({ open, campaignId, products, busy, providers, on
     >
       <p className="np-names">{products.map((p) => p.name || 'Untitled product').join(', ')}</p>
       <GroupedList label="What to do">
-        {generate ? <ListRow className="np-generate" title={generate.title} secondary={generate.secondary} onClick={onGenerate} /> : null}
-        <ListRow className="np-standin" title="Use stand-in" secondary="Creatives can't be approved" onClick={onStandIn} />
-        <ListRow className="np-choose" title="Choose picture" secondary={undefined} onClick={() => first && navigate(picturesPath(campaignId, first.id, 'library'))} />
+        {generate ? (
+          <ListRow className="np-generate" title={generate.title} secondary={generate.secondary} onClick={onGenerate} />
+        ) : null}
+        <ListRow
+          className="np-standin"
+          title="Use stand-in"
+          secondary="Creatives can't be approved"
+          onClick={onStandIn}
+        />
+        <ListRow
+          className="np-choose"
+          title="Choose picture"
+          secondary={undefined}
+          onClick={() => first && navigate(picturesPath(campaignId, first.id, 'library'))}
+        />
       </GroupedList>
     </ConfirmSheet>
   )

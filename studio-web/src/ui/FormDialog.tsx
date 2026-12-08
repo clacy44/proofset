@@ -26,7 +26,20 @@ export interface FormDialogProps {
  * A modal with a form inside: the same box as Dialog, with a free body in place of one paragraph. Enter in a field
  * confirms; Escape and a click outside cancel; focus stays inside while it is open.
  */
-export function FormDialog({ open, title, children, confirmLabel, cancelLabel = 'Cancel', confirmDisabled, danger, busy, hideConfirm, onConfirm, onCancel, className }: FormDialogProps) {
+export function FormDialog({
+  open,
+  title,
+  children,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  confirmDisabled,
+  danger,
+  busy,
+  hideConfirm,
+  onConfirm,
+  onCancel,
+  className
+}: FormDialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {

@@ -1,4 +1,13 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode
+} from 'react'
 import { buttonClass } from './Button'
 import { cx } from './cx'
 import { ListItem } from './GroupedList'
@@ -68,7 +77,16 @@ export const MoreMenu = (p: MoreMenuProps) => <MenuButton {...p} trigger="more" 
  * typing a word move through it; Enter or Space chooses; Escape closes and the focus goes back to the button. The menu
  * opens in the top layer, so no row or panel round the button can clip it. Items with `checked` are a choice.
  */
-export function MenuButton({ label, trigger = 'more', children, icon, items, disabled, align, className }: MenuButtonProps) {
+export function MenuButton({
+  label,
+  trigger = 'more',
+  children,
+  icon,
+  items,
+  disabled,
+  align,
+  className
+}: MenuButtonProps) {
   const place = align ?? (trigger === 'more' ? 'end' : 'start')
   const [open, setOpen] = useState<'first' | 'last' | null>(null)
   const id = useId()
@@ -94,7 +112,12 @@ export function MenuButton({ label, trigger = 'more', children, icon, items, dis
     if (typeof el.showPopover === 'function' && !el.matches(':popover-open')) el.showPopover()
     const t = anchor.getBoundingClientRect()
     const m = el.getBoundingClientRect()
-    const at = placeMenu({ left: t.left, top: t.top, width: t.width, height: t.height }, m, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, place)
+    const at = placeMenu(
+      { left: t.left, top: t.top, width: t.width, height: t.height },
+      m,
+      { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      place
+    )
     el.style.left = at.left + 'px'
     el.style.top = at.top + 'px'
     el.style.maxHeight = at.maxHeight !== undefined ? at.maxHeight + 'px' : ''
@@ -163,7 +186,7 @@ export function MenuButton({ label, trigger = 'more', children, icon, items, dis
       const found = typeaheadIndex(
         all.map((i) => i.label),
         current,
-        typed.current.word,
+        typed.current.word
       )
       if (found !== undefined) focusRow(found)
       e.preventDefault()
@@ -181,7 +204,12 @@ export function MenuButton({ label, trigger = 'more', children, icon, items, dis
         role={choice ? 'menuitemradio' : 'menuitem'}
         aria-checked={choice ? item.checked : undefined}
         tabIndex={-1}
-        className={cx('mm-item', item.tone === 'danger' && 'mm-danger', item.disabled && 'mm-off', choice && item.checked && 'mm-on')}
+        className={cx(
+          'mm-item',
+          item.tone === 'danger' && 'mm-danger',
+          item.disabled && 'mm-off',
+          choice && item.checked && 'mm-on'
+        )}
         aria-disabled={item.disabled || undefined}
         aria-describedby={item.disabled && item.reason ? id + '-r' + i : undefined}
         onClick={() => choose(item)}
@@ -221,11 +249,20 @@ export function MenuButton({ label, trigger = 'more', children, icon, items, dis
         e.preventDefault()
         setOpen(e.key === 'ArrowUp' ? 'last' : 'first')
       }
-    },
+    }
   }
 
   const popup = open ? (
-    <div ref={menu} id={id} className="mm-menu" role="menu" aria-label={label} popover="manual" data-align={place} onKeyDown={onMenuKey}>
+    <div
+      ref={menu}
+      id={id}
+      className="mm-menu"
+      role="menu"
+      aria-label={label}
+      popover="manual"
+      data-align={place}
+      onKeyDown={onMenuKey}
+    >
       {all.map((item, i) => (
         <Fragment key={item.label}>
           {rules.has(i) ? <div className="mm-sep" role="separator" /> : null}

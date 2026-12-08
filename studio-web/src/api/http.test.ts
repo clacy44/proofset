@@ -10,11 +10,23 @@ import { json, stubFetch } from './testing'
 afterEach(() => vi.unstubAllGlobals())
 
 describe('error mapping (G.1)', () => {
-  it('keeps the studio\'s own sentence for a brand kit that is gone, a changed brand kit, and a body it cannot read', async () => {
+  it("keeps the studio's own sentence for a brand kit that is gone, a changed brand kit, and a body it cannot read", async () => {
     const answers: [number, string, string][] = [
-      [409, 'brand_kit_missing', 'The brand kit "migasol" of this campaign no longer exists, so this cannot be done. Make a new campaign with another brand kit, or create a kit with that id again.'],
-      [409, 'conflict', "A campaign's brand kit cannot be changed after it is created: make a new campaign with the other kit."],
-      [400, 'bad_request', 'The request body is not valid for this endpoint: The value "bogus" is not one of the choices.'],
+      [
+        409,
+        'brand_kit_missing',
+        'The brand kit "migasol" of this campaign no longer exists, so this cannot be done. Make a new campaign with another brand kit, or create a kit with that id again.'
+      ],
+      [
+        409,
+        'conflict',
+        "A campaign's brand kit cannot be changed after it is created: make a new campaign with the other kit."
+      ],
+      [
+        400,
+        'bad_request',
+        'The request body is not valid for this endpoint: The value "bogus" is not one of the choices.'
+      ]
     ]
     for (const [status, code, message] of answers) {
       stubFetch(() => json(status, { error: { code, message } }))
@@ -29,9 +41,9 @@ describe('error mapping (G.1)', () => {
         error: {
           code: 'revision_conflict',
           message: 'This creative changed since you opened it; revision 7 is current.',
-          details: { currentRevision: 7 },
-        },
-      }),
+          details: { currentRevision: 7 }
+        }
+      })
     )
     const err = await getCampaign('golden-mornings').catch((e: unknown) => e)
     expect(isApiError(err)).toBe(true)
@@ -45,7 +57,7 @@ describe('error mapping (G.1)', () => {
 
   it('exposes the problems list of a 422', async () => {
     stubFetch(() =>
-      json(422, { error: { code: 'invalid', message: 'The brief is not valid.', details: { problems: ['a', 'b'] } } }),
+      json(422, { error: { code: 'invalid', message: 'The brief is not valid.', details: { problems: ['a', 'b'] } } })
     )
     const e = (await getCampaign('x').catch((err: unknown) => err)) as ApiError
     expect(e.code).toBe('invalid')
@@ -62,7 +74,7 @@ describe('error mapping (G.1)', () => {
       slot: 'headline',
       reason: 'the headline needs 3 lines at the 14 px minimum; this column allows 2',
       neededPx: 48,
-      availablePx: 32,
+      availablePx: 32
     }
     stubFetch(() => json(422, { error: { code: 'invalid', message: 'Layout failed.', details: { failure } } }))
     const e = (await buildDocuments('c', { mode: 'rebuild' }).catch((err: unknown) => err)) as ApiError
@@ -109,14 +121,19 @@ describe('error mapping (G.1)', () => {
 
   it('keeps the server sentence of a 403, a 411 and a 429', async () => {
     const sentences = {
-      403: ['forbidden', 'A request that changes something must carry the header X-Studio-Request: 1, which only the studio\'s own pages send.'],
+      403: [
+        'forbidden',
+        "A request that changes something must carry the header X-Studio-Request: 1, which only the studio's own pages send."
+      ],
       411: ['length_required', 'An upload must say how long it is.'],
-      429: ['busy', 'Eight jobs are already queued or running; wait for one to finish.'],
+      429: ['busy', 'Eight jobs are already queued or running; wait for one to finish.']
     } as const
     for (const status of [403, 411, 429] as const) {
       const [code, message] = sentences[status]
       stubFetch(() => json(status, { error: { code, message } }))
-      const e = (await createExport('summer-refresh', { selection: 'all', format: 'png' }).catch((err: unknown) => err)) as ApiError
+      const e = (await createExport('summer-refresh', { selection: 'all', format: 'png' }).catch(
+        (err: unknown) => err
+      )) as ApiError
       expect(e.status).toBe(status)
       expect(e.code).toBe(code)
       expect(e.message).toBe(message)
@@ -152,7 +169,7 @@ describe('error mapping (G.1)', () => {
       'unsupported_media',
       'invalid',
       'busy',
-      'internal',
+      'internal'
     ])
   })
 })
@@ -203,7 +220,7 @@ describe('requests', () => {
     const calls = stubFetch(() => json(200, {}))
     await saveDocument(
       { campaignId: 'c', productId: 'p', formatId: 'f', locale: 'es-MX' },
-      { baseRevision: 3, document: {} as never },
+      { baseRevision: 3, document: {} as never }
     )
     expect(calls[0]!.url).toBe('/api/campaigns/c/documents/p/f/es-MX')
     expect(urls.assetThumbnail('ast_a/b')).toBe('/api/assets/ast_a%2Fb/thumbnail')
@@ -228,7 +245,7 @@ describe('requests', () => {
     expect(urls.download(r, 'jpeg')).toBe('/api/campaigns/c/documents/p/f/en/download?format=jpeg')
     expect(urls.jobEvents('job_abc123def456')).toBe('/api/jobs/job_abc123def456/events')
     expect(urls.preview('c', { productId: 'p', formatId: 'f', locale: 'en', templateId: 'arch' })).toBe(
-      '/api/campaigns/c/preview.png?productId=p&formatId=f&locale=en&templateId=arch',
+      '/api/campaigns/c/preview.png?productId=p&formatId=f&locale=en&templateId=arch'
     )
   })
 })

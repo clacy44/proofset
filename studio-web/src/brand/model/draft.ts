@@ -36,15 +36,28 @@ export function isDirty(a: BrandDraft, b: BrandDraft): boolean {
 }
 
 function stable(v: unknown): string {
-  return JSON.stringify(v, (_k, val: unknown) => (val && typeof val === 'object' && !Array.isArray(val) ? Object.fromEntries(Object.entries(val).sort(([x], [y]) => x.localeCompare(y))) : val))
+  return JSON.stringify(v, (_k, val: unknown) =>
+    val && typeof val === 'object' && !Array.isArray(val)
+      ? Object.fromEntries(Object.entries(val).sort(([x], [y]) => x.localeCompare(y)))
+      : val
+  )
 }
 
 /** Campaigns, live or archived, that use a brand kit. */
-export const campaignsUsing = (list: readonly CampaignSummary[], brandId: string): CampaignSummary[] => list.filter((c) => c.brandId === brandId)
+export const campaignsUsing = (list: readonly CampaignSummary[], brandId: string): CampaignSummary[] =>
+  list.filter((c) => c.brandId === brandId)
 
 /** The sentence of the sheet that says a kit cannot be deleted: how many campaigns use it, and which. An archived one is marked, since the Campaigns page does not list it among the live ones. */
-export const inUseSentence = (kitName: string, campaigns: readonly Pick<CampaignSummary, 'name' | 'archived'>[]): string =>
-  kitName + ' is used by ' + plural(campaigns.length, 'campaign') + ': ' + campaigns.map((c) => c.name + (c.archived ? ' (archived)' : '')).join(', ') + '.'
+export const inUseSentence = (
+  kitName: string,
+  campaigns: readonly Pick<CampaignSummary, 'name' | 'archived'>[]
+): string =>
+  kitName +
+  ' is used by ' +
+  plural(campaigns.length, 'campaign') +
+  ': ' +
+  campaigns.map((c) => c.name + (c.archived ? ' (archived)' : '')).join(', ') +
+  '.'
 
 /** The rule behind that sentence, as the sheet states it. */
 export const IN_USE_RULE = 'A brand kit that campaigns use cannot be deleted.'
@@ -62,7 +75,11 @@ export function usedByText(n: number): string {
 }
 
 /** The five colors of a suggestion mapped to the roles a person chose; roles left empty stay as they are. */
-export function applySuggestion(brand: BrandInput, colors: readonly string[], roles: readonly (ColorRole | '')[]): BrandInput {
+export function applySuggestion(
+  brand: BrandInput,
+  colors: readonly string[],
+  roles: readonly (ColorRole | '')[]
+): BrandInput {
   let next = brand
   colors.forEach((c, i) => {
     const role = roles[i]

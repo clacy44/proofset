@@ -17,18 +17,27 @@ export type Refusal =
 export function refusalOf(e: unknown): Refusal {
   if (isApiError(e)) {
     if (e.code === 'not_reviewed') {
-      return { kind: 'notReviewed', text: 'This creative has not been reviewed since its last change, so it cannot be approved yet.' }
+      return {
+        kind: 'notReviewed',
+        text: 'This creative has not been reviewed since its last change, so it cannot be approved yet.'
+      }
     }
     if (e.code === 'blocking_issues') {
       const outcomes = (e.details?.outcomes ?? []).filter((o) => o.status === 'blocking')
       return {
         kind: 'blocking',
-        text: outcomes.length === 1 ? 'This creative has something to fix, so it cannot be approved yet. Fix it first:' : 'This creative has things to fix, so it cannot be approved yet. Fix these first:',
-        outcomes: outcomes.length > 0 ? outcomes : (e.details?.outcomes ?? []),
+        text:
+          outcomes.length === 1
+            ? 'This creative has something to fix, so it cannot be approved yet. Fix it first:'
+            : 'This creative has things to fix, so it cannot be approved yet. Fix these first:',
+        outcomes: outcomes.length > 0 ? outcomes : (e.details?.outcomes ?? [])
       }
     }
     if (e.code === 'revision_conflict') {
-      return { kind: 'changed', text: 'This creative changed after the review you are looking at, so the approval was not recorded. Review it again to approve the current version.' }
+      return {
+        kind: 'changed',
+        text: 'This creative changed after the review you are looking at, so the approval was not recorded. Review it again to approve the current version.'
+      }
     }
   }
   return { kind: 'other', text: errorText(e) }
@@ -56,7 +65,8 @@ export interface ApproveTarget {
 export async function approveOneByOne(
   targets: readonly ApproveTarget[],
   onProgress?: (done: number, total: number) => void,
-  approve: (ref: CreativeRef, revision: number) => Promise<Approval> = (ref, revision) => approveDocument(ref, { revision }),
+  approve: (ref: CreativeRef, revision: number) => Promise<Approval> = (ref, revision) =>
+    approveDocument(ref, { revision })
 ): Promise<BulkApproveResult> {
   const out: BulkApproveResult = { approved: [], refused: [] }
   let done = 0

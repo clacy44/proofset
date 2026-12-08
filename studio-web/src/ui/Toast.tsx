@@ -28,7 +28,10 @@ export interface ToastViewProps extends ToastSpec {
 /** One toast: a dark slip with a vermilion offset shadow. */
 export function ToastView({ message, tone = 'info', actionLabel, onAction, onDismiss, inline }: ToastViewProps) {
   return (
-    <div className={cx('toast', 'on', 'toast-' + tone, inline && 'toast-inline')} role={tone === 'error' ? 'alert' : 'status'}>
+    <div
+      className={cx('toast', 'on', 'toast-' + tone, inline && 'toast-inline')}
+      role={tone === 'error' ? 'alert' : 'status'}
+    >
       {tone === 'error' ? <Icon name="warn" /> : tone === 'success' ? <Icon name="check" /> : null}
       <span>{message}</span>
       {actionLabel ? (
@@ -76,9 +79,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const id = next.current++
       setItems((all) => [...all.slice(-2), { ...spec, id }])
       const ms = spec.durationMs ?? (spec.tone === 'error' ? undefined : DEFAULT_MS)
-      if (ms !== undefined) timers.current.set(id, window.setTimeout(() => dismiss(id), ms))
+      if (ms !== undefined)
+        timers.current.set(
+          id,
+          window.setTimeout(() => dismiss(id), ms)
+        )
     },
-    [dismiss],
+    [dismiss]
   )
 
   useEffect(() => {

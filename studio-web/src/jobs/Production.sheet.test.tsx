@@ -5,15 +5,30 @@ import type { ProviderInfo } from '../api/types'
 import { NoPictureSheet } from './Production'
 
 const gemini: ProviderInfo = { id: 'gemini', available: true, usesReference: true, isPlaceholder: false, note: '' }
-const placeholder: ProviderInfo = { id: 'placeholder', available: true, usesReference: false, isPlaceholder: true, note: '' }
+const placeholder: ProviderInfo = {
+  id: 'placeholder',
+  available: true,
+  usesReference: false,
+  isPlaceholder: true,
+  note: ''
+}
 const one = [{ id: 'a', name: 'Maple granola' }]
 const two = [...one, { id: 'b', name: 'Oat bar' }]
 
 const html = (products: typeof one, providers: ProviderInfo[] | undefined) =>
   renderToStaticMarkup(
     <MemoryRouter>
-      <NoPictureSheet open campaignId="c" products={products} busy={false} providers={providers} onGenerate={() => {}} onStandIn={() => {}} onCancel={() => {}} />
-    </MemoryRouter>,
+      <NoPictureSheet
+        open
+        campaignId="c"
+        products={products}
+        busy={false}
+        providers={providers}
+        onGenerate={() => {}}
+        onStandIn={() => {}}
+        onCancel={() => {}}
+      />
+    </MemoryRouter>
   )
 const classes = (s: string) => [...s.matchAll(/class="[^"]*\b(np-generate|np-standin|np-choose)\b/g)].map((m) => m[1])
 

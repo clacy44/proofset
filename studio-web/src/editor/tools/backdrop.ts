@@ -19,7 +19,10 @@ export function backgroundLayerOf(doc: CreativeDocument): ShapeLayer | undefined
  * layer shown, if it was hidden). Only a creative with no background layer gets a new one. `id` is the layer that was changed or
  * made, `added` says which.
  */
-export function applyBackdrop(doc: CreativeDocument, preset: 'background' | 'gradient'): { doc: CreativeDocument; id: string; added: boolean } {
+export function applyBackdrop(
+  doc: CreativeDocument,
+  preset: 'background' | 'gradient'
+): { doc: CreativeDocument; id: string; added: boolean } {
   const bg = backgroundLayerOf(doc)
   if (!bg) {
     const layer = backdrop(doc, preset)
@@ -39,7 +42,14 @@ export function coveredShare(doc: CreativeDocument, id: string): number {
   const me = doc.layers[at]
   if (!me) return 0
   const eff = effectiveStates(doc)
-  const above = doc.layers.slice(at + 1).filter((l) => (l.type === 'image' || (l.type === 'shape' && l.fill !== undefined)) && l.opacity >= 0.5 && (eff.get(l.id)?.visible ?? l.visible))
+  const above = doc.layers
+    .slice(at + 1)
+    .filter(
+      (l) =>
+        (l.type === 'image' || (l.type === 'shape' && l.fill !== undefined)) &&
+        l.opacity >= 0.5 &&
+        (eff.get(l.id)?.visible ?? l.visible)
+    )
   if (above.length === 0) return 0
   const N = 24
   let covered = 0
@@ -54,7 +64,8 @@ export function coveredShare(doc: CreativeDocument, id: string): number {
 }
 
 /** The words of the toast for a backdrop that most of the layers above it hide. */
-export const BACKDROP_BEHIND_WORDS = 'Backdrop added behind the photograph. To put a backdrop behind the product, select the photograph and choose Separate product and backdrop.'
+export const BACKDROP_BEHIND_WORDS =
+  'Backdrop added behind the photograph. To put a backdrop behind the product, select the photograph and choose Separate product and backdrop.'
 
 /** True when most of the layer is under layers above it, so that the new backdrop hardly shows. */
 export function isMostlyCovered(doc: CreativeDocument, id: string): boolean {

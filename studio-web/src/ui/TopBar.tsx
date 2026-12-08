@@ -15,7 +15,7 @@ export type NavSection = 'campaigns' | 'brands' | 'assets'
 export const PRIMARY_NAV: readonly { key: NavSection; label: string; to: string }[] = [
   { key: 'campaigns', label: 'Campaigns', to: '/campaigns' },
   { key: 'brands', label: 'Brand kits', to: '/brands' },
-  { key: 'assets', label: 'Asset library', to: '/assets' },
+  { key: 'assets', label: 'Asset library', to: '/assets' }
 ]
 
 /** Which primary item a path belongs to. Everything inside a campaign, asset step included, belongs to Campaigns. */
@@ -85,7 +85,7 @@ function Switcher({
   label,
   campaigns,
   onSelect,
-  onAll,
+  onAll
 }: {
   campaign: { name: string; caption?: string }
   label: string
@@ -113,7 +113,14 @@ function Switcher({
   }, [open])
   return (
     <div className="camp" ref={root}>
-      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId} aria-label={label + ': ' + campaign.name + '. Switch'} onClick={() => setOpen((o) => !o)}>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={label + ': ' + campaign.name + '. Switch'}
+        onClick={() => setOpen((o) => !o)}
+      >
         <b>{campaign.name}</b>
         <Icon name="chev" size={14} />
       </button>
@@ -166,14 +173,30 @@ function Switcher({
 
 /** The left of the campaign strip: the campaign's name. */
 export function campaignLead(
-  props: Pick<TopBarProps, 'campaign' | 'switcherLabel' | 'campaigns' | 'onSelectCampaign' | 'onAllCampaigns' | 'onNavigate'>,
+  props: Pick<
+    TopBarProps,
+    'campaign' | 'switcherLabel' | 'campaigns' | 'onSelectCampaign' | 'onAllCampaigns' | 'onNavigate'
+  >
 ): ReactNode {
   const { campaign, switcherLabel = 'Campaign', campaigns = [], onSelectCampaign, onAllCampaigns } = props
   if (!campaign) return null
   // Inside the strip only the campaign's name shows: the top bar's Campaigns link is the way back. Given a list of
   // other campaigns, the name opens the switcher.
-  if (campaigns.length === 0) return <b className="g-name" title={campaign.name}>{campaign.name}</b>
-  return <Switcher campaign={campaign} label={switcherLabel} campaigns={campaigns} onSelect={onSelectCampaign} onAll={onAllCampaigns} />
+  if (campaigns.length === 0)
+    return (
+      <b className="g-name" title={campaign.name}>
+        {campaign.name}
+      </b>
+    )
+  return (
+    <Switcher
+      campaign={campaign}
+      label={switcherLabel}
+      campaigns={campaigns}
+      onSelect={onSelectCampaign}
+      onAll={onAllCampaigns}
+    />
+  )
 }
 
 /**
@@ -198,7 +221,7 @@ export function TopBar({
   crumb,
   tally,
   exportAction,
-  trailing,
+  trailing
 }: TopBarProps) {
   const mark = (
     <>
@@ -209,7 +232,8 @@ export function TopBar({
   const hasSteps = !!steps && steps.length > 0
   const sectionLabel = PRIMARY_NAV.find((n) => n.key === section)?.label
   const crumbRedundant = !!crumb && !crumb.note && crumb.title === sectionLabel
-  const crumbs: readonly BreadcrumbItem[] | undefined = breadcrumb ?? (!hasSteps && crumb && !crumbRedundant ? [{ label: crumb.title }] : undefined)
+  const crumbs: readonly BreadcrumbItem[] | undefined =
+    breadcrumb ?? (!hasSteps && crumb && !crumbRedundant ? [{ label: crumb.title }] : undefined)
   return (
     <header className="top">
       <div className="top-main">

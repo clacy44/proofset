@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { adopt, beginGesture, canRedo, canUndo, commit, createHistory, endGesture, MAX_HISTORY, preview, redo, undo } from './history'
+import {
+  adopt,
+  beginGesture,
+  canRedo,
+  canUndo,
+  commit,
+  createHistory,
+  endGesture,
+  MAX_HISTORY,
+  preview,
+  redo,
+  undo
+} from './history'
 
 describe('history', () => {
   it('commits one entry and undoes and redoes it', () => {

@@ -11,7 +11,7 @@ export const STAMP_STATUS: Record<StampKind, BadgeStatus> = {
   hold: 'blocked',
   ready: 'ready',
   draft: 'draft',
-  archived: 'archived',
+  archived: 'archived'
 }
 
 export interface StampProps {

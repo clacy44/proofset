@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { layerIdFromStack } from './gestures'
 
 /** An element that is, or sits inside, the drawing of the layer with this id (or none). */
-const el = (layerId?: string) => ({ closest: (sel: string) => (layerId && sel === '[data-layer-id]' ? { dataset: { layerId } } : null) })
+const el = (layerId?: string) => ({
+  closest: (sel: string) => (layerId && sel === '[data-layer-id]' ? { dataset: { layerId } } : null)
+})
 
 describe('the layer a double click is over', () => {
   it('is the first layer in the stack under the pointer, topmost first', () => {

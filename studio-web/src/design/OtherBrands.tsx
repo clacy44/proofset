@@ -17,7 +17,8 @@ export interface Taken {
   removal?: string
 }
 
-export type ReuseList = { kind: 'loading' } | { kind: 'failed'; message: string } | { kind: 'ready'; items: readonly ReusableLayout[] }
+export type ReuseList =
+  { kind: 'loading' } | { kind: 'failed'; message: string } | { kind: 'ready'; items: readonly ReusableLayout[] }
 
 export interface OtherBrandsListProps {
   list: ReuseList
@@ -29,7 +30,17 @@ export interface OtherBrandsListProps {
 }
 
 /** One design of another brand: its name, its idea in a line, whose it was and who wrote it, and the button that takes it here. */
-export function ReuseRow({ item, state, locked, onUse }: { item: ReusableLayout; state: RowState; locked: boolean; onUse: () => void }) {
+export function ReuseRow({
+  item,
+  state,
+  locked,
+  onUse
+}: {
+  item: ReusableLayout
+  state: RowState
+  locked: boolean
+  onUse: () => void
+}) {
   const checking = state.kind === 'checking'
   const by = writtenBy(item)
   return (
@@ -43,7 +54,13 @@ export function ReuseRow({ item, state, locked, onUse }: { item: ReusableLayout;
         ) : null}
         <span className="ob-facts">{madeForLine(item) + (by ? ' \u00b7 ' + by : '')}</span>
       </div>
-      <Button size="sm" variant="secondary" disabled={checking || locked} aria-busy={checking || undefined} onClick={onUse}>
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={checking || locked}
+        aria-busy={checking || undefined}
+        onClick={onUse}
+      >
         {checking ? REUSE_WORDS.checking : REUSE_WORDS.use}
       </Button>
       {state.kind === 'refused' ? (
@@ -95,7 +112,13 @@ export function OtherBrandsList({ list, rows, taken, onUse, onRetry }: OtherBran
       ) : (
         <ul className="ob-list">
           {list.items.map((item) => (
-            <ReuseRow key={item.id} item={item} state={rows[item.id] ?? { kind: 'idle' }} locked={checking} onUse={() => onUse(item)} />
+            <ReuseRow
+              key={item.id}
+              item={item}
+              state={rows[item.id] ?? { kind: 'idle' }}
+              locked={checking}
+              onUse={() => onUse(item)}
+            />
           ))}
         </ul>
       )}
@@ -121,8 +144,15 @@ export function OtherBrands({ campaignId, onTaken }: OtherBrandsProps) {
   const running = useRef(false)
   const back = useRef<string | undefined>(undefined)
   const box = useRef<HTMLDivElement>(null)
-  const loaded = useLoad(async (signal) => (open ? listReusableLayouts(campaignId, { signal }) : undefined), [open, campaignId])
-  const list: ReuseList = loaded.error ? { kind: 'failed', message: errorText(loaded.error) } : loaded.data ? { kind: 'ready', items: loaded.data.items } : { kind: 'loading' }
+  const loaded = useLoad(
+    async (signal) => (open ? listReusableLayouts(campaignId, { signal }) : undefined),
+    [open, campaignId]
+  )
+  const list: ReuseList = loaded.error
+    ? { kind: 'failed', message: errorText(loaded.error) }
+    : loaded.data
+      ? { kind: 'ready', items: loaded.data.items }
+      : { kind: 'loading' }
 
   // The button that was pressed was disabled while the studio checked, which drops the focus: it takes it back when the answer is in.
   useEffect(() => {

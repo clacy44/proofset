@@ -14,7 +14,9 @@ export function ShapeGlyph({ kind, points }: { kind: ShapeChoice | 'custom'; poi
   else if (kind === 'ellipse') body = <ellipse cx="12" cy="12" rx="8" ry="6.5" />
   else if (kind === 'arch') body = <path d="M5.5 19V11a6.5 6.5 0 0 1 13 0v8z" />
   else {
-    const pts = (kind === 'custom' ? (points ?? []) : shapePatch(kind).points).map((p) => 4 + p.x * 16 + ',' + (5 + p.y * 14)).join(' ')
+    const pts = (kind === 'custom' ? (points ?? []) : shapePatch(kind).points)
+      .map((p) => 4 + p.x * 16 + ',' + (5 + p.y * 14))
+      .join(' ')
     body = <polygon points={pts} />
   }
   return (
@@ -50,7 +52,14 @@ export function ShapeInspector({ layer, commit }: InspectorProps<ShapeLayer>) {
             </button>
           ))}
           {choice === 'custom' ? (
-            <button type="button" className="ed-kind" data-kind="custom" aria-pressed disabled title="An outline from the design">
+            <button
+              type="button"
+              className="ed-kind"
+              data-kind="custom"
+              aria-pressed
+              disabled
+              title="An outline from the design"
+            >
               <ShapeGlyph kind="custom" points={layer.points} />
               <span>Custom</span>
             </button>

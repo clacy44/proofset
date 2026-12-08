@@ -6,9 +6,32 @@ import { CREATIVE_STATES, type CreativeStateKey } from '../shared/creativeState'
 import { errorText } from '../shared/errors'
 import { plural } from '../shared/text'
 import { languageName } from '../shared/languages'
-import { Button, buttonClass, ConfirmSheet, EmptyState, MenuButton, Notice, PageHeader, Panel, SegmentedControl, Spinner, useToast, type Choice } from '../ui'
+import {
+  Button,
+  buttonClass,
+  ConfirmSheet,
+  EmptyState,
+  MenuButton,
+  Notice,
+  PageHeader,
+  Panel,
+  SegmentedControl,
+  Spinner,
+  useToast,
+  type Choice
+} from '../ui'
 import { approveOneByOne, type BulkApproveResult } from './approvals'
-import { applyFilter, approvable, buildRows, countBy, FILTER_STATES, nextToApprove, reviewButton, tallyStates, type ReviewFilter } from './reviewModel'
+import {
+  applyFilter,
+  approvable,
+  buildRows,
+  countBy,
+  FILTER_STATES,
+  nextToApprove,
+  reviewButton,
+  tallyStates,
+  type ReviewFilter
+} from './reviewModel'
 import { groupByProduct, groupCounts, missingNote, sharedReasons, shortReason, tallyResults } from './outcomeWords'
 import { Detail } from './ReviewDetail'
 import { InlineProblem } from './ReviewParts'
@@ -55,8 +78,14 @@ function ReviewScreen() {
   /** The creatives of the chosen product and language: the segments count these, so a segment says what choosing it shows. */
   const scoped = useMemo(() => applyFilter(rows, { ...filter, state: undefined }), [rows, filter])
   const tally = useMemo(() => tallyStates(scoped), [scoped])
-  const productCounts = useMemo(() => countBy(applyFilter(rows, { ...filter, productId: undefined }), (r) => r.cell.productId), [rows, filter])
-  const localeCounts = useMemo(() => countBy(applyFilter(rows, { ...filter, locale: undefined }), (r) => r.cell.locale), [rows, filter])
+  const productCounts = useMemo(
+    () => countBy(applyFilter(rows, { ...filter, productId: undefined }), (r) => r.cell.productId),
+    [rows, filter]
+  )
+  const localeCounts = useMemo(
+    () => countBy(applyFilter(rows, { ...filter, locale: undefined }), (r) => r.cell.locale),
+    [rows, filter]
+  )
   /** What "Approve all ready" approves: the Ready creatives of what is shown, so the number on the button is the number a person sees. */
   const toApprove = useMemo(() => approvable(shown), [shown])
   const reviewAction = useMemo(() => reviewButton(rows), [rows])
@@ -71,7 +100,7 @@ function ReviewScreen() {
         else next.delete('creative')
         return next
       },
-      { replace: true },
+      { replace: true }
     )
 
   const review = async (mode: Exclude<Busy, undefined>) => {
@@ -79,7 +108,13 @@ function ReviewScreen() {
     setReviewProblem(undefined)
     try {
       const out = await reviewCampaign(campaignId, mode === 'again' ? { keys: reviewAction.keys } : {})
-      toast.show({ tone: 'success', message: 'Reviewed ' + plural(out.results.length, 'creative') + (out.results.length > 0 ? ': ' + tallyResults(out.results) + '.' : '.') })
+      toast.show({
+        tone: 'success',
+        message:
+          'Reviewed ' +
+          plural(out.results.length, 'creative') +
+          (out.results.length > 0 ? ': ' + tallyResults(out.results) + '.' : '.')
+      })
     } catch (e) {
       setReviewProblem({ mode, text: errorText(e) })
     } finally {
@@ -89,7 +124,10 @@ function ReviewScreen() {
   }
 
   const approveAll = async () => {
-    const targets = toApprove.map((r) => ({ ref: { campaignId, productId: r.cell.productId, formatId: r.cell.formatId, locale: r.cell.locale }, revision: r.cell.revision ?? 0 }))
+    const targets = toApprove.map((r) => ({
+      ref: { campaignId, productId: r.cell.productId, formatId: r.cell.formatId, locale: r.cell.locale },
+      revision: r.cell.revision ?? 0
+    }))
     setBulkBusy({ done: 0, total: targets.length })
     setBulk(undefined)
     const out = await approveOneByOne(targets, (done, total) => setBulkBusy({ done, total }))
@@ -97,7 +135,15 @@ function ReviewScreen() {
     setConfirm(false)
     // Everything accepted is said once, in the toast; the studio's refusals stay on the page, by name, until dismissed.
     setBulk(out.refused.length > 0 ? out : undefined)
-    toast.show({ tone: out.refused.length > 0 ? 'error' : 'success', message: 'Approved ' + out.approved.length + ' of ' + plural(targets.length, 'creative') + (out.refused.length > 0 ? '; the studio refused ' + out.refused.length + '.' : '.') })
+    toast.show({
+      tone: out.refused.length > 0 ? 'error' : 'success',
+      message:
+        'Approved ' +
+        out.approved.length +
+        ' of ' +
+        plural(targets.length, 'creative') +
+        (out.refused.length > 0 ? '; the studio refused ' + out.refused.length + '.' : '.')
+    })
     reload()
   }
 
@@ -108,7 +154,12 @@ function ReviewScreen() {
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
     if (at < 0) return
     e.preventDefault()
-    const to = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : Math.max(0, Math.min(buttons.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))
+    const to =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? buttons.length - 1
+          : Math.max(0, Math.min(buttons.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))
     buttons[to]?.focus()
   }
 
@@ -127,7 +178,12 @@ function ReviewScreen() {
       <PageHeader
         title="Creative review"
         actions={
-          <Button variant={reviewAction.primary ? 'primary' : 'secondary'} loading={busy === reviewAction.mode} disabled={created === 0 || busy !== undefined} onClick={() => void review(reviewAction.mode)}>
+          <Button
+            variant={reviewAction.primary ? 'primary' : 'secondary'}
+            loading={busy === reviewAction.mode}
+            disabled={created === 0 || busy !== undefined}
+            onClick={() => void review(reviewAction.mode)}
+          >
             {reviewAction.label}
           </Button>
         }
@@ -156,22 +212,42 @@ function ReviewScreen() {
 
   const segments: Choice<Segment>[] = [
     { value: 'all', label: 'All', count: scoped.length },
-    ...FILTER_STATES.map((s) => ({ value: s as Segment, label: CREATIVE_STATES[s].label, count: tally.counts[s] })),
+    ...FILTER_STATES.map((s) => ({ value: s as Segment, label: CREATIVE_STATES[s].label, count: tally.counts[s] }))
   ]
   const productItems = [
-    { label: 'All products (' + [...productCounts.values()].reduce((a, b) => a + b, 0) + ')', checked: filter.productId === undefined, onSelect: () => setFilter({ ...filter, productId: undefined }) },
-    ...(matrix.products ?? []).map((p) => ({ label: (p.name || p.id) + ' (' + (productCounts.get(p.id) ?? 0) + ')', checked: filter.productId === p.id, onSelect: () => setFilter({ ...filter, productId: p.id }) })),
+    {
+      label: 'All products (' + [...productCounts.values()].reduce((a, b) => a + b, 0) + ')',
+      checked: filter.productId === undefined,
+      onSelect: () => setFilter({ ...filter, productId: undefined })
+    },
+    ...(matrix.products ?? []).map((p) => ({
+      label: (p.name || p.id) + ' (' + (productCounts.get(p.id) ?? 0) + ')',
+      checked: filter.productId === p.id,
+      onSelect: () => setFilter({ ...filter, productId: p.id })
+    }))
   ]
   const localeItems = [
-    { label: 'All languages (' + [...localeCounts.values()].reduce((a, b) => a + b, 0) + ')', checked: filter.locale === undefined, onSelect: () => setFilter({ ...filter, locale: undefined }) },
-    ...matrix.locales.map((l) => ({ label: languageName(l) + ' (' + (localeCounts.get(l) ?? 0) + ')', checked: filter.locale === l, onSelect: () => setFilter({ ...filter, locale: l }) })),
+    {
+      label: 'All languages (' + [...localeCounts.values()].reduce((a, b) => a + b, 0) + ')',
+      checked: filter.locale === undefined,
+      onSelect: () => setFilter({ ...filter, locale: undefined })
+    },
+    ...matrix.locales.map((l) => ({
+      label: languageName(l) + ' (' + (localeCounts.get(l) ?? 0) + ')',
+      checked: filter.locale === l,
+      onSelect: () => setFilter({ ...filter, locale: l })
+    }))
   ]
-  const productWords = filter.productId === undefined ? 'All products' : (products.get(filter.productId)?.name ?? filter.productId)
+  const productWords =
+    filter.productId === undefined ? 'All products' : (products.get(filter.productId)?.name ?? filter.productId)
   const localeWords = filter.locale === undefined ? 'All languages' : languageName(filter.locale)
 
   const note = missingNote(view.counts.expected, created)
   // The list is shown by product; "Approve and next" and the keyboard walk the creatives in the order they are drawn.
-  const groups = groupByProduct(shown, (matrix.products ?? []).map((p) => p.id))
+  const groups = groupByProduct(
+    shown,
+    (matrix.products ?? []).map((p) => p.id)
+  )
   const ordered = groups.flatMap((g) => g.rows)
   const shared = sharedReasons(ordered)
   const sharedWords = new Set(shared.map((s) => s.words))
@@ -185,7 +261,13 @@ function ReviewScreen() {
           {header}
 
           <div className="rv-bar">
-            <SegmentedControl<Segment> label="Creatives by state" size="sm" options={segments} value={filter.state ?? 'all'} onChange={(v) => setFilter({ ...filter, state: v === 'all' ? undefined : v })} />
+            <SegmentedControl<Segment>
+              label="Creatives by state"
+              size="sm"
+              options={segments}
+              value={filter.state ?? 'all'}
+              onChange={(v) => setFilter({ ...filter, state: v === 'all' ? undefined : v })}
+            />
             <div className="rv-menus">
               <MenuButton trigger="button" label={productWords + ', product'} items={productItems} align="end">
                 <span className="rv-menu-words">{productWords}</span>
@@ -195,7 +277,13 @@ function ReviewScreen() {
                   <span className="rv-menu-words">{localeWords}</span>
                 </MenuButton>
               ) : null}
-              <Button size="sm" variant="secondary" disabled={toApprove.length === 0 || bulkBusy !== undefined} title={toApprove.length === 0 ? 'No creative is Ready and waiting for approval.' : undefined} onClick={() => setConfirm(true)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={toApprove.length === 0 || bulkBusy !== undefined}
+                title={toApprove.length === 0 ? 'No creative is Ready and waiting for approval.' : undefined}
+                onClick={() => setConfirm(true)}
+              >
                 Approve all ready ({toApprove.length})
               </Button>
             </div>
@@ -215,14 +303,29 @@ function ReviewScreen() {
           ) : null}
 
           {bulk ? (
-            <Notice tone="hold" icon="warn" title={'Approved ' + bulk.approved.length + ' of ' + plural(bulk.approved.length + bulk.refused.length, 'creative')} action={<Button size="sm" variant="quiet" onClick={() => setBulk(undefined)}>Dismiss</Button>}>
+            <Notice
+              tone="hold"
+              icon="warn"
+              title={
+                'Approved ' +
+                bulk.approved.length +
+                ' of ' +
+                plural(bulk.approved.length + bulk.refused.length, 'creative')
+              }
+              action={
+                <Button size="sm" variant="quiet" onClick={() => setBulk(undefined)}>
+                  Dismiss
+                </Button>
+              }
+            >
               The studio refused {plural(bulk.refused.length, 'creative')}:
               <ul className="rv-refused">
                 {bulk.refused.map((r) => {
                   const [productId = '', formatId = '', locale = ''] = r.key.split('/')
                   return (
                     <li key={r.key}>
-                      <b>{products.get(productId)?.name ?? productId}</b> {formats.get(formatId)?.name ?? formatId}, {languageName(locale)}: {r.refusal.text}
+                      <b>{products.get(productId)?.name ?? productId}</b> {formats.get(formatId)?.name ?? formatId},{' '}
+                      {languageName(locale)}: {r.refusal.text}
                     </li>
                   )
                 })}
@@ -248,11 +351,33 @@ function ReviewScreen() {
           ) : (
             <div className="rv-products" onKeyDown={onListKey}>
               {groups.map((g) => (
-                <Panel key={g.productId} title={products.get(g.productId)?.name || g.productId} padding="none" action={<span className="rv-product-counts">{[plural(g.rows.length, 'creative'), groupCounts(g.tally)].filter((s) => s !== '').join(' \u00b7 ')}</span>}>
+                <Panel
+                  key={g.productId}
+                  title={products.get(g.productId)?.name || g.productId}
+                  padding="none"
+                  action={
+                    <span className="rv-product-counts">
+                      {[plural(g.rows.length, 'creative'), groupCounts(g.tally)]
+                        .filter((s) => s !== '')
+                        .join(' \u00b7 ')}
+                    </span>
+                  }
+                >
                   <ul className="rv-list" aria-label={products.get(g.productId)?.name || g.productId}>
                     {g.rows.map((r) => {
                       const words = shortReason(r)
-                      return <Row key={r.cell.key} row={r} format={formats.get(r.cell.formatId)} campaignId={campaignId} selected={r.cell.key === selectedKey} reason={sharedWords.has(words) ? '' : words} showLanguage={matrix.locales.length > 1} onSelect={select} />
+                      return (
+                        <Row
+                          key={r.cell.key}
+                          row={r}
+                          format={formats.get(r.cell.formatId)}
+                          campaignId={campaignId}
+                          selected={r.cell.key === selectedKey}
+                          reason={sharedWords.has(words) ? '' : words}
+                          showLanguage={matrix.locales.length > 1}
+                          onSelect={select}
+                        />
+                      )
                     })}
                   </ul>
                 </Panel>
@@ -291,11 +416,20 @@ function ReviewScreen() {
         open={confirm}
         title={'Approve ' + plural(toApprove.length, 'creative') + '?'}
         busy={bulkBusy !== undefined}
-        consequences={[{ label: 'To approve', detail: String(toApprove.length) }, ...(toLookAtLeft > 0 ? [{ label: 'Left to look at', detail: String(toLookAtLeft) }] : [])]}
+        consequences={[
+          { label: 'To approve', detail: String(toApprove.length) },
+          ...(toLookAtLeft > 0 ? [{ label: 'Left to look at', detail: String(toLookAtLeft) }] : [])
+        ]}
         safe={{ label: 'Cancel', onClick: () => setConfirm(false) }}
-        primary={{ label: 'Approve ' + plural(toApprove.length, 'creative'), onClick: () => void approveAll(), busy: bulkBusy !== undefined }}
+        primary={{
+          label: 'Approve ' + plural(toApprove.length, 'creative'),
+          onClick: () => void approveAll(),
+          busy: bulkBusy !== undefined
+        }}
       >
-        <p>{bulkBusy ? 'Approving ' + bulkBusy.done + ' of ' + bulkBusy.total + '.' : 'Every check passed on these.'}</p>
+        <p>
+          {bulkBusy ? 'Approving ' + bulkBusy.done + ' of ' + bulkBusy.total + '.' : 'Every check passed on these.'}
+        </p>
       </ConfirmSheet>
     </div>
   )

@@ -1,5 +1,13 @@
 /** The studio API: the asset library. */
-import type { AcceptAssetRequest, Asset, AssetPage, AssetPatch, AssetQuery, Dependent, SeparateProductResponse } from './types'
+import type {
+  AcceptAssetRequest,
+  Asset,
+  AssetPage,
+  AssetPatch,
+  AssetQuery,
+  Dependent,
+  SeparateProductResponse
+} from './types'
 import { type RequestOptions, request, seg } from './http'
 
 export const listAssets = (query: AssetQuery, o: RequestOptions = {}) =>
@@ -30,4 +38,9 @@ export const cutOutAsset = (assetId: string, o?: RequestOptions) =>
 
 /** Turns a product's one photograph into a product and a backdrop in every format. 409 already_separate or no_hero, 422 cannot_cut_out. */
 export const separateProduct = (campaignId: string, productId: string, o?: RequestOptions) =>
-  request<SeparateProductResponse>('POST', '/api/campaigns/' + seg(campaignId) + '/products/' + seg(productId) + '/separate', undefined, o)
+  request<SeparateProductResponse>(
+    'POST',
+    '/api/campaigns/' + seg(campaignId) + '/products/' + seg(productId) + '/separate',
+    undefined,
+    o
+  )

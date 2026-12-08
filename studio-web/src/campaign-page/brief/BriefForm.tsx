@@ -3,13 +3,47 @@ import { Link } from 'react-router'
 import { createFormat } from '../../api/catalogues'
 import type { BrandView, DesignMode, Format, TemplateInfo } from '../../api/types'
 import { errorText } from '../../shared/errors'
-import { Button, ConfirmSheet, cx, Disclosure, Field, FormDialog, GroupedList, ListRow, TextArea, useToast } from '../../ui'
-import { bannerLine, designLead, designModeOf, designWords, shownModeOf, writerNote, writerState, type Writer } from '../../design/designModel'
+import {
+  Button,
+  ConfirmSheet,
+  cx,
+  Disclosure,
+  Field,
+  FormDialog,
+  GroupedList,
+  ListRow,
+  TextArea,
+  useToast
+} from '../../ui'
+import {
+  bannerLine,
+  designLead,
+  designModeOf,
+  designWords,
+  shownModeOf,
+  writerNote,
+  writerState,
+  type Writer
+} from '../../design/designModel'
 import { DesignLead, LayoutStep } from '../../design/LayoutStep'
 import { LAYOUT_WORDS } from '../../design/layoutModel'
 import { useCampaignTemplates } from '../../design/templateCatalog'
 import { BASE_LANGUAGE } from '../../shared/languages'
-import { addLanguage, applyProducts, avoidedWords, canSave, chooseMarket, formLocales, newProduct, partStates, PART_ORDER, removeLanguage, type BriefDraft, type PartKey, type ProductDraft } from './brief'
+import {
+  addLanguage,
+  applyProducts,
+  avoidedWords,
+  canSave,
+  chooseMarket,
+  formLocales,
+  newProduct,
+  partStates,
+  PART_ORDER,
+  removeLanguage,
+  type BriefDraft,
+  type PartKey,
+  type ProductDraft
+} from './brief'
 import { FIELD_IDS, focusTarget, type FocusRequest } from './briefFocus'
 import { partSummary } from './briefSummary'
 import { CopyFields } from './CopyFields'
@@ -51,7 +85,13 @@ export interface BriefFormProps {
   onFocusDone?: () => void
 }
 
-const TITLES: Record<PartKey, string> = { campaign: 'Campaign', brand: 'Brand kit', products: 'Products', copy: 'Copy', template: 'Design and sizes' }
+const TITLES: Record<PartKey, string> = {
+  campaign: 'Campaign',
+  brand: 'Brand kit',
+  products: 'Products',
+  copy: 'Copy',
+  template: 'Design and sizes'
+}
 
 interface PartRowProps {
   part: PartKey
@@ -71,7 +111,11 @@ function PartRow({ part, summary, problem, warn, open, onOpenChange, children }:
       className={cx('bf-part', 'bf-part-' + part)}
       title={
         <span className="bf-ttl">
-          {problem ? <span className="bf-dot" role="img" aria-label="Needs attention" /> : warn ? <span className="bf-dot bf-dot-warn" role="img" aria-label="Words to avoid" /> : null}
+          {problem ? (
+            <span className="bf-dot" role="img" aria-label="Needs attention" />
+          ) : warn ? (
+            <span className="bf-dot bf-dot-warn" role="img" aria-label="Words to avoid" />
+          ) : null}
           {TITLES[part]}
         </span>
       }
@@ -99,7 +143,27 @@ function Swatches({ brand }: { brand: BrandView }) {
 }
 
 /** The guided creative brief: five parts, each a row that opens, with the problems beside their fields. */
-export function BriefForm({ draft, onChange, mode, brands, templates: catalogTemplates, formats, writer, onFormatAdded, problems, reveal = false, campaignId, campaignRevision, savedTemplateId, savedDesignMode, templateChosen, onTemplateChosen, impactOf, focus, onFocusDone }: BriefFormProps) {
+export function BriefForm({
+  draft,
+  onChange,
+  mode,
+  brands,
+  templates: catalogTemplates,
+  formats,
+  writer,
+  onFormatAdded,
+  problems,
+  reveal = false,
+  campaignId,
+  campaignRevision,
+  savedTemplateId,
+  savedDesignMode,
+  templateChosen,
+  onTemplateChosen,
+  impactOf,
+  focus,
+  onFocusDone
+}: BriefFormProps) {
   const toast = useToast()
   const brand = brands.find((b) => b.id === draft.brandId)
   // The layouts of a campaign that exists are asked for with the campaign: its brand's accepted made layouts are among them, so the list is
@@ -109,20 +173,41 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
   const templates = campaignId === undefined ? catalogTemplates : (scoped.data ?? [])
   // Who designs: the mode the draft holds (a new brief holds none until the person chooses: the model while it can be used), as the screen shows it.
   const writerNow = writerState(writer)
-  const designMode = shownModeOf(designModeOf(draft, writer), writerNow, templates.find((t) => t.id === draft.templateId))
+  const designMode = shownModeOf(
+    designModeOf(draft, writer),
+    writerNow,
+    templates.find((t) => t.id === draft.templateId)
+  )
   const [showStandard, setShowStandard] = useState(false)
-  const parts = useMemo(() => partStates(draft, templateChosen || mode === 'edit' || designMode === 'ai' || templates.length === 0), [draft, templateChosen, mode, designMode, templates.length])
+  const parts = useMemo(
+    () => partStates(draft, templateChosen || mode === 'edit' || designMode === 'ai' || templates.length === 0),
+    [draft, templateChosen, mode, designMode, templates.length]
+  )
   const isNew = mode === 'new'
   const [asked, setAsked] = useState(false)
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set())
   const showAll = reveal || asked
-  const shown = useMemo(() => Object.fromEntries(Object.entries(problems).filter(([key]) => showAll || touched.has(key))), [problems, showAll, touched])
+  const shown = useMemo(
+    () => Object.fromEntries(Object.entries(problems).filter(([key]) => showAll || touched.has(key))),
+    [problems, showAll, touched]
+  )
   const touch = (key: string) => setTouched((s) => (s.has(key) ? s : new Set(s).add(key)))
   const shownKeys = Object.keys(shown).join('|')
   const partsWithProblems = useMemo(() => new Set(Object.keys(shown).map(partOfKey)), [shown])
 
-  const [open, setOpen] = useState<Set<PartKey>>(() => new Set<PartKey>(isNew ? ['campaign'] : ['copy', ...[...new Set(Object.keys(reveal ? problems : {}).map(partOfKey))]]))
-  const setPart = (k: PartKey, on: boolean) => setOpen((s) => { const n = new Set(s); if (on) n.add(k); else n.delete(k); return n })
+  const [open, setOpen] = useState<Set<PartKey>>(
+    () =>
+      new Set<PartKey>(
+        isNew ? ['campaign'] : ['copy', ...[...new Set(Object.keys(reveal ? problems : {}).map(partOfKey))]]
+      )
+  )
+  const setPart = (k: PartKey, on: boolean) =>
+    setOpen((s) => {
+      const n = new Set(s)
+      if (on) n.add(k)
+      else n.delete(k)
+      return n
+    })
   // A part that holds a problem to show opens by itself, so the message is never hidden.
   useEffect(() => {
     const need = [...partsWithProblems]
@@ -179,13 +264,24 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
   const template = templates.find((t) => t.id === draft.templateId)
   // The copy uses words the brand kit prohibits: advice, so the part is marked and its line says so, and nothing is blocked.
   const avoided = useMemo(() => avoidedWords(draft, brand?.brand), [draft, brand])
-  const summaryOf = (part: PartKey) => (part === 'copy' && avoided.length > 0 ? { text: 'Words to avoid', empty: false } : partSummary(part, draft, { brandName: brand?.brand.name, templateName: designWords(designMode, template) }))
+  const summaryOf = (part: PartKey) =>
+    part === 'copy' && avoided.length > 0
+      ? { text: 'Words to avoid', empty: false }
+      : partSummary(part, draft, { brandName: brand?.brand.name, templateName: designWords(designMode, template) })
 
   const addSize = async () => {
     const width = Number(size.width)
     const height = Number(size.height)
     if (!size.name.trim()) return setSizeError('Give the size a name.')
-    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 16 || height < 16 || width > 8192 || height > 8192) return setSizeError('Width and height must be whole pixels between 16 and 8192.')
+    if (
+      !Number.isInteger(width) ||
+      !Number.isInteger(height) ||
+      width < 16 ||
+      height < 16 ||
+      width > 8192 ||
+      height > 8192
+    )
+      return setSizeError('Width and height must be whole pixels between 16 and 8192.')
     setBusy(true)
     setSizeError(undefined)
     try {
@@ -203,7 +299,12 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
   }
 
   const removeNow = (p: ProductDraft) => {
-    onChange(applyProducts(draft, draft.products.filter((x) => x.key !== p.key)))
+    onChange(
+      applyProducts(
+        draft,
+        draft.products.filter((x) => x.key !== p.key)
+      )
+    )
     touch('products')
   }
   // A product the server holds goes through a sheet that says what goes with it; one it never saw just goes.
@@ -224,7 +325,13 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
           </div>
         ) : null}
         <GroupedList label="Creative brief" className="bf-list">
-          <PartRow part="campaign" summary={summaryOf('campaign')} problem={partsWithProblems.has('campaign')} open={open.has('campaign')} onOpenChange={(on) => setPart('campaign', on)}>
+          <PartRow
+            part="campaign"
+            summary={summaryOf('campaign')}
+            problem={partsWithProblems.has('campaign')}
+            open={open.has('campaign')}
+            onOpenChange={(on) => setPart('campaign', on)}
+          >
             {shown.general?.map((p) => (
               <p key={p} className="hint hint-error" role="alert">
                 {p}
@@ -240,7 +347,15 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
               placeholder="Spring launch"
               autoFocus={isNew}
             />
-            <TextArea id="bf-objective" label="Objective" optional rows={2} value={draft.objective} onChange={(e) => set({ objective: e.target.value })} placeholder="Make our new range the first one people reach for" />
+            <TextArea
+              id="bf-objective"
+              label="Objective"
+              optional
+              rows={2}
+              value={draft.objective}
+              onChange={(e) => set({ objective: e.target.value })}
+              placeholder="Make our new range the first one people reach for"
+            />
             <MarketField
               id={FIELD_IDS.market}
               value={draft.region}
@@ -248,12 +363,31 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
               onType={(text) => set({ region: text })}
               onChoose={(text, from) => onChange(chooseMarket(draft, text, from))}
             />
-            <LanguagesField draft={draft} onAdd={(tag) => onChange(addLanguage(draft, tag))} onRemove={(tag) => onChange(removeLanguage(draft, tag))} />
-            <TextArea id={FIELD_IDS.audience} label="Audience" rows={2} value={draft.audience} onChange={(e) => set({ audience: e.target.value })} onBlur={() => touch('audience')} error={shown.audience?.[0]} placeholder="Adults 25 to 45 who like a quick, good breakfast" />
+            <LanguagesField
+              draft={draft}
+              onAdd={(tag) => onChange(addLanguage(draft, tag))}
+              onRemove={(tag) => onChange(removeLanguage(draft, tag))}
+            />
+            <TextArea
+              id={FIELD_IDS.audience}
+              label="Audience"
+              rows={2}
+              value={draft.audience}
+              onChange={(e) => set({ audience: e.target.value })}
+              onBlur={() => touch('audience')}
+              error={shown.audience?.[0]}
+              placeholder="Adults 25 to 45 who like a quick, good breakfast"
+            />
           </PartRow>
 
           {isNew ? (
-            <PartRow part="brand" summary={summaryOf('brand')} problem={partsWithProblems.has('brand')} open={open.has('brand')} onOpenChange={(on) => setPart('brand', on)}>
+            <PartRow
+              part="brand"
+              summary={summaryOf('brand')}
+              problem={partsWithProblems.has('brand')}
+              open={open.has('brand')}
+              onOpenChange={(on) => setPart('brand', on)}
+            >
               {brands.length === 0 ? (
                 <p className="hint">
                   No brand kit exists yet. <Link to="/brands">Open brand kits</Link>
@@ -263,7 +397,13 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
                   <label className="lbl" htmlFor={FIELD_IDS.brand}>
                     <span>Brand kit</span>
                   </label>
-                  <select id={FIELD_IDS.brand} className="in" value={draft.brandId} onChange={(e) => set({ brandId: e.target.value })} onBlur={() => touch('brandId')}>
+                  <select
+                    id={FIELD_IDS.brand}
+                    className="in"
+                    value={draft.brandId}
+                    onChange={(e) => set({ brandId: e.target.value })}
+                    onBlur={() => touch('brandId')}
+                  >
                     <option value="" disabled>
                       Choose a brand kit
                     </option>
@@ -294,7 +434,13 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
             />
           )}
 
-          <PartRow part="products" summary={summaryOf('products')} problem={partsWithProblems.has('products')} open={open.has('products')} onOpenChange={(on) => setPart('products', on)}>
+          <PartRow
+            part="products"
+            summary={summaryOf('products')}
+            problem={partsWithProblems.has('products')}
+            open={open.has('products')}
+            onOpenChange={(on) => setPart('products', on)}
+          >
             {productsNote ? (
               <p className="hint hint-error" role="alert">
                 {productsNote}
@@ -315,7 +461,14 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
                   saved={!isNew && p.idLocked}
                   autoFocus={p.key === added}
                   problems={shown}
-                  onChange={(next) => onChange(applyProducts(draft, draft.products.map((x) => (x.key === p.key ? next : x))))}
+                  onChange={(next) =>
+                    onChange(
+                      applyProducts(
+                        draft,
+                        draft.products.map((x) => (x.key === p.key ? next : x))
+                      )
+                    )
+                  }
                   onMedia={(m) => set({ media: { ...draft.media, [p.id]: m } })}
                   onRemove={() => askRemove(p)}
                   onTouch={touch}
@@ -338,11 +491,33 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
             </div>
           </PartRow>
 
-          <PartRow part="copy" summary={summaryOf('copy')} problem={partsWithProblems.has('copy')} warn={avoided.length > 0} open={open.has('copy')} onOpenChange={(on) => setPart('copy', on)}>
-            <CopyFields draft={draft} brand={brand} problems={shown} onChange={onChange} locale={lang} onLocale={setLang} onTouch={touch} writer={writer} />
+          <PartRow
+            part="copy"
+            summary={summaryOf('copy')}
+            problem={partsWithProblems.has('copy')}
+            warn={avoided.length > 0}
+            open={open.has('copy')}
+            onOpenChange={(on) => setPart('copy', on)}
+          >
+            <CopyFields
+              draft={draft}
+              brand={brand}
+              problems={shown}
+              onChange={onChange}
+              locale={lang}
+              onLocale={setLang}
+              onTouch={touch}
+              writer={writer}
+            />
           </PartRow>
 
-          <PartRow part="template" summary={summaryOf('template')} problem={partsWithProblems.has('template')} open={open.has('template')} onOpenChange={(on) => setPart('template', on)}>
+          <PartRow
+            part="template"
+            summary={summaryOf('template')}
+            problem={partsWithProblems.has('template')}
+            open={open.has('template')}
+            onOpenChange={(on) => setPart('template', on)}
+          >
             {campaignId !== undefined && scoped.data === undefined ? (
               scoped.error ? (
                 <div className="bf-tpl-failed">
@@ -356,65 +531,78 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
               ) : null
             ) : templates.length > 0 ? (
               <>
-              <DesignLead
-                mode={designMode}
-                lead={designLead(designMode, template, writerNow, writerNote(writer))}
-                banner={designMode === 'ai' ? bannerLine(draft.formatIds.map((id) => formats.find((f) => f.id === id)).filter((f): f is Format => f !== undefined), template, templates) : undefined}
-              />
-              {designMode === 'ai' && writerNow !== 'loading' && writerNow !== 'none' ? (
-                <Field
-                  id={FIELD_IDS.designDirection}
-                  label={LAYOUT_WORDS.direction}
-                  optional
-                  value={draft.designDirection}
-                  onChange={(e) => set({ designDirection: e.target.value })}
-                  onBlur={() => touch('designDirection')}
-                  error={shown.designDirection?.[0]}
-                  placeholder={LAYOUT_WORDS.directionHint}
+                <DesignLead
+                  mode={designMode}
+                  lead={designLead(designMode, template, writerNow, writerNote(writer))}
+                  banner={
+                    designMode === 'ai'
+                      ? bannerLine(
+                          draft.formatIds
+                            .map((id) => formats.find((f) => f.id === id))
+                            .filter((f): f is Format => f !== undefined),
+                          template,
+                          templates
+                        )
+                      : undefined
+                  }
                 />
-              ) : null}
-              <LayoutStep
-                templates={templates}
-                value={draft.templateId}
-                mode={designMode}
-                writer={writer}
-                showStandard={showStandard}
-                onShowStandard={setShowStandard}
-                onLetModel={() => {
-                  set({ designMode: 'ai' })
-                  setShowStandard(false)
-                }}
-                saved={templates.find((t) => t.id === savedTemplateId)}
-                brand={brand}
-                onChoose={(id, source) => {
-                  // The mode follows the design that is chosen: a made design is the model's, a standard one is a standard design.
-                  set({ templateId: id, designMode: source === 'made' ? 'ai' : 'standard' })
-                  onTemplateChosen()
-                }}
-                campaign={
-                  campaignId
-                    ? {
-                        id: campaignId,
-                        formats: draft.formatIds.map((id) => formats.find((f) => f.id === id)).filter((f): f is Format => f !== undefined),
-                        productId: draft.products.find((p) => p.idLocked && p.id)?.id,
-                        locale: locales[0] ?? BASE_LANGUAGE,
-                        briefOpen: Object.keys(problems).length > 0,
-                        revision: campaignRevision,
-                      }
-                    : undefined
-                }
-                onAccepted={(t) => {
-                  scoped.set([...templates.filter((x) => x.id !== t.id), t])
-                  scoped.reload()
-                }}
-                onRemoved={(t) => {
-                  const rest = templates.filter((x) => x.id !== t.id)
-                  scoped.set(rest)
-                  scoped.reload()
-                  // A choice that was not saved yet cannot name a design that is gone: it goes back to the design the campaign has saved, never to another card.
-                  if (draft.templateId === t.id && savedTemplateId && savedTemplateId !== t.id) set({ templateId: savedTemplateId, ...(savedDesignMode ? { designMode: savedDesignMode } : {}) })
-                }}
-              />
+                {designMode === 'ai' && writerNow !== 'loading' && writerNow !== 'none' ? (
+                  <Field
+                    id={FIELD_IDS.designDirection}
+                    label={LAYOUT_WORDS.direction}
+                    optional
+                    value={draft.designDirection}
+                    onChange={(e) => set({ designDirection: e.target.value })}
+                    onBlur={() => touch('designDirection')}
+                    error={shown.designDirection?.[0]}
+                    placeholder={LAYOUT_WORDS.directionHint}
+                  />
+                ) : null}
+                <LayoutStep
+                  templates={templates}
+                  value={draft.templateId}
+                  mode={designMode}
+                  writer={writer}
+                  showStandard={showStandard}
+                  onShowStandard={setShowStandard}
+                  onLetModel={() => {
+                    set({ designMode: 'ai' })
+                    setShowStandard(false)
+                  }}
+                  saved={templates.find((t) => t.id === savedTemplateId)}
+                  brand={brand}
+                  onChoose={(id, source) => {
+                    // The mode follows the design that is chosen: a made design is the model's, a standard one is a standard design.
+                    set({ templateId: id, designMode: source === 'made' ? 'ai' : 'standard' })
+                    onTemplateChosen()
+                  }}
+                  campaign={
+                    campaignId
+                      ? {
+                          id: campaignId,
+                          formats: draft.formatIds
+                            .map((id) => formats.find((f) => f.id === id))
+                            .filter((f): f is Format => f !== undefined),
+                          productId: draft.products.find((p) => p.idLocked && p.id)?.id,
+                          locale: locales[0] ?? BASE_LANGUAGE,
+                          briefOpen: Object.keys(problems).length > 0,
+                          revision: campaignRevision
+                        }
+                      : undefined
+                  }
+                  onAccepted={(t) => {
+                    scoped.set([...templates.filter((x) => x.id !== t.id), t])
+                    scoped.reload()
+                  }}
+                  onRemoved={(t) => {
+                    const rest = templates.filter((x) => x.id !== t.id)
+                    scoped.set(rest)
+                    scoped.reload()
+                    // A choice that was not saved yet cannot name a design that is gone: it goes back to the design the campaign has saved, never to another card.
+                    if (draft.templateId === t.id && savedTemplateId && savedTemplateId !== t.id)
+                      set({ templateId: savedTemplateId, ...(savedDesignMode ? { designMode: savedDesignMode } : {}) })
+                  }}
+                />
               </>
             ) : null}
             {shown.templateId ? (
@@ -442,18 +630,51 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
       </div>
 
       {/* The dialogs sit outside the brief's own markup: a dialog's form inside another form would submit the page. */}
-      <FormDialog open={sizing} title="Add a custom size" confirmLabel="Add size" busy={busy} onConfirm={() => void addSize()} onCancel={() => setSizing(false)}>
-        <Field label="Name" value={size.name} onChange={(e) => setSize({ ...size, name: e.target.value })} placeholder="Store window" autoFocus />
+      <FormDialog
+        open={sizing}
+        title="Add a custom size"
+        confirmLabel="Add size"
+        busy={busy}
+        onConfirm={() => void addSize()}
+        onCancel={() => setSizing(false)}
+      >
+        <Field
+          label="Name"
+          value={size.name}
+          onChange={(e) => setSize({ ...size, name: e.target.value })}
+          placeholder="Store window"
+          autoFocus
+        />
         <div className="bf-two">
-          <Field label="Width (px)" mono inputMode="numeric" value={size.width} onChange={(e) => setSize({ ...size, width: e.target.value })} />
-          <Field label="Height (px)" mono inputMode="numeric" value={size.height} onChange={(e) => setSize({ ...size, height: e.target.value })} error={sizeError} />
+          <Field
+            label="Width (px)"
+            mono
+            inputMode="numeric"
+            value={size.width}
+            onChange={(e) => setSize({ ...size, width: e.target.value })}
+          />
+          <Field
+            label="Height (px)"
+            mono
+            inputMode="numeric"
+            value={size.height}
+            onChange={(e) => setSize({ ...size, height: e.target.value })}
+            error={sizeError}
+          />
         </div>
       </FormDialog>
 
       <ConfirmSheet
         open={removing !== undefined}
         title={'Remove "' + (removing?.name.trim() || 'this product') + '"?'}
-        consequences={impact && impact.creatives > 0 ? [{ label: 'Creatives', detail: String(impact.creatives) }, { label: 'Approvals', detail: String(impact.approvals) }] : undefined}
+        consequences={
+          impact && impact.creatives > 0
+            ? [
+                { label: 'Creatives', detail: String(impact.creatives) },
+                { label: 'Approvals', detail: String(impact.approvals) }
+              ]
+            : undefined
+        }
         safe={{ label: 'Keep it', onClick: () => setRemoving(undefined) }}
         danger={{
           label: 'Remove product',
@@ -461,10 +682,14 @@ export function BriefForm({ draft, onChange, mode, brands, templates: catalogTem
           onClick: () => {
             if (removing) removeNow(removing)
             setRemoving(undefined)
-          },
+          }
         }}
       >
-        {impact === undefined ? 'Counting what was made for it.' : impact.creatives === 0 ? 'Nothing has been made for it yet.' : 'Its creatives and approvals leave the campaign.'}
+        {impact === undefined
+          ? 'Counting what was made for it.'
+          : impact.creatives === 0
+            ? 'Nothing has been made for it yet.'
+            : 'Its creatives and approvals leave the campaign.'}
       </ConfirmSheet>
     </>
   )

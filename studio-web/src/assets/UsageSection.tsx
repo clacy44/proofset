@@ -2,7 +2,16 @@ import { Link } from 'react-router'
 import type { Dependent } from '../api/types'
 import { languageName } from '../shared/languages'
 import { Disclosure, GroupedList, ListRow } from '../ui'
-import { creativeCount, groupUsage, languageMarks, languagesOf, roleWord, sizesOf, usageTitle, type UsedCreative } from './library'
+import {
+  creativeCount,
+  groupUsage,
+  languageMarks,
+  languagesOf,
+  roleWord,
+  sizesOf,
+  usageTitle,
+  type UsedCreative
+} from './library'
 import { campaignPath, editorPathOfKey } from '../shared/paths'
 
 export interface UsageSectionProps {
@@ -53,7 +62,11 @@ export function UsageSection({ dependents, loading, error }: UsageSectionProps) 
           <GroupedList key={g.id} label={title}>
             <ListRow title={title} secondary={roleWord(g)} href={campaignPath(g.campaignId)} trailing="Open" />
             {g.creatives.length > 0 ? (
-              <Disclosure title={creativeCount(g.creatives.length)} secondary={languagesOf(g.creatives) || undefined} className="ad-sizes">
+              <Disclosure
+                title={creativeCount(g.creatives.length)}
+                secondary={languagesOf(g.creatives) || undefined}
+                className="ad-sizes"
+              >
                 <SizeRows campaignId={g.campaignId} creatives={g.creatives} />
               </Disclosure>
             ) : null}
@@ -63,7 +76,13 @@ export function UsageSection({ dependents, loading, error }: UsageSectionProps) 
       {brands.length > 0 ? (
         <GroupedList label="Brand kits">
           {brands.map((b) => (
-            <ListRow key={b.brandId + b.role} title={b.brandName} secondary={b.role === 'brandLogo' ? 'Logo' : 'Packaging photo'} href={'/brands/' + encodeURIComponent(b.brandId)} trailing="Open" />
+            <ListRow
+              key={b.brandId + b.role}
+              title={b.brandName}
+              secondary={b.role === 'brandLogo' ? 'Logo' : 'Packaging photo'}
+              href={'/brands/' + encodeURIComponent(b.brandId)}
+              trailing="Open"
+            />
           ))}
         </GroupedList>
       ) : null}
@@ -79,7 +98,15 @@ function SizeRows({ campaignId, creatives }: { campaignId: string; creatives: re
       {sizesOf(creatives).map((size) => {
         const title = size.formatName ?? 'Removed size'
         const only = size.creatives.length === 1 ? size.creatives[0]! : undefined
-        if (only) return <ListRow key={size.id} title={title} trailing={only.locale ? languageName(only.locale) : undefined} href={editorPathOfKey(campaignId, only.key)} />
+        if (only)
+          return (
+            <ListRow
+              key={size.id}
+              title={title}
+              trailing={only.locale ? languageName(only.locale) : undefined}
+              href={editorPathOfKey(campaignId, only.key)}
+            />
+          )
         return (
           <ListRow
             key={size.id}
@@ -87,7 +114,11 @@ function SizeRows({ campaignId, creatives }: { campaignId: string; creatives: re
             trailing={
               <span className="ad-langs">
                 {size.creatives.map((c) => (
-                  <Link key={c.key} to={editorPathOfKey(campaignId, c.key)} aria-label={title + ', ' + (c.locale ? languageName(c.locale) : 'creative')}>
+                  <Link
+                    key={c.key}
+                    to={editorPathOfKey(campaignId, c.key)}
+                    aria-label={title + ', ' + (c.locale ? languageName(c.locale) : 'creative')}
+                  >
                     {(c.locale && marks.get(c.locale)) || 'Open'}
                   </Link>
                 ))}

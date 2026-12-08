@@ -50,9 +50,14 @@ export function NewCampaignPage() {
         } catch (e) {
           if (isAbortError(e)) throw e // one that cannot be read is simply not a start
         }
-      }),
+      })
     )
-    return { ids: [...active, ...archived].map((c) => c.id), names: [...active, ...archived].map((c) => c.name), recentBrandIds: recent.map((c) => c.brandId), earlier }
+    return {
+      ids: [...active, ...archived].map((c) => c.id),
+      names: [...active, ...archived].map((c) => c.name),
+      recentBrandIds: recent.map((c) => c.brandId),
+      earlier
+    }
   }, [])
   // A list that cannot be read is no reason to wait: the form starts from the studio's own values.
   const knownNow = known.data ?? (known.error ? NOTHING_KNOWN : undefined)
@@ -77,24 +82,41 @@ export function NewCampaignPage() {
           templateIds: catalog.templates.map((t) => t.id),
           knownFormatIds: catalog.formats.map((f) => f.id),
           earlier: knownNow.earlier[brandId],
-          takenNames: knownNow.names,
+          takenNames: knownNow.names
         })
       : undefined
 
   useEffect(() => {
     if (draft || catalog.loading || !knownNow) return
-    const first = startFor(startingBrandId(catalog.brands.map((b) => b.id), knownNow.recentBrandIds))
+    const first = startFor(
+      startingBrandId(
+        catalog.brands.map((b) => b.id),
+        knownNow.recentBrandIds
+      )
+    )
     if (!first) return
     setStart(first)
     setDraft(first.draft)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, catalog.loading, knownNow])
 
-  const id = useMemo(() => (draft ? campaignIdFor(draft.brandId, draft.name, new Set(taken ?? [])) : ''), [draft, taken])
+  const id = useMemo(
+    () => (draft ? campaignIdFor(draft.brandId, draft.name, new Set(taken ?? [])) : ''),
+    [draft, taken]
+  )
   const shown = draft ? { ...draft, id } : undefined
   const canCreate = shown !== undefined && shown.name.trim() !== '' && shown.brandId !== '' && !busy
 
-  const needs = shown && !busy ? (shown.name.trim() === '' && shown.brandId === '' ? 'Add a name and choose a brand kit.' : shown.name.trim() === '' ? 'Add a name.' : shown.brandId === '' ? 'Choose a brand kit.' : '') : ''
+  const needs =
+    shown && !busy
+      ? shown.name.trim() === '' && shown.brandId === ''
+        ? 'Add a name and choose a brand kit.'
+        : shown.name.trim() === ''
+          ? 'Add a name.'
+          : shown.brandId === ''
+            ? 'Choose a brand kit.'
+            : ''
+      : ''
 
   const create = async () => {
     if (!shown) return
@@ -105,24 +127,51 @@ export function NewCampaignPage() {
       const view = await createCampaign(toCreateRequest({ ...shown, designMode: designModeOf(shown, writer) }))
       toast.show({
         tone: view.briefProblems.length ? 'info' : 'success',
-        message: view.briefProblems.length ? '"' + view.campaign.name + '" is saved as a draft. The brief still needs ' + view.briefProblems.length + ' ' + (view.briefProblems.length === 1 ? 'thing' : 'things') + '.' : '"' + view.campaign.name + '" is created.',
+        message: view.briefProblems.length
+          ? '"' +
+            view.campaign.name +
+            '" is saved as a draft. The brief still needs ' +
+            view.briefProblems.length +
+            ' ' +
+            (view.briefProblems.length === 1 ? 'thing' : 'things') +
+            '.'
+          : '"' + view.campaign.name + '" is created.'
       })
       navigate(campaignPath(view.campaign.id))
     } catch (e) {
       const issues = isApiError(e) ? (e.details?.issues ?? []) : []
       if (issues.length) {
-        setProblems(problemsByField(issues, shown.products.map((p) => p.key)))
+        setProblems(
+          problemsByField(
+            issues,
+            shown.products.map((p) => p.key)
+          )
+        )
         setProblemDraft(shown)
         setReveal(true)
       }
-      toast.show({ tone: 'error', message: issues.length ? 'The brief has ' + issues.length + ' ' + (issues.length === 1 ? 'problem' : 'problems') + ' to fix. They are shown beside the fields.' : errorText(e) })
+      toast.show({
+        tone: 'error',
+        message: issues.length
+          ? 'The brief has ' +
+            issues.length +
+            ' ' +
+            (issues.length === 1 ? 'problem' : 'problems') +
+            ' to fix. They are shown beside the fields.'
+          : errorText(e)
+      })
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <AppShell topBar={libraryTopBar('campaigns', navigate, [{ label: 'Campaigns', href: CAMPAIGNS_PATH, onClick: () => navigate(CAMPAIGNS_PATH) }, { label: 'New campaign' }])}>
+    <AppShell
+      topBar={libraryTopBar('campaigns', navigate, [
+        { label: 'Campaigns', href: CAMPAIGNS_PATH, onClick: () => navigate(CAMPAIGNS_PATH) },
+        { label: 'New campaign' }
+      ])}
+    >
       <div className="np-page">
         <div className="np-head">
           <PageHeader
@@ -138,50 +187,61 @@ export function NewCampaignPage() {
           />
         </div>
         <div className="np">
-        <div className="np-form scroll-thin">
-          {catalog.error ? (
-            <EmptyState eyebrow="Not available" title="The brief form could not be loaded" action={<Button variant="primary" onClick={catalog.reload}>Try again</Button>}>
-              {errorText(catalog.error)}
+          <div className="np-form scroll-thin">
+            {catalog.error ? (
+              <EmptyState
+                eyebrow="Not available"
+                title="The brief form could not be loaded"
+                action={
+                  <Button variant="primary" onClick={catalog.reload}>
+                    Try again
+                  </Button>
+                }
+              >
+                {errorText(catalog.error)}
+              </EmptyState>
+            ) : !shown ? (
+              <div className="frame-wait">
+                <Spinner size={22} label="Preparing the form" />
+              </div>
+            ) : (
+              <>
+                {start?.from ? (
+                  <p className="np-from">{'Starts from ' + start.from + '. Change what differs.'}</p>
+                ) : null}
+                <BriefForm
+                  draft={shown}
+                  onChange={(changed) => {
+                    // A new brand kit brings its own starting values; what the person already changed stays.
+                    const next =
+                      start && draft && changed.brandId !== draft.brandId ? startFor(changed.brandId) : undefined
+                    const d = next && start ? rebase(changed, start.draft, next.draft) : changed
+                    if (next) setStart(next)
+                    if (Object.keys(problems).length) {
+                      setProblems((p) => dropChanged(p, changedFields(problemDraft ?? d, d)))
+                      setProblemDraft(d)
+                    }
+                    setDraft(d)
+                  }}
+                  mode="new"
+                  brands={catalog.brands}
+                  templates={catalog.templates}
+                  formats={catalog.formats}
+                  writer={writer}
+                  onFormatAdded={catalog.addFormat}
+                  problems={problems}
+                  reveal={reveal}
+                  templateChosen={templateChosen}
+                  onTemplateChosen={() => setTemplateChosen(true)}
+                />
+              </>
+            )}
+          </div>
+          <div className="np-right">
+            <EmptyState title="Your creatives will appear here" frame="dashed">
+              Create the campaign and they are made from the brief.
             </EmptyState>
-          ) : !shown ? (
-            <div className="frame-wait">
-              <Spinner size={22} label="Preparing the form" />
-            </div>
-          ) : (
-            <>
-              {start?.from ? <p className="np-from">{'Starts from ' + start.from + '. Change what differs.'}</p> : null}
-              <BriefForm
-                draft={shown}
-                onChange={(changed) => {
-                  // A new brand kit brings its own starting values; what the person already changed stays.
-                  const next = start && draft && changed.brandId !== draft.brandId ? startFor(changed.brandId) : undefined
-                  const d = next && start ? rebase(changed, start.draft, next.draft) : changed
-                  if (next) setStart(next)
-                  if (Object.keys(problems).length) {
-                    setProblems((p) => dropChanged(p, changedFields(problemDraft ?? d, d)))
-                    setProblemDraft(d)
-                  }
-                  setDraft(d)
-                }}
-                mode="new"
-                brands={catalog.brands}
-                templates={catalog.templates}
-                formats={catalog.formats}
-                writer={writer}
-                onFormatAdded={catalog.addFormat}
-                problems={problems}
-                reveal={reveal}
-                templateChosen={templateChosen}
-                onTemplateChosen={() => setTemplateChosen(true)}
-              />
-            </>
-          )}
-        </div>
-        <div className="np-right">
-          <EmptyState title="Your creatives will appear here" frame="dashed">
-            Create the campaign and they are made from the brief.
-          </EmptyState>
-        </div>
+          </div>
         </div>
       </div>
     </AppShell>

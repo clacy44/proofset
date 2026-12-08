@@ -88,7 +88,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
   'settings_not_saved',
   'key_from_environment',
   'no_key',
-  'key_unusable',
+  'key_unusable'
 ])
 
 /** The code G.1 gives a status, for an answer that carries no envelope (a proxy error page, say). */
@@ -155,14 +155,16 @@ export async function errorFromResponse(res: Response): Promise<ApiError> {
       code: KNOWN_CODES.has(code) ? code : codeForStatus(res.status),
       message,
       details,
-      envelope: parsed,
+      envelope: parsed
     })
   }
   const statusText = res.statusText.length > 0 ? ' ' + res.statusText : ''
   return new ApiError({
     status: res.status,
     code: codeForStatus(res.status),
-    message: noEnvelopeSentence(res.status) ?? 'The studio answered HTTP ' + res.status + statusText + ' without an error message.',
+    message:
+      noEnvelopeSentence(res.status) ??
+      'The studio answered HTTP ' + res.status + statusText + ' without an error message.'
   })
 }
 
@@ -202,7 +204,7 @@ export async function send(
   method: string,
   path: string,
   body?: unknown,
-  options: RequestOptions = {},
+  options: RequestOptions = {}
 ): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json', ...options.headers }
   if (needsGuard(method)) headers[GUARD_HEADER] = GUARD_VALUE
@@ -222,7 +224,7 @@ export async function send(
     throw new ApiError({
       status: 0,
       code: 'network',
-      message: 'The studio server could not be reached. Check that it is running, then try again.',
+      message: 'The studio server could not be reached. Check that it is running, then try again.'
     })
   }
   if (!res.ok) throw await errorFromResponse(res)
@@ -234,7 +236,7 @@ export async function request<T>(
   method: string,
   path: string,
   body?: unknown,
-  options: RequestOptions = {},
+  options: RequestOptions = {}
 ): Promise<T> {
   const res = await send(method, path, body, options)
   if (res.status === 204) return undefined as T
@@ -246,7 +248,7 @@ export async function request<T>(
     throw new ApiError({
       status: res.status,
       code: 'unknown',
-      message: 'The studio answered with something that is not JSON.',
+      message: 'The studio answered with something that is not JSON.'
     })
   }
 }
@@ -265,7 +267,14 @@ export interface CreativeRef {
 
 export function docPath(r: CreativeRef): string {
   return (
-    '/api/campaigns/' + seg(r.campaignId) + '/documents/' + seg(r.productId) + '/' + seg(r.formatId) + '/' + seg(r.locale)
+    '/api/campaigns/' +
+    seg(r.campaignId) +
+    '/documents/' +
+    seg(r.productId) +
+    '/' +
+    seg(r.formatId) +
+    '/' +
+    seg(r.locale)
   )
 }
 
@@ -282,5 +291,5 @@ export const urls = {
   jobEvents: (jobId: string) => '/api/jobs/' + seg(jobId) + '/events',
   exportZip: (campaignId: string, exportId: string) =>
     '/api/campaigns/' + seg(campaignId) + '/exports/' + seg(exportId) + '/zip',
-  pipelineFolder: (campaignId: string) => '/api/campaigns/' + seg(campaignId) + '/pipeline-folder.zip',
+  pipelineFolder: (campaignId: string) => '/api/campaigns/' + seg(campaignId) + '/pipeline-folder.zip'
 }

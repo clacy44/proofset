@@ -15,7 +15,14 @@ import { fitWithin, pickScale, renderSrc } from '../campaign-page/creatives/rend
 import { campaignPath } from '../shared/paths'
 
 /** The shared badge each status of the list shows as: a colour, an icon and a word. */
-const BADGE: Record<StatusKind, BadgeStatus> = { draft: 'draft', ready: 'ready', review: 'inReview', approved: 'approved', archived: 'archived', blocked: 'blocked' }
+const BADGE: Record<StatusKind, BadgeStatus> = {
+  draft: 'draft',
+  ready: 'ready',
+  review: 'inReview',
+  approved: 'approved',
+  archived: 'archived',
+  blocked: 'blocked'
+}
 
 const COVER_H = 116
 const COVER_MAX_W = 150
@@ -45,7 +52,11 @@ function Stage({ summary, facts }: { summary: CampaignSummary; facts: CampaignFa
               loading="lazy"
               width={box.width}
               height={box.height}
-              src={renderSrc({ campaignId: summary.id, productId: c.productId, formatId: c.formatId, locale: c.locale }, pickScale(f?.width ?? 400, box.width, 2), c.revision)}
+              src={renderSrc(
+                { campaignId: summary.id, productId: c.productId, formatId: c.formatId, locale: c.locale },
+                pickScale(f?.width ?? 400, box.width, 2),
+                c.revision
+              )}
             />
           </span>
         )
@@ -59,7 +70,15 @@ function Path({ facts, archived }: { facts: CampaignFacts | undefined; archived:
   const firstOpen = steps?.findIndex((s) => !s.done)
   return (
     <ol className="lg-path" aria-label="Progress">
-      {(steps ?? [{ key: 'brief', label: 'Brief' }, { key: 'assets', label: 'Assets' }, { key: 'design', label: 'Design' }, { key: 'review', label: 'Review' }, { key: 'export', label: 'Export' }]).map((s, i) => {
+      {(
+        steps ?? [
+          { key: 'brief', label: 'Brief' },
+          { key: 'assets', label: 'Assets' },
+          { key: 'design', label: 'Design' },
+          { key: 'review', label: 'Review' },
+          { key: 'export', label: 'Export' }
+        ]
+      ).map((s, i) => {
         const done = 'done' in s && s.done
         const hot = 'attention' in s && s.attention
         const state = archived ? 'ar' : done ? 'dn' : i === firstOpen ? (hot ? 'cur hot' : 'cur') : ''
@@ -124,10 +143,17 @@ export function CampaignCard({ summary, brand, onDuplicate, onArchive, onDelete 
   const navigate = useNavigate()
   const status = statusFor(summary)
   const key = JSON.stringify([summary.updatedAt, summary.counts])
-  const detail = useLoad<CampaignFacts>(async (signal) => {
-    const [view, matrix, exports] = await Promise.all([getCampaign(summary.id, { signal }), whenMissing(getMatrix(summary.id, { signal }), EMPTY_MATRIX), whenMissing(listExports(summary.id, { signal }), [])])
-    return { view, matrix, exportCount: exports.length }
-  }, [summary.id, key])
+  const detail = useLoad<CampaignFacts>(
+    async (signal) => {
+      const [view, matrix, exports] = await Promise.all([
+        getCampaign(summary.id, { signal }),
+        whenMissing(getMatrix(summary.id, { signal }), EMPTY_MATRIX),
+        whenMissing(listExports(summary.id, { signal }), [])
+      ])
+      return { view, matrix, exportCount: exports.length }
+    },
+    [summary.id, key]
+  )
   const facts = detail.data
   const open = () => navigate(campaignPath(summary.id))
   const tokens = brand?.tokens
@@ -197,13 +223,31 @@ export function CampaignCard({ summary, brand, onDuplicate, onArchive, onDelete 
           Open
         </Button>
         <div className="lg-more">
-          <button type="button" className="lg-ico" title="Duplicate" aria-label={'Duplicate ' + summary.name} onClick={() => onDuplicate(summary)}>
+          <button
+            type="button"
+            className="lg-ico"
+            title="Duplicate"
+            aria-label={'Duplicate ' + summary.name}
+            onClick={() => onDuplicate(summary)}
+          >
             <Icon name="copy" size={16} />
           </button>
-          <button type="button" className="lg-ico" title={summary.archived ? 'Restore' : 'Archive'} aria-label={(summary.archived ? 'Restore ' : 'Archive ') + summary.name} onClick={() => onArchive(summary)}>
+          <button
+            type="button"
+            className="lg-ico"
+            title={summary.archived ? 'Restore' : 'Archive'}
+            aria-label={(summary.archived ? 'Restore ' : 'Archive ') + summary.name}
+            onClick={() => onArchive(summary)}
+          >
             <Icon name="archive" size={16} />
           </button>
-          <button type="button" className="lg-ico danger" title="Delete" aria-label={'Delete ' + summary.name} onClick={() => onDelete(summary)}>
+          <button
+            type="button"
+            className="lg-ico danger"
+            title="Delete"
+            aria-label={'Delete ' + summary.name}
+            onClick={() => onDelete(summary)}
+          >
             <Icon name="trash" size={16} />
           </button>
         </div>

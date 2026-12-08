@@ -37,7 +37,11 @@ export function flatten(blocks: readonly Block[]): Layer[] {
 }
 
 /** Groups the selected top-level layers: the group sits where the highest of them was. Needs two or more. */
-export function groupLayers(doc: CreativeDocument, ids: readonly string[], groupId?: string): { doc: CreativeDocument; groupId: string } | null {
+export function groupLayers(
+  doc: CreativeDocument,
+  ids: readonly string[],
+  groupId?: string
+): { doc: CreativeDocument; groupId: string } | null {
   const eff = effectiveStates(doc)
   const chosen = topLevelSelection(doc, ids).filter((id) => {
     const l = layerById(doc, id) as Layer
@@ -68,7 +72,7 @@ export function groupLayers(doc: CreativeDocument, ids: readonly string[], group
         opacity: 1,
         visible: true,
         locked: false,
-        overrides: [],
+        overrides: []
       }
       rest.push({ layer: group, members })
     }

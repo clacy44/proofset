@@ -30,7 +30,7 @@ import {
   type PreviewSubject,
   type Refusal,
   type Revision,
-  type Slot,
+  type Slot
 } from './layoutModel'
 import { layoutProblem } from './layoutProblem'
 import { forgetCandidates, forgetTemplates } from './templateCatalog'
@@ -99,13 +99,37 @@ export interface LayoutMakerProps {
 
 // ---------------------------------------------------------------- one preview, one candidate
 
-function Preview({ url, label, format, stretch }: { url: string; label: string; format: Pick<Format, 'name' | 'width' | 'height'>; stretch: boolean }) {
+function Preview({
+  url,
+  label,
+  format,
+  stretch
+}: {
+  url: string
+  label: string
+  format: Pick<Format, 'name' | 'width' | 'height'>
+  stretch: boolean
+}) {
   const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading')
   // In a row each preview is as wide as its own shape asks; in the collage the tall one takes the height of the other two.
-  const style = stretch ? undefined : { flex: format.width / format.height + ' 1 0', aspectRatio: format.width + ' / ' + format.height }
+  const style = stretch
+    ? undefined
+    : { flex: format.width / format.height + ' 1 0', aspectRatio: format.width + ' / ' + format.height }
   return (
-    <span className="lm-pv" data-state={state} data-stretch={stretch || undefined} title={format.name + ' ' + format.width + ' \u00d7 ' + format.height} style={style}>
-      <img src={url} alt={label + ', ' + format.name} draggable={false} onLoad={() => setState('ok')} onError={() => setState('failed')} />
+    <span
+      className="lm-pv"
+      data-state={state}
+      data-stretch={stretch || undefined}
+      title={format.name + ' ' + format.width + ' \u00d7 ' + format.height}
+      style={style}
+    >
+      <img
+        src={url}
+        alt={label + ', ' + format.name}
+        draggable={false}
+        onLoad={() => setState('ok')}
+        onError={() => setState('failed')}
+      />
       {state === 'failed' ? <small>No preview</small> : null}
     </span>
   )
@@ -126,14 +150,39 @@ interface CardProps {
   onReject: () => void
 }
 
-function CandidateCard({ layout, subject, formats, actions, busy, problem, reviseOff, onUse, onRevise, onReject }: CardProps) {
+function CandidateCard({
+  layout,
+  subject,
+  formats,
+  actions,
+  busy,
+  problem,
+  reviseOff,
+  onUse,
+  onRevise,
+  onReject
+}: CardProps) {
   const arrangement = previewLayout(formats)
   const mine = busy?.id === layout.id ? busy.what : undefined
   const locked = busy !== undefined
   return (
     <li className="lm-card" data-layout-card={layout.id} aria-busy={mine !== undefined || undefined}>
-      <div className="lm-pvs" data-layout={arrangement.kind} style={arrangement.kind === 'collage' ? { gridTemplateColumns: arrangement.columns } : undefined}>
-        {subject ? formats.map((f, i) => <Preview key={f.id} url={layoutPreviewUrl(subject, f, layout.id)} label={layout.name} format={f} stretch={arrangement.kind === 'collage' && i === 0} />) : null}
+      <div
+        className="lm-pvs"
+        data-layout={arrangement.kind}
+        style={arrangement.kind === 'collage' ? { gridTemplateColumns: arrangement.columns } : undefined}
+      >
+        {subject
+          ? formats.map((f, i) => (
+              <Preview
+                key={f.id}
+                url={layoutPreviewUrl(subject, f, layout.id)}
+                label={layout.name}
+                format={f}
+                stretch={arrangement.kind === 'collage' && i === 0}
+              />
+            ))
+          : null}
       </div>
       <div className="lm-meta">
         <h5 className="lm-name">{layout.name}</h5>
@@ -151,16 +200,38 @@ function CandidateCard({ layout, subject, formats, actions, busy, problem, revis
       <div className="lm-actions">
         <div className="lm-use">
           {actions.map((a, i) => (
-            <Button key={a.id} size="sm" variant={i === 0 ? 'primary' : 'secondary'} loading={mine === a.id} disabled={locked} aria-label={a.label + ' ' + layout.name} onClick={() => onUse(a)}>
+            <Button
+              key={a.id}
+              size="sm"
+              variant={i === 0 ? 'primary' : 'secondary'}
+              loading={mine === a.id}
+              disabled={locked}
+              aria-label={a.label + ' ' + layout.name}
+              onClick={() => onUse(a)}
+            >
               {a.label}
             </Button>
           ))}
         </div>
         <div className="lm-aside">
-          <Button size="sm" variant="quiet" disabled={locked || reviseOff !== undefined} title={reviseOff} aria-label={LAYOUT_WORDS.revise + ' ' + layout.name} onClick={onRevise}>
+          <Button
+            size="sm"
+            variant="quiet"
+            disabled={locked || reviseOff !== undefined}
+            title={reviseOff}
+            aria-label={LAYOUT_WORDS.revise + ' ' + layout.name}
+            onClick={onRevise}
+          >
             {LAYOUT_WORDS.revise}
           </Button>
-          <Button size="sm" variant="quiet" loading={mine === 'reject'} disabled={locked} aria-label={LAYOUT_WORDS.reject + ' ' + layout.name} onClick={onReject}>
+          <Button
+            size="sm"
+            variant="quiet"
+            loading={mine === 'reject'}
+            disabled={locked}
+            aria-label={LAYOUT_WORDS.reject + ' ' + layout.name}
+            onClick={onReject}
+          >
             {LAYOUT_WORDS.reject}
           </Button>
         </div>
@@ -175,7 +246,14 @@ function CurrentCard({ creative, subject }: { creative: MakerCreative; subject: 
   return (
     <li className="lm-card lm-current" data-current-card="">
       <div className="lm-pvs" data-layout="row">
-        {f && subject ? <Preview url={creative.currentUrl} label={LAYOUT_WORDS.current + ' ' + creative.layoutName} format={f} stretch={false} /> : null}
+        {f && subject ? (
+          <Preview
+            url={creative.currentUrl}
+            label={LAYOUT_WORDS.current + ' ' + creative.layoutName}
+            format={f}
+            stretch={false}
+          />
+        ) : null}
       </div>
       <div className="lm-meta">
         <h5 className="lm-name">{creative.layoutName}</h5>
@@ -189,15 +267,29 @@ function CurrentCard({ creative, subject }: { creative: MakerCreative; subject: 
 
 export function SlotRow({ slot, failedMessage }: { slot: Slot; failedMessage: string | undefined }) {
   const stopped = slot.state === 'refused' || slot.state === 'notMade' || slot.state === 'stopped'
-  const working = slot.state === 'waiting' || slot.state === 'asking' || slot.state === 'checking' || slot.state === 'retrying'
+  const working =
+    slot.state === 'waiting' || slot.state === 'asking' || slot.state === 'checking' || slot.state === 'retrying'
   // A call's own failure is said once: when the notice above already says it (the job failed with that sentence), the row keeps only its word.
   const said = slot.state === 'notMade' && failedMessage !== undefined && slot.error === failedMessage
   // A design that is ready says what the look at it came to, in its own sentence, in the row's one line (a failed call's line comes first).
-  const [first, ...rest] = slot.state === 'refused' ? slot.reasons : slot.error && !said ? [slot.error] : slot.state === 'ready' && slot.look ? [slot.look] : []
+  const [first, ...rest] =
+    slot.state === 'refused'
+      ? slot.reasons
+      : slot.error && !said
+        ? [slot.error]
+        : slot.state === 'ready' && slot.look
+          ? [slot.look]
+          : []
   return (
     <li className={cx('lm-slot', stopped && 'stopped')} data-slot={slot.index} data-state={slot.state}>
       <span className="lm-slot-mark" aria-hidden="true">
-        {working ? <Spinner size={14} label="" /> : slot.state === 'ready' ? <Icon name="check" size={14} strokeWidth={2.2} /> : <span className="lm-dash" />}
+        {working ? (
+          <Spinner size={14} label="" />
+        ) : slot.state === 'ready' ? (
+          <Icon name="check" size={14} strokeWidth={2.2} />
+        ) : (
+          <span className="lm-dash" />
+        )}
       </span>
       <span className="lm-slot-name">{slot.state === 'ready' && slot.name ? slot.name : 'Design ' + slot.index}</span>
       <span className="lm-slot-word">{slotWords(slot.state)}</span>
@@ -284,7 +376,9 @@ function Run({ jobId, requested, model, carded, failedMessage, onSaved, onFinish
           >
             {LAYOUT_WORDS.cancel}
           </Button>
-          <span className="lm-writer">{writer ? writerLine(writer.provider, writer.model) : writerLine('gemini', model)}</span>
+          <span className="lm-writer">
+            {writer ? writerLine(writer.provider, writer.model) : writerLine('gemini', model)}
+          </span>
         </div>
       ) : null}
       {cancelProblem ? (
@@ -327,7 +421,27 @@ interface Asking {
  * change?", its button says "Revise", and one new layout is made from that one. Every preview and every sentence is the studio's.
  */
 export function LayoutMaker({
-  campaignId, id, title = LAYOUT_WORDS.tile, open, formats, productId, locale, model, canAsk, reason, note, actions, beforeAccept, onAccepted, onUsed, campaignRevision, creative, revise, bare, onClose, onWorking,
+  campaignId,
+  id,
+  title = LAYOUT_WORDS.tile,
+  open,
+  formats,
+  productId,
+  locale,
+  model,
+  canAsk,
+  reason,
+  note,
+  actions,
+  beforeAccept,
+  onAccepted,
+  onUsed,
+  campaignRevision,
+  creative,
+  revise,
+  bare,
+  onClose,
+  onWorking
 }: LayoutMakerProps) {
   const toast = useToast()
   const field = useId()
@@ -354,7 +468,10 @@ export function LayoutMaker({
   const listed = useLoad((signal) => listLayouts({ campaignId, status: 'candidate' }, { signal }), [campaignId])
   const items = useMemo(() => (listed.data?.items ?? []).filter((l) => !gone.has(l.id)), [listed.data, gone])
   const carded = useMemo(() => new Set([...items.map((l) => l.id), ...gone]), [items, gone])
-  const shown = useMemo(() => (creative ? creativeFirst(formats, creative.format) : previewFormats(formats)), [formats, creative])
+  const shown = useMemo(
+    () => (creative ? creativeFirst(formats, creative.format) : previewFormats(formats)),
+    [formats, creative]
+  )
   const subject: PreviewSubject | undefined = productId ? { campaignId, productId, locale } : undefined
   /** Why a layout cannot be asked for now, for what is disabled (the studio's own sentence when it gave one). */
   const off = canAsk ? undefined : (note ?? reason ?? '')
@@ -378,7 +495,7 @@ export function LayoutMaker({
         const active = findActiveJob(jobs, 'designLayout')
         if (alive && active) setRun({ jobId: active.id, ended: false, requested: requestedOf(active) })
       },
-      () => undefined,
+      () => undefined
     )
     return () => {
       alive = false
@@ -425,7 +542,9 @@ export function LayoutMaker({
       next = root.current?.querySelector<HTMLElement>('.lm-run .lm-act button')
       if (!next || (next as HTMLButtonElement).disabled) return
     } else if (focusNext === 'action') {
-      next = Array.from(root.current?.querySelectorAll<HTMLElement>('.lm-act button') ?? []).find((b) => !b.closest('.lm-run'))
+      next = Array.from(root.current?.querySelectorAll<HTMLElement>('.lm-act button') ?? []).find(
+        (b) => !b.closest('.lm-run')
+      )
     } else next = root.current?.querySelector<HTMLElement>('[data-layout-card="' + focusNext + '"] .lm-actions button')
     next?.focus()
     setFocusNext(undefined)
@@ -448,7 +567,13 @@ export function LayoutMaker({
     } catch (e) {
       const refusal = refusalOf(e)
       // Layouts are already being made for this campaign (this page was left and came back, or another window asked): follow that job.
-      const active = refusal.kind === 'running' ? await whenMissing(listJobs(campaignId), []).then((jobs) => findActiveJob(jobs, 'designLayout'), () => undefined) : undefined
+      const active =
+        refusal.kind === 'running'
+          ? await whenMissing(listJobs(campaignId), []).then(
+              (jobs) => findActiveJob(jobs, 'designLayout'),
+              () => undefined
+            )
+          : undefined
       if (active) {
         setKnown(false)
         setRun({ jobId: active.id, ended: false, requested: requestedOf(active) })
@@ -475,7 +600,13 @@ export function LayoutMaker({
       setDirection('')
     }
     // A refusal and a failure are read out by their own alert; the rest is said here.
-    setSaid(outcome.kind === 'made' && outcome.saved > 0 ? plural(outcome.saved, 'design') + ' ready.' : outcome.kind === 'cancelled' ? LAYOUT_WORDS.cancelled : '')
+    setSaid(
+      outcome.kind === 'made' && outcome.saved > 0
+        ? plural(outcome.saved, 'design') + ' ready.'
+        : outcome.kind === 'cancelled'
+          ? LAYOUT_WORDS.cancelled
+          : ''
+    )
   }
   const finishedRef = useRef(finished)
   finishedRef.current = finished
@@ -609,7 +740,16 @@ export function LayoutMaker({
   const failedMessage = last && 'kind' in last && last.kind === 'failed' ? last.message : undefined
 
   return (
-    <section id={id} ref={root} className={cx('lm', bare && 'lm-bare')} hidden={!open} aria-label={title} data-running={running || undefined} data-revising={revising ? '' : undefined} onKeyDown={onKey}>
+    <section
+      id={id}
+      ref={root}
+      className={cx('lm', bare && 'lm-bare')}
+      hidden={!open}
+      aria-label={title}
+      data-running={running || undefined}
+      data-revising={revising ? '' : undefined}
+      onKeyDown={onKey}
+    >
       {bare ? null : (
         <header className="lm-head">
           <h4>{title}</h4>
@@ -644,7 +784,13 @@ export function LayoutMaker({
       />
       {!running ? (
         <div className="lm-act">
-          <Button variant="primary" icon="spark" loading={starting} disabled={!canAsk || blocked} onClick={() => void start()}>
+          <Button
+            variant="primary"
+            icon="spark"
+            loading={starting}
+            disabled={!canAsk || blocked}
+            onClick={() => void start()}
+          >
             {actionWords(last, revising)}
           </Button>
           <span className="lm-writer">{canAsk ? writerLine('gemini', model) : reason}</span>
@@ -652,7 +798,20 @@ export function LayoutMaker({
       ) : null}
       {noticeFor(last)}
       {after ? <Notice tone="hold">{after}</Notice> : null}
-      {run ? <Run key={run.jobId} jobId={run.jobId} requested={run.requested} model={model} carded={carded} failedMessage={failedMessage} onSaved={onSaved} onFinished={onFinished} onLost={lost} onKnown={onKnown} /> : null}
+      {run ? (
+        <Run
+          key={run.jobId}
+          jobId={run.jobId}
+          requested={run.requested}
+          model={model}
+          carded={carded}
+          failedMessage={failedMessage}
+          onSaved={onSaved}
+          onFinished={onFinished}
+          onLost={lost}
+          onKnown={onKnown}
+        />
+      ) : null}
       {items.length > 0 ? (
         <section className="lm-cands" aria-label="Designs to review">
           <h4>
@@ -689,7 +848,11 @@ export function LayoutMaker({
           error={asking.error}
           busy={busy !== undefined}
           safe={{ label: 'Cancel', onClick: () => setAsking(undefined) }}
-          primary={{ label: asking.action.label, onClick: () => void use(asking.layout, asking.action, true), busy: busy?.id === asking.layout.id }}
+          primary={{
+            label: asking.action.label,
+            onClick: () => void use(asking.layout, asking.action, true),
+            busy: busy?.id === asking.layout.id
+          }}
         >
           {asking.sheet.body}
         </ConfirmSheet>

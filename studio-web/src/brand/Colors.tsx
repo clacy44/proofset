@@ -7,16 +7,43 @@ import { errorText } from '../shared/errors'
 import { Button, Panel } from '../ui'
 import { type FormProblems } from './model/problems'
 import { applySuggestion, type BrandDraft } from './model/draft'
-import { COLOR_ROLES, colorOf, contrastRows, GRADE_WORDS, normalizeHex, ratioText, withColor, withDerivedColors, type ColorRole } from './model/colors'
+import {
+  COLOR_ROLES,
+  colorOf,
+  contrastRows,
+  GRADE_WORDS,
+  normalizeHex,
+  ratioText,
+  withColor,
+  withDerivedColors,
+  type ColorRole
+} from './model/colors'
 
-function ColorRow({ role, label, value, problem, onChange }: { role: ColorRole; label: string; value: string; problem?: string; onChange: (v: string) => void }) {
+function ColorRow({
+  role,
+  label,
+  value,
+  problem,
+  onChange
+}: {
+  role: ColorRole
+  label: string
+  value: string
+  problem?: string
+  onChange: (v: string) => void
+}) {
   const [text, setText] = useState(value)
   useEffect(() => setText(value), [value])
   const ok = isHex(text) && !problem
   return (
     <div className="bk-color-item">
       <div className="bk-color">
-        <input type="color" aria-label={label + ' color'} value={isHex(value) ? value.toLowerCase() : '#000000'} onChange={(e) => onChange(e.target.value.toUpperCase())} />
+        <input
+          type="color"
+          aria-label={label + ' color'}
+          value={isHex(value) ? value.toLowerCase() : '#000000'}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+        />
         <span className="bk-color-t">
           <b>{label}</b>
         </span>
@@ -44,7 +71,15 @@ function ColorRow({ role, label, value, problem, onChange }: { role: ColorRole; 
   )
 }
 
-function Suggestion({ view, draft, onChange }: { view: BrandView; draft: BrandDraft; onChange: (d: BrandDraft) => void }) {
+function Suggestion({
+  view,
+  draft,
+  onChange
+}: {
+  view: BrandView
+  draft: BrandDraft
+  onChange: (d: BrandDraft) => void
+}) {
   const [suggestion, setSuggestion] = useState<PaletteSuggestion>()
   const [roles, setRoles] = useState<(ColorRole | '')[]>([])
   const [busy, setBusy] = useState(false)
@@ -80,7 +115,12 @@ function Suggestion({ view, draft, onChange }: { view: BrandView; draft: BrandDr
               <div key={c + i} className="bk-sug-i">
                 <i style={{ background: c }} aria-hidden="true" />
                 <code>{c}</code>
-                <select className="in sm" aria-label={'Role of ' + c} value={roles[i] ?? ''} onChange={(e) => setRoles(roles.map((r, j) => (j === i ? (e.target.value as ColorRole | '') : r)))}>
+                <select
+                  className="in sm"
+                  aria-label={'Role of ' + c}
+                  value={roles[i] ?? ''}
+                  onChange={(e) => setRoles(roles.map((r, j) => (j === i ? (e.target.value as ColorRole | '') : r)))}
+                >
                   <option value="">Do not use</option>
                   {COLOR_ROLES.map((r) => (
                     <option key={r.role} value={r.role}>
@@ -96,7 +136,10 @@ function Suggestion({ view, draft, onChange }: { view: BrandView; draft: BrandDr
             variant="primary"
             disabled={roles.every((r) => !r)}
             onClick={() => {
-              onChange({ ...draft, brand: applySuggestion(withDerivedColors(draft.brand, view.tokens), suggestion.colors, roles) })
+              onChange({
+                ...draft,
+                brand: applySuggestion(withDerivedColors(draft.brand, view.tokens), suggestion.colors, roles)
+              })
               setSuggestion(undefined)
             }}
           >
@@ -109,7 +152,17 @@ function Suggestion({ view, draft, onChange }: { view: BrandView; draft: BrandDr
 }
 
 /** The seven colors of the kit, how well the pairs in use read, and the colors the logo suggests. */
-export function ColorsPanel({ view, draft, problems, onChange }: { view: BrandView; draft: BrandDraft; problems: FormProblems; onChange: (d: BrandDraft) => void }) {
+export function ColorsPanel({
+  view,
+  draft,
+  problems,
+  onChange
+}: {
+  view: BrandView
+  draft: BrandDraft
+  problems: FormProblems
+  onChange: (d: BrandDraft) => void
+}) {
   const shown = withDerivedColors(draft.brand, view.tokens)
   const rows = contrastRows(shown)
   return (
@@ -117,7 +170,14 @@ export function ColorsPanel({ view, draft, problems, onChange }: { view: BrandVi
       <div className="bk-stack">
         <div className="bk-colors">
           {COLOR_ROLES.map((r) => (
-            <ColorRow key={r.role} role={r.role} label={r.label} value={colorOf(shown, r.role)} problem={problems.byKey['color:' + r.role]} onChange={(v) => onChange({ ...draft, brand: withColor(shown, r.role, v) })} />
+            <ColorRow
+              key={r.role}
+              role={r.role}
+              label={r.label}
+              value={colorOf(shown, r.role)}
+              problem={problems.byKey['color:' + r.role]}
+              onChange={(v) => onChange({ ...draft, brand: withColor(shown, r.role, v) })}
+            />
           ))}
         </div>
         <h3>Contrast</h3>

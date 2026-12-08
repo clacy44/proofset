@@ -25,7 +25,11 @@ function fileNameOf(res: Response, fallback: string): string {
  * studio's sentence through onProblem, and a new attempt starts with onProblem(undefined). What DownloadLink does on a click, for a
  * caller that has no link to click (an item of a menu).
  */
-export async function downloadFile(href: string, fallbackName: string, onProblem: (sentence: string | undefined) => void): Promise<void> {
+export async function downloadFile(
+  href: string,
+  fallbackName: string,
+  onProblem: (sentence: string | undefined) => void
+): Promise<void> {
   onProblem(undefined)
   try {
     const res = await fetch(href)

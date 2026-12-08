@@ -11,7 +11,17 @@ import type { SaveResult } from '../app/leaveGuard'
 import { useLeaveGuard } from '../app/useLeaveGuard'
 import { useLoad } from '../shared/useLoad'
 import { Button, ConfirmSheet, Field, Notice, PageHeader, Panel, SaveBar, TextArea, TokenField, useToast } from '../ui'
-import { approvalImpact, clientProblems, formProblems, impactSentence, NO_PROBLEMS, problemPage, savedImpactSentence, type ApprovalImpact, type FormProblems } from './model/problems'
+import {
+  approvalImpact,
+  clientProblems,
+  formProblems,
+  impactSentence,
+  NO_PROBLEMS,
+  problemPage,
+  savedImpactSentence,
+  type ApprovalImpact,
+  type FormProblems
+} from './model/problems'
 import { brandLanguages, copyOf, withLanguage, withoutLanguage } from './model/languages'
 import { campaignsUsing, draftOf, isDirty, usedByText, type BrandDraft } from './model/draft'
 import { ColorsPanel } from './Colors'
@@ -35,7 +45,10 @@ type Reveal = { kind: 'header' | 'field'; title: string } | { kind: 'all' }
 const mainEl = () => document.querySelector<HTMLElement>('main.main')
 
 /** The row (a disclosure of the kit page) with this title. */
-const rowTitled = (title: string) => [...document.querySelectorAll<HTMLElement>('.bk .disc')].find((d) => d.querySelector('.disc-head .lrow-title')?.textContent === title)
+const rowTitled = (title: string) =>
+  [...document.querySelectorAll<HTMLElement>('.bk .disc')].find(
+    (d) => d.querySelector('.disc-head .lrow-title')?.textContent === title
+  )
 
 /** The list with an item put in or taken out; the same list when there is nothing to change. */
 function toggled<T>(list: readonly T[], item: T, on: boolean): readonly T[] {
@@ -44,7 +57,17 @@ function toggled<T>(list: readonly T[], item: T, on: boolean): readonly T[] {
 }
 
 /** One kit being edited: the page with its rows that open in place, the save bar, the guard on leaving, and the sheets that ask first. */
-export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: BrandView; switcher?: (unsaved: boolean) => ReactNode; onSaved: (v: BrandView) => void; onDeleted: (id: string) => void }) {
+export function BrandEditor({
+  view,
+  switcher,
+  onSaved,
+  onDeleted
+}: {
+  view: BrandView
+  switcher?: (unsaved: boolean) => ReactNode
+  onSaved: (v: BrandView) => void
+  onDeleted: (id: string) => void
+}) {
   const toast = useToast()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -72,7 +95,10 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
   const fonts = useLoad((signal) => listFonts({ signal }), [])
   const live = useLoad((signal) => listCampaigns(false, { signal }), [])
   const arch = useLoad((signal) => listCampaigns(true, { signal }), [])
-  const users = useMemo(() => campaignsUsing([...(live.data ?? []), ...(arch.data ?? [])], view.id), [live.data, arch.data, view.id])
+  const users = useMemo(
+    () => campaignsUsing([...(live.data ?? []), ...(arch.data ?? [])], view.id),
+    [live.data, arch.data, view.id]
+  )
   const dirty = !gone && isDirty(saved, draft)
   const b = draft.brand
   const typography = b.typography ?? { display: view.display, text: view.text }
@@ -129,7 +155,10 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
       return
     }
     const row = rowTitled(r.title)
-    const target = r.kind === 'field' ? row?.querySelector<HTMLElement>('.disc-body input') : row?.querySelector<HTMLElement>('.disc-head')
+    const target =
+      r.kind === 'field'
+        ? row?.querySelector<HTMLElement>('.disc-body input')
+        : row?.querySelector<HTMLElement>('.disc-head')
     target?.focus({ preventScroll: true })
     ;(r.kind === 'field' ? target : row)?.scrollIntoView({ block: r.kind === 'field' ? 'center' : 'start' })
   })
@@ -158,10 +187,15 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
   useEffect(() => {
     if (!focusProblem.current) return
     const t = window.setTimeout(() => {
-      const first = document.querySelector<HTMLElement>('.bk [aria-invalid="true"], .bk .bk-bad > button, .bk .bk-all-bad input')
+      const first = document.querySelector<HTMLElement>(
+        '.bk [aria-invalid="true"], .bk .bk-bad > button, .bk .bk-all-bad input'
+      )
       if (!first) return
       // A row that is open holds the field its message is under: the focus goes there, not to the header the row's own line is on.
-      const inRow = first.matches('.bk-bad > button') && first.getAttribute('aria-expanded') === 'true' ? first.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]') : null
+      const inRow =
+        first.matches('.bk-bad > button') && first.getAttribute('aria-expanded') === 'true'
+          ? first.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]')
+          : null
       const el = inRow ?? first
       focusProblem.current = false
       el.scrollIntoView({ block: 'center' })
@@ -180,7 +214,7 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
           if (go) setAsking((a) => (a ? { ...a, busy: true } : a))
           else setAsking(null)
           resolve(go)
-        },
+        }
       })
     })
 
@@ -210,7 +244,10 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
       const sealed = next.meta.sealRevision ?? next.meta.revision
       setSeal(sealed)
       onSaved(next)
-      toast.show({ tone: 'success', message: impact && sealed !== seal ? 'Brand kit saved. ' + savedImpactSentence(impact) : 'Brand kit saved.' })
+      toast.show({
+        tone: 'success',
+        message: impact && sealed !== seal ? 'Brand kit saved. ' + savedImpactSentence(impact) : 'Brand kit saved.'
+      })
       return true
     } catch (e) {
       if (isApiError(e) && e.code === 'revision_conflict') {
@@ -232,7 +269,8 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
 
   // A notice at the top of the page is brought into view when a save puts one there: the bar that was pressed is at the foot.
   useEffect(() => {
-    if (conflict || problems.other.length > 0) noticeBox.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    if (conflict || problems.other.length > 0)
+      noticeBox.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [conflict, problems])
 
   const discard = () => {
@@ -264,7 +302,7 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
       return requestSave(undefined, checked)
     },
     onDiscard: discard,
-    message: leaveImpact ? 'Saving resets approvals: ' + impactSentence(leaveImpact) : undefined,
+    message: leaveImpact ? 'Saving resets approvals: ' + impactSentence(leaveImpact) : undefined
   })
   // While the guard asks, the server says whether saving would take approvals away, so its sheet can say so before Save is pressed.
   useEffect(() => {
@@ -294,9 +332,13 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
       consequences={
         removing
           ? [
-              ...(copyOf(b, removing, 'cta') ? [{ label: 'Button text', detail: '\u201c' + copyOf(b, removing, 'cta') + '\u201d' }] : []),
+              ...(copyOf(b, removing, 'cta')
+                ? [{ label: 'Button text', detail: '\u201c' + copyOf(b, removing, 'cta') + '\u201d' }]
+                : []),
               ...(copyOf(b, removing, 'legal') ? [{ label: 'Legal line', detail: copyOf(b, removing, 'legal') }] : []),
-              ...((b.prohibitedWordsByLocale[removing] ?? []).length > 0 ? [{ label: 'Words to avoid', detail: plural(b.prohibitedWordsByLocale[removing]!.length, 'word') }] : []),
+              ...((b.prohibitedWordsByLocale[removing] ?? []).length > 0
+                ? [{ label: 'Words to avoid', detail: plural(b.prohibitedWordsByLocale[removing]!.length, 'word') }]
+                : [])
             ]
           : []
       }
@@ -309,10 +351,15 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
             setOpenLanguages((o) => toggled(o, removing, false))
           }
           setRemoving(null)
-        },
+        }
       }}
     >
-      {removing && !copyOf(b, removing, 'cta') && !copyOf(b, removing, 'legal') && (b.prohibitedWordsByLocale[removing] ?? []).length === 0 ? 'Nothing is set for it yet.' : 'These leave the kit when you save.'}
+      {removing &&
+      !copyOf(b, removing, 'cta') &&
+      !copyOf(b, removing, 'legal') &&
+      (b.prohibitedWordsByLocale[removing] ?? []).length === 0
+        ? 'Nothing is set for it yet.'
+        : 'These leave the kit when you save.'}
     </ConfirmSheet>
   )
 
@@ -348,7 +395,11 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
   const notices = (
     <div ref={noticeBox} className="bk-notices">
       {conflict ? (
-        <Notice tone="hold" title="This brand kit was changed somewhere else" action={<Button onClick={() => window.location.reload()}>Load the latest version</Button>}>
+        <Notice
+          tone="hold"
+          title="This brand kit was changed somewhere else"
+          action={<Button onClick={() => window.location.reload()}>Load the latest version</Button>}
+        >
           Your edits were not saved.
         </Notice>
       ) : null}
@@ -369,7 +420,13 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
           <Panel title="Name and logos">
             <div className="bk-stack">
               <Field label="Name" value={b.name} error={shown.name} onChange={(e) => set({ name: e.target.value })} />
-              <Logos draft={draft} brandId={view.id} problem={shown.logos} onChange={change} onBusyChange={setUploading} />
+              <Logos
+                draft={draft}
+                brandId={view.id}
+                problem={shown.logos}
+                onChange={change}
+                onBusyChange={setUploading}
+              />
             </div>
           </Panel>
           <ColorsPanel view={view} draft={draft} problems={{ byKey: shown, other: [] }} onChange={change} />
@@ -387,10 +444,35 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
           />
           <Panel title="Voice and photography">
             <div className="bk-stack">
-              <TextArea label="Photo style" rows={2} value={b.imageStyle} error={shown.imageStyle} onChange={(e) => set({ imageStyle: e.target.value })} placeholder="Warm morning light, a homely table, natural product photography" />
-              <TextArea label="Voice and tone" rows={2} value={draft.meta.voice} onChange={(e) => setMeta({ voice: e.target.value })} placeholder="Warm, plain and a little playful" />
-              <TextArea label="Guidelines" optional rows={3} value={draft.meta.guidelines} onChange={(e) => setMeta({ guidelines: e.target.value })} />
-              <TokenField label="Approved lines" values={draft.meta.approvedMessaging} onChange={(next) => setMeta({ approvedMessaging: next })} splitOnComma={false} placeholder="Type a line, then Enter" />
+              <TextArea
+                label="Photo style"
+                rows={2}
+                value={b.imageStyle}
+                error={shown.imageStyle}
+                onChange={(e) => set({ imageStyle: e.target.value })}
+                placeholder="Warm morning light, a homely table, natural product photography"
+              />
+              <TextArea
+                label="Voice and tone"
+                rows={2}
+                value={draft.meta.voice}
+                onChange={(e) => setMeta({ voice: e.target.value })}
+                placeholder="Warm, plain and a little playful"
+              />
+              <TextArea
+                label="Guidelines"
+                optional
+                rows={3}
+                value={draft.meta.guidelines}
+                onChange={(e) => setMeta({ guidelines: e.target.value })}
+              />
+              <TokenField
+                label="Approved lines"
+                values={draft.meta.approvedMessaging}
+                onChange={(next) => setMeta({ approvedMessaging: next })}
+                splitOnComma={false}
+                placeholder="Type a line, then Enter"
+              />
             </div>
           </Panel>
           <LanguagesGroup
@@ -411,7 +493,14 @@ export function BrandEditor({ view, switcher, onSaved, onDeleted }: { view: Bran
   return (
     <div className="bk">
       {content}
-      <SaveBar dirty={dirty} onSave={() => void requestSave()} onDiscard={discard} saving={busy && asking === null} saveDisabled={Object.keys(checked).length > 0} message={Object.values(checked)[0] ?? 'Unsaved changes'} />
+      <SaveBar
+        dirty={dirty}
+        onSave={() => void requestSave()}
+        onDiscard={discard}
+        saving={busy && asking === null}
+        saveDisabled={Object.keys(checked).length > 0}
+        message={Object.values(checked)[0] ?? 'Unsaved changes'}
+      />
       {guard.sheet}
       {resetSheet}
       {removeSheet}

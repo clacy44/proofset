@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { campaignCandidates, campaignTemplates, forgetCandidates, forgetTemplates } from './templateCatalog'
 
 const built = (id: string) => ({ id, name: id, description: '', categories: [], source: 'builtIn' })
-const made = { id: 'made-v8co4768', name: 'Split Window', description: 'A picture window.', categories: [], source: 'made' }
+const made = {
+  id: 'made-v8co4768',
+  name: 'Split Window',
+  description: 'A picture window.',
+  categories: [],
+  source: 'made'
+}
 
 function stubFetch(answer: (url: string) => Response) {
   const urls: string[] = []
@@ -11,11 +17,12 @@ function stubFetch(answer: (url: string) => Response) {
     vi.fn(async (url: string) => {
       urls.push(url)
       return answer(url)
-    }),
+    })
   )
   return urls
 }
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 afterEach(() => {
   forgetTemplates()
@@ -30,7 +37,10 @@ describe('the layouts of a campaign (shared by the editor)', () => {
     await campaignTemplates('migasol-golden-mornings')
     expect(a.map((t) => t.source)).toEqual(['builtIn', 'made'])
     await campaignTemplates('summer-refresh')
-    expect(urls).toEqual(['/api/templates?campaignId=migasol-golden-mornings', '/api/templates?campaignId=summer-refresh'])
+    expect(urls).toEqual([
+      '/api/templates?campaignId=migasol-golden-mornings',
+      '/api/templates?campaignId=summer-refresh'
+    ])
     forgetTemplates('migasol-golden-mornings')
     await campaignTemplates('migasol-golden-mornings')
     expect(urls).toHaveLength(3)
@@ -44,12 +54,19 @@ describe('the layouts of a campaign (shared by the editor)', () => {
     forgetTemplates()
     await campaignTemplates('a')
     await campaignTemplates('b')
-    expect(urls).toEqual(['/api/templates?campaignId=a', '/api/templates?campaignId=b', '/api/templates?campaignId=a', '/api/templates?campaignId=b'])
+    expect(urls).toEqual([
+      '/api/templates?campaignId=a',
+      '/api/templates?campaignId=b',
+      '/api/templates?campaignId=a',
+      '/api/templates?campaignId=b'
+    ])
   })
 
   it('does not keep an answer that failed', async () => {
     let fail = true
-    const urls = stubFetch(() => (fail ? json({ error: { code: 'internal', message: 'no' } }, 500) : json([built('diagonal')])))
+    const urls = stubFetch(() =>
+      fail ? json({ error: { code: 'internal', message: 'no' } }, 500) : json([built('diagonal')])
+    )
     await expect(campaignTemplates('c')).rejects.toThrow('no')
     fail = false
     await expect(campaignTemplates('c')).resolves.toHaveLength(1)
@@ -75,7 +92,9 @@ describe('the designs of a campaign that wait to be used or rejected (what the e
 
   it('does not keep an answer that failed', async () => {
     let fail = true
-    const urls = stubFetch(() => (fail ? json({ error: { code: 'internal', message: 'no' } }, 500) : json({ items: [] })))
+    const urls = stubFetch(() =>
+      fail ? json({ error: { code: 'internal', message: 'no' } }, 500) : json({ items: [] })
+    )
     await expect(campaignCandidates('c')).rejects.toThrow('no')
     fail = false
     await expect(campaignCandidates('c')).resolves.toEqual({ items: [] })

@@ -35,7 +35,7 @@ import {
   Switch,
   TopBar,
   wasDismissed,
-  type StepInfo,
+  type StepInfo
 } from '../ui'
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el)
@@ -89,7 +89,7 @@ describe('design system pieces', () => {
     const out = html(
       <ProofFrame aspect={{ width: 728, height: 90 }} artWidth={300} marks>
         <span />
-      </ProofFrame>,
+      </ProofFrame>
     )
     expect(out).toContain('aspect-ratio:8.0888')
     expect(out).toContain('width:' + (300 + 2 * FRAME_PAD) + 'px')
@@ -104,7 +104,11 @@ describe('design system pieces', () => {
   })
 
   it('draws a ghost proof with its label and no artwork', () => {
-    const out = html(<ProofFrame aspect={3.2} ghost ghostLabel="Not created"><img alt="never" /></ProofFrame>)
+    const out = html(
+      <ProofFrame aspect={3.2} ghost ghostLabel="Not created">
+        <img alt="never" />
+      </ProofFrame>
+    )
     expect(out).toContain('Not created')
     expect(out).not.toContain('never')
   })
@@ -135,7 +139,7 @@ describe('status badges', () => {
       draft: 'Draft',
       ready: 'Ready to export',
       archived: 'Archived',
-      processing: 'Processing',
+      processing: 'Processing'
     })
     expect(STATUS_GLYPHS.approved).toBe('check')
     expect(STATUS_GLYPHS.warning).toBe('triangle')
@@ -157,7 +161,7 @@ describe('the campaign strip', () => {
     { key: 'brief', label: 'Brief', state: 'done', text: 'Complete' },
     { key: 'assets', label: 'Assets', state: 'current', text: '1/2 pictures', next: true },
     { key: 'design', label: 'Design', state: 'locked', text: 'Waiting', detail: 'Waits for assets' },
-    { key: 'review', label: 'Review', state: 'todo', text: '1 blocking' },
+    { key: 'review', label: 'Review', state: 'todo', text: '1 blocking' }
   ]
 
   it('says each stage in one line, with its state in words', () => {
@@ -181,7 +185,13 @@ describe('the campaign strip', () => {
   })
 
   it('names the next step with its one button, or says it is done', () => {
-    const next = html(<GuideBand step="Step 4 of 5" title="Fix 1 creative in Review" action={{ label: 'Go to review', onClick: () => undefined }} />)
+    const next = html(
+      <GuideBand
+        step="Step 4 of 5"
+        title="Fix 1 creative in Review"
+        action={{ label: 'Go to review', onClick: () => undefined }}
+      />
+    )
     expect(next).toContain('Next:')
     expect(next).toContain('Fix 1 creative in Review')
     expect(next).toContain('btn attention')
@@ -201,13 +211,27 @@ describe('the campaign strip', () => {
   })
 
   it('keeps the check on a finished stage that is the current screen, and marks only the next stage in vermilion', () => {
-    const out = html(<GuideBand steps={[{ key: 'brief', label: 'Brief', state: 'current', done: true, text: 'Complete' }, { key: 'assets', label: 'Assets', state: 'todo', text: '1/2 pictures', next: true }]} />)
+    const out = html(
+      <GuideBand
+        steps={[
+          { key: 'brief', label: 'Brief', state: 'current', done: true, text: 'Complete' },
+          { key: 'assets', label: 'Assets', state: 'todo', text: '1/2 pictures', next: true }
+        ]}
+      />
+    )
     expect(out).toContain('stage done on')
     expect(out.match(/stage[^"]* next/g)).toHaveLength(1)
   })
 
   it('does not let a locked stage be opened, and gives it a reason a keyboard user can read', () => {
-    const out = html(<GuideBand steps={[{ key: 'brief', label: 'Brief', state: 'current', text: '1 to fix' }, { key: 'design', label: 'Design', state: 'locked', text: 'Waiting', reason: 'Finish the brief first' }]} />)
+    const out = html(
+      <GuideBand
+        steps={[
+          { key: 'brief', label: 'Brief', state: 'current', text: '1 to fix' },
+          { key: 'design', label: 'Design', state: 'locked', text: 'Waiting', reason: 'Finish the brief first' }
+        ]}
+      />
+    )
     const locked = out.slice(out.indexOf('stage lock'))
     expect(locked).toContain('aria-disabled="true"')
     expect(locked).toMatch(/aria-describedby="[^"]+"/)
@@ -222,7 +246,11 @@ describe('the campaign strip', () => {
   })
 
   it('draws an amber state that is not an error', () => {
-    const out = html(<GuideBand steps={[{ key: 'assets', label: 'Assets', state: 'todo', text: '1 stand-in', warn: true, next: true }]} />)
+    const out = html(
+      <GuideBand
+        steps={[{ key: 'assets', label: 'Assets', state: 'todo', text: '1 stand-in', warn: true, next: true }]}
+      />
+    )
     expect(out).toContain('stage next warn')
     expect(out).not.toContain('stage done')
   })
@@ -255,7 +283,9 @@ describe('the top bar', () => {
   it('shows a breadcrumb line only when it says more than the current place', () => {
     const plain = html(<TopBar wordmark="Proofset" section="campaigns" crumb={{ title: 'Campaigns' }} />)
     expect(plain).not.toContain('top-sub')
-    const more = html(<TopBar wordmark="Proofset" section="campaigns" crumb={{ title: 'Creatives', note: 'Not built yet' }} />)
+    const more = html(
+      <TopBar wordmark="Proofset" section="campaigns" crumb={{ title: 'Creatives', note: 'Not built yet' }} />
+    )
     expect(more).toContain('Creatives')
     expect(more).toContain('Not built yet')
   })
@@ -266,7 +296,9 @@ describe('the top bar', () => {
   })
 
   it('draws what the frame hands it last in the right of the bar, after the Export button', () => {
-    const out = html(<TopBar wordmark="Proofset" exportAction={{ onClick: () => undefined }} trailing={<button>Settings</button>} />)
+    const out = html(
+      <TopBar wordmark="Proofset" exportAction={{ onClick: () => undefined }} trailing={<button>Settings</button>} />
+    )
     const right = out.slice(out.indexOf('class="top-r"'))
     expect(right.indexOf('Export')).toBeGreaterThan(-1)
     expect(right.indexOf('Settings')).toBeGreaterThan(right.indexOf('Export'))
@@ -287,13 +319,21 @@ describe('new controls and layout pieces', () => {
   })
 
   it('reports where the chosen segment is, so the thumb can slide to it', () => {
-    const opts = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C' }] as const
+    const opts = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C' }
+    ] as const
     expect(segmentIndex(opts, 'c')).toBe(2)
     expect(segmentIndex(opts, 'a')).toBe(0)
   })
 
   it('has one tab stop, on the chosen segment, and moves with the arrow keys without wrapping', () => {
-    const opts: Choice<string>[] = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C', disabled: true }]
+    const opts: Choice<string>[] = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C', disabled: true }
+    ]
     const out = html(<SegmentedControl label="Panel" options={opts} value="b" onChange={() => undefined} />)
     expect(out.match(/tabindex="0"/g)).toHaveLength(1)
     expect(out.match(/tabindex="-1"/g)).toHaveLength(2)
@@ -312,11 +352,19 @@ describe('new controls and layout pieces', () => {
     const on = html(<Switch label="Autosave" checked onChange={() => undefined} />)
     expect(on).toContain('role="switch"')
     expect(on).toContain('aria-checked="true"')
-    expect(html(<Switch label="Autosave" checked={false} hideLabel onChange={() => undefined} />)).toContain('aria-label="Autosave"')
+    expect(html(<Switch label="Autosave" checked={false} hideLabel onChange={() => undefined} />)).toContain(
+      'aria-label="Autosave"'
+    )
   })
 
   it('opens a screen with a title, a sentence and the main action', () => {
-    const out = html(<PageHeader title="Campaigns" description="Every campaign you have started." actions={<button>New campaign</button>} />)
+    const out = html(
+      <PageHeader
+        title="Campaigns"
+        description="Every campaign you have started."
+        actions={<button>New campaign</button>}
+      />
+    )
     expect(out).toContain('<h1>Campaigns</h1>')
     expect(out).toContain('Every campaign you have started.')
     expect(out).toContain('New campaign')
@@ -327,7 +375,7 @@ describe('new controls and layout pieces', () => {
       <Panel title="Brand kit" padding="none">
         <ListRow icon="image" title="MigaSol" detail="3 colours" onClick={() => undefined} />
         <ListRow title="Plain row" />
-      </Panel>,
+      </Panel>
     )
     expect(out).toContain('Brand kit')
     expect(out).toContain('panel-flush')
@@ -353,7 +401,16 @@ describe('new controls and layout pieces', () => {
   it('reads a dismissal from the store, and survives a store that throws', () => {
     expect(wasDismissed({ getItem: () => '1' }, 'k')).toBe(true)
     expect(wasDismissed({ getItem: () => null }, 'k')).toBe(false)
-    expect(wasDismissed({ getItem: () => { throw new Error('blocked') } }, 'k')).toBe(false)
+    expect(
+      wasDismissed(
+        {
+          getItem: () => {
+            throw new Error('blocked')
+          }
+        },
+        'k'
+      )
+    ).toBe(false)
     expect(wasDismissed(undefined, 'k')).toBe(false)
   })
 })

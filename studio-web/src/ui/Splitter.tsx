@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useState, type KeyboardEvent, type PointerEvent, type WheelEventHandler } from 'react'
 import { cx } from './cx'
 import { browserStore } from './browserStore'
-import { currentWidth, limitsFor, readWidth, widthForDrag, widthForKey, writeWidth, type SplitterLimits, type SplitterSpec } from './splitterModel'
+import {
+  currentWidth,
+  limitsFor,
+  readWidth,
+  widthForDrag,
+  widthForKey,
+  writeWidth,
+  type SplitterLimits,
+  type SplitterSpec
+} from './splitterModel'
 import './splitter.css'
 
 export interface UseSplitterOptions extends SplitterSpec {
@@ -55,7 +64,7 @@ export function useSplitter(spec: UseSplitterOptions): SplitterController {
       setStored(next)
       if (remember) writeWidth(browserStore(), storageKey, next)
     },
-    [storageKey],
+    [storageKey]
   )
   const reset = useCallback(() => {
     setStored(undefined)
@@ -101,7 +110,7 @@ export function useSplitter(spec: UseSplitterOptions): SplitterController {
       e.preventDefault()
       choose(next, true)
     },
-    onDoubleClick: reset,
+    onDoubleClick: reset
   }
   return { width, limits, dragging, reset, handleProps }
 }

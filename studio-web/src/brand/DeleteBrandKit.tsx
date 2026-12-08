@@ -8,7 +8,11 @@ import type { CampaignSummary } from '../api/types'
 import { campaignsUsing, inUseSentence, IN_USE_RULE } from './model/draft'
 
 /** What the sheet is showing: nothing, the question, the answer that campaigns use the kit, or the studio's own refusal. */
-type Sheet = { kind: 'confirm' } | { kind: 'inUse'; campaigns: Pick<CampaignSummary, 'name' | 'archived'>[] } | { kind: 'refused'; message: string } | null
+type Sheet =
+  | { kind: 'confirm' }
+  | { kind: 'inUse'; campaigns: Pick<CampaignSummary, 'name' | 'archived'>[] }
+  | { kind: 'refused'; message: string }
+  | null
 
 /**
  * The foot of a kit's page: one quiet red button, "Delete brand kit". Pressing it first asks the studio which campaigns use the
@@ -35,7 +39,11 @@ export function DeleteBrandKit({ id, name, onDeleted }: { id: string; name: stri
       const byId = new Map([...live, ...archived].map((c) => [c.id, c]))
       const using = campaignsUsing([...byId.values()], id)
       setError(undefined)
-      setSheet(using.length > 0 ? { kind: 'inUse', campaigns: using.map((c) => ({ name: c.name, archived: c.archived })) } : { kind: 'confirm' })
+      setSheet(
+        using.length > 0
+          ? { kind: 'inUse', campaigns: using.map((c) => ({ name: c.name, archived: c.archived })) }
+          : { kind: 'confirm' }
+      )
     } catch (e) {
       toast.show({ tone: 'error', message: 'Could not check which campaigns use this brand kit. ' + errorText(e) })
     } finally {
@@ -76,12 +84,14 @@ export function DeleteBrandKit({ id, name, onDeleted }: { id: string; name: stri
           sheet?.kind === 'confirm'
             ? [
                 { label: 'Colours, fonts, languages, voice', detail: 'removed' },
-                { label: 'Its logos and pictures', detail: 'no longer shown' },
+                { label: 'Its logos and pictures', detail: 'no longer shown' }
               ]
             : undefined
         }
         safe={informs ? { label: 'Close', onClick: close } : { label: 'Keep it', onClick: close }}
-        danger={sheet?.kind === 'confirm' ? { label: 'Delete brand kit', onClick: () => void remove(), busy } : undefined}
+        danger={
+          sheet?.kind === 'confirm' ? { label: 'Delete brand kit', onClick: () => void remove(), busy } : undefined
+        }
         busy={busy}
         error={sheet?.kind === 'confirm' ? error : undefined}
       >

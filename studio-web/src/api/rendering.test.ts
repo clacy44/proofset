@@ -19,8 +19,8 @@ describe('layer sprites (D.4)', () => {
       lineWidths: [280, 190],
       overflow: false,
       missingGlyphs: false,
-      fontFallback: false,
-    },
+      fontFallback: false
+    }
   }
   const encode = (m: LayerMetrics) => {
     const bytes = new TextEncoder().encode(JSON.stringify(m))
@@ -30,8 +30,21 @@ describe('layer sprites (D.4)', () => {
   }
   const artboard: Artboard = { width: 1080, height: 1080, safeArea: { top: 65, right: 65, bottom: 65, left: 65 } }
   const layer: ShapeLayer = {
-    type: 'shape', id: 'sun', name: 'Sun', x: 0, y: 0, width: 10, height: 10, rotation: 0, opacity: 1,
-    visible: true, locked: false, overrides: [], shape: 'arch', cornerRadius: 0, points: [],
+    type: 'shape',
+    id: 'sun',
+    name: 'Sun',
+    x: 0,
+    y: 0,
+    width: 10,
+    height: 10,
+    rotation: 0,
+    opacity: 1,
+    visible: true,
+    locked: false,
+    overrides: [],
+    shape: 'arch',
+    cornerRadius: 0,
+    points: []
   }
 
   it('decodes the metrics header, including non-ASCII ids', () => {
@@ -45,8 +58,8 @@ describe('layer sprites (D.4)', () => {
       () =>
         new Response(new Uint8Array([137, 80, 78, 71]), {
           status: 200,
-          headers: { 'Content-Type': 'image/png', 'X-Layer-Metrics': encode(metrics), 'X-Render-Ms': '41' },
-        }),
+          headers: { 'Content-Type': 'image/png', 'X-Layer-Metrics': encode(metrics), 'X-Render-Ms': '41' }
+        })
     )
     const sprite = await renderLayer('c', { locale: 'en', artboard, layer, scale: 1 })
     expect(sprite?.metrics).toEqual(metrics)
@@ -61,7 +74,9 @@ describe('layer sprites (D.4)', () => {
 
   it('maps a 413 to too_large', async () => {
     stubFetch(() => json(413, { error: { code: 'too_large', message: 'Over 16 megapixels.' } }))
-    const e = (await renderLayer('c', { locale: 'en', artboard, layer, scale: 2 }).catch((err: unknown) => err)) as ApiError
+    const e = (await renderLayer('c', { locale: 'en', artboard, layer, scale: 2 }).catch(
+      (err: unknown) => err
+    )) as ApiError
     expect(e.code).toBe('too_large')
   })
 })

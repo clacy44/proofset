@@ -1,9 +1,16 @@
 /** The studio API: templates, formats, fonts, providers and translation. */
-import type { CreateFormatRequest, Format, FontFamilyInfo, ProviderInfo, TemplateInfo, TranslateRequest, TranslateResponse } from './types'
+import type {
+  CreateFormatRequest,
+  Format,
+  FontFamilyInfo,
+  ProviderInfo,
+  TemplateInfo,
+  TranslateRequest,
+  TranslateResponse
+} from './types'
 import { type RequestOptions, request } from './http'
 
-export const listTemplates = (o?: RequestOptions) =>
-  request<TemplateInfo[]>('GET', '/api/templates', undefined, o)
+export const listTemplates = (o?: RequestOptions) => request<TemplateInfo[]>('GET', '/api/templates', undefined, o)
 
 /** The layouts a campaign can choose: the standard designs that come with the studio (twelve today; the server's list decides), then the accepted layouts made for its brand. */
 export const listCampaignTemplates = (campaignId: string, o: RequestOptions = {}) =>
@@ -14,14 +21,13 @@ export const listFormats = (o?: RequestOptions) => request<Format[]>('GET', '/ap
 export const createFormat = (body: CreateFormatRequest, o?: RequestOptions) =>
   request<Format>('POST', '/api/formats', body, o)
 
-export const listFonts = (o?: RequestOptions) =>
-  request<FontFamilyInfo[]>('GET', '/api/fonts', undefined, o)
+export const listFonts = (o?: RequestOptions) => request<FontFamilyInfo[]>('GET', '/api/fonts', undefined, o)
 
 /** The address of a bundled font's TrueType file (a page draws a font choice in that font from it). */
-export const fontFileUrl = (family: string, weight: number): string => '/api/fonts/' + encodeURIComponent(family) + '/' + weight
+export const fontFileUrl = (family: string, weight: number): string =>
+  '/api/fonts/' + encodeURIComponent(family) + '/' + weight
 
-export const listProviders = (o?: RequestOptions) =>
-  request<ProviderInfo[]>('GET', '/api/providers', undefined, o)
+export const listProviders = (o?: RequestOptions) => request<ProviderInfo[]>('GET', '/api/providers', undefined, o)
 
 /**
  * Asks Gemini to write the words of a brief in another language. Nothing is saved: the answer fills the form. 409 provider_unavailable (no key),

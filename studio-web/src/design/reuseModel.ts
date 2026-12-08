@@ -19,14 +19,15 @@ export const REUSE_WORDS = {
   /** The button while the studio proves the design against this campaign's words, fonts, languages and sizes. */
   checking: 'Checking it against this campaign\u2026',
   /** Above the studio's sentences when it refused the design. */
-  doesNotFit: 'This design does not fit this campaign:',
+  doesNotFit: 'This design does not fit this campaign:'
 } as const
 
 /** "Made for MigaSol": the brand the design was made for (the studio always names one). */
 export const madeForLine = (l: Pick<ReusableLayout, 'brandName'>): string => 'Made for ' + l.brandName
 
 /** Who wrote the design ("Gemini · gemini-3-pro"), only when the studio says; nothing for an imported one. */
-export const writtenBy = (l: Pick<ReusableLayout, 'provider' | 'model'>): string | undefined => (l.provider ? writerLine(l.provider, l.model) : undefined)
+export const writtenBy = (l: Pick<ReusableLayout, 'provider' | 'model'>): string | undefined =>
+  l.provider ? writerLine(l.provider, l.model) : undefined
 
 /** The line that says a taken design is the brand's now. */
 export const belongsLine = (name: string): string => name + ' now belongs to this brand too.'
@@ -35,7 +36,8 @@ export const belongsLine = (name: string): string => name + ' now belongs to thi
 const REMOVED = /^The oldest unused made design, [\s\S]* was removed to make room for a new one\.$/
 
 /** That sentence, as the studio wrote it, when the proof's notes hold it. */
-export const removalSentence = (notes: readonly string[]): string | undefined => [...notes].reverse().find((n) => REMOVED.test(n))
+export const removalSentence = (notes: readonly string[]): string | undefined =>
+  [...notes].reverse().find((n) => REMOVED.test(n))
 
 export type TakeOutcome =
   /** 201: the design is this brand's now. `removal` is the studio's sentence when it had to remove another design for room. */
@@ -52,12 +54,17 @@ export function takenOutcome(layout: MadeLayoutView): TakeOutcome {
 
 /** What a failed taking means: a 422 with the studio's sentences is a refusal; every other failure is one sentence. */
 export function failedOutcome(e: unknown): Exclude<TakeOutcome, { kind: 'taken' }> {
-  if (isApiError(e) && e.status === 422 && e.code === 'layout_refused' && e.problems.length > 0) return { kind: 'refused', lead: REUSE_WORDS.doesNotFit, problems: e.problems }
+  if (isApiError(e) && e.status === 422 && e.code === 'layout_refused' && e.problems.length > 0)
+    return { kind: 'refused', lead: REUSE_WORDS.doesNotFit, problems: e.problems }
   return { kind: 'said', message: errorText(e) }
 }
 
 /** Takes the design into the campaign: the one outcome that says what happened (no success without a 201). */
-export async function takeHere(campaignId: string, layout: Pick<ReusableLayout, 'id'>, take: typeof takeLayout = takeLayout): Promise<TakeOutcome> {
+export async function takeHere(
+  campaignId: string,
+  layout: Pick<ReusableLayout, 'id'>,
+  take: typeof takeLayout = takeLayout
+): Promise<TakeOutcome> {
   try {
     return takenOutcome(await take(campaignId, layout.id))
   } catch (e) {

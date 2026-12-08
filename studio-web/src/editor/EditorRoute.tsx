@@ -35,10 +35,13 @@ function EditorLoader({ creative }: { creative: CreativeRef }) {
   const navigate = useNavigate()
   const toast = useToast()
   const key = creative.productId + '/' + creative.formatId + '/' + creative.locale
-  const doc = useLoad(async (signal) => {
-    await waitForPendingSave(creative) // a creative just left is saved first
-    return getDocument(creative, { signal })
-  }, [creative.campaignId, key])
+  const doc = useLoad(
+    async (signal) => {
+      await waitForPendingSave(creative) // a creative just left is saved first
+      return getDocument(creative, { signal })
+    },
+    [creative.campaignId, key]
+  )
   // Only a 501 is "no matrix yet"; a 404 stays an error, so the screen says the creative could not be opened (missingScreen).
   const matrix = useLoad(
     (signal) =>
@@ -46,7 +49,7 @@ function EditorLoader({ creative }: { creative: CreativeRef }) {
         if (isApiError(e) && matrixReadIsEmpty(e.status)) return EMPTY_MATRIX
         throw e
       }),
-    [creative.campaignId, key],
+    [creative.campaignId, key]
   )
   const brandId = frame.view.campaign.brandId
   const brand = useLoad((signal) => getBrand(brandId, { signal }), [brandId])
@@ -55,9 +58,10 @@ function EditorLoader({ creative }: { creative: CreativeRef }) {
   const [confirm, setConfirm] = useState(false)
 
   // A 404 that the matrix says is out of date is answered by one reload of the document per matrix answer.
-  const missing = doc.error && isApiError(doc.error) && doc.error.status === 404 ? missingScreen(key, matrix) : undefined
+  const missing =
+    doc.error && isApiError(doc.error) && doc.error.status === 404 ? missingScreen(key, matrix) : undefined
   const reloaded = useRef<{ matrix: unknown; error: unknown } | undefined>(undefined)
-  const reloadNow = missing === 'reloadDoc' && (reloaded.current?.matrix !== matrix.data)
+  const reloadNow = missing === 'reloadDoc' && reloaded.current?.matrix !== matrix.data
   useEffect(() => {
     if (!reloadNow) return
     reloaded.current = { matrix: matrix.data, error: doc.error }
@@ -69,7 +73,8 @@ function EditorLoader({ creative }: { creative: CreativeRef }) {
     setBusy(true)
     try {
       const out = await buildDocuments(creative.campaignId, { keys: [key], mode })
-      if (out.failed.length > 0) toast.show({ tone: 'error', message: out.failed[0]?.reason ?? 'The creative could not be made.' })
+      if (out.failed.length > 0)
+        toast.show({ tone: 'error', message: out.failed[0]?.reason ?? 'The creative could not be made.' })
       doc.reload()
       matrix.reload()
       frame.reload()
@@ -153,9 +158,7 @@ function EditorLoader({ creative }: { creative: CreativeRef }) {
                   </>
                 }
               >
-                {failure
-                  ? 'The design did not fit: ' + failure.reason
-                  : 'Nothing has been made for this format yet.'}
+                {failure ? 'The design did not fit: ' + failure.reason : 'Nothing has been made for this format yet.'}
               </EmptyState>
             </div>
           </section>
@@ -225,5 +228,14 @@ function EditorLoader({ creative }: { creative: CreativeRef }) {
 
   if (!doc.data) return opening
 
-  return <EditorWorkspace creative={creative} view={doc.data} campaign={frame.view} brand={brand.data} fonts={fonts.data ?? NO_FONTS} matrix={matrix.data} />
+  return (
+    <EditorWorkspace
+      creative={creative}
+      view={doc.data}
+      campaign={frame.view}
+      brand={brand.data}
+      fonts={fonts.data ?? NO_FONTS}
+      matrix={matrix.data}
+    />
+  )
 }

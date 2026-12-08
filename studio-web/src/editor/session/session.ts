@@ -17,7 +17,7 @@ import type {
   NotShownSlot,
   RebuildDocumentRequest,
   ResetOverride,
-  SaveDocumentRequest,
+  SaveDocumentRequest
 } from '../../api/types'
 import * as H from './history'
 import { sameValue, topLevelSelection } from '../layers/ops/basics'
@@ -30,7 +30,11 @@ export interface SessionApi {
   rebuild: (ref: CreativeRef, body: RebuildDocumentRequest) => Promise<DocumentView>
 }
 
-const defaultApi: SessionApi = { get: (r) => getDocument(r), save: (r, b) => saveRequest(r, b), rebuild: (r, b) => rebuildRequest(r, b) }
+const defaultApi: SessionApi = {
+  get: (r) => getDocument(r),
+  save: (r, b) => saveRequest(r, b),
+  rebuild: (r, b) => rebuildRequest(r, b)
+}
 
 export interface SessionNotice {
   tone: 'info' | 'error'
@@ -85,7 +89,15 @@ export function mergeDocument(prev: CreativeDocument, next: CreativeDocument): C
   const artboard = sameValue(prev.artboard, next.artboard) ? prev.artboard : next.artboard
   const origin = sameValue(prev.origin, next.origin) ? prev.origin : next.origin
   const removedSlots = sameValue(prev.removedSlots, next.removedSlots) ? prev.removedSlots : next.removedSlots
-  if (same && artboard === prev.artboard && origin === prev.origin && removedSlots === prev.removedSlots && prev.revision === next.revision && prev.schema === next.schema) return prev
+  if (
+    same &&
+    artboard === prev.artboard &&
+    origin === prev.origin &&
+    removedSlots === prev.removedSlots &&
+    prev.revision === next.revision &&
+    prev.schema === next.schema
+  )
+    return prev
   return { ...next, layers: same ? prev.layers : layers, artboard, origin, removedSlots }
 }
 
@@ -94,7 +106,11 @@ export function mergeDocument(prev: CreativeDocument, next: CreativeDocument): C
  * was opened: they are sent as resets, so that the server forgets that they were ever edited (a move undone leaves
  * the layer following the template again).
  */
-export function revertedOverrides(baseline: CreativeDocument, current: CreativeDocument, server: CreativeDocument): ResetOverride[] {
+export function revertedOverrides(
+  baseline: CreativeDocument,
+  current: CreativeDocument,
+  server: CreativeDocument
+): ResetOverride[] {
   const out: ResetOverride[] = []
   const base = new Map(baseline.layers.map((l) => [l.id, l]))
   const srv = new Map(server.layers.map((l) => [l.id, l]))
@@ -102,7 +118,11 @@ export function revertedOverrides(baseline: CreativeDocument, current: CreativeD
     const b = base.get(l.id)
     const s = srv.get(l.id)
     if (!b || !s || !l.slot) continue
-    const props = s.overrides.filter((p) => !b.overrides.includes(p) && sameValue((l as unknown as Record<string, unknown>)[p], (b as unknown as Record<string, unknown>)[p]))
+    const props = s.overrides.filter(
+      (p) =>
+        !b.overrides.includes(p) &&
+        sameValue((l as unknown as Record<string, unknown>)[p], (b as unknown as Record<string, unknown>)[p])
+    )
     if (props.length > 0) out.push({ layerId: l.id, properties: props })
   }
   return out
@@ -128,7 +148,7 @@ export class EditorSession {
   constructor(
     readonly ref: CreativeRef,
     view: DocumentView,
-    private readonly api: SessionApi = defaultApi,
+    private readonly api: SessionApi = defaultApi
   ) {
     this.history = H.createHistory(view.document)
     this.serverRevision = view.document.revision
@@ -147,13 +167,13 @@ export class EditorSession {
       interaction: 'immediate',
       gesturing: false,
       notice: null,
-      version: 0,
+      version: 0
     }
     this.saver = new Saver({
       send: () => this.send(),
       busy: () => this.history.gesture !== null,
       onState: (save) => this.patch({ save }),
-      onConflict: () => void this.reloadAfterConflict(),
+      onConflict: () => void this.reloadAfterConflict()
     })
   }
 
@@ -179,7 +199,8 @@ export class EditorSession {
     const doc = this.history.present
     const valid = new Set(doc.layers.map((l) => l.id))
     const selection = this.snapshot.selection.filter((id) => valid.has(id))
-    const enteredGroup = this.snapshot.enteredGroup && valid.has(this.snapshot.enteredGroup) ? this.snapshot.enteredGroup : null
+    const enteredGroup =
+      this.snapshot.enteredGroup && valid.has(this.snapshot.enteredGroup) ? this.snapshot.enteredGroup : null
     this.patch({
       doc,
       selection: selection.length === this.snapshot.selection.length ? this.snapshot.selection : selection,
@@ -189,7 +210,7 @@ export class EditorSession {
       gesturing: this.history.gesture !== null,
       interaction,
       version: this.snapshot.version + (doc === this.snapshot.doc ? 0 : 1),
-      ...extra,
+      ...extra
     })
   }
 
@@ -213,7 +234,8 @@ export class EditorSession {
     // Keep document order so that "the first selected" is stable.
     const order = new Map(doc.layers.map((l, i) => [l.id, i]))
     next.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
-    const same = next.length === this.snapshot.selection.length && next.every((id, i) => id === this.snapshot.selection[i])
+    const same =
+      next.length === this.snapshot.selection.length && next.every((id, i) => id === this.snapshot.selection[i])
     if (same) return
     this.patch({ selection: next })
   }
@@ -385,9 +407,17 @@ export class EditorSession {
       if (this.history.present === snapshot && this.history.gesture === null) {
         // Nothing was edited meanwhile: the server's normalised copy is the truth.
         this.history = wasReset && merged !== snapshot ? H.commit(this.history, merged) : H.adopt(this.history, merged)
-        this.publish(this.snapshot.interaction, { metrics: view.metrics, brandRevision: view.brandRevision, notShown: this.sameNotShown(view.notShown) })
+        this.publish(this.snapshot.interaction, {
+          metrics: view.metrics,
+          brandRevision: view.brandRevision,
+          notShown: this.sameNotShown(view.notShown)
+        })
       } else {
-        this.patch({ metrics: view.metrics, brandRevision: view.brandRevision, notShown: this.sameNotShown(view.notShown) })
+        this.patch({
+          metrics: view.metrics,
+          brandRevision: view.brandRevision,
+          notShown: this.sameNotShown(view.notShown)
+        })
       }
       if (this.failureNotice) {
         if (this.snapshot.notice === this.failureNotice) this.patch({ notice: null })
@@ -399,12 +429,29 @@ export class EditorSession {
       if (wasReset) this.resetSave = true
       if (isApiError(e)) {
         if (e.code === 'revision_conflict') {
-          return { type: 'conflict', message: 'This creative was updated elsewhere (campaign copy or another tab); your last change was not saved.' }
+          return {
+            type: 'conflict',
+            message:
+              'This creative was updated elsewhere (campaign copy or another tab); your last change was not saved.'
+          }
         }
         if (e.status === 422) {
           const problems = e.problems.length > 0 ? e.problems : [e.message]
-          this.patch({ notice: { tone: 'error', text: problems.length === 1 ? 'The creative was not saved: ' + problems[0] : 'The creative was not saved: ' + problems.length + ' problems.', problems } })
-          return { type: 'invalid', message: problems.length === 1 ? (problems[0] as string) : problems.length + ' problems', problems }
+          this.patch({
+            notice: {
+              tone: 'error',
+              text:
+                problems.length === 1
+                  ? 'The creative was not saved: ' + problems[0]
+                  : 'The creative was not saved: ' + problems.length + ' problems.',
+              problems
+            }
+          })
+          return {
+            type: 'invalid',
+            message: problems.length === 1 ? (problems[0] as string) : problems.length + ' problems',
+            problems
+          }
         }
         if (e.code === 'network') {
           this.tellFailure('The creative was not saved: the studio server could not be reached.')
@@ -413,7 +460,9 @@ export class EditorSession {
         this.tellFailure('The creative was not saved: ' + e.message)
         return { type: 'other', message: e.message }
       }
-      this.tellFailure('The creative was not saved: ' + (e instanceof Error ? e.message : 'the change could not be saved'))
+      this.tellFailure(
+        'The creative was not saved: ' + (e instanceof Error ? e.message : 'the change could not be saved')
+      )
       return { type: 'other', message: e instanceof Error ? e.message : 'the change could not be saved' }
     }
   }
@@ -428,7 +477,12 @@ export class EditorSession {
     this.baseline = view.document
     this.history = history === 'clear' ? H.reset(merged) : H.commit(this.history, merged)
     this.saver.reloaded()
-    this.publish('immediate', { metrics: view.metrics, brandRevision: view.brandRevision, notShown: this.sameNotShown(view.notShown), notice })
+    this.publish('immediate', {
+      metrics: view.metrics,
+      brandRevision: view.brandRevision,
+      notShown: this.sameNotShown(view.notShown),
+      notice
+    })
     this.onReloaded?.()
   }
 
@@ -442,17 +496,23 @@ export class EditorSession {
       const view = await this.api.get(this.ref)
       this.replaceWith(view, 'clear', {
         tone: 'error',
-        text: 'This creative was updated elsewhere (campaign copy or another tab); your last change was not saved.',
+        text: 'This creative was updated elsewhere (campaign copy or another tab); your last change was not saved.'
       })
     } catch (e) {
-      this.patch({ notice: { tone: 'error', text: e instanceof Error ? e.message : 'The creative could not be reloaded.' } })
+      this.patch({
+        notice: { tone: 'error', text: e instanceof Error ? e.message : 'The creative could not be reloaded.' }
+      })
     }
   }
 
   /** Re-adapt the layout, restore slots or try another template: the server builds again from the template. Resolves to the studio's answer (a restore says per slot whether the layer is there now). */
-  async rebuild(body: RebuildDocumentRequest, options: { clearHistory?: boolean; notice?: SessionNotice } = {}): Promise<DocumentView> {
+  async rebuild(
+    body: RebuildDocumentRequest,
+    options: { clearHistory?: boolean; notice?: SessionNotice } = {}
+  ): Promise<DocumentView> {
     await this.flush()
-    if (this.snapshot.save.status === 'failed') throw new Error('Fix the save problem first: ' + (this.snapshot.save.reason ?? ''))
+    if (this.snapshot.save.status === 'failed')
+      throw new Error('Fix the save problem first: ' + (this.snapshot.save.reason ?? ''))
     const view = await this.api.rebuild(this.ref, body)
     // The rebuilt document is already the server's: nothing is waiting to be saved.
     this.replaceWith(view, options.clearHistory ? 'clear' : 'push', options.notice ?? null)

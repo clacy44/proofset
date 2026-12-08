@@ -39,7 +39,7 @@ export function useSprite(id: string): SpriteSlot {
   const { sprites } = useEditorEnv()
   return useSyncExternalStore(
     (fn) => sprites.subscribe(id, fn),
-    () => sprites.slot(id),
+    () => sprites.slot(id)
   )
 }
 

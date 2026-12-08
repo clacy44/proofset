@@ -9,8 +9,20 @@ export function SaveIndicator() {
   const label = saveLabel(save)
   const reason = saveReason(save)
   return (
-    <span className="ed-save" data-status={save.status} role="status" aria-live="polite" title={reason ? label + ': ' + reason : label}>
-      {save.status === 'saved' ? <EditorIcon name="done" size={16} /> : save.status === 'failed' ? <EditorIcon name="cloud" size={16} /> : <span className="ed-save-dot" />}
+    <span
+      className="ed-save"
+      data-status={save.status}
+      role="status"
+      aria-live="polite"
+      title={reason ? label + ': ' + reason : label}
+    >
+      {save.status === 'saved' ? (
+        <EditorIcon name="done" size={16} />
+      ) : save.status === 'failed' ? (
+        <EditorIcon name="cloud" size={16} />
+      ) : (
+        <span className="ed-save-dot" />
+      )}
       <span className="ed-save-text">{label}</span>
       {save.status === 'failed' && save.kind !== 'conflict' ? (
         <button type="button" className="ed-save-retry" onClick={() => session.retry()}>

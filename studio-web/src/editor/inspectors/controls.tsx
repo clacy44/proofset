@@ -3,7 +3,19 @@ import { cx, InfoTip, Switch, SegmentedControl, type Choice } from '../../ui'
 import { useEditorEnv } from '../context'
 
 /** A titled part of the inspector. */
-export function Section({ title, meta, info, children, className }: { title: string; meta?: ReactNode; /** Behind a quiet "i" after the title. */ info?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({
+  title,
+  meta,
+  info,
+  children,
+  className
+}: {
+  title: string
+  meta?: ReactNode
+  /** Behind a quiet "i" after the title. */ info?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
   return (
     <section className={cx('ed-sec', className)}>
       <header className="ed-sec-head">
@@ -20,7 +32,17 @@ export function Section({ title, meta, info, children, className }: { title: str
  * A labelled line of controls. `hint` is for what the person would otherwise run into (a limit, a consequence), in a few
  * words; `info` is for a sentence they may want once, behind a quiet "i" after the label.
  */
-export function Row({ label, children, hint, info }: { label: string; children: ReactNode; hint?: ReactNode; info?: ReactNode }) {
+export function Row({
+  label,
+  children,
+  hint,
+  info
+}: {
+  label: string
+  children: ReactNode
+  hint?: ReactNode
+  info?: ReactNode
+}) {
   return (
     <div className="ed-row-field">
       {info ? (
@@ -69,7 +91,20 @@ export interface NumberInputProps {
  * times as far) and commit as they go, as one undo entry. Leaving a field without typing changes nothing, even when
  * the value has more decimals than are shown.
  */
-export function NumberInput({ caption, label, value, onChange, min = -Infinity, max = Infinity, step = 1, digits = 2, unit, disabled, title, className }: NumberInputProps) {
+export function NumberInput({
+  caption,
+  label,
+  value,
+  onChange,
+  min = -Infinity,
+  max = Infinity,
+  step = 1,
+  digits = 2,
+  unit,
+  disabled,
+  title,
+  className
+}: NumberInputProps) {
   const [draft, setDraft] = useState<string | null>(null)
   const id = useId()
   const { session } = useEditorEnv()
@@ -93,7 +128,8 @@ export function NumberInput({ caption, label, value, onChange, min = -Infinity, 
     if (!s) return
     scrub.current = null
     scrubbed.current = s.moved
-    if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+    if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId))
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
     session.endCoalesce()
   }
   const commit = (text: string, coalesce = false) => {
@@ -217,7 +253,7 @@ export function SelectInput<V extends string>({
   options,
   onChange,
   disabled,
-  selectRef,
+  selectRef
 }: {
   label: string
   value: V
@@ -228,7 +264,14 @@ export function SelectInput<V extends string>({
   selectRef?: Ref<HTMLSelectElement>
 }) {
   return (
-    <select ref={selectRef} className="in sm ed-select" aria-label={label} title={label} value={value} disabled={disabled} onChange={(e) => {
+    <select
+      ref={selectRef}
+      className="in sm ed-select"
+      aria-label={label}
+      title={label}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => {
         onChange(e.target.value as V)
         e.currentTarget.blur() // the choice is made: the keys go back to the editor
       }}
@@ -243,12 +286,43 @@ export function SelectInput<V extends string>({
 }
 
 /** An on or off setting with its words, taking effect at once. */
-export function Toggle({ label, checked, onChange, description, disabled }: { label: string; checked: boolean; onChange: (checked: boolean) => void; description?: ReactNode; disabled?: boolean }) {
-  return <Switch className="ed-toggle" label={label} checked={checked} onChange={onChange} description={description} disabled={disabled} />
+export function Toggle({
+  label,
+  checked,
+  onChange,
+  description,
+  disabled
+}: {
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+  description?: ReactNode
+  disabled?: boolean
+}) {
+  return (
+    <Switch
+      className="ed-toggle"
+      label={label}
+      checked={checked}
+      onChange={onChange}
+      description={description}
+      disabled={disabled}
+    />
+  )
 }
 
 /** A few exclusive choices as a sliding segmented control that fills the width. */
-export function Segmented<V extends string>({ label, value, options, onChange }: { label: string; value: V; options: readonly Choice<V>[]; onChange: (value: V) => void }) {
+export function Segmented<V extends string>({
+  label,
+  value,
+  options,
+  onChange
+}: {
+  label: string
+  value: V
+  options: readonly Choice<V>[]
+  onChange: (value: V) => void
+}) {
   return <SegmentedControl label={label} size="sm" fill options={options} value={value} onChange={onChange} />
 }
 
@@ -264,7 +338,7 @@ export function TextInput({
   placeholder,
   disabled,
   required,
-  contentField,
+  contentField
 }: {
   label: string
   value: string

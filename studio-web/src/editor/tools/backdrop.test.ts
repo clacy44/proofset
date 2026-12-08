@@ -5,7 +5,12 @@ import { doc, shape, text } from '../testing'
 import type { Layer } from '../../api/types'
 
 describe('Background colour and Gradient', () => {
-  const withBg = () => doc([shape('background', 0, 0, 1000, 1000, { slot: 'background', fill: { type: 'solid', color: 'brand:primary' } }), shape('halo', 100, 100, 300, 300), text('h', 100, 500, 400, 100, { slot: 'headline', link: 'headline' })])
+  const withBg = () =>
+    doc([
+      shape('background', 0, 0, 1000, 1000, { slot: 'background', fill: { type: 'solid', color: 'brand:primary' } }),
+      shape('halo', 100, 100, 300, 300),
+      text('h', 100, 500, 400, 100, { slot: 'headline', link: 'headline' })
+    ])
 
   it('finds the background slot, or a bottom shape that covers the artboard', () => {
     expect(backgroundLayerOf(withBg())?.id).toBe('background')
@@ -50,7 +55,14 @@ describe('Background colour and Gradient', () => {
 })
 
 describe('how much of a new backdrop shows', () => {
-  const picture = (id: string, x: number, y: number, w: number, h: number) => ({ ...text(id, x, y, w, h), type: 'image', asset: 'a', fit: 'cover', crop: { focusX: 0.5, focusY: 0.5, zoom: 1 } }) as unknown as Layer
+  const picture = (id: string, x: number, y: number, w: number, h: number) =>
+    ({
+      ...text(id, x, y, w, h),
+      type: 'image',
+      asset: 'a',
+      fit: 'cover',
+      crop: { focusX: 0.5, focusY: 0.5, zoom: 1 }
+    }) as unknown as Layer
   const full = (id: string) => shape(id, 0, 0, 1000, 1000, { fill: { type: 'solid', color: 'brand:primary' } })
 
   it('is fully covered under a picture and a panel that fill the artboard', () => {
@@ -75,12 +87,27 @@ describe('how much of a new backdrop shows', () => {
   })
 
   it('is not covered by type, a hidden layer, a faint one, or a layer below it', () => {
-    const d = doc([picture('under', 0, 0, 1000, 1000), full('backdrop'), text('h', 0, 0, 1000, 1000), { ...picture('gone', 0, 0, 1000, 1000), visible: false }, { ...picture('faint', 0, 0, 1000, 1000), opacity: 0.2 }])
+    const d = doc([
+      picture('under', 0, 0, 1000, 1000),
+      full('backdrop'),
+      text('h', 0, 0, 1000, 1000),
+      { ...picture('gone', 0, 0, 1000, 1000), visible: false },
+      { ...picture('faint', 0, 0, 1000, 1000), opacity: 0.2 }
+    ])
     expect(coveredShare(d, 'backdrop')).toBe(0)
   })
 
   it('follows a polygon panel, and is 0 for a layer that is not there', () => {
-    const panel = shape('panel', 0, 0, 1000, 1000, { shape: 'polygon', points: [{ x: 0, y: 0 }, { x: 0.5, y: 0 }, { x: 0.5, y: 1 }, { x: 0, y: 1 }], fill: { type: 'solid', color: 'brand:primary' } })
+    const panel = shape('panel', 0, 0, 1000, 1000, {
+      shape: 'polygon',
+      points: [
+        { x: 0, y: 0 },
+        { x: 0.5, y: 0 },
+        { x: 0.5, y: 1 },
+        { x: 0, y: 1 }
+      ],
+      fill: { type: 'solid', color: 'brand:primary' }
+    })
     const d = doc([full('backdrop'), panel])
     expect(coveredShare(d, 'backdrop')).toBeCloseTo(0.5, 1)
     expect(coveredShare(d, 'nope')).toBe(0)

@@ -16,7 +16,8 @@ export interface TokenLimits {
  */
 
 /** Characters that end a token in typed or pasted text: a comma (when it splits) or a line break. */
-export const hasSeparator = (text: string, splitOnComma = true): boolean => (splitOnComma ? /[,\r\n]/ : /[\r\n]/).test(text)
+export const hasSeparator = (text: string, splitOnComma = true): boolean =>
+  (splitOnComma ? /[,\r\n]/ : /[\r\n]/).test(text)
 
 /** Splits pasted text at commas (when it splits) and line breaks; each part is trimmed and empty parts are dropped. */
 export function splitTokens(text: string, splitOnComma = true): string[] {
@@ -81,10 +82,17 @@ const NAMED = 3
 export function announceAdd(o: AddOutcome, limits: TokenLimits = {}): string {
   const said: string[] = []
   if (o.added.length === 1) said.push('Added ' + o.added[0] + '.')
-  else if (o.added.length > 1) said.push('Added ' + o.added.length + (o.added.length <= NAMED ? ': ' + o.added.join(', ') : '') + '.')
+  else if (o.added.length > 1)
+    said.push('Added ' + o.added.length + (o.added.length <= NAMED ? ': ' + o.added.join(', ') : '') + '.')
   if (o.duplicates.length === 1) said.push(o.duplicates[0] + ' is already there.')
   else if (o.duplicates.length > 1) said.push(o.duplicates.length + ' were already there.')
-  if (o.tooLong.length > 0) said.push((o.tooLong.length === 1 ? 'Too long' : o.tooLong.length + ' too long') + ': ' + limits.maxLength + ' characters at most.')
+  if (o.tooLong.length > 0)
+    said.push(
+      (o.tooLong.length === 1 ? 'Too long' : o.tooLong.length + ' too long') +
+        ': ' +
+        limits.maxLength +
+        ' characters at most.'
+    )
   if (o.overflow.length > 0) said.push('Only ' + limits.max + ' allowed.')
   return said.join(' ')
 }
@@ -164,6 +172,9 @@ export function chipKeyAction(key: string, index: number, count: number, repeat 
 }
 
 /** Where the focus goes after the chip at index is removed: the chip that took its place, or the input. */
-export function focusAfterRemove(index: number, countAfter: number): { type: 'chip'; index: number } | { type: 'input' } {
+export function focusAfterRemove(
+  index: number,
+  countAfter: number
+): { type: 'chip'; index: number } | { type: 'input' } {
   return index < countAfter ? { type: 'chip', index } : { type: 'input' }
 }

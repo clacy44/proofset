@@ -4,7 +4,8 @@ import { BASE_LANGUAGE, canonicalTag, LANGUAGE_TAG_PATTERN, languageName } from 
 import { isRightToLeft, LANGUAGE_TAGS, languageOptions } from '../../shared/languageList'
 
 /** Order of the names a person reads, compared in the interface's own language (English), never by the tag ('es-ES' comes before 'fr-FR' by tag, but French comes before Spanish by name). */
-export const byLanguageName = (a: string, b: string): number => languageName(a).localeCompare(languageName(b), 'en') || a.localeCompare(b)
+export const byLanguageName = (a: string, b: string): number =>
+  languageName(a).localeCompare(languageName(b), 'en') || a.localeCompare(b)
 
 /** The languages of a kit, English first and then by the name a person reads: those with a button text or legal line, and those with words of their own. */
 export function brandLanguages(brand: BrandInput): string[] {
@@ -37,7 +38,8 @@ export function languageChoices(brand: BrandInput, query: string): LanguageChoic
     const text = (o.name + ' ' + o.tag).toLowerCase()
     return words.every((w) => text.includes(w))
   })
-  const rank = (o: LanguageChoice) => (o.name.toLowerCase().startsWith(typed) || o.tag.toLowerCase().startsWith(typed) ? 0 : 1)
+  const rank = (o: LanguageChoice) =>
+    o.name.toLowerCase().startsWith(typed) || o.tag.toLowerCase().startsWith(typed) ? 0 : 1
   return hits.sort((a, b) => rank(a) - rank(b))
 }
 
@@ -65,7 +67,8 @@ export function addOptions(brand: BrandInput, query: string): (LanguageChoice & 
 }
 
 /** The words to avoid of one language, or of every language ('all'). */
-export const wordsOf = (brand: BrandInput, language: string): string[] => (language === 'all' ? brand.prohibitedWords : (brand.prohibitedWordsByLocale[language] ?? []))
+export const wordsOf = (brand: BrandInput, language: string): string[] =>
+  language === 'all' ? brand.prohibitedWords : (brand.prohibitedWordsByLocale[language] ?? [])
 
 /** The words to avoid set for one language, or for every language ('all'). An emptied list of a language the kit holds elsewhere is dropped. */
 export function withWords(brand: BrandInput, language: string, words: string[]): BrandInput {
@@ -78,7 +81,8 @@ export function withWords(brand: BrandInput, language: string, words: string[]):
 }
 
 /** The button text or legal line of a language, '' when there is none. */
-export const copyOf = (brand: BrandInput, language: string, field: keyof AdCopy): string => brand.adCopy[language]?.[field] ?? ''
+export const copyOf = (brand: BrandInput, language: string, field: keyof AdCopy): string =>
+  brand.adCopy[language]?.[field] ?? ''
 
 /**
  * Sets the button text or legal line of a language. A blank one is no default at all: it is left out, never kept as ''.

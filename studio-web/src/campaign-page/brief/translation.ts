@@ -7,7 +7,15 @@ import { LAYOUT_WORDS } from '../../design/layoutModel'
 import { writerState, type Writer } from '../../design/designModel'
 import { providerName } from '../../pictures/generateModel'
 import { BASE_LANGUAGE } from '../../shared/languages'
-import { emptyCopy, headlineOf, isBaseLanguage, isEnglish, withHeadline, type BriefDraft, type CopyDraft } from './brief'
+import {
+  emptyCopy,
+  headlineOf,
+  isBaseLanguage,
+  isEnglish,
+  withHeadline,
+  type BriefDraft,
+  type CopyDraft
+} from './brief'
 import { plural } from '../../shared/text'
 
 /** The fields of one language that Gemini writes, by the names the studio gives them, in the order the form shows them. */
@@ -21,7 +29,7 @@ export const FIELD_LABELS: Record<WrittenField, string> = {
   eyebrow: 'Eyebrow',
   cta: 'Button text',
   badge: 'Badge',
-  legal: 'Legal line',
+  legal: 'Legal line'
 }
 
 /** The words the form says itself about writing a language. */
@@ -32,17 +40,25 @@ export const TRANSLATE_WORDS = {
   needsKit: 'Choose a brand kit first',
   needsWords: 'Write the English words first',
   writing: 'Writing\u2026',
-  kept: 'Kept your words: you changed this while Gemini was writing.',
+  kept: 'Kept your words: you changed this while Gemini was writing.'
 } as const
 
-export const isWrittenField = (name: string): name is WrittenField => (WRITTEN_FIELDS as readonly string[]).includes(name)
+export const isWrittenField = (name: string): name is WrittenField =>
+  (WRITTEN_FIELDS as readonly string[]).includes(name)
 
 const entryOf = (d: BriefDraft, locale: string): CopyDraft => d.copy[locale] ?? emptyCopy()
 
 /** The words of the base language as the form holds them now, saved or not. */
 export function sourceWords(d: BriefDraft): TranslateWords {
   const c = d.copy[BASE_LANGUAGE]
-  return { headline: d.message, eyebrow: c?.eyebrow ?? '', subheadline: c?.subheadline ?? '', cta: c?.cta ?? '', legal: c?.legal ?? '', badge: (c?.badge ?? []).filter((l) => l.trim() !== '') }
+  return {
+    headline: d.message,
+    eyebrow: c?.eyebrow ?? '',
+    subheadline: c?.subheadline ?? '',
+    cta: c?.cta ?? '',
+    legal: c?.legal ?? '',
+    badge: (c?.badge ?? []).filter((l) => l.trim() !== '')
+  }
 }
 
 /** The fields of the base language that hold words: what Gemini is asked to write. */
@@ -59,7 +75,7 @@ export function translateRequest(d: BriefDraft, locale: string): TranslateReques
     region: d.region,
     audience: d.audience,
     productNames: d.products.map((p) => p.name.trim()).filter((n) => n !== ''),
-    source: sourceWords(d),
+    source: sourceWords(d)
   }
 }
 
@@ -83,7 +99,11 @@ export function wordsToReplace(d: BriefDraft, locale: string): WrittenField[] {
 
 export type TranslateAvailability =
   | { ready: true; model?: string }
-  | { ready: false; /** What to say beside the button; '' while that is not known yet. */ reason: string; /** The studio's own sentence about the provider, when it gave one. */ note?: string }
+  | {
+      ready: false
+      /** What to say beside the button; '' while that is not known yet. */ reason: string
+      /** The studio's own sentence about the provider, when it gave one. */ note?: string
+    }
 
 /**
  * Whether Gemini can be asked to write `locale` now, and if not, the one reason to show. English is written by hand (the studio refuses it), so no action is
@@ -93,7 +113,8 @@ export type TranslateAvailability =
 export function translateAvailability(i: { writer: Writer; draft: BriefDraft; locale: string }): TranslateAvailability {
   if (isEnglish(i.locale)) return { ready: false, reason: '' }
   const gemini: ProviderInfo | undefined = i.writer.providers?.find((p) => p.id === 'gemini')
-  if (i.writer.providers !== undefined && !gemini?.available) return { ready: false, reason: TRANSLATE_WORDS.needsKey, note: gemini?.note }
+  if (i.writer.providers !== undefined && !gemini?.available)
+    return { ready: false, reason: TRANSLATE_WORDS.needsKey, note: gemini?.note }
   // The state that is not known yet says nothing; a failed read lets the studio itself say no.
   if (writerState(i.writer) === 'loading') return { ready: false, reason: '' }
   if (i.draft.brandId === '') return { ready: false, reason: TRANSLATE_WORDS.needsKit }
@@ -109,7 +130,8 @@ export function markedFields(d: BriefDraft, locale: string): WrittenField[] {
   return WRITTEN_FIELDS.filter((f) => marked.includes(f))
 }
 
-export const isMarked = (d: BriefDraft, locale: string, field: WrittenField): boolean => markedFields(d, locale).includes(field)
+export const isMarked = (d: BriefDraft, locale: string, field: WrittenField): boolean =>
+  markedFields(d, locale).includes(field)
 
 /** [d] with the language's marks set to `fields` (none leaves the key out, so a language with none saves as it always did). A language with no copy entry gets one only when it has a mark. */
 function withMarks(d: BriefDraft, locale: string, fields: readonly WrittenField[]): BriefDraft {
@@ -122,7 +144,13 @@ function withMarks(d: BriefDraft, locale: string, fields: readonly WrittenField[
 /** [d] after a person edited `field` of the language: the words are theirs now, so the mark leaves that field and no other. */
 export function edited(d: BriefDraft, locale: string, field: WrittenField): BriefDraft {
   const marked = markedFields(d, locale)
-  return marked.includes(field) ? withMarks(d, locale, marked.filter((f) => f !== field)) : d
+  return marked.includes(field)
+    ? withMarks(
+        d,
+        locale,
+        marked.filter((f) => f !== field)
+      )
+    : d
 }
 
 /** [d] after a person confirmed the language's words: no field is marked. */
@@ -151,7 +179,12 @@ function setWords(d: BriefDraft, locale: string, field: WrittenField, lines: rea
  * When `sent` is given (the words of each field when the call was sent), a field whose words are not those any more was changed by a person while Gemini
  * wrote: it keeps its words and its mark, and says so.
  */
-export function applyWritten(d: BriefDraft, locale: string, answer: TranslateResponse, sent?: Record<WrittenField, string>): Applied {
+export function applyWritten(
+  d: BriefDraft,
+  locale: string,
+  answer: TranslateResponse,
+  sent?: Record<WrittenField, string>
+): Applied {
   if (isBaseLanguage(locale)) return { draft: d, problems: {}, lines: 0 }
   let next = d
   const marked = new Set<WrittenField>(markedFields(d, locale))
@@ -174,7 +207,15 @@ export function applyWritten(d: BriefDraft, locale: string, answer: TranslateRes
     }
     next = setWords(next, locale, field, ok ? got.lines : [])
   }
-  return { draft: withMarks(next, locale, WRITTEN_FIELDS.filter((f) => marked.has(f))), problems, lines }
+  return {
+    draft: withMarks(
+      next,
+      locale,
+      WRITTEN_FIELDS.filter((f) => marked.has(f))
+    ),
+    problems,
+    lines
+  }
 }
 
 // ---------------------------------------------------------------- what really happened, in words
@@ -191,17 +232,24 @@ const count = (n: number): string => n.toLocaleString('en-US')
 export function usageLine(usage: TranslateUsage | undefined): string | undefined {
   if (!usage) return undefined
   const parts: string[] = []
-  if (usage.inputTokens !== undefined) parts.push(count(usage.inputTokens) + (usage.inputTokens === 1 ? ' token in' : ' tokens in'))
-  if (usage.outputTokens !== undefined) parts.push(count(usage.outputTokens) + (parts.length > 0 ? ' out' : usage.outputTokens === 1 ? ' token out' : ' tokens out'))
+  if (usage.inputTokens !== undefined)
+    parts.push(count(usage.inputTokens) + (usage.inputTokens === 1 ? ' token in' : ' tokens in'))
+  if (usage.outputTokens !== undefined)
+    parts.push(
+      count(usage.outputTokens) + (parts.length > 0 ? ' out' : usage.outputTokens === 1 ? ' token out' : ' tokens out')
+    )
   if (usage.thoughtTokens !== undefined) parts.push(count(usage.thoughtTokens) + ' thinking')
-  if (parts.length === 0 && usage.totalTokens !== undefined) parts.push(plural(usage.totalTokens, 'token', 'tokens') + ' in all')
+  if (parts.length === 0 && usage.totalTokens !== undefined)
+    parts.push(plural(usage.totalTokens, 'token', 'tokens') + ' in all')
   return parts.length > 0 ? parts.join(', ') : undefined
 }
 
 /** "Gemini wrote 5 lines in 3.2 s"; when nothing passed the checks, "Gemini answered in 3.2 s, but no line passed the checks". */
 export function wroteSentence(answer: Pick<TranslateResponse, 'provider' | 'elapsedMs'>, lines: number): string {
   const who = providerName(answer.provider) || 'The model'
-  return lines > 0 ? who + ' wrote ' + plural(lines, 'line', 'lines') + ' in ' + secondsOf(answer.elapsedMs) : who + ' answered in ' + secondsOf(answer.elapsedMs) + ', but no line passed the checks'
+  return lines > 0
+    ? who + ' wrote ' + plural(lines, 'line', 'lines') + ' in ' + secondsOf(answer.elapsedMs)
+    : who + ' answered in ' + secondsOf(answer.elapsedMs) + ', but no line passed the checks'
 }
 
 /** "Headline: It had 41 characters, and the limit is 40.": a field left empty, with the studio's reason. */

@@ -212,7 +212,7 @@ const PATHS = {
       <circle cx="12" cy="12" r="1.6" />
       <path d="M12 1.5v7M12 15.5v7M1.5 12h7M15.5 12h7" />
     </>
-  ),
+  )
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

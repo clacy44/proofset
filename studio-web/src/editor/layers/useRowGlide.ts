@@ -50,7 +50,8 @@ export function useRowGlide(list: RefObject<HTMLElement | null>, order: readonly
     const out = new Map<string, number>()
     if (!ul) return out
     const base = ul.getBoundingClientRect().top + ul.clientTop - ul.scrollTop
-    for (const el of ul.querySelectorAll<HTMLElement>('[data-row-id]')) out.set(el.dataset.rowId as string, el.getBoundingClientRect().top - base)
+    for (const el of ul.querySelectorAll<HTMLElement>('[data-row-id]'))
+      out.set(el.dataset.rowId as string, el.getBoundingClientRect().top - base)
     return out
   }, [list])
   const from = useCallback((tops: Map<string, number>, skip: ReadonlySet<string>) => {
@@ -74,14 +75,21 @@ export function useRowGlide(list: RefObject<HTMLElement | null>, order: readonly
     for (const el of rows) {
       const id = el.dataset.rowId as string
       const now = tops.get(id) as number
-      const was = force ? force.tops.get(id) : prev?.tops.get(id) === undefined ? undefined : (prev?.tops.get(id) as number) + shiftOf(el)
+      const was = force
+        ? force.tops.get(id)
+        : prev?.tops.get(id) === undefined
+          ? undefined
+          : (prev?.tops.get(id) as number) + shiftOf(el)
       if (was === undefined || force?.skip.has(id)) continue
       moves.push({ el, d: was - now })
     }
     for (const { el, d } of moves) {
       for (const a of el.getAnimations()) a.cancel()
       if (Math.abs(d) < 0.5) continue
-      el.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'translateY(0)' }], { duration: timing.ms, easing: timing.ease })
+      el.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'translateY(0)' }], {
+        duration: timing.ms,
+        easing: timing.ease
+      })
     }
   })
 

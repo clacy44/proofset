@@ -14,13 +14,16 @@ describe('toneFilter', () => {
 })
 
 describe('toneTint', () => {
-  it('lays a tinted picture\'s colour over it at its amount, 70 in 100 when it says none', () => {
+  it("lays a tinted picture's colour over it at its amount, 70 in 100 when it says none", () => {
     expect(DEFAULT_TONE_AMOUNT).toBe(70)
-    expect(toneTint({ mode: 'tinted', tint: '#FF0000', amount: 40 }, tokens)).toEqual({ color: '#FF0000', opacity: 0.4 })
+    expect(toneTint({ mode: 'tinted', tint: '#FF0000', amount: 40 }, tokens)).toEqual({
+      color: '#FF0000',
+      opacity: 0.4
+    })
     expect(toneTint({ mode: 'tinted', tint: '#FF0000' }, tokens)).toEqual({ color: '#FF0000', opacity: 0.7 })
   })
 
-  it('reads a brand colour through the brand\'s own colours, as the server does', () => {
+  it("reads a brand colour through the brand's own colours, as the server does", () => {
     expect(toneTint({ mode: 'tinted', tint: 'brand:surface' }, tokens)).toEqual({ color: '#F3EFE7', opacity: 0.7 })
     expect(toneTint({ mode: 'tinted', tint: 'brand:ink' }, tokens)).toBeNull()
     expect(toneTint({ mode: 'tinted', tint: 'brand:surface' }, undefined)).toBeNull()

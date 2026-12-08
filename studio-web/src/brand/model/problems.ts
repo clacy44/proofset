@@ -20,10 +20,15 @@ export function approvalImpact(check: BrandSaveCheck): ApprovalImpact | null {
 }
 
 /** The sentence of the sheet that asks before approvals are taken away. */
-export const impactSentence = (i: ApprovalImpact): string => plural(i.approved, 'approved creative') + ' in ' + plural(i.campaigns.length, 'campaign') + ' will need approving again.'
+export const impactSentence = (i: ApprovalImpact): string =>
+  plural(i.approved, 'approved creative') +
+  ' in ' +
+  plural(i.campaigns.length, 'campaign') +
+  ' will need approving again.'
 
 /** The sentence of the toast after a save that took approvals away. */
-export const savedImpactSentence = (i: ApprovalImpact): string => plural(i.approved, 'approved creative') + (i.approved === 1 ? ' needs' : ' need') + ' approving again.'
+export const savedImpactSentence = (i: ApprovalImpact): string =>
+  plural(i.approved, 'approved creative') + (i.approved === 1 ? ' needs' : ' need') + ' approving again.'
 
 /** Problems of the form, by the place they are shown under. */
 export interface FormProblems {
@@ -35,7 +40,15 @@ export interface FormProblems {
 
 export const NO_PROBLEMS: FormProblems = { byKey: {}, other: [] }
 
-const COLOR_FIELDS: Record<string, ColorRole> = { textColor: 'text', accentColor: 'accent', 'colors.primary': 'primary', 'colors.secondary': 'secondary', 'colors.surface': 'surface', 'colors.ink': 'ink', 'colors.onAccent': 'onAccent' }
+const COLOR_FIELDS: Record<string, ColorRole> = {
+  textColor: 'text',
+  accentColor: 'accent',
+  'colors.primary': 'primary',
+  'colors.secondary': 'secondary',
+  'colors.surface': 'surface',
+  'colors.ink': 'ink',
+  'colors.onAccent': 'onAccent'
+}
 
 const sentence = (s: string): string => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 
@@ -75,8 +88,10 @@ function pageWords(p: InputProblem): string | undefined {
   if (field === 'imageStyle' && kind === 'blank') return 'Describe the photo style.'
   if (field === 'adCopy.cta' && kind === 'blank') return 'Enter button text.'
   if (field === 'adCopy.legal' && kind === 'blank') return 'Enter a legal line.'
-  if ((field === 'prohibitedWords' || field === 'prohibitedWordsByLocale') && kind === 'blank') return 'Remove the empty word.'
-  if ((field === 'typography.display' || field === 'typography.text') && kind === 'unknown') return 'Choose a font from the list.'
+  if ((field === 'prohibitedWords' || field === 'prohibitedWordsByLocale') && kind === 'blank')
+    return 'Remove the empty word.'
+  if ((field === 'typography.display' || field === 'typography.text') && kind === 'unknown')
+    return 'Choose a font from the list.'
   if (field === 'logoAssets' && (kind === 'blank' || kind === 'unknown')) return 'Choose a logo.'
   if (field in COLOR_FIELDS && kind === 'invalid') return 'Use a code like #E0A030.'
   return undefined

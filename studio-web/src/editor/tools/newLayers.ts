@@ -3,7 +3,17 @@
  * no overrides, so it is never touched by a rebuild. Sizes scale with the artboard (1080 px is the unit), colours and
  * fonts are brand tokens, and a new layer is placed in the middle of the safe area unless the user pointed at a spot.
  */
-import type { Asset, CreativeDocument, CtaLayer, BadgeLayer, Layer, LogoVariant, Point, ShapeLayer, TextLayer } from '../../api/types'
+import type {
+  Asset,
+  CreativeDocument,
+  CtaLayer,
+  BadgeLayer,
+  Layer,
+  LogoVariant,
+  Point,
+  ShapeLayer,
+  TextLayer
+} from '../../api/types'
 import { luminance } from '../../shared/color'
 import { ctaPreset, type CtaPresetId } from './ctaPresets'
 import type { Rect } from '../canvas/geometry'
@@ -54,7 +64,7 @@ export const ADD_PRESETS: readonly AddPreset[] = [
   { id: 'shape:diagonal', group: 'Shape', label: 'Diagonal panel' },
   { id: 'shape:divider', group: 'Shape', label: 'Divider' },
   { id: 'background', group: 'Backdrop', label: 'Background colour' },
-  { id: 'gradient', group: 'Backdrop', label: 'Gradient' },
+  { id: 'gradient', group: 'Backdrop', label: 'Gradient' }
 ]
 
 /** The corners of the diagonal panel preset (box-relative, contract B.1). */
@@ -62,7 +72,7 @@ export const DIAGONAL_PANEL: readonly Point[] = [
   { x: 0, y: 0 },
   { x: 1, y: 0 },
   { x: 0.76, y: 1 },
-  { x: 0, y: 1 },
+  { x: 0, y: 1 }
 ]
 
 /** The brand colours by token name (the brand kit's tokens), for choosing a readable colour. */
@@ -117,7 +127,12 @@ export function unit(doc: CreativeDocument): number {
 
 export function safeRect(doc: CreativeDocument): Rect {
   const { width, height, safeArea: s } = doc.artboard
-  return { x: s.left, y: s.top, width: Math.max(1, width - s.left - s.right), height: Math.max(1, height - s.top - s.bottom) }
+  return {
+    x: s.left,
+    y: s.top,
+    width: Math.max(1, width - s.left - s.right),
+    height: Math.max(1, height - s.top - s.bottom)
+  }
 }
 
 /** A box of this size, centred on the click, or in the middle of the safe area, kept inside the artboard. */
@@ -165,21 +180,59 @@ function common(doc: CreativeDocument, base: string, name: string, box: Rect) {
     opacity: 1,
     visible: true,
     locked: false,
-    overrides: [] as string[],
+    overrides: [] as string[]
   }
 }
 
-function text(doc: CreativeDocument, id: 'headline' | 'body' | 'legal', p?: Placement, tokens?: BrandTokens): TextLayer {
+function text(
+  doc: CreativeDocument,
+  id: 'headline' | 'body' | 'legal',
+  p?: Placement,
+  tokens?: BrandTokens
+): TextLayer {
   const u = unit(doc)
   const safe = safeRect(doc)
   const spec = {
-    headline: { name: 'Headline', text: 'Your headline', family: 'brand:display', weight: 800, size: 80 * u, lh: 1.0, w: 720 * u, h: 180 * u, ls: -0.02 },
-    body: { name: 'Body text', text: 'Add a short line of text.', family: 'brand:text', weight: 400, size: 34 * u, lh: 1.3, w: 600 * u, h: 110 * u, ls: 0 },
-    legal: { name: 'Legal line', text: 'Add the legal line here.', family: 'brand:text', weight: 400, size: 17 * u, lh: 1.25, w: 540 * u, h: 52 * u, ls: 0 },
+    headline: {
+      name: 'Headline',
+      text: 'Your headline',
+      family: 'brand:display',
+      weight: 800,
+      size: 80 * u,
+      lh: 1.0,
+      w: 720 * u,
+      h: 180 * u,
+      ls: -0.02
+    },
+    body: {
+      name: 'Body text',
+      text: 'Add a short line of text.',
+      family: 'brand:text',
+      weight: 400,
+      size: 34 * u,
+      lh: 1.3,
+      w: 600 * u,
+      h: 110 * u,
+      ls: 0
+    },
+    legal: {
+      name: 'Legal line',
+      text: 'Add the legal line here.',
+      family: 'brand:text',
+      weight: 400,
+      size: 17 * u,
+      lh: 1.25,
+      w: 540 * u,
+      h: 52 * u,
+      ls: 0
+    }
   }[id]
   const box = placeBox(doc, Math.min(spec.w, safe.width), Math.min(spec.h, safe.height), p)
   // A dragged box sets the size of the type: about two lines fill its height.
-  const size = p?.rect && p.rect.height >= 2 ? Math.min(240, Math.max(10, round(p.rect.height / (spec.lh * 2.2)))) : round(spec.size)
+  const size =
+    p?.rect && p.rect.height >= 2
+      ? Math.min(240, Math.max(10, round(p.rect.height / (spec.lh * 2.2))))
+      : round(spec.size)
   return {
     type: 'text',
     ...common(doc, id, spec.name, box),
@@ -191,13 +244,16 @@ function text(doc: CreativeDocument, id: 'headline' | 'body' | 'legal', p?: Plac
     align: 'left',
     verticalAlign: 'top',
     color: readableColor(doc, box, tokens),
-    transform: 'none',
+    transform: 'none'
   }
 }
 
 /** The size a hugging button starts at; the server sets the exact width when the document is saved. */
 function ctaSize(label: string, fontSize: number, padX: number, padY: number): { width: number; height: number } {
-  return { width: round(label.length * fontSize * 0.56 + padX * 2 + fontSize), height: round(fontSize * 1.2 + padY * 2) }
+  return {
+    width: round(label.length * fontSize * 0.56 + padX * 2 + fontSize),
+    height: round(fontSize * 1.2 + padY * 2)
+  }
 }
 
 function cta(doc: CreativeDocument, id: CtaPresetId, p?: Placement): CtaLayer {
@@ -222,17 +278,49 @@ function cta(doc: CreativeDocument, id: CtaPresetId, p?: Placement): CtaLayer {
     letterSpacing: 0,
     transform: 'none',
     hug: true,
-    anchor: 'center', // the server sets the width from the label on save; the button then stays centred where it was put
+    anchor: 'center' // the server sets the width from the label on save; the button then stays centred where it was put
   }
 }
 
 function badge(doc: CreativeDocument, id: 'circle' | 'burst' | 'ribbon' | 'pill', p?: Placement): BadgeLayer {
   const u = unit(doc)
   const spec = {
-    circle: { name: 'Offer badge', lines: ['20%', 'OFF'], w: 190, h: 190, size: 56, fill: 'brand:primary', ink: 'brand:onPrimary' },
-    burst: { name: 'Burst badge', lines: ['NEW'], w: 200, h: 200, size: 60, fill: 'brand:accent', ink: 'brand:onAccent' },
-    ribbon: { name: 'Ribbon badge', lines: ['Limited time'], w: 320, h: 84, size: 34, fill: 'brand:primary', ink: 'brand:onPrimary' },
-    pill: { name: 'Pill badge', lines: ['Free delivery'], w: 300, h: 76, size: 32, fill: 'brand:accent', ink: 'brand:onAccent' },
+    circle: {
+      name: 'Offer badge',
+      lines: ['20%', 'OFF'],
+      w: 190,
+      h: 190,
+      size: 56,
+      fill: 'brand:primary',
+      ink: 'brand:onPrimary'
+    },
+    burst: {
+      name: 'Burst badge',
+      lines: ['NEW'],
+      w: 200,
+      h: 200,
+      size: 60,
+      fill: 'brand:accent',
+      ink: 'brand:onAccent'
+    },
+    ribbon: {
+      name: 'Ribbon badge',
+      lines: ['Limited time'],
+      w: 320,
+      h: 84,
+      size: 34,
+      fill: 'brand:primary',
+      ink: 'brand:onPrimary'
+    },
+    pill: {
+      name: 'Pill badge',
+      lines: ['Free delivery'],
+      w: 300,
+      h: 76,
+      size: 32,
+      fill: 'brand:accent',
+      ink: 'brand:onAccent'
+    }
   }[id]
   const box = placeBox(doc, spec.w * u, spec.h * u, p?.rect ? p : p?.at ? { at: p.at } : undefined)
   return {
@@ -244,7 +332,7 @@ function badge(doc: CreativeDocument, id: 'circle' | 'burst' | 'ribbon' | 'pill'
     fontSize: round(spec.size * u),
     textColor: spec.ink,
     fill: { type: 'solid', color: spec.fill },
-    transform: 'uppercase',
+    transform: 'uppercase'
   }
 }
 
@@ -253,9 +341,23 @@ function shape(doc: CreativeDocument, id: 'rect' | 'ellipse' | 'diagonal' | 'div
   const safe = safeRect(doc)
   switch (id) {
     case 'rect':
-      return { type: 'shape', ...common(doc, 'rect', 'Rectangle', placeBox(doc, 360 * u, 240 * u, p)), shape: 'rect', cornerRadius: 0, points: [], fill: { type: 'solid', color: 'brand:accent' } }
+      return {
+        type: 'shape',
+        ...common(doc, 'rect', 'Rectangle', placeBox(doc, 360 * u, 240 * u, p)),
+        shape: 'rect',
+        cornerRadius: 0,
+        points: [],
+        fill: { type: 'solid', color: 'brand:accent' }
+      }
     case 'ellipse':
-      return { type: 'shape', ...common(doc, 'ellipse', 'Ellipse', placeBox(doc, 280 * u, 280 * u, p)), shape: 'ellipse', cornerRadius: 0, points: [], fill: { type: 'solid', color: 'brand:accent' } }
+      return {
+        type: 'shape',
+        ...common(doc, 'ellipse', 'Ellipse', placeBox(doc, 280 * u, 280 * u, p)),
+        shape: 'ellipse',
+        cornerRadius: 0,
+        points: [],
+        fill: { type: 'solid', color: 'brand:accent' }
+      }
     case 'diagonal':
       return {
         type: 'shape',
@@ -263,12 +365,19 @@ function shape(doc: CreativeDocument, id: 'rect' | 'ellipse' | 'diagonal' | 'div
         shape: 'polygon',
         cornerRadius: 0,
         points: DIAGONAL_PANEL.map((q) => ({ ...q })),
-        fill: { type: 'solid', color: 'brand:primary' },
+        fill: { type: 'solid', color: 'brand:primary' }
       }
     case 'divider': {
       const h = Math.max(2, round(4 * u))
       const box = placeBox(doc, Math.min(480 * u, safe.width), h, p)
-      return { type: 'shape', ...common(doc, 'divider', 'Divider', box), shape: 'rect', cornerRadius: round(h / 2), points: [], fill: { type: 'solid', color: 'brand:ink' } }
+      return {
+        type: 'shape',
+        ...common(doc, 'divider', 'Divider', box),
+        shape: 'rect',
+        cornerRadius: round(h / 2),
+        points: [],
+        fill: { type: 'solid', color: 'brand:ink' }
+      }
     }
   }
 }
@@ -282,15 +391,22 @@ export function backdropFill(id: 'background' | 'gradient'): ShapeLayer['fill'] 
         angle: 90,
         stops: [
           { offset: 0, color: 'brand:primary', opacity: 1 },
-          { offset: 1, color: 'brand:secondary', opacity: 1 },
-        ],
+          { offset: 1, color: 'brand:secondary', opacity: 1 }
+        ]
       }
 }
 
 export function backdrop(doc: CreativeDocument, id: 'background' | 'gradient'): ShapeLayer {
   const full = { x: 0, y: 0, width: doc.artboard.width, height: doc.artboard.height }
   const fill = backdropFill(id)
-  return { type: 'shape', ...common(doc, id, id === 'background' ? 'Background colour' : 'Gradient', full), shape: 'rect', cornerRadius: 0, points: [], fill }
+  return {
+    type: 'shape',
+    ...common(doc, id, id === 'background' ? 'Background colour' : 'Gradient', full),
+    shape: 'rect',
+    cornerRadius: 0,
+    points: [],
+    fill
+  }
 }
 
 /** The layer an add-menu entry makes, ready to put in the document. */
@@ -311,7 +427,11 @@ export function buildLayer(doc: CreativeDocument, preset: AddPresetId, p?: Place
 }
 
 /** An image from the library, as large as fits the safe area (up to 60 percent of it) with its own proportions. */
-export function buildImageLayer(doc: CreativeDocument, asset: Pick<Asset, 'id' | 'name' | 'file'>, p?: Placement): Layer {
+export function buildImageLayer(
+  doc: CreativeDocument,
+  asset: Pick<Asset, 'id' | 'name' | 'file'>,
+  p?: Placement
+): Layer {
   const safe = safeRect(doc)
   const aspect = asset.file.width > 0 && asset.file.height > 0 ? asset.file.width / asset.file.height : 1
   let w = safe.width * 0.6
@@ -326,7 +446,7 @@ export function buildImageLayer(doc: CreativeDocument, asset: Pick<Asset, 'id' |
     ...common(doc, 'image', asset.name.replace(/\.[a-z0-9]+$/i, '') || 'Image', box),
     asset: asset.id,
     fit: 'cover',
-    crop: { focusX: 0.5, focusY: 0.5, zoom: 1 },
+    crop: { focusX: 0.5, focusY: 0.5, zoom: 1 }
   }
 }
 
@@ -353,7 +473,13 @@ function isBackdrop(doc: CreativeDocument, layer: Layer): boolean {
 export function insertIndex(doc: CreativeDocument, layer: Layer): number {
   if (isBackdrop(doc, layer)) {
     let i = 0
-    while (i < doc.layers.length && coversArtboard(doc, doc.layers[i] as Layer) && !(doc.layers[i] as Layer).groupId && !isDesignPicture(doc.layers[i] as Layer)) i++
+    while (
+      i < doc.layers.length &&
+      coversArtboard(doc, doc.layers[i] as Layer) &&
+      !(doc.layers[i] as Layer).groupId &&
+      !isDesignPicture(doc.layers[i] as Layer)
+    )
+      i++
     return i
   }
   return doc.layers.length

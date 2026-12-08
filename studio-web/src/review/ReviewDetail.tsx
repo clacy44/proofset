@@ -38,9 +38,21 @@ export function Detail({ row, result, format, product, campaignId, next, arrived
   const { cell } = row
   const navigate = useNavigate()
   const [problem, setProblem] = useState<string>()
-  const ref = useMemo(() => ({ campaignId, productId: cell.productId, formatId: cell.formatId, locale: cell.locale }), [campaignId, cell.productId, cell.formatId, cell.locale])
-  const doc = useLoad((signal) => whenMissing(getDocument(ref, { signal }), null), [campaignId, cell.key, cell.revision])
-  const layers = useMemo(() => (doc.data === undefined ? undefined : new Map((doc.data?.document.layers ?? []).map((l) => [l.id, layerLabel(l)] as const))), [doc.data])
+  const ref = useMemo(
+    () => ({ campaignId, productId: cell.productId, formatId: cell.formatId, locale: cell.locale }),
+    [campaignId, cell.productId, cell.formatId, cell.locale]
+  )
+  const doc = useLoad(
+    (signal) => whenMissing(getDocument(ref, { signal }), null),
+    [campaignId, cell.key, cell.revision]
+  )
+  const layers = useMemo(
+    () =>
+      doc.data === undefined
+        ? undefined
+        : new Map((doc.data?.document.layers ?? []).map((l) => [l.id, layerLabel(l)] as const)),
+    [doc.data]
+  )
   const state = stateKeyOf(row.state)
 
   const reviewNow = async () => {
@@ -52,7 +64,8 @@ export function Detail({ row, result, format, product, campaignId, next, arrived
     }
     onChanged()
   }
-  const openLayer = (layerId: string) => navigate(editorPath(campaignId, cell) + '?layer=' + encodeURIComponent(layerId))
+  const openLayer = (layerId: string) =>
+    navigate(editorPath(campaignId, cell) + '?layer=' + encodeURIComponent(layerId))
   const [busy, setBusy] = useState(false)
   const run = async () => {
     setBusy(true)
@@ -66,7 +79,7 @@ export function Detail({ row, result, format, product, campaignId, next, arrived
     layerName: (id) => layers?.get(id),
     onLayer: openLayer,
     pictureHref: picturesPath(campaignId, cell.productId),
-    editorHref: editorPath(campaignId, cell),
+    editorHref: editorPath(campaignId, cell)
   }
 
   const stale = result?.stale === true
@@ -74,7 +87,10 @@ export function Detail({ row, result, format, product, campaignId, next, arrived
     <aside className="rv-detail" aria-label="Selected creative" data-key={cell.key} data-state={row.state}>
       <div className="rv-detail-body scroll-thin">
         <div className="rv-prev">
-          <img src={renderSrc(ref, 1, cell.revision)} alt={'Preview of ' + (product?.name ?? cell.productId) + ', ' + (format?.name ?? cell.formatId)} />
+          <img
+            src={renderSrc(ref, 1, cell.revision)}
+            alt={'Preview of ' + (product?.name ?? cell.productId) + ', ' + (format?.name ?? cell.formatId)}
+          />
         </div>
         <div className="rv-detail-title">
           <div className="rv-detail-name">
@@ -120,7 +136,14 @@ export function Detail({ row, result, format, product, campaignId, next, arrived
                 </>
               )}
             </p>
-            <Outcomes outcomes={result.outcomes} layers={layers} layerAction="Go to layer" onLayer={openLayer} earlier={stale} actOnBlocking={false} />
+            <Outcomes
+              outcomes={result.outcomes}
+              layers={layers}
+              layerAction="Go to layer"
+              onLayer={openLayer}
+              earlier={stale}
+              actOnBlocking={false}
+            />
           </>
         )}
       </div>
@@ -140,10 +163,18 @@ export function Detail({ row, result, format, product, campaignId, next, arrived
         onNext={next ? () => onNext(next.cell.key) : undefined}
         autoFocus={arrived}
       />
-      {busy ? <span className="sr-only" role="status">Reviewing</span> : null}
+      {busy ? (
+        <span className="sr-only" role="status">
+          Reviewing
+        </span>
+      ) : null}
       {arrived ? (
         <span className="sr-only" role="status">
-          {(product?.name || cell.productId) + ', ' + (format?.name ?? cell.formatId) + ', ' + languageName(cell.locale)}
+          {(product?.name || cell.productId) +
+            ', ' +
+            (format?.name ?? cell.formatId) +
+            ', ' +
+            languageName(cell.locale)}
         </span>
       ) : null}
     </aside>

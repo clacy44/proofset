@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { clampCrop, clampZoom, cropGeometry, cropKey, dragCrop, sameCrop, toBoxPoint, toBoxVector, zoomCrop, DEFAULT_CROP } from './crop'
+import {
+  clampCrop,
+  clampZoom,
+  cropGeometry,
+  cropKey,
+  dragCrop,
+  sameCrop,
+  toBoxPoint,
+  toBoxVector,
+  zoomCrop,
+  DEFAULT_CROP
+} from './crop'
 
 const IMG = { width: 2000, height: 1000 }
 const BOX = { width: 500, height: 500 }

@@ -15,8 +15,10 @@ describe('what Re-apply design says', () => {
     expect(LAID_OUT_AGAIN.link).toBe('Re-apply design')
     expect(LAID_OUT_AGAIN.explain).toBe('Fits this size to the design again. Edits are kept.')
   })
-  it('keeps the whole sentence as the link\'s title, so the brief and the brand kit are still said', () => {
-    expect(LAID_OUT_AGAIN.full).toBe('Fits this size to the design again, with the latest brief and brand kit. Your own changes are kept.')
+  it("keeps the whole sentence as the link's title, so the brief and the brand kit are still said", () => {
+    expect(LAID_OUT_AGAIN.full).toBe(
+      'Fits this size to the design again, with the latest brief and brand kit. Your own changes are kept.'
+    )
   })
   it('is no longer called Lay out again anywhere a person reads', () => {
     for (const s of Object.values(LAID_OUT_AGAIN)) expect(s).not.toMatch(/lay out again/i)

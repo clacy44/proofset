@@ -91,7 +91,13 @@ export function dropLayers(doc: CreativeDocument, ids: readonly string[], slot: 
  * The slot a drop lands in when the pointer is over a row of the panel: before it (above it on screen) or after it.
  * The list counted is the one without the layers being moved, which is what dropLayers expects.
  */
-export function slotFor(doc: CreativeDocument, movingIds: readonly string[], targetId: string, side: 'before' | 'after', expanded = true): DropSlot | null {
+export function slotFor(
+  doc: CreativeDocument,
+  movingIds: readonly string[],
+  targetId: string,
+  side: 'before' | 'after',
+  expanded = true
+): DropSlot | null {
   const moving = new Set(withMembers(doc, topLevelSelection(doc, movingIds)))
   const target = layerById(doc, targetId)
   if (!target || moving.has(targetId)) return null
@@ -108,7 +114,8 @@ export function slotFor(doc: CreativeDocument, movingIds: readonly string[], tar
   }
   const at = blocks.findIndex((b) => b.layer.id === targetId)
   if (at < 0) return null
-  if (side === 'after' && isGroup(target) && expanded && (blocks[at]?.members?.length ?? 0) > 0) return { parent: targetId, index: 0 }
+  if (side === 'after' && isGroup(target) && expanded && (blocks[at]?.members?.length ?? 0) > 0)
+    return { parent: targetId, index: 0 }
   return { parent: null, index: at + (side === 'after' ? 1 : 0) }
 }
 

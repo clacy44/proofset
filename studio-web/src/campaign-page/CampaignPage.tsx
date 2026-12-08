@@ -7,7 +7,17 @@ import { CampaignFrame, useBeforeCreate, useCampaignFrame } from '../app/Campaig
 import { errorText } from '../shared/errors'
 import type { SaveResult } from '../app/leaveGuard'
 import { Button, EmptyState, PageHeader, Spinner, Splitter, Tabs, useSplitter, useToast } from '../ui'
-import { approvalsResetWords, draftFromCampaign, lockForSave, saveWords, savable, toCampaign, unsavedProducts, type BriefDraft, type SaveKind } from './brief/brief'
+import {
+  approvalsResetWords,
+  draftFromCampaign,
+  lockForSave,
+  saveWords,
+  savable,
+  toCampaign,
+  unsavedProducts,
+  type BriefDraft,
+  type SaveKind
+} from './brief/brief'
 import { BriefForm } from './brief/BriefForm'
 import { BRIEF_SPLIT, BRIEF_SPLIT_EARLY, BRIEF_WIDTH_EARLY_KEY, BRIEF_WIDTH_KEY } from './brief/briefWidth'
 import { CampaignFile } from './file/CampaignFile'
@@ -46,7 +56,10 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
   const conflictNow = useRef(false)
   conflictNow.current = save.kind === 'conflict'
   // What the server last said was wrong, with the form's keys of the products it was sent (a product is addressed by position).
-  const [server, setServer] = useState<{ issues: InputProblem[]; keys: string[] }>(() => ({ issues: view.briefIssues, keys: draft.products.map((p) => p.key) }))
+  const [server, setServer] = useState<{ issues: InputProblem[]; keys: string[] }>(() => ({
+    issues: view.briefIssues,
+    keys: draft.products.map((p) => p.key)
+  }))
   // Fields edited since the server last answered: what it said about them is out of date until it answers again.
   const [cleared, setCleared] = useState<ReadonlySet<string>>(new Set())
   const clearedNow = useRef(cleared)
@@ -63,7 +76,13 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
   const placed = useMemo(() => problemsByField(server.issues, server.keys), [server])
   const waitingForName = unsavedProducts(draft).length > 0
   // What the server said about the products as a list is out of date while one of them still waits for its name.
-  const problems = useMemo(() => Object.fromEntries(Object.entries(placed).filter(([key]) => !cleared.has(key) && !(waitingForName && key === 'products'))), [placed, cleared, waitingForName])
+  const problems = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(placed).filter(([key]) => !cleared.has(key) && !(waitingForName && key === 'products'))
+      ),
+    [placed, cleared, waitingForName]
+  )
 
   // Saves what is on the screen, and every edit made while it is away. Resolves true when the studio holds it all, false when it does
   // not (the form then says why: a problem beside its field, or a line at the top). A call while a save is on its way joins that save.
@@ -88,7 +107,10 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
         const checked = clearedNow.current
         const answered = () => setCleared((s) => new Set([...s].filter((k) => !checked.has(k))))
         try {
-          const next = await updateCampaign(base.current.id, { baseRevision: base.current.revision, campaign: toCampaign(base.current, sent) })
+          const next = await updateCampaign(base.current.id, {
+            baseRevision: base.current.revision,
+            campaign: toCampaign(base.current, sent)
+          })
           base.current = next.campaign
           // The studio holds another mode than the one sent, and the person has not changed the mode since: the screen takes the studio's.
           // The version is left alone, so this starts no save of its own.
@@ -133,7 +155,11 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
 
   // Before the creatives pane starts a production, which reads the brief the studio holds: the pending edit is saved first.
   settle.current = async () => {
-    const todo = settleAction({ edited: version.current !== saved.current, saving: inflight.current !== null, conflict: conflictNow.current })
+    const todo = settleAction({
+      edited: version.current !== saved.current,
+      saving: inflight.current !== null,
+      conflict: conflictNow.current
+    })
     if (todo === 'none') return true
     if (todo === 'refuse') return false
     return todo === 'wait' && inflight.current ? inflight.current : flush()
@@ -154,7 +180,7 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
     () => () => {
       if (waiting.current) void flushNow.current()
     },
-    [],
+    []
   )
 
   const change = (next: BriefDraft) => {
@@ -171,12 +197,15 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
       const cells = matrix.cells.filter((c) => c.productId === productId && c.exists)
       return { creatives: cells.length, approvals: cells.filter((c) => c.approved).length }
     },
-    [matrix],
+    [matrix]
   )
 
   const unsaved = unsavedProducts(draft).length
   const focusKey = params.get('focus')
-  const focus = useMemo(() => (focusKey ? { key: focusKey, lang: params.get('lang') ?? undefined } : undefined), [focusKey, params])
+  const focus = useMemo(
+    () => (focusKey ? { key: focusKey, lang: params.get('lang') ?? undefined } : undefined),
+    [focusKey, params]
+  )
   const focusDone = useCallback(
     () =>
       setParams(
@@ -186,9 +215,9 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
           n.delete('lang')
           return n
         },
-        { replace: true },
+        { replace: true }
       ),
-    [setParams],
+    [setParams]
   )
 
   return (
@@ -197,7 +226,13 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
         level={1}
         title="Creative brief"
         status={
-          <span className={'cp-save cp-save-' + (unsaved > 0 && (save.kind === 'saved' || save.kind === 'dirty') ? 'pending' : save.kind)} role="status">
+          <span
+            className={
+              'cp-save cp-save-' +
+              (unsaved > 0 && (save.kind === 'saved' || save.kind === 'dirty') ? 'pending' : save.kind)
+            }
+            role="status"
+          >
             {saveWords(save.kind, unsaved)}
           </span>
         }
@@ -223,7 +258,15 @@ function BriefColumn({ settle }: { settle: SettleRef }) {
         </p>
       ) : null}
       {catalog.error ? (
-        <EmptyState eyebrow="Not available" title="The form could not be loaded" action={<Button variant="primary" onClick={catalog.reload}>Try again</Button>}>
+        <EmptyState
+          eyebrow="Not available"
+          title="The form could not be loaded"
+          action={
+            <Button variant="primary" onClick={catalog.reload}>
+              Try again
+            </Button>
+          }
+        >
           {errorText(catalog.error)}
         </EmptyState>
       ) : catalog.loading ? (
@@ -261,7 +304,10 @@ type Side = 'creatives' | 'file'
 
 function Workspace() {
   const { view, matrix: plain, reviewOf } = useCampaignFrame()
-  const matrix = useMemo(() => (plain ? { ...plain, cells: annotateCells(plain.cells, reviewOf) } : undefined), [plain, reviewOf])
+  const matrix = useMemo(
+    () => (plain ? { ...plain, cells: annotateCells(plain.cells, reviewOf) } : undefined),
+    [plain, reviewOf]
+  )
   const catalog = useCatalog()
   const [tab, setTab] = useState<Side>('creatives')
   // The band's "Create the N creatives", pressed on a page that has no pane, arrives here with a request to start: the pane takes it, so it is shown.
@@ -276,7 +322,10 @@ function Workspace() {
   useBeforeCreate(() => settle.current?.() ?? Promise.resolve(true))
   const brand = catalog.brands.find((b) => b.id === view.campaign.brandId)
   // While no creative exists the brief is the screen: it opens wider (a width the person dragged is kept, each layout under its own key).
-  const split = useSplitter({ ...(view.counts.documents > 0 ? BRIEF_SPLIT : BRIEF_SPLIT_EARLY), storageKey: view.counts.documents > 0 ? BRIEF_WIDTH_KEY : BRIEF_WIDTH_EARLY_KEY })
+  const split = useSplitter({
+    ...(view.counts.documents > 0 ? BRIEF_SPLIT : BRIEF_SPLIT_EARLY),
+    storageKey: view.counts.documents > 0 ? BRIEF_WIDTH_KEY : BRIEF_WIDTH_EARLY_KEY
+  })
   return (
     <div className="cp" style={{ '--brief-w': split.width + 'px' } as CSSProperties}>
       <BriefColumn key={view.campaign.id} settle={settle} />
@@ -293,11 +342,20 @@ function Workspace() {
           onChange={setTab}
           options={[
             { value: 'creatives', label: 'Creatives', count: view.counts.documents },
-            { value: 'file', label: 'Campaign file' },
+            { value: 'file', label: 'Campaign file' }
           ]}
         />
         <div className="cp-side-body">
-          {tab === 'creatives' ? <CreativesPane view={view} matrix={matrix} loading={matrix === undefined} onBeforeCreate={() => settle.current?.() ?? Promise.resolve(true)} /> : <CampaignFile view={view} brand={brand} />}
+          {tab === 'creatives' ? (
+            <CreativesPane
+              view={view}
+              matrix={matrix}
+              loading={matrix === undefined}
+              onBeforeCreate={() => settle.current?.() ?? Promise.resolve(true)}
+            />
+          ) : (
+            <CampaignFile view={view} brand={brand} />
+          )}
         </div>
       </section>
     </div>

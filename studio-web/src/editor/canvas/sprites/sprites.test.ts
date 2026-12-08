@@ -29,13 +29,22 @@ function setup() {
       new Promise((resolve, reject) => {
         calls.push({ body, signal, resolve, reject })
         signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })))
-      }),
+      })
   })
   const respond = (c: Call) =>
     c.resolve({
       image: new Blob(['x']),
-      metrics: { id: c.body.layer.id, bounds: { x: c.body.layer.x, y: c.body.layer.y, width: c.body.layer.width, height: c.body.layer.height }, sprite: { x: c.body.layer.x - 1, y: c.body.layer.y - 1, width: c.body.layer.width + 2, height: c.body.layer.height + 2 } },
-      renderMs: 5,
+      metrics: {
+        id: c.body.layer.id,
+        bounds: { x: c.body.layer.x, y: c.body.layer.y, width: c.body.layer.width, height: c.body.layer.height },
+        sprite: {
+          x: c.body.layer.x - 1,
+          y: c.body.layer.y - 1,
+          width: c.body.layer.width + 2,
+          height: c.body.layer.height + 2
+        }
+      },
+      renderMs: 5
     })
   return { store, calls, revoked, respond, tick: (ms: number) => (clock += ms) }
 }
@@ -191,7 +200,23 @@ describe('SpriteStore', () => {
 
   it('never asks the server about a group', () => {
     const { store, calls } = setup()
-    store.want({ type: 'group', id: 'g', name: 'g', x: 0, y: 0, width: 10, height: 10, rotation: 0, opacity: 1, visible: true, locked: false, overrides: [] }, ctx)
+    store.want(
+      {
+        type: 'group',
+        id: 'g',
+        name: 'g',
+        x: 0,
+        y: 0,
+        width: 10,
+        height: 10,
+        rotation: 0,
+        opacity: 1,
+        visible: true,
+        locked: false,
+        overrides: []
+      },
+      ctx
+    )
     expect(calls.length).toBe(0)
   })
 
@@ -228,9 +253,10 @@ describe('SpriteStore', () => {
       cacheSize: 2,
       makeUrl: () => 'blob:' + ++n,
       revokeUrl: (u) => revoked.push(u),
-      fetcher: (_c, body, signal) => new Promise((resolve, reject) => {
-        calls.push({ body, signal, resolve, reject })
-      }),
+      fetcher: (_c, body, signal) =>
+        new Promise((resolve, reject) => {
+          calls.push({ body, signal, resolve, reject })
+        })
     })
     const done = async (i: number) => {
       const l = calls[i]!.body.layer

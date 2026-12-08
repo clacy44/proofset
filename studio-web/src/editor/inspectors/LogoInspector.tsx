@@ -11,7 +11,7 @@ const WORDS: Record<LogoVariant, string> = {
   secondary: 'Secondary logo',
   mark: 'Logo mark only',
   light: 'For dark backgrounds',
-  dark: 'For light backgrounds',
+  dark: 'For light backgrounds'
 }
 const ORDER: LogoVariant[] = ['primary', 'secondary', 'mark', 'light', 'dark']
 
@@ -28,7 +28,13 @@ export function LogoInspector({ layer, commit }: InspectorProps<LogoLayer>) {
   return (
     <Section title="Logo">
       <Row label="Version">
-        <SelectInput label="Logo version" value={layer.variant} options={options} onChange={(variant) => set({ variant })} selectRef={version} />
+        <SelectInput
+          label="Logo version"
+          value={layer.variant}
+          options={options}
+          onChange={(variant) => set({ variant })}
+          selectRef={version}
+        />
       </Row>
       <ReachLine layer={layer} focusTo={version} />
       <Row label="Alignment">
@@ -39,7 +45,7 @@ export function LogoInspector({ layer, commit }: InspectorProps<LogoLayer>) {
           options={[
             { value: 'left', label: 'Left' },
             { value: 'center', label: 'Centre' },
-            { value: 'right', label: 'Right' },
+            { value: 'right', label: 'Right' }
           ]}
         />
       </Row>

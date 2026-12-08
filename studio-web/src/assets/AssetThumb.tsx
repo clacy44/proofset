@@ -15,7 +15,12 @@ export interface AssetThumbProps {
 export function AssetThumb({ asset, fit = 'cover', className, decorative }: AssetThumbProps) {
   return (
     <span className={cx('athumb', asset.file.hasAlpha && 'athumb-alpha', className)}>
-      <img src={urls.assetThumbnail(asset.id)} alt={decorative ? '' : asset.name} loading="lazy" style={{ objectFit: asset.file.hasAlpha ? 'contain' : fit }} />
+      <img
+        src={urls.assetThumbnail(asset.id)}
+        alt={decorative ? '' : asset.name}
+        loading="lazy"
+        style={{ objectFit: asset.file.hasAlpha ? 'contain' : fit }}
+      />
     </span>
   )
 }

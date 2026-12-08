@@ -20,7 +20,7 @@ export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'draft', label: 'Draft' },
   { value: 'review', label: 'In review' },
   { value: 'approved', label: 'Approved' },
-  { value: 'archived', label: 'Archived' },
+  { value: 'archived', label: 'Archived' }
 ]
 
 /** Which filter a campaign answers to. A campaign with a valid brief and no creatives yet is still a draft of work. */
@@ -78,7 +78,14 @@ export function statusFor(c: CampaignSummary): StatusKind {
 
 // ---------------------------------------------------------------- identifiers
 
-const DEVICE_NAMES = new Set(['con', 'prn', 'aux', 'nul', ...Array.from({ length: 9 }, (_, i) => 'com' + (i + 1)), ...Array.from({ length: 9 }, (_, i) => 'lpt' + (i + 1))])
+const DEVICE_NAMES = new Set([
+  'con',
+  'prn',
+  'aux',
+  'nul',
+  ...Array.from({ length: 9 }, (_, i) => 'com' + (i + 1)),
+  ...Array.from({ length: 9 }, (_, i) => 'lpt' + (i + 1))
+])
 export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const ID_MAX = 64
 
@@ -95,7 +102,8 @@ export function slugify(text: string): string {
   return s
 }
 
-export const isValidId = (id: string): boolean => id.length > 0 && id.length <= ID_MAX && ID_PATTERN.test(id) && !DEVICE_NAMES.has(id)
+export const isValidId = (id: string): boolean =>
+  id.length > 0 && id.length <= ID_MAX && ID_PATTERN.test(id) && !DEVICE_NAMES.has(id)
 
 /** A campaign identifier from a brand and a name ("migasol-golden-mornings"), made unique among `taken`. */
 export function campaignIdFor(brandId: string, name: string, taken: ReadonlySet<string>): string {
@@ -134,14 +142,24 @@ export function copyName(name: string, taken: readonly string[] = []): string {
 // ---------------------------------------------------------------- the cover of a campaign card
 
 /** The formats a campaign card's cover prefers, tall to wide, so the three previews differ. */
-export const COVER_FORMATS = ['story', 'social-square', 'skyscraper', 'social-portrait', 'wide-skyscraper', 'half-page', 'social-landscape']
+export const COVER_FORMATS = [
+  'story',
+  'social-square',
+  'skyscraper',
+  'social-portrait',
+  'wide-skyscraper',
+  'half-page',
+  'social-landscape'
+]
 
 /** Up to `max` existing creatives of the first product, in the first locale, in the preferred formats. */
 export function pickCoverCells(matrix: Matrix | undefined, max = 3): MatrixCell[] {
   if (!matrix) return []
   const first = matrix.products[0]?.id
   const locale = matrix.locales[0]
-  const mine = matrix.cells.filter((c) => c.exists && (first === undefined || c.productId === first) && (locale === undefined || c.locale === locale))
+  const mine = matrix.cells.filter(
+    (c) => c.exists && (first === undefined || c.productId === first) && (locale === undefined || c.locale === locale)
+  )
   const picked: MatrixCell[] = []
   for (const id of COVER_FORMATS) {
     const hit = mine.find((c) => c.formatId === id)

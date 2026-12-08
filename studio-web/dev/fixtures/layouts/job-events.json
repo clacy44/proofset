@@ -497,9 +497,7 @@
           "attempt": 1,
           "final": false,
           "stage": "rules",
-          "problems": [
-            "square: panel 2 crosses the text area; it must cover all of it or none."
-          ]
+          "problems": ["square: panel 2 crosses the text area; it must cover all of it or none."]
         }
       },
       {
@@ -513,9 +511,7 @@
           "attempt": 1,
           "final": false,
           "stage": "rules",
-          "problems": [
-            "tall: the picture is smaller than 2 by 2 cells on the artboard."
-          ]
+          "problems": ["tall: the picture is smaller than 2 by 2 cells on the artboard."]
         }
       },
       {
@@ -624,9 +620,7 @@
           "attempt": 2,
           "final": true,
           "stage": "rules",
-          "problems": [
-            "square: panel 2 crosses the text area; it must cover all of it or none."
-          ]
+          "problems": ["square: panel 2 crosses the text area; it must cover all of it or none."]
         }
       },
       {

@@ -12,7 +12,7 @@ export const LAID_OUT_AGAIN = {
   /** The one line under the link: what it does, and what it keeps. It is short on purpose, to fit one line of the panel. */
   explain: 'Fits this size to the design again. Edits are kept.',
   /** The whole sentence, the link's title (hover and screen readers), so the brief and the brand kit are still said. */
-  full: 'Fits this size to the design again, with the latest brief and brand kit. Your own changes are kept.',
+  full: 'Fits this size to the design again, with the latest brief and brand kit. Your own changes are kept.'
 } as const
 
 /** The sentence for the answer: `unchanged` is true when the layers and the artboard are the same before and after. */

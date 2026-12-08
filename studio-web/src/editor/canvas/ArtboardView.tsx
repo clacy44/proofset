@@ -17,7 +17,10 @@ export function ArtboardView({ vp, backdropScale }: { vp: Viewport; backdropScal
   const { ref } = useEditorEnv()
   const doc = useSessionState((s) => s.doc)
   const eff = useMemo(() => effectiveStates(doc), [doc])
-  const drawn = useMemo(() => doc.layers.filter((l) => l.type !== 'group' && eff.get(l.id)?.visible).map((l) => l.id), [doc.layers, eff])
+  const drawn = useMemo(
+    () => doc.layers.filter((l) => l.type !== 'group' && eff.get(l.id)?.visible).map((l) => l.id),
+    [doc.layers, eff]
+  )
   const settled = useSpritesSettled(drawn)
   const [latched, setLatched] = useState(false)
   useEffect(() => {
@@ -33,13 +36,24 @@ export function ArtboardView({ vp, backdropScale }: { vp: Viewport; backdropScal
     <div
       className="ed-artboard"
       data-ready={ready || undefined}
-      style={{ width: art.width, height: art.height, transform: 'translate(' + vp.panX + 'px, ' + vp.panY + 'px) scale(' + vp.zoom + ')' }}
+      style={{
+        width: art.width,
+        height: art.height,
+        transform: 'translate(' + vp.panX + 'px, ' + vp.panY + 'px) scale(' + vp.zoom + ')'
+      }}
     >
       {ready ? null : <img className="ed-backdrop" src={urls.renderPng(ref, backdropScale)} alt="" draggable={false} />}
       {doc.layers.map((l) =>
         l.type === 'group' ? null : (
-          <LayerView key={l.id} layer={l} visible={eff.get(l.id)?.visible ?? true} locked={eff.get(l.id)?.locked ?? false} opacity={eff.get(l.id)?.opacity ?? 1} ready={ready} />
-        ),
+          <LayerView
+            key={l.id}
+            layer={l}
+            visible={eff.get(l.id)?.visible ?? true}
+            locked={eff.get(l.id)?.locked ?? false}
+            opacity={eff.get(l.id)?.opacity ?? 1}
+            ready={ready}
+          />
+        )
       )}
     </div>
   )

@@ -18,7 +18,7 @@ export const INSPECTORS: Partial<Record<LayerType, ComponentType<InspectorProps<
   badge: BadgeInspector as unknown as ComponentType<InspectorProps<never>>,
   logo: LogoInspector as unknown as ComponentType<InspectorProps<never>>,
   shape: ShapeInspector as unknown as ComponentType<InspectorProps<never>>,
-  image: ImageInspector as unknown as ComponentType<InspectorProps<never>>,
+  image: ImageInspector as unknown as ComponentType<InspectorProps<never>>
 }
 
 export function inspectorFor(layer: Layer): ComponentType<InspectorProps<never>> | undefined {

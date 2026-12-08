@@ -32,7 +32,8 @@ export type TextTransform = 'none' | 'uppercase'
 export type CtaIcon = 'none' | 'arrow' | 'chevron'
 export type BadgeShape = 'circle' | 'burst' | 'pill' | 'ribbon'
 export type LogoVariant = 'primary' | 'secondary' | 'mark' | 'light' | 'dark'
-export type LinkField = 'eyebrow' | 'headline' | 'subheadline' | 'cta' | 'legal' | 'badge' | 'hero' | 'logo' | 'backdrop' | 'product'
+export type LinkField =
+  'eyebrow' | 'headline' | 'subheadline' | 'cta' | 'legal' | 'badge' | 'hero' | 'logo' | 'backdrop' | 'product'
 
 export interface FontRef {
   /** A family in the font registry, or "brand:display" / "brand:text". */
@@ -563,16 +564,7 @@ export interface BrandKitMeta {
 }
 
 export type AssetKind =
-  | 'packshot'
-  | 'cutout'
-  | 'hero'
-  | 'lifestyle'
-  | 'background'
-  | 'logo'
-  | 'icon'
-  | 'decor'
-  | 'reference'
-  | 'export'
+  'packshot' | 'cutout' | 'hero' | 'lifestyle' | 'background' | 'logo' | 'icon' | 'decor' | 'reference' | 'export'
 export type AssetStatus = 'active' | 'candidate' | 'rejected'
 export type AssetOrigin = 'uploaded' | 'generated' | 'edited' | 'derived' | 'seeded' | 'exported'
 
@@ -671,7 +663,7 @@ export const JOB_EVENT_TYPES = [
   'legalFlag',
   'finished',
   'failed',
-  'cancelled',
+  'cancelled'
 ] as const
 export type JobEventType = (typeof JOB_EVENT_TYPES)[number]
 

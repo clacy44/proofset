@@ -15,7 +15,9 @@ export interface MenuItemShape {
  * `rules` are the places in `all` that a separator is drawn before: the first destructive item (when something comes
  * before it) and every item that asks for one with `separatorBefore`, but never the first item, and never two for one place.
  */
-export function arrangeItems<T extends MenuItemShape>(items: readonly T[]): { main: T[]; danger: T[]; all: T[]; rules: ReadonlySet<number> } {
+export function arrangeItems<T extends MenuItemShape>(
+  items: readonly T[]
+): { main: T[]; danger: T[]; all: T[]; rules: ReadonlySet<number> } {
   const main = items.filter((i) => i.tone !== 'danger')
   const danger = items.filter((i) => i.tone === 'danger')
   const all = [...main, ...danger]
@@ -80,7 +82,14 @@ const LEAST_HEIGHT = 96
  * below, and kept inside the window. When it fits on neither side it takes the side with more room and gets a
  * maxHeight, so it is never taller than the window: its own list then scrolls, and every item can be reached.
  */
-export function placeMenu(button: Box, menu: Pick<Box, 'width' | 'height'>, view: Pick<Box, 'width' | 'height'>, align: 'start' | 'end', gap = 6, margin = 8): { left: number; top: number; maxHeight?: number } {
+export function placeMenu(
+  button: Box,
+  menu: Pick<Box, 'width' | 'height'>,
+  view: Pick<Box, 'width' | 'height'>,
+  align: 'start' | 'end',
+  gap = 6,
+  margin = 8
+): { left: number; top: number; maxHeight?: number } {
   const wanted = align === 'end' ? button.left + button.width - menu.width : button.left
   const left = Math.max(margin, Math.min(wanted, view.width - menu.width - margin))
   const below = button.top + button.height + gap

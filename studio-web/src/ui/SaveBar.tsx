@@ -25,7 +25,6 @@ export interface SaveBarProps {
 /** How long the bar takes to leave: the same as it takes to arrive (--t-bar). */
 const LEAVE_MS = 160
 
-
 /**
  * A bar pinned to the bottom of the scroll container, there only while there are unsaved changes: what it says, then
  * Discard and Save. Put it last in the scroll container (or in the page's own wrapper): it sticks to the bottom edge
@@ -37,7 +36,17 @@ const LEAVE_MS = 160
  * moves to the last place the person was outside the bar (the field they were in), or to the bar's container if that is
  * gone, so it is never dropped to the top of the page.
  */
-export function SaveBar({ dirty, onSave, onDiscard, saving, message = 'Unsaved changes', saveLabel = 'Save', discardLabel = 'Discard', saveDisabled, className }: SaveBarProps) {
+export function SaveBar({
+  dirty,
+  onSave,
+  onDiscard,
+  saving,
+  message = 'Unsaved changes',
+  saveLabel = 'Save',
+  discardLabel = 'Discard',
+  saveDisabled,
+  className
+}: SaveBarProps) {
   const [present, setPresent] = useState(dirty)
   const bar = useRef<HTMLDivElement>(null)
   const outside = useRef<HTMLElement | null>(null)
@@ -127,7 +136,13 @@ export function SaveBar({ dirty, onSave, onDiscard, saving, message = 'Unsaved c
         {dirty ? message : ''}
       </div>
       {present ? (
-        <div ref={bar} className={cx('sbar', !dirty && 'is-leaving', className)} role="group" aria-label={message} aria-busy={saving || undefined}>
+        <div
+          ref={bar}
+          className={cx('sbar', !dirty && 'is-leaving', className)}
+          role="group"
+          aria-label={message}
+          aria-busy={saving || undefined}
+        >
           <div className="sbar-in">
             <p className="sbar-msg">
               <span className="sbar-dot" aria-hidden="true" />

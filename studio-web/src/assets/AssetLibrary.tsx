@@ -4,13 +4,37 @@ import { isApiError } from '../api/http'
 import type { Asset, AssetSort, AssetStatus, BrandView, Campaign, Dependent } from '../api/types'
 import { errorText } from '../shared/errors'
 import { formatBytes } from '../shared/text'
-import { Button, ConfirmSheet, cx, EmptyState, FilterPill, Icon, MenuButton, PageHeader, Panel, SegmentedControl, Spinner, useToast } from '../ui'
+import {
+  Button,
+  ConfirmSheet,
+  cx,
+  EmptyState,
+  FilterPill,
+  Icon,
+  MenuButton,
+  PageHeader,
+  Panel,
+  SegmentedControl,
+  Spinner,
+  useToast
+} from '../ui'
 import { useLoad } from '../shared/useLoad'
 import { AssetDetail } from './AssetDetail'
 import { AssetThumb } from './AssetThumb'
 import { BulkPanel } from './BulkPanel'
 import { isStandIn, KIND_LABELS } from './kinds'
-import { filterAssets, followingAsset, kindCounts, nameList, NO_ASSET_FILTER, partitionRemoval, pruneSelection, tagCounts, usedInSummary, type LibraryFilter } from './library'
+import {
+  filterAssets,
+  followingAsset,
+  kindCounts,
+  nameList,
+  NO_ASSET_FILTER,
+  partitionRemoval,
+  pruneSelection,
+  tagCounts,
+  usedInSummary,
+  type LibraryFilter
+} from './library'
 import { UploadBar } from './UploadBar'
 import { forgetAsset, loadAllAssets } from './useAssets'
 import './assets.css'
@@ -27,7 +51,7 @@ export interface AssetLibraryProps {
 const STATUS_OPTIONS: { value: AssetStatus; label: string }[] = [
   { value: 'active', label: 'Library' },
   { value: 'candidate', label: 'Candidates' },
-  { value: 'rejected', label: 'Rejected' },
+  { value: 'rejected', label: 'Rejected' }
 ]
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -66,7 +90,10 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
   const arrivals = useRef<string[]>([])
 
   const brand = brands.find((b) => b.id === brandId)
-  const list = useLoad((signal) => loadAllAssets({ brandId, status, q: query || undefined, sort }, signal), [brandId, status, query, sort])
+  const list = useLoad(
+    (signal) => loadAllAssets({ brandId, status, q: query || undefined, sort }, signal),
+    [brandId, status, query, sort]
+  )
   const items = useMemo(() => list.data ?? [], [list.data])
   const shown = useMemo(() => filterAssets(items, filter), [items, filter])
   const kinds = useMemo(() => kindCounts(items), [items])
@@ -97,7 +124,8 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
       const target =
         first && !first.disabled
           ? first
-          : (pane.current?.querySelector<HTMLElement>('.ad-name h2') ?? document.querySelector<HTMLElement>('.al-body .al-thumb, .al-body .al-rowbtn, .al-body button'))
+          : (pane.current?.querySelector<HTMLElement>('.ad-name h2') ??
+            document.querySelector<HTMLElement>('.al-body .al-thumb, .al-body .al-rowbtn, .al-body button'))
       target?.focus()
     })
   }, [selectionKey])
@@ -137,7 +165,11 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
   }
 
   const arrived = (a: Asset) => {
-    toast.show({ tone: 'success', message: a.name + ' added: ' + a.file.width + ' \u00d7 ' + a.file.height + ' px, ' + formatBytes(a.file.bytes) + '.' })
+    toast.show({
+      tone: 'success',
+      message:
+        a.name + ' added: ' + a.file.width + ' \u00d7 ' + a.file.height + ' px, ' + formatBytes(a.file.bytes) + '.'
+    })
     arrivals.current = [...arrivals.current, a.id]
     if (status !== 'active') setStatus('active')
     setFilter(NO_ASSET_FILTER)
@@ -152,14 +184,20 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
       return
     }
     setRemoval({ assets, usage: undefined })
-    void Promise.all(assets.map((a) => getAssetUsage(a.id).then((d) => [a.id, d] as const).catch(() => [a.id, undefined] as const))).then((pairs) =>
-      setRemoval((r) => (r && r.assets === assets ? { assets, usage: new Map(pairs) } : r)),
-    )
+    void Promise.all(
+      assets.map((a) =>
+        getAssetUsage(a.id)
+          .then((d) => [a.id, d] as const)
+          .catch(() => [a.id, undefined] as const)
+      )
+    ).then((pairs) => setRemoval((r) => (r && r.assets === assets ? { assets, usage: new Map(pairs) } : r)))
   }
 
   const inUse = (a: Asset): Dependent[] => removal?.usage?.get(a.id) ?? []
   // A picture whose usage could not be read is neither free nor in use: it is never deleted, and the sheet says so.
-  const { deletable, staying, unknown } = removal?.usage ? partitionRemoval(removal.assets, removal.usage) : { deletable: [], staying: [], unknown: [] }
+  const { deletable, staying, unknown } = removal?.usage
+    ? partitionRemoval(removal.assets, removal.usage)
+    : { deletable: [], staying: [], unknown: [] }
   const kept = staying.length + unknown.length
 
   const confirmDelete = async () => {
@@ -173,7 +211,10 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
         forgetAsset(a.id)
         goneIds.push(a.id)
       } catch (e) {
-        if (isApiError(e) && e.code === 'asset_in_use') stuck.push(a.name + ' is in use (' + usedInSummary(e.details?.dependents ?? []).toLowerCase() + ') and stays.')
+        if (isApiError(e) && e.code === 'asset_in_use')
+          stuck.push(
+            a.name + ' is in use (' + usedInSummary(e.details?.dependents ?? []).toLowerCase() + ') and stays.'
+          )
         else toast.show({ tone: 'error', message: a.name + ': ' + errorText(e) })
       }
     }
@@ -202,8 +243,18 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
           : total + (total === 1 ? ' asset' : ' assets')
 
   const names = (list: Asset[]) => nameList(list.map((a) => a.name))
-  const stayingSentence = staying.length > 0 ? names(staying) + (staying.length === 1 ? ' is' : ' are') + ' in use and ' + (staying.length === 1 ? 'stays' : 'stay') + '.' : ''
-  const unknownSentence = unknown.length > 0 ? names(unknown) + ' could not be checked and ' + (unknown.length === 1 ? 'stays' : 'stay') + '.' : ''
+  const stayingSentence =
+    staying.length > 0
+      ? names(staying) +
+        (staying.length === 1 ? ' is' : ' are') +
+        ' in use and ' +
+        (staying.length === 1 ? 'stays' : 'stay') +
+        '.'
+      : ''
+  const unknownSentence =
+    unknown.length > 0
+      ? names(unknown) + ' could not be checked and ' + (unknown.length === 1 ? 'stays' : 'stay') + '.'
+      : ''
   const sheetTitle = !removal
     ? ''
     : removal.assets.length === 1
@@ -229,7 +280,11 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
                   label={brandName + ', switch brand kit'}
                   trigger="button"
                   className="al-brand"
-                  items={brands.map((b) => ({ label: b.brand.name, checked: b.id === brandId, onSelect: () => onBrand(b.id) }))}
+                  items={brands.map((b) => ({
+                    label: b.brand.name,
+                    checked: b.id === brandId,
+                    onSelect: () => onBrand(b.id)
+                  }))}
                 >
                   {brandName}
                 </MenuButton>
@@ -244,7 +299,7 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
               value={view}
               options={[
                 { value: 'grid', label: 'Grid' },
-                { value: 'list', label: 'List' },
+                { value: 'list', label: 'List' }
               ]}
               onChange={setView}
             />
@@ -257,7 +312,14 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
           <div className="al-bar">
             <label className="al-search">
               <Icon name="search" />
-              <input type="search" placeholder="Search" aria-label="Search assets" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input
+                type="search"
+                placeholder="Search"
+                aria-label="Search assets"
+                autoComplete="off"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
             </label>
             <span className="al-sp" />
             <SegmentedControl size="sm" label="Show" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
@@ -271,11 +333,20 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
           </div>
           {total > 0 ? (
             <div className="al-pills" role="group" aria-label="Filter by type">
-              <FilterPill pressed={filter.kind === 'all'} count={total} onChange={() => setFilter({ ...filter, kind: 'all' })}>
+              <FilterPill
+                pressed={filter.kind === 'all'}
+                count={total}
+                onChange={() => setFilter({ ...filter, kind: 'all' })}
+              >
                 All
               </FilterPill>
               {kinds.map(({ kind, count }) => (
-                <FilterPill key={kind} pressed={filter.kind === kind} count={count} onChange={(p) => setFilter({ ...filter, kind: p ? kind : 'all' })}>
+                <FilterPill
+                  key={kind}
+                  pressed={filter.kind === kind}
+                  count={count}
+                  onChange={(p) => setFilter({ ...filter, kind: p ? kind : 'all' })}
+                >
                   {KIND_LABELS[kind]}
                 </FilterPill>
               ))}
@@ -285,7 +356,13 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
             <div className="al-tags" role="group" aria-label="Filter by tag">
               <span className="al-tags-l">Tags</span>
               {tags.slice(0, 14).map(({ tag, count }) => (
-                <button key={tag} type="button" className="al-tag" aria-pressed={filter.tag === tag} onClick={() => setFilter({ ...filter, tag: filter.tag === tag ? '' : tag })}>
+                <button
+                  key={tag}
+                  type="button"
+                  className="al-tag"
+                  aria-pressed={filter.tag === tag}
+                  onClick={() => setFilter({ ...filter, tag: filter.tag === tag ? '' : tag })}
+                >
                   #{tag} <i>{count}</i>
                 </button>
               ))}
@@ -299,7 +376,15 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
               <Spinner size={22} label="Loading the library" />
             </div>
           ) : list.error && !list.data ? (
-            <EmptyState eyebrow="Not available" title="The library could not be loaded" action={<Button variant="primary" onClick={list.reload}>Try again</Button>}>
+            <EmptyState
+              eyebrow="Not available"
+              title="The library could not be loaded"
+              action={
+                <Button variant="primary" onClick={list.reload}>
+                  Try again
+                </Button>
+              }
+            >
               {errorText(list.error)}
             </EmptyState>
           ) : shown.length === 0 ? (
@@ -333,12 +418,32 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
           ) : view === 'grid' ? (
             <div className="al-grid">
               {shown.map((a) => (
-                <div key={a.id} className={cx('al-tile', selected.includes(a.id) && 'on', selected.length > 0 && 'multi')}>
-                  <button type="button" className="al-thumb" aria-label={'Select ' + a.name} aria-pressed={selected.includes(a.id)} onClick={(e) => choose(a, e)}>
+                <div
+                  key={a.id}
+                  className={cx('al-tile', selected.includes(a.id) && 'on', selected.length > 0 && 'multi')}
+                >
+                  <button
+                    type="button"
+                    className="al-thumb"
+                    aria-label={'Select ' + a.name}
+                    aria-pressed={selected.includes(a.id)}
+                    onClick={(e) => choose(a, e)}
+                  >
                     <AssetThumb asset={a} decorative fit="cover" />
-                    {isStandIn(a) ? <em className="al-flag al-flag-standin">Stand-in</em> : a.provenance.origin === 'generated' ? <em className="al-flag">Generated</em> : null}
+                    {isStandIn(a) ? (
+                      <em className="al-flag al-flag-standin">Stand-in</em>
+                    ) : a.provenance.origin === 'generated' ? (
+                      <em className="al-flag">Generated</em>
+                    ) : null}
                   </button>
-                  <button type="button" className="al-check" role="checkbox" aria-checked={selected.includes(a.id)} aria-label={'Mark ' + a.name} onClick={(e) => (e.shiftKey || e.ctrlKey || e.metaKey ? choose(a, e) : toggle(a))}>
+                  <button
+                    type="button"
+                    className="al-check"
+                    role="checkbox"
+                    aria-checked={selected.includes(a.id)}
+                    aria-label={'Mark ' + a.name}
+                    onClick={(e) => (e.shiftKey || e.ctrlKey || e.metaKey ? choose(a, e) : toggle(a))}
+                  >
                     <Icon name="check" size={12} strokeWidth={2.4} />
                   </button>
                   {/* The name selects the picture as the thumbnail does; the thumbnail is the keyboard's stop, so the name is not a second one. */}
@@ -359,10 +464,22 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
               <div className="al-list" role="table" aria-label="Assets">
                 {shown.map((a) => (
                   <div key={a.id} className={cx('al-row', selected.includes(a.id) && 'on')} role="row">
-                    <button type="button" className="al-check al-check-row" role="checkbox" aria-checked={selected.includes(a.id)} aria-label={'Mark ' + a.name} onClick={() => toggle(a)}>
+                    <button
+                      type="button"
+                      className="al-check al-check-row"
+                      role="checkbox"
+                      aria-checked={selected.includes(a.id)}
+                      aria-label={'Mark ' + a.name}
+                      onClick={() => toggle(a)}
+                    >
                       <Icon name="check" size={12} strokeWidth={2.4} />
                     </button>
-                    <button type="button" className="al-rowbtn" onClick={(e) => choose(a, e)} aria-pressed={selected.includes(a.id)}>
+                    <button
+                      type="button"
+                      className="al-rowbtn"
+                      onClick={(e) => choose(a, e)}
+                      aria-pressed={selected.includes(a.id)}
+                    >
                       <AssetThumb asset={a} decorative />
                       <span>
                         <b>{a.name}</b>
@@ -393,7 +510,11 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
               onDelete={(a, dep) => askDelete([a], dep)}
               onSelectOther={(id) => {
                 if (byId.has(id)) setSelected([id])
-                else toast.show({ tone: 'info', message: 'That picture is not in this list. Clear the filters or open the other status.' })
+                else
+                  toast.show({
+                    tone: 'info',
+                    message: 'That picture is not in this list. Clear the filters or open the other status.'
+                  })
               }}
               onCampaignChanged={() => onCampaignChanged?.()}
             />
@@ -416,17 +537,32 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
       <ConfirmSheet
         open={removal !== null}
         title={sheetTitle}
-        safe={{ label: removal?.usage && deletable.length === 0 ? 'Close' : removal && removal.assets.length > 1 ? 'Keep them' : 'Keep it', onClick: () => setRemoval(null) }}
+        safe={{
+          label:
+            removal?.usage && deletable.length === 0
+              ? 'Close'
+              : removal && removal.assets.length > 1
+                ? 'Keep them'
+                : 'Keep it',
+          onClick: () => setRemoval(null)
+        }}
         danger={
           removal && (!removal.usage || deletable.length > 0)
-            ? { label: removal.assets.length > 1 && kept > 0 ? 'Delete ' + deletable.length : 'Delete', onClick: () => void confirmDelete(), busy: removing, disabled: !removal.usage }
+            ? {
+                label: removal.assets.length > 1 && kept > 0 ? 'Delete ' + deletable.length : 'Delete',
+                onClick: () => void confirmDelete(),
+                busy: removing,
+                disabled: !removal.usage
+              }
             : undefined
         }
         consequences={
           removal?.usage && removal.assets.length > 1 && kept > 0 && deletable.length > 0
             ? [
                 { label: 'Deleted for good', detail: String(deletable.length) },
-                unknown.length > 0 ? { label: 'Not deleted', detail: String(kept) } : { label: 'In use, so they stay', detail: String(staying.length) },
+                unknown.length > 0
+                  ? { label: 'Not deleted', detail: String(kept) }
+                  : { label: 'In use, so they stay', detail: String(staying.length) }
               ]
             : undefined
         }
@@ -443,7 +579,11 @@ export function AssetLibrary({ brandId, brands, onBrand, campaign, onCampaignCha
             <p>{usedInSummary(inUse(removal.assets[0]!))}, so it stays.</p>
           )
         ) : deletable.length === 0 ? (
-          <p>{unknown.length === 0 ? 'All ' + removal.assets.length + ' are in use and stay.' : [stayingSentence, unknownSentence].filter(Boolean).join(' ')}</p>
+          <p>
+            {unknown.length === 0
+              ? 'All ' + removal.assets.length + ' are in use and stay.'
+              : [stayingSentence, unknownSentence].filter(Boolean).join(' ')}
+          </p>
         ) : kept === 0 ? (
           <p>This cannot be undone.</p>
         ) : (

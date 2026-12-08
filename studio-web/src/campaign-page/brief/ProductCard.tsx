@@ -37,7 +37,21 @@ export interface ProductCardProps {
 }
 
 /** One product of the brief: its picture, its name and description, and its optional reference photo. */
-export function ProductCard({ product, index, media, brandId, campaignId, needsName, saved, autoFocus, problems, onChange, onMedia, onRemove, onTouch }: ProductCardProps) {
+export function ProductCard({
+  product,
+  index,
+  media,
+  brandId,
+  campaignId,
+  needsName,
+  saved,
+  autoFocus,
+  problems,
+  onChange,
+  onMedia,
+  onRemove,
+  onTouch
+}: ProductCardProps) {
   const navigate = useNavigate()
   const [picking, setPicking] = useState<'hero' | 'reference' | null>(null)
   const [progress, setProgress] = useState<number>()
@@ -62,7 +76,11 @@ export function ProductCard({ product, index, media, brandId, campaignId, needsN
     setUploadError(undefined)
     setProgress(0)
     try {
-      const asset = await uploadWithProgress(f, { brandId, kind: 'packshot', campaignId, productId: saved ? product.id : undefined }, { onProgress: setProgress })
+      const asset = await uploadWithProgress(
+        f,
+        { brandId, kind: 'packshot', campaignId, productId: saved ? product.id : undefined },
+        { onProgress: setProgress }
+      )
       rememberAsset(asset)
       onMedia({ ...media, heroAssetId: asset.id })
     } catch (e) {
@@ -83,13 +101,35 @@ export function ProductCard({ product, index, media, brandId, campaignId, needsN
     label: 'Generate',
     icon: 'spark',
     onSelect: () => navigate(picturesPath(campaignId ?? '', product.id)),
-    ...(!campaignId ? { disabled: true, reason: 'Create the campaign first.' } : !saved ? { disabled: true, reason: needsName ? 'Name this product first.' : 'Not saved yet.' } : {}),
+    ...(!campaignId
+      ? { disabled: true, reason: 'Create the campaign first.' }
+      : !saved
+        ? { disabled: true, reason: needsName ? 'Name this product first.' : 'Not saved yet.' }
+        : {})
   }
   const items: MenuItem[] = [
-    { label: 'From library', icon: 'image', onSelect: () => setPicking('hero'), ...(noBrand ? { disabled: true, reason: 'Choose a brand kit first.' } : {}) },
-    { label: 'Upload', icon: 'upload', onSelect: () => file.current?.click(), ...(noBrand ? { disabled: true, reason: 'Choose a brand kit first.' } : {}) },
+    {
+      label: 'From library',
+      icon: 'image',
+      onSelect: () => setPicking('hero'),
+      ...(noBrand ? { disabled: true, reason: 'Choose a brand kit first.' } : {})
+    },
+    {
+      label: 'Upload',
+      icon: 'upload',
+      onSelect: () => file.current?.click(),
+      ...(noBrand ? { disabled: true, reason: 'Choose a brand kit first.' } : {})
+    },
     generate,
-    ...(media?.heroAssetId ? [{ label: 'Remove picture', tone: 'danger' as const, onSelect: () => onMedia({ ...media, heroAssetId: undefined }) }] : []),
+    ...(media?.heroAssetId
+      ? [
+          {
+            label: 'Remove picture',
+            tone: 'danger' as const,
+            onSelect: () => onMedia({ ...media, heroAssetId: undefined })
+          }
+        ]
+      : [])
   ]
 
   return (
@@ -123,7 +163,12 @@ export function ProductCard({ product, index, media, brandId, campaignId, needsN
             </button>
             {uploading ? <progress className="bf-up" max={1} value={progress} aria-label="Upload progress" /> : null}
           </div>
-          <MenuButton trigger="button" label={(media?.heroAssetId ? 'Change' : 'Add') + ' picture for ' + label} items={items} disabled={uploading}>
+          <MenuButton
+            trigger="button"
+            label={(media?.heroAssetId ? 'Change' : 'Add') + ' picture for ' + label}
+            items={items}
+            disabled={uploading}
+          >
             {media?.heroAssetId ? 'Change' : 'Add'}
           </MenuButton>
           <input
@@ -138,7 +183,9 @@ export function ProductCard({ product, index, media, brandId, campaignId, needsN
               if (f) void upload(f)
             }}
           />
-          {media?.heroAssetId && assets.get(media.heroAssetId) === null ? <p className="hint dim bf-gone">No longer in the library.</p> : null}
+          {media?.heroAssetId && assets.get(media.heroAssetId) === null ? (
+            <p className="hint dim bf-gone">No longer in the library.</p>
+          ) : null}
         </div>
 
         <div className="bf-pfields">
@@ -155,7 +202,10 @@ export function ProductCard({ product, index, media, brandId, campaignId, needsN
               placeholder="Oat milk"
               autoFocus={autoFocus}
             />
-            <MoreMenu label={'More for ' + label} items={[{ label: 'Remove product', tone: 'danger', onSelect: onRemove }]} />
+            <MoreMenu
+              label={'More for ' + label}
+              items={[{ label: 'Remove product', tone: 'danger', onSelect: onRemove }]}
+            />
           </div>
           <TextArea
             id={productFieldId(product.key, 'description')}

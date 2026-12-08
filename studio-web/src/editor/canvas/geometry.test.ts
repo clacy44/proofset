@@ -9,7 +9,7 @@ import {
   rotatePoint,
   rotationFromPointer,
   unionRects,
-  type BoxLike,
+  type BoxLike
 } from './geometry'
 
 const near = (a: number, b: number, digits = 6) => expect(a).toBeCloseTo(b, digits)
@@ -39,7 +39,12 @@ describe('rotation helpers', () => {
 
   it('unions rectangles', () => {
     expect(unionRects([])).toBeNull()
-    expect(unionRects([{ x: 0, y: 0, width: 10, height: 10 }, { x: 20, y: 5, width: 10, height: 10 }])).toEqual({ x: 0, y: 0, width: 30, height: 15 })
+    expect(
+      unionRects([
+        { x: 0, y: 0, width: 10, height: 10 },
+        { x: 20, y: 5, width: 10, height: 10 }
+      ])
+    ).toEqual({ x: 0, y: 0, width: 30, height: 15 })
   })
 })
 

@@ -25,7 +25,13 @@ interface LookProps {
 
 /** The class names of a button, for an element that is not a Button (a router link, say). */
 export function buttonClass({ variant = 'secondary', size = 'md', danger }: LookProps, extra?: string): string {
-  return cx(variant === 'quiet' ? 'linkbtn' : 'btn', variant !== 'quiet' && variant, variant !== 'quiet' && size !== 'md' && size, danger && 'danger', extra)
+  return cx(
+    variant === 'quiet' ? 'linkbtn' : 'btn',
+    variant !== 'quiet' && variant,
+    variant !== 'quiet' && size !== 'md' && size,
+    danger && 'danger',
+    extra
+  )
 }
 
 export interface ButtonProps extends LookProps, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
@@ -68,7 +74,16 @@ export interface ButtonLinkProps extends LookProps, Omit<AnchorHTMLAttributes<HT
 }
 
 /** The same look on an anchor. */
-export function ButtonLink({ variant = 'secondary', size = 'md', icon, iconAfter, danger, className, children, ...rest }: ButtonLinkProps) {
+export function ButtonLink({
+  variant = 'secondary',
+  size = 'md',
+  icon,
+  iconAfter,
+  danger,
+  className,
+  children,
+  ...rest
+}: ButtonLinkProps) {
   return (
     <a className={buttonClass({ variant, size, danger }, className)} {...rest}>
       {icon ? <Icon name={icon} /> : null}

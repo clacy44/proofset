@@ -33,10 +33,24 @@ export function StageHeader() {
   const lead = (
     <>
       <div className="ed-history" role="group" aria-label="History">
-        <button type="button" className="ed-icon-btn" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => session.undo()}>
+        <button
+          type="button"
+          className="ed-icon-btn"
+          aria-label="Undo"
+          title="Undo (Ctrl+Z)"
+          disabled={!canUndo}
+          onClick={() => session.undo()}
+        >
           <Icon name="undo" size={18} />
         </button>
-        <button type="button" className="ed-icon-btn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => session.redo()}>
+        <button
+          type="button"
+          className="ed-icon-btn"
+          aria-label="Redo"
+          title="Redo (Ctrl+Shift+Z)"
+          disabled={!canRedo}
+          onClick={() => session.redo()}
+        >
           <Icon name="redo" size={18} />
         </button>
       </div>

@@ -5,7 +5,8 @@ import { Spinner } from './Progress'
 import './statusbadge.css'
 
 /** The states a campaign, a creative or a check can be in, as a person would say them. */
-export type BadgeStatus = 'approved' | 'inReview' | 'warning' | 'blocked' | 'draft' | 'ready' | 'archived' | 'processing'
+export type BadgeStatus =
+  'approved' | 'inReview' | 'warning' | 'blocked' | 'draft' | 'ready' | 'archived' | 'processing'
 
 /** The word each status shows. A caller can pass its own `label`, but these are the plain defaults. */
 export const STATUS_LABELS: Record<BadgeStatus, string> = {
@@ -16,11 +17,20 @@ export const STATUS_LABELS: Record<BadgeStatus, string> = {
   draft: 'Draft',
   ready: 'Ready to export',
   archived: 'Archived',
-  processing: 'Processing',
+  processing: 'Processing'
 }
 
 /** Every status, in the order a person meets them. */
-export const BADGE_STATUSES = ['draft', 'processing', 'inReview', 'warning', 'blocked', 'approved', 'ready', 'archived'] as const satisfies readonly BadgeStatus[]
+export const BADGE_STATUSES = [
+  'draft',
+  'processing',
+  'inReview',
+  'warning',
+  'blocked',
+  'approved',
+  'ready',
+  'archived'
+] as const satisfies readonly BadgeStatus[]
 
 /** The word a badge shows: the caller's label when there is one, else the plain word for the status. */
 export function statusBadgeLabel(status: BadgeStatus, label?: string): string {
@@ -39,7 +49,7 @@ export const STATUS_GLYPHS: Record<BadgeStatus, BadgeGlyph> = {
   draft: 'ring',
   ready: 'check',
   archived: 'dash',
-  processing: 'spinner',
+  processing: 'spinner'
 }
 
 export interface StatusBadgeProps {

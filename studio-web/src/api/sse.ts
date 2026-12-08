@@ -104,7 +104,7 @@ export function createSseParser(onMessage: (m: SseMessage) => void): SseParser {
     },
     get retryMs() {
       return retryMs
-    },
+    }
   }
 }
 
@@ -166,7 +166,7 @@ function isFinal(error: ApiError): boolean {
 export function subscribeJob(
   jobId: string,
   onEvent: (event: JobEvent) => void,
-  options: SubscribeOptions = {},
+  options: SubscribeOptions = {}
 ): JobSubscription {
   const controller = new AbortController()
   const fetchFn = options.fetch ?? ((input, init) => fetch(input, init))
@@ -195,7 +195,8 @@ export function subscribeJob(
         if (lastEventId !== undefined) headers['Last-Event-ID'] = lastEventId
         const res = await fetchFn(urls.jobEvents(jobId), { headers, signal: controller.signal })
         if (!res.ok) throw await errorFromResponse(res)
-        if (res.body === null) throw new ApiError({ status: res.status, code: 'network', message: 'The event stream had no body.' })
+        if (res.body === null)
+          throw new ApiError({ status: res.status, code: 'network', message: 'The event stream had no body.' })
         state('open')
         const parser = createSseParser((m) => {
           if (m.id !== undefined) lastEventId = m.id
@@ -260,9 +261,7 @@ export function subscribeJob(
     if (controller.signal.aborted) return
     finished = true
     options.onState?.('failed')
-    options.onError?.(
-      e instanceof ApiError ? e : new ApiError({ status: 0, code: 'unknown', message: String(e) }),
-    )
+    options.onError?.(e instanceof ApiError ? e : new ApiError({ status: 0, code: 'unknown', message: String(e) }))
   })
 
   return {
@@ -273,6 +272,6 @@ export function subscribeJob(
     },
     get lastSeq() {
       return lastSeq
-    },
+    }
   }
 }

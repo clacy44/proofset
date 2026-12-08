@@ -32,7 +32,10 @@ export function revealLayouts(root: ParentNode = document): boolean {
   const anchor = root.querySelector<HTMLElement>('[' + LAYOUTS_ANCHOR + ']')
   if (!anchor) return false
   anchor.scrollIntoView({ block: 'start', behavior: 'smooth' })
-  const target = anchor.querySelector<HTMLElement>('.ed-layout:not(:disabled)') ?? anchor.querySelector<HTMLElement>('button:not(:disabled)') ?? anchor.querySelector<HTMLElement>('button')
+  const target =
+    anchor.querySelector<HTMLElement>('.ed-layout:not(:disabled)') ??
+    anchor.querySelector<HTMLElement>('button:not(:disabled)') ??
+    anchor.querySelector<HTMLElement>('button')
   // focusVisible asks for the focus ring after a mouse click too; a browser that does not know the option ignores it.
   target?.focus({ preventScroll: true, focusVisible: true } as FocusOptions)
   clearTimeout(revealTimer)

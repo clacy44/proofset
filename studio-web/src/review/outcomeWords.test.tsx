@@ -4,10 +4,36 @@ import type { CheckOutcome, ReviewResult } from '../api/types'
 import { cell } from '../shared/testing'
 import { Outcomes } from './Outcomes'
 import { buildRows, tallyStates } from './reviewModel'
-import { blockingCauses, CHECK_NAMES, checkName, flagCount, groupByProduct, groupCounts, groupOutcomes, missingNote, passedLine, reasonLine, sharedReasons, shortReason, tallyResults } from './outcomeWords'
+import {
+  blockingCauses,
+  CHECK_NAMES,
+  checkName,
+  flagCount,
+  groupByProduct,
+  groupCounts,
+  groupOutcomes,
+  missingNote,
+  passedLine,
+  reasonLine,
+  sharedReasons,
+  shortReason,
+  tallyResults
+} from './outcomeWords'
 
-const out = (check: string, status: CheckOutcome['status'], over: Partial<CheckOutcome> = {}): CheckOutcome => ({ check, status, message: check + ' said ' + status + '.', ...over })
-const result = (over: Partial<ReviewResult> = {}): ReviewResult => ({ key: 'pancake/story/en', revision: 1, reviewedAt: '2026-12-05T06:00:00Z', worst: 'pass', outcomes: [], ...over })
+const out = (check: string, status: CheckOutcome['status'], over: Partial<CheckOutcome> = {}): CheckOutcome => ({
+  check,
+  status,
+  message: check + ' said ' + status + '.',
+  ...over
+})
+const result = (over: Partial<ReviewResult> = {}): ReviewResult => ({
+  key: 'pancake/story/en',
+  revision: 1,
+  reviewedAt: '2026-12-05T06:00:00Z',
+  worst: 'pass',
+  outcomes: [],
+  ...over
+})
 
 describe('flagCount', () => {
   const outs = [out('a', 'blocking'), out('b', 'warning'), out('c', 'warning'), out('d', 'pass')]
@@ -16,7 +42,8 @@ describe('flagCount', () => {
     expect(flagCount('warning', outs)).toBe(2)
   })
   it('counts nothing for any other state', () => {
-    for (const s of ['passed', 'approved', 'notReviewed', 'outOfDate', 'notChecked'] as const) expect(flagCount(s, outs)).toBe(0)
+    for (const s of ['passed', 'approved', 'notReviewed', 'outOfDate', 'notChecked'] as const)
+      expect(flagCount(s, outs)).toBe(0)
     expect(flagCount(undefined, outs)).toBe(0)
   })
 })
@@ -31,21 +58,26 @@ describe('what blocks an approval', () => {
       out('required_content', 'blocking', { layerId: 'legal' }),
       out('something_new', 'blocking'),
       out('text_squeezed', 'warning', { layerId: 'subhead' }),
-      out('safe_area', 'pass'),
+      out('safe_area', 'pass')
     ])
     expect(causes).toEqual([
       { id: 'picture', kind: 'picture' },
       { id: 'layer:hero', kind: 'layer', layerId: 'hero' },
       { id: 'layer:headline', kind: 'layer', layerId: 'headline' },
       { id: 'layer:legal', kind: 'layer', layerId: 'legal' },
-      { id: 'creative', kind: 'creative' },
+      { id: 'creative', kind: 'creative' }
     ])
   })
   it('sends a missing picture that names no layer to the creative, not to the hero pictures', () => {
     expect(blockingCauses([out('missing_image', 'blocking')])).toEqual([{ id: 'creative', kind: 'creative' }])
-    expect(blockingCauses([out('missing_image', 'blocking', { layerId: 'logo' }), out('placeholder_image', 'blocking', { layerId: 'hero' })])).toEqual([
+    expect(
+      blockingCauses([
+        out('missing_image', 'blocking', { layerId: 'logo' }),
+        out('placeholder_image', 'blocking', { layerId: 'hero' })
+      ])
+    ).toEqual([
       { id: 'layer:logo', kind: 'layer', layerId: 'logo' },
-      { id: 'picture', kind: 'picture' },
+      { id: 'picture', kind: 'picture' }
     ])
   })
   it('has none for a creative that nothing blocks', () => {
@@ -63,26 +95,55 @@ describe('words', () => {
   })
 
   it('groups outcomes under the words of the vocabulary, worst first, leaving out an empty group', () => {
-    const groups = groupOutcomes([out('a', 'pass'), out('b', 'warning'), out('c', 'blocking'), out('d', 'notChecked'), out('e', 'pass')])
+    const groups = groupOutcomes([
+      out('a', 'pass'),
+      out('b', 'warning'),
+      out('c', 'blocking'),
+      out('d', 'notChecked'),
+      out('e', 'pass')
+    ])
     expect(groups.map((g) => g.title)).toEqual(['To fix', 'To look at', 'Passed'])
     expect(groups[1]?.outcomes.map((o) => o.check)).toEqual(['b', 'd']) // a warning and something not checked are one group, the warning first
     expect(groups[2]?.outcomes).toHaveLength(2)
-    expect(groupOutcomes([out('x', 'notChecked'), out('y', 'warning')])[0]?.outcomes.map((o) => o.check)).toEqual(['y', 'x'])
+    expect(groupOutcomes([out('x', 'notChecked'), out('y', 'warning')])[0]?.outcomes.map((o) => o.check)).toEqual([
+      'y',
+      'x'
+    ])
   })
 
-  it('gives one line of reason for each state, from the studio\'s own sentence', () => {
-    const r = result({ outcomes: [out('x', 'blocking', { message: 'No logo.' }), out('y', 'blocking', { message: 'No headline.' })], worst: 'blocking' })
+  it("gives one line of reason for each state, from the studio's own sentence", () => {
+    const r = result({
+      outcomes: [out('x', 'blocking', { message: 'No logo.' }), out('y', 'blocking', { message: 'No headline.' })],
+      worst: 'blocking'
+    })
     expect(reasonLine({ cell: cell({ worst: 'blocking' }), state: 'blocked', result: r })).toBe('No logo. (and 1 more)')
     expect(reasonLine({ cell: cell(), state: 'notReviewed', result: null })).toBe('Not reviewed yet.')
-    expect(reasonLine({ cell: cell(), state: 'outOfDate', result: result({ stale: true, staleReason: 'creativeChanged' }) })).toBe('Changed since the review.')
-    expect(reasonLine({ cell: cell({ worst: 'notChecked', approved: true }), state: 'approved', result: undefined })).toBe('Approved with something not checked.')
+    expect(
+      reasonLine({ cell: cell(), state: 'outOfDate', result: result({ stale: true, staleReason: 'creativeChanged' }) })
+    ).toBe('Changed since the review.')
+    expect(
+      reasonLine({ cell: cell({ worst: 'notChecked', approved: true }), state: 'approved', result: undefined })
+    ).toBe('Approved with something not checked.')
     // no outcome to quote, and an approval that went through with a failed check: the states' own words, never "blocking"
-    expect(reasonLine({ cell: cell({ worst: 'blocking' }), state: 'blocked', result: undefined })).toBe('A check failed.')
-    expect(reasonLine({ cell: cell({ worst: 'blocking', approved: true }), state: 'approved', result: undefined })).toBe('Approved with something to fix.')
+    expect(reasonLine({ cell: cell({ worst: 'blocking' }), state: 'blocked', result: undefined })).toBe(
+      'A check failed.'
+    )
+    expect(
+      reasonLine({ cell: cell({ worst: 'blocking', approved: true }), state: 'approved', result: undefined })
+    ).toBe('Approved with something to fix.')
   })
 
   it('reports a run in the words of the summary, and what is not created', () => {
-    expect(tallyResults([{ worst: 'blocking' }, { worst: 'warning' }, { worst: 'warning' }, { worst: 'notChecked' }, { worst: 'pass' }, { worst: 'info' }])).toBe('1 to fix, 3 to look at, 2 ready')
+    expect(
+      tallyResults([
+        { worst: 'blocking' },
+        { worst: 'warning' },
+        { worst: 'warning' },
+        { worst: 'notChecked' },
+        { worst: 'pass' },
+        { worst: 'info' }
+      ])
+    ).toBe('1 to fix, 3 to look at, 2 ready')
     // zero counts are left out; a warning and a check not made are one count, as in the top bar's tally
     expect(tallyResults([{ worst: 'warning' }, { worst: 'pass' }])).toBe('1 to look at, 1 ready')
     expect(tallyResults([{ worst: 'blocking' }, { worst: 'blocking' }])).toBe('2 to fix')
@@ -98,10 +159,22 @@ describe('words', () => {
 
 describe('the outcome list', () => {
   const layers = new Map([['headline', 'Headline']])
-  const html = (props: Partial<Parameters<typeof Outcomes>[0]>) => renderToStaticMarkup(<Outcomes outcomes={[]} layers={layers} layerAction="Open in the editor" onLayer={() => undefined} {...props} />)
+  const html = (props: Partial<Parameters<typeof Outcomes>[0]>) =>
+    renderToStaticMarkup(
+      <Outcomes outcomes={[]} layers={layers} layerAction="Open in the editor" onLayer={() => undefined} {...props} />
+    )
 
-  it('shows the check, the studio\'s sentence and the layer it names, and not the numbers an engineer measured', () => {
-    const markup = html({ outcomes: [out('text_squeezed', 'warning', { message: 'The headline was reduced.', layerId: 'headline', measured: '12.0 px', limit: '14.0 px' })] })
+  it("shows the check, the studio's sentence and the layer it names, and not the numbers an engineer measured", () => {
+    const markup = html({
+      outcomes: [
+        out('text_squeezed', 'warning', {
+          message: 'The headline was reduced.',
+          layerId: 'headline',
+          measured: '12.0 px',
+          limit: '14.0 px'
+        })
+      ]
+    })
     expect(markup).toContain('Text size')
     expect(markup).toContain('The headline was reduced.')
     expect(markup).not.toContain('Measured')
@@ -115,7 +188,9 @@ describe('the outcome list', () => {
     const blocking = [out('legal_prohibited_word', 'blocking', { layerId: 'headline' })]
     expect(html({ outcomes: blocking })).toContain('Open in the editor')
     expect(html({ outcomes: blocking, actOnBlocking: false })).not.toContain('Open in the editor')
-    expect(html({ outcomes: [out('text_squeezed', 'warning', { layerId: 'headline' })], actOnBlocking: false })).toContain('Open in the editor')
+    expect(
+      html({ outcomes: [out('text_squeezed', 'warning', { layerId: 'headline' })], actOnBlocking: false })
+    ).toContain('Open in the editor')
   })
 
   it('says so when the layer it names is not in the creative, and offers no button for it', () => {
@@ -125,7 +200,9 @@ describe('the outcome list', () => {
   })
 
   it('reads a check the studio could not run as "Not checked", with its own sentence', () => {
-    const markup = html({ outcomes: [out('generated_lettering', 'notChecked', { message: 'Lettering inside it is not checked.' })] })
+    const markup = html({
+      outcomes: [out('generated_lettering', 'notChecked', { message: 'Lettering inside it is not checked.' })]
+    })
     expect(markup).toContain('Not checked')
     expect(markup).toContain('Lettering inside it is not checked.')
     expect(markup).not.toContain('Passed')
@@ -133,20 +210,50 @@ describe('the outcome list', () => {
 })
 
 describe('one line of why, and what is said once', () => {
-  const blocked = (message: string) => result({ worst: 'blocking', outcomes: [out('placeholder_image', 'blocking', { message, layerId: 'backdrop' }), out('safe_area', 'pass')] })
-  const rowOf = (key: string, productId: string, state: Parameters<typeof reasonLine>[0]['state'], r: ReturnType<typeof result> | null | undefined, over: Parameters<typeof cell>[0] = {}) => ({ cell: { ...cell({ key, productId, ...over }), revision: 1 }, state, result: r })
+  const blocked = (message: string) =>
+    result({
+      worst: 'blocking',
+      outcomes: [out('placeholder_image', 'blocking', { message, layerId: 'backdrop' }), out('safe_area', 'pass')]
+    })
+  const rowOf = (
+    key: string,
+    productId: string,
+    state: Parameters<typeof reasonLine>[0]['state'],
+    r: ReturnType<typeof result> | null | undefined,
+    over: Parameters<typeof cell>[0] = {}
+  ) => ({ cell: { ...cell({ key, productId, ...over }), revision: 1 }, state, result: r })
 
   it('names the check that decides the state, and how many more there are, never the whole sentence', () => {
     expect(shortReason(rowOf('a/s/en', 'a', 'blocked', blocked('"Backdrop" is a stand-in.')))).toBe('Stand-in picture')
-    const two = result({ worst: 'blocking', outcomes: [out('placeholder_image', 'blocking'), out('legal_prohibited_word', 'blocking')] })
+    const two = result({
+      worst: 'blocking',
+      outcomes: [out('placeholder_image', 'blocking'), out('legal_prohibited_word', 'blocking')]
+    })
     expect(shortReason(rowOf('a/s/en', 'a', 'blocked', two))).toBe('Stand-in picture and 1 more')
-    expect(shortReason(rowOf('a/s/en', 'a', 'warning', result({ worst: 'warning', outcomes: [out('text_squeezed', 'warning')] })))).toBe('Text size')
-    expect(shortReason(rowOf('a/s/en', 'a', 'notChecked', result({ worst: 'notChecked', outcomes: [out('generated_lettering', 'notChecked')] })))).toBe('Lettering in generated pictures not checked')
+    expect(
+      shortReason(
+        rowOf('a/s/en', 'a', 'warning', result({ worst: 'warning', outcomes: [out('text_squeezed', 'warning')] }))
+      )
+    ).toBe('Text size')
+    expect(
+      shortReason(
+        rowOf(
+          'a/s/en',
+          'a',
+          'notChecked',
+          result({ worst: 'notChecked', outcomes: [out('generated_lettering', 'notChecked')] })
+        )
+      )
+    ).toBe('Lettering in generated pictures not checked')
   })
 
-  it('says why a creative needs a review in a few words, with the studio\'s reason, and makes none up', () => {
-    expect(shortReason(rowOf('a/s/en', 'a', 'outOfDate', result({ stale: true, staleReason: 'creativeChanged' })))).toBe('Changed since the review')
-    expect(shortReason(rowOf('a/s/en', 'a', 'outOfDate', result({ stale: true, staleReason: 'brandKitChanged' })))).toBe('Brand kit changed')
+  it("says why a creative needs a review in a few words, with the studio's reason, and makes none up", () => {
+    expect(
+      shortReason(rowOf('a/s/en', 'a', 'outOfDate', result({ stale: true, staleReason: 'creativeChanged' })))
+    ).toBe('Changed since the review')
+    expect(
+      shortReason(rowOf('a/s/en', 'a', 'outOfDate', result({ stale: true, staleReason: 'brandKitChanged' })))
+    ).toBe('Brand kit changed')
     expect(shortReason(rowOf('a/s/en', 'a', 'outOfDate', result({ stale: true })))).toBe('Needs a new review')
     expect(shortReason(rowOf('a/s/en', 'a', 'notReviewed', null))).toBe('Not reviewed yet')
   })
@@ -154,7 +261,9 @@ describe('one line of why, and what is said once', () => {
   it('has nothing to say for a creative whose state says it all, and falls back to plain words when no outcome is at hand', () => {
     expect(shortReason(rowOf('a/s/en', 'a', 'passed', result(), { worst: 'pass' }))).toBe('')
     expect(shortReason(rowOf('a/s/en', 'a', 'approved', undefined, { worst: 'pass', approved: true }))).toBe('')
-    expect(shortReason(rowOf('a/s/en', 'a', 'approved', undefined, { worst: 'warning', approved: true }))).toBe('Approved with a warning')
+    expect(shortReason(rowOf('a/s/en', 'a', 'approved', undefined, { worst: 'warning', approved: true }))).toBe(
+      'Approved with a warning'
+    )
     expect(shortReason(rowOf('a/s/en', 'a', 'blocked', undefined))).toBe('A check failed')
     expect(shortReason(rowOf('a/s/en', 'a', 'unknown', undefined))).toBe('')
   })
@@ -165,16 +274,23 @@ describe('one line of why, and what is said once', () => {
       rowOf('a/t/en', 'a', 'blocked', blocked('"Backdrop" is a stand-in.')),
       rowOf('b/s/en', 'b', 'blocked', blocked('"Hero" is a stand-in.')),
       rowOf('b/t/en', 'b', 'outOfDate', result({ stale: true, staleReason: 'creativeChanged' })),
-      rowOf('c/s/en', 'c', 'passed', result(), { worst: 'pass' }),
+      rowOf('c/s/en', 'c', 'passed', result(), { worst: 'pass' })
     ]
     expect(sharedReasons(rows)).toEqual([{ words: 'Stand-in picture', count: 3, state: 'toFix' }])
-    expect(sharedReasons(rows.slice(0, 2))).toEqual([{ words: 'Stand-in picture', count: 2, state: 'toFix', sentence: '"Backdrop" is a stand-in.' }])
+    expect(sharedReasons(rows.slice(0, 2))).toEqual([
+      { words: 'Stand-in picture', count: 2, state: 'toFix', sentence: '"Backdrop" is a stand-in.' }
+    ])
   })
 
   it('shares nothing when every reason differs, when one row is shown, or when the state says it all', () => {
     expect(sharedReasons([])).toEqual([])
     expect(sharedReasons([rowOf('a/s/en', 'a', 'blocked', blocked('x'))])).toEqual([])
-    expect(sharedReasons([rowOf('a/s/en', 'a', 'passed', result(), { worst: 'pass' }), rowOf('b/s/en', 'b', 'passed', result(), { worst: 'pass' })])).toEqual([])
+    expect(
+      sharedReasons([
+        rowOf('a/s/en', 'a', 'passed', result(), { worst: 'pass' }),
+        rowOf('b/s/en', 'b', 'passed', result(), { worst: 'pass' })
+      ])
+    ).toEqual([])
   })
 })
 
@@ -184,12 +300,12 @@ describe('the list by product', () => {
       cell({ key: 'a/s/en', productId: 'a', worst: 'pass' }),
       cell({ key: 'b/s/en', productId: 'b', worst: 'blocking' }),
       cell({ key: 'a/t/en', productId: 'a', formatId: 't', worst: 'blocking' }),
-      cell({ key: 'z/s/en', productId: 'z', worst: 'warning' }),
+      cell({ key: 'z/s/en', productId: 'z', worst: 'warning' })
     ].map((c) => ({ ...c, revision: 1 })),
-    () => undefined,
+    () => undefined
   )
 
-  it('groups the rows by product in the campaign\'s own order, each group keeping the most-in-need-first order, and a product it does not name comes last', () => {
+  it("groups the rows by product in the campaign's own order, each group keeping the most-in-need-first order, and a product it does not name comes last", () => {
     const groups = groupByProduct(rows, ['b', 'a'])
     expect(groups.map((g) => g.productId)).toEqual(['b', 'a', 'z'])
     expect(groups[1]?.rows.map((r) => r.cell.key)).toEqual(['a/t/en', 'a/s/en']) // blocked before passed
@@ -207,7 +323,10 @@ describe('the list by product', () => {
 
 describe('the checks that passed', () => {
   const layers = new Map<string, string>()
-  const html = (outcomes: CheckOutcome[]) => renderToStaticMarkup(<Outcomes outcomes={outcomes} layers={layers} layerAction="Go to layer" onLayer={() => undefined} />)
+  const html = (outcomes: CheckOutcome[]) =>
+    renderToStaticMarkup(
+      <Outcomes outcomes={outcomes} layers={layers} layerAction="Go to layer" onLayer={() => undefined} />
+    )
 
   it('says them as one line, and says "All" only when nothing else was found', () => {
     expect(passedLine(15, true)).toBe('All 15 checks passed')
@@ -216,7 +335,10 @@ describe('the checks that passed', () => {
   })
 
   it('keeps them behind one closed line that names the checks and repeats no sentence, also when they are all there is', () => {
-    const passed = [out('legal_prohibited_word', 'pass', { message: 'No prohibited word appears in the copy.' }), out('safe_area', 'pass', { message: 'Everything is inside the safe area.' })]
+    const passed = [
+      out('legal_prohibited_word', 'pass', { message: 'No prohibited word appears in the copy.' }),
+      out('safe_area', 'pass', { message: 'Everything is inside the safe area.' })
+    ]
     for (const markup of [html(passed), html([...passed, out('text_squeezed', 'warning')])]) {
       expect(markup).toContain('<details')
       expect(markup).not.toMatch(/<details[^>]* open/)
@@ -230,7 +352,10 @@ describe('the checks that passed', () => {
   })
 
   it('shows what needs a person open, with its sentence', () => {
-    const markup = html([out('text_squeezed', 'warning', { message: 'The headline was reduced.' }), out('safe_area', 'pass')])
+    const markup = html([
+      out('text_squeezed', 'warning', { message: 'The headline was reduced.' }),
+      out('safe_area', 'pass')
+    ])
     expect(markup).toContain('<p>The headline was reduced.</p>')
     expect(markup).toContain('To look at')
   })
@@ -271,7 +396,7 @@ describe('every check the studio can report has a name', () => {
     'text_squeezed',
     'machine_translated',
     'product_fidelity',
-    'generated_lettering',
+    'generated_lettering'
   ]
 
   it('has a plain name for each id, not the id made readable by the fallback', () => {

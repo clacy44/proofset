@@ -56,7 +56,7 @@ export function ProofFrame({
   ghostAction,
   onSelect,
   label,
-  className,
+  className
 }: ProofFrameProps) {
   const interactive = onSelect !== undefined
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
@@ -71,7 +71,14 @@ export function ProofFrame({
       className={cx('proof', selected && 'sel', interactive && 'proof-i', ghost && 'proof-ghost', className)}
       style={artWidth === undefined ? undefined : { width: artWidth + 2 * FRAME_PAD }}
       {...(interactive
-        ? { role: 'button', tabIndex: 0, 'aria-pressed': selected ?? false, 'aria-label': label, onClick: onSelect, onKeyDown: onKey }
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            'aria-pressed': selected ?? false,
+            'aria-label': label,
+            onClick: onSelect,
+            onKeyDown: onKey
+          }
         : {})}
     >
       <div className="proof-sheet">

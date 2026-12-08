@@ -2,7 +2,16 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { RTL_NOTE } from '../../shared/languageList'
 import { BASE_LANGUAGE, languageName } from '../../shared/languages'
 import { Button, ConfirmSheet, Icon } from '../../ui'
-import { addableLanguages, formLocales, isBaseLanguage, languageHasText, marketLanguage, searchByName, typedLanguage, type BriefDraft } from './brief'
+import {
+  addableLanguages,
+  formLocales,
+  isBaseLanguage,
+  languageHasText,
+  marketLanguage,
+  searchByName,
+  typedLanguage,
+  type BriefDraft
+} from './brief'
 import { Pop, PickList, optionId, type PickOption } from './PickList'
 
 interface AddLanguageProps {
@@ -23,7 +32,11 @@ function AddLanguage({ draft, onAdd }: AddLanguageProps) {
   const options = useMemo<PickOption[]>(() => {
     const likely = marketLanguage(draft)
     const found = searchByName(addableLanguages(draft), query, (l) => l.tag)
-    const rows = found.map((l) => ({ value: l.tag, label: l.name, note: query.trim() === '' && l.tag === likely ? 'Most likely for ' + draft.region.trim() : undefined }))
+    const rows = found.map((l) => ({
+      value: l.tag,
+      label: l.name,
+      note: query.trim() === '' && l.tag === likely ? 'Most likely for ' + draft.region.trim() : undefined
+    }))
     // A tag the list lacks, such as one for a region of a language ("fr-CA"), is offered as typed.
     const tag = typedLanguage(query, have)
     if (tag) rows.unshift({ value: tag, label: languageName(tag), note: undefined })
@@ -73,7 +86,14 @@ function AddLanguage({ draft, onAdd }: AddLanguageProps) {
       >
         Add language
       </Button>
-      <Pop open={open} anchor={() => document.getElementById(trigger)} size={options.length} onClose={() => close(false)} popRef={pop} className="bf-pop-lang">
+      <Pop
+        open={open}
+        anchor={() => document.getElementById(trigger)}
+        size={options.length}
+        onClose={() => close(false)}
+        popRef={pop}
+        className="bf-pop-lang"
+      >
         <div className="bf-search">
           <Icon name="search" size={16} />
           <input
@@ -96,7 +116,11 @@ function AddLanguage({ draft, onAdd }: AddLanguageProps) {
             onKeyDown={onKey}
           />
         </div>
-        {options.length > 0 ? <PickList id={list} label="Languages" options={options} active={active} onPick={pick} onActive={setActive} /> : <p className="bf-opts-none">No language matches.</p>}
+        {options.length > 0 ? (
+          <PickList id={list} label="Languages" options={options} active={active} onPick={pick} onActive={setActive} />
+        ) : (
+          <p className="bf-opts-none">No language matches.</p>
+        )}
         <p className="bf-pop-foot">{RTL_NOTE}</p>
       </Pop>
     </>
@@ -122,29 +146,34 @@ export function LanguagesField({ draft, onAdd, onRemove }: LanguagesFieldProps) 
 
   return (
     <>
-    <div className="field bf-langs" role="group" aria-labelledby={label}>
-      <span className="lbl" id={label}>
-        <span>Languages</span>
-      </span>
-      <ul className="bf-lang-list">
-        {locales.map((tag) => (
-          <li key={tag} className={isBaseLanguage(tag) ? 'bf-lang bf-lang-base' : 'bf-lang'}>
-            <span className="bf-lang-name">{languageName(tag)}</span>
-            {isBaseLanguage(tag) ? (
-              <small>Base</small>
-            ) : (
-              <button type="button" className="bf-lang-x" aria-label={'Remove ' + languageName(tag)} onClick={() => ask(tag)}>
-                <Icon name="x" size={14} strokeWidth={2} />
-              </button>
-            )}
+      <div className="field bf-langs" role="group" aria-labelledby={label}>
+        <span className="lbl" id={label}>
+          <span>Languages</span>
+        </span>
+        <ul className="bf-lang-list">
+          {locales.map((tag) => (
+            <li key={tag} className={isBaseLanguage(tag) ? 'bf-lang bf-lang-base' : 'bf-lang'}>
+              <span className="bf-lang-name">{languageName(tag)}</span>
+              {isBaseLanguage(tag) ? (
+                <small>Base</small>
+              ) : (
+                <button
+                  type="button"
+                  className="bf-lang-x"
+                  aria-label={'Remove ' + languageName(tag)}
+                  onClick={() => ask(tag)}
+                >
+                  <Icon name="x" size={14} strokeWidth={2} />
+                </button>
+              )}
+            </li>
+          ))}
+          <li className="bf-lang-add">
+            <AddLanguage draft={draft} onAdd={onAdd} />
           </li>
-        ))}
-        <li className="bf-lang-add">
-          <AddLanguage draft={draft} onAdd={onAdd} />
-        </li>
-      </ul>
-      <p className="hint">{base + ' is the base. Each language you add gets its own headline and copy.'}</p>
-    </div>
+        </ul>
+        <p className="hint">{base + ' is the base. Each language you add gets its own headline and copy.'}</p>
+      </div>
       <ConfirmSheet
         open={asking !== undefined}
         title={'Remove ' + (asking ? languageName(asking) : 'this language') + '?'}
@@ -154,7 +183,7 @@ export function LanguagesField({ draft, onAdd, onRemove }: LanguagesFieldProps) 
           onClick: () => {
             if (asking) onRemove(asking)
             setAsking(undefined)
-          },
+          }
         }}
       >
         Its headline and copy are removed with it.

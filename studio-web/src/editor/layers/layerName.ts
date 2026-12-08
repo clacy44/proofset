@@ -12,7 +12,7 @@ const DEFAULT_NAMES: readonly { type: Layer['type']; stored: string; shown: stri
   { type: 'cta', stored: 'CTA', shown: 'Button' },
   { type: 'text', stored: 'Subheadline', shown: 'Supporting line' },
   { type: 'badge', stored: 'Promotional badge', shown: 'Badge' },
-  { type: 'image', stored: 'Hero', shown: 'Flat picture' },
+  { type: 'image', stored: 'Hero', shown: 'Flat picture' }
 ]
 
 /** The name to show for a layer: every list, heading, tooltip, aria-label and announcement goes through here. */

@@ -16,12 +16,23 @@ export interface IdTaken {
 /** What the server said about a taken id, or undefined when the details are not that answer. */
 export function idTakenOf(details: ApiErrorDetails | undefined): IdTaken | undefined {
   if (!details || typeof details.existingId !== 'string' || typeof details.suggestedId !== 'string') return undefined
-  return { existingId: details.existingId, existingName: typeof details.existingName === 'string' ? details.existingName : undefined, suggestedId: details.suggestedId }
+  return {
+    existingId: details.existingId,
+    existingName: typeof details.existingName === 'string' ? details.existingName : undefined,
+    suggestedId: details.suggestedId
+  }
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
-const DEVICE_NAMES = new Set(['con', 'prn', 'aux', 'nul', ...Array.from({ length: 9 }, (_, i) => 'com' + (i + 1)), ...Array.from({ length: 9 }, (_, i) => 'lpt' + (i + 1))])
+const DEVICE_NAMES = new Set([
+  'con',
+  'prn',
+  'aux',
+  'nul',
+  ...Array.from({ length: 9 }, (_, i) => 'com' + (i + 1)),
+  ...Array.from({ length: 9 }, (_, i) => 'lpt' + (i + 1))
+])
 
 /** True for a name Windows cannot create (the server's rule): the part before the first dot, in any case, is a device name. */
 export function isReservedId(id: string): boolean {

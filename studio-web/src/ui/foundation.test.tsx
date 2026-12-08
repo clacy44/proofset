@@ -1,13 +1,28 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ConfirmSheetPanel, Dialog, DialogPanel, Disclosure, GroupedList, ListRow, MenuButton, MoreMenu, RowSwatch, SaveBar, Switch, TokenField } from '../ui'
+import {
+  ConfirmSheetPanel,
+  Dialog,
+  DialogPanel,
+  Disclosure,
+  GroupedList,
+  ListRow,
+  MenuButton,
+  MoreMenu,
+  RowSwatch,
+  SaveBar,
+  Switch,
+  TokenField
+} from '../ui'
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el)
 const none = () => undefined
 
 describe('TokenField', () => {
   it('names the field by its label and each chip by its word', () => {
-    const out = html(<TokenField label="Words to avoid" values={['garantizado', 'gratis']} onChange={none} placeholder="Add a word" />)
+    const out = html(
+      <TokenField label="Words to avoid" values={['garantizado', 'gratis']} onChange={none} placeholder="Add a word" />
+    )
     expect(out).toMatch(/<label for="[^"]+">Words to avoid<\/label>/)
     expect(out).toContain('aria-label="Remove garantizado"')
     expect(out).toContain('aria-label="Remove gratis"')
@@ -27,8 +42,12 @@ describe('TokenField', () => {
   })
 
   it('shows the placeholder only while there are no chips', () => {
-    expect(html(<TokenField label="Tags" values={[]} onChange={none} placeholder="Add a word" />)).toContain('placeholder="Add a word"')
-    expect(html(<TokenField label="Tags" values={['a']} onChange={none} placeholder="Add a word" />)).not.toContain('placeholder=')
+    expect(html(<TokenField label="Tags" values={[]} onChange={none} placeholder="Add a word" />)).toContain(
+      'placeholder="Add a word"'
+    )
+    expect(html(<TokenField label="Tags" values={['a']} onChange={none} placeholder="Add a word" />)).not.toContain(
+      'placeholder='
+    )
   })
 
   it('shows a count beside the label when there is a limit, and limits one chip', () => {
@@ -49,7 +68,9 @@ describe('TokenField', () => {
   })
 
   it('titles a chip with what describe says', () => {
-    const out = html(<TokenField label="Tags" values={['sun']} onChange={none} describe={(v) => v + ' means a bright day'} />)
+    const out = html(
+      <TokenField label="Tags" values={['sun']} onChange={none} describe={(v) => v + ' means a bright day'} />
+    )
     expect(out).toContain('title="sun means a bright day"')
   })
 
@@ -73,7 +94,7 @@ describe('GroupedList and ListRow', () => {
       <GroupedList header="Languages" footer="Each language has its own words.">
         <ListRow title="English" />
         <ListRow title="Spanish (Mexico)" />
-      </GroupedList>,
+      </GroupedList>
     )
     expect(out).toContain('Languages')
     expect(out).toContain('Each language has its own words.')
@@ -88,7 +109,7 @@ describe('GroupedList and ListRow', () => {
         <ListRow title="Static" trailing="3" />
         <ListRow title="Button" onClick={none} />
         <ListRow title="Link" href="/brands" />
-      </GroupedList>,
+      </GroupedList>
     )
     expect(out.match(/<button/g)).toHaveLength(1)
     expect(out.match(/<a /g)).toHaveLength(1)
@@ -103,7 +124,14 @@ describe('GroupedList and ListRow', () => {
   })
 
   it('carries a leading slot, a secondary line and a trailing value', () => {
-    const out = html(<ListRow leading={<RowSwatch color="#f2b13c" label="Brand" />} title="Brand" secondary="Used on buttons" trailing="#F2B13C" />)
+    const out = html(
+      <ListRow
+        leading={<RowSwatch color="#f2b13c" label="Brand" />}
+        title="Brand"
+        secondary="Used on buttons"
+        trailing="#F2B13C"
+      />
+    )
     expect(out).toContain('lrow-swatch')
     expect(out).toContain('--swatch:#f2b13c')
     expect(out).toContain('Used on buttons')
@@ -118,7 +146,16 @@ describe('GroupedList and ListRow', () => {
   })
 
   it('shows the reason of a disabled row in place of its secondary line, and keeps it focusable', () => {
-    const out = html(<ListRow title="Delete" tone="danger" onClick={none} secondary="Removes it" disabled disabledReason="Used in 2 campaigns" />)
+    const out = html(
+      <ListRow
+        title="Delete"
+        tone="danger"
+        onClick={none}
+        secondary="Removes it"
+        disabled
+        disabledReason="Used in 2 campaigns"
+      />
+    )
     expect(out).toContain('Used in 2 campaigns')
     expect(out).not.toContain('Removes it')
     expect(out).toContain('aria-disabled="true"')
@@ -127,7 +164,9 @@ describe('GroupedList and ListRow', () => {
   })
 
   it('leaves a trailing switch usable on a static row', () => {
-    const out = html(<ListRow title="Autosave" trailing={<Switch label="Autosave" hideLabel checked onChange={none} />} />)
+    const out = html(
+      <ListRow title="Autosave" trailing={<Switch label="Autosave" hideLabel checked onChange={none} />} />
+    )
     expect(out).toContain('role="switch"')
     expect(out).not.toMatch(/<button[^>]*class="lrow/)
   })
@@ -139,14 +178,24 @@ describe('Disclosure', () => {
     expect(closed).toContain('aria-expanded="false"')
     expect(closed).toMatch(/aria-controls="([^"]+)"[\s\S]*id="\1"/)
     expect(closed).toContain('inert')
-    const open = html(<Disclosure title="Show steps" defaultOpen>Steps</Disclosure>)
+    const open = html(
+      <Disclosure title="Show steps" defaultOpen>
+        Steps
+      </Disclosure>
+    )
     expect(open).toContain('aria-expanded="true"')
     expect(open).toContain('is-open')
     expect(open).not.toContain('inert')
   })
 
   it('can be controlled', () => {
-    expect(html(<Disclosure title="Sizes" open onOpenChange={none}>x</Disclosure>)).toContain('aria-expanded="true"')
+    expect(
+      html(
+        <Disclosure title="Sizes" open onOpenChange={none}>
+          x
+        </Disclosure>
+      )
+    ).toContain('aria-expanded="true"')
   })
 
   it('names its body by its header, and starts with the chevron pointing down', () => {
@@ -158,8 +207,22 @@ describe('Disclosure', () => {
   })
 
   it('has a row variant for a list and a plain one for the page', () => {
-    expect(html(<GroupedList label="x"><Disclosure title="Sizes" secondary="12 sizes">x</Disclosure></GroupedList>)).toContain('lrow lrow-i disc-head')
-    expect(html(<Disclosure title="Show steps" variant="plain">x</Disclosure>)).toContain('disc-plain')
+    expect(
+      html(
+        <GroupedList label="x">
+          <Disclosure title="Sizes" secondary="12 sizes">
+            x
+          </Disclosure>
+        </GroupedList>
+      )
+    ).toContain('lrow lrow-i disc-head')
+    expect(
+      html(
+        <Disclosure title="Show steps" variant="plain">
+          x
+        </Disclosure>
+      )
+    ).toContain('disc-plain')
   })
 })
 
@@ -191,7 +254,7 @@ describe('MenuButton', () => {
     const out = html(
       <MenuButton trigger="button" label="Brand: MigaSol" icon="image" items={items}>
         MigaSol
-      </MenuButton>,
+      </MenuButton>
     )
     expect(out).toContain('btn secondary sm')
     expect(out).toContain('aria-label="Brand: MigaSol"')
@@ -206,7 +269,7 @@ describe('MenuButton', () => {
         <MenuButton trigger="row" label="Add language" icon="plus" items={items}>
           Add language
         </MenuButton>
-      </GroupedList>,
+      </GroupedList>
     )
     expect(out).toContain('role="listitem"')
     expect(out).toMatch(/<button[^>]*class="lrow lrow-i mm-row"/)
@@ -220,9 +283,17 @@ describe('MenuButton', () => {
 describe('Dialog (the old name of the confirm sheet)', () => {
   it('still draws its title, consequences, cancel and confirm, in the sheet', () => {
     const out = html(
-      <DialogPanel title="Delete it?" confirmLabel="Delete" cancelLabel="Keep" danger consequences={[{ label: 'Pictures', detail: '3' }]} onConfirm={none} onCancel={none}>
+      <DialogPanel
+        title="Delete it?"
+        confirmLabel="Delete"
+        cancelLabel="Keep"
+        danger
+        consequences={[{ label: 'Pictures', detail: '3' }]}
+        onConfirm={none}
+        onCancel={none}
+      >
         This cannot be undone.
-      </DialogPanel>,
+      </DialogPanel>
     )
     expect(out).toContain('Delete it?')
     expect(out).toContain('<p>This cannot be undone.</p>')
@@ -279,7 +350,9 @@ describe('SaveBar', () => {
   })
 
   it('takes its own words, and names its group by them', () => {
-    const out = html(<SaveBar dirty message="2 changes not saved" saveLabel="Save kit" onSave={none} onDiscard={none} />)
+    const out = html(
+      <SaveBar dirty message="2 changes not saved" saveLabel="Save kit" onSave={none} onDiscard={none} />
+    )
     expect(out).toContain('Save kit')
     expect(out).toContain('role="group" aria-label="2 changes not saved"')
   })
@@ -292,7 +365,9 @@ describe('SaveBar', () => {
   })
 
   it('disables Save when it cannot be pressed yet', () => {
-    expect(html(<SaveBar dirty saveDisabled onSave={none} onDiscard={none} />)).toMatch(/<button[^>]*disabled[^>]*>(<[^>]*>)*Save/)
+    expect(html(<SaveBar dirty saveDisabled onSave={none} onDiscard={none} />)).toMatch(
+      /<button[^>]*disabled[^>]*>(<[^>]*>)*Save/
+    )
   })
 })
 
@@ -307,7 +382,7 @@ describe('ConfirmSheetPanel', () => {
       >
         <p>Saving changes what 3 campaigns draw.</p>
         <p>It cannot be undone.</p>
-      </ConfirmSheetPanel>,
+      </ConfirmSheetPanel>
     )
     expect(out).toContain('Reset approvals?')
     expect(out).toContain('42')
@@ -320,7 +395,13 @@ describe('ConfirmSheetPanel', () => {
 
   it('puts a primary action last, and shows an error as an alert', () => {
     const out = html(
-      <ConfirmSheetPanel title="Unsaved changes" safe={{ label: 'Keep editing', onClick: none }} danger={{ label: 'Discard', onClick: none }} primary={{ label: 'Save', onClick: none }} error="Not saved. Try again." />,
+      <ConfirmSheetPanel
+        title="Unsaved changes"
+        safe={{ label: 'Keep editing', onClick: none }}
+        danger={{ label: 'Discard', onClick: none }}
+        primary={{ label: 'Save', onClick: none }}
+        error="Not saved. Try again."
+      />
     )
     expect(out.indexOf('Discard')).toBeLessThan(out.indexOf('>Save<'))
     expect(out).toContain('role="alert"')
@@ -328,7 +409,14 @@ describe('ConfirmSheetPanel', () => {
   })
 
   it('shows a running action as busy and makes the others wait', () => {
-    const out = html(<ConfirmSheetPanel title="x" busy safe={{ label: 'Keep', onClick: none }} primary={{ label: 'Save', onClick: none, busy: true }} />)
+    const out = html(
+      <ConfirmSheetPanel
+        title="x"
+        busy
+        safe={{ label: 'Keep', onClick: none }}
+        primary={{ label: 'Save', onClick: none, busy: true }}
+      />
+    )
     expect(out).toContain('aria-busy="true"')
     expect(out).toMatch(/<button[^>]*disabled[^>]*data-safe/)
   })

@@ -8,7 +8,17 @@ import { AssetThumb } from '../assets/AssetThumb'
 import { isStandIn } from '../assets/kinds'
 import { uploadWithProgress } from '../assets/upload'
 import { loadAllAssets, rememberAsset } from '../assets/useAssets'
-import { CUT_OUT_NOTE, isCutOut, libraryKindLabel, reviewAgainLine, wellChangedTitle, wellLibrary, wellRole, WELL_NAMES, type Well } from './heroModel'
+import {
+  CUT_OUT_NOTE,
+  isCutOut,
+  libraryKindLabel,
+  reviewAgainLine,
+  wellChangedTitle,
+  wellLibrary,
+  wellRole,
+  WELL_NAMES,
+  type Well
+} from './heroModel'
 import { useHeroChoice } from './useHeroChoice'
 import './hero-library.css'
 
@@ -30,7 +40,10 @@ export interface HeroLibraryProps {
  */
 export function HeroLibrary({ campaignId, brandId, productId, well, currentAssetId, onChanged }: HeroLibraryProps) {
   const [q, setQ] = useState('')
-  const list = useLoad((signal) => loadAllAssets({ brandId, q: q.trim() || undefined, sort: 'newest' }, signal), [brandId, q])
+  const list = useLoad(
+    (signal) => loadAllAssets({ brandId, q: q.trim() || undefined, sort: 'newest' }, signal),
+    [brandId, q]
+  )
   const [current, setCurrent] = useState(currentAssetId)
   // A photograph is cut out before it is the product; the cut-out is a picture of the library from then on.
   const cutOut = async (asset: Asset): Promise<Asset> => {
@@ -49,7 +62,7 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
     onChanged: () => {
       list.reload()
       onChanged()
-    },
+    }
   })
   const [standIn, setStandIn] = useState<Asset>()
   /** The picture the person last tried: it stays in the list, marked, when the studio did not use it. */
@@ -63,7 +76,10 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
     if (choice.problem) problem.current?.scrollIntoView({ block: 'nearest' })
   }, [choice.problem])
 
-  const shown = useMemo(() => wellLibrary(list.data ?? [], well, productId, current), [list.data, well, productId, current])
+  const shown = useMemo(
+    () => wellLibrary(list.data ?? [], well, productId, current),
+    [list.data, well, productId, current]
+  )
 
   const use = async (asset: Asset): Promise<void> => {
     choice.clear()
@@ -77,7 +93,11 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
     setUploadError(undefined)
     try {
       // A photograph of the product is cut out when it is used; a picture for the backdrop is a background.
-      const asset = await uploadWithProgress(file, { brandId, kind: well === 'product' ? 'packshot' : 'background', campaignId, productId }, { onProgress: setUploading })
+      const asset = await uploadWithProgress(
+        file,
+        { brandId, kind: well === 'product' ? 'packshot' : 'background', campaignId, productId },
+        { onProgress: setUploading }
+      )
       rememberAsset(asset)
       list.reload()
       setUploading(undefined)
@@ -117,13 +137,31 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
 
   const cutOuts = shown.filter(isCutOut)
   const others = shown.filter((a) => !isCutOut(a))
-  const groups = well === 'product' ? [{ header: 'Already cut out', items: cutOuts }, { header: cutOuts.length > 0 ? 'Other pictures' : undefined, items: others }] : [{ header: undefined, items: shown }]
+  const groups =
+    well === 'product'
+      ? [
+          { header: 'Already cut out', items: cutOuts },
+          { header: cutOuts.length > 0 ? 'Other pictures' : undefined, items: others }
+        ]
+      : [{ header: undefined, items: shown }]
 
   return (
     <div className="hl" data-well={well}>
       <div className="hl-tools">
-        <input className="in sm" type="search" placeholder="Search the library" aria-label="Search the library" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Button icon="upload" loading={uploading !== undefined} disabled={choice.busy !== undefined} onClick={() => input.current?.click()}>
+        <input
+          className="in sm"
+          type="search"
+          placeholder="Search the library"
+          aria-label="Search the library"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <Button
+          icon="upload"
+          loading={uploading !== undefined}
+          disabled={choice.busy !== undefined}
+          onClick={() => input.current?.click()}
+        >
           Upload
         </Button>
         <input
@@ -153,11 +191,20 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
         ) : null}
       </div>
       {choice.outcome ? (
-        <Notice tone="note" icon="check" title={choice.outcome.back ? 'Earlier picture is back' : wellChangedTitle(well)}>
+        <Notice
+          tone="note"
+          icon="check"
+          title={choice.outcome.back ? 'Earlier picture is back' : wellChangedTitle(well)}
+        >
           {reviewAgainLine(choice.outcome.creatives)}
           {!choice.outcome.back && choice.outcome.previous ? (
             <span className="gp-actions">
-              <Button size="sm" variant="secondary" loading={choice.busy !== undefined} onClick={() => void choice.putBack(choice.outcome?.previous as string)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={choice.busy !== undefined}
+                onClick={() => void choice.putBack(choice.outcome?.previous as string)}
+              >
                 Use earlier picture
               </Button>
             </span>
@@ -192,7 +239,7 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
           onClick: () => {
             setStandIn(undefined)
             setTried(undefined)
-          },
+          }
         }}
         primary={{
           label: 'Use anyway',
@@ -200,7 +247,7 @@ export function HeroLibrary({ campaignId, brandId, productId, well, currentAsset
             const a = standIn
             setStandIn(undefined)
             if (a) void choice.use(a)
-          },
+          }
         }}
       />
     </div>

@@ -14,7 +14,20 @@ interface Ink {
 type Draw = (c: Ink) => ReactNode
 
 /** The ids a glyph is drawn for: the twelve standard designs, in the order the studio lists them. Any other id gets the neutral drawing. */
-export const GLYPH_IDS = ['diagonal', 'orbit', 'arch', 'fullbleed', 'quiet-arcs', 'swiss-grid', 'poster-type', 'gallery-mat', 'mid-band', 'quarter-disc', 'ticket-stub', 'bottom-shelf'] as const
+export const GLYPH_IDS = [
+  'diagonal',
+  'orbit',
+  'arch',
+  'fullbleed',
+  'quiet-arcs',
+  'swiss-grid',
+  'poster-type',
+  'gallery-mat',
+  'mid-band',
+  'quarter-disc',
+  'ticket-stub',
+  'bottom-shelf'
+] as const
 
 /*
  * One 120 by 80 drawing for each standard design, read from the design's square layout: where the picture sits and the shape that
@@ -101,7 +114,9 @@ const DRAW: Record<string, Draw> = {
     <>
       <rect width="120" height="80" fill={c.primary} />
       {[0, 1, 2].map((row) =>
-        [0, 1, 2, 3, 4].map((col) => <circle key={row + '-' + col} cx={80 + col * 8} cy={4.5 + row * 4.5} r={0.6 + col * 0.5} fill={c.secondary} />),
+        [0, 1, 2, 3, 4].map((col) => (
+          <circle key={row + '-' + col} cx={80 + col * 8} cy={4.5 + row * 4.5} r={0.6 + col * 0.5} fill={c.secondary} />
+        ))
       )}
       <rect x="6" y="5" width="26" height="3" fill={c.surface} opacity="0.85" />
       <rect x="6" y="15" width="108" height="0.8" fill={c.surface} opacity="0.85" />
@@ -130,9 +145,17 @@ const DRAW: Record<string, Draw> = {
         [33.5, 10.5],
         [86.5, 10.5],
         [33.5, 46.5],
-        [86.5, 46.5],
+        [86.5, 46.5]
       ].map(([x, y]) => (
-        <rect key={x + '-' + y} x={(x as number) - 1.8} y={(y as number) - 1.8} width="3.6" height="3.6" fill={c.surface} transform={'rotate(45 ' + x + ' ' + y + ')'} />
+        <rect
+          key={x + '-' + y}
+          x={(x as number) - 1.8}
+          y={(y as number) - 1.8}
+          width="3.6"
+          height="3.6"
+          fill={c.surface}
+          transform={'rotate(45 ' + x + ' ' + y + ')'}
+        />
       ))}
       <rect x="36" y="13" width="48" height="31" fill={c.surface} />
       <rect x="40" y="17" width="40" height="23" fill={c.primary} opacity="0.85" />
@@ -154,12 +177,36 @@ const DRAW: Record<string, Draw> = {
       <rect x="0" y="52" width="120" height="23" fill={c.primary} />
       <rect x="0" y="75" width="120" height="5" fill={c.secondary} />
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <polygon key={i} points={78 + i * 6 + ',75 ' + (82 + i * 6) + ',75 ' + (84 + i * 6) + ',80 ' + (80 + i * 6) + ',80'} fill={c.accent} opacity="0.55" />
+        <polygon
+          key={i}
+          points={78 + i * 6 + ',75 ' + (82 + i * 6) + ',75 ' + (84 + i * 6) + ',80 ' + (80 + i * 6) + ',80'}
+          fill={c.accent}
+          opacity="0.55"
+        />
       ))}
       <rect x="6" y="41" width="32" height="13" fill={c.surface} />
       <rect x="10" y="45" width="20" height="4.5" fill={c.primary} opacity="0.7" />
       {[0, 1, 2].map((i) => (
-        <polygon key={i} points={74 + i * 9 + ',42 ' + (78 + i * 9) + ',46.5 ' + (74 + i * 9) + ',51 ' + (74 + i * 9) + ',48.5 ' + (75.5 + i * 9) + ',46.5 ' + (74 + i * 9) + ',44.5'} fill={c.accent} opacity={1 - i * 0.3} />
+        <polygon
+          key={i}
+          points={
+            74 +
+            i * 9 +
+            ',42 ' +
+            (78 + i * 9) +
+            ',46.5 ' +
+            (74 + i * 9) +
+            ',51 ' +
+            (74 + i * 9) +
+            ',48.5 ' +
+            (75.5 + i * 9) +
+            ',46.5 ' +
+            (74 + i * 9) +
+            ',44.5'
+          }
+          fill={c.accent}
+          opacity={1 - i * 0.3}
+        />
       ))}
       <rect x="6" y="57" width="52" height="5" fill={c.surface} />
       <rect x="6" y="65" width="36" height="3" fill={c.surface} opacity="0.6" />
@@ -187,8 +234,26 @@ const DRAW: Record<string, Draw> = {
   'ticket-stub': (c) => (
     <>
       <rect width="120" height="80" fill={c.surface} />
-      <rect x="10" y="11" width="100" height="58" rx="3" fill={c.secondary} opacity="0.5" transform="rotate(-4 60 40)" />
-      <rect x="10" y="11" width="100" height="58" rx="3" fill={c.secondary} opacity="0.85" transform="rotate(3 60 40)" />
+      <rect
+        x="10"
+        y="11"
+        width="100"
+        height="58"
+        rx="3"
+        fill={c.secondary}
+        opacity="0.5"
+        transform="rotate(-4 60 40)"
+      />
+      <rect
+        x="10"
+        y="11"
+        width="100"
+        height="58"
+        rx="3"
+        fill={c.secondary}
+        opacity="0.85"
+        transform="rotate(3 60 40)"
+      />
       <rect x="8" y="12" width="104" height="58" rx="3" fill={c.primary} />
       <rect x="12" y="16" width="44" height="50" rx="5" fill={c.surface} opacity="0.85" />
       <polygon points="12,66 24,46 32,56 42,38 56,58 56,61 51,66" fill={c.primary} opacity="0.3" />
@@ -225,7 +290,7 @@ const DRAW: Record<string, Draw> = {
       <ellipse cx="60" cy="58" rx="22" ry="1.8" fill={c.primary} opacity="0.3" />
       <rect x="44" y="62" width="32" height="7" rx="3.5" fill={c.primary} />
     </>
-  ),
+  )
 }
 
 /** The drawing for an id the page does not know: a picture block and lines of text. It belongs to no design, so it is never taken for one. */
@@ -247,7 +312,12 @@ export const hasGlyph = (id: string): boolean => Object.prototype.hasOwnProperty
 export function Glyph({ id, brand }: { id: string; brand: BrandView | undefined }) {
   const t = brand?.tokens
   const primary = t?.primary ?? FALLBACK.primary
-  const ink: Ink = { surface: t?.surface ?? FALLBACK.surface, primary, secondary: t?.secondary ?? FALLBACK.secondary, accent: t?.accent ?? FALLBACK.accent }
+  const ink: Ink = {
+    surface: t?.surface ?? FALLBACK.surface,
+    primary,
+    secondary: t?.secondary ?? FALLBACK.secondary,
+    accent: t?.accent ?? FALLBACK.accent
+  }
   return (
     <svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true">
       <rect width="120" height="80" fill={ink.surface} />

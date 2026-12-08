@@ -20,7 +20,10 @@ export function segmentIndex<V extends string>(options: readonly Choice<V>[], va
 /** The option an arrow key (or Home or End) moves to; undefined for any other key. The ends do not wrap. */
 export function nextSegment<V extends string>(enabled: readonly Choice<V>[], value: V, key: string): V | undefined {
   if (enabled.length === 0) return undefined
-  const at = Math.max(0, enabled.findIndex((o) => o.value === value))
+  const at = Math.max(
+    0,
+    enabled.findIndex((o) => o.value === value)
+  )
   switch (key) {
     case 'ArrowRight':
     case 'ArrowDown':
@@ -50,7 +53,15 @@ export interface SegmentedControlProps<V extends string> {
 }
 
 /** A stone track of choices; the chosen one is raised and outlined. */
-export function SegmentedControl<V extends string>({ options, value, onChange, label, size = 'md', fill, className }: SegmentedControlProps<V>) {
+export function SegmentedControl<V extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  size = 'md',
+  fill,
+  className
+}: SegmentedControlProps<V>) {
   // One tab stop for the whole control (on the chosen option); the arrow keys, Home and End move the choice and the focus.
   const enabled = options.filter((o) => !o.disabled)
   const stop = enabled.some((o) => o.value === value) ? value : enabled[0]?.value
@@ -112,7 +123,12 @@ export function Tabs<V extends string>({ options, value, onChange, label, tone =
     e.currentTarget.querySelector<HTMLElement>('[data-tab="' + next.value + '"]')?.focus()
   }
   return (
-    <div className={cx('tabs', tone === 'ui' && 'tabs-ui', className)} role="tablist" aria-label={label} onKeyDown={onKey}>
+    <div
+      className={cx('tabs', tone === 'ui' && 'tabs-ui', className)}
+      role="tablist"
+      aria-label={label}
+      onKeyDown={onKey}
+    >
       {options.map((o) => (
         <button
           key={o.value}

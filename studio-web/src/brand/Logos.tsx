@@ -9,7 +9,19 @@ import { type BrandDraft } from './model/draft'
 import { LOGO_VARIANTS } from './model/colors'
 
 /** The five versions of the brand's logo: each a picture from the library, the primary one required. */
-export function Logos({ draft, brandId, problem, onChange, onBusyChange }: { draft: BrandDraft; brandId: string; problem?: string; onChange: (d: BrandDraft) => void; onBusyChange?: (busy: boolean) => void }) {
+export function Logos({
+  draft,
+  brandId,
+  problem,
+  onChange,
+  onBusyChange
+}: {
+  draft: BrandDraft
+  brandId: string
+  problem?: string
+  onChange: (d: BrandDraft) => void
+  onBusyChange?: (busy: boolean) => void
+}) {
   const toast = useToast()
   const files = useRef<Partial<Record<LogoVariant, HTMLInputElement | null>>>({})
   const [busy, setBusy] = useState<LogoVariant>()
@@ -32,7 +44,14 @@ export function Logos({ draft, brandId, problem, onChange, onBusyChange }: { dra
       const asset = await uploadWithProgress(file, { brandId, kind: 'logo' })
       rememberAsset(asset)
       set(variant, asset.id)
-      toast.show({ tone: 'success', message: asset.name + ' is the ' + LOGO_VARIANTS.find((v) => v.variant === variant)!.label.toLowerCase() + '. Save the brand kit to keep it.' })
+      toast.show({
+        tone: 'success',
+        message:
+          asset.name +
+          ' is the ' +
+          LOGO_VARIANTS.find((v) => v.variant === variant)!.label.toLowerCase() +
+          '. Save the brand kit to keep it.'
+      })
     } catch (e) {
       toast.show({ tone: 'error', message: file.name + ': ' + errorText(e) })
     } finally {
@@ -49,7 +68,9 @@ export function Logos({ draft, brandId, problem, onChange, onBusyChange }: { dra
           const asset = id ? assets.get(id) : undefined
           return (
             <div key={v.variant} className="bk-logo">
-              <div className="bk-logo-img">{asset ? <AssetThumb asset={asset} fit="contain" decorative /> : <span>{id ? 'Missing' : 'None'}</span>}</div>
+              <div className="bk-logo-img">
+                {asset ? <AssetThumb asset={asset} fit="contain" decorative /> : <span>{id ? 'Missing' : 'None'}</span>}
+              </div>
               <b>{v.label}</b>
               <small>{v.help ?? '\u00a0'}</small>
               <div className="bk-logo-a">

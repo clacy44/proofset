@@ -4,7 +4,10 @@ import { errorText } from '../shared/errors'
 
 /** The server's reason for a layout that does not fit, as a sentence. */
 export function failureText(f: LayoutFailure): string {
-  const need = f.neededPx !== undefined && f.availablePx !== undefined ? ' It needs ' + Math.round(f.neededPx) + ' px and ' + Math.round(f.availablePx) + ' px are free.' : ''
+  const need =
+    f.neededPx !== undefined && f.availablePx !== undefined
+      ? ' It needs ' + Math.round(f.neededPx) + ' px and ' + Math.round(f.availablePx) + ' px are free.'
+      : ''
   return f.reason + need
 }
 

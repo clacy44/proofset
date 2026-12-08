@@ -1,14 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import { ctaPreset, detectCtaPreset } from './ctaPresets'
-import { ADD_PRESETS, buildImageLayer, buildLayer, buildLogoLayer, freeName, insertLayer, placeBox, readableColor, safeRect } from './newLayers'
+import {
+  ADD_PRESETS,
+  buildImageLayer,
+  buildLayer,
+  buildLogoLayer,
+  freeName,
+  insertLayer,
+  placeBox,
+  readableColor,
+  safeRect
+} from './newLayers'
 import { doc, shape, text } from '../testing'
 import type { ImageLayer } from '../../api/types'
 
-const base = () => doc([shape('background', 0, 0, 1000, 1000, { slot: 'background' }), shape('halo', 100, 100, 300, 300), text('h', 100, 500, 400, 100, { slot: 'headline', link: 'headline' })])
+const base = () =>
+  doc([
+    shape('background', 0, 0, 1000, 1000, { slot: 'background' }),
+    shape('halo', 100, 100, 300, 300),
+    text('h', 100, 500, 400, 100, { slot: 'headline', link: 'headline' })
+  ])
 
 describe('the colour of new type', () => {
   const tokens = { ink: '#0C3B49', onPrimary: '#FFFFFF', primary: '#0C3B49' }
-  const onGround = (fill: string) => readableColor(doc([shape('ground', 0, 0, 1000, 1000, { fill: { type: 'solid', color: fill } })]), { x: 40, y: 400, width: 300, height: 100 }, tokens)
+  const onGround = (fill: string) =>
+    readableColor(
+      doc([shape('ground', 0, 0, 1000, 1000, { fill: { type: 'solid', color: fill } })]),
+      { x: 40, y: 400, width: 300, height: 100 },
+      tokens
+    )
   it('is the ink on a light ground and the on-primary colour on a dark one', () => {
     expect(onGround('#F3EFE7')).toBe('brand:ink')
     expect(onGround('brand:primary')).toBe('brand:onPrimary')
@@ -17,16 +37,37 @@ describe('the colour of new type', () => {
   it('is the ink with nothing under it, under a picture, or with no brand colours', () => {
     expect(readableColor(doc([]), { x: 0, y: 0, width: 100, height: 100 }, tokens)).toBe('brand:ink')
     expect(readableColor(base(), { x: 0, y: 0, width: 100, height: 100 }, undefined)).toBe('brand:ink')
-    expect(readableColor(doc([shape('bg', 0, 0, 1000, 1000, { fill: { type: 'solid', color: '#000000' } }), { ...text('pic', 0, 0, 500, 500), type: 'image' } as never]), { x: 0, y: 0, width: 100, height: 100 }, tokens)).toBe('brand:ink')
+    expect(
+      readableColor(
+        doc([
+          shape('bg', 0, 0, 1000, 1000, { fill: { type: 'solid', color: '#000000' } }),
+          { ...text('pic', 0, 0, 500, 500), type: 'image' } as never
+        ]),
+        { x: 0, y: 0, width: 100, height: 100 },
+        tokens
+      )
+    ).toBe('brand:ink')
   })
   it('follows a polygon: dark inside the panel, the ink outside it', () => {
-    const panel = shape('panel', 0, 0, 1000, 1000, { shape: 'polygon', points: [{ x: 0, y: 0 }, { x: 0.5, y: 0 }, { x: 0.3, y: 1 }, { x: 0, y: 1 }], fill: { type: 'solid', color: 'brand:primary' } })
+    const panel = shape('panel', 0, 0, 1000, 1000, {
+      shape: 'polygon',
+      points: [
+        { x: 0, y: 0 },
+        { x: 0.5, y: 0 },
+        { x: 0.3, y: 1 },
+        { x: 0, y: 1 }
+      ],
+      fill: { type: 'solid', color: 'brand:primary' }
+    })
     const d = doc([shape('bg', 0, 0, 1000, 1000, { fill: { type: 'solid', color: '#F3EFE7' } }), panel])
     expect(readableColor(d, { x: 50, y: 400, width: 300, height: 100 }, tokens)).toBe('brand:onPrimary')
     expect(readableColor(d, { x: 600, y: 400, width: 300, height: 100 }, tokens)).toBe('brand:ink')
   })
   it('ignores type already on the design: only a ground counts', () => {
-    const d = doc([shape('ground', 0, 0, 1000, 1000, { fill: { type: 'solid', color: 'brand:primary' } }), text('t', 0, 300, 600, 300)])
+    const d = doc([
+      shape('ground', 0, 0, 1000, 1000, { fill: { type: 'solid', color: 'brand:primary' } }),
+      text('t', 0, 300, 600, 300)
+    ])
     expect(readableColor(d, { x: 40, y: 400, width: 300, height: 100 }, tokens)).toBe('brand:onPrimary')
   })
   it('is given to a new text layer', () => {
@@ -88,7 +129,12 @@ describe('new layers', () => {
 
   it('a background or gradient goes just above the backdrop; everything else on top', () => {
     const d = base()
-    expect(insertLayer(d, buildLayer(d, 'background')).layers.map((l) => l.id)).toEqual(['background', 'background-2', 'halo', 'h'])
+    expect(insertLayer(d, buildLayer(d, 'background')).layers.map((l) => l.id)).toEqual([
+      'background',
+      'background-2',
+      'halo',
+      'h'
+    ])
     const g = insertLayer(d, buildLayer(d, 'gradient'))
     expect(g.layers[1]?.id).toBe('gradient')
     const t = insertLayer(d, buildLayer(d, 'text:body'))
@@ -96,8 +142,21 @@ describe('new layers', () => {
   })
 
   describe('a generated backdrop', () => {
-    const file = { name: 'b.png', mediaType: 'image/png', width: 1080, height: 1080, bytes: 1, sha256: '', hasAlpha: false }
-    const backdrop = (d: ReturnType<typeof base>) => buildImageLayer(d, { id: 'ast_bd', name: 'Generated backdrop', file }, { rect: { x: 0, y: 0, width: d.artboard.width, height: d.artboard.height } })
+    const file = {
+      name: 'b.png',
+      mediaType: 'image/png',
+      width: 1080,
+      height: 1080,
+      bytes: 1,
+      sha256: '',
+      hasAlpha: false
+    }
+    const backdrop = (d: ReturnType<typeof base>) =>
+      buildImageLayer(
+        d,
+        { id: 'ast_bd', name: 'Generated backdrop', file },
+        { rect: { x: 0, y: 0, width: d.artboard.width, height: d.artboard.height } }
+      )
     const picture = (id: string, extra: Partial<ImageLayer> = {}): ImageLayer => ({
       type: 'image',
       id,
@@ -114,7 +173,7 @@ describe('new layers', () => {
       asset: 'ast_x',
       fit: 'cover',
       crop: { focusX: 0.5, focusY: 0.5, zoom: 1 },
-      ...extra,
+      ...extra
     })
 
     it('covers the whole artboard, whatever the proportions of the picture', () => {
@@ -138,7 +197,11 @@ describe('new layers', () => {
     })
 
     it('does not go over a picture linked to the campaign that itself fills the artboard', () => {
-      const d = doc([shape('background', 0, 0, 1000, 1000), picture('hero', { slot: 'hero', link: 'hero' }), text('h', 100, 500, 400, 100)])
+      const d = doc([
+        shape('background', 0, 0, 1000, 1000),
+        picture('hero', { slot: 'hero', link: 'hero' }),
+        text('h', 100, 500, 400, 100)
+      ])
       expect(insertLayer(d, backdrop(d)).layers.map((l) => l.id)).toEqual(['background', 'image', 'hero', 'h'])
     })
 
@@ -183,7 +246,11 @@ describe('new layers', () => {
 
   it('an image keeps the proportions of the picture; a logo names its variant', () => {
     const d = base()
-    const img = buildImageLayer(d, { id: 'ast_1', name: 'pack.png', file: { name: 'pack.png', mediaType: 'image/png', width: 800, height: 400, bytes: 1, sha256: '', hasAlpha: false } })
+    const img = buildImageLayer(d, {
+      id: 'ast_1',
+      name: 'pack.png',
+      file: { name: 'pack.png', mediaType: 'image/png', width: 800, height: 400, bytes: 1, sha256: '', hasAlpha: false }
+    })
     expect(img.width / img.height).toBeCloseTo(2, 1)
     expect(img.type === 'image' && img.asset).toBe('ast_1')
     expect(img.name).toBe('pack')
@@ -214,7 +281,10 @@ describe('names of new layers', () => {
   })
 
   it('takes the first number that is free, not the next after the last', () => {
-    const d = doc([{ ...text('a', 0, 0, 10, 10), name: 'Headline' }, { ...text('b', 0, 0, 10, 10), name: 'Headline 3' }])
+    const d = doc([
+      { ...text('a', 0, 0, 10, 10), name: 'Headline' },
+      { ...text('b', 0, 0, 10, 10), name: 'Headline 3' }
+    ])
     expect(freeName(d, 'Headline')).toBe('Headline 2')
   })
 

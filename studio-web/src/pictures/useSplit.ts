@@ -28,7 +28,7 @@ export function useSplit(campaignId: string, onChanged: () => void) {
       rememberAsset(made.backdrop)
       const creatives = await getAssetUsage(made.product.id).then(
         (u) => documentCount(u),
-        () => undefined,
+        () => undefined
       )
       setResult({ kind: 'done', productId, creatives })
       onChanged()

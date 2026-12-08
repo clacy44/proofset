@@ -1,8 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { cell } from '../../shared/testing'
-import { cellsBySize, cellsThatDoNotFit, cellsToCreate, createSummary, downloadStem, languageControl, madeCount, SEGMENT_LIMIT, shownLocale, shownProduct } from './creativesPaneModel'
+import {
+  cellsBySize,
+  cellsThatDoNotFit,
+  cellsToCreate,
+  createSummary,
+  downloadStem,
+  languageControl,
+  madeCount,
+  SEGMENT_LIMIT,
+  shownLocale,
+  shownProduct
+} from './creativesPaneModel'
 
-const failure = { templateId: 'arch', formatId: 'story', productId: 'pancake', locale: 'en', slot: 'headline', reason: 'the headline needs 3 lines; this column allows 2' }
+const failure = {
+  templateId: 'arch',
+  formatId: 'story',
+  productId: 'pancake',
+  locale: 'en',
+  slot: 'headline',
+  reason: 'the headline needs 3 lines; this column allows 2'
+}
 
 describe('the language control', () => {
   it('is nothing for one language, segments up to three and a menu beyond, whatever the languages are', () => {
@@ -45,7 +63,7 @@ describe('the creatives of one product in one language', () => {
     cell({ key: 'p/square/en', productId: 'p', formatId: 'square', locale: 'en' }),
     cell({ key: 'p/wide/en', productId: 'p', formatId: 'wide', locale: 'en' }),
     cell({ key: 'p/square/de', productId: 'p', formatId: 'square', locale: 'de' }),
-    cell({ key: 'q/square/en', productId: 'q', formatId: 'square', locale: 'en' }),
+    cell({ key: 'q/square/en', productId: 'q', formatId: 'square', locale: 'en' })
   ]
 
   it('lists one product in one language by size', () => {
@@ -61,7 +79,7 @@ describe('the creatives of one product in one language', () => {
 })
 
 describe('createSummary', () => {
-  it('says what will be made from the studio\'s own counts', () => {
+  it("says what will be made from the studio's own counts", () => {
     expect(createSummary(60, 2, 15, 2)).toBe('Creates the 60 creatives: 2 products in 15 sizes and 2 languages.')
     expect(createSummary(1, 1, 1, 1)).toBe('Creates the 1 creative: 1 product in 1 size and 1 language.')
     expect(createSummary(24, 2, 3, 4)).toBe('Creates the 24 creatives: 2 products in 3 sizes and 4 languages.')
@@ -73,7 +91,12 @@ describe('createSummary', () => {
 })
 
 describe('what is missing', () => {
-  const cells = [cell({ key: 'a', exists: true }), cell({ key: 'b', exists: false }), cell({ key: 'c', exists: false, failure }), cell({ key: 'd', exists: false })]
+  const cells = [
+    cell({ key: 'a', exists: true }),
+    cell({ key: 'b', exists: false }),
+    cell({ key: 'c', exists: false, failure }),
+    cell({ key: 'd', exists: false })
+  ]
 
   it('counts the creatives that do not fit apart from those that are only not created yet', () => {
     expect(cellsThatDoNotFit(cells).map((c) => c.key)).toEqual(['c'])

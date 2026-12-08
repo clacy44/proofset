@@ -35,7 +35,7 @@ export const SETTINGS_WORDS = {
   unusable:
     'The saved key has a character a key cannot have (a space, a curly quote or an invisible character, often from copying it). Replace it.',
   storageHeading: 'Where your work is saved',
-  storageEnd: 'Where your work is saved is set when Proofset starts and cannot be changed here.',
+  storageEnd: 'Where your work is saved is set when Proofset starts and cannot be changed here.'
 } as const
 
 /** What the dialog shows and offers for one provider, decided from what the studio reports about its key. */
@@ -63,7 +63,7 @@ const STATUS_WORDS: Record<SectionKind, string> = {
   locked: 'Cannot be changed here',
   unusable: 'Key cannot be used',
   saved: 'Key saved',
-  empty: 'Not set up',
+  empty: 'Not set up'
 }
 
 /** The status word of a provider: where its key stands, never whether it works. */
@@ -74,7 +74,7 @@ const STATUS_BADGES: Record<SectionKind, BadgeStatus> = {
   locked: 'archived',
   unusable: 'blocked',
   saved: 'approved',
-  empty: 'draft',
+  empty: 'draft'
 }
 
 /** The badge that carries the status word: a colour, a shape and the word. */
@@ -84,27 +84,36 @@ export const fieldLabel = (view: Pick<ProviderKeyView, 'name'>): string => view.
 
 const USAGE: Record<KeyProvider, string> = {
   gemini: 'Designs, translations and pictures made with Gemini use this key.',
-  openai: 'Pictures made with OpenAI use this key.',
+  openai: 'Pictures made with OpenAI use this key.'
 }
 
 /** What the key is used for, in one sentence. */
 export const usageLine = (provider: KeyProvider): string => USAGE[provider]
 
 export const environmentLine = (view: Pick<ProviderKeyView, 'setting'>): string =>
-  'Set by the environment variable ' + view.setting + '. Proofset reads it before its settings file, so to change this key, change that variable and restart Proofset.'
+  'Set by the environment variable ' +
+  view.setting +
+  '. Proofset reads it before its settings file, so to change this key, change that variable and restart Proofset.'
 
 /** The line under a key that comes from the environment but has a character a key cannot have: it cannot be sent, and only the variable can be corrected. */
 export const environmentUnusableLine = (view: Pick<ProviderKeyView, 'setting'>): string =>
-  'The environment variable ' + view.setting + ' holds a character a key cannot have. Correct the variable and restart Proofset.'
+  'The environment variable ' +
+  view.setting +
+  ' holds a character a key cannot have. Correct the variable and restart Proofset.'
 
 /** An environment key the studio reports as not usable: the section says so (the settings file's own unusable key has its own sentence). */
-export const environmentUnusable = (view: Pick<ProviderKeyView, 'source' | 'usable'>): boolean => view.source === 'environment' && !view.usable
+export const environmentUnusable = (view: Pick<ProviderKeyView, 'source' | 'usable'>): boolean =>
+  view.source === 'environment' && !view.usable
 
 export const fileAlsoLine = (view: Pick<ProviderKeyView, 'name' | 'provider'>): string =>
-  'The settings file also holds ' + (view.provider === 'openai' ? 'an ' : 'a ') + view.name + " key, which is not used while the variable is set."
+  'The settings file also holds ' +
+  (view.provider === 'openai' ? 'an ' : 'a ') +
+  view.name +
+  ' key, which is not used while the variable is set.'
 
 /** The field is drawn: always when there is no key or the saved one cannot be used, and after Replace when a key is saved. */
-export const fieldShown = (kind: SectionKind, replacing: boolean): boolean => kind === 'empty' || kind === 'unusable' || (kind === 'saved' && replacing)
+export const fieldShown = (kind: SectionKind, replacing: boolean): boolean =>
+  kind === 'empty' || kind === 'unusable' || (kind === 'saved' && replacing)
 
 /** Check is offered for a key that is set and can be sent: saved, or set by the environment. */
 export const checkOffered = (view: ProviderKeyView): boolean => {
@@ -116,7 +125,12 @@ export const checkOffered = (view: ProviderKeyView): boolean => {
 export const changeOffered = (kind: SectionKind): boolean => kind === 'saved' || kind === 'unusable'
 
 /** The confirmation before a key is removed. */
-export function removeSheet(view: Pick<ProviderKeyView, 'name' | 'provider'>): { title: string; body: string; confirm: string; keep: string } {
+export function removeSheet(view: Pick<ProviderKeyView, 'name' | 'provider'>): {
+  title: string
+  body: string
+  confirm: string
+  keep: string
+} {
   const stops =
     view.provider === 'gemini'
       ? 'Designs, translations and pictures made with Gemini stop until a key is added again.'
@@ -125,7 +139,7 @@ export function removeSheet(view: Pick<ProviderKeyView, 'name' | 'provider'>): {
     title: 'Remove the ' + view.name + ' key?',
     body: stops + ' Jobs that are running now finish with the key they started with.',
     confirm: 'Remove key',
-    keep: 'Keep it',
+    keep: 'Keep it'
   }
 }
 
@@ -145,7 +159,8 @@ export type Phase =
 export const IDLE: Phase = { kind: 'idle' }
 
 /** A request is running: the buttons wait. */
-export const isBusy = (phase: Phase): boolean => phase.kind === 'saving' || phase.kind === 'checking' || phase.kind === 'removing'
+export const isBusy = (phase: Phase): boolean =>
+  phase.kind === 'saving' || phase.kind === 'checking' || phase.kind === 'removing'
 
 /**
  * The answer of a check is shown only for the key it checked: a result of an older version (the key was replaced or removed
@@ -175,10 +190,12 @@ export function liveLine(view: Pick<ProviderKeyView, 'name' | 'version'>, phase:
 }
 
 /** The tone of the check's answer: accepted is quiet, refused is red, anything else is amber. */
-export const checkTone = (outcome: KeyCheckOutcome): 'ok' | 'block' | 'warn' => (outcome === 'accepted' ? 'ok' : outcome === 'refused' ? 'block' : 'warn')
+export const checkTone = (outcome: KeyCheckOutcome): 'ok' | 'block' | 'warn' =>
+  outcome === 'accepted' ? 'ok' : outcome === 'refused' ? 'block' : 'warn'
 
 /** The sentence under the field for a key the studio refused to take (400): the studio's own words. */
-export const fieldError = (phase: Phase): string | undefined => (phase.kind === 'failed' && phase.field ? phase.message : undefined)
+export const fieldError = (phase: Phase): string | undefined =>
+  phase.kind === 'failed' && phase.field ? phase.message : undefined
 
 /**
  * The notice for a failure that is not about the key's own shape: the studio's sentence alone, once. Only when the studio gave no
@@ -187,7 +204,9 @@ export const fieldError = (phase: Phase): string | undefined => (phase.kind === 
 export function failureNotice(phase: Phase): string | undefined {
   if (phase.kind !== 'failed' || phase.field) return undefined
   if (phase.reached || phase.action === 'check') return phase.message
-  return (phase.action === 'save' ? SETTINGS_WORDS.notSaved : SETTINGS_WORDS.notRemoved) + ' ' + SETTINGS_WORDS.unreached
+  return (
+    (phase.action === 'save' ? SETTINGS_WORDS.notSaved : SETTINGS_WORDS.notRemoved) + ' ' + SETTINGS_WORDS.unreached
+  )
 }
 
 /** The Save button can be pressed: something is typed and nothing is running. */
@@ -195,16 +214,24 @@ export const canSave = (hasText: boolean, phase: Phase): boolean => hasText && !
 
 /** The list with one provider's entry replaced by the studio's newer answer. */
 export const withView = (list: KeySettingsView, view: ProviderKeyView): KeySettingsView => ({
-  keys: list.keys.map((k) => (k.provider === view.provider ? view : k)),
+  keys: list.keys.map((k) => (k.provider === view.provider ? view : k))
 })
 
 /** The storage paragraph: where the work is saved and that keys are kept apart from it; nothing when the studio did not say. */
 export function storageWords(info: StorageInfo | undefined): string | undefined {
   if (!info) return undefined
   if (info.mode === 'local') {
-    return "Your work is saved on this computer. Keys are kept apart from it, in Proofset's settings file. " + SETTINGS_WORDS.storageEnd
+    return (
+      "Your work is saved on this computer. Keys are kept apart from it, in Proofset's settings file. " +
+      SETTINGS_WORDS.storageEnd
+    )
   }
   const place = info.location ? bucketPath(info.location) : undefined
   if (!place) return undefined
-  return 'Your work is saved in Amazon S3: ' + place + ". Keys are never sent there: they stay in Proofset's settings file on this computer. " + SETTINGS_WORDS.storageEnd
+  return (
+    'Your work is saved in Amazon S3: ' +
+    place +
+    ". Keys are never sent there: they stay in Proofset's settings file on this computer. " +
+    SETTINGS_WORDS.storageEnd
+  )
 }

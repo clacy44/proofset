@@ -36,14 +36,20 @@ export function tallyOf(counts: Counts, states?: StateTally, stored?: number): T
   const never = counts.reviewed === 0 && stored === 0
   const unread = counts.reviewed === 0 && stored === undefined
   const review = counts.documents === 0 ? 'none' : never ? 'notReviewed' : 'states'
-  if (review !== 'states' || !states || unread) return { creatives: counts.documents, review, states: [], needReview: 0 }
+  if (review !== 'states' || !states || unread)
+    return { creatives: counts.documents, review, states: [], needReview: 0 }
   const needReview = states.counts.needsReview + states.unknown
   // When every creative needs a review there is no current result to count: "To fix 0" would claim something nobody has checked.
   const nothingCurrent = states.total > 0 && needReview === states.total
   return {
     creatives: counts.documents,
     review,
-    states: nothingCurrent ? [] : FILTER_STATES.filter((k) => k === 'toFix' || states.counts[k] > 0).map((key) => ({ key, count: states.counts[key] })),
-    needReview,
+    states: nothingCurrent
+      ? []
+      : FILTER_STATES.filter((k) => k === 'toFix' || states.counts[k] > 0).map((key) => ({
+          key,
+          count: states.counts[key]
+        })),
+    needReview
   }
 }

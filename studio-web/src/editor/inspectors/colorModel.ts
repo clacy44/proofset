@@ -13,7 +13,7 @@ export const BRAND_TOKENS: readonly { token: BrandColorToken; label: string }[] 
   { token: 'surface', label: 'Background' },
   { token: 'ink', label: 'Text' },
   { token: 'onPrimary', label: 'Text on brand' },
-  { token: 'onAccent', label: 'Button text' },
+  { token: 'onAccent', label: 'Button text' }
 ]
 
 const TOKEN_LABEL = new Map<string, string>(BRAND_TOKENS.map((t) => [t.token, t.label]))
@@ -104,7 +104,9 @@ export function createRecentStore(storage: Pick<Storage, 'getItem' | 'setItem'> 
     try {
       const raw = storage?.getItem(RECENT_KEY)
       const list: unknown = raw ? JSON.parse(raw) : []
-      return Array.isArray(list) ? list.filter((c): c is string => typeof c === 'string' && HEX.test(c)).slice(0, RECENT_MAX) : []
+      return Array.isArray(list)
+        ? list.filter((c): c is string => typeof c === 'string' && HEX.test(c)).slice(0, RECENT_MAX)
+        : []
     } catch {
       return []
     }
@@ -128,7 +130,7 @@ export function createRecentStore(storage: Pick<Storage, 'getItem' | 'setItem'> 
     subscribe: (fn) => {
       subs.add(fn)
       return () => void subs.delete(fn)
-    },
+    }
   }
 }
 
@@ -160,8 +162,8 @@ export function defaultLinear(color: ColorRef): LinearFill {
     angle: 90,
     stops: [
       { offset: 0, color, opacity: 1 },
-      { offset: 1, color, opacity: 0 },
-    ],
+      { offset: 1, color, opacity: 0 }
+    ]
   }
 }
 
@@ -189,7 +191,11 @@ export function addStop(stops: readonly GradientStop[]): GradientStop[] {
   }
   const before = stops[at] as GradientStop
   const after = stops[at + 1] as GradientStop
-  const made: GradientStop = { offset: round3((before.offset + after.offset) / 2), color: before.color, opacity: before.opacity }
+  const made: GradientStop = {
+    offset: round3((before.offset + after.offset) / 2),
+    color: before.color,
+    opacity: before.opacity
+  }
   return [...stops.slice(0, at + 1), made, ...stops.slice(at + 1)]
 }
 

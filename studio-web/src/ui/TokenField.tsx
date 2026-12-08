@@ -13,7 +13,7 @@ import {
   inputKeyAction,
   isRefusal,
   takeFromText,
-  type AddOutcome,
+  type AddOutcome
 } from './tokenModel'
 import './field.css'
 import './tokenfield.css'
@@ -63,8 +63,12 @@ function pulse(el: HTMLElement | null | undefined) {
   el.animate(
     still
       ? [{ backgroundColor: 'var(--select-wash)' }, { backgroundColor: 'var(--select-wash)', offset: 0.6 }, {}]
-      : [{ transform: 'scale(1)' }, { transform: 'scale(1.08)', backgroundColor: 'var(--select-wash)', offset: 0.35 }, { transform: 'scale(1)' }],
-    { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      : [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.08)', backgroundColor: 'var(--select-wash)', offset: 0.35 },
+          { transform: 'scale(1)' }
+        ],
+    { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
   )
 }
 
@@ -74,7 +78,20 @@ function pulse(el: HTMLElement | null | undefined) {
  * through the chips and Delete removes the one in focus. A word already there (any case) is not added twice: its chip
  * pulses once. It never submits a form.
  */
-export function TokenField({ label, values, onChange, placeholder, max, maxLength, splitOnComma = true, describe, disabled, info, help, className }: TokenFieldProps) {
+export function TokenField({
+  label,
+  values,
+  onChange,
+  placeholder,
+  max,
+  maxLength,
+  splitOnComma = true,
+  describe,
+  disabled,
+  info,
+  help,
+  className
+}: TokenFieldProps) {
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
   // The last list handed to onChange: an edit made before the parent has answered builds on it, not on a stale prop.
@@ -154,7 +171,7 @@ export function TokenField({ label, values, onChange, placeholder, max, maxLengt
       composing: e.nativeEvent.isComposing,
       repeat: e.repeat,
       count: values.length,
-      splitOnComma,
+      splitOnComma
     })
     if (action === 'commit') {
       e.preventDefault() // never a form's Enter, never a comma in a chip
@@ -288,7 +305,13 @@ export function TokenField({ label, values, onChange, placeholder, max, maxLengt
       <span className="sr-only" id={id + '-chips'}>
         {describeChips(values)}
       </span>
-      <p className={cx('tf-say', said.show && 'tf-say-show')} id={id + '-say'} role="status" aria-live="polite" aria-atomic="true">
+      <p
+        className={cx('tf-say', said.show && 'tf-say-show')}
+        id={id + '-say'}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {said.text + (said.n % 2 === 0 ? '' : '\u200b')}
       </p>
       {help ? (

@@ -17,7 +17,17 @@ export interface OutcomesProps {
   actOnBlocking?: boolean
 }
 
-function Layer({ id, layers, action, onLayer }: { id: string; layers: OutcomesProps['layers']; action: string; onLayer: (id: string) => void }) {
+function Layer({
+  id,
+  layers,
+  action,
+  onLayer
+}: {
+  id: string
+  layers: OutcomesProps['layers']
+  action: string
+  onLayer: (id: string) => void
+}) {
   const name = layers?.get(id)
   if (layers && name === undefined) {
     return <span className="rv-out-layer">It names "{id}", a layer this creative does not have.</span>
@@ -48,19 +58,34 @@ function OutcomeRow({ o, layers, layerAction, onLayer, showBadge, showLayer }: {
           {showBadge ? <StatusBadge status={look.status} label={look.label} /> : null}
         </span>
         <p>{o.message}</p>
-        {o.layerId && showLayer ? <Layer id={o.layerId} layers={layers} action={layerAction} onLayer={onLayer} /> : null}
+        {o.layerId && showLayer ? (
+          <Layer id={o.layerId} layers={layers} action={layerAction} onLayer={onLayer} />
+        ) : null}
       </div>
     </li>
   )
 }
 
-function Group({ g, solo, actOnBlocking, ...rest }: { g: OutcomeGroup; solo: boolean } & Pick<OutcomesProps, 'layers' | 'layerAction' | 'onLayer' | 'actOnBlocking'>) {
+function Group({
+  g,
+  solo,
+  actOnBlocking,
+  ...rest
+}: { g: OutcomeGroup; solo: boolean } & Pick<OutcomesProps, 'layers' | 'layerAction' | 'onLayer' | 'actOnBlocking'>) {
   // The badge says why a row is "To look at" (a warning, or something not checked); under the other headings the heading says it all.
-  const row = { showBadge: g.status === 'toLookAt', showLayer: g.status !== 'blocking' || actOnBlocking !== false, ...rest }
+  const row = {
+    showBadge: g.status === 'toLookAt',
+    showLayer: g.status !== 'blocking' || actOnBlocking !== false,
+    ...rest
+  }
   if (g.status === 'pass') {
     // What passed is one closed line, never open by itself; opened, it names the checks and nothing more (the sentence waits in the tooltip).
     return (
-      <details className="rv-group" data-status={g.status} onToggle={(e) => (e.currentTarget.open ? e.currentTarget.scrollIntoView({ block: 'nearest' }) : undefined)}>
+      <details
+        className="rv-group"
+        data-status={g.status}
+        onToggle={(e) => (e.currentTarget.open ? e.currentTarget.scrollIntoView({ block: 'nearest' }) : undefined)}
+      >
         <summary>{passedLine(g.outcomes.length, solo)}</summary>
         <ul className="rv-passed">
           {g.outcomes.map((o, i) => (
@@ -88,7 +113,10 @@ function Group({ g, solo, actOnBlocking, ...rest }: { g: OutcomeGroup; solo: boo
 export function Outcomes({ outcomes, earlier, ...rest }: OutcomesProps) {
   const groups = groupOutcomes(outcomes)
   return (
-    <div className={earlier ? 'rv-outcomes earlier' : 'rv-outcomes'} aria-label={earlier ? 'Outcomes of the earlier review' : 'Outcomes of the review'}>
+    <div
+      className={earlier ? 'rv-outcomes earlier' : 'rv-outcomes'}
+      aria-label={earlier ? 'Outcomes of the earlier review' : 'Outcomes of the review'}
+    >
       {groups.map((g) => (
         <Group key={g.status} g={g} solo={groups.length === 1} {...rest} />
       ))}

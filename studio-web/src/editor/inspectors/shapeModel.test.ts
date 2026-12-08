@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { POLYGON_PRESETS, SHAPE_CHOICES, maskChoice, maskFor, maskStyle, maxRadius, shapeChoice, shapePatch } from './shapeModel'
+import {
+  POLYGON_PRESETS,
+  SHAPE_CHOICES,
+  maskChoice,
+  maskFor,
+  maskStyle,
+  maxRadius,
+  shapeChoice,
+  shapePatch
+} from './shapeModel'
 
 describe('shape kinds', () => {
   it('writes the kind, its points and its corners together', () => {
@@ -21,7 +30,7 @@ describe('shape kinds', () => {
       { x: 0, y: 0 },
       { x: 0.6, y: 0 },
       { x: 0.46, y: 1 },
-      { x: 0, y: 1 },
+      { x: 0, y: 1 }
     ]
     expect(shapeChoice({ shape: 'polygon', points: template })).toBe('custom')
     expect(shapeChoice({ shape: 'polygon', points: [] })).toBe('custom')
@@ -80,12 +89,24 @@ describe('the CSS of a mask', () => {
   })
 
   it('draws an arch with a semicircle on top, or the top half-ellipse of a box shorter than half its width', () => {
-    expect(maskStyle({ shape: 'arch', cornerRadius: 0, points: [] }, 200, 300)).toEqual({ borderRadius: '100px 100px 0 0 / 100px 100px 0 0' })
-    expect(maskStyle({ shape: 'arch', cornerRadius: 0, points: [] }, 200, 60)).toEqual({ borderRadius: '100px 100px 0 0 / 60px 60px 0 0' })
+    expect(maskStyle({ shape: 'arch', cornerRadius: 0, points: [] }, 200, 300)).toEqual({
+      borderRadius: '100px 100px 0 0 / 100px 100px 0 0'
+    })
+    expect(maskStyle({ shape: 'arch', cornerRadius: 0, points: [] }, 200, 60)).toEqual({
+      borderRadius: '100px 100px 0 0 / 60px 60px 0 0'
+    })
   })
 
   it('clips a polygon by its points', () => {
-    const m = { shape: 'polygon' as const, cornerRadius: 0, points: [{ x: 0.5, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }] }
+    const m = {
+      shape: 'polygon' as const,
+      cornerRadius: 0,
+      points: [
+        { x: 0.5, y: 0 },
+        { x: 1, y: 1 },
+        { x: 0, y: 1 }
+      ]
+    }
     expect(maskStyle(m, 10, 10)).toEqual({ clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)' })
   })
 })

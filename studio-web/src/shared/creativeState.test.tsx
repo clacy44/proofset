@@ -9,7 +9,7 @@ import {
   creativeStateOfCell,
   creativeStateOfState,
   creativeStateOfWorst,
-  type ServerState,
+  type ServerState
 } from './creativeState'
 import { StateBadge } from './StateBadge'
 import { CELL_STATES } from '../campaign-page/creatives/matrixModel'
@@ -26,7 +26,13 @@ describe('how many need review', () => {
 
 describe('the vocabulary', () => {
   it('has the five words, each once', () => {
-    expect(CREATIVE_STATE_ORDER.map((k) => CREATIVE_STATES[k].label)).toEqual(['To fix', 'To look at', 'Needs review', 'Ready', 'Approved'])
+    expect(CREATIVE_STATE_ORDER.map((k) => CREATIVE_STATES[k].label)).toEqual([
+      'To fix',
+      'To look at',
+      'Needs review',
+      'Ready',
+      'Approved'
+    ])
     expect(new Set(CREATIVE_STATE_ORDER.map((k) => CREATIVE_STATES[k].icon)).size).toBe(5)
     for (const k of CREATIVE_STATE_ORDER) expect(CREATIVE_STATES[k].key).toBe(k)
   })
@@ -53,7 +59,7 @@ describe('what the studio sends today', () => {
       passed: 'ready',
       approved: 'approved',
       notReviewed: 'needsReview',
-      outOfDate: 'needsReview',
+      outOfDate: 'needsReview'
     }
     for (const s of REVIEW_STATES) expect(creativeStateOfState(s)).toBe(want[s])
   })
@@ -83,7 +89,9 @@ describe('what the studio sends today', () => {
     expect(creativeStateOfWorst('somethingNew' as never)).toBe('toLookAt')
     expect(creativeStateOfState('somethingNew' as never)).toBe('toLookAt')
     // and a badge for it still draws
-    expect(renderToStaticMarkup(<StateBadge state={creativeStateOfState('somethingNew' as never)} />)).toContain('To look at')
+    expect(renderToStaticMarkup(<StateBadge state={creativeStateOfState('somethingNew' as never)} />)).toContain(
+      'To look at'
+    )
   })
 
   it('lets an approval that counts win, and an approval that does not count lose', () => {
@@ -118,7 +126,9 @@ describe('what the studio sends today', () => {
       for (const approved of [true, false]) {
         for (const approvalStale of [true, false]) {
           const c = cell({ worst, approved, approvalStale })
-          expect(creativeStateOfCell(c), JSON.stringify({ worst, approved, approvalStale })).toBe(creativeStateOfState(cellState(c) as ServerState))
+          expect(creativeStateOfCell(c), JSON.stringify({ worst, approved, approvalStale })).toBe(
+            creativeStateOfState(cellState(c) as ServerState)
+          )
           n++
         }
       }
@@ -145,7 +155,7 @@ describe('StateBadge', () => {
     expect(renderToStaticMarkup(<StateBadge state="approved" size="lg" />)).toContain('sbadge-lg')
   })
 
-  it('can carry a count with the word, in the vocabulary\'s own words', () => {
+  it("can carry a count with the word, in the vocabulary's own words", () => {
     expect(renderToStaticMarkup(<StateBadge state="toLookAt" count={2} />)).toContain('2 To look at')
     expect(renderToStaticMarkup(<StateBadge state="toFix" count={0} />)).toContain('0 To fix')
     expect(renderToStaticMarkup(<StateBadge state="toFix" />)).not.toMatch(/\d To fix/)

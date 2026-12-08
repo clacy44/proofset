@@ -18,14 +18,14 @@ import type { InspectorProps } from './types'
 
 const FITS: readonly Choice<ImageFit>[] = [
   { value: 'cover', label: 'Fill the box' },
-  { value: 'contain', label: 'Whole picture' },
+  { value: 'contain', label: 'Whole picture' }
 ]
 
 const MASKS: readonly Choice<MaskChoice>[] = [
   { value: 'none', label: 'None' },
   { value: 'rounded', label: 'Rounded' },
   { value: 'ellipse', label: 'Ellipse' },
-  { value: 'arch', label: 'Arch' },
+  { value: 'arch', label: 'Arch' }
 ]
 
 /** What a picture can be taken from in the editor: everything in the library except finished creatives. */
@@ -45,10 +45,20 @@ export function ImageInspector({ layer, commit }: InspectorProps<ImageLayer>) {
     <>
       <Section title="Picture">
         <div className="ed-asset">
-          <span className="ed-asset-thumb">{asset ? <AssetThumb asset={asset} decorative /> : <span className="ed-asset-none" aria-hidden="true" />}</span>
+          <span className="ed-asset-thumb">
+            {asset ? <AssetThumb asset={asset} decorative /> : <span className="ed-asset-none" aria-hidden="true" />}
+          </span>
           <span className="ed-asset-text">
-            <b title={asset?.name}>{asset ? asset.name : asset === null ? 'Not in the library' : 'Loading the picture'}</b>
-            <small>{asset ? heroBadge(asset) : asset === null ? 'This picture was removed from the library. Choose another.' : '\u00a0'}</small>
+            <b title={asset?.name}>
+              {asset ? asset.name : asset === null ? 'Not in the library' : 'Loading the picture'}
+            </b>
+            <small>
+              {asset
+                ? heroBadge(asset)
+                : asset === null
+                  ? 'This picture was removed from the library. Choose another.'
+                  : '\u00a0'}
+            </small>
             {asset ? (
               <small className="mono">
                 {asset.file.width} {'\u00d7'} {asset.file.height} px
@@ -80,7 +90,14 @@ export function ImageInspector({ layer, commit }: InspectorProps<ImageLayer>) {
       </Section>
 
       <Section title="Fit">
-        <SegmentedControl label="How the picture fills its box" size="sm" fill options={FITS} value={layer.fit} onChange={(fit) => !cropping && commit({ fit })} />
+        <SegmentedControl
+          label="How the picture fills its box"
+          size="sm"
+          fill
+          options={FITS}
+          value={layer.fit}
+          onChange={(fit) => !cropping && commit({ fit })}
+        />
       </Section>
 
       <Section title="Crop">
@@ -119,7 +136,12 @@ export function ImageInspector({ layer, commit }: InspectorProps<ImageLayer>) {
                 min={0}
                 max={maxRadius(layer.width, layer.height)}
                 step={1}
-                onChange={(v) => commit({ mask: { ...(layer.mask as NonNullable<typeof layer.mask>), cornerRadius: v } }, { coalesce: 'mask' })}
+                onChange={(v) =>
+                  commit(
+                    { mask: { ...(layer.mask as NonNullable<typeof layer.mask>), cornerRadius: v } },
+                    { coalesce: 'mask' }
+                  )
+                }
                 onDone={() => session.endCoalesce()}
               />
               <NumberInput
@@ -129,7 +151,12 @@ export function ImageInspector({ layer, commit }: InspectorProps<ImageLayer>) {
                 max={Math.max(maxRadius(layer.width, layer.height), Math.ceil(layer.mask.cornerRadius))}
                 unit="px"
                 digits={0}
-                onChange={(v, co) => commit({ mask: { ...(layer.mask as NonNullable<typeof layer.mask>), cornerRadius: v } }, co ? { coalesce: 'mask' } : undefined)}
+                onChange={(v, co) =>
+                  commit(
+                    { mask: { ...(layer.mask as NonNullable<typeof layer.mask>), cornerRadius: v } },
+                    co ? { coalesce: 'mask' } : undefined
+                  )
+                }
               />
             </div>
           </Row>
@@ -137,11 +164,18 @@ export function ImageInspector({ layer, commit }: InspectorProps<ImageLayer>) {
       </Section>
 
       <Section title="Outline">
-        <StrokeField label="Outline" value={layer.stroke} onChange={(stroke: Stroke | undefined, co) => commit({ stroke }, co ? { coalesce: 'stroke' } : undefined)} />
+        <StrokeField
+          label="Outline"
+          value={layer.stroke}
+          onChange={(stroke: Stroke | undefined, co) => commit({ stroke }, co ? { coalesce: 'stroke' } : undefined)}
+        />
       </Section>
 
       <Section title="Shadow">
-        <ShadowField value={layer.shadow} onChange={(shadow: Shadow | undefined, co) => commit({ shadow }, co ? { coalesce: 'shadow' } : undefined)} />
+        <ShadowField
+          value={layer.shadow}
+          onChange={(shadow: Shadow | undefined, co) => commit({ shadow }, co ? { coalesce: 'shadow' } : undefined)}
+        />
       </Section>
     </>
   )

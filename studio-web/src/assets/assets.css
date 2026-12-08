@@ -578,7 +578,9 @@
 }
 .ad-langs a:focus-visible {
   outline: none;
-  box-shadow: var(--field-ring), inset 0 0 0 1px var(--rule-2);
+  box-shadow:
+    var(--field-ring),
+    inset 0 0 0 1px var(--rule-2);
 }
 
 /* Tags, notes and type: one sheet of fields. */

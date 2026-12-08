@@ -25,7 +25,10 @@ import './editor-layouts.css'
  * "Use here" in the maker both call this, so both end the same way, with the same notice.
  */
 export async function switchCreativeLayout(session: EditorSession, templateId: string): Promise<void> {
-  await session.rebuild({ templateId }, { clearHistory: true, notice: { tone: 'info', text: LAYOUT_WORDS.layoutChanged } })
+  await session.rebuild(
+    { templateId },
+    { clearHistory: true, notice: { tone: 'info', text: LAYOUT_WORDS.layoutChanged } }
+  )
 }
 
 const NEW_LAYOUT_ID = 'ed-new-layout'
@@ -83,7 +86,11 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
     if (!removed || templates.some((t) => t.id === removed)) return
     setRemoved(undefined)
     // The current design's card is a disabled button (it is the one already chosen), which cannot hold the focus; the next best place is the button for new designs, then any card that can be chosen.
-    const target = [document.querySelector('.ed-layout[data-current]'), document.getElementById(NEW_LAYOUT_ID), document.querySelector('.ed-layout:not(:disabled)')].find((el): el is HTMLButtonElement => el instanceof HTMLButtonElement && !el.disabled)
+    const target = [
+      document.querySelector('.ed-layout[data-current]'),
+      document.getElementById(NEW_LAYOUT_ID),
+      document.querySelector('.ed-layout:not(:disabled)')
+    ].find((el): el is HTMLButtonElement => el instanceof HTMLButtonElement && !el.disabled)
     target?.focus()
   }, [removed, templates])
 
@@ -95,7 +102,7 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
       (jobs) => {
         if (alive && findActiveJob(jobs, 'designLayout')) setMounted(true)
       },
-      () => undefined,
+      () => undefined
     )
     return () => {
       alive = false
@@ -118,7 +125,7 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
   const layoutName = templates.find((t) => t.id === currentId)?.name ?? ''
   const creative = useMemo<MakerCreative>(
     () => ({ format, layoutName, currentUrl: format ? urls.renderPng(ref, previewScale(format, 360)) : '' }),
-    [format, layoutName, ref],
+    [format, layoutName, ref]
   )
 
   /** Nothing is accepted unless what the editor has pending is saved: the same rule a design change applies. */
@@ -136,7 +143,7 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
         run: async (l: MadeLayoutView) => {
           await switchCreativeLayout(session, l.id)
           onChanged()
-        },
+        }
       },
       {
         id: 'campaign',
@@ -145,7 +152,10 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
         prepare: async (l: MadeLayoutView) => campaignSheet(l.name, (await getCampaign(ref.campaignId)).counts),
         run: async (l: MadeLayoutView) => {
           const view = await getCampaign(ref.campaignId)
-          const next = await updateCampaign(ref.campaignId, { baseRevision: view.campaign.revision, campaign: { ...view.campaign, templateId: l.id, designMode: 'ai' } })
+          const next = await updateCampaign(ref.campaignId, {
+            baseRevision: view.campaign.revision,
+            campaign: { ...view.campaign, templateId: l.id, designMode: 'ai' }
+          })
           frame.adopt(next)
           // The server laid out again every creative that follows the campaign; this one is read again. One that was given a design of its own keeps it.
           const rebuilt = await session.rebuild({}, { clearHistory: true }).catch((e: unknown) => {
@@ -153,12 +163,15 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
             onChanged()
             throw new Error('The campaign uses ' + l.name + ' now. ' + layoutProblem(e))
           })
-          session.setNotice({ tone: 'info', text: campaignUsedNotice(l.name, rebuilt.document.origin?.templateId === l.id) })
+          session.setNotice({
+            tone: 'info',
+            text: campaignUsedNotice(l.name, rebuilt.document.origin?.templateId === l.id)
+          })
           onChanged()
-        },
-      },
+        }
+      }
     ],
-    [session, ref.campaignId, frame, onChanged],
+    [session, ref.campaignId, frame, onChanged]
   )
 
   const reviseThis = useCallback((t: TemplateInfo) => {
@@ -218,5 +231,14 @@ export function useEditorLayouts({ templates, currentId, onChanged }: EditorLayo
       {remover.sheet}
     </>
   )
-  return { available, button, why, dialog, revise: reviseThis, remove: remover.ask, candidates: waiting.data?.items.length ?? 0, review: openMaker }
+  return {
+    available,
+    button,
+    why,
+    dialog,
+    revise: reviseThis,
+    remove: remover.ask,
+    candidates: waiting.data?.items.length ?? 0,
+    review: openMaker
+  }
 }

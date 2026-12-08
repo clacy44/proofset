@@ -19,7 +19,7 @@ import {
   RowSwatch,
   SaveBar,
   Switch,
-  TokenField,
+  TokenField
 } from '../ui'
 import { Part, Row } from './parts'
 
@@ -33,7 +33,7 @@ const LONG = [
   'clinically proven to give you the best mornings of your whole life, guaranteed',
   'supercalifragilisticexpialidocious-pancake-mix-with-extra-syrup',
   'a',
-  'free',
+  'free'
 ]
 
 function TokenFieldPart() {
@@ -41,7 +41,13 @@ function TokenFieldPart() {
   const [words, setWords] = useState<string[]>(WORDS)
   const [long, setLong] = useState<string[]>(LONG)
   const [lines, setLines] = useState<string[]>(['Made with real maize', 'Ready in minutes'])
-  const [narrow, setNarrow] = useState<string[]>(['garantizado', 'mejor del mundo', 'gratis', 'milagroso', 'a very long word that wraps'])
+  const [narrow, setNarrow] = useState<string[]>([
+    'garantizado',
+    'mejor del mundo',
+    'gratis',
+    'milagroso',
+    'a very long word that wraps'
+  ])
   const [submits, setSubmits] = useState(0)
   const [inForm, setInForm] = useState<string[]>(['mango'])
   const [lines2, setLines2] = useState<string[]>(['Fresh, every morning.', 'Ready in minutes, not hours.'])
@@ -63,7 +69,11 @@ function TokenFieldPart() {
     setSubmits((n) => n + 1)
   }
   return (
-    <Part id="tokenfield" title="TokenField" note="Enter or comma adds; paste a list; Backspace twice removes; no Add button">
+    <Part
+      id="tokenfield"
+      title="TokenField"
+      note="Enter or comma adds; paste a list; Backspace twice removes; no Add button"
+    >
       <div className="dev-cols">
         <div>
           <span className="dev-label">Empty</span>
@@ -76,14 +86,29 @@ function TokenFieldPart() {
               setWords(v)
               setSaved(true)
             }}
-            info={saved ? <span className="dev-saved"><Icon name="check" size={13} strokeWidth={2.2} />Saved</span> : null}
+            info={
+              saved ? (
+                <span className="dev-saved">
+                  <Icon name="check" size={13} strokeWidth={2.2} />
+                  Saved
+                </span>
+              ) : null
+            }
             describe={(v) => 'Flagged in review when a creative says "' + v + '"'}
             placeholder="Type a word, then Enter"
           />
         </div>
         <div>
           <span className="dev-label">Long values wrap and cut; limit of 5 chips, 40 characters</span>
-          <TokenField label="Approved lines" values={long} onChange={setLong} max={5} maxLength={40} placeholder="Type a line" help="Offered beside the headline." />
+          <TokenField
+            label="Approved lines"
+            values={long}
+            onChange={setLong}
+            max={5}
+            maxLength={40}
+            placeholder="Type a line"
+            help="Offered beside the headline."
+          />
           <span className="dev-label">Count near its limit</span>
           <TokenField label="Badge lines" values={lines} onChange={setLines} max={3} maxLength={24} />
           <span className="dev-label">Disabled</span>
@@ -103,10 +128,23 @@ function TokenFieldPart() {
           </form>
           <div className="dev-narrow" data-narrow>
             <span className="dev-label">At 280 px</span>
-            <TokenField label="Words to avoid" values={narrow} onChange={setNarrow} placeholder="Type a word" info={<Icon name="safe" size={14} />} />
+            <TokenField
+              label="Words to avoid"
+              values={narrow}
+              onChange={setNarrow}
+              placeholder="Type a word"
+              info={<Icon name="safe" size={14} />}
+            />
           </div>
           <span className="dev-label">Sentences: a comma is text; only Enter or a line break ends one</span>
-          <TokenField label="Taglines" values={lines2} onChange={setLines2} splitOnComma={false} placeholder="Type a line, then Enter" help="Offered beside the headline." />
+          <TokenField
+            label="Taglines"
+            values={lines2}
+            onChange={setLines2}
+            splitOnComma={false}
+            placeholder="Type a line, then Enter"
+            help="Offered beside the headline."
+          />
           <span className="dev-label">The parent answers late (600 ms): quick edits still all land</span>
           <TokenField label="Saves first" values={slow} onChange={changeSlow} placeholder="Type a word" />
         </div>
@@ -119,24 +157,64 @@ function GroupedListPart() {
   const [autosave, setAutosave] = useState(true)
   const [safe, setSafe] = useState(false)
   return (
-    <Part id="groupedlist" title="GroupedList and ListRow" note="rows of 48 px or more, one hairline each, never a box in a box">
+    <Part
+      id="groupedlist"
+      title="GroupedList and ListRow"
+      note="rows of 48 px or more, one hairline each, never a box in a box"
+    >
       <div className="dev-cols">
         <div>
-          <GroupedList header="Languages" footer="Each language has its own button text, legal line and words to avoid.">
+          <GroupedList
+            header="Languages"
+            footer="Each language has its own button text, legal line and words to avoid."
+          >
             <ListRow title="All languages" secondary="Words to avoid" trailing="4" onClick={() => undefined} />
-            <ListRow title={languageName('en')} secondary="Button text, legal line" trailing="2 words" onClick={() => undefined} />
-            <ListRow title={languageName('es-MX')} secondary="Button text, legal line" trailing="3 words" onClick={() => undefined} />
+            <ListRow
+              title={languageName('en')}
+              secondary="Button text, legal line"
+              trailing="2 words"
+              onClick={() => undefined}
+            />
+            <ListRow
+              title={languageName('es-MX')}
+              secondary="Button text, legal line"
+              trailing="3 words"
+              onClick={() => undefined}
+            />
             <ListRow icon="plus" title="Add language" onClick={() => undefined} chevron={false} />
           </GroupedList>
           <div className="dev-gap" />
           <GroupedList header="Kinds of row">
             <ListRow title="Static, with a value" trailing="Outfit" />
-            <ListRow leading={<RowSwatch color="#f2b13c" label="Brand colour" />} title="Brand" secondary="Used on the button and rules" trailing="#F2B13C" />
-            <ListRow icon="image" title="MigaSol" secondary="3 colours, 2 logos" trailing="Complete" onClick={() => undefined} />
+            <ListRow
+              leading={<RowSwatch color="#f2b13c" label="Brand colour" />}
+              title="Brand"
+              secondary="Used on the button and rules"
+              trailing="#F2B13C"
+            />
+            <ListRow
+              icon="image"
+              title="MigaSol"
+              secondary="3 colours, 2 logos"
+              trailing="Complete"
+              onClick={() => undefined}
+            />
             <ListRow icon="ext" title="Open the campaign" href="#groupedlist" />
-            <ListRow icon="ext" title="Open Campaigns" secondary="A link inside the app: no page load" href="/campaigns" />
-            <ListRow title="Autosave" trailing={<Switch label="Autosave" hideLabel checked={autosave} onChange={setAutosave} />} />
-            <ListRow title="Safe area" secondary="Outlines what apps cover" trailing={<Switch label="Safe area" hideLabel checked={safe} onChange={setSafe} />} />
+            <ListRow
+              icon="ext"
+              title="Open Campaigns"
+              secondary="A link inside the app: no page load"
+              href="/campaigns"
+            />
+            <ListRow
+              title="Autosave"
+              trailing={<Switch label="Autosave" hideLabel checked={autosave} onChange={setAutosave} />}
+            />
+            <ListRow
+              title="Safe area"
+              secondary="Outlines what apps cover"
+              trailing={<Switch label="Safe area" hideLabel checked={safe} onChange={setSafe} />}
+            />
           </GroupedList>
         </div>
         <div>
@@ -146,9 +224,19 @@ function GroupedListPart() {
             <ListRow title="Delete" icon="trash" tone="danger" onClick={() => undefined} />
           </GroupedList>
           <div className="dev-gap" />
-          <GroupedList header="Disabled, with its reason" footer="A disabled row stays readable and focusable, so the reason can be found.">
+          <GroupedList
+            header="Disabled, with its reason"
+            footer="A disabled row stays readable and focusable, so the reason can be found."
+          >
             <ListRow title="Download" icon="down" onClick={() => undefined} chevron={false} />
-            <ListRow title="Delete" icon="trash" tone="danger" disabled disabledReason="Used in 2 campaigns" onClick={() => undefined} />
+            <ListRow
+              title="Delete"
+              icon="trash"
+              tone="danger"
+              disabled
+              disabledReason="Used in 2 campaigns"
+              onClick={() => undefined}
+            />
           </GroupedList>
           <div className="dev-gap" />
           <GroupedList header="Long values">
@@ -159,17 +247,37 @@ function GroupedListPart() {
               trailing="1.7 MB"
               onClick={() => undefined}
             />
-            <ListRow title="Unbreakable-unbreakable-unbreakable-unbreakable-title" trailing="A trailing value that is much too long to fit beside the title" />
+            <ListRow
+              title="Unbreakable-unbreakable-unbreakable-unbreakable-title"
+              trailing="A trailing value that is much too long to fit beside the title"
+            />
           </GroupedList>
         </div>
         <div>
           <div className="dev-narrow" data-narrow>
             <span className="dev-label">At 280 px</span>
             <GroupedList header="Brand kit" footer="Colours come from the kit.">
-              <ListRow icon="image" title="MigaSol" secondary="3 colours, 2 logos" trailing="Complete" onClick={() => undefined} />
+              <ListRow
+                icon="image"
+                title="MigaSol"
+                secondary="3 colours, 2 logos"
+                trailing="Complete"
+                onClick={() => undefined}
+              />
               <ListRow leading={<RowSwatch color="#49271a" label="Text" />} title="Text" trailing="#49271A" />
-              <ListRow title="Words to avoid" secondary="garantizado, mejor del mundo" trailing="4" onClick={() => undefined} />
-              <ListRow title="Delete kit" tone="danger" disabled disabledReason="Used by 3 campaigns" onClick={() => undefined} />
+              <ListRow
+                title="Words to avoid"
+                secondary="garantizado, mejor del mundo"
+                trailing="4"
+                onClick={() => undefined}
+              />
+              <ListRow
+                title="Delete kit"
+                tone="danger"
+                disabled
+                disabledReason="Used by 3 campaigns"
+                onClick={() => undefined}
+              />
             </GroupedList>
           </div>
         </div>
@@ -181,14 +289,23 @@ function GroupedListPart() {
 function DisclosurePart() {
   const [open, setOpen] = useState(false)
   return (
-    <Part id="disclosure" title="Disclosure" note="aria-expanded, a chevron that points down when closed and up when open, height eased only when motion is allowed">
+    <Part
+      id="disclosure"
+      title="Disclosure"
+      note="aria-expanded, a chevron that points down when closed and up when open, height eased only when motion is allowed"
+    >
       <div className="dev-cols">
         <div>
           <GroupedList header="Used by">
             <Disclosure title="Golden Mornings · Hot cake mix" secondary="Product picture, 30 creatives">
               <div className="dev-sizes">
                 <GroupedList label="Sizes">
-                  <ListRow title="Feed square" secondary="English, Spanish (Mexico)" trailing="1080 x 1080" onClick={() => undefined} />
+                  <ListRow
+                    title="Feed square"
+                    secondary="English, Spanish (Mexico)"
+                    trailing="1080 x 1080"
+                    onClick={() => undefined}
+                  />
                   <ListRow title="Story" secondary="English" trailing="1080 x 1920" onClick={() => undefined} />
                 </GroupedList>
               </div>
@@ -209,7 +326,9 @@ function DisclosurePart() {
             </ol>
           </Disclosure>
           <div className="dev-gap" />
-          <span className="dev-label">Open and last in its group: its own rows keep their rules, and only the last has none</span>
+          <span className="dev-label">
+            Open and last in its group: its own rows keep their rules, and only the last has none
+          </span>
           <div data-nested>
             <GroupedList header="Sizes">
               <ListRow title="Feed square" secondary="1080 x 1080" onClick={() => undefined} />
@@ -230,7 +349,11 @@ function DisclosurePart() {
           <div className="dev-narrow" data-narrow>
             <span className="dev-label">At 280 px</span>
             <GroupedList header="Used by">
-              <Disclosure title="Golden Mornings · Hot cake mix with extra long name" secondary="Product picture, 30 creatives" defaultOpen>
+              <Disclosure
+                title="Golden Mornings · Hot cake mix with extra long name"
+                secondary="Product picture, 30 creatives"
+                defaultOpen
+              >
                 <p className="dev-p">Feed square, Story, Leaderboard</p>
               </Disclosure>
               <Disclosure title="Summer Refresh" secondary="8 creatives">
@@ -253,31 +376,70 @@ function MoreMenuPart() {
     onSelect: () => {
       setBrand(b)
       setSaid('Brand: ' + b)
-    },
+    }
   }))
-  const markets = languageOptions(['en']).slice(0, 6).map((o) => ({ label: o.name, onSelect: () => setSaid('Added ' + o.name) }))
+  const markets = languageOptions(['en'])
+    .slice(0, 6)
+    .map((o) => ({ label: o.name, onSelect: () => setSaid('Added ' + o.name) }))
   const pick = (what: string) => () => setSaid('Chose: ' + what)
   const full = [
     { label: 'Rename', icon: 'text' as const, onSelect: pick('Rename') },
     { label: 'Duplicate', icon: 'copy' as const, onSelect: pick('Duplicate') },
     { label: 'Download', icon: 'down' as const, onSelect: pick('Download') },
     { label: 'Delete', icon: 'trash' as const, tone: 'danger' as const, onSelect: pick('Delete') },
-    { label: 'Archive', icon: 'archive' as const, disabled: true, reason: 'Used in 2 campaigns', onSelect: pick('Archive') },
+    {
+      label: 'Archive',
+      icon: 'archive' as const,
+      disabled: true,
+      reason: 'Used in 2 campaigns',
+      onSelect: pick('Archive')
+    }
   ]
   return (
-    <Part id="moremenu" title="MoreMenu and MenuButton" note="one menu, three triggers (three dots, a labelled button, a row); arrows, Home, End, a typed word, Escape back to the trigger">
+    <Part
+      id="moremenu"
+      title="MoreMenu and MenuButton"
+      note="one menu, three triggers (three dots, a labelled button, a row); arrows, Home, End, a typed word, Escape back to the trigger"
+    >
       <div className="dev-cols">
         <div>
           <GroupedList header="Brand kits">
-            <ListRow icon="image" title="MigaSol" secondary="Used by 3 campaigns" trailing={<MoreMenu label="More for MigaSol" items={full} />} />
-            <ListRow icon="image" title="Larkwell" secondary="Not used yet" trailing={<MoreMenu label="More for Larkwell" items={full.slice(0, 3)} />} />
-            <ListRow icon="image" title="Sunny Days" secondary="Archived" trailing={<MoreMenu label="More for Sunny Days" items={full} disabled />} />
+            <ListRow
+              icon="image"
+              title="MigaSol"
+              secondary="Used by 3 campaigns"
+              trailing={<MoreMenu label="More for MigaSol" items={full} />}
+            />
+            <ListRow
+              icon="image"
+              title="Larkwell"
+              secondary="Not used yet"
+              trailing={<MoreMenu label="More for Larkwell" items={full.slice(0, 3)} />}
+            />
+            <ListRow
+              icon="image"
+              title="Sunny Days"
+              secondary="Archived"
+              trailing={<MoreMenu label="More for Sunny Days" items={full} disabled />}
+            />
           </GroupedList>
-          <p className="dev-said" role="status">{said}</p>
+          <p className="dev-said" role="status">
+            {said}
+          </p>
           <div className="dev-gap" />
           <GroupedList header="Languages">
-            <ListRow title={languageName('en-US')} secondary="Button text, legal line" trailing="2 words" onClick={() => undefined} />
-            <ListRow title={languageName('es-MX')} secondary="Button text, legal line" trailing="3 words" onClick={() => undefined} />
+            <ListRow
+              title={languageName('en-US')}
+              secondary="Button text, legal line"
+              trailing="2 words"
+              onClick={() => undefined}
+            />
+            <ListRow
+              title={languageName('es-MX')}
+              secondary="Button text, legal line"
+              trailing="3 words"
+              onClick={() => undefined}
+            />
             <MenuButton trigger="row" label="Add language" icon="plus" items={markets}>
               Add language
             </MenuButton>
@@ -299,7 +461,11 @@ function MoreMenuPart() {
           <div className="dev-narrow" data-narrow>
             <span className="dev-label">At 280 px</span>
             <GroupedList header="Product">
-              <ListRow title="Hot cake mix with a very long name" secondary="4 sizes" trailing={<MoreMenu label="More for Hot cake mix" items={full} />} />
+              <ListRow
+                title="Hot cake mix with a very long name"
+                secondary="4 sizes"
+                trailing={<MoreMenu label="More for Hot cake mix" items={full} />}
+              />
             </GroupedList>
           </div>
         </div>
@@ -323,14 +489,29 @@ function SavePanel({ narrow }: { narrow?: boolean }) {
     <div className={narrow ? 'dev-narrow' : undefined} data-narrow={narrow ? '' : undefined}>
       <div className="dev-scroll" tabIndex={0} aria-label="A scrolling page">
         <div className="dev-scroll-page">
-          <Field label="Kit name" value={name} onChange={(e) => { setName(e.target.value); setDirty(true) }} />
+          <Field
+            label="Kit name"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value)
+              setDirty(true)
+            }}
+          />
           <Field label="Headline font" defaultValue="Outfit" />
           <Field label="Body font" defaultValue="Instrument Sans" />
           <Field label="Voice" defaultValue="Warm, direct, a little playful" />
           <Field label="Guidelines" defaultValue="Always show the pack" />
           <Field label="The last field of the page" defaultValue="Never covered by the bar" />
         </div>
-        <SaveBar dirty={dirty} saving={saving} onSave={save} onDiscard={() => { setName('MigaSol'); setDirty(false) }} />
+        <SaveBar
+          dirty={dirty}
+          saving={saving}
+          onSave={save}
+          onDiscard={() => {
+            setName('MigaSol')
+            setDirty(false)
+          }}
+        />
       </div>
       <p className="dev-gap">
         <Button variant="secondary" size="sm" onClick={() => setDirty((d) => !d)} disabled={saving}>
@@ -359,16 +540,26 @@ function GuardDemo() {
           setSaved('Saved')
           setDirty(false)
           resolve()
-        }, 700),
+        }, 700)
       ),
-    onDiscard: () => { setSaved('Discarded'); setDirty(false) },
+    onDiscard: () => {
+      setSaved('Discarded')
+      setDirty(false)
+    }
   })
   return (
     <>
       <div className="dev-guard">
         <span className="dev-label">The leave guard on this page: make a change, then try to leave</span>
         <Row>
-          <Switch label="This page has unsaved changes" checked={dirty} onChange={(v) => { setDirty(v); setSaved('') }} />
+          <Switch
+            label="This page has unsaved changes"
+            checked={dirty}
+            onChange={(v) => {
+              setDirty(v)
+              setSaved('')
+            }}
+          />
         </Row>
         <Row>
           <Switch label="The next save fails" checked={fail} onChange={setFail} />
@@ -377,9 +568,13 @@ function GuardDemo() {
           <Button variant="secondary" size="sm" onClick={() => navigate('/campaigns')}>
             Go to Campaigns
           </Button>
-          <span className="dev-label" data-guard-state>{saved || (dirty ? 'Leaving will ask' : 'Leaving is free')}</span>
+          <span className="dev-label" data-guard-state>
+            {saved || (dirty ? 'Leaving will ask' : 'Leaving is free')}
+          </span>
         </Row>
-        <p className="dev-label dev-gap">One useLeaveGuard per screen, at the screen root: the router keeps one blocker.</p>
+        <p className="dev-label dev-gap">
+          One useLeaveGuard per screen, at the screen root: the router keeps one blocker.
+        </p>
         {guard.sheet}
       </div>
       <div className="dev-gap" />
@@ -392,7 +587,11 @@ function GuardDemo() {
 
 function SaveBarPart() {
   return (
-    <Part id="savebar" title="SaveBar and useLeaveGuard" note="pinned to the foot of its scroll container; slides in over 160 ms; announced once">
+    <Part
+      id="savebar"
+      title="SaveBar and useLeaveGuard"
+      note="pinned to the foot of its scroll container; slides in over 160 ms; announced once"
+    >
       <div className="dev-cols">
         <div>
           <span className="dev-label">In a scrolling page (scroll down: the last field stays reachable)</span>
@@ -421,7 +620,11 @@ function ConfirmSheetPart() {
     }, 900)
   }
   return (
-    <Part id="confirmsheet" title="ConfirmSheet" note="a safe default, a destructive action in the danger tone, consequences in numbers">
+    <Part
+      id="confirmsheet"
+      title="ConfirmSheet"
+      note="a safe default, a destructive action in the danger tone, consequences in numbers"
+    >
       <div className="dev-cols">
         <div>
           <span className="dev-label">With consequence rows</span>
@@ -430,7 +633,7 @@ function ConfirmSheetPart() {
             title="Reset approvals?"
             consequences={[
               { label: 'Approved creatives will need approving again', detail: '42' },
-              { label: 'Campaigns using this kit', detail: '3' },
+              { label: 'Campaigns using this kit', detail: '3' }
             ]}
             safe={{ label: 'Keep approvals', onClick: () => undefined }}
             danger={{ label: 'Reset and save', onClick: () => undefined }}
@@ -481,11 +684,23 @@ function ConfirmSheetPart() {
   )
 }
 
-const SERVER: readonly ServerState[] = ['blocked', 'warning', 'notChecked', 'passed', 'approved', 'notReviewed', 'outOfDate']
+const SERVER: readonly ServerState[] = [
+  'blocked',
+  'warning',
+  'notChecked',
+  'passed',
+  'approved',
+  'notReviewed',
+  'outOfDate'
+]
 
 function StatesPart() {
   return (
-    <Part id="states" title="Creative states" note="app/creativeState.ts: one word, one tone, one shape, on every screen">
+    <Part
+      id="states"
+      title="Creative states"
+      note="app/creativeState.ts: one word, one tone, one shape, on every screen"
+    >
       <div className="dev-cols">
         <div>
           <Row label="The five">
@@ -511,7 +726,11 @@ function StatesPart() {
         <div>
           <GroupedList header="What the studio says, and what is shown">
             {SERVER.map((s) => (
-              <ListRow key={s} title={<code className="dev-code">{s}</code>} trailing={<StateBadge state={creativeStateOfState(s)} />} />
+              <ListRow
+                key={s}
+                title={<code className="dev-code">{s}</code>}
+                trailing={<StateBadge state={creativeStateOfState(s)} />}
+              />
             ))}
           </GroupedList>
         </div>
@@ -519,11 +738,36 @@ function StatesPart() {
           <div className="dev-narrow" data-narrow>
             <span className="dev-label">At 280 px</span>
             <GroupedList header="Hot cake mix">
-              <ListRow title="Feed square" secondary="English" trailing={<StateBadge state="toFix" />} onClick={() => undefined} />
-              <ListRow title="Story" secondary="Spanish (Mexico)" trailing={<StateBadge state="toLookAt" />} onClick={() => undefined} />
-              <ListRow title="Leaderboard" secondary="English" trailing={<StateBadge state="needsReview" />} onClick={() => undefined} />
-              <ListRow title="Link" secondary="English" trailing={<StateBadge state="ready" />} onClick={() => undefined} />
-              <ListRow title="Large mobile banner" secondary="English" trailing={<StateBadge state="approved" />} onClick={() => undefined} />
+              <ListRow
+                title="Feed square"
+                secondary="English"
+                trailing={<StateBadge state="toFix" />}
+                onClick={() => undefined}
+              />
+              <ListRow
+                title="Story"
+                secondary="Spanish (Mexico)"
+                trailing={<StateBadge state="toLookAt" />}
+                onClick={() => undefined}
+              />
+              <ListRow
+                title="Leaderboard"
+                secondary="English"
+                trailing={<StateBadge state="needsReview" />}
+                onClick={() => undefined}
+              />
+              <ListRow
+                title="Link"
+                secondary="English"
+                trailing={<StateBadge state="ready" />}
+                onClick={() => undefined}
+              />
+              <ListRow
+                title="Large mobile banner"
+                secondary="English"
+                trailing={<StateBadge state="approved" />}
+                onClick={() => undefined}
+              />
             </GroupedList>
           </div>
         </div>
@@ -536,19 +780,33 @@ const SAMPLES = ['en', 'en-US', 'es', 'es-MX', 'zh-Hant-TW', 'xx', 'es_MX', 'Not
 
 function LanguagesPart() {
   return (
-    <Part id="languages" title="Language names" note="app/languages.ts: languageName and languageShort, from the platform's names">
+    <Part
+      id="languages"
+      title="Language names"
+      note="app/languages.ts: languageName and languageShort, from the platform's names"
+    >
       <div className="dev-cols">
         <div>
           <GroupedList header="Languages the brief offers (first nine)">
             {LANGUAGE_TAGS.slice(0, 9).map((t) => (
-              <ListRow key={t} title={languageName(t)} secondary={languageShort(t)} trailing={<code className="dev-code">{t}</code>} />
+              <ListRow
+                key={t}
+                title={languageName(t)}
+                secondary={languageShort(t)}
+                trailing={<code className="dev-code">{t}</code>}
+              />
             ))}
           </GroupedList>
         </div>
         <div>
           <GroupedList header="Anything else">
             {SAMPLES.map((t) => (
-              <ListRow key={t} title={languageName(t)} secondary={languageShort(t)} trailing={<code className="dev-code">{t}</code>} />
+              <ListRow
+                key={t}
+                title={languageName(t)}
+                secondary={languageShort(t)}
+                trailing={<code className="dev-code">{t}</code>}
+              />
             ))}
           </GroupedList>
           <p className="dev-gap dev-label">An unknown or malformed tag is shown unchanged.</p>

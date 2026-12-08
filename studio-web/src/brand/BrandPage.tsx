@@ -27,7 +27,8 @@ export function BrandPage() {
   const [leaving, setLeaving] = useState<BrandView | null>(null)
   const settle = useRef<Settle | null>(null)
   const list = (brands.data ?? []).map((b) => fresh[b.id] ?? b)
-  const current = list.find((b) => b.id === brandId) ?? (brandId ? (leaving?.id === brandId ? leaving : undefined) : list[0])
+  const current =
+    list.find((b) => b.id === brandId) ?? (brandId ? (leaving?.id === brandId ? leaving : undefined) : list[0])
 
   useEffect(() => {
     if (!brandId && list[0]) navigate('/brands/' + encodeURIComponent(list[0].id), { replace: true })
@@ -42,14 +43,20 @@ export function BrandPage() {
     if (!s) return
     if (s.kind === 'kit' ? current?.id === s.id : brands.data !== undefined && list.length === 0) {
       settle.current = null
-      document.querySelector<HTMLElement>(s.kind === 'kit' ? '.bk-switch button' : '.bk-page .empty-action button')?.focus({ preventScroll: true })
+      document
+        .querySelector<HTMLElement>(s.kind === 'kit' ? '.bk-switch button' : '.bk-page .empty-action button')
+        ?.focus({ preventScroll: true })
     }
   })
 
   const forget = (id: string) => setFresh(({ [id]: _gone, ...rest }) => rest)
 
   const created = (view: BrandView) => {
-    brands.set([...(brands.data ?? []).filter((b) => b.id !== view.id), view].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)))
+    brands.set(
+      [...(brands.data ?? []).filter((b) => b.id !== view.id), view].sort((a, b) =>
+        a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+      )
+    )
     forget(view.id)
     setMaking(false)
     settle.current = { kind: 'kit', id: view.id }
@@ -58,7 +65,10 @@ export function BrandPage() {
   }
 
   const deleted = (id: string) => {
-    const next = nextKitAfter(list.map((b) => b.id), id)
+    const next = nextKitAfter(
+      list.map((b) => b.id),
+      id
+    )
     setLeaving(current ?? null)
     brands.set((brands.data ?? []).filter((b) => b.id !== id))
     forget(id)
@@ -67,26 +77,47 @@ export function BrandPage() {
   }
 
   // The editor says whether the open kit has changes that are not saved or on their way (a logo still uploading): making a kit moves to it afterwards, and the guard would ask then, after the kit exists.
-  const switcher = current ? (unsaved: boolean) => (
-    <div className="bk-switch">
-      <MenuButton
-        trigger="button"
-        label={current.brand.name + ', switch brand kit'}
-        items={[
-          ...list.map((b) => ({ label: b.brand.name, checked: b.id === current.id, onSelect: () => navigate('/brands/' + encodeURIComponent(b.id)) })),
-          { label: 'New brand kit', icon: 'plus' as const, separatorBefore: true, disabled: unsaved, reason: 'Save your changes first.', onSelect: () => setMaking(true) },
-        ]}
-      >
-        <span className="bk-switch-name">{current.brand.name}</span>
-      </MenuButton>
-    </div>
-  ) : undefined
+  const switcher = current
+    ? (unsaved: boolean) => (
+        <div className="bk-switch">
+          <MenuButton
+            trigger="button"
+            label={current.brand.name + ', switch brand kit'}
+            items={[
+              ...list.map((b) => ({
+                label: b.brand.name,
+                checked: b.id === current.id,
+                onSelect: () => navigate('/brands/' + encodeURIComponent(b.id))
+              })),
+              {
+                label: 'New brand kit',
+                icon: 'plus' as const,
+                separatorBefore: true,
+                disabled: unsaved,
+                reason: 'Save your changes first.',
+                onSelect: () => setMaking(true)
+              }
+            ]}
+          >
+            <span className="bk-switch-name">{current.brand.name}</span>
+          </MenuButton>
+        </div>
+      )
+    : undefined
 
   return (
     <AppShell topBar={libraryTopBar('brands', navigate)}>
       <div className="bk-page">
         {brands.error && !brands.data ? (
-          <EmptyState eyebrow="Not available" title="The brand kits could not be loaded" action={<Button variant="primary" onClick={brands.reload}>Try again</Button>}>
+          <EmptyState
+            eyebrow="Not available"
+            title="The brand kits could not be loaded"
+            action={
+              <Button variant="primary" onClick={brands.reload}>
+                Try again
+              </Button>
+            }
+          >
             {errorText(brands.error)}
           </EmptyState>
         ) : !brands.data ? (
@@ -105,11 +136,25 @@ export function BrandPage() {
             }
           />
         ) : !current ? (
-          <EmptyState eyebrow="Not found" title="This brand kit does not exist" action={<Button variant="primary" onClick={() => navigate('/brands')}>All brand kits</Button>}>
+          <EmptyState
+            eyebrow="Not found"
+            title="This brand kit does not exist"
+            action={
+              <Button variant="primary" onClick={() => navigate('/brands')}>
+                All brand kits
+              </Button>
+            }
+          >
             It may have been deleted.
           </EmptyState>
         ) : (
-          <BrandEditor key={current.id} view={current} switcher={switcher} onSaved={(v) => setFresh({ ...fresh, [v.id]: v })} onDeleted={deleted} />
+          <BrandEditor
+            key={current.id}
+            view={current}
+            switcher={switcher}
+            onSaved={(v) => setFresh({ ...fresh, [v.id]: v })}
+            onDeleted={deleted}
+          />
         )}
       </div>
       <NewBrandKit open={making} kits={list} onClose={() => setMaking(false)} onCreated={created} />

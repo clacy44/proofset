@@ -6,7 +6,14 @@
 import type { CheckOutcome, ReviewResult, Status } from '../api/types'
 import { CREATIVE_STATE_ORDER, CREATIVE_STATES, needReviewWords, type CreativeStateKey } from '../shared/creativeState'
 import { plural } from '../shared/text'
-import { needsReviewSentence, stateKeyOf, tallyStates, type ReviewRow, type ReviewState, type StateTally } from './reviewModel'
+import {
+  needsReviewSentence,
+  stateKeyOf,
+  tallyStates,
+  type ReviewRow,
+  type ReviewState,
+  type StateTally
+} from './reviewModel'
 
 /** Each check's id as a person would name it. */
 export const CHECK_NAMES: Record<string, string> = {
@@ -29,7 +36,7 @@ export const CHECK_NAMES: Record<string, string> = {
   text_squeezed: 'Text size',
   machine_translated: 'Machine translation',
   product_fidelity: 'Product accuracy',
-  generated_lettering: 'Lettering in generated pictures',
+  generated_lettering: 'Lettering in generated pictures'
 }
 
 /** The number on a small flag for a creative's state: its blocking outcomes when blocked, its warnings when it warns, else 0. */
@@ -55,10 +62,16 @@ export const GROUP_TITLES: Record<OutcomeGroupKey, string> = {
   blocking: 'To fix',
   toLookAt: 'To look at',
   info: 'Notes',
-  pass: 'Passed',
+  pass: 'Passed'
 }
 
-const GROUP_OF: Record<Status, OutcomeGroupKey> = { blocking: 'blocking', warning: 'toLookAt', notChecked: 'toLookAt', info: 'info', pass: 'pass' }
+const GROUP_OF: Record<Status, OutcomeGroupKey> = {
+  blocking: 'blocking',
+  warning: 'toLookAt',
+  notChecked: 'toLookAt',
+  info: 'info',
+  pass: 'pass'
+}
 
 export interface OutcomeGroup {
   status: OutcomeGroupKey
@@ -72,12 +85,13 @@ export function groupOutcomes(outcomes: readonly CheckOutcome[]): OutcomeGroup[]
   return GROUP_ORDER.map((status) => ({
     status,
     title: GROUP_TITLES[status],
-    outcomes: outcomes.filter((o) => GROUP_OF[o.status] === status).sort((a, b) => rank(a.status) - rank(b.status)),
+    outcomes: outcomes.filter((o) => GROUP_OF[o.status] === status).sort((a, b) => rank(a.status) - rank(b.status))
   })).filter((g) => g.outcomes.length > 0)
 }
 
 /** What a person can do about one thing that stops an approval. */
-export type Cause = { id: string; kind: 'picture' } | { id: string; kind: 'layer'; layerId: string } | { id: string; kind: 'creative' }
+export type Cause =
+  { id: string; kind: 'picture' } | { id: string; kind: 'layer'; layerId: string } | { id: string; kind: 'creative' }
 
 /**
  * The checks that fail because of the picture itself: the remedy is another picture, not an edit of the layer. Only the
@@ -92,7 +106,11 @@ export function blockingCauses(outcomes: readonly CheckOutcome[]): Cause[] {
   const seen = new Set<string>()
   for (const o of outcomes) {
     if (o.status !== 'blocking') continue
-    const cause: Cause = PICTURE_CHECKS.has(o.check) ? { id: 'picture', kind: 'picture' } : o.layerId ? { id: 'layer:' + o.layerId, kind: 'layer', layerId: o.layerId } : { id: 'creative', kind: 'creative' }
+    const cause: Cause = PICTURE_CHECKS.has(o.check)
+      ? { id: 'picture', kind: 'picture' }
+      : o.layerId
+        ? { id: 'layer:' + o.layerId, kind: 'layer', layerId: o.layerId }
+        : { id: 'creative', kind: 'creative' }
     if (seen.has(cause.id)) continue
     seen.add(cause.id)
     causes.push(cause)
@@ -108,7 +126,7 @@ export function tallyResults(results: readonly Pick<ReviewResult, 'worst' | 'app
     [n(['blocking']), 'to fix'],
     [n(['warning', 'notChecked']), 'to look at'],
     [n(['pass', 'info']), 'ready'],
-    [results.length - open.length, 'approved'],
+    [results.length - open.length, 'approved']
   ]
   return parts
     .filter(([c]) => c > 0)
@@ -140,7 +158,14 @@ export function reasonLine(row: Pick<ReviewRow, 'cell' | 'state' | 'result'>): s
     case 'passed':
       return cell.worst === 'info' ? 'Every check passed, with a note.' : 'Every check passed.'
     case 'approved': {
-      const how = cell.worst === 'warning' ? 'with a warning' : cell.worst === 'notChecked' ? 'with something not checked' : cell.worst === 'blocking' ? 'with something to fix' : ''
+      const how =
+        cell.worst === 'warning'
+          ? 'with a warning'
+          : cell.worst === 'notChecked'
+            ? 'with something not checked'
+            : cell.worst === 'blocking'
+              ? 'with something to fix'
+              : ''
       return how ? 'Approved ' + how + '.' : 'Approved.'
     }
     case 'outOfDate':
@@ -173,11 +198,22 @@ export function shortReason(row: Pick<ReviewRow, 'cell' | 'state' | 'result'>): 
     case 'notChecked':
       return named('notChecked', ' not checked') ?? 'Something was not checked'
     case 'approved': {
-      const how = cell.worst === 'warning' ? 'with a warning' : cell.worst === 'notChecked' ? 'with something not checked' : cell.worst === 'blocking' ? 'with something to fix' : ''
+      const how =
+        cell.worst === 'warning'
+          ? 'with a warning'
+          : cell.worst === 'notChecked'
+            ? 'with something not checked'
+            : cell.worst === 'blocking'
+              ? 'with something to fix'
+              : ''
       return how ? 'Approved ' + how : ''
     }
     case 'outOfDate':
-      return result?.staleReason === 'creativeChanged' ? 'Changed since the review' : result?.staleReason === 'brandKitChanged' ? 'Brand kit changed' : 'Needs a new review'
+      return result?.staleReason === 'creativeChanged'
+        ? 'Changed since the review'
+        : result?.staleReason === 'brandKitChanged'
+          ? 'Brand kit changed'
+          : 'Needs a new review'
     case 'notReviewed':
       return 'Not reviewed yet'
     default:
@@ -209,7 +245,12 @@ export function sharedReasons(rows: readonly ReviewRow[]): SharedReason[] {
   }
   return [...found]
     .filter(([, e]) => e.count >= 2)
-    .map(([words, e]) => ({ words, count: e.count, state: e.state, ...(e.sentences.size === 1 ? { sentence: [...e.sentences][0] } : {}) }))
+    .map(([words, e]) => ({
+      words,
+      count: e.count,
+      state: e.state,
+      ...(e.sentences.size === 1 ? { sentence: [...e.sentences][0] } : {})
+    }))
 }
 
 /** One product's rows of the list, with the states they are in. */
@@ -239,7 +280,11 @@ export function groupByProduct(rows: readonly ReviewRow[], productOrder: readonl
 /** "30 to fix, 2 ready": what a group's rows are in, worst first; states nobody is in are left out. */
 export function groupCounts(tally: StateTally): string {
   return CREATIVE_STATE_ORDER.filter((k) => tally.counts[k] > 0)
-    .map((k) => (k === 'needsReview' ? needReviewWords(tally.counts[k]) : tally.counts[k] + ' ' + CREATIVE_STATES[k].label.toLowerCase()))
+    .map((k) =>
+      k === 'needsReview'
+        ? needReviewWords(tally.counts[k])
+        : tally.counts[k] + ' ' + CREATIVE_STATES[k].label.toLowerCase()
+    )
     .join(', ')
 }
 
@@ -251,5 +296,11 @@ export function passedLine(count: number, everything: boolean): string {
 /** The sentence for the summary's note about the creatives that are not part of it. */
 export function missingNote(expected: number, created: number): string | undefined {
   const n = expected - created
-  return n > 0 ? plural(n, 'creative') + (n === 1 ? ' is' : ' are') + ' not created yet, so ' + (n === 1 ? 'it is' : 'they are') + ' not part of the review.' : undefined
+  return n > 0
+    ? plural(n, 'creative') +
+        (n === 1 ? ' is' : ' are') +
+        ' not created yet, so ' +
+        (n === 1 ? 'it is' : 'they are') +
+        ' not part of the review.'
+    : undefined
 }

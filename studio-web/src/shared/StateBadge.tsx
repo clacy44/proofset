@@ -15,7 +15,10 @@ export interface StateBadgeProps {
 export function StateBadge({ state, count, size = 'md', className }: StateBadgeProps) {
   const spec = CREATIVE_STATES[state]
   return (
-    <span className={cx('sbadge', 'st-' + spec.key, 'st-' + spec.tone, size === 'lg' && 'sbadge-lg', className)} title={spec.meaning}>
+    <span
+      className={cx('sbadge', 'st-' + spec.key, 'st-' + spec.tone, size === 'lg' && 'sbadge-lg', className)}
+      title={spec.meaning}
+    >
       <BadgeGlyphMark glyph={spec.icon} />
       <span>{count === undefined ? spec.label : creativeStateCount(state, count)}</span>
     </span>

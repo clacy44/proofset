@@ -39,7 +39,21 @@ const intoName = (layers: readonly Layer[], id: string): string | null => {
 }
 
 /** The card that follows the pointer: the pressed row's own content (nothing in it answers), with a count when several travel. Over a group it rings itself and names the group it would join. */
-function LayerCard({ view, row, state, refused, into, cardRef }: { view: DragView; row: LayerRow | undefined; state: EffectiveState | undefined; refused: boolean; into: string | null; cardRef: React.RefObject<HTMLDivElement | null> }) {
+function LayerCard({
+  view,
+  row,
+  state,
+  refused,
+  into,
+  cardRef
+}: {
+  view: DragView
+  row: LayerRow | undefined
+  state: EffectiveState | undefined
+  refused: boolean
+  into: string | null
+  cardRef: React.RefObject<HTMLDivElement | null>
+}) {
   if (!row) return null
   const l = row.layer
   const { card } = view
@@ -53,7 +67,14 @@ function LayerCard({ view, row, state, refused, into, cardRef }: { view: DragVie
       data-into={!!into || undefined}
       style={{ width: card.width, height: card.height }}
     >
-      <div className="ed-row" data-card data-selected data-depth={0} data-hidden={!(state?.visible ?? true) || undefined} data-locked={(state?.locked ?? false) || undefined}>
+      <div
+        className="ed-row"
+        data-card
+        data-selected
+        data-depth={0}
+        data-hidden={!(state?.visible ?? true) || undefined}
+        data-locked={(state?.locked ?? false) || undefined}
+      >
         <span className="ed-row-grip">
           <EditorIcon name="grip" size={16} />
         </span>
@@ -104,12 +125,25 @@ export function LayersPanel() {
   const rows = useMemo(() => layerRows(doc, collapsed), [doc, collapsed])
   const eff = useMemo(() => effectiveStates(doc), [doc])
   const sel = useMemo(() => new Set(selection), [selection])
-  const reorder = useLayerReorder({ list, card, doc, rows, collapsed, setCollapsed, selection, session, announce: setMoved })
+  const reorder = useLayerReorder({
+    list,
+    card,
+    doc,
+    rows,
+    collapsed,
+    setCollapsed,
+    selection,
+    session,
+    announce: setMoved
+  })
   const { view } = reorder
   const plan = view?.plan
   // The card outlives its row when the layer drops into a closed group (the row is no longer listed): it sinks into the group's row.
   const dropped = view ? doc.layers.find((l) => l.id === view.pressedId) : undefined
-  const cardRow = view ? (rows.find((r) => r.layer.id === view.pressedId) ?? (dropped ? ({ layer: dropped, depth: 0, index: 0 } satisfies LayerRow) : undefined)) : undefined
+  const cardRow = view
+    ? (rows.find((r) => r.layer.id === view.pressedId) ??
+      (dropped ? ({ layer: dropped, depth: 0, index: 0 } satisfies LayerRow) : undefined))
+    : undefined
   const flowing = view?.phase === 'drag' // while a drop settles the rows are already where they go, and a cancelled one glides back: no offsets, no gap
   const into = view?.phase === 'drag' && plan?.kind === 'into' && plan.ring ? intoName(doc.layers, plan.ring) : null
 
@@ -159,7 +193,8 @@ export function LayersPanel() {
     if (!ul || !row) return
     const top = row.offsetTop // the list is the rows' offset parent
     if (top < ul.scrollTop) ul.scrollTop = top
-    else if (top + row.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = top + row.offsetHeight - ul.clientHeight
+    else if (top + row.offsetHeight > ul.scrollTop + ul.clientHeight)
+      ul.scrollTop = top + row.offsetHeight - ul.clientHeight
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selection])
   useLayoutEffect(() => {
@@ -172,8 +207,13 @@ export function LayersPanel() {
     setBusy(slot)
     try {
       const view = await session.rebuild({ restoreSlots: [slot] })
-      const report = restoreReport(slot, view.restored?.find((r) => r.slot === slot))
-      toast.show(report.shown ? { tone: 'success', message: report.message } : { tone: 'info', message: report.message })
+      const report = restoreReport(
+        slot,
+        view.restored?.find((r) => r.slot === slot)
+      )
+      toast.show(
+        report.shown ? { tone: 'success', message: report.message } : { tone: 'info', message: report.message }
+      )
     } catch (e) {
       toast.show({ tone: 'error', message: errorText(e) })
     } finally {
@@ -315,11 +355,26 @@ export function LayersPanel() {
             role="presentation"
             aria-hidden="true"
             data-depth={plan.gap.depth}
-            style={{ '--gap-y': plan.gap.top + 'px', '--gap-h': plan.gap.height + 'px', '--gap-depth': plan.gap.depth } as React.CSSProperties}
+            style={
+              {
+                '--gap-y': plan.gap.top + 'px',
+                '--gap-h': plan.gap.height + 'px',
+                '--gap-depth': plan.gap.depth
+              } as React.CSSProperties
+            }
           />
         ) : null}
       </ul>
-      {view ? <LayerCard view={view} row={cardRow} state={eff.get(view.pressedId)} refused={view.plan.kind === 'refused'} into={into} cardRef={card} /> : null}
+      {view ? (
+        <LayerCard
+          view={view}
+          row={cardRow}
+          state={eff.get(view.pressedId)}
+          refused={view.plan.kind === 'refused'}
+          into={into}
+          cardRef={card}
+        />
+      ) : null}
       <span className="sr-only" role="status">
         {moved}
       </span>
@@ -335,7 +390,12 @@ export function LayersPanel() {
                   secondary={KIND_WORD[n.kind]}
                   trailing={
                     action.kind === 'restore' ? (
-                      <Button size="sm" variant="secondary" loading={busy === n.slot} onClick={() => void restore(n.slot)}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        loading={busy === n.slot}
+                        onClick={() => void restore(n.slot)}
+                      >
                         {action.label}
                       </Button>
                     ) : action.kind === 'layouts' ? (

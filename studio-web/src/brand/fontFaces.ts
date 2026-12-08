@@ -30,7 +30,10 @@ export function loadFace(family: string, weight: number): Promise<boolean> {
   const k = key(family, weight)
   const known = settled.get(k)
   if (known) return known
-  const face = new FontFace(faceFamily(family), 'url("' + fontFileUrl(family, weight) + '")', { weight: String(weight), style: 'normal' })
+  const face = new FontFace(faceFamily(family), 'url("' + fontFileUrl(family, weight) + '")', {
+    weight: String(weight),
+    style: 'normal'
+  })
   const p = face
     .load()
     .then((f) => {
@@ -63,5 +66,11 @@ export function useFontFaces(wants: readonly FontWant[]): (family: string, weigh
     for (const w of wants) void loadFace(w.family, w.weight)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature])
-  return useCallback((family: string, weight: number) => (ready.has(key(family, weight)) ? { fontFamily: "'" + faceFamily(family) + "', var(--f-ui)", fontWeight: weight, fontStyle: 'normal' } : {}), [seen])
+  return useCallback(
+    (family: string, weight: number) =>
+      ready.has(key(family, weight))
+        ? { fontFamily: "'" + faceFamily(family) + "', var(--f-ui)", fontWeight: weight, fontStyle: 'normal' }
+        : {},
+    [seen]
+  )
 }

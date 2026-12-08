@@ -44,7 +44,8 @@ export function ImportBrief({ file, brands, onClose, onImported }: ImportBriefPr
       if (!live) return
       try {
         const parsed: unknown = JSON.parse(text)
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error('The file is not a creative brief.')
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+          throw new Error('The file is not a creative brief.')
         setBrief(parsed as PipelineBrief)
       } catch {
         setReadError(file.name + ' is not a brief file: it is not valid JSON.')
@@ -110,17 +111,39 @@ export function ImportBrief({ file, brands, onClose, onImported }: ImportBriefPr
       {taken ? (
         <div className="field" role="alert">
           <p className="hint hint-error">
-            {taken.existingName ? 'The campaign "' + taken.existingName + '"' : 'A campaign'} already has the id "{taken.existingId}", so this file was not imported.
+            {taken.existingName ? 'The campaign "' + taken.existingName + '"' : 'A campaign'} already has the id "
+            {taken.existingId}", so this file was not imported.
           </p>
           <label className="lbl" htmlFor="imp-new-id">
             <span>Import it as a new campaign with the id</span>
           </label>
-          <input id="imp-new-id" className="in mono" value={newId} spellCheck={false} onChange={(e) => setNewId(e.target.value.trim())} aria-invalid={!isCampaignId(newId) || undefined} />
-          <p className="hint">{isCampaignId(newId) ? 'It will be called "' + nameOfId(newId) + '".' : isReservedId(newId) ? 'That id is a reserved name on Windows; choose another.' : 'Use lowercase letters, digits and single hyphens.'}</p>
+          <input
+            id="imp-new-id"
+            className="in mono"
+            value={newId}
+            spellCheck={false}
+            onChange={(e) => setNewId(e.target.value.trim())}
+            aria-invalid={!isCampaignId(newId) || undefined}
+          />
+          <p className="hint">
+            {isCampaignId(newId)
+              ? 'It will be called "' + nameOfId(newId) + '".'
+              : isReservedId(newId)
+                ? 'That id is a reserved name on Windows; choose another.'
+                : 'Use lowercase letters, digits and single hyphens.'}
+          </p>
         </div>
       ) : null}
-      {readError ? <p className="hint hint-error" role="alert">{readError}</p> : null}
-      {failure ? <p className="hint hint-error" role="alert">{failure}</p> : null}
+      {readError ? (
+        <p className="hint hint-error" role="alert">
+          {readError}
+        </p>
+      ) : null}
+      {failure ? (
+        <p className="hint hint-error" role="alert">
+          {failure}
+        </p>
+      ) : null}
       {problems.length ? (
         <div role="alert">
           <p className="hint hint-error">The file needs a few changes:</p>

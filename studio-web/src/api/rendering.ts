@@ -22,11 +22,11 @@ export function decodeLayerMetrics(header: string): LayerMetrics {
 export async function renderLayer(
   campaignId: string,
   body: RenderLayerRequest,
-  o: RequestOptions = {},
+  o: RequestOptions = {}
 ): Promise<LayerSpriteResponse | null> {
   const res = await send('POST', '/api/campaigns/' + seg(campaignId) + '/render/layer', body, {
     ...o,
-    headers: { Accept: 'image/png', ...o.headers },
+    headers: { Accept: 'image/png', ...o.headers }
   })
   if (res.status === 204) return null
   const header = res.headers.get('X-Layer-Metrics')
@@ -34,13 +34,13 @@ export async function renderLayer(
     throw new ApiError({
       status: res.status,
       code: 'unknown',
-      message: 'The studio drew the layer but sent no metrics for it.',
+      message: 'The studio drew the layer but sent no metrics for it.'
     })
   }
   const ms = res.headers.get('X-Render-Ms')
   return {
     image: await res.blob(),
     metrics: decodeLayerMetrics(header),
-    renderMs: ms === null ? undefined : Number(ms),
+    renderMs: ms === null ? undefined : Number(ms)
   }
 }

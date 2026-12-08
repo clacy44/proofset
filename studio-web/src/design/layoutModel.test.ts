@@ -24,12 +24,19 @@ import {
   sourceWords,
   squarestFormat,
   writerFromEvents,
-  writerLine,
+  writerLine
 } from './layoutModel'
 
 // ---------------------------------------------------------------- data shaped as the studio sends it
 
-const fmt = (id: string, width: number, height: number): Format => ({ id, name: id, group: 'social', width, height, inDefaultSet: true })
+const fmt = (id: string, width: number, height: number): Format => ({
+  id,
+  name: id,
+  group: 'social',
+  width,
+  height,
+  inDefaultSet: true
+})
 /** The sizes of Golden Mornings (GET /api/formats, the ones its campaign chooses). */
 const SEEDED: Format[] = [
   fmt('social-square', 1080, 1080),
@@ -46,27 +53,87 @@ const SEEDED: Format[] = [
   fmt('wide-skyscraper', 160, 600),
   fmt('skyscraper', 120, 600),
   fmt('mobile-banner', 320, 50),
-  fmt('large-mobile-banner', 320, 100),
+  fmt('large-mobile-banner', 320, 100)
 ]
 
 let seq = 0
-const ev = (type: string, message: string, data?: JobEvent['data'], stage?: string): JobEvent => ({ seq: ++seq, at: '2026-12-05T22:01:21.257Z', type, message, ...(stage ? { stage } : {}), ...(data ? { data } : {}) })
+const ev = (type: string, message: string, data?: JobEvent['data'], stage?: string): JobEvent => ({
+  seq: ++seq,
+  at: '2026-12-05T22:01:21.257Z',
+  type,
+  message,
+  ...(stage ? { stage } : {}),
+  ...(data ? { data } : {})
+})
 const start = (count = 3): JobEvent[] => {
   seq = 0
-  return [ev('queued', 'The job is waiting for its turn.'), ev('started', 'The job started.'), ev('stageStarted', 'Asking Gemini for ' + count + ' layouts.', { count, provider: 'gemini', model: 'gemini-3.8-flash', promptVersion: 1 }, 'ask')]
+  return [
+    ev('queued', 'The job is waiting for its turn.'),
+    ev('started', 'The job started.'),
+    ev(
+      'stageStarted',
+      'Asking Gemini for ' + count + ' layouts.',
+      { count, provider: 'gemini', model: 'gemini-3.8-flash', promptVersion: 1 },
+      'ask'
+    )
+  ]
 }
 const called = (index: number, attempt: number, ok = true, error?: string) =>
-  ev('providerCall', ok ? 'Gemini returned a layout in 0.2 s.' : 'Gemini did not return a layout after 0.0 s: ' + error, { provider: 'gemini', model: 'gemini-3.8-flash', purpose: 'layout', index, attempt, ms: 213, ok, ...(error ? { error } : {}) })
-const proving = (index: number) => ev('stageStarted', 'Checking layout ' + index + ' on 17 sizes.', { index, sizes: 17 }, 'prove')
+  ev(
+    'providerCall',
+    ok ? 'Gemini returned a layout in 0.2 s.' : 'Gemini did not return a layout after 0.0 s: ' + error,
+    {
+      provider: 'gemini',
+      model: 'gemini-3.8-flash',
+      purpose: 'layout',
+      index,
+      attempt,
+      ms: 213,
+      ok,
+      ...(error ? { error } : {})
+    }
+  )
+const proving = (index: number) =>
+  ev('stageStarted', 'Checking layout ' + index + ' on 17 sizes.', { index, sizes: 17 }, 'prove')
 const refused = (index: number, attempt: number, final: boolean, problems: string[]) =>
-  ev('layoutRefused', 'Layout ' + index + ' was refused: ' + problems[0], { index, attempt, final, stage: 'rules', problems }, 'ask')
-const saved = (index: number, layoutId: string, name: string, attempts = 1) => ev('layoutSaved', 'Layout ' + index + ' is ready: ' + name + '.', { layoutId, index, name, attempts }, 'ask')
+  ev(
+    'layoutRefused',
+    'Layout ' + index + ' was refused: ' + problems[0],
+    { index, attempt, final, stage: 'rules', problems },
+    'ask'
+  )
+const saved = (index: number, layoutId: string, name: string, attempts = 1) =>
+  ev('layoutSaved', 'Layout ' + index + ' is ready: ' + name + '.', { layoutId, index, name, attempts }, 'ask')
 
-const job = (status: Job['status'], rest: Partial<Job> = {}): Job => ({ id: 'job_abcdefghijkl', kind: 'designLayout', campaignId: 'migasol-golden-mornings', status, request: { count: 3 }, createdAt: '2026-12-05T22:01:20.000Z', events: [], ...rest })
+const job = (status: Job['status'], rest: Partial<Job> = {}): Job => ({
+  id: 'job_abcdefghijkl',
+  kind: 'designLayout',
+  campaignId: 'migasol-golden-mornings',
+  status,
+  request: { count: 3 },
+  createdAt: '2026-12-05T22:01:20.000Z',
+  events: [],
+  ...rest
+})
 
-const gemini = (rest: Partial<ProviderInfo> = {}): ProviderInfo => ({ id: 'gemini', available: true, usesReference: true, model: 'gemini-nano-banana-2.1', isPlaceholder: false, note: 'Ready', layoutModel: 'gemini-3.8-flash', ...rest })
+const gemini = (rest: Partial<ProviderInfo> = {}): ProviderInfo => ({
+  id: 'gemini',
+  available: true,
+  usesReference: true,
+  model: 'gemini-nano-banana-2.1',
+  isPlaceholder: false,
+  note: 'Ready',
+  layoutModel: 'gemini-3.8-flash',
+  ...rest
+})
 const NO_KEY = 'Not available: set GEMINI_API_KEY in the .env file and restart the studio.'
-const placeholder: ProviderInfo = { id: 'placeholder', available: true, usesReference: false, isPlaceholder: true, note: 'Draws a flat stand-in picture.' }
+const placeholder: ProviderInfo = {
+  id: 'placeholder',
+  available: true,
+  usesReference: false,
+  isPlaceholder: true,
+  note: 'Draws a flat stand-in picture.'
+}
 
 // ---------------------------------------------------------------- the three previews
 
@@ -75,11 +142,16 @@ describe('previewFormats', () => {
     expect(previewFormats(SEEDED).map((f) => f.id)).toEqual(['half-page', 'social-square', 'social-landscape'])
   })
   it('never repeats a size', () => {
-    expect(previewFormats([fmt('story', 1080, 1920), fmt('social-portrait', 1080, 1350)]).map((f) => f.id)).toEqual(['story', 'social-portrait'])
+    expect(previewFormats([fmt('story', 1080, 1920), fmt('social-portrait', 1080, 1350)]).map((f) => f.id)).toEqual([
+      'story',
+      'social-portrait'
+    ])
     expect(previewFormats([fmt('social-square', 1080, 1080)]).map((f) => f.id)).toEqual(['social-square'])
   })
   it('leaves banners out, and draws nothing for a campaign that has only banners', () => {
-    expect(previewFormats([fmt('leaderboard', 728, 90), fmt('skyscraper', 120, 600), fmt('billboard', 970, 250)])).toEqual([])
+    expect(
+      previewFormats([fmt('leaderboard', 728, 90), fmt('skyscraper', 120, 600), fmt('billboard', 970, 250)])
+    ).toEqual([])
     expect(previewFormats([])).toEqual([])
   })
   it('prefers the larger of two sizes of the same shape', () => {
@@ -99,10 +171,23 @@ describe('previewFormats', () => {
     expect(previewScale(fmt('story', 1080, 1920), 360)).toBe(0.25)
     expect(previewScale(fmt('half-page', 300, 600), 360)).toBe(1)
     expect(previewScale(fmt('tiny', 100, 100), 360)).toBe(2)
-    expect(layoutPreviewUrl({ campaignId: 'migasol-golden-mornings', productId: 'hot-cake-mix', locale: 'en' }, fmt('social-square', 1080, 1080), 'made-v8co4768')).toBe(
-      '/api/campaigns/migasol-golden-mornings/preview.png?productId=hot-cake-mix&formatId=social-square&locale=en&templateId=made-v8co4768&scale=0.5',
+    expect(
+      layoutPreviewUrl(
+        { campaignId: 'migasol-golden-mornings', productId: 'hot-cake-mix', locale: 'en' },
+        fmt('social-square', 1080, 1080),
+        'made-v8co4768'
+      )
+    ).toBe(
+      '/api/campaigns/migasol-golden-mornings/preview.png?productId=hot-cake-mix&formatId=social-square&locale=en&templateId=made-v8co4768&scale=0.5'
     )
-    expect(layoutPreviewUrl({ campaignId: 'c', productId: 'p', locale: 'en' }, fmt('social-square', 1080, 1080), 'made-v8co4768', 240)).toContain('scale=0.25')
+    expect(
+      layoutPreviewUrl(
+        { campaignId: 'c', productId: 'p', locale: 'en' },
+        fmt('social-square', 1080, 1080),
+        'made-v8co4768',
+        240
+      )
+    ).toContain('scale=0.25')
   })
 })
 
@@ -112,25 +197,50 @@ describe('slotsFromEvents', () => {
   it('shows every slot waiting before the job starts, then asking', () => {
     seq = 0
     const queued = [ev('queued', 'The job is waiting for its turn.')]
-    expect(slotsFromEvents(queued).map((s) => slotWords(s.state))).toEqual(['Waiting\u2026', 'Waiting\u2026', 'Waiting\u2026'])
-    expect(slotsFromEvents(start()).map((s) => slotWords(s.state))).toEqual(['Asking\u2026', 'Asking\u2026', 'Asking\u2026'])
+    expect(slotsFromEvents(queued).map((s) => slotWords(s.state))).toEqual([
+      'Waiting\u2026',
+      'Waiting\u2026',
+      'Waiting\u2026'
+    ])
+    expect(slotsFromEvents(start()).map((s) => slotWords(s.state))).toEqual([
+      'Asking\u2026',
+      'Asking\u2026',
+      'Asking\u2026'
+    ])
   })
 
   it('tells the layouts apart by their index while their events interleave: asking, checking, 2nd try', () => {
-    const events = [...start(), called(1, 1), proving(1), called(2, 1), proving(2), refused(2, 1, false, ['square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.'])]
+    const events = [
+      ...start(),
+      called(1, 1),
+      proving(1),
+      called(2, 1),
+      proving(2),
+      refused(2, 1, false, [
+        'square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.'
+      ])
+    ]
     const slots = slotsFromEvents(events)
     expect(slots.map((s) => [s.index, slotWords(s.state)])).toEqual([
       [1, 'Checking\u2026'],
       [2, '2nd try\u2026'],
-      [3, 'Asking\u2026'],
+      [3, 'Asking\u2026']
     ])
     // the second call comes back, and its proof begins
-    const later = [...events, ev('warning', 'Layout 2: asking again with the reasons.', { index: 2 }, 'ask'), called(2, 2), proving(2)]
+    const later = [
+      ...events,
+      ev('warning', 'Layout 2: asking again with the reasons.', { index: 2 }, 'ask'),
+      called(2, 2),
+      proving(2)
+    ]
     expect(slotsFromEvents(later)[1]?.state).toBe('checking')
   })
 
   it('ends a slot with its layout, with its refusal and its reasons, or with the failed call', () => {
-    const reasons = ['Not valid layout data: the top level has the key "layout", which is not one of: name, idea, type, layouts, headlineAccent.', 'second reason']
+    const reasons = [
+      'Not valid layout data: the top level has the key "layout", which is not one of: name, idea, type, layouts, headlineAccent.',
+      'second reason'
+    ]
     const events = [
       ...start(),
       called(1, 1),
@@ -138,7 +248,7 @@ describe('slotsFromEvents', () => {
       saved(1, 'made-v8co4768', 'Split Window'),
       called(2, 1),
       refused(2, 1, true, reasons),
-      called(3, 1, false, 'Gemini returned HTTP 429: Resource has been exhausted.'),
+      called(3, 1, false, 'Gemini returned HTTP 429: Resource has been exhausted.')
     ]
     const [one, two, three] = slotsFromEvents(events)
     expect(one).toMatchObject({ state: 'ready', layoutId: 'made-v8co4768', name: 'Split Window' })
@@ -147,7 +257,15 @@ describe('slotsFromEvents', () => {
   })
 
   it('stops every layout the job did not finish when it is cancelled (recorded: cancelled while layout 2 was being checked)', () => {
-    const events = [...start(3), called(1, 1), proving(1), saved(1, 'made-aaaaaaaa', 'Split Window'), called(2, 1), proving(2), ev('cancelled', 'The job was cancelled.')]
+    const events = [
+      ...start(3),
+      called(1, 1),
+      proving(1),
+      saved(1, 'made-aaaaaaaa', 'Split Window'),
+      called(2, 1),
+      proving(2),
+      ev('cancelled', 'The job was cancelled.')
+    ]
     const slots = slotsFromEvents(events)
     expect(slots.map((s) => s.state)).toEqual(['ready', 'stopped', 'stopped'])
     expect(slots[0]).toMatchObject({ layoutId: 'made-aaaaaaaa', name: 'Split Window' })
@@ -155,13 +273,26 @@ describe('slotsFromEvents', () => {
   })
 
   it('stops a layout that was still being asked for when the job failed, and keeps the ones that ended', () => {
-    const events = [...start(3), called(1, 1), proving(1), refused(1, 1, true, ['first']), called(2, 1, false, 'Gemini returned status failed'), ev('failed', 'Gemini returned status failed')]
+    const events = [
+      ...start(3),
+      called(1, 1),
+      proving(1),
+      refused(1, 1, true, ['first']),
+      called(2, 1, false, 'Gemini returned status failed'),
+      ev('failed', 'Gemini returned status failed')
+    ]
     const slots = slotsFromEvents(events)
     expect(slots.map((s) => s.state)).toEqual(['refused', 'notMade', 'stopped'])
   })
 
   it('stops a slot that is still retrying when the job finishes, and does not wake it again', () => {
-    const events = [...start(1), called(1, 1), proving(1), refused(1, 1, false, ['x']), ev('finished', 'The job finished.')]
+    const events = [
+      ...start(1),
+      called(1, 1),
+      proving(1),
+      refused(1, 1, false, ['x']),
+      ev('finished', 'The job finished.')
+    ]
     expect(slotsFromEvents(events)[0]?.state).toBe('stopped')
     expect(slotsFromEvents([...events, called(1, 2)])[0]?.state).toBe('stopped')
   })
@@ -199,34 +330,74 @@ describe('outcomeOf', () => {
   it('counts what a job that succeeded made and refused, from its result', () => {
     const result = { layoutIds: ['made-aaaaaaaa', 'made-bbbbbbbb'], refused: 1 }
     expect(outcomeOf(job('succeeded', { result }), [])).toEqual({ kind: 'made', saved: 2, refused: 1 })
-    expect(outcomeOf(job('succeeded', { result: { layoutIds: ['made-aaaaaaaa'], refused: 0 } }), [])).toEqual({ kind: 'made', saved: 1, refused: 0 })
+    expect(outcomeOf(job('succeeded', { result: { layoutIds: ['made-aaaaaaaa'], refused: 0 } }), [])).toEqual({
+      kind: 'made',
+      saved: 1,
+      refused: 0
+    })
     expect(layoutIdsOf(result)).toEqual(['made-aaaaaaaa', 'made-bbbbbbbb'])
     expect(layoutIdsOf(undefined)).toEqual([])
   })
 
   it('is cancelled for a cancelled job, which keeps what it saved', () => {
-    expect(outcomeOf(job('cancelled', { result: { layoutIds: ['made-aaaaaaaa'], refused: 0 } }), [])).toEqual({ kind: 'cancelled' })
+    expect(outcomeOf(job('cancelled', { result: { layoutIds: ['made-aaaaaaaa'], refused: 0 } }), [])).toEqual({
+      kind: 'cancelled'
+    })
   })
 
   it('is "none passed" when answers came and were refused for good (recorded: two refused answers)', () => {
-    const events = [...start(1), called(1, 1), proving(1), refused(1, 1, false, ['first']), ev('warning', 'Layout 1: asking again with the reasons.', { index: 1 }, 'ask'), called(1, 2), proving(1), refused(1, 2, true, ['second']), ev('failed', 'No layout passed the checks.')]
+    const events = [
+      ...start(1),
+      called(1, 1),
+      proving(1),
+      refused(1, 1, false, ['first']),
+      ev('warning', 'Layout 1: asking again with the reasons.', { index: 1 }, 'ask'),
+      called(1, 2),
+      proving(1),
+      refused(1, 2, true, ['second']),
+      ev('failed', 'No layout passed the checks.')
+    ]
     expect(outcomeOf(job('failed', { error: 'No layout passed the checks.' }), events)).toEqual({ kind: 'nonePassed' })
   })
 
-  it('is a failure with the studio\'s own sentence when every call failed (recorded: a reply with status failed)', () => {
-    const events = [...start(1), called(1, 1, false, 'Gemini returned status failed'), ev('warning', 'Layout 1 was not made: Gemini returned status failed', { index: 1 }, 'ask'), ev('failed', 'Gemini returned status failed')]
-    expect(outcomeOf(job('failed', { error: 'Gemini returned status failed' }), events)).toEqual({ kind: 'failed', message: 'Gemini returned status failed' })
+  it("is a failure with the studio's own sentence when every call failed (recorded: a reply with status failed)", () => {
+    const events = [
+      ...start(1),
+      called(1, 1, false, 'Gemini returned status failed'),
+      ev('warning', 'Layout 1 was not made: Gemini returned status failed', { index: 1 }, 'ask'),
+      ev('failed', 'Gemini returned status failed')
+    ]
+    expect(outcomeOf(job('failed', { error: 'Gemini returned status failed' }), events)).toEqual({
+      kind: 'failed',
+      message: 'Gemini returned status failed'
+    })
     expect(slotsFromEvents(events)[0]).toMatchObject({ state: 'notMade', error: 'Gemini returned status failed' })
   })
 
   it('invents nothing the job did not send: no count of refused layouts and no sentence are made up', () => {
-    expect(outcomeOf(job('succeeded', { result: { layoutIds: ['made-aaaaaaaa'] } }), [])).toEqual({ kind: 'made', saved: 1, refused: undefined })
+    expect(outcomeOf(job('succeeded', { result: { layoutIds: ['made-aaaaaaaa'] } }), [])).toEqual({
+      kind: 'made',
+      saved: 1,
+      refused: undefined
+    })
     expect(outcomeOf(job('failed'), [ev('failed', 'x')])).toEqual({ kind: 'failed', message: undefined })
   })
 
   it('is a failure for the store being full, which no answer refused', () => {
-    const sentence = '200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish.'
-    const events = [...start(1), called(1, 1), proving(1), ev('warning', 'Layout 1 passed, but the most made layouts are stored and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read.', { index: 1 }, 'ask'), ev('failed', sentence)]
+    const sentence =
+      '200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish.'
+    const events = [
+      ...start(1),
+      called(1, 1),
+      proving(1),
+      ev(
+        'warning',
+        'Layout 1 passed, but the most made layouts are stored and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read.',
+        { index: 1 },
+        'ask'
+      ),
+      ev('failed', sentence)
+    ]
     expect(outcomeOf(job('failed', { error: sentence }), events)).toEqual({ kind: 'failed', message: sentence })
   })
 
@@ -237,7 +408,9 @@ describe('outcomeOf', () => {
     expect(actionWords({ kind: 'nonePassed' })).toBe('Try again')
     expect(actionWords({ kind: 'failed', message: 'x' })).toBe('Try again')
     expect(actionWords(refusalOf(new ApiError({ status: 429, code: 'busy', message: 'x' })))).toBe('Try again')
-    expect(actionWords(refusalOf(new ApiError({ status: 422, code: 'legal_required', message: 'x' })))).toBe('Make 3 designs')
+    expect(actionWords(refusalOf(new ApiError({ status: 422, code: 'legal_required', message: 'x' })))).toBe(
+      'Make 3 designs'
+    )
   })
 })
 
@@ -247,16 +420,72 @@ describe('refusalOf: every code the studio answers generate with, to its state',
   const e = (status: number, code: string, message: string) => new ApiError({ status, code: code as never, message })
   const cases: [string, ApiError, string, boolean][] = [
     ['no key', e(409, 'provider_unavailable', NO_KEY), 'unavailable', false],
-    ['a model name that cannot be sent', e(409, 'provider_unavailable', 'The setting GEMINI_LAYOUT_MODEL is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most.'), 'unavailable', false],
-    ['the brief is not complete', e(422, 'invalid', 'The creative brief is not complete, so no layout can be made yet.'), 'briefIncomplete', false],
-    ['the legal line is required', e(422, 'legal_required', 'Layouts cannot be made while the legal line is marked required. Mark it as not required in the brief, or choose one of the standard designs that come with the studio.'), 'legalRequired', false],
-    ['another job is running for the campaign', e(409, 'conflict', 'Layouts are already being made for this campaign.'), 'running', true],
-    ['the store is full', e(409, 'layout_limit', '200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish.'), 'full', false],
-    ['the studio is busy', e(429, 'busy', 'The studio already has 4 jobs queued or running. Wait for one to finish, or cancel one.'), 'studioBusy', true],
-    ['a direction the studio refuses', e(400, 'bad_request', 'The "direction" must be at most 200 characters, but has 201.'), 'invalidRequest', false],
+    [
+      'a model name that cannot be sent',
+      e(
+        409,
+        'provider_unavailable',
+        'The setting GEMINI_LAYOUT_MODEL is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most.'
+      ),
+      'unavailable',
+      false
+    ],
+    [
+      'the brief is not complete',
+      e(422, 'invalid', 'The creative brief is not complete, so no layout can be made yet.'),
+      'briefIncomplete',
+      false
+    ],
+    [
+      'the legal line is required',
+      e(
+        422,
+        'legal_required',
+        'Layouts cannot be made while the legal line is marked required. Mark it as not required in the brief, or choose one of the standard designs that come with the studio.'
+      ),
+      'legalRequired',
+      false
+    ],
+    [
+      'another job is running for the campaign',
+      e(409, 'conflict', 'Layouts are already being made for this campaign.'),
+      'running',
+      true
+    ],
+    [
+      'the store is full',
+      e(
+        409,
+        'layout_limit',
+        '200 made layouts are stored, and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read. Choose other layouts for those campaigns, or wait for those jobs to finish.'
+      ),
+      'full',
+      false
+    ],
+    [
+      'the studio is busy',
+      e(429, 'busy', 'The studio already has 4 jobs queued or running. Wait for one to finish, or cancel one.'),
+      'studioBusy',
+      true
+    ],
+    [
+      'a direction the studio refuses',
+      e(400, 'bad_request', 'The "direction" must be at most 200 characters, but has 201.'),
+      'invalidRequest',
+      false
+    ],
     ['an unknown campaign', e(404, 'not_found', 'There is no campaign gone.'), 'gone', false],
-    ['the studio cannot be reached', new ApiError({ status: 0, code: 'network', message: 'The studio server could not be reached. Check that it is running, then try again.' }), 'offline', true],
-    ['an error of the studio itself', e(500, 'internal', 'Something broke.'), 'failed', true],
+    [
+      'the studio cannot be reached',
+      new ApiError({
+        status: 0,
+        code: 'network',
+        message: 'The studio server could not be reached. Check that it is running, then try again.'
+      }),
+      'offline',
+      true
+    ],
+    ['an error of the studio itself', e(500, 'internal', 'Something broke.'), 'failed', true]
   ]
   for (const [name, error, kind, retry] of cases) {
     it(name + ' is "' + kind + '" and keeps the studio\'s sentence', () => {
@@ -273,31 +502,70 @@ describe('refusalOf: every code the studio answers generate with, to its state',
 
 describe('makerAvailability', () => {
   it('needs a campaign that exists first', () => {
-    expect(makerAvailability({ hasCampaign: false, providers: [gemini()], briefOpen: false })).toEqual({ ready: false, reason: LAYOUT_WORDS.saveFirst })
+    expect(makerAvailability({ hasCampaign: false, providers: [gemini()], briefOpen: false })).toEqual({
+      ready: false,
+      reason: LAYOUT_WORDS.saveFirst
+    })
     expect(LAYOUT_WORDS.saveFirst).toBe('Create the campaign first')
   })
   it('names the missing key before the missing campaign: with no key nothing else helps', () => {
-    expect(makerAvailability({ hasCampaign: false, providers: [gemini({ available: false, layoutModel: undefined, note: NO_KEY }), placeholder], briefOpen: false })).toEqual({ ready: false, reason: 'Needs a Gemini key', note: NO_KEY })
-    expect(makerAvailability({ hasCampaign: false, providers: [placeholder], briefOpen: true })).toMatchObject({ ready: false, reason: LAYOUT_WORDS.needsKey })
+    expect(
+      makerAvailability({
+        hasCampaign: false,
+        providers: [gemini({ available: false, layoutModel: undefined, note: NO_KEY }), placeholder],
+        briefOpen: false
+      })
+    ).toEqual({ ready: false, reason: 'Needs a Gemini key', note: NO_KEY })
+    expect(makerAvailability({ hasCampaign: false, providers: [placeholder], briefOpen: true })).toMatchObject({
+      ready: false,
+      reason: LAYOUT_WORDS.needsKey
+    })
   })
   it('asks for the campaign while the key is not known yet or could not be read', () => {
-    expect(makerAvailability({ hasCampaign: false, providers: undefined, briefOpen: false })).toEqual({ ready: false, reason: LAYOUT_WORDS.saveFirst })
-    expect(makerAvailability({ hasCampaign: false, providers: undefined, providersFailed: true, briefOpen: false })).toEqual({ ready: false, reason: LAYOUT_WORDS.saveFirst })
+    expect(makerAvailability({ hasCampaign: false, providers: undefined, briefOpen: false })).toEqual({
+      ready: false,
+      reason: LAYOUT_WORDS.saveFirst
+    })
+    expect(
+      makerAvailability({ hasCampaign: false, providers: undefined, providersFailed: true, briefOpen: false })
+    ).toEqual({ ready: false, reason: LAYOUT_WORDS.saveFirst })
   })
-  it('needs a Gemini key, and carries the studio\'s own note about it', () => {
-    expect(makerAvailability({ hasCampaign: true, providers: [gemini({ available: false, layoutModel: undefined, note: NO_KEY }), placeholder], briefOpen: false })).toEqual({ ready: false, reason: 'Needs a Gemini key', note: NO_KEY })
-    expect(makerAvailability({ hasCampaign: true, providers: [placeholder], briefOpen: false })).toMatchObject({ ready: false, reason: 'Needs a Gemini key' })
+  it("needs a Gemini key, and carries the studio's own note about it", () => {
+    expect(
+      makerAvailability({
+        hasCampaign: true,
+        providers: [gemini({ available: false, layoutModel: undefined, note: NO_KEY }), placeholder],
+        briefOpen: false
+      })
+    ).toEqual({ ready: false, reason: 'Needs a Gemini key', note: NO_KEY })
+    expect(makerAvailability({ hasCampaign: true, providers: [placeholder], briefOpen: false })).toMatchObject({
+      ready: false,
+      reason: 'Needs a Gemini key'
+    })
   })
   it('asks the person to finish the brief while the studio still names problems in it', () => {
-    expect(makerAvailability({ hasCampaign: true, providers: [gemini()], briefOpen: true })).toEqual({ ready: false, reason: 'Finish the brief first' })
+    expect(makerAvailability({ hasCampaign: true, providers: [gemini()], briefOpen: true })).toEqual({
+      ready: false,
+      reason: 'Finish the brief first'
+    })
   })
   it('is ready with the model the studio names, or with none when it names none', () => {
-    expect(makerAvailability({ hasCampaign: true, providers: [gemini()], briefOpen: false })).toEqual({ ready: true, model: 'gemini-3.8-flash' })
-    expect(makerAvailability({ hasCampaign: true, providers: [gemini({ layoutModel: undefined })], briefOpen: false })).toEqual({ ready: true, model: undefined })
+    expect(makerAvailability({ hasCampaign: true, providers: [gemini()], briefOpen: false })).toEqual({
+      ready: true,
+      model: 'gemini-3.8-flash'
+    })
+    expect(
+      makerAvailability({ hasCampaign: true, providers: [gemini({ layoutModel: undefined })], briefOpen: false })
+    ).toEqual({ ready: true, model: undefined })
   })
   it('waits quietly for the provider list, and leaves it to the studio when the list cannot be read', () => {
-    expect(makerAvailability({ hasCampaign: true, providers: undefined, briefOpen: false })).toEqual({ ready: false, reason: '' })
-    expect(makerAvailability({ hasCampaign: true, providers: undefined, providersFailed: true, briefOpen: false })).toMatchObject({ ready: true })
+    expect(makerAvailability({ hasCampaign: true, providers: undefined, briefOpen: false })).toEqual({
+      ready: false,
+      reason: ''
+    })
+    expect(
+      makerAvailability({ hasCampaign: true, providers: undefined, providersFailed: true, briefOpen: false })
+    ).toMatchObject({ ready: true })
   })
 })
 
@@ -319,7 +587,11 @@ describe('what one press asks for', () => {
 
   it('asks for one layout from one layout, always with its line (the studio says when the line is blank)', () => {
     const revising = { layoutId: 'made-1', name: 'Harbour' }
-    expect(generateBody('Bigger headline', revising)).toEqual({ count: 1, fromLayoutId: 'made-1', direction: 'Bigger headline' })
+    expect(generateBody('Bigger headline', revising)).toEqual({
+      count: 1,
+      fromLayoutId: 'made-1',
+      direction: 'Bigger headline'
+    })
     expect(generateBody('', revising)).toEqual({ count: 1, fromLayoutId: 'made-1', direction: '' })
   })
 
@@ -342,7 +614,9 @@ describe('what one press asks for', () => {
     expect(actionWords({ kind: 'made', saved: 1, refused: 0 }, revising)).toBe('Revise')
     expect(actionWords({ kind: 'nonePassed' }, revising)).toBe('Try again')
     expect(actionWords({ kind: 'failed', message: 'x' }, revising)).toBe('Try again')
-    expect(actionWords(refusalOf(new ApiError({ status: 409, code: 'provider_unavailable', message: 'x' })), revising)).toBe('Revise')
+    expect(
+      actionWords(refusalOf(new ApiError({ status: 409, code: 'provider_unavailable', message: 'x' })), revising)
+    ).toBe('Revise')
   })
 
   it('shows the one slot of a revision', () => {
@@ -357,36 +631,43 @@ describe('what one press asks for', () => {
 describe('creativeFirst: the sizes a candidate is drawn at in the editor', () => {
   const ids = (list: readonly { id: string }[]) => list.map((f) => f.id)
 
-  it('draws this creative\'s own size first, then the other sizes the brief draws', () => {
-    expect(ids(creativeFirst(SEEDED, SEEDED.find((f) => f.id === 'social-square')))).toEqual(['social-square', 'half-page', 'social-landscape'])
+  it("draws this creative's own size first, then the other sizes the brief draws", () => {
+    expect(
+      ids(
+        creativeFirst(
+          SEEDED,
+          SEEDED.find((f) => f.id === 'social-square')
+        )
+      )
+    ).toEqual(['social-square', 'half-page', 'social-landscape'])
   })
 
-  it('draws three at most, with a size the brief does not draw (a banner) still first when it is the creative\'s own', () => {
+  it("draws three at most, with a size the brief does not draw (a banner) still first when it is the creative's own", () => {
     const banner = fmt('leaderboard', 728, 90)
     expect(ids(creativeFirst([...SEEDED, banner], banner))).toEqual(['leaderboard', 'half-page', 'social-square'])
   })
 
-  it('keeps the creative first even when its size is not among the campaign\'s sizes any more', () => {
+  it("keeps the creative first even when its size is not among the campaign's sizes any more", () => {
     expect(ids(creativeFirst(SEEDED, fmt('story', 1080, 1920)))).toEqual(['story', 'half-page', 'social-square'])
   })
 
-  it('falls back to the brief\'s own three sizes when the creative\'s size is not known', () => {
+  it("falls back to the brief's own three sizes when the creative's size is not known", () => {
     expect(ids(creativeFirst(SEEDED, undefined))).toEqual(ids(previewFormats(SEEDED)))
   })
 
-  it('draws only the creative\'s own size for a campaign without sizes, and nothing when that is not known either', () => {
+  it("draws only the creative's own size for a campaign without sizes, and nothing when that is not known either", () => {
     expect(ids(creativeFirst([], fmt('story', 1080, 1920)))).toEqual(['story'])
     expect(creativeFirst([], undefined)).toEqual([])
   })
 })
 
-describe('campaignSheet: what a person is told before a layout becomes the campaign\'s', () => {
-  it('names the layout and gives only the studio\'s own counts', () => {
+describe("campaignSheet: what a person is told before a layout becomes the campaign's", () => {
+  it("names the layout and gives only the studio's own counts", () => {
     const sheet = campaignSheet('Harbour', { documents: 12, approved: 5 })
     expect(sheet.title).toBe('Use Harbour for the campaign?')
     expect(sheet.consequences).toEqual([
       { label: 'Creatives', detail: '12' },
-      { label: 'Approved now', detail: '5' },
+      { label: 'Approved now', detail: '5' }
     ])
     expect(sheet.body).toMatch(/laid out again/)
   })
@@ -427,7 +708,9 @@ describe('the words of the layout actions', () => {
   })
 
   it('says "Use for campaign" in design words when creatives exist', () => {
-    expect(campaignSheet('Harbour', { documents: 4, approved: 1 }).body).toBe('Every creative that follows the campaign\u2019s design is laid out again, and its approval is asked for again where the creative changes.')
+    expect(campaignSheet('Harbour', { documents: 4, approved: 1 }).body).toBe(
+      'Every creative that follows the campaign\u2019s design is laid out again, and its approval is asked for again where the creative changes.'
+    )
     expect(campaignSheet('Harbour', { documents: 4, approved: 1 }).title).toBe('Use Harbour for the campaign?')
   })
 })
@@ -437,7 +720,9 @@ describe('campaignUsedNotice: what the editor says once the campaign has the lay
     expect(campaignUsedNotice('Harbour', true)).toBe('Design changed. Undo history cleared.')
   })
 
-  it('says this creative stays as it was when it has a layout of its own, and names the campaign\'s layout', () => {
-    expect(campaignUsedNotice('Harbour', false)).toBe('The campaign uses Harbour now. This creative has a design of its own, so it stays as it was.')
+  it("says this creative stays as it was when it has a layout of its own, and names the campaign's layout", () => {
+    expect(campaignUsedNotice('Harbour', false)).toBe(
+      'The campaign uses Harbour now. This creative has a design of its own, so it stays as it was.'
+    )
   })
 })

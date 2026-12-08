@@ -46,7 +46,15 @@ function Library({ campaign, onCampaignChanged }: LibraryProps) {
   if (brands.error && !brands.data) {
     return (
       <div className="al-fail">
-        <EmptyState eyebrow="Not available" title="The asset library could not be loaded" action={<Button variant="primary" onClick={brands.reload}>Try again</Button>}>
+        <EmptyState
+          eyebrow="Not available"
+          title="The asset library could not be loaded"
+          action={
+            <Button variant="primary" onClick={brands.reload}>
+              Try again
+            </Button>
+          }
+        >
           {errorText(brands.error)}
         </EmptyState>
       </div>

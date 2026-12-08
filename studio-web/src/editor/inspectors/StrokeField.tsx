@@ -18,7 +18,13 @@ export interface StrokeFieldProps {
 }
 
 /** A line along the edge: off, or a colour and a width in pixels (centred on the edge). */
-export function StrokeField({ label = 'Outline', value, onChange, defaultColor = 'brand:ink', disabled }: StrokeFieldProps) {
+export function StrokeField({
+  label = 'Outline',
+  value,
+  onChange,
+  defaultColor = 'brand:ink',
+  disabled
+}: StrokeFieldProps) {
   useEditorEnv()
   const art = useSessionState((s) => s.doc.artboard)
   return (
@@ -27,11 +33,19 @@ export function StrokeField({ label = 'Outline', value, onChange, defaultColor =
         label={label}
         checked={!!value}
         disabled={disabled}
-        onChange={(on) => onChange(on ? defaultStroke(defaultColor, Math.min(art.width, art.height)) : undefined, false)}
+        onChange={(on) =>
+          onChange(on ? defaultStroke(defaultColor, Math.min(art.width, art.height)) : undefined, false)
+        }
       />
       {value ? (
         <div className="ed-stroke-body">
-          <ColorField label={label + ' colour'} hideLabel value={value.color} disabled={disabled} onChange={(color, co) => onChange({ ...value, color }, co)} />
+          <ColorField
+            label={label + ' colour'}
+            hideLabel
+            value={value.color}
+            disabled={disabled}
+            onChange={(color, co) => onChange({ ...value, color }, co)}
+          />
           <NumberInput
             caption="Width"
             label={label + ' width'}

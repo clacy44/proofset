@@ -72,7 +72,13 @@ export function AddLanguage({ brand, onAdd }: { brand: BrandInput; onAdd: (tag: 
   }
 
   return (
-    <Disclosure title="Add language" icon="plus" className="bk-add-row" open={open} onOpenChange={(o) => (o ? setOpen(true) : close(false))}>
+    <Disclosure
+      title="Add language"
+      icon="plus"
+      className="bk-add-row"
+      open={open}
+      onOpenChange={(o) => (o ? setOpen(true) : close(false))}
+    >
       <div ref={box} className="bk-add">
         <Field
           id={inputId}

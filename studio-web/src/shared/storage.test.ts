@@ -3,11 +3,24 @@ import { bucketPath, exportBucketPlace, parseStorage, storageLine } from './stor
 
 describe('parseStorage', () => {
   it('reads the two answers the studio gives', () => {
-    expect(parseStorage({ mode: 's3', location: 's3://proofset/studio' })).toEqual({ mode: 's3', location: 's3://proofset/studio' })
+    expect(parseStorage({ mode: 's3', location: 's3://proofset/studio' })).toEqual({
+      mode: 's3',
+      location: 's3://proofset/studio'
+    })
     expect(parseStorage({ mode: 'local', location: null })).toEqual({ mode: 'local', location: null })
   })
   it('reads nothing from a shape it does not know', () => {
-    for (const v of [undefined, null, 'x', 3, {}, { mode: 's3' }, { mode: 's3', location: 'file:///x' }, { mode: 's3', location: 's3://' }, { mode: 'nfs', location: null }]) {
+    for (const v of [
+      undefined,
+      null,
+      'x',
+      3,
+      {},
+      { mode: 's3' },
+      { mode: 's3', location: 'file:///x' },
+      { mode: 's3', location: 's3://' },
+      { mode: 'nfs', location: null }
+    ]) {
       expect(parseStorage(v)).toBeUndefined()
     }
   })
@@ -34,7 +47,9 @@ describe('storageLine', () => {
 
 describe('exportBucketPlace', () => {
   it('adds the export folder to the location in S3 mode only', () => {
-    expect(exportBucketPlace({ mode: 's3', location: 's3://proofset/studio' }, 'summer', 'exp_1')).toBe('proofset/studio/campaigns/summer/exports/exp_1/')
+    expect(exportBucketPlace({ mode: 's3', location: 's3://proofset/studio' }, 'summer', 'exp_1')).toBe(
+      'proofset/studio/campaigns/summer/exports/exp_1/'
+    )
     expect(exportBucketPlace({ mode: 'local', location: null }, 'summer', 'exp_1')).toBeUndefined()
     expect(exportBucketPlace(undefined, 'summer', 'exp_1')).toBeUndefined()
   })

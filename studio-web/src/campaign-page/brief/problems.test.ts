@@ -2,9 +2,26 @@ import { describe, expect, it } from 'vitest'
 import type { InputProblem, ProblemKind } from '../../api/types'
 import { campaign } from '../../shared/testing'
 import { draftFromCampaign, productDraft } from './brief'
-import { changedFields, describeImportProblem, describeProblem, dropChanged, fieldKeyOf, orderKeys, partOfKey, problemsByField, productKey, tidyMessage, translationKey } from './problems'
+import {
+  changedFields,
+  describeImportProblem,
+  describeProblem,
+  dropChanged,
+  fieldKeyOf,
+  orderKeys,
+  partOfKey,
+  problemsByField,
+  productKey,
+  tidyMessage,
+  translationKey
+} from './problems'
 
-const issue = (field: string, kind: ProblemKind, extra: Partial<InputProblem> = {}): InputProblem => ({ field, kind, message: field + ' ' + kind + ' (the server\'s sentence)', ...extra })
+const issue = (field: string, kind: ProblemKind, extra: Partial<InputProblem> = {}): InputProblem => ({
+  field,
+  kind,
+  message: field + ' ' + kind + " (the server's sentence)",
+  ...extra
+})
 
 describe('a problem in words, one test per kind', () => {
   it('blank: names what to add', () => {
@@ -64,20 +81,32 @@ describe('a problem in words, one test per kind', () => {
   })
 
   it('the design direction: too long says how many characters are allowed, an invalid one says one line and no key', () => {
-    expect(describeProblem(issue('designDirection', 'tooLong', { limit: 200, actual: 201 }))).toBe('Keep it to 200 characters.')
+    expect(describeProblem(issue('designDirection', 'tooLong', { limit: 200, actual: 201 }))).toBe(
+      'Keep it to 200 characters.'
+    )
     expect(describeProblem(issue('designDirection', 'invalid'))).toBe('Use one line, with no key in it.')
     expect(fieldKeyOf(issue('designDirection', 'tooLong', { limit: 200 }), [])).toBe('designDirection')
     expect(partOfKey('designDirection')).toBe('template')
-    expect(orderKeys(['formatIds', 'templateId', 'designDirection'], [], ['en'])).toEqual(['designDirection', 'templateId', 'formatIds'])
+    expect(orderKeys(['formatIds', 'templateId', 'designDirection'], [], ['en'])).toEqual([
+      'designDirection',
+      'templateId',
+      'formatIds'
+    ])
     const a = draftFromCampaign(campaign())
     expect(changedFields(a, { ...a, designDirection: 'Big headline' })).toEqual(['designDirection'])
     expect(changedFields(a, { ...a, designMode: 'ai' })).toEqual(['templateId'])
   })
 
-  it('falls back to the server\'s sentence, capitalised, for a kind it does not know', () => {
-    const odd = { field: 'message', kind: 'locked', message: 'message must not be blank, but is ""' } as unknown as InputProblem
+  it("falls back to the server's sentence, capitalised, for a kind it does not know", () => {
+    const odd = {
+      field: 'message',
+      kind: 'locked',
+      message: 'message must not be blank, but is ""'
+    } as unknown as InputProblem
     expect(describeProblem(odd)).toBe('Message must not be blank.')
-    expect(describeProblem({ ...odd, message: 'translations[es-MX] must not be blank, but is "  "' })).toBe('Translations[es-MX] must not be blank.')
+    expect(describeProblem({ ...odd, message: 'translations[es-MX] must not be blank, but is "  "' })).toBe(
+      'Translations[es-MX] must not be blank.'
+    )
     expect(describeProblem({ ...odd, message: 'The campaign is frozen.' })).toBe('The campaign is frozen.')
     expect(describeProblem({ ...odd, message: 'it is frozen: "x"' })).toBe('It is frozen: "x".')
   })
@@ -110,7 +139,7 @@ describe('where a problem is shown', () => {
       [issue('templateId', 'unknown'), 'templateId'],
       [issue('media', 'unknown', { key: 'pancake' }), 'products'],
       [issue('aspectRatios', 'tooFew'), 'general'],
-      [issue('translations', 'invalid'), 'general'],
+      [issue('translations', 'invalid'), 'general']
     ]
     for (const [p, key] of cases) expect(fieldKeyOf(p, keys), p.field + ' ' + p.kind).toBe(key)
   })
@@ -121,14 +150,57 @@ describe('where a problem is shown', () => {
   })
 
   it('groups the words by field, each sentence once', () => {
-    const by = problemsByField([issue('audience', 'blank'), issue('products', 'tooFew', { limit: 2, actual: 1 }), issue('audience', 'blank')], keys)
+    const by = problemsByField(
+      [issue('audience', 'blank'), issue('products', 'tooFew', { limit: 2, actual: 1 }), issue('audience', 'blank')],
+      keys
+    )
     expect(by.audience).toEqual(['Describe the audience.'])
     expect(by.products).toEqual(['Add at least two products.'])
   })
 
   it('knows the part of each key and the order the form shows them', () => {
-    expect(['name', 'audience', 'brandId', 'products', productKey('k1', 'name'), 'message', translationKey('es-MX'), 'formatIds', 'templateId', 'general'].map(partOfKey)).toEqual(['campaign', 'campaign', 'brand', 'products', 'products', 'copy', 'copy', 'template', 'template', 'campaign'])
-    expect(orderKeys(['formatIds', translationKey('es-MX'), productKey('k2', 'name'), productKey('k1', 'description'), productKey('k1', 'name'), 'message', 'products', 'audience', 'brandId'], keys, ['en', 'es-MX'])).toEqual([
+    expect(
+      [
+        'name',
+        'audience',
+        'brandId',
+        'products',
+        productKey('k1', 'name'),
+        'message',
+        translationKey('es-MX'),
+        'formatIds',
+        'templateId',
+        'general'
+      ].map(partOfKey)
+    ).toEqual([
+      'campaign',
+      'campaign',
+      'brand',
+      'products',
+      'products',
+      'copy',
+      'copy',
+      'template',
+      'template',
+      'campaign'
+    ])
+    expect(
+      orderKeys(
+        [
+          'formatIds',
+          translationKey('es-MX'),
+          productKey('k2', 'name'),
+          productKey('k1', 'description'),
+          productKey('k1', 'name'),
+          'message',
+          'products',
+          'audience',
+          'brandId'
+        ],
+        keys,
+        ['en', 'es-MX']
+      )
+    ).toEqual([
       'audience',
       'brandId',
       'products',
@@ -137,22 +209,29 @@ describe('where a problem is shown', () => {
       productKey('k2', 'name'),
       'message',
       translationKey('es-MX'),
-      'formatIds',
+      'formatIds'
     ])
   })
 })
 
-describe('a problem in the import dialog\'s list', () => {
+describe("a problem in the import dialog's list", () => {
   it('names the product by its position, so two blanks are two lines', () => {
-    const lines = [issue('products.description', 'blank', { index: 0 }), issue('products.description', 'blank', { index: 1 })].map(describeImportProblem)
+    const lines = [
+      issue('products.description', 'blank', { index: 0 }),
+      issue('products.description', 'blank', { index: 1 })
+    ].map(describeImportProblem)
     expect(lines).toEqual(['Product 1: Add a description.', 'Product 2: Add a description.'])
     expect(new Set(lines).size).toBe(2)
     expect(describeImportProblem(issue('products.name', 'blank', { index: 2 }))).toBe('Product 3: Add a name.')
-    expect(describeImportProblem(issue('products.id', 'duplicate', { index: 1 }))).toBe('Product 2: Another product has this name.')
+    expect(describeImportProblem(issue('products.id', 'duplicate', { index: 1 }))).toBe(
+      'Product 2: Another product has this name.'
+    )
   })
 
   it('names a translation by its language', () => {
-    expect(describeImportProblem(issue('translations', 'blank', { key: 'es-MX' }))).toBe('Headline in Spanish (Mexico): Add a headline.')
+    expect(describeImportProblem(issue('translations', 'blank', { key: 'es-MX' }))).toBe(
+      'Headline in Spanish (Mexico): Add a headline.'
+    )
   })
 
   it('gives the other fields a field word', () => {
@@ -160,8 +239,12 @@ describe('a problem in the import dialog\'s list', () => {
     expect(describeImportProblem(issue('audience', 'blank'))).toBe('Audience: Describe the audience.')
     expect(describeImportProblem(issue('market.region', 'blank'))).toBe('Market: Choose a market.')
     expect(describeImportProblem(issue('market.locale', 'invalid'))).toBe('Market: Choose a market.')
-    expect(describeImportProblem(issue('products', 'tooFew', { limit: 2, actual: 1 }))).toBe('Products: Add at least two products.')
-    expect(describeImportProblem(issue('campaignId', 'invalid'))).toBe('Campaign: Use lowercase letters, numbers and single hyphens.')
+    expect(describeImportProblem(issue('products', 'tooFew', { limit: 2, actual: 1 }))).toBe(
+      'Products: Add at least two products.'
+    )
+    expect(describeImportProblem(issue('campaignId', 'invalid'))).toBe(
+      'Campaign: Use lowercase letters, numbers and single hyphens.'
+    )
   })
 
   it('leaves a field it does not know with the plain sentence', () => {
@@ -172,10 +255,17 @@ describe('a problem in the import dialog\'s list', () => {
 })
 
 describe('dropping what an edit made out of date', () => {
-  const by = { name: ['Add a name.'], formatIds: ['Choose at least one size.'], [productKey('k1', 'name')]: ['Add a name.'] }
+  const by = {
+    name: ['Add a name.'],
+    formatIds: ['Choose at least one size.'],
+    [productKey('k1', 'name')]: ['Add a name.']
+  }
 
   it('removes the keys that changed and keeps the rest', () => {
-    expect(dropChanged(by, ['formatIds'])).toEqual({ name: ['Add a name.'], [productKey('k1', 'name')]: ['Add a name.'] })
+    expect(dropChanged(by, ['formatIds'])).toEqual({
+      name: ['Add a name.'],
+      [productKey('k1', 'name')]: ['Add a name.']
+    })
     expect(dropChanged(by, ['name', productKey('k1', 'name')])).toEqual({ formatIds: ['Choose at least one size.'] })
   })
 
@@ -190,7 +280,12 @@ describe('dropping what an edit made out of date', () => {
   it('works with what changedFields finds', () => {
     const a = draftFromCampaign(campaign())
     const b = { ...a, formatIds: [] }
-    expect(dropChanged({ formatIds: ['Choose at least one size.'], audience: ['Describe the audience.'] }, changedFields(a, b))).toEqual({ audience: ['Describe the audience.'] })
+    expect(
+      dropChanged(
+        { formatIds: ['Choose at least one size.'], audience: ['Describe the audience.'] },
+        changedFields(a, b)
+      )
+    ).toEqual({ audience: ['Describe the audience.'] })
   })
 })
 
@@ -200,10 +295,25 @@ describe('what an edit makes out of date', () => {
     expect(changedFields(a, a)).toEqual([])
     const b = { ...a, message: 'Something new', audience: 'Everyone', translations: { 'es-MX': 'Hola' } }
     expect(changedFields(a, b).sort()).toEqual(['audience', 'message', translationKey('es-MX')].sort())
-    const c = { ...a, products: a.products.map((p, i) => (i === 0 ? { ...p, name: 'Renamed', description: 'New words' } : p)) }
-    expect(changedFields(a, c).sort()).toEqual([productKey(a.products[0]!.key, 'description'), productKey(a.products[0]!.key, 'name')].sort())
+    const c = {
+      ...a,
+      products: a.products.map((p, i) => (i === 0 ? { ...p, name: 'Renamed', description: 'New words' } : p))
+    }
+    expect(changedFields(a, c).sort()).toEqual(
+      [productKey(a.products[0]!.key, 'description'), productKey(a.products[0]!.key, 'name')].sort()
+    )
     const added = { ...a, products: [...a.products, productDraft({ id: '', name: '', description: '' }, false)] }
     expect(changedFields(a, added)).toEqual(['products'])
-    expect(changedFields(a, { ...a, formatIds: [], templateId: 'other', brandId: 'x', name: 'N', region: 'Peru', locale: 'es-PE' }).sort()).toEqual(['brandId', 'formatIds', 'locale', 'name', 'region', 'templateId'])
+    expect(
+      changedFields(a, {
+        ...a,
+        formatIds: [],
+        templateId: 'other',
+        brandId: 'x',
+        name: 'N',
+        region: 'Peru',
+        locale: 'es-PE'
+      }).sort()
+    ).toEqual(['brandId', 'formatIds', 'locale', 'name', 'region', 'templateId'])
   })
 })

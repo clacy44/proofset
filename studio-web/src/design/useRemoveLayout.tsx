@@ -12,7 +12,10 @@ import { forgetTemplates } from './templateCatalog'
  * wrote it (a layout a campaign uses stays: pressing again cannot change that, so the button is off and there is no "Try again"),
  * and once it is gone the shared list of layouts is dropped so every reader asks again.
  */
-export function useRemoveLayout(onRemoved: (gone: TemplateInfo) => void): { ask: (t: TemplateInfo) => void; sheet: ReactNode } {
+export function useRemoveLayout(onRemoved: (gone: TemplateInfo) => void): {
+  ask: (t: TemplateInfo) => void
+  sheet: ReactNode
+} {
   const toast = useToast()
   const [removing, setRemoving] = useState<TemplateInfo>()
   const [busy, setBusy] = useState(false)
@@ -24,7 +27,9 @@ export function useRemoveLayout(onRemoved: (gone: TemplateInfo) => void): { ask:
   const final = error?.final === true
   useEffect(() => {
     if (!final) return
-    const safe = Array.from(document.querySelectorAll<HTMLElement>('dialog[open] [data-safe]')).find((b) => b.closest('dialog')?.querySelector('h3')?.textContent === LAYOUT_WORDS.removeTitle)
+    const safe = Array.from(document.querySelectorAll<HTMLElement>('dialog[open] [data-safe]')).find(
+      (b) => b.closest('dialog')?.querySelector('h3')?.textContent === LAYOUT_WORDS.removeTitle
+    )
     safe?.focus()
   }, [final])
 

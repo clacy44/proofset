@@ -9,22 +9,37 @@ const LARKWELL = kit({ surface: '#EEF2F7', primary: '#14213D', secondary: '#5C7A
 const draw = (id: string, brand?: BrandView) => renderToStaticMarkup(<Glyph id={id} brand={brand} />)
 
 describe('the drawing of a standard design', () => {
-  it('knows the twelve designs of the studio, in the studio\'s order, and no other id', () => {
-    expect(GLYPH_IDS).toEqual(['diagonal', 'orbit', 'arch', 'fullbleed', 'quiet-arcs', 'swiss-grid', 'poster-type', 'gallery-mat', 'mid-band', 'quarter-disc', 'ticket-stub', 'bottom-shelf'])
+  it("knows the twelve designs of the studio, in the studio's order, and no other id", () => {
+    expect(GLYPH_IDS).toEqual([
+      'diagonal',
+      'orbit',
+      'arch',
+      'fullbleed',
+      'quiet-arcs',
+      'swiss-grid',
+      'poster-type',
+      'gallery-mat',
+      'mid-band',
+      'quarter-disc',
+      'ticket-stub',
+      'bottom-shelf'
+    ])
     expect(GLYPH_IDS.every(hasGlyph)).toBe(true)
     expect(hasGlyph('some-future-design')).toBe(false)
     expect(hasGlyph('constructor')).toBe(false)
   })
 
-  it('is 120 by 80, hidden from the screen reader (the card\'s name says which)', () => {
-    for (const id of GLYPH_IDS) expect(draw(id, MIGASOL)).toMatch(/^<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true">/)
+  it("is 120 by 80, hidden from the screen reader (the card's name says which)", () => {
+    for (const id of GLYPH_IDS)
+      expect(draw(id, MIGASOL)).toMatch(/^<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true">/)
   })
 
   it('gives each of the twelve its own drawing, in the same kit and in another', () => {
-    for (const brand of [MIGASOL, LARKWELL, undefined]) expect(new Set(GLYPH_IDS.map((id) => draw(id, brand))).size).toBe(12)
+    for (const brand of [MIGASOL, LARKWELL, undefined])
+      expect(new Set(GLYPH_IDS.map((id) => draw(id, brand))).size).toBe(12)
   })
 
-  it('is drawn in the brand kit\'s colors, and in other colors for another kit', () => {
+  it("is drawn in the brand kit's colors, and in other colors for another kit", () => {
     for (const id of GLYPH_IDS) {
       const mine = draw(id, MIGASOL)
       expect(mine).toContain('#FBF3E4')

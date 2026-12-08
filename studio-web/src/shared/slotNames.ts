@@ -15,7 +15,7 @@ const NAMES: Readonly<Record<string, string>> = {
   badge: 'Badge',
   cta: 'Button',
   headline: 'Headline',
-  logo: 'Logo',
+  logo: 'Logo'
 }
 
 /** "legal" becomes "Legal line"; a slot with no entry above is read from its id: "sun-halo" becomes "Sun halo". */

@@ -7,7 +7,10 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('the brand save check', () => {
   it('posts the save body to the check and returns what the server says, writing nothing itself', async () => {
-    const answer: BrandSaveCheck = { resets: true, campaigns: [{ campaignId: 'c', campaignName: 'C', reviewed: 2, approved: 1 }] }
+    const answer: BrandSaveCheck = {
+      resets: true,
+      campaigns: [{ campaignId: 'c', campaignName: 'C', reviewed: 2, approved: 1 }]
+    }
     const calls = stubFetch(() => json(200, answer))
     const body = { baseRevision: 3 } as unknown as UpdateBrandRequest
     expect(await checkBrandSave('larkwell', body)).toEqual(answer)

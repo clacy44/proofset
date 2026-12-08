@@ -61,7 +61,9 @@
   height: 28px;
   border-radius: var(--radius-pill);
   background: var(--sheet);
-  box-shadow: 0 0 0 1px var(--rule-2), var(--lift-1);
+  box-shadow:
+    0 0 0 1px var(--rule-2),
+    var(--lift-1);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -129,15 +131,21 @@ button.pw:focus-visible {
 }
 @media (prefers-reduced-motion: no-preference) {
   .pw-art {
-    transition: box-shadow var(--t) var(--ease), transform var(--t) var(--ease);
+    transition:
+      box-shadow var(--t) var(--ease),
+      transform var(--t) var(--ease);
   }
 }
 button.pw:hover .pw-art {
-  box-shadow: 0 0 0 1px var(--strong), var(--lift-2);
+  box-shadow:
+    0 0 0 1px var(--strong),
+    var(--lift-2);
   transform: translateY(-1px);
 }
 button.pw:focus-visible .pw-art {
-  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink);
+  box-shadow:
+    0 0 0 2px var(--sheet),
+    0 0 0 4px var(--ink);
 }
 button.pw:hover .pw-change {
   color: var(--ink);

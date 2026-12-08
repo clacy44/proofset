@@ -104,7 +104,12 @@ export function arrangementChanged(a: CreativeDocument, b: CreativeDocument): bo
 const EMPTY: ReadonlyMap<string, number> = new Map()
 
 function keyOf(kind: TargetKind, slot: DropSlot | null, gap: Gap | null, ring: string | null): string {
-  return [kind, slot ? (slot.parent ?? '-') + ':' + slot.index : '', gap ? gap.index + ':' + gap.depth : '', ring ?? ''].join('|')
+  return [
+    kind,
+    slot ? (slot.parent ?? '-') + ':' + slot.index : '',
+    gap ? gap.index + ':' + gap.depth : '',
+    ring ?? ''
+  ].join('|')
 }
 
 /** Where a drag stands for a pointer place: the target, the gap and where each remaining row moves to. */
@@ -113,7 +118,8 @@ export function planDrag(input: DragInput): DragPlan {
   const lifted = liftedIds(doc, ids)
   const remaining = rows.filter((r) => !lifted.has(r.id))
   const liftedRows = rows.filter((r) => lifted.has(r.id))
-  if (liftedRows.length === 0 || rows.length === 0) return { kind: 'home', slot: null, overId: null, gap: null, ring: null, ringBox: null, offsets: EMPTY, key: 'none' }
+  if (liftedRows.length === 0 || rows.length === 0)
+    return { kind: 'home', slot: null, overId: null, gap: null, ring: null, ringBox: null, offsets: EMPTY, key: 'none' }
 
   // The space a row takes in the flow: from its top to the next row's top (the last one: its height).
   const extent = new Map<string, number>()
@@ -130,10 +136,18 @@ export function planDrag(input: DragInput): DragPlan {
   }
   const packedEnd = at
   const pressed = rows.findIndex((r) => r.id === pressedId)
-  const homeIndex = remaining.filter((r) => rows.indexOf(r) < (pressed < 0 ? rows.indexOf(liftedRows[0] as RowBox) : pressed)).length
+  const homeIndex = remaining.filter(
+    (r) => rows.indexOf(r) < (pressed < 0 ? rows.indexOf(liftedRows[0] as RowBox) : pressed)
+  ).length
   const homeDepth = ((rows[pressed] ?? liftedRows[0]) as RowBox).depth
 
-  const finish = (kind: TargetKind, slot: DropSlot | null, overId: string | null, gapAt: { index: number; depth: 0 | 1 } | null, ring: string | null): DragPlan => {
+  const finish = (
+    kind: TargetKind,
+    slot: DropSlot | null,
+    overId: string | null,
+    gapAt: { index: number; depth: 0 | 1 } | null,
+    ring: string | null
+  ): DragPlan => {
     const gapTop = gapAt ? (gapAt.index < remaining.length ? (packed[gapAt.index] as number) : packedEnd) : 0
     const offsets = new Map<string, number>()
     remaining.forEach((r, j) => {
@@ -147,7 +161,8 @@ export function planDrag(input: DragInput): DragPlan {
     return { kind, slot, overId, gap, ring, ringBox, offsets, key: keyOf(kind, slot, gap, ring) }
   }
   const home = (): DragPlan => finish('home', null, null, { index: homeIndex, depth: homeDepth }, null)
-  const refused = (overId: string | null): DragPlan => finish('refused', null, overId, { index: homeIndex, depth: homeDepth }, null)
+  const refused = (overId: string | null): DragPlan =>
+    finish('refused', null, overId, { index: homeIndex, depth: homeDepth }, null)
   /** A slot, as a drop (a gap at an index), as home when it changes nothing, or refused when the layers cannot go there. */
   const drop = (slot: DropSlot | null, index: number, overId: string | null): DragPlan => {
     if (!slot) return refused(overId)
@@ -164,7 +179,12 @@ export function planDrag(input: DragInput): DragPlan {
   if (input.armed === false && liftedRows.some((r) => y >= r.top && y < r.top + ext(r))) return home()
 
   // The pointer is read in the packed list: the rows above the gap are seen there, and the pointer is in the gap or over the row above it.
-  if (y < base) return drop(slotFor(doc, ids, (remaining[0] as RowBox).id, 'before', (remaining[0] as RowBox).expanded), 0, (remaining[0] as RowBox).id)
+  if (y < base)
+    return drop(
+      slotFor(doc, ids, (remaining[0] as RowBox).id, 'before', (remaining[0] as RowBox).expanded),
+      0,
+      (remaining[0] as RowBox).id
+    )
   if (y >= packedEnd) {
     // Below the last row: the end of the stack, at the top level.
     const top = doc.layers.filter((l) => !l.groupId && !lifted.has(l.id)).length

@@ -11,7 +11,7 @@ describe('slotName', () => {
       'Badge',
       'Button',
       'Headline',
-      'Logo',
+      'Logo'
     ])
   })
   it('names the two pictures of a product shown apart', () => {

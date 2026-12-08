@@ -55,7 +55,10 @@ export function EditorReview({ selectLayer, onFlag }: EditorReviewProps) {
     return () => clearTimeout(t)
   }, [save.status, revision])
   const [tick, setTick] = useState(0)
-  const review = useLoad((signal) => whenMissing(getReview(ref, { signal }), null as ReviewResult | null), [ref.campaignId, key, settled, tick])
+  const review = useLoad(
+    (signal) => whenMissing(getReview(ref, { signal }), null as ReviewResult | null),
+    [ref.campaignId, key, settled, tick]
+  )
   const result = review.data
 
   // What the creative's counts say follows what was just saved.
@@ -105,7 +108,7 @@ export function EditorReview({ selectLayer, onFlag }: EditorReviewProps) {
   const fix: FixActions = {
     layerName: (id) => layers.get(id),
     onLayer: selectLayer,
-    pictureHref: picturesPath(ref.campaignId, ref.productId),
+    pictureHref: picturesPath(ref.campaignId, ref.productId)
   }
   const changed = () => {
     setTick((n) => n + 1)
@@ -114,7 +117,18 @@ export function EditorReview({ selectLayer, onFlag }: EditorReviewProps) {
 
   let state: ReviewState | undefined
   if (result === null) state = 'notReviewed'
-  else if (result) state = approved ? 'approved' : edited ? 'outOfDate' : result.worst === 'blocking' ? 'blocked' : result.worst === 'warning' ? 'warning' : result.worst === 'notChecked' ? 'notChecked' : 'passed'
+  else if (result)
+    state = approved
+      ? 'approved'
+      : edited
+        ? 'outOfDate'
+        : result.worst === 'blocking'
+          ? 'blocked'
+          : result.worst === 'warning'
+            ? 'warning'
+            : result.worst === 'notChecked'
+              ? 'notChecked'
+              : 'passed'
   const badgeState = state ? stateKeyOf(state) : undefined
   const count = result ? flagCount(state, result.outcomes) : 0
   const flagTo = useRef(onFlag)
@@ -129,58 +143,76 @@ export function EditorReview({ selectLayer, onFlag }: EditorReviewProps) {
       </header>
 
       <div className="rv-slot-body scroll-thin">
-      {review.loading && result === undefined ? (
-        <div className="frame-wait">
-          <Spinner size={18} label="Reading the review" />
-        </div>
-      ) : review.error ? (
-        <div className="rv-state" data-kind="none">
-          <p>The review could not be read: {errorText(review.error)}</p>
-          <Button size="sm" onClick={review.reload}>
-            Try again
-          </Button>
-        </div>
-      ) : result === null || result === undefined ? (
-        <p className="rv-quiet">No checks yet.</p>
-      ) : (
-        <>
-          {outOfDate ? (
-            <>
-              <div className="rv-appr rv-stale" data-kind="needsReview" data-approved="false">
-                <p className="rv-appr-line">{needsReviewSentence(staleReason ?? 'creativeChanged', approvalStale)}</p>
-                {kind === 'needsReview' ? (
-                  <div className="rv-appr-row">
-                    <Button variant="primary" loading={busy} disabled={busy} onClick={() => void run()}>
-                      Review now
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-              <Disclosure variant="plain" title="Earlier results" secondary={dayAndTime(result.reviewedAt)} className="rv-earlier">
-                <Outcomes outcomes={result.outcomes} layers={layers} layerAction="Go to layer" onLayer={selectLayer} earlier actOnBlocking={false} />
-              </Disclosure>
-            </>
-          ) : (
-            <>
-              <p className="rv-when">
-                {'Reviewed ' + dayAndTime(result.reviewedAt)}
-                <span className="rv-dot" aria-hidden="true">
-                  &middot;
-                </span>
-                <button type="button" className="linkbtn" onClick={() => void run()} disabled={busy}>
-                  Review again
-                </button>
-              </p>
-              <Outcomes outcomes={result.outcomes} layers={layers} layerAction="Go to layer" onLayer={selectLayer} actOnBlocking={false} />
-            </>
-          )}
-        </>
-      )}
-      {problem ? (
-        <span className="inline-problem" role="alert">
-          {problem}
-        </span>
-      ) : null}
+        {review.loading && result === undefined ? (
+          <div className="frame-wait">
+            <Spinner size={18} label="Reading the review" />
+          </div>
+        ) : review.error ? (
+          <div className="rv-state" data-kind="none">
+            <p>The review could not be read: {errorText(review.error)}</p>
+            <Button size="sm" onClick={review.reload}>
+              Try again
+            </Button>
+          </div>
+        ) : result === null || result === undefined ? (
+          <p className="rv-quiet">No checks yet.</p>
+        ) : (
+          <>
+            {outOfDate ? (
+              <>
+                <div className="rv-appr rv-stale" data-kind="needsReview" data-approved="false">
+                  <p className="rv-appr-line">{needsReviewSentence(staleReason ?? 'creativeChanged', approvalStale)}</p>
+                  {kind === 'needsReview' ? (
+                    <div className="rv-appr-row">
+                      <Button variant="primary" loading={busy} disabled={busy} onClick={() => void run()}>
+                        Review now
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+                <Disclosure
+                  variant="plain"
+                  title="Earlier results"
+                  secondary={dayAndTime(result.reviewedAt)}
+                  className="rv-earlier"
+                >
+                  <Outcomes
+                    outcomes={result.outcomes}
+                    layers={layers}
+                    layerAction="Go to layer"
+                    onLayer={selectLayer}
+                    earlier
+                    actOnBlocking={false}
+                  />
+                </Disclosure>
+              </>
+            ) : (
+              <>
+                <p className="rv-when">
+                  {'Reviewed ' + dayAndTime(result.reviewedAt)}
+                  <span className="rv-dot" aria-hidden="true">
+                    &middot;
+                  </span>
+                  <button type="button" className="linkbtn" onClick={() => void run()} disabled={busy}>
+                    Review again
+                  </button>
+                </p>
+                <Outcomes
+                  outcomes={result.outcomes}
+                  layers={layers}
+                  layerAction="Go to layer"
+                  onLayer={selectLayer}
+                  actOnBlocking={false}
+                />
+              </>
+            )}
+          </>
+        )}
+        {problem ? (
+          <span className="inline-problem" role="alert">
+            {problem}
+          </span>
+        ) : null}
       </div>
 
       {outOfDate && kind === 'needsReview' ? null : (

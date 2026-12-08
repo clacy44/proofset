@@ -73,6 +73,7 @@ A layout failure is made on purpose where a script needs one (`breakLayout` in `
 ## The shared pieces of the deeper screens
 
 `dev/drive-found.mjs` drives TokenField, GroupedList and ListRow, Disclosure, MoreMenu and MenuButton, SaveBar (and where the keyboard focus goes after a save), the leave guard (`useLeaveGuard`), ConfirmSheet and the old Dialog that now stands on it, by keyboard on the style guide page, `/dev/ui`. It needs only the built app, no studio server, and it writes nothing: `npm run build`, then `npx vite preview --host 127.0.0.1 --port 4186 --strictPort`, then `BASE=http://127.0.0.1:4186 npm run drive:found` (the same as `BASE=... node dev/drive-found.mjs`). It is not part of `npm run drive`, which needs the studio, so run `npm run drive:found` as well when a change touches these shared pieces; the merge gate lists it.
+
 ## The desktop application
 
 `npm run drive:desktop` (Windows only, by hand: Gradle and CI never run it) checks the packaged application through its real window. Build the image first (`cd studio-web`, `npm ci`, `npm run build`, `cd ..`, `.\gradlew.bat desktopImage`), then from `studio-web`:

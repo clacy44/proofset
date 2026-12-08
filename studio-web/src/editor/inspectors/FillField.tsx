@@ -15,7 +15,7 @@ import {
   removeStop,
   resolveColor,
   rgbaOf,
-  type FillMode,
+  type FillMode
 } from './colorModel'
 import { NumberInput, Row } from './controls'
 
@@ -35,11 +35,18 @@ export interface FillFieldProps {
 const MODES: readonly Choice<FillMode>[] = [
   { value: 'none', label: 'None' },
   { value: 'solid', label: 'Solid' },
-  { value: 'linear', label: 'Gradient' },
+  { value: 'linear', label: 'Gradient' }
 ]
 
 /** A fill: none, a solid colour, or a linear gradient with an angle and two to four stops. */
-export function FillField({ label = 'Fill', value, onChange, allowNone = true, fallbackColor = 'brand:accent', disabled }: FillFieldProps) {
+export function FillField({
+  label = 'Fill',
+  value,
+  onChange,
+  allowNone = true,
+  fallbackColor = 'brand:accent',
+  disabled
+}: FillFieldProps) {
   const mode = fillMode(value)
   const options = allowNone ? MODES : MODES.filter((m) => m.value !== 'none')
   return (
@@ -53,14 +60,32 @@ export function FillField({ label = 'Fill', value, onChange, allowNone = true, f
         onChange={(m) => onChange(changeMode(value, m, fallbackColor), false)}
       />
       {value?.type === 'solid' ? (
-        <ColorField label={label + ' colour'} hideLabel value={value.color} disabled={disabled} onChange={(color, co) => onChange({ type: 'solid', color }, co)} />
+        <ColorField
+          label={label + ' colour'}
+          hideLabel
+          value={value.color}
+          disabled={disabled}
+          onChange={(color, co) => onChange({ type: 'solid', color }, co)}
+        />
       ) : null}
-      {value?.type === 'linear' ? <GradientEditor fill={value} label={label} disabled={disabled} onChange={(f, co) => onChange(f, co)} /> : null}
+      {value?.type === 'linear' ? (
+        <GradientEditor fill={value} label={label} disabled={disabled} onChange={(f, co) => onChange(f, co)} />
+      ) : null}
     </div>
   )
 }
 
-function GradientEditor({ fill, label, disabled, onChange }: { fill: LinearFill; label: string; disabled?: boolean; onChange: (f: LinearFill, coalesce: boolean) => void }) {
+function GradientEditor({
+  fill,
+  label,
+  disabled,
+  onChange
+}: {
+  fill: LinearFill
+  label: string
+  disabled?: boolean
+  onChange: (f: LinearFill, coalesce: boolean) => void
+}) {
   const { brand, session } = useEditorEnv()
   const tokens = brand?.tokens
   const [picked, setPicked] = useState(0)
@@ -110,7 +135,10 @@ function GradientEditor({ fill, label, disabled, onChange }: { fill: LinearFill;
                 if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                   e.preventDefault()
                   e.stopPropagation()
-                  set(moveStop(fill.stops, i, s.offset + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 0.01)), true)
+                  set(
+                    moveStop(fill.stops, i, s.offset + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 0.01)),
+                    true
+                  )
                 }
               }}
             />
@@ -131,12 +159,17 @@ function GradientEditor({ fill, label, disabled, onChange }: { fill: LinearFill;
           onChange={(v, co) => onChange({ ...fill, angle: v }, co)}
         />
         <div className="ed-gradient-add">
-          <Button size="sm" variant="secondary" disabled={disabled || fill.stops.length >= MAX_STOPS} onClick={() => {
-            const next = addStop(fill.stops)
-            set(next, false)
-            const added = next.findIndex((s, i) => s !== fill.stops[i])
-            setPicked(added < 0 ? next.length - 1 : added)
-          }}>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={disabled || fill.stops.length >= MAX_STOPS}
+            onClick={() => {
+              const next = addStop(fill.stops)
+              set(next, false)
+              const added = next.findIndex((s, i) => s !== fill.stops[i])
+              setPicked(added < 0 ? next.length - 1 : added)
+            }}
+          >
             Add stop
           </Button>
         </div>

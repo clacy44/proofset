@@ -7,7 +7,19 @@
  * LAYOUT_WORDS, in one place.
  */
 import { isApiError, urls } from '../api/http'
-import type { Counts, Format, GenerateLayoutsRequest, Job, JobEvent, JobStatus, JsonObject, JsonValue, MadeLayoutView, ProviderInfo, RenderScale } from '../api/types'
+import type {
+  Counts,
+  Format,
+  GenerateLayoutsRequest,
+  Job,
+  JobEvent,
+  JobStatus,
+  JsonObject,
+  JsonValue,
+  MadeLayoutView,
+  ProviderInfo,
+  RenderScale
+} from '../api/types'
 import { providerName } from '../pictures/generateModel'
 
 /** The words the page says itself (the studio's own sentences are never in here). */
@@ -81,7 +93,7 @@ export const LAYOUT_WORDS = {
   /** The matrix's Design row. */
   otherDesigns: 'Other designs',
   nextDesign: 'Gemini designs next',
-  nextStandard: 'Standard design next',
+  nextStandard: 'Standard design next'
 } as const
 
 /** How many layouts one press asks for. */
@@ -127,7 +139,9 @@ type Size = Pick<Format, 'id' | 'width' | 'height'>
  * each once. A campaign with one such size gets one preview, none gets none (a preview is only ever a picture the server drew).
  */
 export function previewFormats<F extends Size>(formats: readonly F[]): F[] {
-  const usable = formats.filter((f) => f.width > 0 && f.height > 0 && Math.max(f.width / f.height, f.height / f.width) < BANNER_RATIO)
+  const usable = formats.filter(
+    (f) => f.width > 0 && f.height > 0 && Math.max(f.width / f.height, f.height / f.width) < BANNER_RATIO
+  )
   if (usable.length === 0) return []
   const ratio = (f: F) => f.width / f.height
   const best = (score: (f: F) => number): F =>
@@ -144,7 +158,9 @@ export function previewFormats<F extends Size>(formats: readonly F[]): F[] {
 /** The campaign's squarest size that is not a banner: what a layout's card in the picker is drawn at. */
 export function squarestFormat<F extends Size>(formats: readonly F[]): F | undefined {
   const usable = previewFormats(formats)
-  return usable.length === 0 ? undefined : usable.reduce((a, b) => (Math.abs(Math.log(b.width / b.height)) < Math.abs(Math.log(a.width / a.height)) ? b : a))
+  return usable.length === 0
+    ? undefined
+    : usable.reduce((a, b) => (Math.abs(Math.log(b.width / b.height)) < Math.abs(Math.log(a.width / a.height)) ? b : a))
 }
 
 export interface PreviewSubject {
@@ -161,15 +177,28 @@ export function previewScale(format: Pick<Format, 'width' | 'height'>, px: numbe
 }
 
 /** The address of one server-drawn preview of a layout on this campaign's content; `px` is how large it will be looked at. */
-export const layoutPreviewUrl = (s: PreviewSubject, format: Pick<Format, 'id' | 'width' | 'height'>, templateId: string, px = 360): string =>
-  urls.preview(s.campaignId, { productId: s.productId, formatId: format.id, locale: s.locale, templateId, scale: previewScale(format, px) })
+export const layoutPreviewUrl = (
+  s: PreviewSubject,
+  format: Pick<Format, 'id' | 'width' | 'height'>,
+  templateId: string,
+  px = 360
+): string =>
+  urls.preview(s.campaignId, {
+    productId: s.productId,
+    formatId: format.id,
+    locale: s.locale,
+    templateId,
+    scale: previewScale(format, px)
+  })
 
 /**
  * How three previews sit in a card: the tallest on the left at the full height of the other two, which are stacked (the
  * squarest above the widest). The columns are in the proportion that makes the three the same height. One or two previews
  * sit in a row, each as wide as its own shape asks.
  */
-export function previewLayout(formats: readonly Pick<Format, 'width' | 'height'>[]): { kind: 'row' } | { kind: 'collage'; columns: string } {
+export function previewLayout(
+  formats: readonly Pick<Format, 'width' | 'height'>[]
+): { kind: 'row' } | { kind: 'collage'; columns: string } {
   const [tall, square, wide] = formats
   if (formats.length !== 3 || !tall || !square || !wide) return { kind: 'row' }
   const r = (f: Pick<Format, 'width' | 'height'>) => f.width / f.height
@@ -181,7 +210,11 @@ export function previewLayout(formats: readonly Pick<Format, 'width' | 'height'>
 
 export type MakerAvailability =
   | { ready: true; /** The model that would write layouts, when the studio says. */ model?: string }
-  | { ready: false; /** What the tile says under its name; '' while that is not known yet. */ reason: string; /** The studio's own note about the provider, for a tooltip. */ note?: string }
+  | {
+      ready: false
+      /** What the tile says under its name; '' while that is not known yet. */ reason: string
+      /** The studio's own note about the provider, for a tooltip. */ note?: string
+    }
 
 export interface MakerInput {
   /** False on the page of a campaign that does not exist yet. */
@@ -200,7 +233,8 @@ export interface MakerInput {
  */
 export function makerAvailability(i: MakerInput): MakerAvailability {
   const gemini = i.providers?.find((p) => p.id === 'gemini')
-  if (i.providers !== undefined && !gemini?.available) return { ready: false, reason: LAYOUT_WORDS.needsKey, note: gemini?.note }
+  if (i.providers !== undefined && !gemini?.available)
+    return { ready: false, reason: LAYOUT_WORDS.needsKey, note: gemini?.note }
   if (!i.hasCampaign) return { ready: false, reason: LAYOUT_WORDS.saveFirst }
   if (i.providers === undefined && !i.providersFailed) return { ready: false, reason: '' }
   if (i.briefOpen) return { ready: false, reason: LAYOUT_WORDS.finishBrief }
@@ -208,11 +242,22 @@ export function makerAvailability(i: MakerInput): MakerAvailability {
 }
 
 /** "Gemini · gemini-3.8-flash": who writes the layouts, quietly. */
-export const writerLine = (provider: string, model: string | undefined): string => [providerName(provider), model].filter(Boolean).join(' \u00b7 ')
+export const writerLine = (provider: string, model: string | undefined): string =>
+  [providerName(provider), model].filter(Boolean).join(' \u00b7 ')
 
 // ---------------------------------------------------------------- a refusal before any job
 
-export type RefusalKind = 'unavailable' | 'briefIncomplete' | 'legalRequired' | 'running' | 'full' | 'studioBusy' | 'invalidRequest' | 'gone' | 'offline' | 'failed'
+export type RefusalKind =
+  | 'unavailable'
+  | 'briefIncomplete'
+  | 'legalRequired'
+  | 'running'
+  | 'full'
+  | 'studioBusy'
+  | 'invalidRequest'
+  | 'gone'
+  | 'offline'
+  | 'failed'
 
 export interface Refusal {
   kind: RefusalKind
@@ -224,7 +269,8 @@ export interface Refusal {
 
 /** What a refusal of POST .../layouts/generate is, by its status and code: 409 provider_unavailable, 422 invalid (the brief) and legal_required, 409 conflict and layout_limit, 429 busy, and the rest. */
 export function refusalOf(e: unknown): Refusal {
-  if (!isApiError(e)) return { kind: 'failed', message: e instanceof Error ? e.message : 'Something went wrong.', retry: true }
+  if (!isApiError(e))
+    return { kind: 'failed', message: e instanceof Error ? e.message : 'Something went wrong.', retry: true }
   const message = e.message
   if (e.code === 'network') return { kind: 'offline', message, retry: true }
   switch (e.status + ' ' + e.code) {
@@ -252,8 +298,10 @@ export function refusalOf(e: unknown): Refusal {
 // ---------------------------------------------------------------- the events of a job
 
 const str = (v: JsonValue | undefined): string | undefined => (typeof v === 'string' && v.length > 0 ? v : undefined)
-const num = (v: JsonValue | undefined): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
-const strings = (v: JsonValue | undefined): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : [])
+const num = (v: JsonValue | undefined): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) ? v : undefined
+const strings = (v: JsonValue | undefined): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : []
 
 /** 'stopped': the job ended (cancelled, failed or finished) before this layout did. */
 export type SlotState = 'waiting' | 'asking' | 'checking' | 'retrying' | 'ready' | 'refused' | 'notMade' | 'stopped'
@@ -282,7 +330,22 @@ export interface Slot {
 }
 
 /** The words a slot shows while it is not finished. */
-export const slotWords = (s: SlotState): string => (s === 'waiting' ? LAYOUT_WORDS.waiting : s === 'asking' ? LAYOUT_WORDS.asking : s === 'checking' ? LAYOUT_WORDS.checking : s === 'retrying' ? LAYOUT_WORDS.retrying : s === 'ready' ? LAYOUT_WORDS.ready : s === 'refused' ? LAYOUT_WORDS.refused : s === 'stopped' ? LAYOUT_WORDS.stopped : LAYOUT_WORDS.notMade)
+export const slotWords = (s: SlotState): string =>
+  s === 'waiting'
+    ? LAYOUT_WORDS.waiting
+    : s === 'asking'
+      ? LAYOUT_WORDS.asking
+      : s === 'checking'
+        ? LAYOUT_WORDS.checking
+        : s === 'retrying'
+          ? LAYOUT_WORDS.retrying
+          : s === 'ready'
+            ? LAYOUT_WORDS.ready
+            : s === 'refused'
+              ? LAYOUT_WORDS.refused
+              : s === 'stopped'
+                ? LAYOUT_WORDS.stopped
+                : LAYOUT_WORDS.notMade
 
 /** How many layouts the job was asked for, as its first stage said (else what was requested). */
 export function countFromEvents(events: readonly JobEvent[], requested: number): number {
@@ -292,7 +355,9 @@ export function countFromEvents(events: readonly JobEvent[], requested: number):
 }
 
 /** The provider and model that were asked, from the job's first stage. */
-export function writerFromEvents(events: readonly JobEvent[]): { provider: string; model: string | undefined } | undefined {
+export function writerFromEvents(
+  events: readonly JobEvent[]
+): { provider: string; model: string | undefined } | undefined {
   const ask = events.find((e) => e.type === 'stageStarted' && e.stage === 'ask')
   const provider = str(ask?.data?.provider)
   return provider ? { provider, model: str(ask?.data?.model) } : undefined
@@ -309,10 +374,16 @@ export function slotsFromEvents(events: readonly JobEvent[], requested: number =
   const ordered = [...events].sort((a, b) => a.seq - b.seq)
   const count = countFromEvents(ordered, requested)
   const started = ordered.some((e) => e.type === 'started')
-  const slots: Slot[] = Array.from({ length: count }, (_, i) => ({ index: i + 1, state: started ? 'asking' : 'waiting', reasons: [] }))
+  const slots: Slot[] = Array.from({ length: count }, (_, i) => ({
+    index: i + 1,
+    state: started ? 'asking' : 'waiting',
+    reasons: []
+  }))
   const open = (index: number | undefined): Slot | undefined => {
     const s = index === undefined ? undefined : slots[index - 1]
-    return s && s.state !== 'ready' && s.state !== 'refused' && s.state !== 'notMade' && s.state !== 'stopped' ? s : undefined
+    return s && s.state !== 'ready' && s.state !== 'refused' && s.state !== 'notMade' && s.state !== 'stopped'
+      ? s
+      : undefined
   }
   for (const e of ordered) {
     const d = e.data
@@ -320,7 +391,9 @@ export function slotsFromEvents(events: readonly JobEvent[], requested: number =
     if (e.type === 'started') {
       for (const s of slots) if (s.state === 'waiting') s.state = 'asking'
     } else if (e.type === 'cancelled' || e.type === 'failed' || e.type === 'finished') {
-      for (const s of slots) if (s.state === 'waiting' || s.state === 'asking' || s.state === 'checking' || s.state === 'retrying') s.state = 'stopped'
+      for (const s of slots)
+        if (s.state === 'waiting' || s.state === 'asking' || s.state === 'checking' || s.state === 'retrying')
+          s.state = 'stopped'
     } else if (e.type === 'providerCall') {
       const s = open(index)
       if (!s) continue
@@ -345,7 +418,10 @@ export function slotsFromEvents(events: readonly JobEvent[], requested: number =
       const tail = said.join(' ')
       let lead = e.message
       if (said.length > 0 && e.message.endsWith(tail)) {
-        lead = e.message.slice(0, e.message.length - tail.length).trim().replace(/^Layout \d+: /, '')
+        lead = e.message
+          .slice(0, e.message.length - tail.length)
+          .trim()
+          .replace(/^Layout \d+: /, '')
         lead = lead.charAt(0).toUpperCase() + lead.slice(1)
         s.mended = [...(s.mended ?? []), ...said]
       }
@@ -381,7 +457,10 @@ export type Outcome =
   | { kind: 'failed'; message: string | undefined }
 
 /** How a job ended, as the studio reported it: its status, its events and its error. */
-export function outcomeOf(job: Pick<Job, 'status' | 'error' | 'result'> | undefined, events: readonly JobEvent[]): Outcome {
+export function outcomeOf(
+  job: Pick<Job, 'status' | 'error' | 'result'> | undefined,
+  events: readonly JobEvent[]
+): Outcome {
   const status: JobStatus | undefined = job?.status
   if (!job || status === 'queued' || status === 'running') return { kind: 'working' }
   if (status === 'cancelled') return { kind: 'cancelled' }
@@ -426,8 +505,17 @@ export interface CampaignSheet {
 export function campaignSheet(layoutName: string, counts: Pick<Counts, 'documents' | 'approved'>): CampaignSheet {
   return {
     title: 'Use ' + layoutName + ' for the campaign?',
-    body: counts.documents === 0 ? 'No creative is made yet, so nothing is laid out again.' : 'Every creative that follows the campaign\u2019s design is laid out again, and its approval is asked for again where the creative changes.',
-    consequences: counts.documents === 0 ? [] : [{ label: 'Creatives', detail: String(counts.documents) }, { label: 'Approved now', detail: String(counts.approved) }],
+    body:
+      counts.documents === 0
+        ? 'No creative is made yet, so nothing is laid out again.'
+        : 'Every creative that follows the campaign\u2019s design is laid out again, and its approval is asked for again where the creative changes.',
+    consequences:
+      counts.documents === 0
+        ? []
+        : [
+            { label: 'Creatives', detail: String(counts.documents) },
+            { label: 'Approved now', detail: String(counts.approved) }
+          ]
   }
 }
 
@@ -436,10 +524,13 @@ export function campaignSheet(layoutName: string, counts: Pick<Counts, 'document
  * which a campaign's layout never takes away) it stays as it was and says so, so a person is not told it changed when it did not.
  */
 export function campaignUsedNotice(layoutName: string, creativeFollows: boolean): string {
-  return creativeFollows ? LAYOUT_WORDS.layoutChanged : 'The campaign uses ' + layoutName + ' now. This creative has a design of its own, so it stays as it was.'
+  return creativeFollows
+    ? LAYOUT_WORDS.layoutChanged
+    : 'The campaign uses ' + layoutName + ' now. This creative has a design of its own, so it stays as it was.'
 }
 
 // ---------------------------------------------------------------- a candidate
 
 /** Where it came from, in a word: the provider that wrote it, or "Imported" for a file. */
-export const sourceWords = (l: Pick<MadeLayoutView, 'source' | 'provider'>): string => (l.source === 'file' ? LAYOUT_WORDS.imported : providerName(l.provider))
+export const sourceWords = (l: Pick<MadeLayoutView, 'source' | 'provider'>): string =>
+  l.source === 'file' ? LAYOUT_WORDS.imported : providerName(l.provider)

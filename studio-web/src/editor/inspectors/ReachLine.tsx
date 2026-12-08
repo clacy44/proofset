@@ -20,7 +20,13 @@ const SAID_MS = 2000
  * does not leave it there: the editor gives the keys back to itself after a pointer press), the focus goes to "Edit for all sizes" (or, for the logo, to `focusTo`, the control that was edited), and a status line
  * for screen readers says "Reverted" for two seconds.
  */
-export function ReachLine({ layer, focusTo }: { layer: Layer; /** Where the focus goes after Revert when there is no "Edit for all sizes" link. */ focusTo?: RefObject<HTMLElement | null> }) {
+export function ReachLine({
+  layer,
+  focusTo
+}: {
+  layer: Layer
+  /** Where the focus goes after Revert when there is no "Edit for all sizes" link. */ focusTo?: RefObject<HTMLElement | null>
+}) {
   const { ref, session } = useEditorEnv()
   const all = useRef<HTMLAnchorElement>(null)
   const [said, setSaid] = useState(false)
@@ -28,7 +34,10 @@ export function ReachLine({ layer, focusTo }: { layer: Layer; /** Where the focu
   useEffect(() => () => clearTimeout(timer.current), [])
   const reach = reachOf(layer, session.savedLayer(layer.id))
   if (!reach) return null
-  const href = reach.link === 'hero' ? picturesPath(ref.campaignId, ref.productId) : briefHref(ref.campaignId, reach.link, ref.locale)
+  const href =
+    reach.link === 'hero'
+      ? picturesPath(ref.campaignId, ref.productId)
+      : briefHref(ref.campaignId, reach.link, ref.locale)
   const revert = (button: HTMLButtonElement) => {
     const hadFocus = document.activeElement === button
     session.resetToCampaign(layer.id, [reach.property])
@@ -51,7 +60,11 @@ export function ReachLine({ layer, focusTo }: { layer: Layer; /** Where the focu
         <span className="ed-reach-lead">
           <span className="ed-reach-state">{reach.edited ? 'Edited here' : 'This size only'}</span>
           {reach.edited ? (
-            <button type="button" className={buttonClass({ variant: 'quiet', size: 'sm' }, 'ed-reach-revert')} onClick={(e) => revert(e.currentTarget)}>
+            <button
+              type="button"
+              className={buttonClass({ variant: 'quiet', size: 'sm' }, 'ed-reach-revert')}
+              onClick={(e) => revert(e.currentTarget)}
+            >
               Revert
             </button>
           ) : null}

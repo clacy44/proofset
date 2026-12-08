@@ -29,7 +29,12 @@ export const assetsPath = (campaignId: string): string => campaignPath(campaignI
  * The Product pictures screen, with one product's sheet open when a product is named. The well names which picture the sheet is for
  * and the tab which of its tabs; the Product well and the Generate tab are what an address without them opens.
  */
-export function picturesPath(campaignId: string, productId?: string, tab?: 'generate' | 'library', well?: 'product' | 'backdrop'): string {
+export function picturesPath(
+  campaignId: string,
+  productId?: string,
+  tab?: 'generate' | 'library',
+  well?: 'product' | 'backdrop'
+): string {
   const base = campaignPath(campaignId) + '/generate'
   if (!productId) return base
   return base + '?product=' + seg(productId) + (well ? '&well=' + well : '') + (tab === 'library' ? '&tab=library' : '')
@@ -60,4 +65,5 @@ export function editorPath(campaignId: string, c: CreativeParts): string {
  * Where a creative opens in the editor, from its key (productId/formatId/locale). Each piece of the key is encoded where it stands, so
  * a key is never reshaped; `editorPath` encodes a part that holds a slash as one piece instead.
  */
-export const editorPathOfKey = (campaignId: string, key: string): string => campaignPath(campaignId) + '/editor/' + key.split('/').map(seg).join('/')
+export const editorPathOfKey = (campaignId: string, key: string): string =>
+  campaignPath(campaignId) + '/editor/' + key.split('/').map(seg).join('/')

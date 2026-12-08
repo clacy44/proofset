@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { clampWidth, currentWidth, limitsFor, readWidth, SPLITTER_BIG_STEP, SPLITTER_STEP, widthForDrag, widthForKey, writeWidth, type SplitterSpec } from './splitterModel'
+import {
+  clampWidth,
+  currentWidth,
+  limitsFor,
+  readWidth,
+  SPLITTER_BIG_STEP,
+  SPLITTER_STEP,
+  widthForDrag,
+  widthForKey,
+  writeWidth,
+  type SplitterSpec
+} from './splitterModel'
 
-const spec: SplitterSpec = { min: 320, maxShare: 0.5, fallback: (v) => Math.min(450, Math.max(360, Math.round(v * 0.28))) }
+const spec: SplitterSpec = {
+  min: 320,
+  maxShare: 0.5,
+  fallback: (v) => Math.min(450, Math.max(360, Math.round(v * 0.28)))
+}
 const wide = limitsFor(spec, 2320)
 
 /** A store that behaves like localStorage, or throws like one that is blocked. */
@@ -14,7 +29,7 @@ function memory(initial: Record<string, string> = {}, blocked = false) {
     data,
     getItem: (k: string) => (fail(), data.get(k) ?? null),
     setItem: (k: string, v: string) => (fail(), void data.set(k, v)),
-    removeItem: (k: string) => (fail(), void data.delete(k)),
+    removeItem: (k: string) => (fail(), void data.delete(k))
   }
 }
 
@@ -62,7 +77,8 @@ describe('splitter keys and drag', () => {
   })
 
   it('leaves other keys alone', () => {
-    for (const key of ['ArrowUp', 'ArrowDown', 'Tab', 'Enter', ' ', 'a']) expect(widthForKey(key, 450, wide)).toBeUndefined()
+    for (const key of ['ArrowUp', 'ArrowDown', 'Tab', 'Enter', ' ', 'a'])
+      expect(widthForKey(key, 450, wide)).toBeUndefined()
   })
 
   it('follows the pointer from where the drag began, inside the limits', () => {

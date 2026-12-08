@@ -17,7 +17,15 @@ export interface SectionHeadingProps {
 }
 
 /** A plain heading for a part of a form or a card, in sentence case. */
-export function SectionHeading({ index, numeral = 'arabic', title, meta, action, level = 2, className }: SectionHeadingProps) {
+export function SectionHeading({
+  index,
+  numeral = 'arabic',
+  title,
+  meta,
+  action,
+  level = 2,
+  className
+}: SectionHeadingProps) {
   const Tag = level === 2 ? 'h2' : 'h3'
   return (
     <Tag className={cx('sechead', className)}>

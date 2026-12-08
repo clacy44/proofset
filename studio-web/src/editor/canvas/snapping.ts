@@ -53,19 +53,21 @@ export function collectTargets({ artboard, safeArea, layers }: SnapSources): Sna
     { axis: 'x', value: w, kind: 'artboard', from: 0, to: h },
     { axis: 'y', value: 0, kind: 'artboard', from: 0, to: w },
     { axis: 'y', value: h / 2, kind: 'artboard', from: 0, to: w },
-    { axis: 'y', value: h, kind: 'artboard', from: 0, to: w },
+    { axis: 'y', value: h, kind: 'artboard', from: 0, to: w }
   ]
   if (safeArea) {
     t.push(
       { axis: 'x', value: safeArea.left, kind: 'safe', from: 0, to: h },
       { axis: 'x', value: w - safeArea.right, kind: 'safe', from: 0, to: h },
       { axis: 'y', value: safeArea.top, kind: 'safe', from: 0, to: w },
-      { axis: 'y', value: h - safeArea.bottom, kind: 'safe', from: 0, to: w },
+      { axis: 'y', value: h - safeArea.bottom, kind: 'safe', from: 0, to: w }
     )
   }
   for (const r of layers) {
-    for (const x of [r.x, r.x + r.width / 2, r.x + r.width]) t.push({ axis: 'x', value: x, kind: 'layer', from: r.y, to: r.y + r.height })
-    for (const y of [r.y, r.y + r.height / 2, r.y + r.height]) t.push({ axis: 'y', value: y, kind: 'layer', from: r.x, to: r.x + r.width })
+    for (const x of [r.x, r.x + r.width / 2, r.x + r.width])
+      t.push({ axis: 'x', value: x, kind: 'layer', from: r.y, to: r.y + r.height })
+    for (const y of [r.y, r.y + r.height / 2, r.y + r.height])
+      t.push({ axis: 'y', value: y, kind: 'layer', from: r.x, to: r.x + r.width })
   }
   return t
 }
@@ -93,7 +95,13 @@ interface Best {
   anchorAt: number
 }
 
-function bestOnAxis(r: Rect, axis: Axis, anchors: readonly Anchor[], targets: readonly SnapTarget[], threshold: number): Best | null {
+function bestOnAxis(
+  r: Rect,
+  axis: Axis,
+  anchors: readonly Anchor[],
+  targets: readonly SnapTarget[],
+  threshold: number
+): Best | null {
   let best: Best | null = null
   for (const a of anchors) {
     const at = anchorValue(r, axis, a)
@@ -111,7 +119,12 @@ function bestOnAxis(r: Rect, axis: Axis, anchors: readonly Anchor[], targets: re
  * How far to nudge a moving box so that one of its edges or its centre lands on the nearest target within the
  * threshold, per axis, with the guide lines of every target that now lines up with the box.
  */
-export function snapRect(moving: Rect, targets: readonly SnapTarget[], threshold: number, opts: SnapOptions = {}): SnapResult {
+export function snapRect(
+  moving: Rect,
+  targets: readonly SnapTarget[],
+  threshold: number,
+  opts: SnapOptions = {}
+): SnapResult {
   const xs = opts.x ?? ALL
   const ys = opts.y ?? ALL
   const bx = xs.length > 0 ? bestOnAxis(moving, 'x', xs, targets, threshold) : null

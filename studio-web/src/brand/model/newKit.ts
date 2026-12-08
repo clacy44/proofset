@@ -20,7 +20,11 @@ export function kitIdFor(name: string, taken: ReadonlySet<string>): string {
  * pictures, and a failed create can leave a logo behind, so a new kit with such an id would show another kit's pictures as its own.
  * `hasAssets` is asked about each candidate in turn; a candidate it answers true for is taken and the next one is tried.
  */
-export async function freeKitId(name: string, kitIds: ReadonlySet<string>, hasAssets: (id: string) => Promise<boolean>): Promise<string> {
+export async function freeKitId(
+  name: string,
+  kitIds: ReadonlySet<string>,
+  hasAssets: (id: string) => Promise<boolean>
+): Promise<string> {
   const taken = new Set(kitIds)
   for (;;) {
     const candidate = kitIdFor(name, taken)
@@ -32,13 +36,21 @@ export async function freeKitId(name: string, kitIds: ReadonlySet<string>, hasAs
 /** What is missing before a kit can be made, in the words of the sheet; '' when nothing is. */
 export function newKitNeeds(name: string, hasLogo: boolean): string {
   const noName = name.trim() === ''
-  return noName && !hasLogo ? 'Add a name and choose a logo.' : noName ? 'Add a name.' : !hasLogo ? 'Choose a logo.' : ''
+  return noName && !hasLogo
+    ? 'Add a name and choose a logo.'
+    : noName
+      ? 'Add a name.'
+      : !hasLogo
+        ? 'Choose a logo.'
+        : ''
 }
 
 /** The reason a name cannot be used, or undefined: another kit already has it (names are compared as a person reads them: without case or outer spaces). */
 export function kitNameProblem(name: string, existing: readonly string[]): string | undefined {
   const n = name.trim().toLowerCase()
-  return n !== '' && existing.some((e) => e.trim().toLowerCase() === n) ? 'A brand kit with this name already exists.' : undefined
+  return n !== '' && existing.some((e) => e.trim().toLowerCase() === n)
+    ? 'A brand kit with this name already exists.'
+    : undefined
 }
 
 /** The picture types the asset upload takes (the same as a kit's own logo buttons). */
@@ -63,7 +75,8 @@ export const NEUTRAL_PAPER = '#F3EEE4'
 export const NEW_KIT_IMAGE_STYLE = 'bright natural light, clean background, premium product photography'
 
 /** The template the studio's own default is: the first of its catalogue (`diagonal` when it lists none, as the studio's brand file does). */
-export const firstTemplateId = (templates: readonly Pick<TemplateInfo, 'id'>[]): string => templates[0]?.id ?? 'diagonal'
+export const firstTemplateId = (templates: readonly Pick<TemplateInfo, 'id'>[]): string =>
+  templates[0]?.id ?? 'diagonal'
 
 /**
  * The request that makes a kit from a name and an uploaded logo. Every other field is the least a person has to undo: the first
@@ -71,7 +84,12 @@ export const firstTemplateId = (templates: readonly Pick<TemplateInfo, 'id'>[]):
  * voice and guidelines. The prompt template and the fonts are left out, which is how the studio gives its own defaults (its prompt
  * template, and the font file every kit starts with).
  */
-export function newKitRequest(p: { id: string; name: string; logoAssetId: string; template: string }): CreateBrandRequest {
+export function newKitRequest(p: {
+  id: string
+  name: string
+  logoAssetId: string
+  template: string
+}): CreateBrandRequest {
   const name = p.name.trim()
   const brand: Omit<BrandInput, 'promptTemplate'> = {
     name,
@@ -80,10 +98,16 @@ export function newKitRequest(p: { id: string; name: string; logoAssetId: string
     imageStyle: NEW_KIT_IMAGE_STYLE,
     prohibitedWords: [],
     prohibitedWordsByLocale: {},
-    colors: { primary: NEUTRAL_INK, secondary: NEUTRAL_INK_2, surface: NEUTRAL_PAPER, ink: NEUTRAL_INK, onAccent: NEUTRAL_PAPER },
+    colors: {
+      primary: NEUTRAL_INK,
+      secondary: NEUTRAL_INK_2,
+      surface: NEUTRAL_PAPER,
+      ink: NEUTRAL_INK,
+      onAccent: NEUTRAL_PAPER
+    },
     template: p.template,
     formats: [],
-    adCopy: {},
+    adCopy: {}
   }
   const meta: BrandKitMeta = {
     id: p.id,
@@ -97,7 +121,7 @@ export function newKitRequest(p: { id: string; name: string; logoAssetId: string
     packagingReferences: [],
     referenceImagery: [],
     createdAt: '',
-    updatedAt: '',
+    updatedAt: ''
   }
   return { id: p.id, brand: brand as BrandInput, meta }
 }

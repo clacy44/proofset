@@ -177,7 +177,7 @@ const PATHS = {
     <>
       <path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 18z" />
     </>
-  ),
+  )
 } satisfies Record<string, ReactNode>
 
 export type EditorIconName = keyof typeof PATHS

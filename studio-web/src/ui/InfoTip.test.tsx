@@ -81,7 +81,15 @@ describe('InfoTip: where the popover goes', () => {
 
 describe('InfoTip on a field', () => {
   it('follows the label and keeps the count at the far edge', () => {
-    const out = html(<Field label="Headline" maxLength={40} value="Make mornings golden" info="The main message." onChange={() => undefined} />)
+    const out = html(
+      <Field
+        label="Headline"
+        maxLength={40}
+        value="Make mornings golden"
+        info="The main message."
+        onChange={() => undefined}
+      />
+    )
     expect(out).toContain('aria-label="About Headline"')
     expect(out).toContain('20/40')
     expect(out.indexOf('Headline')).toBeLessThan(out.indexOf('About Headline'))

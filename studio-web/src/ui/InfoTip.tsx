@@ -41,7 +41,13 @@ export function InfoTip({ label, children, className }: InfoTipProps) {
       const p = pop.current
       if (!b || !p) return
       const r = b.getBoundingClientRect()
-      setPlace(placePopover(r, { width: p.offsetWidth, height: p.offsetHeight }, { width: window.innerWidth, height: window.innerHeight }))
+      setPlace(
+        placePopover(
+          r,
+          { width: p.offsetWidth, height: p.offsetHeight },
+          { width: window.innerWidth, height: window.innerHeight }
+        )
+      )
     }
     put()
     window.addEventListener('resize', put)
@@ -82,7 +88,15 @@ export function InfoTip({ label, children, className }: InfoTipProps) {
 
   return (
     <span className={cx('infotip', className)}>
-      <button ref={button} type="button" className="infotip-btn" aria-label={tipName(label)} aria-expanded={open} aria-controls={id} onClick={() => (open ? close(false) : setOpen(true))}>
+      <button
+        ref={button}
+        type="button"
+        className="infotip-btn"
+        aria-label={tipName(label)}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => (open ? close(false) : setOpen(true))}
+      >
         <span aria-hidden="true">i</span>
       </button>
       <span

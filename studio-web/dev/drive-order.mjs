@@ -15,6 +15,9 @@ export async function restoreLayerOrder(want, url = docUrl) {
   const byId = new Map(cur.layers.map((l) => [l.id, l]))
   if (want.length === cur.layers.length && want.every((id, i) => cur.layers[i].id === id)) return true
   if (want.length !== cur.layers.length || want.some((id) => !byId.has(id))) return false
-  const put = await api('PUT', url, { baseRevision: cur.revision, document: { ...cur, layers: want.map((id) => byId.get(id)) } })
+  const put = await api('PUT', url, {
+    baseRevision: cur.revision,
+    document: { ...cur, layers: want.map((id) => byId.get(id)) }
+  })
   return put.status === 200
 }

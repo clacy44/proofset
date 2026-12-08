@@ -12,20 +12,20 @@ export const POLYGON_PRESETS: Readonly<Record<'triangle' | 'parallelogram' | 'di
   triangle: [
     { x: 0.5, y: 0 },
     { x: 1, y: 1 },
-    { x: 0, y: 1 },
+    { x: 0, y: 1 }
   ],
   parallelogram: [
     { x: 0.2, y: 0 },
     { x: 1, y: 0 },
     { x: 0.8, y: 1 },
-    { x: 0, y: 1 },
+    { x: 0, y: 1 }
   ],
   diagonal: [
     { x: 0, y: 0 },
     { x: 1, y: 0 },
     { x: 0.78, y: 1 },
-    { x: 0, y: 1 },
-  ],
+    { x: 0, y: 1 }
+  ]
 }
 
 export const SHAPE_CHOICES: readonly { id: ShapeChoice; label: string }[] = [
@@ -34,15 +34,18 @@ export const SHAPE_CHOICES: readonly { id: ShapeChoice; label: string }[] = [
   { id: 'arch', label: 'Arch' },
   { id: 'triangle', label: 'Triangle' },
   { id: 'parallelogram', label: 'Parallelogram' },
-  { id: 'diagonal', label: 'Diagonal panel' },
+  { id: 'diagonal', label: 'Diagonal panel' }
 ]
 
-const same = (a: readonly Point[], b: readonly Point[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - (b[i] as Point).x) < 0.002 && Math.abs(p.y - (b[i] as Point).y) < 0.002)
+const same = (a: readonly Point[], b: readonly Point[]) =>
+  a.length === b.length &&
+  a.every((p, i) => Math.abs(p.x - (b[i] as Point).x) < 0.002 && Math.abs(p.y - (b[i] as Point).y) < 0.002)
 
 /** Which choice a shape layer is, or "custom" for a polygon that is none of the presets. */
 export function shapeChoice(layer: { shape: ShapeKind; points: readonly Point[] }): ShapeChoice | 'custom' {
   if (layer.shape === 'rect' || layer.shape === 'ellipse' || layer.shape === 'arch') return layer.shape
-  for (const key of ['triangle', 'parallelogram', 'diagonal'] as const) if (same(layer.points, POLYGON_PRESETS[key])) return key
+  for (const key of ['triangle', 'parallelogram', 'diagonal'] as const)
+    if (same(layer.points, POLYGON_PRESETS[key])) return key
   return 'custom'
 }
 
@@ -79,22 +82,33 @@ export function maskChoice(mask: Mask | undefined): MaskChoice {
 /** The mask a choice writes; "Rounded" starts with soft corners (a tenth of the shorter side). */
 export function maskFor(choice: MaskChoice, width: number, height: number, current?: Mask): Mask | undefined {
   if (choice === 'none') return undefined
-  if (choice === 'rounded') return { shape: 'rect', cornerRadius: current?.shape === 'rect' ? current.cornerRadius : Math.round(Math.min(width, height) * 0.1), points: [] }
+  if (choice === 'rounded')
+    return {
+      shape: 'rect',
+      cornerRadius: current?.shape === 'rect' ? current.cornerRadius : Math.round(Math.min(width, height) * 0.1),
+      points: []
+    }
   if (choice === 'ellipse') return { shape: 'ellipse', cornerRadius: 0, points: [] }
   if (choice === 'arch') return { shape: 'arch', cornerRadius: 0, points: [] }
   return current
 }
 
 /** The CSS that clips a box of this size (screen pixels) to a mask: for the picture shown while cropping. */
-export function maskStyle(mask: Mask | undefined, width: number, height: number): { borderRadius?: string; clipPath?: string } {
+export function maskStyle(
+  mask: Mask | undefined,
+  width: number,
+  height: number
+): { borderRadius?: string; clipPath?: string } {
   if (!mask) return {}
   if (mask.shape === 'ellipse') return { borderRadius: '50%' }
-  if (mask.shape === 'rect') return { borderRadius: Math.min(Math.max(0, mask.cornerRadius), Math.min(width, height) / 2) + 'px' }
+  if (mask.shape === 'rect')
+    return { borderRadius: Math.min(Math.max(0, mask.cornerRadius), Math.min(width, height) / 2) + 'px' }
   if (mask.shape === 'arch') {
     const rx = width / 2
     const ry = Math.min(rx, height)
     return { borderRadius: rx + 'px ' + rx + 'px 0 0 / ' + ry + 'px ' + ry + 'px 0 0' }
   }
-  if (mask.points.length >= 3) return { clipPath: 'polygon(' + mask.points.map((p) => p.x * 100 + '% ' + p.y * 100 + '%').join(', ') + ')' }
+  if (mask.points.length >= 3)
+    return { clipPath: 'polygon(' + mask.points.map((p) => p.x * 100 + '% ' + p.y * 100 + '%').join(', ') + ')' }
   return {}
 }

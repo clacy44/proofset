@@ -18,7 +18,19 @@ describe('what the editor says when a creative has no document', () => {
   })
 
   it('says the layout failed when the cell has a failure', () => {
-    const data = matrix([cell({ exists: false, failure: { templateId: 'arch', formatId: 'story', productId: 'pancake', locale: 'en', slot: 'headline', reason: 'too wide' } })])
+    const data = matrix([
+      cell({
+        exists: false,
+        failure: {
+          templateId: 'arch',
+          formatId: 'story',
+          productId: 'pancake',
+          locale: 'en',
+          slot: 'headline',
+          reason: 'too wide'
+        }
+      })
+    ])
     expect(missingScreen(KEY, { loading: false, data })).toBe('failed')
   })
 

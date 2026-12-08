@@ -18,7 +18,7 @@ export interface Choice {
 export function choices(counts: Pick<Counts, 'documents' | 'approved'>): Choice[] {
   return [
     { selection: 'approved', count: counts.approved },
-    { selection: 'all', count: counts.documents },
+    { selection: 'all', count: counts.documents }
   ]
 }
 
@@ -57,8 +57,14 @@ export function finishedExportTitle(title: string, record: Pick<ExportRecord, 'i
  * "Latest" is the export shown above when there is one (it is the newest, even when the history has not reloaded to hold it yet),
  * else the newest of the history; none of the earlier ones is ever called Latest while one is shown above.
  */
-export function earlierExports<T extends Pick<ExportRecord, 'id'>>(records: readonly T[], shownId: string | undefined): { list: T[]; latestId: string | undefined } {
-  return { list: records.filter((r) => r.id !== shownId), latestId: records.length === 0 ? undefined : (shownId ?? records[0]?.id) }
+export function earlierExports<T extends Pick<ExportRecord, 'id'>>(
+  records: readonly T[],
+  shownId: string | undefined
+): { list: T[]; latestId: string | undefined } {
+  return {
+    list: records.filter((r) => r.id !== shownId),
+    latestId: records.length === 0 ? undefined : (shownId ?? records[0]?.id)
+  }
 }
 
 export const formatName = (format: ExportFormat): string => (format === 'png' ? 'PNG' : 'JPEG')
@@ -77,17 +83,34 @@ export function itemState(item: Pick<ExportItem, 'approved' | 'worst'>): Creativ
 }
 
 /** "Maple Style Syrup, Square social, Spanish (Mexico)" from a key; a part the maps do not know is shown as it is. */
-export function creativeName(key: string, products: ReadonlyMap<string, string>, formats: ReadonlyMap<string, string>, language: (locale: string) => string): string {
+export function creativeName(
+  key: string,
+  products: ReadonlyMap<string, string>,
+  formats: ReadonlyMap<string, string>,
+  language: (locale: string) => string
+): string {
   const [productId = '', formatId = '', ...rest] = key.split('/')
   const locale = rest.join('/')
-  return [products.get(productId) ?? productId, formats.get(formatId) ?? formatId, locale ? language(locale) : ''].filter((s) => s.length > 0).join(', ')
+  return [products.get(productId) ?? productId, formats.get(formatId) ?? formatId, locale ? language(locale) : '']
+    .filter((s) => s.length > 0)
+    .join(', ')
 }
 
 /** The same name in two parts for a list that has room for two lines: the product, then "Format · Language" (a part the maps do not know is shown as it is). */
-export function creativeParts(key: string, products: ReadonlyMap<string, string>, formats: ReadonlyMap<string, string>, language: (locale: string) => string): { product: string; detail: string } {
+export function creativeParts(
+  key: string,
+  products: ReadonlyMap<string, string>,
+  formats: ReadonlyMap<string, string>,
+  language: (locale: string) => string
+): { product: string; detail: string } {
   const [productId = '', formatId = '', ...rest] = key.split('/')
   const locale = rest.join('/')
-  return { product: products.get(productId) ?? productId, detail: [formats.get(formatId) ?? formatId, locale ? language(locale) : ''].filter((s) => s.length > 0).join(' \u00b7 ') }
+  return {
+    product: products.get(productId) ?? productId,
+    detail: [formats.get(formatId) ?? formatId, locale ? language(locale) : '']
+      .filter((s) => s.length > 0)
+      .join(' \u00b7 ')
+  }
 }
 
 /** How many of an export's items carry a warning or a blocking issue, or were never reviewed: what a person should know before sending it on. */
@@ -97,7 +120,10 @@ export function unreviewedCount(record: Pick<ExportRecord, 'items'>): number {
 
 /** The header of an export that was found already running (after a reload), from the request the job holds. */
 export function requestTitle(request: unknown): string {
-  const r = typeof request === 'object' && request !== null ? (request as { selection?: unknown; keys?: unknown; format?: unknown }) : {}
+  const r =
+    typeof request === 'object' && request !== null
+      ? (request as { selection?: unknown; keys?: unknown; format?: unknown })
+      : {}
   const format: ExportFormat = r.format === 'jpeg' ? 'jpeg' : 'png'
   if (r.selection === 'keys' && Array.isArray(r.keys) && r.keys.length > 0) return exportTitle(r.keys.length, format)
   const what = r.selection === 'approved' ? 'approved creatives' : 'creatives'
@@ -152,6 +178,6 @@ export function exportTree(items: readonly ExportItem[]): ExportTree {
       const branches = [...ratios].map(([ratio, files]) => ({ ratio, items: files }))
       return { product, ratios: branches, count: branches.reduce((n, b) => n + b.items.length, 0) }
     }),
-    loose,
+    loose
   }
 }

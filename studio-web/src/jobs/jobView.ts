@@ -46,7 +46,9 @@ export function notesLabel(notes: readonly Note[]): string {
   const corrections = notes.filter((n) => n.kind === 'mended').length
   const warnings = notes.length - corrections
   const count = (n: number, one: string) => (n === 1 ? '1 ' + one : n + ' ' + one + 's')
-  return [warnings > 0 ? count(warnings, 'warning') : '', corrections > 0 ? count(corrections, 'correction') : ''].filter(Boolean).join(', ')
+  return [warnings > 0 ? count(warnings, 'warning') : '', corrections > 0 ? count(corrections, 'correction') : '']
+    .filter(Boolean)
+    .join(', ')
 }
 
 export interface StageView {
@@ -73,7 +75,8 @@ export interface JobView {
   headline: string
 }
 
-export const isFinishedStatus = (status: JobStatus): boolean => status === 'succeeded' || status === 'failed' || status === 'cancelled'
+export const isFinishedStatus = (status: JobStatus): boolean =>
+  status === 'succeeded' || status === 'failed' || status === 'cancelled'
 
 /** The plain words of each stage the studio's jobs report (contract E.6 stages and the export stages). */
 const STAGE_LABELS: Record<string, string> = {
@@ -92,14 +95,18 @@ const STAGE_LABELS: Record<string, string> = {
   // A production whose design the model makes: the stage that holds it, and the two stages a design is made in.
   design: 'Designing the creatives',
   ask: 'Asking for designs',
-  prove: 'Checking the designs',
+  prove: 'Checking the designs'
 }
 
 /** A stage's plain name; a stage this build does not know is its id in sentence case. */
 export function stageLabel(stage: string): string {
   const known = STAGE_LABELS[stage]
   if (known) return known
-  const words = stage.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').trim().toLowerCase()
+  const words = stage
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .toLowerCase()
   return words.length === 0 ? 'Working' : words.charAt(0).toUpperCase() + words.slice(1)
 }
 
@@ -129,7 +136,13 @@ export function designProgress(events: readonly JobEvent[]): DesignProgress | un
     if (e.seq <= start.seq || (end && e.seq >= end.seq)) continue
     const index = num(e.data?.index)
     if (index === undefined || index < 1 || index > count) continue
-    if (e.type === 'layoutSaved' || (e.type === 'layoutRefused' && e.data?.final === true) || (e.type === 'providerCall' && e.data?.ok === false) || e.type === 'candidateStopped') settled.add(index)
+    if (
+      e.type === 'layoutSaved' ||
+      (e.type === 'layoutRefused' && e.data?.final === true) ||
+      (e.type === 'providerCall' && e.data?.ok === false) ||
+      e.type === 'candidateStopped'
+    )
+      settled.add(index)
   }
   return { done: settled.size, count: Math.floor(count) }
 }
@@ -155,11 +168,23 @@ export function lastSeq(events: readonly JobEvent[]): number {
   return last
 }
 
-const num = (v: JsonValue | undefined): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
+const num = (v: JsonValue | undefined): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) ? v : undefined
 const str = (v: JsonValue | undefined): string | undefined => (typeof v === 'string' && v.length > 0 ? v : undefined)
 
 /** The event types that belong to a stage (their stage field names it; without one they belong to the stage that is open). */
-const STAGED = new Set(['stageStarted', 'stageFinished', 'creativeDone', 'creativeFailed', 'heroStarted', 'heroResolved', 'heroFailed', 'providerCall', 'layoutLooked', 'candidateSaved'])
+const STAGED = new Set([
+  'stageStarted',
+  'stageFinished',
+  'creativeDone',
+  'creativeFailed',
+  'heroStarted',
+  'heroResolved',
+  'heroFailed',
+  'providerCall',
+  'layoutLooked',
+  'candidateSaved'
+])
 /** The stage a production's design step runs in. Its own events (the model's calls, the checks, the designs saved) sit between its start and its finish. */
 const DESIGN_STAGE = 'design'
 
@@ -216,7 +241,11 @@ export function foldJob(events: readonly JobEvent[], status?: JobStatus, error?:
 
   for (const e of ordered) {
     const data = e.data
-    const key = str(data?.key) ?? (str(data?.productId) && str(data?.formatId) && str(data?.locale) ? str(data?.productId) + '/' + str(data?.formatId) + '/' + str(data?.locale) : undefined)
+    const key =
+      str(data?.key) ??
+      (str(data?.productId) && str(data?.formatId) && str(data?.locale)
+        ? str(data?.productId) + '/' + str(data?.formatId) + '/' + str(data?.locale)
+        : undefined)
     const note: Note = { seq: e.seq, message: e.message, stage: e.stage, key }
 
     const index = num(data?.index)
@@ -289,12 +318,20 @@ export function foldJob(events: readonly JobEvent[], status?: JobStatus, error?:
     const done = Math.max(seen, maxIndex)
     const known = total ?? (seen > 0 && totalHint !== undefined && totalHint >= done ? totalHint : undefined)
     const counter: Counter | undefined = seen > 0 || known !== undefined ? { done, total: known } : undefined
-    const state: StageState = view.state === 'running' && ended ? (phase === 'succeeded' ? 'done' : 'stopped') : view.state
+    const state: StageState =
+      view.state === 'running' && ended ? (phase === 'succeeded' ? 'done' : 'stopped') : view.state
     return { ...view, state, counter }
   })
 
   const counter = [...list].reverse().find((s) => s.counter)?.counter
-  return { phase, stages: list, warnings, failures, counter, headline: headline(phase, list, error, designProgress(ordered)) }
+  return {
+    phase,
+    stages: list,
+    warnings,
+    failures,
+    counter,
+    headline: headline(phase, list, error, designProgress(ordered))
+  }
 }
 
 /** The reason in a refusal sentence: "Layout 1 was refused: tall picture ..." without its lead; a sentence without that lead is kept whole. */
@@ -305,7 +342,9 @@ function refusalReason(sentence: string): string {
 
 /** The line of a layoutMended event: the server's message as the lead and its corrections as the detail (the detail line of a refusal), or the whole message when it does not end with the sentences it carries. */
 function mendedNote(note: Note, sentences: JsonValue | undefined): Note {
-  const said = Array.isArray(sentences) ? sentences.filter((s): s is string => typeof s === 'string' && s.length > 0).join(' ') : ''
+  const said = Array.isArray(sentences)
+    ? sentences.filter((s): s is string => typeof s === 'string' && s.length > 0).join(' ')
+    : ''
   const corrected: Note = { ...note, kind: 'mended' }
   if (said.length === 0 || !note.message.endsWith(said)) return corrected
   const lead = note.message.slice(0, note.message.length - said.length).trim()
@@ -326,7 +365,8 @@ function headline(phase: Phase, stages: readonly StageView[], error?: string, de
     case 'running': {
       // While the production designs, the line says how far: the stage's own name, and how many of the designs asked for are settled.
       const designing = stages.find((s) => s.id === DESIGN_STAGE && s.state === 'running')
-      if (designing) return design ? designing.label + ' \u00b7 ' + design.done + ' of ' + design.count + ' done' : designing.label
+      if (designing)
+        return design ? designing.label + ' \u00b7 ' + design.done + ' of ' + design.count + ' done' : designing.label
       const open = [...stages].reverse().find((s) => s.state === 'running')
       return open ? open.label : 'Starting'
     }

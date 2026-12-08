@@ -1,4 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode
+} from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { createDoes } from '../jobs/createFlow'
 import { EMPTY_MATRIX, whenMissing } from '../shared/whenMissing'
@@ -137,8 +147,11 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
   const matrix = useLoad((signal) => whenMissing(getMatrix(campaignId, { signal }), EMPTY_MATRIX), [campaignId])
   const exports = useLoad((signal) => whenMissing(listExports(campaignId, { signal }), []), [campaignId])
   const reviewList = useLoad(
-    (signal) => (withReviews ? whenMissing(getReviews(campaignId, { signal }), { results: [] as ReviewResult[] }).then((r) => r.results) : Promise.resolve(undefined)),
-    [campaignId, withReviews],
+    (signal) =>
+      withReviews
+        ? whenMissing(getReviews(campaignId, { signal }), { results: [] as ReviewResult[] }).then((r) => r.results)
+        : Promise.resolve(undefined),
+    [campaignId, withReviews]
   )
 
   const reload = useCallback(() => {
@@ -157,7 +170,7 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
       matrix.reload()
       reviewList.reload()
     },
-    [campaign, matrix, reviewList],
+    [campaign, matrix, reviewList]
   )
 
   const view = campaign.data
@@ -167,16 +180,25 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
 
   const reviews = reviewList.data
   const reviewMap = useMemo(() => (reviews ? new Map(reviews.map((r) => [r.key, r] as const)) : undefined), [reviews])
-  const reviewOf = useCallback((key: string): ReviewLookup => (reviewMap ? (reviewMap.get(key) ?? null) : undefined), [reviewMap])
+  const reviewOf = useCallback(
+    (key: string): ReviewLookup => (reviewMap ? (reviewMap.get(key) ?? null) : undefined),
+    [reviewMap]
+  )
   const facts = useMemo(
     () => (view ? { view, matrix: matrix.data, exportCount: exports.data?.length ?? 0, reviews } : undefined),
-    [view, matrix.data, exports.data, reviews],
+    [view, matrix.data, exports.data, reviews]
   )
 
   if (!view || !facts) {
     const missing = isNotFound(campaign.error)
     return (
-      <AppShell topBar={{ crumb: { title: campaign.error ? (missing ? 'Campaign not found' : 'Campaign not available') : 'Opening the campaign' } }}>
+      <AppShell
+        topBar={{
+          crumb: {
+            title: campaign.error ? (missing ? 'Campaign not found' : 'Campaign not available') : 'Opening the campaign'
+          }
+        }}
+      >
         <div className="stub">
           <div className="stub-card">
             {missing ? (
@@ -232,18 +254,28 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
     next: next ? !next.done && STEP_ORDER[next.step - 1] === s.key : false,
     attention: s.attention,
     warn: s.warn,
-    reason: s.lockedReason,
+    reason: s.lockedReason
   }))
   const counts = view.counts
   // The review screen's own states over the same matrix and reviews. Until both are read the tally says only how many there are.
   const reviewsRead = !withReviews || reviews !== undefined
-  const tally = tallyOf(counts, matrix.data && reviewsRead ? tallyStates(buildRows(matrix.data.cells, reviewOf)) : undefined, reviews?.length)
+  const tally = tallyOf(
+    counts,
+    matrix.data && reviewsRead ? tallyStates(buildRows(matrix.data.cells, reviewOf)) : undefined,
+    reviews?.length
+  )
 
   const draw = async () => {
     setBuilding(true)
     try {
       const out = await buildDocuments(campaignId, { mode: 'missing' })
-      toast.show({ tone: out.failed.length ? 'error' : 'success', message: plural(out.built.length, 'creative') + ' created' + (out.failed.length ? ', ' + out.failed.length + ' could not be laid out.' : '.') })
+      toast.show({
+        tone: out.failed.length ? 'error' : 'success',
+        message:
+          plural(out.built.length, 'creative') +
+          ' created' +
+          (out.failed.length ? ', ' + out.failed.length + ' could not be laid out.' : '.')
+      })
     } catch (e) {
       toast.show({ tone: 'error', message: errorText(e) })
     } finally {
@@ -258,11 +290,20 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
   // "Create creatives" and "Create missing": what the button does, for this campaign on this page, is decided in one place.
   const create =
     next?.action?.run === 'create'
-      ? createDoes({ at: 'band', campaignId, documents: counts.documents, problems: view.briefProblems.length, paneOffers })
+      ? createDoes({
+          at: 'band',
+          campaignId,
+          documents: counts.documents,
+          problems: view.briefProblems.length,
+          paneOffers
+        })
       : undefined
   // The creatives pane of the campaign page offers "Create creatives" and "Create missing" itself while it is on screen (paneOffers); on the
   // page's other tab the band offers them.
-  const action = next?.action && (next.action.run === 'create' ? create?.does !== 'hide' : !onPage || next.action.here) ? next.action : undefined
+  const action =
+    next?.action && (next.action.run === 'create' ? create?.does !== 'hide' : !onPage || next.action.here)
+      ? next.action
+      : undefined
   const guide: GuideBandProps | undefined = next
     ? {
         step: 'Step ' + next.step + ' of 5',
@@ -292,16 +333,17 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
                     window.setTimeout(() => (leaving.current = false), LEAVE_HOLD_MS)
                     navigate(to, { state })
                   })()
-                }
-                else if (create?.does === 'build') void draw()
-              },
+                } else if (create?.does === 'build') void draw()
+              }
             }
-          : undefined,
+          : undefined
       }
     : undefined
 
   return (
-    <FrameContext.Provider value={{ view, matrix: matrix.data, exportCount: facts.exportCount, reviews, reviewOf, reload, adopt }}>
+    <FrameContext.Provider
+      value={{ view, matrix: matrix.data, exportCount: facts.exportCount, reviews, reviewOf, reload, adopt }}
+    >
       <AppShell
         topBar={{
           campaign: { name: view.campaign.name },
@@ -312,7 +354,9 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
           onStep: (key) => {
             if (steps.find((x) => x.key === key)?.locked) return
             // Design is the editor on the first creative that exists; with none, the campaign page, whose pane offers "Create creatives".
-            navigate(key === 'design' ? designAddress(campaignId, matrix.data) : stepAddress(campaignId, key as StepKey))
+            navigate(
+              key === 'design' ? designAddress(campaignId, matrix.data) : stepAddress(campaignId, key as StepKey)
+            )
           },
           tally: (
             <>
@@ -342,8 +386,8 @@ export function CampaignFrame({ campaignId, active, children, reviews: withRevie
           exportAction: {
             disabled: counts.documents === 0,
             reason: 'Nothing to export until the creatives are created.',
-            onClick: () => navigate(stepPath(campaignId, 'export')),
-          },
+            onClick: () => navigate(stepPath(campaignId, 'export'))
+          }
         }}
         guide={guide}
       >

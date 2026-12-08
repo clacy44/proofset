@@ -49,17 +49,45 @@ export function DesignLead({ mode, lead, banner }: { mode: DesignMode; lead: Lea
  * design it gives the design back to the model ("Let Gemini design"). It is not drawn where it would do nothing: no switch to the model
  * while the model cannot be used. It is the first stop of the part when there is no card to stop on.
  */
-export function DesignSwitch({ mode, state, expanded, controls, first, onShow, onModel }: { mode: DesignMode; state: ReturnType<typeof writerState>; expanded: boolean; controls: string | undefined; first: boolean; onShow: () => void; onModel: () => void }) {
+export function DesignSwitch({
+  mode,
+  state,
+  expanded,
+  controls,
+  first,
+  onShow,
+  onModel
+}: {
+  mode: DesignMode
+  state: ReturnType<typeof writerState>
+  expanded: boolean
+  controls: string | undefined
+  first: boolean
+  onShow: () => void
+  onModel: () => void
+}) {
   if (mode === 'ai' && state !== 'loading') {
     return (
-      <button type="button" id={first ? 'bf-template-first' : undefined} className="linkbtn bf-design-switch" aria-expanded={expanded} aria-controls={controls} onClick={onShow}>
+      <button
+        type="button"
+        id={first ? 'bf-template-first' : undefined}
+        className="linkbtn bf-design-switch"
+        aria-expanded={expanded}
+        aria-controls={controls}
+        onClick={onShow}
+      >
         {LAYOUT_WORDS.useStandard}
       </button>
     )
   }
   if (mode === 'standard' && state === 'ready') {
     return (
-      <button type="button" id={first ? 'bf-template-first' : undefined} className="linkbtn bf-design-switch" onClick={onModel}>
+      <button
+        type="button"
+        id={first ? 'bf-template-first' : undefined}
+        className="linkbtn bf-design-switch"
+        onClick={onModel}
+      >
         <Icon name="spark" size={14} strokeWidth={2} />
         {LAYOUT_WORDS.letModel}
       </button>
@@ -95,10 +123,28 @@ export interface LayoutStepProps {
 }
 
 /** The design choice of the brief: the cards, the tile that asks for new designs, and under them the maker. */
-export function LayoutStep({ templates, value, mode, writer, showStandard, onShowStandard, onLetModel, saved, brand, onChoose, campaign, onAccepted, onRemoved }: LayoutStepProps) {
+export function LayoutStep({
+  templates,
+  value,
+  mode,
+  writer,
+  showStandard,
+  onShowStandard,
+  onLetModel,
+  saved,
+  brand,
+  onChoose,
+  campaign,
+  onAccepted,
+  onRemoved
+}: LayoutStepProps) {
   const makerId = useId()
   const groupId = useId()
-  const available = useMakerAvailability({ hasCampaign: campaign !== undefined, briefOpen: campaign?.briefOpen ?? false, writer })
+  const available = useMakerAvailability({
+    hasCampaign: campaign !== undefined,
+    briefOpen: campaign?.briefOpen ?? false,
+    writer
+  })
   const state = writerState(writer)
   // The standard designs are always there while a standard design is the choice; with the model designing they wait for the switch.
   const standardShown = mode === 'standard' || showStandard
@@ -110,7 +156,16 @@ export function LayoutStep({ templates, value, mode, writer, showStandard, onSho
   const [revise, setRevise] = useState<{ layoutId: string; name: string; n: number }>()
 
   const card = campaign ? squarestFormat(campaign.formats) : undefined
-  const previewFor = campaign?.productId && card ? (id: string) => layoutPreviewUrl({ campaignId: campaign.id, productId: campaign.productId as string, locale: campaign.locale }, card, id, 240) : undefined
+  const previewFor =
+    campaign?.productId && card
+      ? (id: string) =>
+          layoutPreviewUrl(
+            { campaignId: campaign.id, productId: campaign.productId as string, locale: campaign.locale },
+            card,
+            id,
+            240
+          )
+      : undefined
 
   // Coming back to a campaign whose layouts are still being made: the maker is mounted (closed), follows the job, and the tile says so.
   const campaignId = campaign?.id
@@ -121,7 +176,7 @@ export function LayoutStep({ templates, value, mode, writer, showStandard, onSho
       (jobs) => {
         if (alive && findActiveJob(jobs, 'designLayout')) setMounted(true)
       },
-      () => undefined,
+      () => undefined
     )
     return () => {
       alive = false
@@ -150,15 +205,23 @@ export function LayoutStep({ templates, value, mode, writer, showStandard, onSho
       onChoose(l.id, 'made')
       setFocusCard(l.id)
     },
-    [onAccepted, onChoose],
+    [onAccepted, onChoose]
   )
   // A design of another brand was taken into this campaign: it joins the made designs and is the chosen one. (No focus move: the person's hand is on the list.)
   const taken = useCallback(
     (l: MadeLayoutView) => {
-      onAccepted({ id: l.id, name: l.name, description: l.idea, categories: [], source: 'made', ...(l.provider ? { provider: l.provider } : {}), ...(l.model ? { model: l.model } : {}) })
+      onAccepted({
+        id: l.id,
+        name: l.name,
+        description: l.idea,
+        categories: [],
+        source: 'made',
+        ...(l.provider ? { provider: l.provider } : {}),
+        ...(l.model ? { model: l.model } : {})
+      })
       onChoose(l.id, 'made')
     },
-    [onAccepted, onChoose],
+    [onAccepted, onChoose]
   )
   const actions = useMemo<UseAction[]>(() => [{ id: 'use', label: LAYOUT_WORDS.use, run: used }], [used])
 
@@ -192,15 +255,27 @@ export function LayoutStep({ templates, value, mode, writer, showStandard, onSho
           tip: available.ready ? undefined : available.note,
           open,
           controls: makerId,
-          onPress: toggle,
+          onPress: toggle
         }}
         madeActions={
           campaign
-            ? { reviseOff: available.ready ? undefined : { reason: available.reason, note: available.note }, onRevise: askRevise, onRemove: remover.ask }
+            ? {
+                reviseOff: available.ready ? undefined : { reason: available.reason, note: available.note },
+                onRevise: askRevise,
+                onRemove: remover.ask
+              }
             : undefined
         }
       />
-      <DesignSwitch mode={mode} state={state} expanded={showStandard} controls={radios ? groupId : undefined} first={!radios} onShow={() => onShowStandard(!showStandard)} onModel={onLetModel} />
+      <DesignSwitch
+        mode={mode}
+        state={state}
+        expanded={showStandard}
+        controls={radios ? groupId : undefined}
+        first={!radios}
+        onShow={() => onShowStandard(!showStandard)}
+        onModel={onLetModel}
+      />
       {campaign ? <OtherBrands campaignId={campaign.id} onTaken={taken} /> : null}
       {mounted && campaign ? (
         <LayoutMaker

@@ -3,7 +3,13 @@ import { groupLayers, ungroupLayers } from './groups'
 import { moveLayers, recomputeGroupBoxes, topLevelSelection } from './basics'
 import { doc, ids, shape, text } from '../../testing'
 
-const base = () => doc([shape('bg', 0, 0, 1000, 1000), shape('a', 100, 100, 100, 100), text('b', 300, 100, 100, 50), shape('c', 500, 100, 100, 100)])
+const base = () =>
+  doc([
+    shape('bg', 0, 0, 1000, 1000),
+    shape('a', 100, 100, 100, 100),
+    text('b', 300, 100, 100, 50),
+    shape('c', 500, 100, 100, 100)
+  ])
 
 describe('groups', () => {
   it('groups two layers where the higher one was, with a box that covers them', () => {

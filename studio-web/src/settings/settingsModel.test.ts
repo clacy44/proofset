@@ -22,7 +22,7 @@ import {
   storageWords,
   usageLine,
   withView,
-  type Phase,
+  type Phase
 } from './settingsModel'
 import { ACCEPTED, fromEnvironment, fromEnvironmentUnusable, GEMINI, OPENAI, REFUSED, saved } from './testing'
 
@@ -33,17 +33,20 @@ describe('what the dialog says about a key', () => {
     expect(statusWord({ ...saved(GEMINI), usable: false })).toBe('Key cannot be used')
     expect(statusWord(fromEnvironment(OPENAI))).toBe('Set outside Proofset')
     expect(statusWord({ ...GEMINI, editable: false, lockedReason: 'x' })).toBe('Cannot be changed here')
-    for (const v of [GEMINI, saved(GEMINI), fromEnvironment(GEMINI)]) expect(statusWord(v).toLowerCase()).not.toContain('work')
+    for (const v of [GEMINI, saved(GEMINI), fromEnvironment(GEMINI)])
+      expect(statusWord(v).toLowerCase()).not.toContain('work')
   })
 
   it('gives each status its own badge', () => {
-    expect([GEMINI, saved(GEMINI), { ...saved(GEMINI), usable: false }, fromEnvironment(GEMINI), { ...GEMINI, editable: false }].map(statusBadge)).toEqual([
-      'draft',
-      'approved',
-      'blocked',
-      'inReview',
-      'archived',
-    ])
+    expect(
+      [
+        GEMINI,
+        saved(GEMINI),
+        { ...saved(GEMINI), usable: false },
+        fromEnvironment(GEMINI),
+        { ...GEMINI, editable: false }
+      ].map(statusBadge)
+    ).toEqual(['draft', 'approved', 'blocked', 'inReview', 'archived'])
   })
 
   it('says what each key is used for', () => {
@@ -53,13 +56,17 @@ describe('what the dialog says about a key', () => {
 
   it('names the variable of a key that comes from the environment, and a file that also holds one', () => {
     expect(environmentLine(fromEnvironment(OPENAI))).toBe(
-      'Set by the environment variable OPENAI_API_KEY. Proofset reads it before its settings file, so to change this key, change that variable and restart Proofset.',
+      'Set by the environment variable OPENAI_API_KEY. Proofset reads it before its settings file, so to change this key, change that variable and restart Proofset.'
     )
-    expect(fileAlsoLine(OPENAI)).toBe('The settings file also holds an OpenAI key, which is not used while the variable is set.')
+    expect(fileAlsoLine(OPENAI)).toBe(
+      'The settings file also holds an OpenAI key, which is not used while the variable is set.'
+    )
   })
 
   it('names the variable of an environment key that cannot be used, and only for that key', () => {
-    expect(environmentUnusableLine(fromEnvironmentUnusable(OPENAI))).toBe('The environment variable OPENAI_API_KEY holds a character a key cannot have. Correct the variable and restart Proofset.')
+    expect(environmentUnusableLine(fromEnvironmentUnusable(OPENAI))).toBe(
+      'The environment variable OPENAI_API_KEY holds a character a key cannot have. Correct the variable and restart Proofset.'
+    )
     expect(environmentUnusable(fromEnvironmentUnusable(GEMINI))).toBe(true)
     expect(environmentUnusable(fromEnvironment(GEMINI))).toBe(false)
     // a key of the settings file that cannot be used has its own sentence, and an empty one has none
@@ -74,11 +81,17 @@ describe('what the dialog says about a key', () => {
       saved: saved(GEMINI),
       unusable: { ...saved(GEMINI), usable: false },
       environment: fromEnvironment(GEMINI),
-      locked: { ...GEMINI, editable: false, lockedReason: 'The studio was started without a settings file.' },
+      locked: { ...GEMINI, editable: false, lockedReason: 'The studio was started without a settings file.' }
     }
     for (const [kind, view] of Object.entries(kinds)) expect(sectionKind(view)).toBe(kind)
     // the field: open for no key and for a key that cannot be used; for a saved key only after Replace; never for the others
-    expect(Object.values(kinds).map((v) => fieldShown(sectionKind(v), false))).toEqual([true, false, true, false, false])
+    expect(Object.values(kinds).map((v) => fieldShown(sectionKind(v), false))).toEqual([
+      true,
+      false,
+      true,
+      false,
+      false
+    ])
     expect(fieldShown('saved', true)).toBe(true)
     // Check: a key that is set and can be sent. Replace and Remove: a key of the settings file only.
     expect(Object.values(kinds).map(checkOffered)).toEqual([false, true, false, true, false])
@@ -97,9 +110,11 @@ describe('what the dialog says about a key', () => {
       title: 'Remove the Gemini key?',
       body: 'Designs, translations and pictures made with Gemini stop until a key is added again. Jobs that are running now finish with the key they started with.',
       confirm: 'Remove key',
-      keep: 'Keep it',
+      keep: 'Keep it'
     })
-    expect(removeSheet(OPENAI).body).toBe('Pictures made with OpenAI stop until a key is added again. Jobs that are running now finish with the key they started with.')
+    expect(removeSheet(OPENAI).body).toBe(
+      'Pictures made with OpenAI stop until a key is added again. Jobs that are running now finish with the key they started with.'
+    )
   })
 })
 
@@ -114,7 +129,7 @@ describe('where a request stands', () => {
     [{ kind: 'notChecked' }, 'Saved, not checked: this studio cannot check keys.'],
     [{ kind: 'removing' }, undefined],
     [{ kind: 'removed' }, 'Removed.'],
-    [{ kind: 'failed', action: 'save', message: 'm', field: false, reached: true }, undefined],
+    [{ kind: 'failed', action: 'save', message: 'm', field: false, reached: true }, undefined]
   ]
 
   it('says one line for each phase, in the words of the design', () => {
@@ -129,7 +144,11 @@ describe('where a request stands', () => {
   })
 
   it('tones a check by its outcome, and lets the buttons wait while a request runs', () => {
-    expect(['accepted', 'refused', 'unanswered'].map((o) => checkTone(o as 'accepted'))).toEqual(['ok', 'block', 'warn'])
+    expect(['accepted', 'refused', 'unanswered'].map((o) => checkTone(o as 'accepted'))).toEqual([
+      'ok',
+      'block',
+      'warn'
+    ])
     expect(phases.map(([p]) => isBusy(p))).toEqual([false, true, false, true, false, false, true, false, false])
     expect(canSave(true, IDLE)).toBe(true)
     expect(canSave(false, IDLE)).toBe(false)
@@ -137,23 +156,49 @@ describe('where a request stands', () => {
   })
 
   it('puts a refusal of the key itself under the field and any other refusal in a notice, with what was not done', () => {
-    const field: Phase = { kind: 'failed', action: 'save', message: 'A key is 20 to 512 characters long, but this one has 3.', field: true, reached: true }
+    const field: Phase = {
+      kind: 'failed',
+      action: 'save',
+      message: 'A key is 20 to 512 characters long, but this one has 3.',
+      field: true,
+      reached: true
+    }
     expect(fieldError(field)).toBe('A key is 20 to 512 characters long, but this one has 3.')
     expect(failureNotice(field)).toBeUndefined()
-    const save: Phase = { kind: 'failed', action: 'save', message: 'The key could not be saved: x. Nothing was changed.', field: false, reached: true }
+    const save: Phase = {
+      kind: 'failed',
+      action: 'save',
+      message: 'The key could not be saved: x. Nothing was changed.',
+      field: false,
+      reached: true
+    }
     expect(fieldError(save)).toBeUndefined()
     // the studio's sentence alone, once: no lead of the page in front of it
     expect(failureNotice(save)).toBe('The key could not be saved: x. Nothing was changed.')
-    expect(failureNotice({ kind: 'failed', action: 'remove', message: 'The key could not be removed: y.', field: false, reached: true })).toBe('The key could not be removed: y.')
-    expect(failureNotice({ kind: 'failed', action: 'check', message: 'Check m', field: false, reached: true })).toBe('Check m')
+    expect(
+      failureNotice({
+        kind: 'failed',
+        action: 'remove',
+        message: 'The key could not be removed: y.',
+        field: false,
+        reached: true
+      })
+    ).toBe('The key could not be removed: y.')
+    expect(failureNotice({ kind: 'failed', action: 'check', message: 'Check m', field: false, reached: true })).toBe(
+      'Check m'
+    )
     // no sentence from the studio: the page says what was not done, then what it knows
     const gone = { field: false, reached: false, message: 'client text' } as const
-    expect(failureNotice({ kind: 'failed', action: 'save', ...gone })).toBe('The key was not saved. Proofset could not be reached.')
-    expect(failureNotice({ kind: 'failed', action: 'remove', ...gone })).toBe('The key was not removed. Proofset could not be reached.')
+    expect(failureNotice({ kind: 'failed', action: 'save', ...gone })).toBe(
+      'The key was not saved. Proofset could not be reached.'
+    )
+    expect(failureNotice({ kind: 'failed', action: 'remove', ...gone })).toBe(
+      'The key was not removed. Proofset could not be reached.'
+    )
     expect(failureNotice({ kind: 'failed', action: 'check', ...gone })).toBe('client text')
   })
 
-  it('replaces the entry of one provider in the studio\'s list and leaves the other', () => {
+  it("replaces the entry of one provider in the studio's list and leaves the other", () => {
     const list = { keys: [GEMINI, OPENAI] }
     expect(withView(list, saved(OPENAI)).keys).toEqual([GEMINI, saved(OPENAI)])
   })
@@ -170,10 +215,10 @@ describe('where a request stands', () => {
 describe('where the work is saved', () => {
   it('says where the work is, that keys are kept apart, and that it is set at the start', () => {
     expect(storageWords({ mode: 'local', location: null })).toBe(
-      "Your work is saved on this computer. Keys are kept apart from it, in Proofset's settings file. Where your work is saved is set when Proofset starts and cannot be changed here.",
+      "Your work is saved on this computer. Keys are kept apart from it, in Proofset's settings file. Where your work is saved is set when Proofset starts and cannot be changed here."
     )
     expect(storageWords({ mode: 's3', location: 's3://bucket/prefix/' })).toBe(
-      "Your work is saved in Amazon S3: bucket/prefix. Keys are never sent there: they stay in Proofset's settings file on this computer. Where your work is saved is set when Proofset starts and cannot be changed here.",
+      "Your work is saved in Amazon S3: bucket/prefix. Keys are never sent there: they stay in Proofset's settings file on this computer. Where your work is saved is set when Proofset starts and cannot be changed here."
     )
   })
 

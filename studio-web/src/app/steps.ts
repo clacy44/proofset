@@ -17,7 +17,7 @@ export const STEP_LABELS: Record<StepKey, string> = {
   assets: 'Assets',
   design: 'Design',
   review: 'Review',
-  export: 'Export',
+  export: 'Export'
 }
 
 /** What the screens know about one campaign. */
@@ -98,7 +98,7 @@ export function basics(f: CampaignFacts): Basics {
     standIns,
     ...view.counts,
     exports: f.exportCount,
-    stale: f.reviews ? staleTally(f.reviews) : undefined,
+    stale: f.reviews ? staleTally(f.reviews) : undefined
   }
 }
 
@@ -126,10 +126,14 @@ function reviewDetail(b: Basics, blocked: boolean, allApproved: boolean): string
   if (b.reviewed === 0 && !(b.stale && b.stale.total > 0)) return 'Not reviewed'
   const parts = [
     blocked ? b.blocking + ' to fix' : '',
-    b.stale && b.stale.total > 0 ? 'Needs review: ' + Math.max(b.stale.total, needCount(b)) + ' (' + staleBecause(b.stale) + ')' : '',
+    b.stale && b.stale.total > 0
+      ? 'Needs review: ' + Math.max(b.stale.total, needCount(b)) + ' (' + staleBecause(b.stale) + ')'
+      : '',
     b.approved + ' of ' + b.expected + ' approved',
     b.warnings > 0 ? plural(b.warnings, 'warning') : '',
-    b.reviewed < b.documents && !(b.stale && b.stale.total > 0) ? b.documents - b.reviewed + ' without a current review' : '',
+    b.reviewed < b.documents && !(b.stale && b.stale.total > 0)
+      ? b.documents - b.reviewed + ' without a current review'
+      : ''
   ]
   return parts.filter(Boolean).join(', ')
 }
@@ -142,35 +146,69 @@ export function computeSteps(f: CampaignFacts, active?: StepKey): StepSummary[] 
   const blocked = b.blocking > 0
 
   // "text" is the short state under a stage (about 14 characters at most); "detail" is the full wording for a tooltip.
-  const raw: Record<StepKey, { done: boolean; locked: boolean; lockedReason?: string; text: string; detail?: string; attention: boolean; warn?: boolean }> = {
+  const raw: Record<
+    StepKey,
+    {
+      done: boolean
+      locked: boolean
+      lockedReason?: string
+      text: string
+      detail?: string
+      attention: boolean
+      warn?: boolean
+    }
+  > = {
     brief: {
       done: b.problems === 0,
       locked: false,
       // A brief with no creative yet is a draft, not a fault: "N left" (ruling G6). Once creatives exist the same problems are "to fix".
       text: b.problems === 0 ? 'Complete' : b.problems + (created ? ' to fix' : ' left'),
-      detail: b.problems === 0 ? 'The brief is complete' : plural(b.problems, 'thing') + (created ? ' to fix in the brief' : ' left in the brief'),
-      attention: b.problems > 0,
+      detail:
+        b.problems === 0
+          ? 'The brief is complete'
+          : plural(b.problems, 'thing') + (created ? ' to fix in the brief' : ' left in the brief'),
+      attention: b.problems > 0
     },
     // A stand-in picture is not a finished hero: every creative that uses it is marked To fix in review.
     assets: {
       done: b.products > 0 && b.noHero === 0 && b.standIns === 0,
       locked: false,
       // A picture the person chose to use (a stand-in included) counts in the fraction; the amber says a stand-in is among them.
-      text: b.products === 0 ? 'No products' : b.noHero === 0 && b.standIns > 0 ? plural(b.standIns, 'stand-in') : b.heroPictures + b.standIns + '/' + b.products + ' pictures',
+      text:
+        b.products === 0
+          ? 'No products'
+          : b.noHero === 0 && b.standIns > 0
+            ? plural(b.standIns, 'stand-in')
+            : b.heroPictures + b.standIns + '/' + b.products + ' pictures',
       detail:
         b.products === 0
           ? 'No products yet'
           : b.noHero === 0 && b.standIns > 0
-            ? b.standIns + ' of ' + b.products + (b.standIns === 1 ? ' products has a stand-in picture' : ' products have stand-in pictures')
-            : b.heroPictures + b.standIns + ' of ' + b.products + ' products have a picture' + (b.standIns > 0 ? ', ' + plural(b.standIns, 'stand-in') + ' among them' : ''),
+            ? b.standIns +
+              ' of ' +
+              b.products +
+              (b.standIns === 1 ? ' products has a stand-in picture' : ' products have stand-in pictures')
+            : b.heroPictures +
+              b.standIns +
+              ' of ' +
+              b.products +
+              ' products have a picture' +
+              (b.standIns > 0 ? ', ' + plural(b.standIns, 'stand-in') + ' among them' : ''),
       attention: false,
-      warn: b.products > 0 && b.standIns > 0,
+      warn: b.products > 0 && b.standIns > 0
     },
     design: {
       done: created && b.documents === b.expected,
       locked: b.problems > 0,
       lockedReason: 'Finish the brief first',
-      text: b.failed > 0 ? b.failed + ' failed' : created ? plural(b.documents, 'creative') : b.problems > 0 ? 'Waiting' : 'Not created',
+      text:
+        b.failed > 0
+          ? b.failed + ' failed'
+          : created
+            ? plural(b.documents, 'creative')
+            : b.problems > 0
+              ? 'Waiting'
+              : 'Not created',
       detail:
         b.failed > 0
           ? b.documents + ' created, ' + b.failed + ' failed'
@@ -179,7 +217,7 @@ export function computeSteps(f: CampaignFacts, active?: StepKey): StepSummary[] 
             : b.problems > 0
               ? 'Waits for the brief'
               : 'No creatives created yet',
-      attention: b.failed > 0,
+      attention: b.failed > 0
     },
     review: {
       done: allApproved,
@@ -187,7 +225,7 @@ export function computeSteps(f: CampaignFacts, active?: StepKey): StepSummary[] 
       lockedReason: 'Create creatives first',
       text: !created ? 'Waiting' : reviewText(b, blocked, allApproved),
       detail: !created ? 'Waits for creatives' : reviewDetail(b, blocked, allApproved),
-      attention: blocked,
+      attention: blocked
     },
     // The export page offers "All", "Selected" and "Approved", so a creative can be exported before it is approved. The step follows
     // the page: it waits only while nothing is created. With creatives and none approved it is open and reads "0 approved".
@@ -196,9 +234,13 @@ export function computeSteps(f: CampaignFacts, active?: StepKey): StepSummary[] 
       locked: !created,
       lockedReason: 'Create creatives first',
       text: !created ? 'Waiting' : b.exports > 0 ? plural(b.exports, 'export') : b.approved + ' approved',
-      detail: !created ? 'Nothing to export yet' : b.exports > 0 ? plural(b.exports, 'export') : b.approved + ' approved',
-      attention: false,
-    },
+      detail: !created
+        ? 'Nothing to export yet'
+        : b.exports > 0
+          ? plural(b.exports, 'export')
+          : b.approved + ' approved',
+      attention: false
+    }
   }
 
   return STEP_ORDER.map((key) => {
@@ -214,7 +256,7 @@ export function computeSteps(f: CampaignFacts, active?: StepKey): StepSummary[] 
       warn: s.warn ?? false,
       done: s.done,
       locked: s.locked,
-      ...(s.locked ? { lockedReason: s.lockedReason } : {}),
+      ...(s.locked ? { lockedReason: s.lockedReason } : {})
     }
   })
 }
@@ -239,9 +281,13 @@ export const stepAddress = (campaignId: string, step: StepKey): string => {
  * The first creative that exists, in the order the studio lists them: product, then size, then language. undefined when none exists
  * (or the list has not been read).
  */
-export function firstCreative(matrix: Pick<Matrix, 'products' | 'formats' | 'locales' | 'cells'> | undefined): { productId: string; formatId: string; locale: string } | undefined {
+export function firstCreative(
+  matrix: Pick<Matrix, 'products' | 'formats' | 'locales' | 'cells'> | undefined
+): { productId: string; formatId: string; locale: string } | undefined {
   if (!matrix) return undefined
-  const made = new Set(matrix.cells.filter((c) => c.exists).map((c) => JSON.stringify([c.productId, c.formatId, c.locale])))
+  const made = new Set(
+    matrix.cells.filter((c) => c.exists).map((c) => JSON.stringify([c.productId, c.formatId, c.locale]))
+  )
   for (const p of matrix.products) {
     for (const f of matrix.formats) {
       for (const locale of matrix.locales) {
@@ -256,7 +302,10 @@ export function firstCreative(matrix: Pick<Matrix, 'products' | 'formats' | 'loc
  * Where the step bar's "Design" step goes: the editor, on the first creative that exists; the campaign page, whose creatives pane offers
  * "Create creatives", when none does.
  */
-export function designAddress(campaignId: string, matrix: Pick<Matrix, 'products' | 'formats' | 'locales' | 'cells'> | undefined): string {
+export function designAddress(
+  campaignId: string,
+  matrix: Pick<Matrix, 'products' | 'formats' | 'locales' | 'cells'> | undefined
+): string {
   const first = firstCreative(matrix)
   return first ? editorPath(campaignId, first) : stepAddress(campaignId, 'design')
 }

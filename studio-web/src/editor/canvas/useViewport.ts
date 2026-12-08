@@ -43,7 +43,7 @@ export function useViewportController(art: { width: number; height: number }, re
       // are then asked for once, at the scale of the zoom the person sees, not first at the placeholder zoom of 1.
       if (following.current && s.width > 0 && s.height > 0) apply(fitViewport(s, artRef.current), false)
     },
-    [apply],
+    [apply]
   )
 
   useLayoutEffect(() => {
@@ -71,19 +71,30 @@ export function useViewportController(art: { width: number; height: number }, re
       const a = anchor ?? { x: size.width / 2, y: size.height / 2 }
       apply(zoomAround(ref.current, zoom, a), true)
     },
-    [size, apply],
+    [size, apply]
   )
 
   const zoomStep = useCallback(
     (direction: 1 | -1) => {
       zoomTo(stepZoom(ref.current.zoom, direction))
     },
-    [zoomTo],
+    [zoomTo]
   )
 
   useEffect(() => {
     ref.current = vp
   }, [vp])
 
-  return { vp, current: () => ref.current, size, setSize, set: (v) => apply(v, true), fit, actual, zoomTo, zoomStep, isFit }
+  return {
+    vp,
+    current: () => ref.current,
+    size,
+    setSize,
+    set: (v) => apply(v, true),
+    fit,
+    actual,
+    zoomTo,
+    zoomStep,
+    isFit
+  }
 }

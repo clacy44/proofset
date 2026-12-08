@@ -59,9 +59,19 @@ export interface SpriteSlot {
   error: string | null
 }
 
-const EMPTY: SpriteSlot = Object.freeze({ shown: null, shownKey: null, wantedKey: null, pending: false, error: null }) as SpriteSlot
+const EMPTY: SpriteSlot = Object.freeze({
+  shown: null,
+  shownKey: null,
+  wantedKey: null,
+  pending: false,
+  error: null
+}) as SpriteSlot
 
-export type SpriteFetcher = (campaignId: string, body: RenderLayerRequest, signal: AbortSignal) => Promise<LayerSpriteResponse | null>
+export type SpriteFetcher = (
+  campaignId: string,
+  body: RenderLayerRequest,
+  signal: AbortSignal
+) => Promise<LayerSpriteResponse | null>
 
 export interface SpriteStoreOptions {
   campaignId: string
@@ -147,7 +157,14 @@ export class SpriteStore {
   private setSlot(id: string, next: Partial<SpriteSlot>): void {
     const prev = this.slot(id)
     const merged = { ...prev, ...next }
-    if (merged.shown === prev.shown && merged.shownKey === prev.shownKey && merged.wantedKey === prev.wantedKey && merged.pending === prev.pending && merged.error === prev.error) return
+    if (
+      merged.shown === prev.shown &&
+      merged.shownKey === prev.shownKey &&
+      merged.wantedKey === prev.wantedKey &&
+      merged.pending === prev.pending &&
+      merged.error === prev.error
+    )
+      return
     const old = prev.shown
     this.slots.set(id, merged)
     if (old && old !== merged.shown && old.evicted && !this.shownByAny(old)) this.revokeUrl(old.url)
@@ -182,7 +199,11 @@ export class SpriteStore {
   }
 
   /** The layer is at this state now; make sure its sprite is on show or on its way. */
-  want(layer: Layer, ctx: { artboard: Artboard; scale: RenderScale; brandRevision: number }, mode: FetchMode = 'immediate'): void {
+  want(
+    layer: Layer,
+    ctx: { artboard: Artboard; scale: RenderScale; brandRevision: number },
+    mode: FetchMode = 'immediate'
+  ): void {
     if (this.disposed || layer.type === 'group') return
     const key = this.keyFor(layer, ctx.scale, ctx.brandRevision)
     const slot = this.slot(layer.id)
@@ -196,8 +217,17 @@ export class SpriteStore {
       }
       return
     }
-    const work: Work =
-      w ?? { layer, key, scale: ctx.scale, artboard: ctx.artboard, brandRevision: ctx.brandRevision, timer: undefined, inflight: null, lastStart: -Infinity, pendingTimer: undefined }
+    const work: Work = w ?? {
+      layer,
+      key,
+      scale: ctx.scale,
+      artboard: ctx.artboard,
+      brandRevision: ctx.brandRevision,
+      timer: undefined,
+      inflight: null,
+      lastStart: -Infinity,
+      pendingTimer: undefined
+    }
     work.layer = layer
     work.key = key
     work.scale = ctx.scale
@@ -221,7 +251,8 @@ export class SpriteStore {
     if (work.pendingTimer === undefined) {
       work.pendingTimer = setTimeout(() => {
         work.pendingTimer = undefined
-        if (this.slot(layer.id).wantedKey === work.key && !this.isCurrent(layer.id)) this.setSlot(layer.id, { pending: true })
+        if (this.slot(layer.id).wantedKey === work.key && !this.isCurrent(layer.id))
+          this.setSlot(layer.id, { pending: true })
       }, PENDING_OUTLINE_MS)
     }
 
@@ -269,7 +300,12 @@ export class SpriteStore {
     work.inflight = { key, ctl }
     work.lastStart = this.now()
     this.sent++
-    const body: RenderLayerRequest = { locale: this.opts.locale, artboard: work.artboard, layer: work.layer, scale: work.scale }
+    const body: RenderLayerRequest = {
+      locale: this.opts.locale,
+      artboard: work.artboard,
+      layer: work.layer,
+      scale: work.scale
+    }
     const layerAtRequest = work.layer
     this.fetcher(this.opts.campaignId, body, ctl.signal).then(
       (res) => {
@@ -284,7 +320,7 @@ export class SpriteStore {
           w: res.metrics.sprite.width,
           h: res.metrics.sprite.height,
           boxW: layerAtRequest.width,
-          boxH: layerAtRequest.height,
+          boxH: layerAtRequest.height
         }
         this.cache.set(key, entry) // stored under its own key whether or not it is still wanted
         if (this.slot(id).wantedKey === key) {
@@ -302,9 +338,12 @@ export class SpriteStore {
         if (this.slot(id).wantedKey === key) {
           if (work.pendingTimer !== undefined) clearTimeout(work.pendingTimer)
           work.pendingTimer = undefined
-          this.setSlot(id, { pending: false, error: err instanceof Error ? err.message : 'The layer could not be drawn.' })
+          this.setSlot(id, {
+            pending: false,
+            error: err instanceof Error ? err.message : 'The layer could not be drawn.'
+          })
         }
-      },
+      }
     )
   }
 

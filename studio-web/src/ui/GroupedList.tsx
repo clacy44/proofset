@@ -57,7 +57,15 @@ export interface RowSwatchProps {
 
 /** A round colour chip for the leading slot of a row. */
 export function RowSwatch({ color, label }: RowSwatchProps) {
-  return <span className="lrow-swatch" style={{ '--swatch': color } as CSSProperties} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />
+  return (
+    <span
+      className="lrow-swatch"
+      style={{ '--swatch': color } as CSSProperties}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    />
+  )
 }
 
 /** A path inside the application (a route, a query or a hash), as opposed to an address of another site or a mail link. */
@@ -72,7 +80,8 @@ interface RowLinkProps {
   children: ReactNode
 }
 
-const plainClick = (e: MouseEvent<HTMLAnchorElement>) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+const plainClick = (e: MouseEvent<HTMLAnchorElement>) =>
+  !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 
 /** The anchor of a link row. With a data router above it, a plain click is a move inside the app, so the leave guard sees it. */
 function RowLink({ href, className, describedBy, onClick, children }: RowLinkProps) {
@@ -155,14 +164,44 @@ export interface ListRowProps {
  * One row of a GroupedList: an optional leading slot, a title, an optional secondary line, an optional trailing slot
  * and an optional chevron. It is static, or a button (onClick), or a link (href). At least 48 px tall.
  */
-export function ListRow({ title, secondary, detail, leading, icon, thumb, trailing, chevron, href, onClick, tone = 'default', disabled, disabledReason, className }: ListRowProps) {
+export function ListRow({
+  title,
+  secondary,
+  detail,
+  leading,
+  icon,
+  thumb,
+  trailing,
+  chevron,
+  href,
+  onClick,
+  tone = 'default',
+  disabled,
+  disabledReason,
+  className
+}: ListRowProps) {
   const noteId = useId()
   const kind = href || onClick ? (disabled ? 'dead' : href ? 'link' : 'button') : 'static'
   const interactive = kind !== 'static'
   const note = disabled && disabledReason ? disabledReason : (secondary ?? detail)
-  const lead = leading ?? (thumb ? <span className="lrow-thumb">{thumb}</span> : icon ? <span className="lrow-icon"><Icon name={icon} /></span> : null)
+  const lead =
+    leading ??
+    (thumb ? (
+      <span className="lrow-thumb">{thumb}</span>
+    ) : icon ? (
+      <span className="lrow-icon">
+        <Icon name={icon} />
+      </span>
+    ) : null)
   const showChevron = chevron ?? (interactive && tone !== 'danger')
-  const value = typeof trailing === 'string' || typeof trailing === 'number' ? <span className="lrow-value" title={String(trailing)}>{trailing}</span> : trailing
+  const value =
+    typeof trailing === 'string' || typeof trailing === 'number' ? (
+      <span className="lrow-value" title={String(trailing)}>
+        {trailing}
+      </span>
+    ) : (
+      trailing
+    )
   const cls = cx('lrow', interactive && 'lrow-i', tone === 'danger' && 'lrow-danger', disabled && 'lrow-off', className)
   const body = (
     <>
@@ -191,7 +230,13 @@ export function ListRow({ title, secondary, detail, leading, icon, thumb, traili
     )
   } else if (kind === 'button' || kind === 'dead') {
     row = (
-      <button type="button" className={cls} aria-disabled={kind === 'dead' || undefined} aria-describedby={described} onClick={kind === 'button' ? onClick : undefined}>
+      <button
+        type="button"
+        className={cls}
+        aria-disabled={kind === 'dead' || undefined}
+        aria-describedby={described}
+        onClick={kind === 'button' ? onClick : undefined}
+      >
         {body}
       </button>
     )

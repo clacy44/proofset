@@ -2,7 +2,16 @@
  * The guided brief form's model: the form state, its mapping to and from the API's shapes, and the rules the form
  * applies on its own. Pure functions; the form and its tests share them.
  */
-import type { BrandView, BriefFields, Campaign, CampaignCopy, CreateCampaignRequest, DesignMode, Product, ProductMedia } from '../../api/types'
+import type {
+  BrandView,
+  BriefFields,
+  Campaign,
+  CampaignCopy,
+  CreateCampaignRequest,
+  DesignMode,
+  Product,
+  ProductMedia
+} from '../../api/types'
 import { BASE_LANGUAGE, canonicalTag, LANGUAGE_TAG_PATTERN } from '../../shared/languages'
 import { isRightToLeft, languageOptions, likelyLocaleFor, regionName, regionOptions } from '../../shared/languageList'
 import { numberedName, slugify, uniqueId } from '../../campaigns/list'
@@ -47,10 +56,25 @@ export interface BriefDraft {
   designDirection: string
 }
 
-export const EMPTY_COPY: CopyDraft = { eyebrow: '', subheadline: '', cta: '', legal: '', badge: [], legalRequired: false }
+export const EMPTY_COPY: CopyDraft = {
+  eyebrow: '',
+  subheadline: '',
+  cta: '',
+  legal: '',
+  badge: [],
+  legalRequired: false
+}
 
 /** Advisory lengths: the counts beside the fields. The layout engine, not the form, decides what fits. */
-export const COPY_LIMITS = { eyebrow: 26, headline: 40, subheadline: 80, cta: 18, legal: 120, badgeLine: 24, badgeLines: 3 } as const
+export const COPY_LIMITS = {
+  eyebrow: 26,
+  headline: 40,
+  subheadline: 80,
+  cta: 18,
+  legal: 120,
+  badgeLine: 24,
+  badgeLines: 3
+} as const
 
 const sameTag = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
 
@@ -76,7 +100,8 @@ export function formLocales(d: Pick<BriefDraft, 'locale' | 'translations' | 'cop
 }
 
 /** The headline of a language: the brief's message for the base language, its translation for another one ("" when it has none). */
-export const headlineOf = (d: Pick<BriefDraft, 'message' | 'translations'>, tag: string): string => (isBaseLanguage(tag) ? d.message : (d.translations[tag] ?? ''))
+export const headlineOf = (d: Pick<BriefDraft, 'message' | 'translations'>, tag: string): string =>
+  isBaseLanguage(tag) ? d.message : (d.translations[tag] ?? '')
 
 /** An empty copy for one language; its own badge list, so no two languages share one. */
 export const emptyCopy = (): CopyDraft => ({ ...EMPTY_COPY, badge: [] })
@@ -87,7 +112,11 @@ export const emptyCopy = (): CopyDraft => ({ ...EMPTY_COPY, badge: [] })
  */
 export function withHeadline(d: BriefDraft, tag: string, text: string): BriefDraft {
   if (isBaseLanguage(tag)) return { ...d, message: text }
-  return { ...d, translations: { ...d.translations, [tag]: text }, copy: tag in d.copy ? d.copy : { ...d.copy, [tag]: emptyCopy() } }
+  return {
+    ...d,
+    translations: { ...d.translations, [tag]: text },
+    copy: tag in d.copy ? d.copy : { ...d.copy, [tag]: emptyCopy() }
+  }
 }
 
 const COPY_TEXT_FIELDS = ['eyebrow', 'subheadline', 'cta', 'legal'] as const
@@ -96,7 +125,10 @@ const COPY_TEXT_FIELDS = ['eyebrow', 'subheadline', 'cta', 'legal'] as const
 export function languageHasText(d: BriefDraft, tag: string): boolean {
   if (headlineOf(d, tag).trim() !== '') return true
   const copy = d.copy[tag]
-  return copy !== undefined && (COPY_TEXT_FIELDS.some((f) => copy[f].trim() !== '') || copy.badge.some((l) => l.trim() !== ''))
+  return (
+    copy !== undefined &&
+    (COPY_TEXT_FIELDS.some((f) => copy[f].trim() !== '') || copy.badge.some((l) => l.trim() !== ''))
+  )
 }
 
 /**
@@ -107,7 +139,11 @@ export function addLanguage(d: BriefDraft, tag: string): BriefDraft {
   const text = tag.trim()
   if (text === '' || formLocales(d).some((t) => sameTag(t, text))) return d
   const needsMarketLanguage = d.locale.trim() === '' || isEnglish(d.locale)
-  return { ...d, locale: needsMarketLanguage && !isEnglish(text) ? text : d.locale, copy: { ...d.copy, [text]: emptyCopy() } }
+  return {
+    ...d,
+    locale: needsMarketLanguage && !isEnglish(text) ? text : d.locale,
+    copy: { ...d.copy, [text]: emptyCopy() }
+  }
 }
 
 /**
@@ -116,7 +152,8 @@ export function addLanguage(d: BriefDraft, tag: string): BriefDraft {
  */
 export function removeLanguage(d: BriefDraft, tag: string): BriefDraft {
   if (isBaseLanguage(tag)) return d
-  const keep = <T>(m: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(m).filter(([k]) => !sameTag(k, tag)))
+  const keep = <T>(m: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(m).filter(([k]) => !sameTag(k, tag)))
   const rest: BriefDraft = { ...d, translations: keep(d.translations), copy: keep(d.copy) }
   if (!sameTag(d.locale, tag)) return rest
   return { ...rest, locale: formLocales({ ...rest, locale: '' }).find((t) => !isEnglish(t)) ?? BASE_LANGUAGE }
@@ -148,7 +185,9 @@ export function chooseMarket(d: BriefDraft, text: string, from: string = d.regio
   const alone = formLocales(left).length === 1
   const next = { ...left, region, ...(alone && proposal ? { locale: proposal } : {}) }
   // A market whose proposal stayed (it holds words) still proposes its own language beside it.
-  return !alone && previous !== undefined && proposal !== undefined && !isEnglish(proposal) ? addLanguage(next, proposal) : next
+  return !alone && previous !== undefined && proposal !== undefined && !isEnglish(proposal)
+    ? addLanguage(next, proposal)
+    : next
 }
 
 /** The language of the market the draft names, when it names a country the platform knows. */
@@ -159,7 +198,8 @@ export function marketLanguage(d: Pick<BriefDraft, 'region'>): string | undefine
 
 /** Whether two texts name the same market: the same country, or else the same text ignoring case and the space round it. */
 export function sameMarket(a: string, b: string): boolean {
-  const x = regionNamed(a), y = regionNamed(b)
+  const x = regionNamed(a),
+    y = regionNamed(b)
   return x && y ? x.code === y.code : a.trim().toLowerCase() === b.trim().toLowerCase()
 }
 
@@ -170,16 +210,25 @@ function proposedBy(d: BriefDraft, market: string): string | undefined {
 }
 
 /** Whether a language holds words under any key the tag matches, whatever the key's case. */
-const holdsWords = (d: BriefDraft, tag: string): boolean => [tag, ...Object.keys(d.translations), ...Object.keys(d.copy)].some((k) => sameTag(k, tag) && languageHasText(d, k))
+const holdsWords = (d: BriefDraft, tag: string): boolean =>
+  [tag, ...Object.keys(d.translations), ...Object.keys(d.copy)].some((k) => sameTag(k, tag) && languageHasText(d, k))
 
 /** How a search compares text: ignoring case and accents. */
-const plain = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const plain = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 
 /**
  * The items whose name contains every word of the search (case and accents aside). An item whose `extra` text is the search itself comes
  * first, then names that start with it. All of them for an empty search.
  */
-export function searchByName<T extends { name: string }>(items: readonly T[], query: string, extra: (item: T) => string = () => ''): T[] {
+export function searchByName<T extends { name: string }>(
+  items: readonly T[],
+  query: string,
+  extra: (item: T) => string = () => ''
+): T[] {
   const words = plain(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return [...items]
   const first = words[0]!
@@ -189,7 +238,10 @@ export function searchByName<T extends { name: string }>(items: readonly T[], qu
   })
   const whole = words.join(' ')
   const rank = (i: T) => (plain(extra(i)) === whole ? 0 : plain(i.name).startsWith(first) ? 1 : 2)
-  return hits.map((item, at) => ({ item, at })).sort((a, b) => rank(a.item) - rank(b.item) || a.at - b.at).map((x) => x.item)
+  return hits
+    .map((item, at) => ({ item, at }))
+    .sort((a, b) => rank(a.item) - rank(b.item) || a.at - b.at)
+    .map((x) => x.item)
 }
 
 /** The language a typed text names as a tag the list does not have ("fr-CA"), when it is a well-formed one, left to right and not in the campaign. */
@@ -197,7 +249,13 @@ export function typedLanguage(text: string, have: readonly string[]): string | u
   const t = text.trim()
   if (!LANGUAGE_TAG_PATTERN.test(t)) return undefined
   const tag = canonicalTag(t)
-  if (!tag || isRightToLeft(tag) || have.some((h) => sameTag(h, tag!)) || languageOptions().some((o) => sameTag(o.tag, tag!))) return undefined
+  if (
+    !tag ||
+    isRightToLeft(tag) ||
+    have.some((h) => sameTag(h, tag!)) ||
+    languageOptions().some((o) => sameTag(o.tag, tag!))
+  )
+    return undefined
   return tag
 }
 
@@ -224,7 +282,7 @@ function copyDraft(c: CampaignCopy | undefined): CopyDraft {
     legal: c?.legal ?? '',
     badge: [...(c?.badge ?? [])],
     legalRequired: c?.legalRequired ?? false,
-    ...(c?.machineTranslated?.length ? { machineTranslated: [...c.machineTranslated] } : {}),
+    ...(c?.machineTranslated?.length ? { machineTranslated: [...c.machineTranslated] } : {})
   }
 }
 
@@ -245,7 +303,7 @@ export function draftFromCampaign(c: Campaign): BriefDraft {
     templateId: c.templateId,
     formatIds: [...c.formatIds],
     designMode: c.designMode ?? 'standard',
-    designDirection: c.designDirection ?? '',
+    designDirection: c.designDirection ?? ''
   }
 }
 
@@ -266,7 +324,7 @@ export function emptyDraft(brandId: string, templateId: string, formatIds: strin
     media: {},
     templateId,
     formatIds,
-    designDirection: '',
+    designDirection: ''
   }
 }
 
@@ -285,8 +343,18 @@ const STARTING_NAME = new RegExp('^' + NEW_PRODUCT_NAME + '( \\d+)?$')
 
 /** A product added to the brief: a name and a sentence to replace, no picture. */
 export function newProduct(existing: readonly ProductDraft[], brandName: string | undefined): ProductDraft {
-  const name = numberedName(NEW_PRODUCT_NAME, existing.map((p) => p.name))
-  return productDraft({ id: '', name, description: brandName?.trim() ? 'A new product from ' + brandName.trim() + '.' : 'A new product.' }, false)
+  const name = numberedName(
+    NEW_PRODUCT_NAME,
+    existing.map((p) => p.name)
+  )
+  return productDraft(
+    {
+      id: '',
+      name,
+      description: brandName?.trim() ? 'A new product from ' + brandName.trim() + '.' : 'A new product.'
+    },
+    false
+  )
 }
 
 export interface StartInput {
@@ -317,12 +385,15 @@ export function startingBrandId(brandIds: readonly string[], recentFirst: readon
 
 /** The kit's first approved line that fits a headline, else a sentence of the brand's. */
 function firstHeadline(brand: BrandView | undefined): string {
-  const line = brand?.meta.approvedMessaging.map((l) => l.trim()).find((l) => l !== '' && l.length <= COPY_LIMITS.headline)
+  const line = brand?.meta.approvedMessaging
+    .map((l) => l.trim())
+    .find((l) => l !== '' && l.length <= COPY_LIMITS.headline)
   return line ?? 'Something new from ' + (brand?.brand.name ?? 'Your brand')
 }
 
 /** Products the brief can be created with: named, described, and at least two of them. */
-const completeProducts = (products: readonly Product[]): boolean => products.length >= 2 && products.every((p) => p.name.trim() !== '' && p.description.trim() !== '')
+const completeProducts = (products: readonly Product[]): boolean =>
+  products.length >= 2 && products.every((p) => p.name.trim() !== '' && p.description.trim() !== '')
 
 /**
  * A new campaign's first values: all valid, so it can be created as it stands. With an earlier campaign of the brand, its market,
@@ -333,16 +404,21 @@ export function startingDraft(i: StartInput): Start {
   const brand = i.brand?.brand.name ?? 'Your brand'
   const e = i.earlier
   const home = regionName(DEFAULT_REGION_CODE)
-  const fallbackProducts: Product[] = PRODUCT_ORDINALS.map((ordinal, n) => ({ id: '', name: brand + ' product ' + (n + 1), description: 'A ' + ordinal + ' product from ' + brand + '.' }))
+  const fallbackProducts: Product[] = PRODUCT_ORDINALS.map((ordinal, n) => ({
+    id: '',
+    name: brand + ' product ' + (n + 1),
+    description: 'A ' + ordinal + ' product from ' + brand + '.'
+  }))
   const own = e !== undefined && completeProducts(e.brief.products)
   const synced = syncProductIds((own ? e.brief.products : fallbackProducts).map((p) => productDraft(p, false)))
   // An earlier campaign's pictures follow its products to their new identifiers.
   const media: Record<string, ProductMedia> = {}
-  if (own) e.brief.products.forEach((p, n) => {
-    const m = e.media[p.id]
-    const id = synced[n]?.id
-    if (m && id) media[id] = structuredClone(m)
-  })
+  if (own)
+    e.brief.products.forEach((p, n) => {
+      const m = e.media[p.id]
+      const id = synced[n]?.id
+      if (m && id) media[id] = structuredClone(m)
+    })
   const formatIds = e ? e.formatIds.filter((f) => i.knownFormatIds.includes(f)) : []
   const hasMarket = e !== undefined && e.brief.market.region.trim() !== '' && e.brief.market.locale.trim() !== ''
   const draft: BriefDraft = {
@@ -360,14 +436,17 @@ export function startingDraft(i: StartInput): Start {
     media,
     templateId: e && i.templateIds.includes(e.templateId) ? e.templateId : i.templateId,
     formatIds: formatIds.length > 0 ? formatIds : [...i.formatIds],
-    designDirection: e?.designDirection ?? '',
+    designDirection: e?.designDirection ?? ''
   }
   return e ? { draft, from: e.name } : { draft }
 }
 
 const sameProducts = (a: BriefDraft, b: BriefDraft): boolean =>
-  a.products.length === b.products.length && a.products.every((p, n) => p.name === b.products[n]!.name && p.description === b.products[n]!.description) && JSON.stringify(a.media) === JSON.stringify(b.media)
-const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((x, n) => x === b[n])
+  a.products.length === b.products.length &&
+  a.products.every((p, n) => p.name === b.products[n]!.name && p.description === b.products[n]!.description) &&
+  JSON.stringify(a.media) === JSON.stringify(b.media)
+const sameList = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((x, n) => x === b[n])
 
 /**
  * The brief after its brand kit changed. `was` is what the old kit's starting values were and `now` what the new kit's are: every value
@@ -380,8 +459,15 @@ export function rebase(current: BriefDraft, was: BriefDraft, now: BriefDraft): B
     market: current.region === was.region && current.locale === was.locale,
     audience: current.audience === was.audience,
     products: sameProducts(current, was),
-    words: current.message === was.message && JSON.stringify(current.translations) === JSON.stringify(was.translations) && JSON.stringify(current.copy) === JSON.stringify(was.copy),
-    design: current.templateId === was.templateId && current.designMode === was.designMode && current.designDirection === was.designDirection && sameList(current.formatIds, was.formatIds),
+    words:
+      current.message === was.message &&
+      JSON.stringify(current.translations) === JSON.stringify(was.translations) &&
+      JSON.stringify(current.copy) === JSON.stringify(was.copy),
+    design:
+      current.templateId === was.templateId &&
+      current.designMode === was.designMode &&
+      current.designDirection === was.designDirection &&
+      sameList(current.formatIds, was.formatIds)
   }
   return {
     ...current,
@@ -390,7 +476,14 @@ export function rebase(current: BriefDraft, was: BriefDraft, now: BriefDraft): B
     ...(untouched.audience ? { audience: now.audience } : {}),
     ...(untouched.products ? { products: now.products, media: now.media } : { media: {} }),
     ...(untouched.words ? { message: now.message, translations: now.translations, copy: now.copy } : {}),
-    ...(untouched.design ? { templateId: now.templateId, formatIds: now.formatIds, designMode: now.designMode, designDirection: now.designDirection } : {}),
+    ...(untouched.design
+      ? {
+          templateId: now.templateId,
+          formatIds: now.formatIds,
+          designMode: now.designMode,
+          designDirection: now.designDirection
+        }
+      : {})
   }
 }
 
@@ -437,7 +530,8 @@ export const unsavedProducts = (d: BriefDraft): ProductDraft[] => d.products.fil
  * name is still being typed. Returns the same draft when there is nothing to fix.
  */
 export function lockForSave(d: BriefDraft): BriefDraft {
-  const locks = (p: ProductDraft): boolean => !p.idLocked && p.name.trim() !== '' && !(STARTING_NAME.test(p.name.trim()) && d.media[p.id] === undefined)
+  const locks = (p: ProductDraft): boolean =>
+    !p.idLocked && p.name.trim() !== '' && !(STARTING_NAME.test(p.name.trim()) && d.media[p.id] === undefined)
   if (!d.products.some(locks)) return d
   const synced = syncProductIds(d.products)
   return { ...d, products: synced.map((p) => (locks(p) ? { ...p, idLocked: true } : p)) }
@@ -461,7 +555,7 @@ function briefFields(d: BriefDraft): BriefFields {
     audience: d.audience,
     message: d.message,
     translations,
-    products: d.products.map((p) => ({ id: p.id, name: p.name, description: p.description })),
+    products: d.products.map((p) => ({ id: p.id, name: p.name, description: p.description }))
   }
 }
 
@@ -477,7 +571,7 @@ function copyFields(c: CopyDraft): CampaignCopy {
     badge: c.badge.map((l) => l.trim()).filter(Boolean),
     legalRequired: c.legalRequired,
     // The mark goes to the studio only while it holds; none is left out, and the studio reads that as none.
-    ...(c.machineTranslated?.length ? { machineTranslated: [...c.machineTranslated] } : {}),
+    ...(c.machineTranslated?.length ? { machineTranslated: [...c.machineTranslated] } : {})
   }
 }
 
@@ -516,7 +610,7 @@ export function toCreateRequest(d: BriefDraft): CreateCampaignRequest {
     copy: copyMap(d),
     media: mediaFields(d),
     designMode: d.designMode ?? 'standard',
-    designDirection: orUndefined(d.designDirection.trim()),
+    designDirection: orUndefined(d.designDirection.trim())
   }
 }
 
@@ -533,7 +627,7 @@ export function toCampaign(base: Campaign, d: BriefDraft): Campaign {
     media: mediaFields(d),
     designMode: d.designMode ?? base.designMode ?? 'standard',
     // A blank line is no direction: the studio drops it (the field is left out, as a null is).
-    designDirection: orUndefined(d.designDirection.trim()),
+    designDirection: orUndefined(d.designDirection.trim())
   }
 }
 
@@ -554,7 +648,10 @@ export function findProhibited(text: string, words: readonly string[]): string[]
 }
 
 /** Prohibited words for a locale: the brand's general list plus the list kept for exactly that locale, as the server's legal check reads them. */
-export function wordsForLocale(brand: { prohibitedWords: string[]; prohibitedWordsByLocale: Record<string, string[]> }, locale: string): string[] {
+export function wordsForLocale(
+  brand: { prohibitedWords: string[]; prohibitedWordsByLocale: Record<string, string[]> },
+  locale: string
+): string[] {
   const own = brand.prohibitedWordsByLocale[locale] ?? []
   return [...brand.prohibitedWords, ...own]
 }
@@ -570,12 +667,16 @@ export function copyTexts(d: BriefDraft, locale: string): string[] {
 }
 
 /** The prohibited words the copy uses in any of its languages, each once, in the order they are found. Nothing is flagged without a brand kit to read them from. */
-export function avoidedWords(d: BriefDraft, brand: { prohibitedWords: string[]; prohibitedWordsByLocale: Record<string, string[]> } | undefined): string[] {
+export function avoidedWords(
+  d: BriefDraft,
+  brand: { prohibitedWords: string[]; prohibitedWordsByLocale: Record<string, string[]> } | undefined
+): string[] {
   if (!brand) return []
   const found: string[] = []
   for (const locale of formLocales(d)) {
     const words = wordsForLocale(brand, locale)
-    for (const text of copyTexts(d, locale)) for (const hit of findProhibited(text, words)) if (!found.includes(hit)) found.push(hit)
+    for (const text of copyTexts(d, locale))
+      for (const hit of findProhibited(text, words)) if (!found.includes(hit)) found.push(hit)
   }
   return found
 }
@@ -606,7 +707,7 @@ export function partStates(d: BriefDraft, templateChosen: boolean): PartState[] 
     brand: d.brandId !== '',
     products: productsOk,
     copy: d.message.trim() !== '',
-    template: templateChosen,
+    template: templateChosen
   }
   return PART_ORDER.map((key) => ({ key, done: done[key] }))
 }

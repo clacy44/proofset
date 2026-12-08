@@ -52,7 +52,9 @@
   animation: none;
 }
 .toast-error {
-  box-shadow: 0 0 0 2px var(--block-tint), var(--lift-2);
+  box-shadow:
+    0 0 0 2px var(--block-tint),
+    var(--lift-2);
 }
 .toast .i {
   color: var(--paper);

@@ -43,7 +43,19 @@ export interface ConfirmSheetPanelProps {
 }
 
 /** The box of a ConfirmSheet without the modal behaviour: used by ConfirmSheet and by the style guide. */
-export function ConfirmSheetPanel({ title, children, consequences, safe, danger, primary, error, busy, titleId, inline, className }: ConfirmSheetPanelProps) {
+export function ConfirmSheetPanel({
+  title,
+  children,
+  consequences,
+  safe,
+  danger,
+  primary,
+  error,
+  busy,
+  titleId,
+  inline,
+  className
+}: ConfirmSheetPanelProps) {
   const box = useRef<HTMLDivElement>(null)
   useKeepFocus(box, !!busy)
   return (
@@ -74,12 +86,22 @@ export function ConfirmSheetPanel({ title, children, consequences, safe, danger,
           {safe.label}
         </Button>
         {danger ? (
-          <Button variant="danger" onClick={danger.onClick} loading={danger.busy} disabled={(busy && !danger.busy) || danger.disabled}>
+          <Button
+            variant="danger"
+            onClick={danger.onClick}
+            loading={danger.busy}
+            disabled={(busy && !danger.busy) || danger.disabled}
+          >
             {danger.label}
           </Button>
         ) : null}
         {primary ? (
-          <Button variant="primary" onClick={primary.onClick} loading={primary.busy} disabled={(busy && !primary.busy) || primary.disabled}>
+          <Button
+            variant="primary"
+            onClick={primary.onClick}
+            loading={primary.busy}
+            disabled={(busy && !primary.busy) || primary.disabled}
+          >
             {primary.label}
           </Button>
         ) : null}

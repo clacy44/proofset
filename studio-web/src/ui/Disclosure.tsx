@@ -31,7 +31,19 @@ export interface DisclosureProps {
  * turns to point up when open, and a body (a region named by the header) whose height eases open unless the person has
  * asked for reduced motion. In a GroupedList use the row variant.
  */
-export function Disclosure({ title, secondary, icon, leading, trailing, variant = 'row', open: openProp, onOpenChange, defaultOpen = false, children, className }: DisclosureProps) {
+export function Disclosure({
+  title,
+  secondary,
+  icon,
+  leading,
+  trailing,
+  variant = 'row',
+  open: openProp,
+  onOpenChange,
+  defaultOpen = false,
+  children,
+  className
+}: DisclosureProps) {
   const [inner, setInner] = useState(defaultOpen)
   const open = openProp ?? inner
   const bodyId = useId()
@@ -39,10 +51,23 @@ export function Disclosure({ title, secondary, icon, leading, trailing, variant 
     if (openProp === undefined) setInner(!open)
     onOpenChange?.(!open)
   }
-  const lead = leading ?? (icon ? <span className="lrow-icon"><Icon name={icon} /></span> : null)
+  const lead =
+    leading ??
+    (icon ? (
+      <span className="lrow-icon">
+        <Icon name={icon} />
+      </span>
+    ) : null)
   const box = (
     <div className={cx('disc', 'disc-v-' + variant, open && 'is-open', className)}>
-      <button type="button" id={bodyId + '-h'} className={cx(variant === 'row' ? 'lrow lrow-i disc-head' : 'disc-plain')} aria-expanded={open} aria-controls={bodyId} onClick={toggle}>
+      <button
+        type="button"
+        id={bodyId + '-h'}
+        className={cx(variant === 'row' ? 'lrow lrow-i disc-head' : 'disc-plain')}
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={toggle}
+      >
         {variant === 'row' ? (
           <>
             {lead ? <span className="lrow-lead">{lead}</span> : null}
@@ -63,7 +88,14 @@ export function Disclosure({ title, secondary, icon, leading, trailing, variant 
           </>
         )}
       </button>
-      <div className="disc-fold" id={bodyId} role="region" aria-labelledby={bodyId + '-h'} aria-hidden={!open} inert={!open}>
+      <div
+        className="disc-fold"
+        id={bodyId}
+        role="region"
+        aria-labelledby={bodyId + '-h'}
+        aria-hidden={!open}
+        inert={!open}
+      >
         <div className="disc-clip">
           <div className="disc-body">
             <ListScope inList={false}>{children}</ListScope>

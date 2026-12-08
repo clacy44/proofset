@@ -7,7 +7,12 @@ import type { BrandView, CampaignView, JobSummary } from '../../api/types'
 import { errorText } from '../../shared/errors'
 import { dayAndTime, plural } from '../../shared/text'
 import { useCampaignFrame } from '../../app/CampaignFrame'
-import { CREATIVE_STATE_ORDER, CREATIVE_STATES, creativeStateOfCell, type CreativeStateKey } from '../../shared/creativeState'
+import {
+  CREATIVE_STATE_ORDER,
+  CREATIVE_STATES,
+  creativeStateOfCell,
+  type CreativeStateKey
+} from '../../shared/creativeState'
 import { buttonClass, Panel, Spinner, StatusBadge } from '../../ui'
 import { useLoad } from '../../shared/useLoad'
 import { jobBadge, jobLabel } from './jobLabels'
@@ -50,126 +55,163 @@ export function CampaignFile({ view, brand }: CampaignFileProps) {
     <div className="cf">
       <Panel title="Brand kit">
         <div className="cf-stack">
-        {brand ? (
-          <>
-            <p className="cf-brand">
-              <span className="bf-sw" aria-hidden="true">
-                {[brand.tokens.surface, brand.tokens.primary, brand.tokens.accent].filter(Boolean).map((col, i) => (
-                  <i key={i} style={{ background: col }} />
-                ))}
-              </span>
-              <b>{brand.brand.name}</b>
-            </p>
-            <p>{brand.meta.voice || 'No voice is described in the brand kit.'}</p>
-            <p>
-              <Link className="linkbtn" to={'/brands/' + encodeURIComponent(brand.id)}>
-                Open the brand kit
-              </Link>
-            </p>
-          </>
-        ) : (
-          <p className="dim">The brand kit is not available.</p>
-        )}
-      </div>
+          {brand ? (
+            <>
+              <p className="cf-brand">
+                <span className="bf-sw" aria-hidden="true">
+                  {[brand.tokens.surface, brand.tokens.primary, brand.tokens.accent].filter(Boolean).map((col, i) => (
+                    <i key={i} style={{ background: col }} />
+                  ))}
+                </span>
+                <b>{brand.brand.name}</b>
+              </p>
+              <p>{brand.meta.voice || 'No voice is described in the brand kit.'}</p>
+              <p>
+                <Link className="linkbtn" to={'/brands/' + encodeURIComponent(brand.id)}>
+                  Open the brand kit
+                </Link>
+              </p>
+            </>
+          ) : (
+            <p className="dim">The brand kit is not available.</p>
+          )}
+        </div>
       </Panel>
 
       <Panel title="Review">
         <div className="cf-stack">
-        {n.documents === 0 ? (
-          <p>Nothing to review yet</p>
-        ) : (
-          <dl className="cf-facts">
-            <div><dt>Creatives</dt><dd>{n.documents} of {n.expected}</dd></div>
-            {tally ? (
-              CREATIVE_STATE_ORDER.filter((k) => tally[k] > 0).map((k) => (
-                <div key={k}><dt>{CREATIVE_STATES[k].label}</dt><dd>{tally[k]}</dd></div>
-              ))
-            ) : (
-              <>
-                <div><dt>{CREATIVE_STATES.approved.label}</dt><dd>{n.approved}</dd></div>
-                {n.documents - n.reviewed > 0 ? <div><dt>{CREATIVE_STATES.needsReview.label}</dt><dd>{n.documents - n.reviewed}</dd></div> : null}
-              </>
-            )}
-          </dl>
-        )}
-        {n.documents > 0 ? (
-          <p>
-            <Link className="linkbtn" to={reviewPath(id)}>
-              Open the review
-            </Link>
-          </p>
-        ) : null}
-      </div>
+          {n.documents === 0 ? (
+            <p>Nothing to review yet</p>
+          ) : (
+            <dl className="cf-facts">
+              <div>
+                <dt>Creatives</dt>
+                <dd>
+                  {n.documents} of {n.expected}
+                </dd>
+              </div>
+              {tally ? (
+                CREATIVE_STATE_ORDER.filter((k) => tally[k] > 0).map((k) => (
+                  <div key={k}>
+                    <dt>{CREATIVE_STATES[k].label}</dt>
+                    <dd>{tally[k]}</dd>
+                  </div>
+                ))
+              ) : (
+                <>
+                  <div>
+                    <dt>{CREATIVE_STATES.approved.label}</dt>
+                    <dd>{n.approved}</dd>
+                  </div>
+                  {n.documents - n.reviewed > 0 ? (
+                    <div>
+                      <dt>{CREATIVE_STATES.needsReview.label}</dt>
+                      <dd>{n.documents - n.reviewed}</dd>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </dl>
+          )}
+          {n.documents > 0 ? (
+            <p>
+              <Link className="linkbtn" to={reviewPath(id)}>
+                Open the review
+              </Link>
+            </p>
+          ) : null}
+        </div>
       </Panel>
 
       <Panel title="History" className="cf-wide">
         <div className="cf-stack">
-        {jobs.loading && !jobs.data ? (
-          <Spinner size={16} label="Loading" />
-        ) : jobs.error ? (
-          <p className="hint hint-error">{errorText(jobs.error)}</p>
-        ) : history.length === 0 ? (
-          <p>Nothing generated yet</p>
-        ) : (
-          <ul className="cf-list">
-            {history.map((j: JobSummary) => (
-              <li key={j.id} data-job={j.id} data-status={j.status}>
-                <b>{jobLabel(j, productName)}</b>
-                <small>{dayAndTime(j.finishedAt ?? j.createdAt)}</small>
-                <StatusBadge className="cf-st" status={jobBadge(j.status)} label={jobStatusLabel(j.status)} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <p>
-          <Link className="linkbtn" to={picturesPath(id)}>
-            Open product pictures
-          </Link>
-        </p>
-      </div>
+          {jobs.loading && !jobs.data ? (
+            <Spinner size={16} label="Loading" />
+          ) : jobs.error ? (
+            <p className="hint hint-error">{errorText(jobs.error)}</p>
+          ) : history.length === 0 ? (
+            <p>Nothing generated yet</p>
+          ) : (
+            <ul className="cf-list">
+              {history.map((j: JobSummary) => (
+                <li key={j.id} data-job={j.id} data-status={j.status}>
+                  <b>{jobLabel(j, productName)}</b>
+                  <small>{dayAndTime(j.finishedAt ?? j.createdAt)}</small>
+                  <StatusBadge className="cf-st" status={jobBadge(j.status)} label={jobStatusLabel(j.status)} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            <Link className="linkbtn" to={picturesPath(id)}>
+              Open product pictures
+            </Link>
+          </p>
+        </div>
       </Panel>
 
       <Panel title="Deliverables" className="cf-wide">
         <div className="cf-stack">
-        {exports.loading && !exports.data ? (
-          <Spinner size={16} label="Loading" />
-        ) : exports.error ? (
-          <p className="hint hint-error">{errorText(exports.error)}</p>
-        ) : (exports.data ?? []).length === 0 ? (
-          <p>No exports yet</p>
-        ) : (
-          <ul className="cf-list">
-            {(exports.data ?? []).map((e) => (
-              <li key={e.id}>
-                <b>{plural(e.items.length, 'creative')} as {e.format === 'png' ? 'PNG' : 'JPEG'}</b>
-                <small>{dayAndTime(e.createdAt)}</small>
-                <a className={buttonClass({ variant: 'secondary', size: 'sm' })} href={urls.exportZip(id, e.id)} download>
-                  Download ZIP
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+          {exports.loading && !exports.data ? (
+            <Spinner size={16} label="Loading" />
+          ) : exports.error ? (
+            <p className="hint hint-error">{errorText(exports.error)}</p>
+          ) : (exports.data ?? []).length === 0 ? (
+            <p>No exports yet</p>
+          ) : (
+            <ul className="cf-list">
+              {(exports.data ?? []).map((e) => (
+                <li key={e.id}>
+                  <b>
+                    {plural(e.items.length, 'creative')} as {e.format === 'png' ? 'PNG' : 'JPEG'}
+                  </b>
+                  <small>{dayAndTime(e.createdAt)}</small>
+                  <a
+                    className={buttonClass({ variant: 'secondary', size: 'sm' })}
+                    href={urls.exportZip(id, e.id)}
+                    download
+                  >
+                    Download ZIP
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </Panel>
 
       <details className="cf-wide cf-tech">
         <summary>Technical details</summary>
         <div className="row-gap">
           {hasProblems ? (
-            <button type="button" className={buttonClass({ variant: 'secondary', size: 'sm' })} disabled title="The brief has problems. Fix them before taking the file out.">
+            <button
+              type="button"
+              className={buttonClass({ variant: 'secondary', size: 'sm' })}
+              disabled
+              title="The brief has problems. Fix them before taking the file out."
+            >
               Download the brief file
             </button>
           ) : (
-            <a className={buttonClass({ variant: 'secondary', size: 'sm' })} href={urls.briefJson(id)} download={id + '-brief.json'}>
+            <a
+              className={buttonClass({ variant: 'secondary', size: 'sm' })}
+              href={urls.briefJson(id)}
+              download={id + '-brief.json'}
+            >
               Download the brief file
             </a>
           )}
-          <a className={buttonClass({ variant: 'secondary', size: 'sm' })} href={urls.campaignJson(id)} download={id + '-campaign.json'}>
+          <a
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
+            href={urls.campaignJson(id)}
+            download={id + '-campaign.json'}
+          >
             Download the campaign file
           </a>
         </div>
-        {hasProblems ? <p className="hint hint-error">The brief file is not available: {view.briefProblems[0]}</p> : null}
+        {hasProblems ? (
+          <p className="hint hint-error">The brief file is not available: {view.briefProblems[0]}</p>
+        ) : null}
       </details>
     </div>
   )

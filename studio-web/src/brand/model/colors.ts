@@ -17,7 +17,7 @@ export const COLOR_ROLES: readonly RoleInfo[] = [
   { role: 'ink', label: 'Text' },
   { role: 'accent', label: 'Button' },
   { role: 'onAccent', label: 'Button text' },
-  { role: 'text', label: 'Text on brand' },
+  { role: 'text', label: 'Text on brand' }
 ]
 
 /** The label of a role, for the pairs listed under the colors. */
@@ -29,13 +29,20 @@ export const LOGO_VARIANTS: readonly { variant: LogoVariant; label: string; help
   { variant: 'secondary', label: 'Secondary logo' },
   { variant: 'mark', label: 'Logo mark' },
   { variant: 'light', label: 'Light logo', help: 'On dark' },
-  { variant: 'dark', label: 'Dark logo', help: 'On light' },
+  { variant: 'dark', label: 'Dark logo', help: 'On light' }
 ]
 
 /** "#abc" or "ABCDEF" to "#ABCDEF"; the text unchanged when it is no color. */
 export function normalizeHex(s: string): string {
   const t = s.trim().replace(/^#?/, '')
-  if (/^[0-9a-f]{3}$/i.test(t)) return ('#' + t.split('').map((c) => c + c).join('')).toUpperCase()
+  if (/^[0-9a-f]{3}$/i.test(t))
+    return (
+      '#' +
+      t
+        .split('')
+        .map((c) => c + c)
+        .join('')
+    ).toUpperCase()
   if (/^[0-9a-f]{6}$/i.test(t)) return ('#' + t).toUpperCase()
   return s.trim()
 }
@@ -48,7 +55,12 @@ export function grade(ratio: number): Grade {
   return ratio >= 4.5 ? 'good' : ratio >= 3 ? 'large' : 'low'
 }
 
-export const GRADE_WORDS: Record<Grade, string> = { good: 'Reads well', large: 'Large text only', low: 'Hard to read', unknown: 'Not a color' }
+export const GRADE_WORDS: Record<Grade, string> = {
+  good: 'Reads well',
+  large: 'Large text only',
+  low: 'Hard to read',
+  unknown: 'Not a color'
+}
 
 export interface ContrastRow {
   id: string
@@ -67,7 +79,16 @@ export interface ContrastRow {
 export function withDerivedColors(brand: BrandInput, tokens: Record<string, string>): BrandInput {
   if (brand.colors) return brand
   const pick = (k: string) => tokens[k] ?? ''
-  return { ...brand, colors: { primary: pick('primary'), secondary: pick('secondary'), surface: pick('surface'), ink: pick('ink'), onAccent: pick('onAccent') } }
+  return {
+    ...brand,
+    colors: {
+      primary: pick('primary'),
+      secondary: pick('secondary'),
+      surface: pick('surface'),
+      ink: pick('ink'),
+      onAccent: pick('onAccent')
+    }
+  }
 }
 
 /** The color of a role, from the brand as the form holds it. */
@@ -96,7 +117,7 @@ export function contrastRows(brand: BrandInput): ContrastRow[] {
     ['ink', 'ink', 'surface'],
     ['text', 'text', 'primary'],
     ['onAccent', 'onAccent', 'accent'],
-    ['primary', 'primary', 'surface'],
+    ['primary', 'primary', 'surface']
   ]
   return pairs.map(([id, fg, bg]) => {
     // "Text on brand" already says what it is set on

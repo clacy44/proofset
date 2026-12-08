@@ -20,7 +20,11 @@ export function clampZoom(zoom: number): number {
 }
 
 /** The viewport that shows the whole artboard, centred, with some air round it. */
-export function fitViewport(stage: { width: number; height: number }, art: { width: number; height: number }, pad = FIT_PADDING): Viewport {
+export function fitViewport(
+  stage: { width: number; height: number },
+  art: { width: number; height: number },
+  pad = FIT_PADDING
+): Viewport {
   const availW = Math.max(1, stage.width - pad * 2)
   const availH = Math.max(1, stage.height - pad * 2)
   const zoom = clampZoom(Math.min(availW / art.width, availH / art.height))
@@ -28,7 +32,11 @@ export function fitViewport(stage: { width: number; height: number }, art: { wid
 }
 
 /** A given zoom with the artboard centred. */
-export function centeredViewport(stage: { width: number; height: number }, art: { width: number; height: number }, zoom: number): Viewport {
+export function centeredViewport(
+  stage: { width: number; height: number },
+  art: { width: number; height: number },
+  zoom: number
+): Viewport {
   const z = clampZoom(zoom)
   return { zoom: z, panX: (stage.width - art.width * z) / 2, panY: (stage.height - art.height * z) / 2 }
 }
@@ -49,13 +57,22 @@ export function screenToDoc(vp: Viewport, p: Vec): Vec {
  * A viewport that shows a box of the document: the one given when the box already lies inside the stage with some air
  * round it, else the same zoom panned to put the box in the middle.
  */
-export function revealViewport(vp: Viewport, stage: { width: number; height: number }, box: { x: number; y: number; width: number; height: number }, margin = FIT_PADDING): Viewport {
+export function revealViewport(
+  vp: Viewport,
+  stage: { width: number; height: number },
+  box: { x: number; y: number; width: number; height: number },
+  margin = FIT_PADDING
+): Viewport {
   const left = vp.panX + box.x * vp.zoom
   const top = vp.panY + box.y * vp.zoom
   const right = left + box.width * vp.zoom
   const bottom = top + box.height * vp.zoom
   if (left >= margin && top >= margin && right <= stage.width - margin && bottom <= stage.height - margin) return vp
-  return { zoom: vp.zoom, panX: stage.width / 2 - (box.x + box.width / 2) * vp.zoom, panY: stage.height / 2 - (box.y + box.height / 2) * vp.zoom }
+  return {
+    zoom: vp.zoom,
+    panX: stage.width / 2 - (box.x + box.width / 2) * vp.zoom,
+    panY: stage.height / 2 - (box.y + box.height / 2) * vp.zoom
+  }
 }
 
 /** The zoom factor of one wheel notch: a smooth exponential, whatever the device reports. */
@@ -85,7 +102,12 @@ export function spriteScale(zoom: number, dpr: number): RenderScale {
 }
 
 /** The sprite scale to ask for, lowered until the sprite stays within the server's 16 megapixel limit. */
-export function affordableScale(scale: RenderScale, width: number, height: number, maxPixels = 16_000_000): RenderScale {
+export function affordableScale(
+  scale: RenderScale,
+  width: number,
+  height: number,
+  maxPixels = 16_000_000
+): RenderScale {
   let s = scale
   while (s > 0.25 && width * height * s * s > maxPixels) s = (SCALES[SCALES.indexOf(s) - 1] ?? 0.25) as RenderScale
   return s

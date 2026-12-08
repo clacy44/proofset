@@ -34,6 +34,6 @@ export function useCatalog(): Catalog {
       templates.reload()
       formats.reload()
     },
-    addFormat,
+    addFormat
   }
 }

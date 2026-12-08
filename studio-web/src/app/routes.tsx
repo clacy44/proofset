@@ -46,16 +46,79 @@ export const routes: RouteObject[] = [
   { path: '/campaigns', element: <CampaignsPage /> },
   { path: '/campaigns/new', element: <NewCampaignPage /> },
   { path: '/campaigns/:campaignId', element: <CampaignPage /> },
-  { path: '/campaigns/:campaignId/assets', element: <Loading><AssetsRoute /></Loading> },
-  { path: '/campaigns/:campaignId/editor/:productId/:formatId/:locale', element: <Loading><EditorRoute /></Loading> },
+  {
+    path: '/campaigns/:campaignId/assets',
+    element: (
+      <Loading>
+        <AssetsRoute />
+      </Loading>
+    )
+  },
+  {
+    path: '/campaigns/:campaignId/editor/:productId/:formatId/:locale',
+    element: (
+      <Loading>
+        <EditorRoute />
+      </Loading>
+    )
+  },
   // The address the creatives page had before the campaign page took over its work: an old link opens the campaign page.
   { path: '/campaigns/:campaignId/matrix', loader: ({ params }) => redirect(campaignPath(params.campaignId ?? '')) },
-  { path: '/campaigns/:campaignId/export', element: <Loading><ExportRoute /></Loading> },
-  { path: '/campaigns/:campaignId/generate', element: <Loading><GenerationRoute /></Loading> },
-  { path: '/campaigns/:campaignId/review', element: <Loading><ReviewRoute /></Loading> },
-  { path: '/assets', element: <Loading><AssetsRoute /></Loading> },
-  { path: '/brands', element: <Loading><BrandPage /></Loading> },
-  { path: '/brands/:brandId', element: <Loading><BrandPage /></Loading> },
-  { path: '/dev/ui', element: <Loading><DevUi /></Loading> },
-  { path: '*', element: <Missing /> },
+  {
+    path: '/campaigns/:campaignId/export',
+    element: (
+      <Loading>
+        <ExportRoute />
+      </Loading>
+    )
+  },
+  {
+    path: '/campaigns/:campaignId/generate',
+    element: (
+      <Loading>
+        <GenerationRoute />
+      </Loading>
+    )
+  },
+  {
+    path: '/campaigns/:campaignId/review',
+    element: (
+      <Loading>
+        <ReviewRoute />
+      </Loading>
+    )
+  },
+  {
+    path: '/assets',
+    element: (
+      <Loading>
+        <AssetsRoute />
+      </Loading>
+    )
+  },
+  {
+    path: '/brands',
+    element: (
+      <Loading>
+        <BrandPage />
+      </Loading>
+    )
+  },
+  {
+    path: '/brands/:brandId',
+    element: (
+      <Loading>
+        <BrandPage />
+      </Loading>
+    )
+  },
+  {
+    path: '/dev/ui',
+    element: (
+      <Loading>
+        <DevUi />
+      </Loading>
+    )
+  },
+  { path: '*', element: <Missing /> }
 ]

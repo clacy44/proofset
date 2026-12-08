@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { isHex } from '../../shared/color'
 import { clientProblems } from './problems'
-import { firstTemplateId, freeKitId, kitIdFor, kitNameProblem, logoFileProblem, logoLeftMessage, newKitNeeds, newKitRequest, NEW_KIT_IMAGE_STYLE } from './newKit'
+import {
+  firstTemplateId,
+  freeKitId,
+  kitIdFor,
+  kitNameProblem,
+  logoFileProblem,
+  logoLeftMessage,
+  newKitNeeds,
+  newKitRequest,
+  NEW_KIT_IMAGE_STYLE
+} from './newKit'
 import { contrastRows } from './colors'
 
 describe('a new brand kit', () => {
-  it('makes the id from the name by the studio\'s own rule for ids', () => {
+  it("makes the id from the name by the studio's own rule for ids", () => {
     expect(kitIdFor('Acme Foods', new Set())).toBe('acme-foods')
     expect(kitIdFor('  Café   Nord!! ', new Set())).toBe('cafe-nord')
     expect(kitIdFor('Larkwell', new Set(['migasol']))).toBe('larkwell')
@@ -61,20 +71,31 @@ describe('a new brand kit', () => {
     expect(logoFileProblem({ name: 'notes.txt', type: '' })).toBe('Choose a PNG or JPEG picture.')
   })
 
-  it('takes the first template of the catalogue, and the studio\'s own default when it lists none', () => {
+  it("takes the first template of the catalogue, and the studio's own default when it lists none", () => {
     expect(firstTemplateId([{ id: 'orbit' }, { id: 'arch' }])).toBe('orbit')
     expect(firstTemplateId([])).toBe('diagonal')
   })
 
   it('makes a request with the typed name exactly, the logo as the primary one, and defaults that name nothing of another brand', () => {
-    const r = newKitRequest({ id: 'acme-foods', name: '  Acme Foods ', logoAssetId: 'ast_abc123def456', template: 'diagonal' })
+    const r = newKitRequest({
+      id: 'acme-foods',
+      name: '  Acme Foods ',
+      logoAssetId: 'ast_abc123def456',
+      template: 'diagonal'
+    })
     expect(r.id).toBe('acme-foods')
     expect(r.brand.name).toBe('Acme Foods')
     expect(r.meta.name).toBe('Acme Foods')
     expect(r.meta.logoAssets).toEqual({ primary: 'ast_abc123def456' })
     expect(r.brand.template).toBe('diagonal')
     expect(r.brand.imageStyle).toBe(NEW_KIT_IMAGE_STYLE)
-    expect(r.brand.colors).toEqual({ primary: '#191613', secondary: '#5B554C', surface: '#F3EEE4', ink: '#191613', onAccent: '#F3EEE4' })
+    expect(r.brand.colors).toEqual({
+      primary: '#191613',
+      secondary: '#5B554C',
+      surface: '#F3EEE4',
+      ink: '#191613',
+      onAccent: '#F3EEE4'
+    })
     expect(r.brand.accentColor).toBe('#191613')
     expect(r.brand.textColor).toBe('#F3EEE4')
     expect(r.brand.adCopy).toEqual({})
@@ -94,6 +115,8 @@ describe('a new brand kit', () => {
   })
 
   it('says the uploaded logo could not be removed, with no name: the kit it belongs to was never made, so there is nowhere to look for it', () => {
-    expect(logoLeftMessage('The brand kit is not valid.')).toBe('The brand kit is not valid. The uploaded logo could not be removed.')
+    expect(logoLeftMessage('The brand kit is not valid.')).toBe(
+      'The brand kit is not valid. The uploaded logo could not be removed.'
+    )
   })
 })

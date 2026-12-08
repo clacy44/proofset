@@ -1,13 +1,30 @@
 import { describe, expect, it } from 'vitest'
 import type { ExportItem } from '../api/types'
-import { choices, creativeName, creativeParts, defaultSelection, earlierExports, exportActionTitle, exportTree, exportedTitle, exportIdOf, exportRequest, exportTitle, finishedExportTitle, itemState, requestTitle, totalBytes, unreviewedCount } from './exportModel'
+import {
+  choices,
+  creativeName,
+  creativeParts,
+  defaultSelection,
+  earlierExports,
+  exportActionTitle,
+  exportTree,
+  exportedTitle,
+  exportIdOf,
+  exportRequest,
+  exportTitle,
+  finishedExportTitle,
+  itemState,
+  requestTitle,
+  totalBytes,
+  unreviewedCount
+} from './exportModel'
 
 describe('choices', () => {
   it('offers the approved creatives and every creative, and nothing chosen elsewhere', () => {
     expect(choices({ documents: 60, approved: 0 }).map((c) => c.selection)).toEqual(['approved', 'all'])
     expect(choices({ documents: 60, approved: 12 })).toEqual([
       { selection: 'approved', count: 12 },
-      { selection: 'all', count: 60 },
+      { selection: 'all', count: 60 }
     ])
   })
 
@@ -52,7 +69,9 @@ describe('words', () => {
     const products = new Map([['pancake', 'Classic Pancake Mix']])
     const formats = new Map([['story', 'Vertical story']])
     const language = (l: string) => (l === 'es-MX' ? 'Spanish (Mexico)' : l)
-    expect(creativeName('pancake/story/es-MX', products, formats, language)).toBe('Classic Pancake Mix, Vertical story, Spanish (Mexico)')
+    expect(creativeName('pancake/story/es-MX', products, formats, language)).toBe(
+      'Classic Pancake Mix, Vertical story, Spanish (Mexico)'
+    )
     expect(creativeName('other/story/en', products, formats, language)).toBe('other, Vertical story, en')
     expect(creativeName('pancake/story', products, formats, language)).toBe('Classic Pancake Mix, Vertical story')
   })
@@ -61,15 +80,24 @@ describe('words', () => {
     const products = new Map([['pancake', 'Classic Pancake Mix']])
     const formats = new Map([['story', 'Vertical story']])
     const language = (l: string) => (l === 'es-MX' ? 'Spanish (Mexico)' : l)
-    expect(creativeParts('pancake/story/es-MX', products, formats, language)).toEqual({ product: 'Classic Pancake Mix', detail: 'Vertical story \u00b7 Spanish (Mexico)' })
-    expect(creativeParts('other/story/en', products, formats, language)).toEqual({ product: 'other', detail: 'Vertical story \u00b7 en' })
-    expect(creativeParts('pancake/story', products, formats, language)).toEqual({ product: 'Classic Pancake Mix', detail: 'Vertical story' })
+    expect(creativeParts('pancake/story/es-MX', products, formats, language)).toEqual({
+      product: 'Classic Pancake Mix',
+      detail: 'Vertical story \u00b7 Spanish (Mexico)'
+    })
+    expect(creativeParts('other/story/en', products, formats, language)).toEqual({
+      product: 'other',
+      detail: 'Vertical story \u00b7 en'
+    })
+    expect(creativeParts('pancake/story', products, formats, language)).toEqual({
+      product: 'Classic Pancake Mix',
+      detail: 'Vertical story'
+    })
   })
 
   it('adds up sizes and counts the creatives that were not approved', () => {
     const items = [
       { key: 'a', file: 'a.png', revision: 1, worst: 'pass' as const, approved: true, bytes: 100 },
-      { key: 'b', file: 'b.png', revision: 1, worst: 'notChecked' as const, approved: false, bytes: 250 },
+      { key: 'b', file: 'b.png', revision: 1, worst: 'notChecked' as const, approved: false, bytes: 250 }
     ]
     expect(totalBytes(items)).toBe(350)
     expect(unreviewedCount({ items })).toBe(1)
@@ -109,7 +137,9 @@ describe('exportActionTitle', () => {
 describe('finishedExportTitle', () => {
   const item = (file: string) => ({ file }) as unknown as ExportItem
   it('reads what is in the ZIP once the record is known', () => {
-    expect(finishedExportTitle('Exporting 31 creatives as PNG', { items: [item('a.png'), item('b.png')], format: 'png' })).toBe('Exported 2 creatives as PNG')
+    expect(
+      finishedExportTitle('Exporting 31 creatives as PNG', { items: [item('a.png'), item('b.png')], format: 'png' })
+    ).toBe('Exported 2 creatives as PNG')
   })
   it('reads the running title until then', () => {
     expect(finishedExportTitle('Exporting 31 creatives as PNG', undefined)).toBe('Exported 31 creatives as PNG')
@@ -142,12 +172,20 @@ describe('earlierExports', () => {
 describe('exportTree', () => {
   const item = (file: string) => ({ key: 'k', file, revision: 1, worst: 'pass' as const, approved: true, bytes: 1 })
   it('groups files by product and then by ratio folder, in the order they come', () => {
-    const tree = exportTree([item('mix/1x1/a.png'), item('mix/9x16/b.png'), item('syrup/1x1/c.png'), item('mix/1x1/d.png')])
+    const tree = exportTree([
+      item('mix/1x1/a.png'),
+      item('mix/9x16/b.png'),
+      item('syrup/1x1/c.png'),
+      item('mix/1x1/d.png')
+    ])
     expect(tree.loose).toEqual([])
-    expect(tree.products.map((p) => [p.product, p.count])).toEqual([['mix', 3], ['syrup', 1]])
+    expect(tree.products.map((p) => [p.product, p.count])).toEqual([
+      ['mix', 3],
+      ['syrup', 1]
+    ])
     expect(tree.products[0]?.ratios.map((r) => [r.ratio, r.items.map((i) => i.file)])).toEqual([
       ['1x1', ['mix/1x1/a.png', 'mix/1x1/d.png']],
-      ['9x16', ['mix/9x16/b.png']],
+      ['9x16', ['mix/9x16/b.png']]
     ])
   })
   it('keeps a file without folders apart, as an older export holds them', () => {

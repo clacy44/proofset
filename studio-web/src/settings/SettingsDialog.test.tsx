@@ -3,14 +3,35 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { SettingsDialog } from './SettingsDialog'
 import { KeySectionView, type KeySectionViewProps } from './KeySection'
-import { ACCEPTED, fromEnvironment, fromEnvironmentUnusable, GEMINI, OPENAI, REFUSED, saved, UNREACHED } from './testing'
+import {
+  ACCEPTED,
+  fromEnvironment,
+  fromEnvironmentUnusable,
+  GEMINI,
+  OPENAI,
+  REFUSED,
+  saved,
+  UNREACHED
+} from './testing'
 import { IDLE, type Phase } from './settingsModel'
 import { saveAndCheck, removeSavedKey, type KeyApi, type FlowHooks } from './settingsFlow'
 
 const none = () => undefined
 const html = (view: KeySectionViewProps['view'], over: Partial<KeySectionViewProps> = {}) =>
   renderToStaticMarkup(
-    <KeySectionView view={view} phase={IDLE} replacing={false} value="" onValue={none} onSave={none} onCheck={none} onReplace={none} onCancelReplace={none} onRemove={none} {...over} />,
+    <KeySectionView
+      view={view}
+      phase={IDLE}
+      replacing={false}
+      value=""
+      onValue={none}
+      onSave={none}
+      onCheck={none}
+      onReplace={none}
+      onCancelReplace={none}
+      onRemove={none}
+      {...over}
+    />
   )
 const field = (out: string) => /<input[^>]*>/.exec(out)?.[0] ?? ''
 
@@ -58,7 +79,9 @@ describe('each section, from what the studio reports', () => {
   it('a saved key that cannot be used says so, opens the field and offers Remove', () => {
     const out = html({ ...saved(GEMINI), usable: false })
     expect(out).toContain('Key cannot be used')
-    expect(out).toContain('The saved key has a character a key cannot have (a space, a curly quote or an invisible character, often from copying it). Replace it.')
+    expect(out).toContain(
+      'The saved key has a character a key cannot have (a space, a curly quote or an invisible character, often from copying it). Replace it.'
+    )
     expect(out).toContain('<input')
     expect(out).toContain('>Remove<')
   })
@@ -75,7 +98,9 @@ describe('each section, from what the studio reports', () => {
 
   it('a key from the environment that cannot be used says which variable to correct, in the line style of the other notes', () => {
     const out = html(fromEnvironmentUnusable(OPENAI))
-    expect(out).toContain('<p class="key-note key-note-warn">The environment variable OPENAI_API_KEY holds a character a key cannot have. Correct the variable and restart Proofset.</p>')
+    expect(out).toContain(
+      '<p class="key-note key-note-warn">The environment variable OPENAI_API_KEY holds a character a key cannot have. Correct the variable and restart Proofset.</p>'
+    )
     expect(out).toContain('Set outside Proofset')
     expect(out).toContain('Set by the environment variable OPENAI_API_KEY.')
     // nothing to change here and nothing to check: the key cannot be sent
@@ -86,7 +111,8 @@ describe('each section, from what the studio reports', () => {
   })
 
   it('a studio that cannot change keys shows its reason and no field', () => {
-    const reason = 'Keys cannot be saved here: the settings file is inside a folder the studio stores, serves or starts from. Start the studio from another folder.'
+    const reason =
+      'Keys cannot be saved here: the settings file is inside a folder the studio stores, serves or starts from. Start the studio from another folder.'
     const out = html({ ...GEMINI, editable: false, lockedReason: reason })
     expect(out).toContain('Cannot be changed here')
     expect(out).toContain(reason)
@@ -111,7 +137,7 @@ describe('the line under the buttons', () => {
     const tones = [
       [ACCEPTED(v), 'key-live-ok'],
       [REFUSED(v), 'key-live-block'],
-      [UNREACHED(v), 'key-live-warn'],
+      [UNREACHED(v), 'key-live-warn']
     ] as const
     for (const [result, tone] of tones) {
       const out = html(v, { phase: { kind: 'checked', result } })
@@ -129,13 +155,22 @@ describe('the line under the buttons', () => {
   })
 
   it('puts a refusal of the key under the field and a failed save in a notice that says what was not done', () => {
-    const refusal: Phase = { kind: 'failed', action: 'save', message: 'Paste the key first.', field: true, reached: true }
+    const refusal: Phase = {
+      kind: 'failed',
+      action: 'save',
+      message: 'Paste the key first.',
+      field: true,
+      reached: true
+    }
     const out = html(GEMINI, { phase: refusal })
     expect(out).toContain('aria-invalid="true"')
     expect(out).toContain('Paste the key first.')
     expect(out).not.toContain('The key was not saved.')
-    const sentence = "The key could not be saved: Proofset&#x27;s settings file could not be written. Nothing was changed."
-    const notice = html(GEMINI, { phase: { kind: 'failed', action: 'save', message: sentence.replace('&#x27;', "'"), field: false, reached: true } })
+    const sentence =
+      'The key could not be saved: Proofset&#x27;s settings file could not be written. Nothing was changed.'
+    const notice = html(GEMINI, {
+      phase: { kind: 'failed', action: 'save', message: sentence.replace('&#x27;', "'"), field: false, reached: true }
+    })
     expect(notice).toContain(sentence)
     expect(notice).not.toContain('The key was not saved.')
     expect(notice).not.toContain('aria-invalid')
@@ -163,7 +198,9 @@ describe('the dialog', () => {
     expect(out).toContain('<h3')
     expect(out).toContain('>Settings<')
     expect(out).toContain('Provider keys')
-    expect(out).toContain('A key you save is kept in Proofset&#x27;s settings file on this computer and is never shown again, not even in part.')
+    expect(out).toContain(
+      'A key you save is kept in Proofset&#x27;s settings file on this computer and is never shown again, not even in part.'
+    )
     expect(out).toContain('Reading the settings')
     expect(out).toContain('>Close<')
   })
@@ -172,25 +209,39 @@ describe('the dialog', () => {
 describe('where the typed key may go', () => {
   const here = new URL('.', import.meta.url)
   const sources = [
-    ...readdirSync(here).filter((n) => /\.(ts|tsx)$/.test(n) && !/\.test\.|^testing\./.test(n)).map((n) => new URL(n, here)),
+    ...readdirSync(here)
+      .filter((n) => /\.(ts|tsx)$/.test(n) && !/\.test\.|^testing\./.test(n))
+      .map((n) => new URL(n, here)),
     new URL('../api/keys.ts', import.meta.url),
-    new URL('../app/SettingsButton.tsx', import.meta.url),
+    new URL('../app/SettingsButton.tsx', import.meta.url)
   ]
 
   it('is written by no file of the dialog to storage, the console, an address or a cookie', () => {
     expect(sources.length).toBeGreaterThan(5)
     for (const url of sources) {
       const code = readFileSync(url, 'utf8')
-      expect(code, url.pathname).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|console\.|location\.|history\.|navigator\.|postMessage|BroadcastChannel/)
+      expect(code, url.pathname).not.toMatch(
+        /localStorage|sessionStorage|indexedDB|document\.cookie|console\.|location\.|history\.|navigator\.|postMessage|BroadcastChannel/
+      )
     }
   })
 
   it('is never written to storage or the console while a save, a check and a removal run', async () => {
-    const spies = [vi.spyOn(console, 'log'), vi.spyOn(console, 'info'), vi.spyOn(console, 'warn'), vi.spyOn(console, 'error'), vi.spyOn(console, 'debug')]
+    const spies = [
+      vi.spyOn(console, 'log'),
+      vi.spyOn(console, 'info'),
+      vi.spyOn(console, 'warn'),
+      vi.spyOn(console, 'error'),
+      vi.spyOn(console, 'debug')
+    ]
     const store = { setItem: vi.fn(), getItem: vi.fn(), removeItem: vi.fn() }
     vi.stubGlobal('localStorage', store)
     vi.stubGlobal('sessionStorage', store)
-    const api: KeyApi = { saveKey: async () => saved(GEMINI), removeKey: async () => GEMINI, checkKey: async () => ACCEPTED(saved(GEMINI)) }
+    const api: KeyApi = {
+      saveKey: async () => saved(GEMINI),
+      removeKey: async () => GEMINI,
+      checkKey: async () => ACCEPTED(saved(GEMINI))
+    }
     const hooks: FlowHooks = { phase: none, view: none }
     await saveAndCheck(api, 'gemini', 'fake-not-a-key-000000000000', hooks)
     await removeSavedKey(api, 'gemini', hooks)

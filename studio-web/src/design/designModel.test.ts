@@ -1,9 +1,41 @@
 import { describe, expect, it } from 'vitest'
 import type { CampaignDesignView, DesignInfo, JsonObject, ProviderInfo, TemplateInfo } from '../api/types'
-import { bannerLine, byParts, canRevise, checkedValue, designLead, designLine, designModeOf, designNote, designWords, familyName, hasRadio, isBanner, isMade, listedOf, madeBy, madeFirst, nextReasonNote, nextWords, produceDesignOf, shownModeOf, sourceOf, tileLabel, writerNote, writerState } from './designModel'
+import {
+  bannerLine,
+  byParts,
+  canRevise,
+  checkedValue,
+  designLead,
+  designLine,
+  designModeOf,
+  designNote,
+  designWords,
+  familyName,
+  hasRadio,
+  isBanner,
+  isMade,
+  listedOf,
+  madeBy,
+  madeFirst,
+  nextReasonNote,
+  nextWords,
+  produceDesignOf,
+  shownModeOf,
+  sourceOf,
+  tileLabel,
+  writerNote,
+  writerState
+} from './designModel'
 
 const std = (id: string): TemplateInfo => ({ id, name: id, description: '', categories: [], source: 'builtIn' })
-const made = (id: string, over: Partial<TemplateInfo> = {}): TemplateInfo => ({ id, name: id, description: '', categories: [], source: 'made', ...over })
+const made = (id: string, over: Partial<TemplateInfo> = {}): TemplateInfo => ({
+  id,
+  name: id,
+  description: '',
+  categories: [],
+  source: 'made',
+  ...over
+})
 
 describe('what a design is', () => {
   it('is made when the studio lists it as made, and standard otherwise', () => {
@@ -33,7 +65,10 @@ describe('where a design comes from', () => {
   })
 
   it('says "Gemini · model" when the studio names the model, "Gemini" alone when it does not', () => {
-    expect(byParts(made('m', { provider: 'gemini', model: 'gemini-3.8-flash' }))).toEqual({ who: 'Gemini', model: 'gemini-3.8-flash' })
+    expect(byParts(made('m', { provider: 'gemini', model: 'gemini-3.8-flash' }))).toEqual({
+      who: 'Gemini',
+      model: 'gemini-3.8-flash'
+    })
     expect(byParts(made('m', { provider: 'gemini' }))).toEqual({ who: 'Gemini' })
   })
 
@@ -48,7 +83,7 @@ describe('where a design comes from', () => {
   })
 })
 
-describe('the maker\'s name in the brief', () => {
+describe("the maker's name in the brief", () => {
   it('is "Redesign" when the design the campaign has saved is a made one, "Design now" otherwise', () => {
     expect(tileLabel(made('m'))).toBe('Redesign')
     expect(tileLabel(std('diagonal'))).toBe('Design now')
@@ -56,7 +91,14 @@ describe('the maker\'s name in the brief', () => {
   })
 })
 
-const gem = (over: Partial<ProviderInfo> = {}): ProviderInfo => ({ id: 'gemini', available: true, usesReference: true, isPlaceholder: false, note: '', ...over })
+const gem = (over: Partial<ProviderInfo> = {}): ProviderInfo => ({
+  id: 'gemini',
+  available: true,
+  usesReference: true,
+  isPlaceholder: false,
+  note: '',
+  ...over
+})
 const NOTE = 'Not available: set GEMINI_API_KEY in the .env file and restart the studio.'
 
 describe('who designs', () => {
@@ -68,7 +110,7 @@ describe('who designs', () => {
     expect(writerState({ providers: undefined, failed: true })).toBe('unknown')
   })
 
-  it('says the studio\'s own sentence for why the model cannot be used, and nothing when it can', () => {
+  it("says the studio's own sentence for why the model cannot be used, and nothing when it can", () => {
     expect(writerNote({ providers: [gem({ available: false, note: NOTE })], failed: false })).toBe(NOTE)
     expect(writerNote({ providers: [gem()], failed: false })).toBeUndefined()
     expect(writerNote({ providers: [gem({ available: false, note: ' ' })], failed: false })).toBeUndefined()
@@ -111,7 +153,7 @@ describe('who designs', () => {
     expect(hasRadio([], true)).toBe(false)
   })
 
-  it('words the closed row: the design\'s name, or who will design while the model has no design of its own', () => {
+  it("words the closed row: the design's name, or who will design while the model has no design of its own", () => {
     expect(designWords('standard', std('diagonal'))).toBe('diagonal')
     expect(designWords('ai', made('m', { name: 'Harbour', provider: 'gemini' }))).toBe('Harbour')
     expect(designWords('ai', std('diagonal'))).toBe('Gemini will design')
@@ -120,7 +162,7 @@ describe('who designs', () => {
 })
 
 describe('the lead of the Design part', () => {
-  it('says nothing while the model\'s state is not known', () => {
+  it("says nothing while the model's state is not known", () => {
     expect(designLead('ai', undefined, 'loading', undefined)).toBeUndefined()
     expect(designLead('standard', undefined, 'loading', undefined)).toBeUndefined()
   })
@@ -129,7 +171,11 @@ describe('the lead of the Design part', () => {
     const lead = designLead('ai', made('m', { provider: 'gemini' }), 'ready', undefined)
     expect(lead).toEqual({ title: 'Designed by Gemini', line: 'From the brief and the brand kit', spark: true })
     // no made design yet: it says what will happen, never that something was made (positive control for the line above)
-    expect(designLead('ai', std('diagonal'), 'ready', undefined)).toEqual({ title: 'Gemini will design', line: 'From the brief and the brand kit', spark: false })
+    expect(designLead('ai', std('diagonal'), 'ready', undefined)).toEqual({
+      title: 'Gemini will design',
+      line: 'From the brief and the brand kit',
+      spark: false
+    })
     expect(designLead('ai', undefined, 'ready', undefined)?.title).not.toContain('Designed by')
     // a design imported from a file has no maker to name
     expect(designLead('ai', made('m'), 'ready', undefined)).toEqual({ title: 'Imported design', spark: false })
@@ -138,9 +184,19 @@ describe('the lead of the Design part', () => {
   })
 
   it('says "Standard design" for a standard design, with the studio\'s own sentence under it when the model cannot be used', () => {
-    expect(designLead('standard', std('diagonal'), 'ready', undefined)).toEqual({ title: 'Standard design', spark: false })
-    expect(designLead('standard', std('diagonal'), 'none', NOTE)).toEqual({ title: 'Standard design', line: NOTE, spark: false })
-    expect(designLead('standard', std('diagonal'), 'none', undefined)).toEqual({ title: 'Standard design', spark: false })
+    expect(designLead('standard', std('diagonal'), 'ready', undefined)).toEqual({
+      title: 'Standard design',
+      spark: false
+    })
+    expect(designLead('standard', std('diagonal'), 'none', NOTE)).toEqual({
+      title: 'Standard design',
+      line: NOTE,
+      spark: false
+    })
+    expect(designLead('standard', std('diagonal'), 'none', undefined)).toEqual({
+      title: 'Standard design',
+      spark: false
+    })
     expect(designLead('standard', std('diagonal'), 'unknown', NOTE)?.line).toBeUndefined()
   })
 })
@@ -154,7 +210,7 @@ describe('banners follow a standard design', () => {
     expect(isBanner({ width: 100, height: 0 })).toBe(false)
   })
 
-  it('names the family from the studio\'s own name, else from the standard design of that id', () => {
+  it("names the family from the studio's own name, else from the standard design of that id", () => {
     expect(familyName({ family: 'arch', familyName: 'Arch' }, [])).toBe('Arch')
     expect(familyName({ family: 'arch' }, [std('arch')])).toBe('arch')
     expect(familyName({ family: 'arch' }, [])).toBeUndefined()
@@ -172,12 +228,48 @@ describe('banners follow a standard design', () => {
   })
 })
 
-const block = (over: JsonObject = {}): JsonObject => ({ outcome: 'fallback', templateId: 'arch', name: 'Arch', source: 'standard', candidates: [], reason: 'unavailable', message: 'The model did not design these creatives because Gemini is not set up for designs. The creatives use the standard design Arch.', ...over })
+const block = (over: JsonObject = {}): JsonObject => ({
+  outcome: 'fallback',
+  templateId: 'arch',
+  name: 'Arch',
+  source: 'standard',
+  candidates: [],
+  reason: 'unavailable',
+  message:
+    'The model did not design these creatives because Gemini is not set up for designs. The creatives use the standard design Arch.',
+  ...over
+})
 
 describe('what a production did about the design', () => {
   it('reads result.design as the studio writes it, and nothing from a shape it does not know', () => {
-    expect(produceDesignOf({ design: block() })).toMatchObject({ outcome: 'fallback', templateId: 'arch', name: 'Arch', source: 'standard', reason: 'unavailable' })
-    expect(produceDesignOf({ design: block({ outcome: 'made', source: 'model', index: 2, candidates: ['made-a', 'made-b'], reason: null, message: null, name: 'Harbour', templateId: 'made-b' }) })).toEqual({ outcome: 'made', templateId: 'made-b', name: 'Harbour', source: 'model', candidates: ['made-a', 'made-b'], index: 2 })
+    expect(produceDesignOf({ design: block() })).toMatchObject({
+      outcome: 'fallback',
+      templateId: 'arch',
+      name: 'Arch',
+      source: 'standard',
+      reason: 'unavailable'
+    })
+    expect(
+      produceDesignOf({
+        design: block({
+          outcome: 'made',
+          source: 'model',
+          index: 2,
+          candidates: ['made-a', 'made-b'],
+          reason: null,
+          message: null,
+          name: 'Harbour',
+          templateId: 'made-b'
+        })
+      })
+    ).toEqual({
+      outcome: 'made',
+      templateId: 'made-b',
+      name: 'Harbour',
+      source: 'model',
+      candidates: ['made-a', 'made-b'],
+      index: 2
+    })
     expect(produceDesignOf(undefined)).toBeUndefined()
     expect(produceDesignOf({})).toBeUndefined()
     expect(produceDesignOf({ design: 'x' })).toBeUndefined()
@@ -187,23 +279,34 @@ describe('what a production did about the design', () => {
     expect(produceDesignOf({ design: block({ templateId: 3 }) })).toBeUndefined()
   })
 
-  const view = (over: Partial<CampaignDesignView> = {}): CampaignDesignView => ({ campaignId: 'c', mode: 'ai', writerAvailable: false, legalRequired: false, next: 'fallback', current: { templateId: 'arch', source: 'standard', name: 'Arch', idea: '' }, ...over })
+  const view = (over: Partial<CampaignDesignView> = {}): CampaignDesignView => ({
+    campaignId: 'c',
+    mode: 'ai',
+    writerAvailable: false,
+    legalRequired: false,
+    next: 'fallback',
+    current: { templateId: 'arch', source: 'standard', name: 'Arch', idea: '' },
+    ...over
+  })
 
-  it('keeps the studio\'s sentence only while the campaign is still the model\'s and still has the design that production used (positive control first)', () => {
+  it("keeps the studio's sentence only while the campaign is still the model's and still has the design that production used (positive control first)", () => {
     const produced = produceDesignOf({ design: block() })
     expect(designNote(view(), produced)).toContain('The creatives use the standard design Arch.')
     expect(designNote(view({ mode: 'standard' }), produced)).toBeUndefined()
-    expect(designNote(view({ current: { templateId: 'orbit', source: 'standard', name: 'Orbit', idea: '' } }), produced)).toBeUndefined()
+    expect(
+      designNote(view({ current: { templateId: 'orbit', source: 'standard', name: 'Orbit', idea: '' } }), produced)
+    ).toBeUndefined()
     expect(designNote(view(), produceDesignOf({ design: block({ outcome: 'kept' }) }))).toBeUndefined()
     expect(designNote(view(), produceDesignOf({ design: block({ outcome: 'made' }) }))).toBeUndefined()
     expect(designNote(view(), undefined)).toBeUndefined()
     expect(designNote(undefined, produced)).toBeUndefined()
   })
 
-  it('takes the note from the studio\'s last production when the newest ended job has no design block (a cancelled or failed one)', () => {
+  it("takes the note from the studio's last production when the newest ended job has no design block (a cancelled or failed one)", () => {
     const lastProduction = { jobId: 'j1', design: produceDesignOf({ design: block() })! }
     const v = view({ lastProduction })
-    const noteFor = (jobResult: JsonObject | undefined) => designNote(v, produceDesignOf(jobResult) ?? v.lastProduction?.design)
+    const noteFor = (jobResult: JsonObject | undefined) =>
+      designNote(v, produceDesignOf(jobResult) ?? v.lastProduction?.design)
     expect(noteFor(undefined)).toContain('The creatives use the standard design Arch.')
     expect(noteFor({})).toContain('The creatives use the standard design Arch.')
     // a newer job that has its own block wins over the studio's last production
@@ -217,29 +320,61 @@ describe('what a production did about the design', () => {
   })
 
   it('tells the card what to say: a made design with its maker when the studio names it, the sentence for a fallback, nothing for a kept design', () => {
-    const finish = (data: JsonObject) => [{ seq: 5, at: '', type: 'stageFinished', stage: 'design', message: 'The creatives use Harbour, the one design by Gemini that passed the checks.', data }]
-    const madeJob = { result: { design: block({ outcome: 'made', source: 'model', name: 'Harbour', templateId: 'made-b', reason: null, message: null }) }, events: finish({ outcome: 'made', provider: 'gemini', model: 'gemini-3.8-flash' }) }
+    const finish = (data: JsonObject) => [
+      {
+        seq: 5,
+        at: '',
+        type: 'stageFinished',
+        stage: 'design',
+        message: 'The creatives use Harbour, the one design by Gemini that passed the checks.',
+        data
+      }
+    ]
+    const madeJob = {
+      result: {
+        design: block({
+          outcome: 'made',
+          source: 'model',
+          name: 'Harbour',
+          templateId: 'made-b',
+          reason: null,
+          message: null
+        })
+      },
+      events: finish({ outcome: 'made', provider: 'gemini', model: 'gemini-3.8-flash' })
+    }
     expect(designLine(madeJob)).toEqual({ kind: 'made', name: 'Harbour', by: 'Gemini' })
     expect(designLine({ ...madeJob, events: finish({ outcome: 'made' }) })).toEqual({ kind: 'made', name: 'Harbour' })
     expect(designLine({ ...madeJob, events: [] })).toEqual({ kind: 'made', name: 'Harbour' })
-    expect(designLine({ result: { design: block() }, events: [] })).toEqual({ kind: 'fallback', message: expect.stringContaining('The creatives use the standard design Arch.') })
+    expect(designLine({ result: { design: block() }, events: [] })).toEqual({
+      kind: 'fallback',
+      message: expect.stringContaining('The creatives use the standard design Arch.')
+    })
     expect(designLine({ result: { design: block({ outcome: 'kept' }) }, events: [] })).toBeUndefined()
     expect(designLine({ result: { runId: 'r', built: 3, failed: 0, blocked: 0 }, events: [] })).toBeUndefined()
   })
 })
 
-describe('the matrix\'s Design row', () => {
-  const info = (over: Partial<DesignInfo> = {}): DesignInfo => ({ templateId: 'arch', source: 'standard', name: 'Arch', idea: '', ...over })
+describe("the matrix's Design row", () => {
+  const info = (over: Partial<DesignInfo> = {}): DesignInfo => ({
+    templateId: 'arch',
+    source: 'standard',
+    name: 'Arch',
+    idea: '',
+    ...over
+  })
 
-  it('draws a design the way the cards do: a model\'s design names its maker and model, a file\'s is imported, a standard one is standard', () => {
-    expect(byParts(listedOf(info({ source: 'model', provider: 'gemini', model: 'gemini-3.8-flash', templateId: 'made-a' })))).toEqual({ who: 'Gemini', model: 'gemini-3.8-flash' })
+  it("draws a design the way the cards do: a model's design names its maker and model, a file's is imported, a standard one is standard", () => {
+    expect(
+      byParts(listedOf(info({ source: 'model', provider: 'gemini', model: 'gemini-3.8-flash', templateId: 'made-a' })))
+    ).toEqual({ who: 'Gemini', model: 'gemini-3.8-flash' })
     expect(byParts(listedOf(info({ source: 'file', templateId: 'made-a' })))).toEqual({ who: 'Imported' })
     expect(byParts(listedOf(info()))).toEqual({ who: 'Standard design' })
     expect(canRevise(listedOf(info({ source: 'model', provider: 'gemini' })))).toBe(true)
     expect(canRevise(listedOf(info()))).toBe(false)
   })
 
-  it('says what the next production does in a few words, and the studio\'s sentence only for the one reason it gives', () => {
+  it("says what the next production does in a few words, and the studio's sentence only for the one reason it gives", () => {
     const own = { source: 'standard' as const }
     const model = { source: 'model' as const }
     expect(nextWords({ next: 'design', current: own })).toBe('Gemini designs next')

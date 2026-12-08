@@ -22,7 +22,12 @@ describe('reduceSave', () => {
   })
 
   it('a failure says why', () => {
-    const s = reduceSave(reduceSave(INITIAL_SAVE, { type: 'start' }), { type: 'fail', kind: 'invalid', reason: '2 problems', problems: ['a', 'b'] })
+    const s = reduceSave(reduceSave(INITIAL_SAVE, { type: 'start' }), {
+      type: 'fail',
+      kind: 'invalid',
+      reason: '2 problems',
+      problems: ['a', 'b']
+    })
     expect(saveLabel(s)).toBe('Not saved')
     expect(saveReason(s)).toBe('2 problems')
     expect(saveReason(INITIAL_SAVE)).toBeUndefined()
@@ -51,7 +56,7 @@ describe('Saver', () => {
       },
       busy: opts.busy,
       onState: (s) => states.push(s),
-      onConflict: (m) => conflicts.push(m),
+      onConflict: (m) => conflicts.push(m)
     })
     return { saver, states, calls, conflicts }
   }
@@ -76,7 +81,7 @@ describe('Saver', () => {
         calls.push(1)
         return new Promise<SaveOutcome>((r) => (release = r))
       },
-      onState: () => undefined,
+      onState: () => undefined
     })
     saver.markDirty()
     await vi.advanceTimersByTimeAsync(800)
@@ -113,7 +118,10 @@ describe('Saver', () => {
   })
 
   it('a 422 keeps the problems and tries again after the next edit', async () => {
-    const { saver, calls } = make([{ type: 'invalid', message: '1 problem', problems: ['text is empty'] }, { type: 'ok' }])
+    const { saver, calls } = make([
+      { type: 'invalid', message: '1 problem', problems: ['text is empty'] },
+      { type: 'ok' }
+    ])
     saver.markDirty()
     await vi.advanceTimersByTimeAsync(800)
     expect(saver.current.kind).toBe('invalid')

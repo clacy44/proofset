@@ -87,8 +87,8 @@ export function useJobFollower(jobId: string, onFinished?: (job: Job) => void): 
               if (alive && s === 'open') setConnection('live')
             },
             onEnd: () => void refresh().catch((e: unknown) => alive && setError(errorText(e))),
-            onError: startPolling,
-          },
+            onError: startPolling
+          }
         )
       })
       .catch((e: unknown) => {
@@ -110,7 +110,10 @@ export function useJobFollower(jobId: string, onFinished?: (job: Job) => void): 
     } catch (e) {
       // 409 job_finished: it ended while the button was pressed. Read it again so the page shows how it ended.
       if (isApiError(e) && e.code === 'job_finished') {
-        await getJob(jobId).then((j) => settleRef.current(j), () => undefined)
+        await getJob(jobId).then(
+          (j) => settleRef.current(j),
+          () => undefined
+        )
         return undefined
       }
       return errorText(e)

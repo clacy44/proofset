@@ -1,11 +1,19 @@
 /** The studio API: picture generation and jobs. */
-import type { GenerateHeroRequest, Job, JobStarted, JobSummary, PromptQuery, PromptSuggestion, ProduceRequest } from './types'
+import type {
+  GenerateHeroRequest,
+  Job,
+  JobStarted,
+  JobSummary,
+  PromptQuery,
+  PromptSuggestion,
+  ProduceRequest
+} from './types'
 import { type RequestOptions, request, seg } from './http'
 
 export const getPrompt = (campaignId: string, q: PromptQuery, o: RequestOptions = {}) =>
   request<PromptSuggestion>('GET', '/api/campaigns/' + seg(campaignId) + '/prompt', undefined, {
     ...o,
-    query: { ...q, ...o.query },
+    query: { ...q, ...o.query }
   })
 
 export const generateHero = (campaignId: string, body: GenerateHeroRequest, o?: RequestOptions) =>

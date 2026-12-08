@@ -28,22 +28,34 @@ import {
   wellOfCandidate,
   wellOpen,
   wellPurpose,
-  wellRole,
+  wellRole
 } from './heroModel'
 
 describe('the address of a hero sheet', () => {
   it('reads the sheet from the address: the Generate tab by default, nothing for an unknown product', () => {
     const ids = ['citrus', 'choc']
     expect(sheetOf(new URLSearchParams(''), ids)).toBeUndefined()
-    expect(sheetOf(new URLSearchParams('product=citrus'), ids)).toEqual({ productId: 'citrus', well: 'product', tab: 'generate' })
-    expect(sheetOf(new URLSearchParams('product=choc&tab=library'), ids)).toEqual({ productId: 'choc', well: 'product', tab: 'library' })
-    expect(sheetOf(new URLSearchParams('product=choc&tab=nonsense'), ids)).toEqual({ productId: 'choc', well: 'product', tab: 'generate' })
+    expect(sheetOf(new URLSearchParams('product=citrus'), ids)).toEqual({
+      productId: 'citrus',
+      well: 'product',
+      tab: 'generate'
+    })
+    expect(sheetOf(new URLSearchParams('product=choc&tab=library'), ids)).toEqual({
+      productId: 'choc',
+      well: 'product',
+      tab: 'library'
+    })
+    expect(sheetOf(new URLSearchParams('product=choc&tab=nonsense'), ids)).toEqual({
+      productId: 'choc',
+      well: 'product',
+      tab: 'generate'
+    })
     expect(sheetOf(new URLSearchParams('product=gone'), ids)).toBeUndefined()
   })
 })
 
 describe('the products of a hero state', () => {
-  it('lists the products whose hero is in a state, in the brief\'s order', () => {
+  it("lists the products whose hero is in a state, in the brief's order", () => {
     expect(productsWith({ a: 'standIn', b: 'photo', c: 'standIn' }, ['c', 'b', 'a'], 'standIn')).toEqual(['c', 'a'])
     expect(productsWith({}, ['a'], 'none')).toEqual([])
   })
@@ -58,8 +70,14 @@ describe('the outcomes of a production, worst first', () => {
   })
 
   it('leaves out an outcome with a count of zero, and names no stand-in when there is none', () => {
-    expect(produceOutcomes({ runId: 'r', built: 60, failed: 0, blocked: 0 }, [])).toEqual([{ kind: 'created', count: 60, text: 'created' }])
-    expect(produceOutcomes({ runId: 'r', built: 60, failed: 0, blocked: 4 }, [])[0]).toEqual({ kind: 'blocked', count: 4, text: 'to fix' })
+    expect(produceOutcomes({ runId: 'r', built: 60, failed: 0, blocked: 0 }, [])).toEqual([
+      { kind: 'created', count: 60, text: 'created' }
+    ])
+    expect(produceOutcomes({ runId: 'r', built: 60, failed: 0, blocked: 4 }, [])[0]).toEqual({
+      kind: 'blocked',
+      count: 4,
+      text: 'to fix'
+    })
     expect(produceOutcomes(undefined, [])).toEqual([])
   })
 
@@ -77,7 +95,7 @@ describe('the outcomes of a production, worst first', () => {
 
 describe('the Library tab', () => {
   const asset = (id: string, productId?: string) => ({ id, productId }) as unknown as Asset
-  it('lists the picture in use first, then this product\'s, then the rest, each as the studio sent them', () => {
+  it("lists the picture in use first, then this product's, then the rest, each as the studio sent them", () => {
     const list = [asset('o1'), asset('p1', 'citrus'), asset('h'), asset('o2'), asset('p2', 'citrus')]
     expect(libraryOrder(list, 'citrus', 'h').map((a) => a.id)).toEqual(['h', 'p1', 'p2', 'o1', 'o2'])
     expect(libraryOrder([], 'citrus', undefined)).toEqual([])
@@ -95,10 +113,11 @@ describe('reviewAgainLine', () => {
   })
 })
 
-
 describe('the words of a flat picture', () => {
   it('offers the split first and the two pictures second, and names no hero', () => {
-    expect(FLAT_NOTE).toBe('The product and its scene are one picture here, so they move together in a creative. Split it, or make the two pictures.')
+    expect(FLAT_NOTE).toBe(
+      'The product and its scene are one picture here, so they move together in a creative. Split it, or make the two pictures.'
+    )
     expect(SPLIT_DONE_TITLE).toBe('Split into two layers')
     expect(FLAT_NOTE.toLowerCase()).not.toContain('hero')
   })
@@ -107,8 +126,16 @@ describe('the words of a flat picture', () => {
 describe('the address of a product picture or a backdrop', () => {
   const ids = ['citrus', 'choc']
   it('opens the Backdrop sheet only when the address says backdrop; any other word is the Product sheet', () => {
-    expect(sheetOf(new URLSearchParams('product=citrus&well=backdrop'), ids)).toEqual({ productId: 'citrus', well: 'backdrop', tab: 'generate' })
-    expect(sheetOf(new URLSearchParams('product=citrus&well=backdrop&tab=library'), ids)).toEqual({ productId: 'citrus', well: 'backdrop', tab: 'library' })
+    expect(sheetOf(new URLSearchParams('product=citrus&well=backdrop'), ids)).toEqual({
+      productId: 'citrus',
+      well: 'backdrop',
+      tab: 'generate'
+    })
+    expect(sheetOf(new URLSearchParams('product=citrus&well=backdrop&tab=library'), ids)).toEqual({
+      productId: 'citrus',
+      well: 'backdrop',
+      tab: 'library'
+    })
     expect(sheetOf(new URLSearchParams('product=citrus&well=product'), ids)?.well).toBe('product')
     expect(sheetOf(new URLSearchParams('product=citrus&well=hero'), ids)?.well).toBe('product')
     expect(sheetOf(new URLSearchParams('well=backdrop'), ids)).toBeUndefined()
@@ -128,7 +155,14 @@ describe('the address of a product picture or a backdrop', () => {
     expect(changeWellLabel('backdrop', 'Citrus')).toBe('Change the backdrop of Citrus')
     expect(wellChangedTitle('product')).toBe('Product picture changed')
     expect(wellChangedTitle('backdrop')).toBe('Backdrop changed')
-    const words = [sheetTitle('X', 'product'), sheetTitle('X', 'backdrop'), changeWellLabel('product', 'X'), changeWellLabel('backdrop', 'X'), wellChangedTitle('product'), wellChangedTitle('backdrop')]
+    const words = [
+      sheetTitle('X', 'product'),
+      sheetTitle('X', 'backdrop'),
+      changeWellLabel('product', 'X'),
+      changeWellLabel('backdrop', 'X'),
+      wellChangedTitle('product'),
+      wellChangedTitle('backdrop')
+    ]
     expect(words.some((w) => /hero/i.test(w))).toBe(false)
   })
 })
@@ -174,12 +208,17 @@ describe('what a product holds', () => {
 })
 
 describe('how a picture came to be', () => {
-  const provenance = (origin: string, extra: object = {}) => ({ origin, derivedFrom: [], placeholder: false, createdAt: '', ...extra }) as unknown as Asset['provenance']
+  const provenance = (origin: string, extra: object = {}) =>
+    ({ origin, derivedFrom: [], placeholder: false, createdAt: '', ...extra }) as unknown as Asset['provenance']
   const cutout = { canvasWidth: 1, canvasHeight: 1, x: 0, y: 0 }
 
   it('names the provider of a generated picture, and says uploaded and cut from a photo as the stored origin says them', () => {
-    expect(pictureOrigin({ kind: 'cutout', provenance: provenance('generated', { provider: 'gemini' }), cutout })).toBe('Generated with Gemini')
-    expect(pictureOrigin({ kind: 'cutout', provenance: provenance('generated', { provider: 'openai' }), cutout })).toBe('Generated with OpenAI')
+    expect(pictureOrigin({ kind: 'cutout', provenance: provenance('generated', { provider: 'gemini' }), cutout })).toBe(
+      'Generated with Gemini'
+    )
+    expect(pictureOrigin({ kind: 'cutout', provenance: provenance('generated', { provider: 'openai' }), cutout })).toBe(
+      'Generated with OpenAI'
+    )
     expect(pictureOrigin({ kind: 'background', provenance: provenance('generated') })).toBe('Generated')
     expect(pictureOrigin({ kind: 'packshot', provenance: provenance('uploaded') })).toBe('Uploaded')
     expect(pictureOrigin({ kind: 'cutout', provenance: provenance('derived'), cutout })).toBe('Cut from a photo')
@@ -189,7 +228,10 @@ describe('how a picture came to be', () => {
 
   it('recognises the plain backdrop the studio made, also after the product picture changed', () => {
     const picture = (kind: Asset['kind'], origin: string, name: string, derivedFrom: string[] = []) =>
-      ({ kind, provenance: provenance(origin, { derivedFrom }), file: { name } }) as unknown as Pick<Asset, 'kind' | 'provenance' | 'file'>
+      ({ kind, provenance: provenance(origin, { derivedFrom }), file: { name } }) as unknown as Pick<
+        Asset,
+        'kind' | 'provenance' | 'file'
+      >
     // Made from the first cut-out ('old-cut'); the product picture in use now is another one, which the picture does not mention.
     expect(isPlainBackdrop(picture('background', 'derived', 'plain-backdrop.png', ['old-cut']))).toBe(true)
     // A separated backdrop is derived too, under another name.
@@ -200,8 +242,12 @@ describe('how a picture came to be', () => {
   })
 
   it('says the plain ground instead of an origin for it', () => {
-    expect(wellFacts({ kind: 'background', provenance: provenance('derived'), cutout: undefined }, true)).toBe("Plain, in the brand's colour")
-    expect(wellFacts({ kind: 'packshot', provenance: provenance('uploaded'), cutout: undefined }, false)).toBe('Uploaded')
+    expect(wellFacts({ kind: 'background', provenance: provenance('derived'), cutout: undefined }, true)).toBe(
+      "Plain, in the brand's colour"
+    )
+    expect(wellFacts({ kind: 'packshot', provenance: provenance('uploaded'), cutout: undefined }, false)).toBe(
+      'Uploaded'
+    )
   })
 })
 
@@ -223,17 +269,37 @@ describe('the pictures waiting and the jobs that made them', () => {
 })
 
 describe('the Library part of a well', () => {
-  const asset = (id: string, kind: Asset['kind'], productId?: string, cut = false) => ({ id, kind, productId, cutout: cut ? { canvasWidth: 1, canvasHeight: 1, x: 0, y: 0 } : undefined }) as unknown as Asset
+  const asset = (id: string, kind: Asset['kind'], productId?: string, cut = false) =>
+    ({
+      id,
+      kind,
+      productId,
+      cutout: cut ? { canvasWidth: 1, canvasHeight: 1, x: 0, y: 0 } : undefined
+    }) as unknown as Asset
 
   it('lists for the product the pictures already cut out first, then the others, each group in the library order', () => {
-    const list = [asset('photo', 'packshot', 'choc'), asset('mine', 'cutout', 'citrus', true), asset('cut', 'cutout', 'choc', true), asset('flat', 'hero', 'citrus'), asset('scene', 'background', 'citrus'), asset('logo', 'logo')]
+    const list = [
+      asset('photo', 'packshot', 'choc'),
+      asset('mine', 'cutout', 'citrus', true),
+      asset('cut', 'cutout', 'choc', true),
+      asset('flat', 'hero', 'citrus'),
+      asset('scene', 'background', 'citrus'),
+      asset('logo', 'logo')
+    ]
     // A background is a backdrop and a logo is neither: only the pictures of a product can be cut out.
     expect(wellLibrary(list, 'product', 'citrus', undefined).map((a) => a.id)).toEqual(['mine', 'cut', 'flat', 'photo'])
     expect(wellLibrary(list, 'product', 'citrus', 'cut').map((a) => a.id)).toEqual(['cut', 'mine', 'flat', 'photo'])
   })
 
   it('lists for the backdrop the pictures that are not cut-outs and that the studio accepts there, the one in use first', () => {
-    const list = [asset('cut', 'cutout', 'citrus', true), asset('scene', 'background', 'choc'), asset('mine', 'background', 'citrus'), asset('flat', 'hero', 'citrus'), asset('ref', 'reference', 'citrus'), asset('icon', 'icon')]
+    const list = [
+      asset('cut', 'cutout', 'citrus', true),
+      asset('scene', 'background', 'choc'),
+      asset('mine', 'background', 'citrus'),
+      asset('flat', 'hero', 'citrus'),
+      asset('ref', 'reference', 'citrus'),
+      asset('icon', 'icon')
+    ]
     expect(wellLibrary(list, 'backdrop', 'citrus', undefined).map((a) => a.id)).toEqual(['mine', 'flat', 'scene'])
     expect(wellLibrary(list, 'backdrop', 'citrus', 'scene').map((a) => a.id)).toEqual(['scene', 'mine', 'flat'])
   })
@@ -248,6 +314,10 @@ describe('the Library part of a well', () => {
     expect(libraryKindLabel('hero')).toBe('Flat picture')
     expect(libraryKindLabel('cutout')).toBe('Cut-out')
     expect(libraryKindLabel('background')).toBe('Background')
-    expect((['packshot', 'cutout', 'hero', 'lifestyle', 'background', 'reference'] as const).some((k) => /hero/i.test(libraryKindLabel(k)))).toBe(false)
+    expect(
+      (['packshot', 'cutout', 'hero', 'lifestyle', 'background', 'reference'] as const).some((k) =>
+        /hero/i.test(libraryKindLabel(k))
+      )
+    ).toBe(false)
   })
 })

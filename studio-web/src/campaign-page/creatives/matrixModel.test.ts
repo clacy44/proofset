@@ -2,9 +2,30 @@ import { describe, expect, it } from 'vitest'
 import type { Format, Matrix, MatrixCell } from '../../api/types'
 import { cell } from '../../shared/testing'
 import type { ReviewLookup } from '../../review/reviewModel'
-import { annotateCells, cellState, clickCell, countProducts, countStates, formatColumns, followLocale, pruneSelection, rangeKeys, selectAll, selectionFacts, shownCells, type SelectionState } from './matrixModel'
+import {
+  annotateCells,
+  cellState,
+  clickCell,
+  countProducts,
+  countStates,
+  formatColumns,
+  followLocale,
+  pruneSelection,
+  rangeKeys,
+  selectAll,
+  selectionFacts,
+  shownCells,
+  type SelectionState
+} from './matrixModel'
 
-const fmt = (id: string, group: Format['group']): Format => ({ id, name: id, group, width: 100, height: 100, inDefaultSet: true })
+const fmt = (id: string, group: Format['group']): Format => ({
+  id,
+  name: id,
+  group,
+  width: 100,
+  height: 100,
+  inDefaultSet: true
+})
 const mk = (product: string, format: string, locale: string, over: Partial<MatrixCell> = {}): MatrixCell =>
   cell({ key: product + '/' + format + '/' + locale, productId: product, formatId: format, locale, ...over })
 
@@ -12,17 +33,25 @@ function sample(): Matrix {
   const formats = [fmt('sq', 'social'), fmt('st', 'social'), fmt('lb', 'display')]
   const products = [
     { id: 'a', name: 'A', description: '' },
-    { id: 'b', name: 'B', description: '' },
+    { id: 'b', name: 'B', description: '' }
   ]
   const cells: MatrixCell[] = []
-  for (const p of products) for (const f of formats) for (const l of ['en', 'es']) cells.push(mk(p.id, f.id, l, { exists: true, revision: 1 }))
+  for (const p of products)
+    for (const f of formats) for (const l of ['en', 'es']) cells.push(mk(p.id, f.id, l, { exists: true, revision: 1 }))
   return { products, formats, locales: ['en', 'es'], cells }
 }
 
 describe('cellState', () => {
   it('reads each cell as one state', () => {
     expect(cellState(mk('a', 'sq', 'en', { exists: false }))).toBe('notCreated')
-    expect(cellState(mk('a', 'sq', 'en', { exists: false, failure: { templateId: 't', formatId: 'sq', productId: 'a', locale: 'en', slot: 'cta', reason: 'too wide' } }))).toBe('failed')
+    expect(
+      cellState(
+        mk('a', 'sq', 'en', {
+          exists: false,
+          failure: { templateId: 't', formatId: 'sq', productId: 'a', locale: 'en', slot: 'cta', reason: 'too wide' }
+        })
+      )
+    ).toBe('failed')
     expect(cellState(mk('a', 'sq', 'en'))).toBe('notReviewed')
     expect(cellState(mk('a', 'sq', 'en', { worst: 'notChecked' }))).toBe('notChecked')
     expect(cellState(mk('a', 'sq', 'en', { worst: 'pass' }))).toBe('passed')
@@ -44,12 +73,31 @@ describe('cellState', () => {
   })
 
   it('reads a review the studio calls stale as out of date, whatever the reason', () => {
-    expect(cellState({ ...mk('a', 'sq', 'en', { worst: null }), reviewStale: true, staleReason: 'brandKitChanged' })).toBe('outOfDate')
+    expect(
+      cellState({ ...mk('a', 'sq', 'en', { worst: null }), reviewStale: true, staleReason: 'brandKitChanged' })
+    ).toBe('outOfDate')
   })
 
   it('annotates the cells from the stored reviews and leaves the rest as they were', () => {
-    const cells = [mk('a', 'sq', 'en', { worst: null }), mk('b', 'sq', 'en', { worst: null }), mk('c', 'sq', 'en', { exists: false })]
-    const lookup = (k: string): ReviewLookup => (k === 'a/sq/en' ? { key: k, revision: 1, reviewedAt: '', worst: 'pass', outcomes: [], stale: true, staleReason: 'creativeChanged' } : k === 'b/sq/en' ? null : undefined)
+    const cells = [
+      mk('a', 'sq', 'en', { worst: null }),
+      mk('b', 'sq', 'en', { worst: null }),
+      mk('c', 'sq', 'en', { exists: false })
+    ]
+    const lookup = (k: string): ReviewLookup =>
+      k === 'a/sq/en'
+        ? {
+            key: k,
+            revision: 1,
+            reviewedAt: '',
+            worst: 'pass',
+            outcomes: [],
+            stale: true,
+            staleReason: 'creativeChanged'
+          }
+        : k === 'b/sq/en'
+          ? null
+          : undefined
     const out = annotateCells(cells, lookup)
     expect(out[0]).toMatchObject({ reviewStale: true, staleReason: 'creativeChanged' })
     expect(out[1]).toBe(cells[1])
@@ -68,15 +116,29 @@ describe('cellState', () => {
 
 describe('counts', () => {
   it('add up to the cells counted, in every state', () => {
-    const cells = [mk('a', 'sq', 'en'), mk('a', 'st', 'en', { exists: false }), mk('a', 'lb', 'en', { worst: 'blocking' }), mk('b', 'sq', 'en', { approved: true }), mk('b', 'st', 'en', { worst: 'warning' })]
+    const cells = [
+      mk('a', 'sq', 'en'),
+      mk('a', 'st', 'en', { exists: false }),
+      mk('a', 'lb', 'en', { worst: 'blocking' }),
+      mk('b', 'sq', 'en', { approved: true }),
+      mk('b', 'st', 'en', { worst: 'warning' })
+    ]
     const counts = countStates(cells)
     const { all, ...states } = counts
     expect(all).toBe(5)
     expect(Object.values(states).reduce((a, b) => a + b, 0)).toBe(all)
-    expect(counts).toMatchObject({ notReviewed: 1, notCreated: 1, blocked: 1, approved: 1, warning: 1, notChecked: 0, outOfDate: 0 })
+    expect(counts).toMatchObject({
+      notReviewed: 1,
+      notCreated: 1,
+      blocked: 1,
+      approved: 1,
+      warning: 1,
+      notChecked: 0,
+      outOfDate: 0
+    })
     expect([...countProducts(cells)]).toEqual([
       ['a', 3],
-      ['b', 2],
+      ['b', 2]
     ])
   })
 })
@@ -84,7 +146,14 @@ describe('counts', () => {
 describe('shownCells', () => {
   it('lists the language row by row, in the matrix order', () => {
     const m = sample()
-    expect(shownCells(m, 'en', {}).map((c) => c.key)).toEqual(['a/sq/en', 'a/st/en', 'a/lb/en', 'b/sq/en', 'b/st/en', 'b/lb/en'])
+    expect(shownCells(m, 'en', {}).map((c) => c.key)).toEqual([
+      'a/sq/en',
+      'a/st/en',
+      'a/lb/en',
+      'b/sq/en',
+      'b/st/en',
+      'b/lb/en'
+    ])
   })
 
   it('filters by product and by state together', () => {
@@ -102,7 +171,7 @@ describe('formatColumns', () => {
     const cols = formatColumns([fmt('sq', 'social'), fmt('lb', 'display'), fmt('st', 'social')])
     expect(cols.map((c) => [c.label, c.formats.map((f) => f.id)])).toEqual([
       ['Social', ['sq', 'st']],
-      ['Display', ['lb']],
+      ['Display', ['lb']]
     ])
   })
 })
@@ -151,8 +220,20 @@ describe('selecting', () => {
 
 describe('selectionFacts', () => {
   it('separates the creatives that exist, the missing ones and the ones the filters hide', () => {
-    const cells = [mk('a', 'sq', 'en'), mk('a', 'st', 'en', { exists: false }), mk('a', 'lb', 'en', { exists: false, failure: { templateId: 't', formatId: 'lb', productId: 'a', locale: 'en', slot: 's', reason: 'r' } }), mk('a', 'sq', 'es')]
-    const facts = selectionFacts(new Set(['a/sq/en', 'a/st/en', 'a/sq/es', 'gone/x/en']), cells, new Set(['a/sq/en', 'a/st/en']))
+    const cells = [
+      mk('a', 'sq', 'en'),
+      mk('a', 'st', 'en', { exists: false }),
+      mk('a', 'lb', 'en', {
+        exists: false,
+        failure: { templateId: 't', formatId: 'lb', productId: 'a', locale: 'en', slot: 's', reason: 'r' }
+      }),
+      mk('a', 'sq', 'es')
+    ]
+    const facts = selectionFacts(
+      new Set(['a/sq/en', 'a/st/en', 'a/sq/es', 'gone/x/en']),
+      cells,
+      new Set(['a/sq/en', 'a/st/en'])
+    )
     expect(facts).toEqual({ total: 4, shown: 2, hidden: 2, existing: ['a/sq/en', 'a/sq/es'], missing: ['a/st/en'] })
   })
 
@@ -163,7 +244,13 @@ describe('selectionFacts', () => {
 })
 
 describe('followLocale', () => {
-  const cells = [mk('a', 'sq', 'en', { exists: true }), mk('a', 'sq', 'es', { exists: true }), mk('a', 'st', 'en', { exists: true }), mk('a', 'st', 'es', { exists: false }), mk('b', 'sq', 'en', { exists: true })]
+  const cells = [
+    mk('a', 'sq', 'en', { exists: true }),
+    mk('a', 'sq', 'es', { exists: true }),
+    mk('a', 'st', 'en', { exists: true }),
+    mk('a', 'st', 'es', { exists: false }),
+    mk('b', 'sq', 'en', { exists: true })
+  ]
   it('moves to the same product and size in the new language', () => {
     expect(followLocale('a/sq/en', 'es', cells)).toBe('a/sq/es')
     expect(followLocale('a/sq/es', 'en', cells)).toBe('a/sq/en')

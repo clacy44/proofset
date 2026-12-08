@@ -91,7 +91,8 @@ describe('LANGUAGE_TAG_PATTERN', () => {
     for (const tag of ['en', 'fr', 'fr-CA', 'zh-Hant-TW', 'yue']) expect(LANGUAGE_TAG_PATTERN.test(tag)).toBe(true)
   })
   it('refuses anything else', () => {
-    for (const tag of ['', 'e', 'english', 'fr_CA', 'fr-C', 'a-b-c-d', 'fr CA']) expect(LANGUAGE_TAG_PATTERN.test(tag)).toBe(false)
+    for (const tag of ['', 'e', 'english', 'fr_CA', 'fr-C', 'a-b-c-d', 'fr CA'])
+      expect(LANGUAGE_TAG_PATTERN.test(tag)).toBe(false)
   })
 })
 

@@ -23,18 +23,32 @@ export function useSeparate() {
       await session.flush()
       const save = session.getState().save
       if (save.status === 'failed') {
-        setWhy({ kind: 'failed', stale: false, message: 'Nothing was separated, because your last change could not be saved' + (save.reason ? ': ' + save.reason : '.') })
+        setWhy({
+          kind: 'failed',
+          stale: false,
+          message:
+            'Nothing was separated, because your last change could not be saved' +
+            (save.reason ? ': ' + save.reason : '.')
+        })
         return
       }
       if (session.hasUnsaved) {
-        setWhy({ kind: 'failed', stale: false, message: 'Nothing was separated, because your last change is not saved yet. Finish it, then try again.' })
+        setWhy({
+          kind: 'failed',
+          stale: false,
+          message: 'Nothing was separated, because your last change is not saved yet. Finish it, then try again.'
+        })
         return
       }
       await separateProduct(campaign.campaign.id, ref.productId)
       window.location.assign(landingOn(window.location.href, 'product'))
     } catch (e) {
       const out = separateRefusal(e)
-      setWhy(out.kind === 'refused' ? { kind: 'refused', message: out.message } : { kind: 'failed', message: out.message, stale: out.kind === 'already' })
+      setWhy(
+        out.kind === 'refused'
+          ? { kind: 'refused', message: out.message }
+          : { kind: 'failed', message: out.message, stale: out.kind === 'already' }
+      )
     } finally {
       setBusy(false)
     }

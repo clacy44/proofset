@@ -43,5 +43,10 @@ export function dayAndTime(iso: string, now: Date = new Date()): string {
 /** A name at most `max` characters long: the name is cut with an ellipsis, so the sentence around it stays whole. */
 export function shortName(name: string, max = 24): string {
   const chars = Array.from(name)
-  return chars.length <= max ? name : chars.slice(0, max - 1).join('').trimEnd() + '\u2026'
+  return chars.length <= max
+    ? name
+    : chars
+        .slice(0, max - 1)
+        .join('')
+        .trimEnd() + '\u2026'
 }

@@ -18,7 +18,12 @@ function Shape({ format, made, chosen }: { format: Format; made: boolean; chosen
   const box = aspectBox(format)
   return (
     <span className="ed-shape-cell" aria-hidden="true">
-      <span className="ed-shape" data-missing={!made || undefined} data-chosen={chosen || undefined} style={{ width: box.width, height: box.height }} />
+      <span
+        className="ed-shape"
+        data-missing={!made || undefined}
+        data-chosen={chosen || undefined}
+        style={{ width: box.width, height: box.height }}
+      />
     </span>
   )
 }
@@ -120,7 +125,11 @@ export function SizeControl({ formats, currentId, exists, onPick }: SizeControlP
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== ' ' || typed.current.word !== '')) {
       const now = Date.now()
       typed.current = { word: typeaheadBuffer(typed.current.word, e.key, now - typed.current.at), at: now }
-      const found = typeaheadIndex(order.map((f) => f.name), at, typed.current.word)
+      const found = typeaheadIndex(
+        order.map((f) => f.name),
+        at,
+        typed.current.word
+      )
       if (found !== undefined) rows.current[found]?.focus()
       e.preventDefault()
     }
@@ -128,45 +137,54 @@ export function SizeControl({ formats, currentId, exists, onPick }: SizeControlP
 
   let index = -1
   const popup = open ? (
-    <div ref={menu} id={id} className="mm-menu ed-sizemenu" role="menu" aria-label="Choose a size" popover="manual" data-align="start" onKeyDown={onMenuKey}>
+    <div
+      ref={menu}
+      id={id}
+      className="mm-menu ed-sizemenu"
+      role="menu"
+      aria-label="Choose a size"
+      popover="manual"
+      data-align="start"
+      onKeyDown={onMenuKey}
+    >
       {groups.map((g) => (
         <div key={g.group} className="ed-size-group" role="group" aria-label={g.label}>
-            <div className="ed-size-cap" aria-hidden="true">
-              {g.label}
-            </div>
-            {g.formats.map((f) => {
-              const i = ++index
-              const made = exists(f.id)
-              const here = f.id === currentId
-              return (
-                <button
-                  key={f.id}
-                  ref={(el) => {
-                    rows.current[i] = el
-                  }}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={here}
-                  aria-label={sizeSpoken(f, made)}
-                  tabIndex={-1}
-                  className="mm-item ed-size-item"
-                  data-missing={!made || undefined}
-                  onClick={() => choose(f)}
-                >
-                  <Shape format={f} made={made} chosen={here} />
-                  <span className="ed-size-itemname" aria-hidden="true">
-                    <span>{f.name}</span>
-                    {made ? null : <small>Not created yet</small>}
-                  </span>
-                  <span className="ed-size-itempx" aria-hidden="true">
-                    {pixelsOf(f)}
-                  </span>
-                  <span className="ed-size-itemmark" aria-hidden="true">
-                    {here ? <Icon name="check" size={16} strokeWidth={2.2} /> : null}
-                  </span>
-                </button>
-              )
-            })}
+          <div className="ed-size-cap" aria-hidden="true">
+            {g.label}
+          </div>
+          {g.formats.map((f) => {
+            const i = ++index
+            const made = exists(f.id)
+            const here = f.id === currentId
+            return (
+              <button
+                key={f.id}
+                ref={(el) => {
+                  rows.current[i] = el
+                }}
+                type="button"
+                role="menuitemradio"
+                aria-checked={here}
+                aria-label={sizeSpoken(f, made)}
+                tabIndex={-1}
+                className="mm-item ed-size-item"
+                data-missing={!made || undefined}
+                onClick={() => choose(f)}
+              >
+                <Shape format={f} made={made} chosen={here} />
+                <span className="ed-size-itemname" aria-hidden="true">
+                  <span>{f.name}</span>
+                  {made ? null : <small>Not created yet</small>}
+                </span>
+                <span className="ed-size-itempx" aria-hidden="true">
+                  {pixelsOf(f)}
+                </span>
+                <span className="ed-size-itemmark" aria-hidden="true">
+                  {here ? <Icon name="check" size={16} strokeWidth={2.2} /> : null}
+                </span>
+              </button>
+            )
+          })}
         </div>
       ))}
     </div>
@@ -174,7 +192,15 @@ export function SizeControl({ formats, currentId, exists, onPick }: SizeControlP
 
   return (
     <div className="ed-size" ref={group} role="group" aria-label="Size">
-      <button type="button" className="ed-size-step" data-dir="prev" aria-label={before ? 'Previous size: ' + before.name : 'Previous size'} title={before ? before.name : undefined} disabled={!before} onClick={() => before && onPick(before.id)}>
+      <button
+        type="button"
+        className="ed-size-step"
+        data-dir="prev"
+        aria-label={before ? 'Previous size: ' + before.name : 'Previous size'}
+        title={before ? before.name : undefined}
+        disabled={!before}
+        onClick={() => before && onPick(before.id)}
+      >
         <Icon name="chev" size={16} strokeWidth={2} />
       </button>
       <button
@@ -198,7 +224,15 @@ export function SizeControl({ formats, currentId, exists, onPick }: SizeControlP
         {current ? <span className="ed-size-px">{pixelsOf(current)}</span> : null}
         <Icon name="chev" size={16} className="ed-size-chev" />
       </button>
-      <button type="button" className="ed-size-step" data-dir="next" aria-label={after ? 'Next size: ' + after.name : 'Next size'} title={after ? after.name : undefined} disabled={!after} onClick={() => after && onPick(after.id)}>
+      <button
+        type="button"
+        className="ed-size-step"
+        data-dir="next"
+        aria-label={after ? 'Next size: ' + after.name : 'Next size'}
+        title={after ? after.name : undefined}
+        disabled={!after}
+        onClick={() => after && onPick(after.id)}
+      >
         <Icon name="chev" size={16} strokeWidth={2} />
       </button>
       {popup}

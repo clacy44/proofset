@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { createDoes, finishBriefFirst, onArrival, START_KEY, startRequest, startRequested, type ArrivalFacts, type CreateFacts } from './createFlow'
+import {
+  createDoes,
+  finishBriefFirst,
+  onArrival,
+  START_KEY,
+  startRequest,
+  startRequested,
+  type ArrivalFacts,
+  type CreateFacts
+} from './createFlow'
 
-const facts = (over: Partial<CreateFacts> = {}): CreateFacts => ({ at: 'band', campaignId: 'golden', documents: 0, problems: 0, ...over })
+const facts = (over: Partial<CreateFacts> = {}): CreateFacts => ({
+  at: 'band',
+  campaignId: 'golden',
+  documents: 0,
+  problems: 0,
+  ...over
+})
 
 describe('createDoes: what "Create creatives" does for a campaign on a page', () => {
   it('goes to the campaign page and starts the production there, from the band on any other page', () => {
@@ -9,10 +24,14 @@ describe('createDoes: what "Create creatives" does for a campaign on a page', ()
   })
 
   it('does the same from the creatives pane of the brief page', () => {
-    expect(createDoes(facts({ at: 'pane' }))).toEqual({ does: 'start', to: '/campaigns/golden', state: { startProduction: true } })
+    expect(createDoes(facts({ at: 'pane' }))).toEqual({
+      does: 'start',
+      to: '/campaigns/golden',
+      state: { startProduction: true }
+    })
   })
 
-  it('addresses the campaign page by the campaign\'s own identifier, escaped, and puts nothing about the request in the address', () => {
+  it("addresses the campaign page by the campaign's own identifier, escaped, and puts nothing about the request in the address", () => {
     const d = createDoes(facts({ campaignId: 'a b/c' }))
     expect(d).toMatchObject({ does: 'start', to: '/campaigns/a%20b%2Fc' })
     if (d.does === 'start') expect(d.to).not.toMatch(/[?#]|start/i)
@@ -28,7 +47,10 @@ describe('createDoes: what "Create creatives" does for a campaign on a page', ()
   })
 
   it('starts nothing while the brief has problems: the pane shows the button disabled with its reason, the band none', () => {
-    expect(createDoes(facts({ at: 'pane', problems: 2 }))).toEqual({ does: 'blocked', reason: 'Finish the brief first.' })
+    expect(createDoes(facts({ at: 'pane', problems: 2 }))).toEqual({
+      does: 'blocked',
+      reason: 'Finish the brief first.'
+    })
     expect(createDoes(facts({ at: 'band', problems: 2 }))).toEqual({ does: 'hide' })
   })
 
@@ -49,7 +71,7 @@ describe('createDoes: what "Create creatives" does for a campaign on a page', ()
   })
 })
 
-describe('finishBriefFirst: the pane\'s line for a quiet draft (ruling G6)', () => {
+describe("finishBriefFirst: the pane's line for a quiet draft (ruling G6)", () => {
   it('counts what is left, and never says "to fix" or that problems are shown beside the fields', () => {
     expect(finishBriefFirst(1)).toBe('Finish the brief first: 1 thing left.')
     expect(finishBriefFirst(3)).toBe('Finish the brief first: 3 things left.')
@@ -61,12 +83,30 @@ describe('the request to start', () => {
   it('is read from the router state only when it is exactly true', () => {
     expect(startRequested(startRequest())).toBe(true)
     expect(startRequested({ startProduction: true })).toBe(true)
-    for (const s of [null, undefined, {}, { startProduction: false }, { startProduction: 'true' }, { startProduction: 1 }, 'startProduction', 7, { sheet: true }]) expect(startRequested(s)).toBe(false)
+    for (const s of [
+      null,
+      undefined,
+      {},
+      { startProduction: false },
+      { startProduction: 'true' },
+      { startProduction: 1 },
+      'startProduction',
+      7,
+      { sheet: true }
+    ])
+      expect(startRequested(s)).toBe(false)
   })
 })
 
 describe('onArrival: the campaign page opens', () => {
-  const arrival = (over: Partial<ArrivalFacts> = {}): ArrivalFacts => ({ requested: true, ready: true, documents: 0, problems: 0, busy: false, ...over })
+  const arrival = (over: Partial<ArrivalFacts> = {}): ArrivalFacts => ({
+    requested: true,
+    ready: true,
+    documents: 0,
+    problems: 0,
+    busy: false,
+    ...over
+  })
 
   it('starts the production once it was asked for and nothing stands in the way', () => {
     expect(onArrival(arrival())).toBe('start')

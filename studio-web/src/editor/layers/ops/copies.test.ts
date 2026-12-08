@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { deleteLayers, duplicateLayers } from './copies'
 import { doc, group, ids, shape, text } from '../../testing'
 
-const base = () => doc([shape('bg', 0, 0, 1000, 1000), shape('a', 100, 100, 100, 100), text('b', 300, 100, 100, 50), shape('c', 500, 100, 100, 100)])
+const base = () =>
+  doc([
+    shape('bg', 0, 0, 1000, 1000),
+    shape('a', 100, 100, 100, 100),
+    text('b', 300, 100, 100, 50),
+    shape('c', 500, 100, 100, 100)
+  ])
 
 describe('delete and duplicate', () => {
   it('deletes layers', () => {

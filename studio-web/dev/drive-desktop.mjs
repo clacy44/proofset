@@ -35,7 +35,11 @@ const here = dirname(fileURLToPath(import.meta.url))
 const argv = process.argv.slice(2)
 const captureAt = argv.includes('--capture') ? resolve(argv[argv.indexOf('--capture') + 1]) : null
 const positional = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--capture')
-const exe = resolve(process.env.DESKTOP_EXE ?? positional[0] ?? join(here, '..', '..', 'build', 'desktop', 'image', 'Proofset', 'Proofset.exe'))
+const exe = resolve(
+  process.env.DESKTOP_EXE ??
+    positional[0] ??
+    join(here, '..', '..', 'build', 'desktop', 'image', 'Proofset', 'Proofset.exe')
+)
 const skip = new Set((process.env.DESKTOP_SKIP ?? '').split(',').filter(Boolean).map(Number))
 const SYNTHETIC_KEY = 'synthetic-desktop-check-key-0f3a9c51d7e2'
 const CAMPAIGN = 'summer-refresh'
@@ -118,42 +122,89 @@ function Tree([int]$root) {
 }
 `
 function powershell(body) {
-  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '-'], { input: HELPERS + '\n' + body, encoding: 'utf8', windowsHide: true, timeout: 60000 })
+  const r = spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '-'],
+    { input: HELPERS + '\n' + body, encoding: 'utf8', windowsHide: true, timeout: 60000 }
+  )
   if (r.status !== 0) throw new Error('powershell failed: ' + (r.stderr || r.stdout).slice(0, 400))
   return r.stdout.trim()
 }
 const lines = (text) => text.split(/\r?\n/).filter(Boolean)
 /** The top-level windows of a process and of everything it started. */
 function windowsOf(pid) {
-  const out = powershell('$pids = New-Object "System.Collections.Generic.HashSet[uint32]"; Tree ' + pid + ' | ForEach-Object { [void]$pids.Add([uint32]$_) }; [Win]::Windows($pids) | ForEach-Object { $_ }')
+  const out = powershell(
+    '$pids = New-Object "System.Collections.Generic.HashSet[uint32]"; Tree ' +
+      pid +
+      ' | ForEach-Object { [void]$pids.Add([uint32]$_) }; [Win]::Windows($pids) | ForEach-Object { $_ }'
+  )
   return lines(out).map((line) => {
     const [hwnd, wpid, cls, visible, iconic, left, top, right, bottom, title, kids] = line.split('\t')
-    return { hwnd, pid: Number(wpid), cls, visible: visible === '1', iconic: iconic === '1', rect: [left, top, right, bottom].map(Number), title, kids: kids ?? '' }
+    return {
+      hwnd,
+      pid: Number(wpid),
+      cls,
+      visible: visible === '1',
+      iconic: iconic === '1',
+      rect: [left, top, right, bottom].map(Number),
+      title,
+      kids: kids ?? ''
+    }
   })
 }
 /** The application's window (SWT also makes a hidden message window of the same class, which has a different title and is never shown). */
-const shellWindows = (pid) => windowsOf(pid).filter((w) => w.cls.startsWith('SWT_Window') && w.visible && w.title !== '')
+const shellWindows = (pid) =>
+  windowsOf(pid).filter((w) => w.cls.startsWith('SWT_Window') && w.visible && w.title !== '')
 const treeOf = (pid) => lines(powershell('Tree ' + pid + ' | ForEach-Object { $_ }')).map(Number)
-const closeWindow = (hwnd) => powershell('[void][Win]::PostMessage([IntPtr]' + hwnd + ', 0x10, [IntPtr]::Zero, [IntPtr]::Zero)')
+const closeWindow = (hwnd) =>
+  powershell('[void][Win]::PostMessage([IntPtr]' + hwnd + ', 0x10, [IntPtr]::Zero, [IntPtr]::Zero)')
 const foregroundPid = () => Number(powershell('[Win]::ForegroundPid()'))
 const capture = (hwnd, file) => powershell('[Win]::Capture([IntPtr]' + hwnd + ', ' + quote(file) + ')')
 const webViewProcesses = (data) =>
-  Number(powershell('(Get-CimInstance Win32_Process -Filter "Name = \'msedgewebview2.exe\'" | Where-Object { $_.CommandLine -and $_.CommandLine.ToLower().Contains(' + quote(data.toLowerCase()) + ') } | Measure-Object).Count'))
+  Number(
+    powershell(
+      '(Get-CimInstance Win32_Process -Filter "Name = \'msedgewebview2.exe\'" | Where-Object { $_.CommandLine -and $_.CommandLine.ToLower().Contains(' +
+        quote(data.toLowerCase()) +
+        ') } | Measure-Object).Count'
+    )
+  )
 /** HELD while a process holds the instance lock, FREE when the lock can be taken. */
 const lockState = (file) =>
-  powershell('$fs = [IO.File]::Open(' + quote(file) + ', "OpenOrCreate", "ReadWrite", "ReadWrite"); try { $fs.Lock(0, 1); $fs.Unlock(0, 1); "FREE" } catch [IO.IOException] { "HELD" } finally { $fs.Dispose() }')
+  powershell(
+    '$fs = [IO.File]::Open(' +
+      quote(file) +
+      ', "OpenOrCreate", "ReadWrite", "ReadWrite"); try { $fs.Lock(0, 1); $fs.Unlock(0, 1); "FREE" } catch [IO.IOException] { "HELD" } finally { $fs.Dispose() }'
+  )
 
 // ---- the application ------------------------------------------------------------------------------------------------------------------
-const freePort = () => new Promise((ok, no) => { const s = createServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)) }) })
-const refuses = (port) => new Promise((ok) => { const s = connect(port, '127.0.0.1'); s.on('connect', () => { s.destroy(); ok(false) }); s.on('error', () => ok(true)) })
+const freePort = () =>
+  new Promise((ok, no) => {
+    const s = createServer()
+    s.on('error', no)
+    s.listen(0, '127.0.0.1', () => {
+      const p = s.address().port
+      s.close(() => ok(p))
+    })
+  })
+const refuses = (port) =>
+  new Promise((ok) => {
+    const s = connect(port, '127.0.0.1')
+    s.on('connect', () => {
+      s.destroy()
+      ok(false)
+    })
+    s.on('error', () => ok(true))
+  })
 
 const dataFolder = resolve(process.env.DESKTOP_DATA ?? mkdtempSync(join(tmpdir(), 'proofset-desktop-')))
 const localAppData = process.env.LOCALAPPDATA ? resolve(process.env.LOCALAPPDATA, 'Proofset').toLowerCase() : null
 if (dataFolder.toLowerCase() === localAppData) throw new Error('refusing to run on the real data folder ' + dataFolder)
 mkdirSync(dataFolder, { recursive: true })
-if (readdirSync(dataFolder).length > 0 && !process.env.DESKTOP_REUSE) throw new Error('the data folder ' + dataFolder + ' is not empty: the check needs a fresh one')
+if (readdirSync(dataFolder).length > 0 && !process.env.DESKTOP_REUSE)
+  throw new Error('the data folder ' + dataFolder + ' is not empty: the check needs a fresh one')
 if (!existsSync(exe)) throw new Error('no application at ' + exe + ' (build it with: .\\gradlew.bat desktopImage)')
-if (!existsSync(join(dataFolder, '.env'))) writeFileSync(join(dataFolder, '.env'), 'GEMINI_API_KEY=' + SYNTHETIC_KEY + '\n')
+if (!existsSync(join(dataFolder, '.env')))
+  writeFileSync(join(dataFolder, '.env'), 'GEMINI_API_KEY=' + SYNTHETIC_KEY + '\n')
 const logFile = join(dataFolder, 'logs', 'studio.log')
 const readLog = () => (existsSync(logFile) ? readFileSync(logFile, 'utf8') : '')
 const everything = []
@@ -169,11 +220,21 @@ async function start({ label = 'run' } = {}) {
   const child = spawn(exe, ['--data', dataFolder], { env, stdio: 'ignore', windowsHide: true })
   const pid = child.pid
   const run = { label, child, cdp, pid, started: Date.now(), exited: false, code: undefined, endedAt: 0 }
-  child.on('exit', (code) => { run.exited = true; run.code = code; run.endedAt = Date.now() })
+  child.on('exit', (code) => {
+    run.exited = true
+    run.code = code
+    run.endedAt = Date.now()
+  })
   everything.push(run)
   return run
 }
-const targets = async (port) => { try { return await (await fetch('http://127.0.0.1:' + port + '/json/list')).json() } catch { return null } }
+const targets = async (port) => {
+  try {
+    return await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()
+  } catch {
+    return null
+  }
+}
 /** Waits until the window shows the studio's page; resolves {origin, ms} or null. */
 async function waitForPage(run, ms) {
   const found = await until(async () => {
@@ -186,8 +247,23 @@ async function waitForPage(run, ms) {
 }
 async function attach(run) {
   const browser = await chromium.connectOverCDP('http://127.0.0.1:' + run.cdp)
-  const page = await until(() => browser.contexts().flatMap((c) => c.pages()).find((p) => /^http:\/\/127\.0\.0\.1:\d+\//.test(p.url())), 20000)
-  if (!page) throw new Error('Playwright found no page of the application among ' + browser.contexts().flatMap((c) => c.pages()).map((p) => p.url()).join(', '))
+  const page = await until(
+    () =>
+      browser
+        .contexts()
+        .flatMap((c) => c.pages())
+        .find((p) => /^http:\/\/127\.0\.0\.1:\d+\//.test(p.url())),
+    20000
+  )
+  if (!page)
+    throw new Error(
+      'Playwright found no page of the application among ' +
+        browser
+          .contexts()
+          .flatMap((c) => c.pages())
+          .map((p) => p.url())
+          .join(', ')
+    )
   return { browser, page }
 }
 async function closeAndWait(run, ms) {
@@ -196,7 +272,8 @@ async function closeAndWait(run, ms) {
   await until(() => run.exited, ms)
 }
 function stopAll() {
-  for (const run of everything) if (!run.exited) spawnSync('taskkill', ['/PID', String(run.pid), '/T', '/F'], { windowsHide: true })
+  for (const run of everything)
+    if (!run.exited) spawnSync('taskkill', ['/PID', String(run.pid), '/T', '/F'], { windowsHide: true })
 }
 process.on('exit', stopAll)
 
@@ -221,16 +298,31 @@ function send(origin, method, path, headers = {}, body) {
  */
 function produceWithPlaceholder(page, campaignId) {
   return page.evaluate(async (id) => {
-    const res = await fetch('/api/campaigns/' + id + '/produce', { method: 'POST', headers: { 'X-Studio-Request': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: 'placeholder', design: 'keep' }) })
+    const res = await fetch('/api/campaigns/' + id + '/produce', {
+      method: 'POST',
+      headers: { 'X-Studio-Request': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: 'placeholder', design: 'keep' })
+    })
     const text = await res.text()
     let json = null
-    try { json = JSON.parse(text) } catch { json = null }
+    try {
+      json = JSON.parse(text)
+    } catch {
+      json = null
+    }
     return { status: res.status, json, text: text.slice(0, 160) }
   }, campaignId)
 }
 
 async function main() {
-  console.log('Application: ' + exe + '\nData folder: ' + dataFolder + '\nWindow: ' + (captureAt ? 'one start, for one picture' : 'shown while it runs'))
+  console.log(
+    'Application: ' +
+      exe +
+      '\nData folder: ' +
+      dataFolder +
+      '\nWindow: ' +
+      (captureAt ? 'one start, for one picture' : 'shown while it runs')
+  )
 
   if (captureAt) {
     const run = await start({ label: 'capture' })
@@ -240,7 +332,16 @@ async function main() {
     const shell = shellWindows(run.pid)[0]
     if (!shell) throw new Error('no window found')
     capture(shell.hwnd, captureAt)
-    console.log('Window: "' + shell.title + '" visible=' + shell.visible + ' rect=' + shell.rect.join(',') + ' picture=' + captureAt)
+    console.log(
+      'Window: "' +
+        shell.title +
+        '" visible=' +
+        shell.visible +
+        ' rect=' +
+        shell.rect.join(',') +
+        ' picture=' +
+        captureAt
+    )
     await closeAndWait(run, 15000)
     console.log('Closed, exit code ' + run.code)
     return
@@ -250,21 +351,56 @@ async function main() {
   const first = await start({ label: 'first start' })
   const foregroundBefore = foregroundPid()
   const ready = await waitForPage(first, 180000)
-  check('step 1: the page is there within 180 s, at an address on 127.0.0.1', !!ready, ready ? ready.origin + ' after ' + ready.ms + ' ms' : 'no page; exit code ' + first.code)
+  check(
+    'step 1: the page is there within 180 s, at an address on 127.0.0.1',
+    !!ready,
+    ready ? ready.origin + ' after ' + ready.ms + ' ms' : 'no page; exit code ' + first.code
+  )
   if (!ready) return
   const origin = ready.origin
   const port = Number(new URL(origin).port)
   const firstStartMs = ready.ms
   const { browser, page } = await attach(first)
-  await page.waitForFunction(() => /Golden Mornings/.test(document.body.innerText) && /Summer Refresh/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {})
+  await page
+    .waitForFunction(
+      () => /Golden Mornings/.test(document.body.innerText) && /Summer Refresh/.test(document.body.innerText),
+      null,
+      { timeout: 60000 }
+    )
+    .catch(() => {})
   const title = await page.title()
   const listed = await page.evaluate(() => document.body.innerText)
-  check('step 1: the title ends in "Proofset" and two campaigns are listed', title.endsWith('Proofset') && /Golden Mornings/.test(listed) && /Summer Refresh/.test(listed), title)
+  check(
+    'step 1: the title ends in "Proofset" and two campaigns are listed',
+    title.endsWith('Proofset') && /Golden Mornings/.test(listed) && /Summer Refresh/.test(listed),
+    title
+  )
   const shellNow = shellWindows(first.pid)[0]
-  check('step 1: the window title follows the page and is not an address', !!shellNow && shellNow.title.endsWith('Proofset') && !/^https?:|127\.0\.0\.1/.test(shellNow.title), shellNow?.title ?? 'no window')
-  console.log('INFO window visible=' + (shellNow?.visible ?? 'n/a') + ' iconic=' + (shellNow?.iconic ?? 'n/a') + ' rect=' + (shellNow?.rect.join(',') ?? 'n/a') + '; foreground window belongs to the application: ' + treeOf(first.pid).includes(foregroundPid()) + ' (before the start: ' + treeOf(first.pid).includes(foregroundBefore) + ')')
+  check(
+    'step 1: the window title follows the page and is not an address',
+    !!shellNow && shellNow.title.endsWith('Proofset') && !/^https?:|127\.0\.0\.1/.test(shellNow.title),
+    shellNow?.title ?? 'no window'
+  )
+  console.log(
+    'INFO window visible=' +
+      (shellNow?.visible ?? 'n/a') +
+      ' iconic=' +
+      (shellNow?.iconic ?? 'n/a') +
+      ' rect=' +
+      (shellNow?.rect.join(',') ?? 'n/a') +
+      '; foreground window belongs to the application: ' +
+      treeOf(first.pid).includes(foregroundPid()) +
+      ' (before the start: ' +
+      treeOf(first.pid).includes(foregroundBefore) +
+      ')'
+  )
   console.log('INFO the first start (seeding) showed the page after ' + firstStartMs + ' ms')
-  console.log('INFO top-level windows of the application: ' + windowsOf(first.pid).map((w) => w.cls + ' "' + w.title + '" visible=' + w.visible).join('; '))
+  console.log(
+    'INFO top-level windows of the application: ' +
+      windowsOf(first.pid)
+        .map((w) => w.cls + ' "' + w.title + '" visible=' + w.visible)
+        .join('; ')
+  )
 
   // ---- 2 ----
   if (!skip.has(2)) {
@@ -275,11 +411,22 @@ async function main() {
   // ---- 3 ----
   if (!skip.has(3)) {
     const noHeader = await send(origin, 'POST', '/api/campaigns/' + CAMPAIGN + '/archive', { 'Content-Length': '0' })
-    check('step 3: a POST without X-Studio-Request is answered 403', noHeader.status === 403, noHeader.status + ' ' + noHeader.body.slice(0, 80))
+    check(
+      'step 3: a POST without X-Studio-Request is answered 403',
+      noHeader.status === 403,
+      noHeader.status + ' ' + noHeader.body.slice(0, 80)
+    )
     const otherHost = await send(origin, 'GET', '/api/health', { Host: 'other.example:' + port })
-    check('step 3: a request naming another Host is answered 403', otherHost.status === 403, otherHost.status + ' ' + otherHost.body.slice(0, 80))
+    check(
+      'step 3: a request naming another Host is answered 403',
+      otherHost.status === 403,
+      otherHost.status + ' ' + otherHost.body.slice(0, 80)
+    )
     const stillThere = await send(origin, 'GET', '/api/campaigns/' + CAMPAIGN)
-    check('step 3: the refused POST changed nothing', stillThere.status === 200 && !/"archived":true/.test(stillThere.body))
+    check(
+      'step 3: the refused POST changed nothing',
+      stillThere.status === 200 && !/"archived":true/.test(stillThere.body)
+    )
   }
 
   // ---- 4 ----
@@ -287,12 +434,36 @@ async function main() {
     const providers = await send(origin, 'GET', '/api/providers')
     const list = JSON.parse(providers.body)
     const gemini = list.find((p) => p.id === 'gemini')
-    check('step 4: /api/providers reports Gemini available', providers.status === 200 && gemini?.available === true, JSON.stringify(gemini))
-    const bodies = [providers.body, (await send(origin, 'GET', '/api/health')).body, (await send(origin, 'GET', '/api/campaigns')).body, (await send(origin, 'GET', '/api/campaigns/' + CAMPAIGN)).body]
-    check('step 4: the synthetic key is in no response body', bodies.every((b) => !b.includes(SYNTHETIC_KEY)))
-    const inPage = await page.evaluate((key) => document.documentElement.outerHTML.includes(key) || JSON.stringify(localStorage).includes(key) || JSON.stringify(sessionStorage).includes(key) || document.title.includes(key), SYNTHETIC_KEY)
+    check(
+      'step 4: /api/providers reports Gemini available',
+      providers.status === 200 && gemini?.available === true,
+      JSON.stringify(gemini)
+    )
+    const bodies = [
+      providers.body,
+      (await send(origin, 'GET', '/api/health')).body,
+      (await send(origin, 'GET', '/api/campaigns')).body,
+      (await send(origin, 'GET', '/api/campaigns/' + CAMPAIGN)).body
+    ]
+    check(
+      'step 4: the synthetic key is in no response body',
+      bodies.every((b) => !b.includes(SYNTHETIC_KEY))
+    )
+    const inPage = await page.evaluate(
+      (key) =>
+        document.documentElement.outerHTML.includes(key) ||
+        JSON.stringify(localStorage).includes(key) ||
+        JSON.stringify(sessionStorage).includes(key) ||
+        document.title.includes(key),
+      SYNTHETIC_KEY
+    )
     check('step 4: the synthetic key is nowhere in the page', !inPage)
-    check('step 4: the log names only whether each key is set', /GEMINI_API_KEY set/.test(readLog()) && /OPENAI_API_KEY not set/.test(readLog()) && !readLog().includes(SYNTHETIC_KEY))
+    check(
+      'step 4: the log names only whether each key is set',
+      /GEMINI_API_KEY set/.test(readLog()) &&
+        /OPENAI_API_KEY not set/.test(readLog()) &&
+        !readLog().includes(SYNTHETIC_KEY)
+    )
   }
 
   // ---- 5 ----
@@ -305,7 +476,11 @@ async function main() {
     const taken = await produceWithPlaceholder(page, CAMPAIGN)
     const jobId = typeof taken.json?.jobId === 'string' ? taken.json.jobId : null
     if (!jobId) {
-      check('step 5: the studio took a production that names the placeholder provider, and made no call to any other', false, 'status ' + taken.status + ' ' + taken.text)
+      check(
+        'step 5: the studio took a production that names the placeholder provider, and made no call to any other',
+        false,
+        'status ' + taken.status + ' ' + taken.text
+      )
       check('step 5: the production run completes with the placeholder provider', false, 'no job was taken')
       check('step 5: its progress arrived in the page, stage by stage', false, 'no job was taken')
     } else {
@@ -315,19 +490,38 @@ async function main() {
       // Every distinct look of the card, in the order it was seen: its phase, the state of each stage and its accessible name (its heading).
       const snaps = []
       const began = Date.now()
-      const done = await until(async () => {
-        const now = await run.evaluate((el) => ({
-          phase: el.getAttribute('data-phase') ?? '',
-          states: [...el.querySelectorAll('.jp-stage')].map((e) => e.getAttribute('data-state') ?? ''),
-          name: el.getAttribute('aria-label') ?? '',
-        }), undefined, { timeout: 5000 }).catch(() => null)
-        if (!now) return null
-        const last = snaps[snaps.length - 1]
-        if (!last || last.phase !== now.phase || last.name !== now.name || last.states.join(',') !== now.states.join(',')) snaps.push(now)
-        return ['succeeded', 'failed', 'cancelled'].includes(now.phase) ? now.phase : null
-      }, 240000, 120)
+      const done = await until(
+        async () => {
+          const now = await run
+            .evaluate(
+              (el) => ({
+                phase: el.getAttribute('data-phase') ?? '',
+                states: [...el.querySelectorAll('.jp-stage')].map((e) => e.getAttribute('data-state') ?? ''),
+                name: el.getAttribute('aria-label') ?? ''
+              }),
+              undefined,
+              { timeout: 5000 }
+            )
+            .catch(() => null)
+          if (!now) return null
+          const last = snaps[snaps.length - 1]
+          if (
+            !last ||
+            last.phase !== now.phase ||
+            last.name !== now.name ||
+            last.states.join(',') !== now.states.join(',')
+          )
+            snaps.push(now)
+          return ['succeeded', 'failed', 'cancelled'].includes(now.phase) ? now.phase : null
+        },
+        240000,
+        120
+      )
       // The card reads the campaign again before it words the result, so its heading changes a moment after its phase does.
-      await run.locator('.jp-outs').waitFor({ timeout: 20000 }).catch(() => {})
+      await run
+        .locator('.jp-outs')
+        .waitFor({ timeout: 20000 })
+        .catch(() => {})
       const endName = await run.getAttribute('aria-label', { timeout: 5000 }).catch(() => null)
       const followed = await run.getAttribute('data-job', { timeout: 5000 }).catch(() => null)
       const stages = await run.locator('.jp-stage').evaluateAll((els) => els.map((e) => e.getAttribute('data-state')))
@@ -336,13 +530,64 @@ async function main() {
       const detail = JSON.parse((await send(origin, 'GET', '/api/jobs/' + jobId)).body)
       // What the server holds of the job: the request it was accepted with, and the provider calls it made (the placeholder's calls say so themselves).
       const calls = (detail.events ?? []).filter((e) => e.type === 'providerCall')
-      check('step 5: the studio took a production that names the placeholder provider, and made no call to any other', taken.status === 202 && listed?.kind === 'produce' && listed.request?.provider === 'placeholder' && calls.every((e) => e.data?.provider === 'placeholder' && e.data?.placeholder === true), 'status ' + taken.status + ', request ' + JSON.stringify(listed?.request) + ', ' + calls.length + ' provider calls, providers ' + [...new Set(calls.map((e) => e.data?.provider))].join(','))
-      check('step 5: the production run completes with the placeholder provider', done === 'succeeded' && listed?.status === 'succeeded' && listed.result?.built > 0, 'phase ' + done + ', job ' + listed?.status + ', ' + JSON.stringify(listed?.result) + ', ' + Math.round((Date.now() - began) / 1000) + ' s')
+      check(
+        'step 5: the studio took a production that names the placeholder provider, and made no call to any other',
+        taken.status === 202 &&
+          listed?.kind === 'produce' &&
+          listed.request?.provider === 'placeholder' &&
+          calls.every((e) => e.data?.provider === 'placeholder' && e.data?.placeholder === true),
+        'status ' +
+          taken.status +
+          ', request ' +
+          JSON.stringify(listed?.request) +
+          ', ' +
+          calls.length +
+          ' provider calls, providers ' +
+          [...new Set(calls.map((e) => e.data?.provider))].join(',')
+      )
+      check(
+        'step 5: the production run completes with the placeholder provider',
+        done === 'succeeded' && listed?.status === 'succeeded' && listed.result?.built > 0,
+        'phase ' +
+          done +
+          ', job ' +
+          listed?.status +
+          ', ' +
+          JSON.stringify(listed?.result) +
+          ', ' +
+          Math.round((Date.now() - began) / 1000) +
+          ' s'
+      )
       // The live run reached the page: a snapshot in phase "running" with a stage not yet done, under the heading "Creating creatives"; the card ends as "Creatives created".
-      const sawRunning = snaps.some((s) => s.phase === 'running' && s.states.some((x) => x !== 'done') && s.name === 'Creating creatives')
+      const sawRunning = snaps.some(
+        (s) => s.phase === 'running' && s.states.some((x) => x !== 'done') && s.name === 'Creating creatives'
+      )
       const phases = snaps.map((s) => s.phase).filter((p, i, all) => all.indexOf(p) === i)
-      const mostDone = Math.max(0, ...snaps.filter((s) => s.phase === 'running').map((s) => s.states.filter((x) => x === 'done').length))
-      check('step 5: its progress arrived in the page, stage by stage', followed === jobId && sawRunning && stages.length >= 3 && stages.every((s) => s === 'done') && endName === 'Creatives created', 'card of job ' + followed + ', phases ' + phases.join('>') + ', ' + mostDone + ' of ' + stages.length + ' stages done at most while running, ' + snaps.length + ' distinct looks, ended as "' + endName + '"')
+      const mostDone = Math.max(
+        0,
+        ...snaps.filter((s) => s.phase === 'running').map((s) => s.states.filter((x) => x === 'done').length)
+      )
+      check(
+        'step 5: its progress arrived in the page, stage by stage',
+        followed === jobId &&
+          sawRunning &&
+          stages.length >= 3 &&
+          stages.every((s) => s === 'done') &&
+          endName === 'Creatives created',
+        'card of job ' +
+          followed +
+          ', phases ' +
+          phases.join('>') +
+          ', ' +
+          mostDone +
+          ' of ' +
+          stages.length +
+          ' stages done at most while running, ' +
+          snaps.length +
+          ' distinct looks, ended as "' +
+          endName +
+          '"'
+      )
       producedJob = listed?.status === 'succeeded' ? listed : null
     }
   }
@@ -351,27 +596,51 @@ async function main() {
   if (!skip.has(6)) {
     const downloads = mkdtempSync(join(tmpdir(), 'proofset-downloads-'))
     const session = await browser.newBrowserCDPSession()
-    await session.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads, eventsEnabled: true })
+    await session.send('Browser.setDownloadBehavior', {
+      behavior: 'allow',
+      downloadPath: downloads,
+      eventsEnabled: true
+    })
     await page.goto(origin + '/campaigns/' + CAMPAIGN)
     await page.getByText('Campaign file', { exact: true }).first().click()
     await page.locator('details.cf-tech summary').click()
     await page.getByRole('link', { name: 'Download the campaign file' }).click()
-    const file = await until(() => readdirSync(downloads).find((f) => !f.endsWith('.crdownload') && !f.endsWith('.tmp')), 30000, 200)
+    const file = await until(
+      () => readdirSync(downloads).find((f) => !f.endsWith('.crdownload') && !f.endsWith('.tmp')),
+      30000,
+      200
+    )
     const size = file ? statSync(join(downloads, file)).size : 0
     let parsed = false
-    try { parsed = JSON.parse(readFileSync(join(downloads, file), 'utf8')).id === CAMPAIGN } catch { parsed = false }
-    check('step 6: a download started from the page completes', !!file && size > 100 && parsed, file ? file + ', ' + size + ' bytes in ' + downloads : 'no file arrived in ' + downloads)
+    try {
+      parsed = JSON.parse(readFileSync(join(downloads, file), 'utf8')).id === CAMPAIGN
+    } catch {
+      parsed = false
+    }
+    check(
+      'step 6: a download started from the page completes',
+      !!file && size > 100 && parsed,
+      file ? file + ', ' + size + ' bytes in ' + downloads : 'no file arrived in ' + downloads
+    )
   }
 
   // ---- 7 ----
   if (!skip.has(7)) {
-    const pagesBefore = browser.contexts().flatMap((c) => c.pages()).filter((p) => !p.url().startsWith('about:')).length
+    const pagesBefore = browser
+      .contexts()
+      .flatMap((c) => c.pages())
+      .filter((p) => !p.url().startsWith('about:')).length
     await page.goto(origin + '/campaigns')
-    await page.evaluate(() => { window.location.href = 'https://example.com/' })
+    await page.evaluate(() => {
+      window.location.href = 'https://example.com/'
+    })
     await until(() => readLog().includes('Handed to the default browser: https://example.com/'), 15000, 200)
     await sleep(1500)
     check('step 7: an outside address leaves the window on the app', page.url().startsWith(origin), page.url())
-    check('step 7: the log has the hand-off line', readLog().includes('Handed to the default browser: https://example.com/'))
+    check(
+      'step 7: the log has the hand-off line',
+      readLog().includes('Handed to the default browser: https://example.com/')
+    )
     await page.evaluate(() => {
       const a = document.createElement('a')
       a.id = 'desktop-check-popup'
@@ -382,8 +651,15 @@ async function main() {
     })
     await page.locator('#desktop-check-popup').click()
     await sleep(2500)
-    const pagesAfter = browser.contexts().flatMap((c) => c.pages()).filter((p) => !p.url().startsWith('about:')).length
-    check('step 7: a file: address in a new window adds no page', pagesAfter <= pagesBefore, pagesBefore + ' pages before, ' + pagesAfter + ' after')
+    const pagesAfter = browser
+      .contexts()
+      .flatMap((c) => c.pages())
+      .filter((p) => !p.url().startsWith('about:')).length
+    check(
+      'step 7: a file: address in a new window adds no page',
+      pagesAfter <= pagesBefore,
+      pagesBefore + ' pages before, ' + pagesAfter + ' after'
+    )
     // Edge itself blocks a file: address that an http page asks for, before SWT is told, so for this address there is no refusal line to find
     // (measured: nothing is logged and no page appears). The refusal path of the window is exercised by a data: address, which Edge does hand over.
     console.log('INFO the log has a refusal line for the file: address: ' + /Refused to open file:/.test(readLog()))
@@ -397,11 +673,22 @@ async function main() {
     })
     await page.locator('#desktop-check-popup-data').click()
     await until(() => /Refused to open data:/.test(readLog()), 15000, 200)
-    const pagesData = browser.contexts().flatMap((c) => c.pages()).filter((p) => !p.url().startsWith('about:')).length
-    check('step 7: a data: address in a new window adds no page and the log has the refusal line', pagesData <= pagesBefore && /Refused to open data:/.test(readLog()), pagesBefore + ' pages before, ' + pagesData + ' after')
+    const pagesData = browser
+      .contexts()
+      .flatMap((c) => c.pages())
+      .filter((p) => !p.url().startsWith('about:')).length
+    check(
+      'step 7: a data: address in a new window adds no page and the log has the refusal line',
+      pagesData <= pagesBefore && /Refused to open data:/.test(readLog()),
+      pagesBefore + ' pages before, ' + pagesData + ' after'
+    )
 
     // A window that the page opened asks for a window of its own: the request must be cancelled, not shown as a free WebView2 popup that route() never sees.
-    const visibleBefore = new Set(windowsOf(first.pid).filter((w) => w.visible).map((w) => w.hwnd))
+    const visibleBefore = new Set(
+      windowsOf(first.pid)
+        .filter((w) => w.visible)
+        .map((w) => w.hwnd)
+    )
     const clicked = await page.evaluate(() => {
       const w = window.open('')
       if (!w) return false
@@ -414,9 +701,20 @@ async function main() {
     const listing = (await targets(first.cdp)) ?? []
     const nestedPage = listing.find((t) => t.url.includes('/nested'))
     const newWindows = windowsOf(first.pid).filter((w) => w.visible && !visibleBefore.has(w.hwnd))
-    check('step 7: a window opened by an opened window is cancelled: no page of /nested exists', !nestedPage, nestedPage ? nestedPage.url : listing.length + ' targets listed')
-    check('step 7: it adds no visible top-level window', newWindows.length === 0, newWindows.map((w) => w.cls + ' "' + w.title + '"').join('; '))
-    check('step 7: the log has no hand-off line for /nested', !/Handed to the default browser: [^\n]*\/nested/.test(readLog()))
+    check(
+      'step 7: a window opened by an opened window is cancelled: no page of /nested exists',
+      !nestedPage,
+      nestedPage ? nestedPage.url : listing.length + ' targets listed'
+    )
+    check(
+      'step 7: it adds no visible top-level window',
+      newWindows.length === 0,
+      newWindows.map((w) => w.cls + ' "' + w.title + '"').join('; ')
+    )
+    check(
+      'step 7: the log has no hand-off line for /nested',
+      !/Handed to the default browser: [^\n]*\/nested/.test(readLog())
+    )
   }
 
   // ---- 8 ----
@@ -426,11 +724,27 @@ async function main() {
     const second = await start({ label: 'second start' })
     // The box is there before its text is: wait for the box that holds the sentence, and fall back to any box so that it is reported and closed.
     const boxOf = () => windowsOf(second.pid).find((w) => w.cls === '#32770')
-    const box = (await until(() => { const w = boxOf(); return w && /already running/.test(w.kids) ? w : null }, 60000, 300)) ?? boxOf()
-    check('step 8: a second start on the same data folder shows its box', !!box && /already running/.test(box.kids), box ? '"' + box.title + '": ' + box.kids : 'no box; exit code ' + second.code)
+    const box =
+      (await until(
+        () => {
+          const w = boxOf()
+          return w && /already running/.test(w.kids) ? w : null
+        },
+        60000,
+        300
+      )) ?? boxOf()
+    check(
+      'step 8: a second start on the same data folder shows its box',
+      !!box && /already running/.test(box.kids),
+      box ? '"' + box.title + '": ' + box.kids : 'no box; exit code ' + second.code
+    )
     if (box) closeWindow(box.hwnd)
     await until(() => second.exited, 20000)
-    check('step 8: once the box is closed the second start exits 0', second.exited && second.code === 0, 'exit code ' + second.code)
+    check(
+      'step 8: once the box is closed the second start exits 0',
+      second.exited && second.code === 0,
+      'exit code ' + second.code
+    )
     const shells = shellWindows(first.pid)
     check('step 8: one window remains', shells.length === 1 && !first.exited, shells.length + ' windows')
   }
@@ -441,41 +755,82 @@ async function main() {
   if (process.env.DRIVE_SUITE === '1') {
     const keyless = dataFolder + '-suite'
     mkdirSync(keyless, { recursive: true })
-    const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + (await freePort()) }
+    const env = {
+      ...process.env,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + (await freePort())
+    }
     delete env.GEMINI_API_KEY
     delete env.OPENAI_API_KEY
     const child = spawn(exe, ['--data', keyless], { env, stdio: 'ignore', windowsHide: true })
-    const other = { pid: child.pid, started: Date.now(), exited: false, code: undefined, cdp: Number(env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS.split('=')[1]) }
-    child.on('exit', (code) => { other.exited = true; other.code = code })
+    const other = {
+      pid: child.pid,
+      started: Date.now(),
+      exited: false,
+      code: undefined,
+      cdp: Number(env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS.split('=')[1])
+    }
+    child.on('exit', (code) => {
+      other.exited = true
+      other.code = code
+    })
     everything.push(other)
     const there = await waitForPage(other, 180000)
-    check('the drive suite: a second, keyless instance shows its page', !!there, there ? there.origin + ' after ' + there.ms + ' ms (the first instance holds 7077)' : 'no page')
+    check(
+      'the drive suite: a second, keyless instance shows its page',
+      !!there,
+      there ? there.origin + ' after ' + there.ms + ' ms (the first instance holds 7077)' : 'no page'
+    )
     if (there) {
       const logs = mkdtempSync(join(tmpdir(), 'proofset-suite-'))
       const suite = spawnSync(process.execPath, [join(here, 'drive-all.mjs')], {
         env: { ...process.env, BASE: there.origin, DRIVE_LOGS: logs, SHOTS: logs },
-        encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 40 * 60 * 1000,
+        encoding: 'utf8',
+        windowsHide: true,
+        maxBuffer: 64 * 1024 * 1024,
+        timeout: 40 * 60 * 1000
       })
       const out = (suite.stdout ?? '') + (suite.stderr ?? '')
-      const total = lines(out).filter((l) => l.startsWith('TOTAL')).pop() ?? '(no TOTAL line)'
-      console.log('INFO the drive suite against the application: exit ' + suite.status + ', ' + total + ' (logs in ' + logs + ')')
-      if (suite.status !== 0) console.log(lines(out).filter((l) => /^FAIL|MISMATCH/.test(l)).slice(0, 20).join('\n'))
-      check('the drive suite passes against the application\'s own server', suite.status === 0, total)
+      const total =
+        lines(out)
+          .filter((l) => l.startsWith('TOTAL'))
+          .pop() ?? '(no TOTAL line)'
+      console.log(
+        'INFO the drive suite against the application: exit ' + suite.status + ', ' + total + ' (logs in ' + logs + ')'
+      )
+      if (suite.status !== 0)
+        console.log(
+          lines(out)
+            .filter((l) => /^FAIL|MISMATCH/.test(l))
+            .slice(0, 20)
+            .join('\n')
+        )
+      check("the drive suite passes against the application's own server", suite.status === 0, total)
     }
     const shell = shellWindows(other.pid)[0]
     if (shell) closeWindow(shell.hwnd)
     await until(() => other.exited, 20000)
-    check('the drive suite: the second instance closes with exit 0', other.exited && other.code === 0, 'exit ' + other.code)
+    check(
+      'the drive suite: the second instance closes with exit 0',
+      other.exited && other.code === 0,
+      'exit ' + other.code
+    )
   }
 
   // ---- 9 ----
   if (!skip.has(9)) {
     // The host asks before it closes a page with unsaved changes (the page is made to hold some) and while a job runs; Cancel (WM_CLOSE on the box) keeps the window.
     await page.goto(origin + '/campaigns')
-    await page.evaluate(() => { window.desktopCheckGuard = (e) => e.preventDefault(); window.addEventListener('beforeunload', window.desktopCheckGuard) })
+    await page.evaluate(() => {
+      window.desktopCheckGuard = (e) => e.preventDefault()
+      window.addEventListener('beforeunload', window.desktopCheckGuard)
+    })
     closeWindow(shellWindows(first.pid)[0].hwnd)
     const unsavedBox = await until(() => windowsOf(first.pid).find((w) => w.cls === '#32770'), 20000, 200)
-    check('step 9: closing a page that holds unsaved changes asks first', !!unsavedBox && /not saved/.test(unsavedBox.kids), unsavedBox ? unsavedBox.kids : 'no box')
+    check(
+      'step 9: closing a page that holds unsaved changes asks first',
+      !!unsavedBox && /not saved/.test(unsavedBox.kids),
+      unsavedBox ? unsavedBox.kids : 'no box'
+    )
     if (unsavedBox) closeWindow(unsavedBox.hwnd)
     await sleep(1500)
     check('step 9: Cancel keeps the window open', !first.exited && shellWindows(first.pid).length === 1)
@@ -484,25 +839,48 @@ async function main() {
     const second = await produceWithPlaceholder(page, 'migasol-golden-mornings')
     const secondId = typeof second.json?.jobId === 'string' ? second.json.jobId : null
     if (!secondId) {
-      check('step 9: closing while a job runs asks first', false, 'the studio took no production: status ' + second.status + ' ' + second.text)
+      check(
+        'step 9: closing while a job runs asks first',
+        false,
+        'the studio took no production: status ' + second.status + ' ' + second.text
+      )
     } else {
       await page.goto(origin + '/campaigns/migasol-golden-mornings/matrix')
       const card = page.locator('.mx-production .jp[data-job="' + secondId + '"]')
       // The card of the second job must be seen running, under the heading "Creating creatives", before the window is closed.
       let running = false
       try {
-        await page.locator('.mx-production .jp[data-job="' + secondId + '"][data-phase="running"]').waitFor({ timeout: 30000 })
+        await page
+          .locator('.mx-production .jp[data-job="' + secondId + '"][data-phase="running"]')
+          .waitFor({ timeout: 30000 })
         running = (await card.getAttribute('aria-label', { timeout: 5000 })) === 'Creating creatives'
-      } catch { running = false }
+      } catch {
+        running = false
+      }
       if (!running) {
         const phaseNow = await card.getAttribute('data-phase', { timeout: 2000 }).catch(() => null)
-        check('step 9: closing while a job runs asks first', false, 'the card of job ' + secondId + ' was not seen running (phase ' + (phaseNow ?? 'none') + ')')
+        check(
+          'step 9: closing while a job runs asks first',
+          false,
+          'the card of job ' + secondId + ' was not seen running (phase ' + (phaseNow ?? 'none') + ')'
+        )
       } else {
         closeWindow(shellWindows(first.pid)[0].hwnd)
         const jobBox = await until(() => windowsOf(first.pid).find((w) => w.cls === '#32770'), 20000, 200)
-        check('step 9: closing while a job runs asks first', !!jobBox && /job/.test(jobBox.kids), jobBox ? jobBox.kids : 'no box (the run may have ended first)')
+        check(
+          'step 9: closing while a job runs asks first',
+          !!jobBox && /job/.test(jobBox.kids),
+          jobBox ? jobBox.kids : 'no box (the run may have ended first)'
+        )
         if (jobBox) closeWindow(jobBox.hwnd)
-        await until(async () => ['succeeded', 'failed', 'cancelled'].includes((await card.getAttribute('data-phase', { timeout: 5000 }).catch(() => null)) ?? ''), 180000, 300)
+        await until(
+          async () =>
+            ['succeeded', 'failed', 'cancelled'].includes(
+              (await card.getAttribute('data-phase', { timeout: 5000 }).catch(() => null)) ?? ''
+            ),
+          180000,
+          300
+        )
       }
     }
   }
@@ -510,15 +888,27 @@ async function main() {
   if (!skip.has(9)) {
     // Positive control for the "none remains" line below: while the application runs, the match on the data folder does find its WebView2 processes.
     const whileRunning = webViewProcesses(dataFolder)
-    check('step 9: the WebView2 processes of the data folder are found while it runs', whileRunning > 0, whileRunning + ' found')
+    check(
+      'step 9: the WebView2 processes of the data folder are found while it runs',
+      whileRunning > 0,
+      whileRunning + ' found'
+    )
     const shell = shellWindows(first.pid)[0]
     if (shell) closeWindow(shell.hwnd)
     const closedAt = Date.now()
     await until(() => first.exited, 15000)
-    check('step 9: closing the window ends the launcher with exit code 0 within 15 s', first.exited && first.code === 0, first.exited ? 'exit ' + first.code + ' after ' + (first.endedAt - closedAt) + ' ms' : 'still running')
+    check(
+      'step 9: closing the window ends the launcher with exit code 0 within 15 s',
+      first.exited && first.code === 0,
+      first.exited ? 'exit ' + first.code + ' after ' + (first.endedAt - closedAt) + ' ms' : 'still running'
+    )
     check('step 9: the port refuses connections', await refuses(port))
     await sleep(500)
-    check('step 9: no msedgewebview2.exe of the data folder remains', webViewProcesses(dataFolder) === 0, webViewProcesses(dataFolder) + ' left')
+    check(
+      'step 9: no msedgewebview2.exe of the data folder remains',
+      webViewProcesses(dataFolder) === 0,
+      webViewProcesses(dataFolder) + ' left'
+    )
     const free = lockState(join(dataFolder, 'proofset.lock'))
     check('step 9: the lock can be taken', free === 'FREE', free)
   } else {
@@ -541,13 +931,25 @@ async function main() {
       await attached.page.goto(next.origin + '/campaigns/' + CAMPAIGN)
       await attached.page.getByText('Campaign file', { exact: true }).first().click()
       // The history of the campaign file names a production by what it made ("30 creatives created") with the state of the job ("Finished"); its row is the job's.
-      const row = attached.page.locator(producedJob ? '.cf-list li[data-job="' + producedJob.id + '"]' : '.cf-list').first()
+      const row = attached.page
+        .locator(producedJob ? '.cf-list li[data-job="' + producedJob.id + '"]' : '.cf-list')
+        .first()
       const history = await row.innerText({ timeout: 30000 }).catch(() => '')
       const rowStatus = producedJob ? await row.getAttribute('data-status', { timeout: 5000 }).catch(() => null) : null
       const jobs = JSON.parse((await send(next.origin, 'GET', '/api/campaigns/' + CAMPAIGN + '/jobs')).body)
       const built = producedJob?.result?.built
-      const wanted = built === 0 ? 'No creatives created' : built + (built === 1 ? ' creative' : ' creatives') + ' created'
-      check('step 10: it shows what step 5 made', skip.has(5) || (producedJob !== null && jobs.some((j) => j.id === producedJob.id && j.status === 'succeeded') && rowStatus === 'succeeded' && history.includes(wanted) && history.includes('Finished')), jobs.length + ' jobs listed; page: ' + history.replace(/\s+/g, ' ').slice(0, 80) + '; wanted "' + wanted + '"')
+      const wanted =
+        built === 0 ? 'No creatives created' : built + (built === 1 ? ' creative' : ' creatives') + ' created'
+      check(
+        'step 10: it shows what step 5 made',
+        skip.has(5) ||
+          (producedJob !== null &&
+            jobs.some((j) => j.id === producedJob.id && j.status === 'succeeded') &&
+            rowStatus === 'succeeded' &&
+            history.includes(wanted) &&
+            history.includes('Finished')),
+        jobs.length + ' jobs listed; page: ' + history.replace(/\s+/g, ' ').slice(0, 80) + '; wanted "' + wanted + '"'
+      )
       await attached.browser.close().catch(() => {})
       const shell = shellWindows(again.pid)[0]
       if (shell) closeWindow(shell.hwnd)
@@ -560,12 +962,18 @@ async function main() {
   if (!skip.has(11)) {
     const fresh = dataFolder + '-seeding'
     mkdirSync(fresh, { recursive: true })
-    const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + (await freePort()) }
+    const env = {
+      ...process.env,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + (await freePort())
+    }
     delete env.GEMINI_API_KEY
     delete env.OPENAI_API_KEY
     const child = spawn(exe, ['--data', fresh], { env, stdio: 'ignore', windowsHide: true })
     const seeding = { pid: child.pid, exited: false, code: undefined }
-    child.on('exit', (code) => { seeding.exited = true; seeding.code = code })
+    child.on('exit', (code) => {
+      seeding.exited = true
+      seeding.code = code
+    })
     everything.push(seeding)
     const shell = await until(() => shellWindows(seeding.pid)[0], 60000, 100)
     const seedFile = join(fresh, 'workspace', 'workspace.json')
@@ -574,16 +982,31 @@ async function main() {
     const gone = await until(() => shellWindows(seeding.pid).length === 0, 5000, 100)
     await sleep(3000)
     const aliveLater = !seeding.exited
-    check('step 11: the close came while seeding (workspace.json did not exist yet), the window went away and the process was still alive 3 s later', !!shell && !seededAtClose && !!gone && aliveLater, 'workspace.json at the close: ' + seededAtClose + ', window gone: ' + !!gone + ', alive after 3 s: ' + aliveLater)
+    check(
+      'step 11: the close came while seeding (workspace.json did not exist yet), the window went away and the process was still alive 3 s later',
+      !!shell && !seededAtClose && !!gone && aliveLater,
+      'workspace.json at the close: ' + seededAtClose + ', window gone: ' + !!gone + ', alive after 3 s: ' + aliveLater
+    )
     await until(() => seeding.exited, 90000, 300)
-    check('step 11: the seed finishes and the application then exits 0', seeding.exited && seeding.code === 0 && existsSync(join(fresh, 'workspace', 'workspace.json')), 'exit ' + seeding.code + ', workspace.json ' + existsSync(join(fresh, 'workspace', 'workspace.json')))
+    check(
+      'step 11: the seed finishes and the application then exits 0',
+      seeding.exited && seeding.code === 0 && existsSync(join(fresh, 'workspace', 'workspace.json')),
+      'exit ' + seeding.code + ', workspace.json ' + existsSync(join(fresh, 'workspace', 'workspace.json'))
+    )
   }
 }
 
 try {
   await main()
 } catch (e) {
-  check('the check ran to its end', false, String(e?.stack ?? e).split('\n').slice(0, 4).join(' | '))
+  check(
+    'the check ran to its end',
+    false,
+    String(e?.stack ?? e)
+      .split('\n')
+      .slice(0, 4)
+      .join(' | ')
+  )
 }
 stopAll()
 if (!captureAt) console.log('DESKTOP ' + passed + ' passed, ' + failed + ' failed')

@@ -44,7 +44,9 @@ export function parseTags(text: string): string[] {
 /** The asset's name without its extension, for a rename field that keeps the extension apart. */
 export function splitExtension(name: string): { stem: string; ext: string } {
   const dot = name.lastIndexOf('.')
-  return dot > 0 && dot >= name.length - 6 ? { stem: name.slice(0, dot), ext: name.slice(dot) } : { stem: name, ext: '' }
+  return dot > 0 && dot >= name.length - 6
+    ? { stem: name.slice(0, dot), ext: name.slice(dot) }
+    : { stem: name, ext: '' }
 }
 
 /** One creative that uses a picture: its size and language, and the key the editor opens it by. */
@@ -95,7 +97,15 @@ export function groupUsage(dependents: readonly Dependent[]): { groups: UsageGro
     let g = groups.get(id)
     if (!g) {
       // ux-wire-contract S2: campaignName is always sent with a campaignId. A product or a size can be gone, so those two keep a word.
-      g = { id, campaignId: d.campaignId, campaignName: d.campaignName!, productName: d.productName ?? 'Removed product', hero: false, reference: false, creatives: [] }
+      g = {
+        id,
+        campaignId: d.campaignId,
+        campaignName: d.campaignName!,
+        productName: d.productName ?? 'Removed product',
+        hero: false,
+        reference: false,
+        creatives: []
+      }
       groups.set(id, g)
     }
     if (d.role === 'hero') g.hero = true
@@ -110,7 +120,9 @@ export function groupUsage(dependents: readonly Dependent[]): { groups: UsageGro
  * creatives (one to a language) in the order the server listed them. A size is told apart by its id, so a deleted size
  * (no name any more) is a size of its own and never merges with another.
  */
-export function sizesOf(creatives: readonly UsedCreative[]): { id: string; formatName?: string; creatives: UsedCreative[] }[] {
+export function sizesOf(
+  creatives: readonly UsedCreative[]
+): { id: string; formatName?: string; creatives: UsedCreative[] }[] {
   const sizes = new Map<string, { id: string; formatName?: string; creatives: UsedCreative[] }>()
   for (const c of creatives) {
     // The key is productId/formatId/locale, so an entry without a formatId still has its size in its key.
@@ -187,7 +199,11 @@ export function sharedTags(assets: readonly Asset[]): string[] {
 export const normalizeTags = (tags: readonly string[]): string[] => parseTags(tags.join(','))
 
 /** The ids of a selection that are still in what is shown. `waiting` are pictures that have just arrived and are not in the list yet. */
-export function pruneSelection(selected: readonly string[], shown: readonly Asset[], waiting: readonly string[] = []): string[] {
+export function pruneSelection(
+  selected: readonly string[],
+  shown: readonly Asset[],
+  waiting: readonly string[] = []
+): string[] {
   const keep = selected.filter((id) => shown.some((a) => a.id === id) || waiting.includes(id))
   return keep.length === selected.length ? (selected as string[]) : keep
 }
@@ -202,7 +218,8 @@ export function followingAsset(shown: readonly Asset[], goneId: string): Asset |
 
 /** Names for a sentence: "a", "a and b", "a, b and 2 more". */
 export function nameList(names: readonly string[], most = 3): string {
-  if (names.length <= most) return names.length <= 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]
+  if (names.length <= most)
+    return names.length <= 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]
   const more = names.length - most
   return names.slice(0, most).join(', ') + ' and ' + more + ' more'
 }
@@ -211,7 +228,12 @@ export function nameList(names: readonly string[], most = 3): string {
  * What the picker lists: the pictures of the kinds it offers, the current one first (whatever its kind, while nothing is
  * searched), and, when a search finds nothing to offer, how many pictures of other types it did find.
  */
-export function pickerList(found: readonly Asset[], kinds: readonly AssetKind[], query: string, currentId?: string): { shown: Asset[]; elsewhere: Asset[] } {
+export function pickerList(
+  found: readonly Asset[],
+  kinds: readonly AssetKind[],
+  query: string,
+  currentId?: string
+): { shown: Asset[]; elsewhere: Asset[] } {
   const offered = found.filter((a) => kinds.includes(a.kind))
   const elsewhere = found.filter((a) => !kinds.includes(a.kind))
   const current = currentId ? found.find((a) => a.id === currentId) : undefined
@@ -237,7 +259,7 @@ export function elsewhereLine(elsewhere: readonly Asset[]): string {
  */
 export function partitionRemoval(
   assets: readonly Asset[],
-  usage: ReadonlyMap<string, readonly Dependent[] | undefined>,
+  usage: ReadonlyMap<string, readonly Dependent[] | undefined>
 ): { deletable: Asset[]; staying: Asset[]; unknown: Asset[] } {
   const out = { deletable: [] as Asset[], staying: [] as Asset[], unknown: [] as Asset[] }
   for (const a of assets) {

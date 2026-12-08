@@ -30,7 +30,7 @@ export function effectiveStates(doc: CreativeDocument): Map<string, EffectiveSta
     out.set(l.id, {
       visible: l.visible && (g ? g.visible : true),
       locked: l.locked || (g ? g.locked : false),
-      opacity: l.opacity * (g ? g.opacity : 1),
+      opacity: l.opacity * (g ? g.opacity : 1)
     })
   }
   return out
@@ -79,7 +79,11 @@ export function replaceLayers(doc: CreativeDocument, layers: Layer[]): CreativeD
 }
 
 /** Applies a patch to the layers with these ids. A patch that changes no value leaves the document as it was. */
-export function patchLayers(doc: CreativeDocument, ids: readonly string[], patch: (l: Layer) => Partial<Layer> | null): CreativeDocument {
+export function patchLayers(
+  doc: CreativeDocument,
+  ids: readonly string[],
+  patch: (l: Layer) => Partial<Layer> | null
+): CreativeDocument {
   const set = new Set(ids)
   let changed = false
   const layers = doc.layers.map((l) => {
@@ -111,10 +115,14 @@ export function recomputeGroupBoxes(doc: CreativeDocument): CreativeDocument {
   let layers = doc.layers
   for (const g of doc.layers) {
     if (!isGroup(g)) continue
-    const u = unionRects(layers.filter((l) => l.groupId === g.id).map((l) => ({ x: l.x, y: l.y, width: l.width, height: l.height })))
+    const u = unionRects(
+      layers.filter((l) => l.groupId === g.id).map((l) => ({ x: l.x, y: l.y, width: l.width, height: l.height }))
+    )
     if (!u) continue
     if (u.x === g.x && u.y === g.y && u.width === g.width && u.height === g.height) continue
-    layers = layers.map((l) => (l.id === g.id ? ({ ...l, x: u.x, y: u.y, width: u.width, height: u.height } as Layer) : l))
+    layers = layers.map((l) =>
+      l.id === g.id ? ({ ...l, x: u.x, y: u.y, width: u.width, height: u.height } as Layer) : l
+    )
   }
   return layers === doc.layers ? doc : replaceLayers(doc, layers)
 }
@@ -129,7 +137,12 @@ export function moveLayers(doc: CreativeDocument, ids: readonly string[], dx: nu
 }
 
 /** Puts layers at the positions they had in a snapshot, shifted by a distance (used while a drag is in progress). */
-export function moveFrom(doc: CreativeDocument, start: ReadonlyMap<string, Rect>, dx: number, dy: number): CreativeDocument {
+export function moveFrom(
+  doc: CreativeDocument,
+  start: ReadonlyMap<string, Rect>,
+  dx: number,
+  dy: number
+): CreativeDocument {
   return patchLayers(doc, [...start.keys()], (l) => {
     const s = start.get(l.id)
     return s ? { x: s.x + dx, y: s.y + dy } : null

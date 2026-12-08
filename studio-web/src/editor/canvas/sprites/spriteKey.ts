@@ -22,7 +22,7 @@ export const KEY_EXCLUDED: readonly string[] = [
   'visible',
   'locked',
   'link',
-  'overrides',
+  'overrides'
 ]
 
 /** JSON with object keys in sorted order, so equal values always give equal text. */
@@ -52,7 +52,7 @@ export class Lru<K, V> {
 
   constructor(
     readonly capacity: number,
-    private readonly onEvict?: (key: K, value: V) => void,
+    private readonly onEvict?: (key: K, value: V) => void
   ) {}
 
   get size(): number {

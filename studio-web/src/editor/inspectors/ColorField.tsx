@@ -10,7 +10,7 @@ import {
   normalizeHex,
   pickerValue,
   resolveColor,
-  type RecentStore,
+  type RecentStore
 } from './colorModel'
 
 let recent: RecentStore | undefined
@@ -93,7 +93,11 @@ export function ColorField({ label, value, onChange, hideLabel, disabled, defaul
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="ed-swatch" style={{ background: desc.hex ?? undefined }} data-unknown={!desc.hex || undefined} />
+        <span
+          className="ed-swatch"
+          style={{ background: desc.hex ?? undefined }}
+          data-unknown={!desc.hex || undefined}
+        />
         <span className="ed-color-name">{desc.name}</span>
         {desc.token && desc.hex ? <span className="ed-color-hex">{desc.hex}</span> : null}
       </button>

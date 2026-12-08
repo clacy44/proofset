@@ -57,5 +57,8 @@ export function forgetCandidates(campaignId?: string): void {
 
 /** What the brief of an existing campaign chooses from (nothing is asked without a campaign); `reload` reads it again after a design was accepted. */
 export function useCampaignTemplates(campaignId: string | undefined): Loaded<TemplateInfo[] | undefined> {
-  return useLoad(async (signal) => (campaignId === undefined ? undefined : listCampaignTemplates(campaignId, { signal })), [campaignId])
+  return useLoad(
+    async (signal) => (campaignId === undefined ? undefined : listCampaignTemplates(campaignId, { signal })),
+    [campaignId]
+  )
 }

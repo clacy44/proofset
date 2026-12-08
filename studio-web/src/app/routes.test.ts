@@ -25,8 +25,12 @@ describe('the address the creatives page used to have', () => {
   })
 
   it('carries no request to start a production: a link that is opened later never starts one', async () => {
-    const router = createMemoryRouter(routes, { initialEntries: [{ pathname: '/campaigns/golden/matrix', state: { startProduction: true } }] })
-    await new Promise<void>((done) => (router.state.initialized ? done() : router.subscribe((s) => s.initialized && done())))
+    const router = createMemoryRouter(routes, {
+      initialEntries: [{ pathname: '/campaigns/golden/matrix', state: { startProduction: true } }]
+    })
+    await new Promise<void>((done) =>
+      router.state.initialized ? done() : router.subscribe((s) => s.initialized && done())
+    )
     expect(startRequested(router.state.location.state)).toBe(false)
     router.dispose()
   })

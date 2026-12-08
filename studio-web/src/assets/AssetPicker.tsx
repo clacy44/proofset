@@ -27,13 +27,30 @@ export interface AssetPickerProps {
 }
 
 /** A dialog to choose a picture from the brand's library, or to upload a new one and choose that. */
-export function AssetPicker({ open, title, brandId, kinds, uploadKind, campaignId, productId, currentId, onPick, onClose }: AssetPickerProps) {
+export function AssetPicker({
+  open,
+  title,
+  brandId,
+  kinds,
+  uploadKind,
+  campaignId,
+  productId,
+  currentId,
+  onPick,
+  onClose
+}: AssetPickerProps) {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<number>()
   const [error, setError] = useState<string>()
   const input = useRef<HTMLInputElement>(null)
-  const list = useLoad((signal) => (open ? loadAllAssets({ brandId, q: q.trim() || undefined, sort: 'newest' }, signal) : Promise.resolve([] as Asset[])), [open, brandId, q])
+  const list = useLoad(
+    (signal) =>
+      open
+        ? loadAllAssets({ brandId, q: q.trim() || undefined, sort: 'newest' }, signal)
+        : Promise.resolve([] as Asset[]),
+    [open, brandId, q]
+  )
   const word = q.trim()
   const { shown, elsewhere } = pickerList(list.data ?? [], kinds, word, currentId)
 
@@ -42,7 +59,11 @@ export function AssetPicker({ open, title, brandId, kinds, uploadKind, campaignI
     setError(undefined)
     setProgress(0)
     try {
-      const asset = await uploadWithProgress(file, { brandId, kind: uploadKind, campaignId, productId }, { onProgress: setProgress })
+      const asset = await uploadWithProgress(
+        file,
+        { brandId, kind: uploadKind, campaignId, productId },
+        { onProgress: setProgress }
+      )
       rememberAsset(asset)
       onPick(asset)
     } catch (e) {
@@ -54,9 +75,26 @@ export function AssetPicker({ open, title, brandId, kinds, uploadKind, campaignI
   }
 
   return (
-    <FormDialog open={open} title={title} confirmLabel="" hideConfirm cancelLabel="Close" busy={busy} onConfirm={() => undefined} onCancel={onClose} className="picker-box">
+    <FormDialog
+      open={open}
+      title={title}
+      confirmLabel=""
+      hideConfirm
+      cancelLabel="Close"
+      busy={busy}
+      onConfirm={() => undefined}
+      onCancel={onClose}
+      className="picker-box"
+    >
       <div className="picker-tools">
-        <input className="in sm" type="search" placeholder="Search files and tags" aria-label="Search the library" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input
+          className="in sm"
+          type="search"
+          placeholder="Search files and tags"
+          aria-label="Search the library"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
         <Button icon="upload" onClick={() => input.current?.click()} loading={busy}>
           Upload a picture
         </Button>
@@ -73,8 +111,14 @@ export function AssetPicker({ open, title, brandId, kinds, uploadKind, campaignI
           }}
         />
       </div>
-      {progress !== undefined ? <progress className="picker-progress" max={1} value={progress} aria-label="Upload progress" /> : null}
-      {error ? <p className="hint hint-error" role="alert">{error}</p> : null}
+      {progress !== undefined ? (
+        <progress className="picker-progress" max={1} value={progress} aria-label="Upload progress" />
+      ) : null}
+      {error ? (
+        <p className="hint hint-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <div className="picker" role="listbox" aria-label="Library pictures">
         {list.loading && (!list.data || shown.length === 0) ? (
           <Spinner size={20} label="Loading the library" />
@@ -83,12 +127,23 @@ export function AssetPicker({ open, title, brandId, kinds, uploadKind, campaignI
         ) : shown.length === 0 ? (
           <div className="picker-empty">
             <EmptyState frame="plain" title={word ? 'No match for "' + word + '"' : 'No pictures here yet'}>
-              {word ? (elsewhere.length > 0 ? elsewhereLine(elsewhere) : 'Try another word, or upload the picture.') : 'Upload the first picture with the button above.'}
+              {word
+                ? elsewhere.length > 0
+                  ? elsewhereLine(elsewhere)
+                  : 'Try another word, or upload the picture.'
+                : 'Upload the first picture with the button above.'}
             </EmptyState>
           </div>
         ) : (
           shown.map((a) => (
-            <button key={a.id} type="button" role="option" aria-selected={a.id === currentId} className={cx('pick', a.id === currentId && 'pick-current')} onClick={() => (a.id === currentId ? onClose() : onPick(a))}>
+            <button
+              key={a.id}
+              type="button"
+              role="option"
+              aria-selected={a.id === currentId}
+              className={cx('pick', a.id === currentId && 'pick-current')}
+              onClick={() => (a.id === currentId ? onClose() : onPick(a))}
+            >
               <AssetThumb asset={a} decorative />
               {a.id === currentId ? (
                 <em className="pick-now">

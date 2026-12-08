@@ -28,8 +28,8 @@ export function shortcutGroups(mac: boolean): readonly ShortcutGroup[] {
         { keys: 'O', what: 'Ellipse' },
         { keys: 'I', what: 'Picture from the library' },
         { keys: 'C', what: 'Crop the selected picture' },
-        { keys: 'H, or Space and drag', what: 'Pan' },
-      ],
+        { keys: 'H, or Space and drag', what: 'Pan' }
+      ]
     },
     {
       title: 'Edit',
@@ -41,8 +41,8 @@ export function shortcutGroups(mac: boolean): readonly ShortcutGroup[] {
         { keys: 'Delete, or Backspace', what: 'Delete' },
         { keys: 'Arrows', what: 'Nudge 1 px (Shift: 10 px)' },
         { keys: 'Enter', what: 'Keep the crop' },
-        { keys: 'Esc', what: 'Deselect, leave a group, or cancel a crop' },
-      ],
+        { keys: 'Esc', what: 'Deselect, leave a group, or cancel a crop' }
+      ]
     },
     {
       title: 'Arrange',
@@ -54,8 +54,8 @@ export function shortcutGroups(mac: boolean): readonly ShortcutGroup[] {
         { keys: mac ? 'Option+Command+]' : 'Ctrl+Shift+]', what: 'Bring to front' },
         { keys: mac ? 'Option+Command+[' : 'Ctrl+Shift+[', what: 'Send to back' },
         { keys: MOD + '+Shift+L', what: 'Lock or unlock' },
-        { keys: MOD + '+Shift+H', what: 'Hide or show' },
-      ],
+        { keys: MOD + '+Shift+H', what: 'Hide or show' }
+      ]
     },
     {
       title: 'View',
@@ -64,9 +64,9 @@ export function shortcutGroups(mac: boolean): readonly ShortcutGroup[] {
         { keys: MOD + '+1', what: 'Show at 100 percent' },
         { keys: MOD + '+Plus, ' + MOD + '+Minus', what: 'Zoom in and out' },
         { keys: 'Mouse wheel', what: 'Zoom about the pointer' },
-        { keys: '?', what: 'This sheet' },
-      ],
-    },
+        { keys: '?', what: 'This sheet' }
+      ]
+    }
   ]
 }
 

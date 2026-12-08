@@ -11,11 +11,34 @@ import { languageName } from '../../shared/languages'
 import { downloadFile } from '../../shared/ServerFile'
 import { StateBadge } from '../../shared/StateBadge'
 import { plural } from '../../shared/text'
-import { Button, buttonClass, EmptyState, FRAME_PAD, MenuButton, Notice, ProofFrame, SegmentedControl, Spinner, StatusBadge, Tabs, useToast } from '../../ui'
+import {
+  Button,
+  buttonClass,
+  EmptyState,
+  FRAME_PAD,
+  MenuButton,
+  Notice,
+  ProofFrame,
+  SegmentedControl,
+  Spinner,
+  StatusBadge,
+  Tabs,
+  useToast
+} from '../../ui'
 import { createDoes, finishBriefFirst } from '../../jobs/createFlow'
 import { NoPictureSheet, ProductionCard, ProductionRefusal } from '../../jobs/Production'
 import { MatrixDesign } from '../../design/MatrixDesign'
-import { cellsBySize, cellsThatDoNotFit, cellsToCreate, createSummary, downloadStem, languageControl, madeCount, shownLocale, shownProduct } from './creativesPaneModel'
+import {
+  cellsBySize,
+  cellsThatDoNotFit,
+  cellsToCreate,
+  createSummary,
+  downloadStem,
+  languageControl,
+  madeCount,
+  shownLocale,
+  shownProduct
+} from './creativesPaneModel'
 import type { ReviewedCell } from './matrixModel'
 import { fitWithin, pickScale, renderSrc } from './render'
 import { useCreateProduction } from './useCreateProduction'
@@ -29,7 +52,11 @@ const TILE_MIN = 176
 
 /** What is under a preview that has no creative: nothing to be in a state yet, so it says what is missing. */
 function MissingMark({ cell }: { cell: ReviewedCell | undefined }) {
-  return cell?.failure ? <StatusBadge status="blocked" label="Does not fit" /> : <StatusBadge status="draft" label="Not created" />
+  return cell?.failure ? (
+    <StatusBadge status="blocked" label="Does not fit" />
+  ) : (
+    <StatusBadge status="draft" label="Not created" />
+  )
 }
 
 type PaneMatrix = Omit<Matrix, 'cells'> & { cells: ReviewedCell[] }
@@ -48,10 +75,21 @@ export interface CreativesPaneProps {
 }
 
 /** The creatives that do not fit their size, each with the studio's reason. */
-function DoNotFit({ cells, formats, products }: { cells: ReviewedCell[]; formats: Map<string, Format>; products: Product[] }) {
+function DoNotFit({
+  cells,
+  formats,
+  products
+}: {
+  cells: ReviewedCell[]
+  formats: Map<string, Format>
+  products: Product[]
+}) {
   const name = (id: string) => products.find((p) => p.id === id)?.name ?? id
   return (
-    <Notice tone="hold" title={plural(cells.length, 'creative') + (cells.length === 1 ? ' does' : ' do') + ' not fit its size'}>
+    <Notice
+      tone="hold"
+      title={plural(cells.length, 'creative') + (cells.length === 1 ? ' does' : ' do') + ' not fit its size'}
+    >
       The design could not lay these out. Each shows the reason the studio gave.
       <details className="mx-failures" open={cells.length <= 8}>
         <summary>Show the reasons</summary>
@@ -96,7 +134,10 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
   // While this pane offers a button for it, the band above does not show a second one.
   useOffersCreate(products.length > 0 && (startsHere.does !== 'hide' || (made > 0 && toCreate.length > 0)))
 
-  const productId = shownProduct(products.map((p) => p.id), productPick)
+  const productId = shownProduct(
+    products.map((p) => p.id),
+    productPick
+  )
   const locale = shownLocale(matrix?.locales ?? [], localePick)
   const bySize = useMemo(() => cellsBySize(matrix?.cells ?? [], productId, locale), [matrix, productId, locale])
   const sizes = (matrix?.formats ?? []).filter((f) => view.campaign.formatIds.includes(f.id))
@@ -108,7 +149,12 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
       const out = await buildDocuments(campaignId, { mode: 'missing' })
       toast.show({
         tone: out.failed.length > 0 ? 'error' : 'success',
-        message: plural(out.built.length, 'creative') + ' created' + (out.failed.length > 0 ? '; ' + out.failed.length + ' could not be laid out. The reason is shown on each one.' : '.'),
+        message:
+          plural(out.built.length, 'creative') +
+          ' created' +
+          (out.failed.length > 0
+            ? '; ' + out.failed.length + ' could not be laid out. The reason is shown on each one.'
+            : '.')
       })
     } catch (e) {
       setProblem(errorText(e)) // the studio's sentence, beside the button that was pressed
@@ -149,9 +195,27 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
   )
   const card = (
     <>
-      <ProductionCard production={production} campaignId={campaignId} standIns={create.standIns} ready={create.heroesRead} kept={view.counts.documents} focusOnStart={create.arrivedToStart} />
-      {production.refusal && production.refusal.productIds === undefined ? <ProductionRefusal refusal={production.refusal} focusOnStart={create.arrivedToStart} /> : null}
-      <NoPictureSheet open={create.asking} campaignId={campaignId} products={create.sheetProducts} busy={production.starting} providers={create.providers} onGenerate={create.generateNow} onStandIn={create.useStandIn} onCancel={create.cancelSheet} />
+      <ProductionCard
+        production={production}
+        campaignId={campaignId}
+        standIns={create.standIns}
+        ready={create.heroesRead}
+        kept={view.counts.documents}
+        focusOnStart={create.arrivedToStart}
+      />
+      {production.refusal && production.refusal.productIds === undefined ? (
+        <ProductionRefusal refusal={production.refusal} focusOnStart={create.arrivedToStart} />
+      ) : null}
+      <NoPictureSheet
+        open={create.asking}
+        campaignId={campaignId}
+        products={create.sheetProducts}
+        busy={production.starting}
+        providers={create.providers}
+        onGenerate={create.generateNow}
+        onStandIn={create.useStandIn}
+        onCancel={create.cancelSheet}
+      />
     </>
   )
 
@@ -189,7 +253,12 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
                 ? 'Add a picture for each product first.'
                 : noPicture
                   ? plural(noHero.length, 'product') + (noHero.length === 1 ? ' has' : ' have') + ' no picture yet.'
-                  : createSummary(view.counts.expected, products.length, view.campaign.formatIds.length, view.locales.length)}
+                  : createSummary(
+                      view.counts.expected,
+                      products.length,
+                      view.campaign.formatIds.length,
+                      view.locales.length
+                    )}
           </EmptyState>
         )}
         {doNotFit.length > 0 ? <DoNotFit cells={doNotFit} formats={formats} products={matrix.products} /> : null}
@@ -211,7 +280,13 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
           tone="note"
           title={plural(toCreate.length, 'creative') + (toCreate.length === 1 ? ' is' : ' are') + ' not created yet'}
           action={
-            <Button size="sm" variant="primary" loading={building} disabled={problems > 0} onClick={() => void createMissing()}>
+            <Button
+              size="sm"
+              variant="primary"
+              loading={building}
+              disabled={problems > 0}
+              onClick={() => void createMissing()}
+            >
               Create missing
             </Button>
           }
@@ -232,13 +307,19 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
           options={products.map((p, i) => ({ value: p.id, label: p.name.trim() || 'Product ' + (i + 1) }))}
           onChange={setProductPick}
         />
-        {control === 'segments' ? <SegmentedControl label="Language" size="sm" value={locale} options={languages} onChange={setLocalePick} /> : null}
+        {control === 'segments' ? (
+          <SegmentedControl label="Language" size="sm" value={locale} options={languages} onChange={setLocalePick} />
+        ) : null}
         {control === 'menu' ? (
           <MenuButton
             label={languageName(locale) + ', choose the language'}
             trigger="button"
             align="end"
-            items={languages.map((l) => ({ label: l.label, checked: l.value === locale, onSelect: () => setLocalePick(l.value) }))}
+            items={languages.map((l) => ({
+              label: l.label,
+              checked: l.value === locale,
+              onSelect: () => setLocalePick(l.value)
+            }))}
           >
             {languageName(locale)}
           </MenuButton>
@@ -287,16 +368,33 @@ export function CreativesPane({ view, matrix, loading, onBeforeCreate }: Creativ
               {c?.exists && ref ? (
                 // A creative that exists is a link to its editor; its menu is a sibling of the link, not inside it (a link holds no button).
                 <div className="cr-live" style={{ width: box.width + 2 * FRAME_PAD }}>
-                  <Link className="cr-open" to={editorPath(campaignId, c)} aria-label={'Open ' + f.name + ' in the editor'}>
+                  <Link
+                    className="cr-open"
+                    to={editorPath(campaignId, c)}
+                    aria-label={'Open ' + f.name + ' in the editor'}
+                  >
                     {frame}
                   </Link>
                   <MenuButton
                     className="cr-menu"
                     label={'More for ' + f.name}
                     items={[
-                      { label: 'Open in review', icon: 'eye', onSelect: () => void navigate(reviewPath(campaignId, c.key)) },
-                      { label: 'Download PNG', icon: 'down', onSelect: () => void downloadFile(urls.download(ref, 'png'), downloadStem(c, 'png'), setProblem) },
-                      { label: 'Download JPEG', icon: 'down', onSelect: () => void downloadFile(urls.download(ref, 'jpeg'), downloadStem(c, 'jpg'), setProblem) },
+                      {
+                        label: 'Open in review',
+                        icon: 'eye',
+                        onSelect: () => void navigate(reviewPath(campaignId, c.key))
+                      },
+                      {
+                        label: 'Download PNG',
+                        icon: 'down',
+                        onSelect: () => void downloadFile(urls.download(ref, 'png'), downloadStem(c, 'png'), setProblem)
+                      },
+                      {
+                        label: 'Download JPEG',
+                        icon: 'down',
+                        onSelect: () =>
+                          void downloadFile(urls.download(ref, 'jpeg'), downloadStem(c, 'jpg'), setProblem)
+                      }
                     ]}
                   />
                 </div>

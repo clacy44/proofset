@@ -43,7 +43,7 @@ describe('creativeStateTally', () => {
       cell({ key: 'b', worst: 'warning' }),
       cell({ key: 'c', worst: 'blocking' }),
       cell({ key: 'd', worst: 'pass' }),
-      cell({ key: 'e', exists: false }),
+      cell({ key: 'e', exists: false })
     ]
     expect(creativeStateTally(cells)).toEqual({ ...zero, toLookAt: 2, toFix: 1, ready: 1 })
   })

@@ -627,7 +627,9 @@
   border-radius: var(--radius-pill);
   background: var(--sheet);
   color: var(--vm);
-  box-shadow: 0 0 0 1px var(--rule-soft), var(--lift-thumb);
+  box-shadow:
+    0 0 0 1px var(--rule-soft),
+    var(--lift-thumb);
 }
 /* The trailing tile: it asks for new designs, so it is drawn as a blank card, dashed. */
 .bf-new {

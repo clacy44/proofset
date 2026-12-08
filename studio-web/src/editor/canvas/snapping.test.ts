@@ -4,7 +4,7 @@ import { collectTargets, snapRect } from './snapping'
 const sources = {
   artboard: { width: 1000, height: 800 },
   safeArea: { top: 50, right: 50, bottom: 50, left: 50 },
-  layers: [{ x: 300, y: 200, width: 100, height: 60 }],
+  layers: [{ x: 300, y: 200, width: 100, height: 60 }]
 }
 
 describe('collectTargets', () => {
@@ -15,7 +15,12 @@ describe('collectTargets', () => {
   })
   it('adds the safe-area edges only when given', () => {
     const t = collectTargets({ ...sources, layers: [] })
-    expect(t.filter((x) => x.kind === 'safe').map((x) => x.value).sort((a, b) => a - b)).toEqual([50, 50, 750, 950])
+    expect(
+      t
+        .filter((x) => x.kind === 'safe')
+        .map((x) => x.value)
+        .sort((a, b) => a - b)
+    ).toEqual([50, 50, 750, 950])
   })
   it('adds the edges and centres of other layers', () => {
     const t = collectTargets({ ...sources, safeArea: undefined })

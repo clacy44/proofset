@@ -24,7 +24,8 @@ afterEach(() => {
   Object.defineProperty(Intl, 'DisplayNames', { value: RealDisplayNames, configurable: true, writable: true })
 })
 
-const kit = (over: Partial<BrandInput> = {}): BrandInput => ({ adCopy: {}, prohibitedWordsByLocale: {}, ...over }) as BrandInput
+const kit = (over: Partial<BrandInput> = {}): BrandInput =>
+  ({ adCopy: {}, prohibitedWordsByLocale: {}, ...over }) as BrandInput
 
 describe('a language this browser has no name for', () => {
   it('is still given back as its tag by languageName, and is known to have no name', async () => {

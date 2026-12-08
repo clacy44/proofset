@@ -36,7 +36,7 @@ export const LayerView = memo(function LayerView({ layer, visible, locked, opaci
         opacity,
         display: visible ? undefined : 'none',
         visibility: ready ? undefined : 'hidden',
-        pointerEvents: locked ? 'none' : undefined,
+        pointerEvents: locked ? 'none' : undefined
       }}
     >
       {e ? (
@@ -45,7 +45,13 @@ export const LayerView = memo(function LayerView({ layer, visible, locked, opaci
           src={e.url}
           alt=""
           draggable={false}
-          style={{ left: e.ox * sx, top: e.oy * sy, width: e.w * sx, height: e.h * sy, visibility: cropping ? 'hidden' : undefined }}
+          style={{
+            left: e.ox * sx,
+            top: e.oy * sy,
+            width: e.w * sx,
+            height: e.h * sy,
+            visibility: cropping ? 'hidden' : undefined
+          }}
         />
       ) : null}
       {slot.pending ? (

@@ -11,7 +11,12 @@ import { picturesPath } from '../../shared/paths'
  * The names the studio gives the layers of some slots when it draws them: the one-photograph layer is "Hero", which the screen says as "Flat picture" (layerName.ts), the two pictures of a split product "Backdrop" and "Product", and the logo "Logo lockup". A
  * slot that is not shown is listed by the name its row would have, the one the layers list uses, not by a second name for the same thing.
  */
-const ROW_NAMES: Readonly<Record<string, string>> = { hero: 'Flat picture', backdrop: 'Backdrop', product: 'Product', logo: 'Logo lockup' }
+const ROW_NAMES: Readonly<Record<string, string>> = {
+  hero: 'Flat picture',
+  backdrop: 'Backdrop',
+  product: 'Product',
+  logo: 'Logo lockup'
+}
 
 /** The name a layer of this slot has in the layers list, for the "Not shown" rows and what is said about them. */
 export function notShownName(slot: string): string {
@@ -24,11 +29,14 @@ export const KIND_WORD: Readonly<Record<DropKind, string>> = {
   noRoom: 'No room',
   notInLayout: 'Not in this design',
   noHero: 'No picture yet',
-  tooLong: 'Too long',
+  tooLong: 'Too long'
 }
 
 /** What a row offers: Restore (the studio brings the layer back), the design cards, or another screen. */
-export type NotShownAction = { kind: 'restore'; label: string } | { kind: 'layouts'; label: string } | { kind: 'link'; label: string; href: string }
+export type NotShownAction =
+  | { kind: 'restore'; label: string }
+  | { kind: 'layouts'; label: string }
+  | { kind: 'link'; label: string; href: string }
 
 export interface NotShownWhere {
   campaignId: string

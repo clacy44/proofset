@@ -6,7 +6,18 @@ import type { Asset, JobSummary, ProductMedia } from '../api/types'
 import { CampaignFrame, stepPath, useCampaignFrame } from '../app/CampaignFrame'
 import { dayAndTime, plural } from '../shared/text'
 import { whenMissing } from '../shared/whenMissing'
-import { Button, buttonClass, cx, Disclosure, EmptyState, GroupedList, ListRow, Notice, PageHeader, StatusBadge } from '../ui'
+import {
+  Button,
+  buttonClass,
+  cx,
+  Disclosure,
+  EmptyState,
+  GroupedList,
+  ListRow,
+  Notice,
+  PageHeader,
+  StatusBadge
+} from '../ui'
 import { useLoad } from '../shared/useLoad'
 import { isStandIn } from '../assets/kinds'
 import { loadAllAssets, useAssetsById } from '../assets/useAssets'
@@ -33,7 +44,7 @@ import {
   wellPurpose,
   type HeroTab,
   type SheetTarget,
-  type Well,
+  type Well
 } from './heroModel'
 import { HeroSheet } from './HeroSheet'
 import { JobProgress } from '../jobs/JobProgress'
@@ -81,11 +92,28 @@ function WellPicture({ well, asset }: { well: Well; asset: Asset }) {
 }
 
 /** A well with a picture: one control that opens its sheet. */
-function FilledWell({ well, productId, name, asset, plain, reference, waiting, working, onOpen }: WellProps & { asset: Asset }) {
+function FilledWell({
+  well,
+  productId,
+  name,
+  asset,
+  plain,
+  reference,
+  waiting,
+  working,
+  onOpen
+}: WellProps & { asset: Asset }) {
   const note = waitingNote(waiting, working)
   const facts = wellFacts(asset, plain)
   return (
-    <button type="button" className={cx('pw', 'pw-' + well)} data-well={well} data-well-focus={wellKey(productId, well)} aria-label={changeWellLabel(well, name)} onClick={() => onOpen(well)}>
+    <button
+      type="button"
+      className={cx('pw', 'pw-' + well)}
+      data-well={well}
+      data-well-focus={wellKey(productId, well)}
+      aria-label={changeWellLabel(well, name)}
+      onClick={() => onOpen(well)}
+    >
       <WellPicture well={well} asset={asset} />
       <span className="pw-cap">
         <span className="pw-line">
@@ -119,7 +147,13 @@ function EmptyWell({ well, productId, media, reference, waiting, working, onOpen
         <p className="pw-sentence">{emptyWellLine(well, media)}</p>
         {wellOpen(well, media) ? (
           <div className="pw-actions">
-            <Button variant="primary" size="sm" icon="spark" data-well-focus={wellKey(productId, well)} onClick={() => onOpen(well)}>
+            <Button
+              variant="primary"
+              size="sm"
+              icon="spark"
+              data-well-focus={wellKey(productId, well)}
+              onClick={() => onOpen(well)}
+            >
               Generate
             </Button>
             <Button size="sm" variant="secondary" icon="upload" onClick={() => onOpen(well, 'library')}>
@@ -131,7 +165,12 @@ function EmptyWell({ well, productId, media, reference, waiting, working, onOpen
           </div>
         ) : (
           <div className="pw-actions">
-            <Button size="sm" variant="secondary" data-well-focus={wellKey(productId, well)} onClick={() => onOpen('product')}>
+            <Button
+              size="sm"
+              variant="secondary"
+              data-well-focus={wellKey(productId, well)}
+              onClick={() => onOpen('product')}
+            >
               Make the product picture
             </Button>
           </div>
@@ -193,10 +232,24 @@ function SplitWhy({ split }: { split: Exclude<SplitResult, { kind: 'done' }> }) 
  * One product and its two pictures: the product alone and the backdrop behind it, side by side, each its own layer in every creative. A product
  * that holds one flat picture shows it across both places, with the two ways to make the layers.
  */
-function ProductBlock({ productId, name, media, waiting, making, onOpen, splitting, split, onSplit }: ProductBlockProps) {
+function ProductBlock({
+  productId,
+  name,
+  media,
+  waiting,
+  making,
+  onOpen,
+  splitting,
+  split,
+  onSplit
+}: ProductBlockProps) {
   const set = pictureSetOf(media)
   const reference = useAssetsById([media?.referenceAssetId]).get(media?.referenceAssetId ?? '')
-  const assets = useAssetsById([media?.productAssetId, media?.backdropAssetId, set === 'flat' ? media?.heroAssetId : undefined])
+  const assets = useAssetsById([
+    media?.productAssetId,
+    media?.backdropAssetId,
+    set === 'flat' ? media?.heroAssetId : undefined
+  ])
   const flat = set === 'flat' ? assets.get(media?.heroAssetId ?? '') : undefined
   const layers = layersLine(media)
   const mine = split?.productId === productId ? split : undefined
@@ -226,7 +279,7 @@ function ProductBlock({ productId, name, media, waiting, making, onOpen, splitti
       reference: well === 'product' ? reference : undefined,
       waiting: waiting.get(wellKey(productId, well)) ?? 0,
       working: making.has(wellKey(productId, well)),
-      onOpen: open,
+      onOpen: open
     }
   }
   return (
@@ -242,7 +295,9 @@ function ProductBlock({ productId, name, media, waiting, making, onOpen, splitti
       ) : null}
       {set === 'flat' ? (
         <div className="pb-flat" data-flat="">
-          <span className="pw-art pw-art-flat">{flat ? <img src={urls.assetOriginal(flat.id)} alt="" decoding="async" /> : null}</span>
+          <span className="pw-art pw-art-flat">
+            {flat ? <img src={urls.assetOriginal(flat.id)} alt="" decoding="async" /> : null}
+          </span>
           <div className="pb-flat-text">
             <span className="pw-line">
               <b>{FLAT_TITLE}</b>
@@ -250,13 +305,32 @@ function ProductBlock({ productId, name, media, waiting, making, onOpen, splitti
             </span>
             <p>{FLAT_NOTE}</p>
             <div className="pw-actions">
-              <Button variant="primary" size="sm" icon="layers" loading={splitting === productId} disabled={splitting !== undefined} onClick={() => onSplit(productId)}>
+              <Button
+                variant="primary"
+                size="sm"
+                icon="layers"
+                loading={splitting === productId}
+                disabled={splitting !== undefined}
+                onClick={() => onSplit(productId)}
+              >
                 Split into two layers
               </Button>
-              <Button variant="secondary" size="sm" data-well-focus={wellKey(productId, 'product')} disabled={splitting === productId} onClick={() => open('product')}>
+              <Button
+                variant="secondary"
+                size="sm"
+                data-well-focus={wellKey(productId, 'product')}
+                disabled={splitting === productId}
+                onClick={() => open('product')}
+              >
                 Make the product picture
               </Button>
-              <Button variant="secondary" size="sm" data-well-focus={wellKey(productId, 'backdrop')} disabled={splitting === productId} onClick={() => open('backdrop')}>
+              <Button
+                variant="secondary"
+                size="sm"
+                data-well-focus={wellKey(productId, 'backdrop')}
+                disabled={splitting === productId}
+                onClick={() => open('backdrop')}
+              >
                 Make a backdrop
               </Button>
             </div>
@@ -268,7 +342,11 @@ function ProductBlock({ productId, name, media, waiting, making, onOpen, splitti
           {(['product', 'backdrop'] as const).map((well) => {
             const p = wellProps(well)
             if (p.asset) return <FilledWell key={well} {...p} asset={p.asset} />
-            return wellAssetId(media, well) && p.asset === undefined ? <PendingWell key={well} well={well} /> : <EmptyWell key={well} {...p} />
+            return wellAssetId(media, well) && p.asset === undefined ? (
+              <PendingWell key={well} well={well} />
+            ) : (
+              <EmptyWell key={well} {...p} />
+            )
           })}
           <span className="pb-join" aria-hidden="true" />
         </div>
@@ -283,12 +361,27 @@ function HistoryRow({ job, productName }: { job: JobSummary; productName: (id: s
   const duration = jobDuration(job)
   const live = job.status === 'running' || job.status === 'queued'
   const product = typeof job.request?.productId === 'string' ? job.request.productId : ''
-  const title = job.kind === 'generateHero' ? pictureJobTitle(job.request, productName(product)) : jobLabel(job, productName)
-  const secondary = [dayAndTime(job.startedAt ?? job.createdAt), duration ?? (live ? 'Still running' : undefined), jobOutcome(job)].filter(Boolean).join(' \u00b7 ')
+  const title =
+    job.kind === 'generateHero' ? pictureJobTitle(job.request, productName(product)) : jobLabel(job, productName)
+  const secondary = [
+    dayAndTime(job.startedAt ?? job.createdAt),
+    duration ?? (live ? 'Still running' : undefined),
+    jobOutcome(job)
+  ]
+    .filter(Boolean)
+    .join(' \u00b7 ')
   return (
     <div className="gn-hrow" data-job={job.id} data-kind={job.kind} data-status={job.status}>
-      <Disclosure title={title} secondary={secondary} trailing={<StatusBadge status={jobBadge(job.status)} label={jobStatusLabel(job.status)} />} open={open} onOpenChange={setOpen}>
-        {open ? <JobProgress key={job.id} jobId={job.id} title={title} variant="details" className="gn-replay" /> : null}
+      <Disclosure
+        title={title}
+        secondary={secondary}
+        trailing={<StatusBadge status={jobBadge(job.status)} label={jobStatusLabel(job.status)} />}
+        open={open}
+        onOpenChange={setOpen}
+      >
+        {open ? (
+          <JobProgress key={job.id} jobId={job.id} title={title} variant="details" className="gn-replay" />
+        ) : null}
       </Disclosure>
     </div>
   )
@@ -315,13 +408,17 @@ function PicturesScreen() {
     setRound((n) => n + 1)
   })
   const [allJobs, setAllJobs] = useState(false)
-  const waiting = useLoad((signal) => loadAllAssets({ brandId: campaign.brandId, campaignId, status: 'candidate' }, signal), [campaign.brandId, campaignId, round])
+  const waiting = useLoad(
+    (signal) => loadAllAssets({ brandId: campaign.brandId, campaignId, status: 'candidate' }, signal),
+    [campaign.brandId, campaignId, round]
+  )
   // Pictures waiting to be looked at, by product and by the well they would fill.
   const waitingBy = useMemo(() => {
     const by = new Map<string, number>()
     for (const a of waiting.data ?? []) {
       const well = wellOfCandidate(a)
-      if (a.productId && well !== 'flat') by.set(wellKey(a.productId, well), (by.get(wellKey(a.productId, well)) ?? 0) + 1)
+      if (a.productId && well !== 'flat')
+        by.set(wellKey(a.productId, well), (by.get(wellKey(a.productId, well)) ?? 0) + 1)
     }
     return by
   }, [waiting.data])
@@ -329,15 +426,23 @@ function PicturesScreen() {
     const out = new Set<string>()
     for (const j of jobs.data ?? []) {
       if (j.kind !== 'generateHero' || (j.status !== 'running' && j.status !== 'queued')) continue
-      for (const well of ['product', 'backdrop'] as const) if (jobHasPurpose(j.request, wellPurpose(well))) out.add(wellKey(String(j.request?.productId ?? ''), well))
+      for (const well of ['product', 'backdrop'] as const)
+        if (jobHasPurpose(j.request, wellPurpose(well))) out.add(wellKey(String(j.request?.productId ?? ''), well))
     }
     return out
   }, [jobs.data])
 
-  const open = (productId: string, well: Well, tab: HeroTab = 'generate') => setParams({ product: productId, well, ...(tab === 'library' ? { tab } : {}) }, { state: { sheet: true } })
+  const open = (productId: string, well: Well, tab: HeroTab = 'generate') =>
+    setParams({ product: productId, well, ...(tab === 'library' ? { tab } : {}) }, { state: { sheet: true } })
   const close = () => (pushed ? navigate(-1) : setParams({}, { replace: true }))
-  const setTab = (tab: HeroTab) => sheet && setParams({ product: sheet.productId, well: sheet.well, ...(tab === 'library' ? { tab } : {}) }, { replace: true, state: { sheet: true } })
-  const setWell = (well: Well) => sheet && setParams({ product: sheet.productId, well }, { replace: true, state: { sheet: true } })
+  const setTab = (tab: HeroTab) =>
+    sheet &&
+    setParams(
+      { product: sheet.productId, well: sheet.well, ...(tab === 'library' ? { tab } : {}) },
+      { replace: true, state: { sheet: true } }
+    )
+  const setWell = (well: Well) =>
+    sheet && setParams({ product: sheet.productId, well }, { replace: true, state: { sheet: true } })
 
   // The sheet keeps its last product while it closes, so nothing jumps.
   const last = useRef<SheetTarget | undefined>(sheet)
@@ -356,7 +461,9 @@ function PicturesScreen() {
   }, [sheetKey])
   useEffect(() => {
     if (sheetKey || !returnTo.current) return
-    const found = Array.from(document.querySelectorAll<HTMLElement>('[data-well-focus]')).find((el) => el.dataset.wellFocus === returnTo.current)
+    const found = Array.from(document.querySelectorAll<HTMLElement>('[data-well-focus]')).find(
+      (el) => el.dataset.wellFocus === returnTo.current
+    )
     if (!found) return
     returnTo.current = undefined
     found.focus()
@@ -367,7 +474,15 @@ function PicturesScreen() {
       <PageHeader title="Product pictures" />
 
       {products.length === 0 ? (
-        <EmptyState frame="plain" title="No products yet" action={<Link className={buttonClass({ variant: 'secondary' })} to={stepPath(campaignId, 'brief')}>Open the brief</Link>} />
+        <EmptyState
+          frame="plain"
+          title="No products yet"
+          action={
+            <Link className={buttonClass({ variant: 'secondary' })} to={stepPath(campaignId, 'brief')}>
+              Open the brief
+            </Link>
+          }
+        />
       ) : (
         <div className="pb-list">
           {products.map((p) => (
@@ -392,7 +507,13 @@ function PicturesScreen() {
           {(allJobs ? (jobs.data ?? []) : (jobs.data ?? []).slice(0, HISTORY_SHOWN)).map((j) => (
             <HistoryRow key={j.id} job={j} productName={productName} />
           ))}
-          {!allJobs && (jobs.data ?? []).length > HISTORY_SHOWN ? <ListRow className="hp-more" title={'Show all ' + (jobs.data ?? []).length} onClick={() => setAllJobs(true)} /> : null}
+          {!allJobs && (jobs.data ?? []).length > HISTORY_SHOWN ? (
+            <ListRow
+              className="hp-more"
+              title={'Show all ' + (jobs.data ?? []).length}
+              onClick={() => setAllJobs(true)}
+            />
+          ) : null}
         </GroupedList>
       ) : null}
 

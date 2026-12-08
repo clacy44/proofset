@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
-const isFocusable = (el: HTMLElement | null | undefined): el is HTMLElement => !!el && el.isConnected && !(el as HTMLButtonElement).disabled && !el.hasAttribute('inert') && !el.closest('[inert]')
+const isFocusable = (el: HTMLElement | null | undefined): el is HTMLElement =>
+  !!el && el.isConnected && !(el as HTMLButtonElement).disabled && !el.hasAttribute('inert') && !el.closest('[inert]')
 
 /**
  * Keeps the keyboard focus where it was while a container waits. A button that is pressed and then disabled (a Save that

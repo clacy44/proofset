@@ -32,7 +32,11 @@ export function storageLine(info: StorageInfo | undefined): string | undefined {
 }
 
 /** Where one export lies in the bucket (the location, then the export's own folder), or undefined when the studio saves on this computer or did not say. */
-export function exportBucketPlace(info: StorageInfo | undefined, campaignId: string, exportId: string): string | undefined {
+export function exportBucketPlace(
+  info: StorageInfo | undefined,
+  campaignId: string,
+  exportId: string
+): string | undefined {
   if (info?.mode !== 's3' || !info.location) return undefined
   const place = bucketPath(info.location)
   return place ? place + '/campaigns/' + campaignId + '/exports/' + exportId + '/' : undefined

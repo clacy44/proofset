@@ -3,14 +3,29 @@
  * call these, so each is defined once.
  */
 import type { Asset, Layer, LogoVariant } from '../../api/types'
-import { buildImageLayer, buildLayer, buildLogoLayer, insertLayer, type AddPresetId, type BrandTokens, type Placement } from '../tools/newLayers'
+import {
+  buildImageLayer,
+  buildLayer,
+  buildLogoLayer,
+  insertLayer,
+  type AddPresetId,
+  type BrandTokens,
+  type Placement
+} from '../tools/newLayers'
 import { applyBackdrop } from '../tools/backdrop'
 import type { EditorSession } from './session'
 import { alignLayers, distributeLayers, type AlignMode } from '../layers/ops/align'
 import { reorderLayers, type StackOp } from '../layers/ops/order'
 import { groupLayers, ungroupLayers } from '../layers/ops/groups'
 import { deleteLayers, duplicateLayers } from '../layers/ops/copies'
-import { effectiveStates, layerById, moveLayers, patchLayers, recomputeGroupBoxes, topLevelSelection } from '../layers/ops/basics'
+import {
+  effectiveStates,
+  layerById,
+  moveLayers,
+  patchLayers,
+  recomputeGroupBoxes,
+  topLevelSelection
+} from '../layers/ops/basics'
 
 export function selected(session: EditorSession): string[] {
   return session.selectedTopLevel()
@@ -64,7 +79,9 @@ export function ungroupSelection(session: EditorSession): void {
 export function reorderSelection(session: EditorSession, op: StackOp): void {
   const ids = session.getState().selection
   if (ids.length === 0) return
-  session.apply((d) => reorderLayers(d, topLevelSelection(d, ids).concat(ids.filter((id) => layerById(d, id)?.groupId)), op))
+  session.apply((d) =>
+    reorderLayers(d, topLevelSelection(d, ids).concat(ids.filter((id) => layerById(d, id)?.groupId)), op)
+  )
 }
 
 /** Moves the selection by whole pixels. Arrow keys held down make one undo entry. */
@@ -101,11 +118,16 @@ export function distributeSelection(session: EditorSession, axis: 'x' | 'y'): vo
 export function selectAll(session: EditorSession): void {
   const d = session.doc
   const eff = effectiveStates(d)
-  session.select(d.layers.filter((l) => !l.groupId && !eff.get(l.id)?.locked && eff.get(l.id)?.visible).map((l) => l.id))
+  session.select(
+    d.layers.filter((l) => !l.groupId && !eff.get(l.id)?.locked && eff.get(l.id)?.visible).map((l) => l.id)
+  )
 }
 
 /** Puts a new layer in the document as one undo step and selects it. */
-export function addLayer(session: EditorSession, make: (doc: ReturnType<EditorSession['getState']>['doc']) => Layer): string | null {
+export function addLayer(
+  session: EditorSession,
+  make: (doc: ReturnType<EditorSession['getState']>['doc']) => Layer
+): string | null {
   let made: string | null = null
   session.apply((d) => {
     const layer = make(d)
@@ -124,8 +146,14 @@ export function addLayer(session: EditorSession, make: (doc: ReturnType<EditorSe
  * "Gradient" change the fill of the creative's own background layer (one undo step) and select it; only a creative with no
  * background layer gets a new one.
  */
-export function addPreset(session: EditorSession, preset: AddPresetId, where?: Placement, tokens?: BrandTokens): string | null {
-  if (preset !== 'background' && preset !== 'gradient') return addLayer(session, (d) => buildLayer(d, preset, where, tokens))
+export function addPreset(
+  session: EditorSession,
+  preset: AddPresetId,
+  where?: Placement,
+  tokens?: BrandTokens
+): string | null {
+  if (preset !== 'background' && preset !== 'gradient')
+    return addLayer(session, (d) => buildLayer(d, preset, where, tokens))
   let id: string | null = null
   session.apply((d) => {
     const r = applyBackdrop(d, preset)
@@ -139,7 +167,11 @@ export function addPreset(session: EditorSession, preset: AddPresetId, where?: P
   return id
 }
 
-export function addImage(session: EditorSession, asset: Pick<Asset, 'id' | 'name' | 'file'>, where?: Placement): string | null {
+export function addImage(
+  session: EditorSession,
+  asset: Pick<Asset, 'id' | 'name' | 'file'>,
+  where?: Placement
+): string | null {
   return addLayer(session, (d) => buildImageLayer(d, asset, where))
 }
 

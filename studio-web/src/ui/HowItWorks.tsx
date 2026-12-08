@@ -16,7 +16,7 @@ export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
   { label: 'Assets', text: 'Add your images and logos, and choose a product picture and a backdrop for each product.' },
   { label: 'Design', text: 'The app lays out every product, size and language for you.' },
   { label: 'Review', text: 'Each creative is checked against the brand rules, then approved.' },
-  { label: 'Export', text: 'Download the approved creatives as one ZIP.' },
+  { label: 'Export', text: 'Download the approved creatives as one ZIP.' }
 ]
 
 /** Where the "dismissed" choice is remembered unless the caller picks another key. */
@@ -42,7 +42,13 @@ export interface HowItWorksProps {
 }
 
 /** A compact, dismissible strip that says in five lines what the product does. */
-export function HowItWorks({ steps = HOW_IT_WORKS_STEPS, storageKey = HOW_IT_WORKS_KEY, dismissed, onDismiss, className }: HowItWorksProps) {
+export function HowItWorks({
+  steps = HOW_IT_WORKS_STEPS,
+  storageKey = HOW_IT_WORKS_KEY,
+  dismissed,
+  onDismiss,
+  className
+}: HowItWorksProps) {
   const [gone, setGone] = useState(() => wasDismissed(browserStore(), storageKey))
   const hidden = dismissed ?? gone
   if (hidden) return null

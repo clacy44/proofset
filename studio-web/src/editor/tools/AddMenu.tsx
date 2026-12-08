@@ -9,14 +9,20 @@ import { ADD_PRESETS, type AddGroup, type AddPresetId } from './newLayers'
 import { BACKDROP_BEHIND_WORDS, isMostlyCovered } from './backdrop'
 
 const GROUPS: readonly AddGroup[] = ['Text', 'Button', 'Badge', 'Shape', 'Backdrop']
-const GROUP_TITLES: Record<AddGroup, string> = { Text: 'Text', Button: 'Button', Badge: 'Badge', Shape: 'Shape', Backdrop: 'Background and gradient' }
+const GROUP_TITLES: Record<AddGroup, string> = {
+  Text: 'Text',
+  Button: 'Button',
+  Badge: 'Badge',
+  Shape: 'Shape',
+  Backdrop: 'Background and gradient'
+}
 
 const LOGO_WORDS: Record<LogoVariant, string> = {
   primary: 'Primary logo',
   secondary: 'Secondary logo',
   mark: 'Logo mark only',
   light: 'Logo for dark backgrounds',
-  dark: 'Logo for light backgrounds',
+  dark: 'Logo for light backgrounds'
 }
 
 /**
@@ -25,7 +31,13 @@ const LOGO_WORDS: Record<LogoVariant, string> = {
  * move through the items in reading order, typing a word finds one, Enter or Space chooses, Escape closes and gives the focus back to the button,
  * and Tab closes it and goes on. While it is open none of these keys reaches the editor's own shortcuts (an arrow would move the layer behind it).
  */
-export function AddMenu({ onImage, onGenerate }: { onImage: () => void; onGenerate: (purpose: Purpose, opener: HTMLElement | null) => void }) {
+export function AddMenu({
+  onImage,
+  onGenerate
+}: {
+  onImage: () => void
+  onGenerate: (purpose: Purpose, opener: HTMLElement | null) => void
+}) {
   const { session, brand } = useEditorEnv()
   const toast = useToast()
   const [open, setOpen] = useState(false)
@@ -88,7 +100,7 @@ export function AddMenu({ onImage, onGenerate }: { onImage: () => void; onGenera
         const found = typeaheadIndex(
           all.map((el) => el.textContent?.replace(/\s+/g, ' ').trim() ?? ''),
           current,
-          typed.current.word,
+          typed.current.word
         )
         if (found !== undefined) all[found]?.focus()
         e.preventDefault()
@@ -134,7 +146,13 @@ export function AddMenu({ onImage, onGenerate }: { onImage: () => void; onGenera
     }
     // A change that the layers above hide is not left to be mistaken for a control that did nothing (a layout whose picture fills the artboard).
     if (id !== null && isMostlyCovered(session.doc, id)) {
-      toast.show({ tone: 'info', message: session.doc.layers.length > before.layers.length ? BACKDROP_BEHIND_WORDS : 'Background changed behind the picture.' })
+      toast.show({
+        tone: 'info',
+        message:
+          session.doc.layers.length > before.layers.length
+            ? BACKDROP_BEHIND_WORDS
+            : 'Background changed behind the picture.'
+      })
     }
   }
   const generate = (purpose: Purpose) => choose(() => onGenerate(purpose, trigger.current))
@@ -145,7 +163,17 @@ export function AddMenu({ onImage, onGenerate }: { onImage: () => void; onGenera
   )
   return (
     <div className="ed-addwrap" ref={box}>
-      <button ref={trigger} type="button" className="ed-tool ed-tool-add" aria-haspopup="menu" aria-expanded={open} aria-label="Add" title="Add a layer" onClick={() => setOpen((o) => !o)} onKeyDown={onTriggerKey}>
+      <button
+        ref={trigger}
+        type="button"
+        className="ed-tool ed-tool-add"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Add"
+        title="Add a layer"
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={onTriggerKey}
+      >
         <Icon name="plus" size={20} />
       </button>
       {open ? (
@@ -154,7 +182,13 @@ export function AddMenu({ onImage, onGenerate }: { onImage: () => void; onGenera
             <div key={g} className="ed-menu-group" role="group" aria-label={GROUP_TITLES[g]}>
               <h4>{GROUP_TITLES[g]}</h4>
               {ADD_PRESETS.filter((p) => p.group === g).map((p) => (
-                <button key={p.id} type="button" role="menuitem" className="ed-menu-item" onClick={() => choose(() => add(p.id as AddPresetId))}>
+                <button
+                  key={p.id}
+                  type="button"
+                  role="menuitem"
+                  className="ed-menu-item"
+                  onClick={() => choose(() => add(p.id as AddPresetId))}
+                >
                   {p.label}
                 </button>
               ))}
@@ -172,7 +206,13 @@ export function AddMenu({ onImage, onGenerate }: { onImage: () => void; onGenera
             <div className="ed-menu-group" role="group" aria-label="Logo">
               <h4>Logo</h4>
               {logos.map((v) => (
-                <button key={v} type="button" role="menuitem" className="ed-menu-item" onClick={() => choose(() => addLogo(session, v))}>
+                <button
+                  key={v}
+                  type="button"
+                  role="menuitem"
+                  className="ed-menu-item"
+                  onClick={() => choose(() => addLogo(session, v))}
+                >
                   {LOGO_WORDS[v]}
                 </button>
               ))}

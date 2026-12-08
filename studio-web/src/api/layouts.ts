@@ -1,5 +1,12 @@
 /** The studio API: layouts made by a model. */
-import type { GenerateLayoutsRequest, JobStarted, LayoutList, LayoutQuery, MadeLayoutView, ReusableLayoutPage } from './types'
+import type {
+  GenerateLayoutsRequest,
+  JobStarted,
+  LayoutList,
+  LayoutQuery,
+  MadeLayoutView,
+  ReusableLayoutPage
+} from './types'
 import { type RequestOptions, request, seg } from './http'
 
 /** 202: a job of kind designLayout. Refusals before it (409 provider_unavailable, 422 invalid and legal_required, 409 conflict and layout_limit, 429 busy) start no job. */

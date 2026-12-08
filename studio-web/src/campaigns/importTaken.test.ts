@@ -3,7 +3,11 @@ import { idTakenOf, isCampaignId, nameOfId } from './importTaken'
 
 describe('idTakenOf', () => {
   it('reads the details of the 409 of an import', () => {
-    expect(idTakenOf({ existingId: 'larkwell', existingName: 'Larkwell', suggestedId: 'larkwell-2' })).toEqual({ existingId: 'larkwell', existingName: 'Larkwell', suggestedId: 'larkwell-2' })
+    expect(idTakenOf({ existingId: 'larkwell', existingName: 'Larkwell', suggestedId: 'larkwell-2' })).toEqual({
+      existingId: 'larkwell',
+      existingName: 'Larkwell',
+      suggestedId: 'larkwell-2'
+    })
   })
   it('is undefined for any other conflict', () => {
     expect(idTakenOf(undefined)).toBeUndefined()

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { saveOutcome } from '../app/leaveGuard'
 import { settleAction } from './settleBrief'
 
-const facts = (over: Partial<Parameters<typeof settleAction>[0]> = {}) => ({ edited: false, saving: false, conflict: false, ...over })
+const facts = (over: Partial<Parameters<typeof settleAction>[0]> = {}) => ({
+  edited: false,
+  saving: false,
+  conflict: false,
+  ...over
+})
 
 describe('what happens to an unsaved brief edit before creatives are created', () => {
   it('goes on when nothing is pending', () => {

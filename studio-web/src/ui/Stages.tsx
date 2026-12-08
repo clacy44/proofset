@@ -67,7 +67,18 @@ export function StageLine({ steps, onStep, className }: StageLineProps) {
           const tip = locked && s.reason ? uid + '-' + s.key : undefined
           const done = s.done ?? s.state === 'done'
           return (
-            <li key={s.key} className={cx('stage', done && 'done', s.state === 'current' && 'on', locked && 'lock', s.next && 'next', s.attention && 'hot', s.warn && 'warn')}>
+            <li
+              key={s.key}
+              className={cx(
+                'stage',
+                done && 'done',
+                s.state === 'current' && 'on',
+                locked && 'lock',
+                s.next && 'next',
+                s.attention && 'hot',
+                s.warn && 'warn'
+              )}
+            >
               <button
                 type="button"
                 aria-current={s.state === 'current' ? 'step' : undefined}
@@ -78,7 +89,13 @@ export function StageLine({ steps, onStep, className }: StageLineProps) {
                 onClick={locked ? undefined : () => onStep?.(s.key)}
               >
                 <span className="stage-dot" aria-hidden="true">
-                  {done ? <Icon name="check" size={12} strokeWidth={2.6} /> : locked ? <Icon name="lock" size={11} strokeWidth={2} /> : i + 1}
+                  {done ? (
+                    <Icon name="check" size={12} strokeWidth={2.6} />
+                  ) : locked ? (
+                    <Icon name="lock" size={11} strokeWidth={2} />
+                  ) : (
+                    i + 1
+                  )}
                 </span>
                 <span className="stage-tx">
                   <b>{s.label}</b>

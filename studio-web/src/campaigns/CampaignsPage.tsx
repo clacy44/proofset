@@ -6,12 +6,33 @@ import type { CampaignSummary } from '../api/types'
 import { errorText } from '../shared/errors'
 import { libraryTopBar } from '../app/libraryTopBar'
 import { AppShell } from '../app/Shell'
-import { Button, Dialog, EmptyState, Field, FormDialog, HOW_IT_WORKS_STEPS, Icon, PageHeader, Panel, Spinner, useToast } from '../ui'
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  Field,
+  FormDialog,
+  HOW_IT_WORKS_STEPS,
+  Icon,
+  PageHeader,
+  Panel,
+  Spinner,
+  useToast
+} from '../ui'
 import { useLoad } from '../shared/useLoad'
 import { plural } from '../shared/text'
 import { ImportBrief } from './ImportBrief'
 import { CampaignCard } from './CampaignCard'
-import { campaignIdFor, copyName, filterCampaigns, isFiltered, NO_FILTER, sortCampaigns, STATUS_FILTERS, type CampaignFilter } from './list'
+import {
+  campaignIdFor,
+  copyName,
+  filterCampaigns,
+  isFiltered,
+  NO_FILTER,
+  sortCampaigns,
+  STATUS_FILTERS,
+  type CampaignFilter
+} from './list'
 import { campaignPath, NEW_CAMPAIGN_PATH } from '../shared/paths'
 import './campaigns.css'
 
@@ -55,7 +76,10 @@ export function CampaignsPage() {
     try {
       if (c.archived) await unarchiveCampaign(c.id)
       else await archiveCampaign(c.id)
-      toast.show({ tone: 'success', message: c.archived ? c.name + ' restored.' : c.name + ' archived. It stays in the list and can be restored.' })
+      toast.show({
+        tone: 'success',
+        message: c.archived ? c.name + ' restored.' : c.name + ' archived. It stays in the list and can be restored.'
+      })
     } catch (e) {
       toast.show({ tone: 'error', message: errorText(e) })
     }
@@ -64,7 +88,12 @@ export function CampaignsPage() {
 
   const startDuplicate = (c: CampaignSummary) => {
     setDuplicateError(undefined)
-    setCopyTitle(copyName(c.name, all.map((x) => x.name)))
+    setCopyTitle(
+      copyName(
+        c.name,
+        all.map((x) => x.name)
+      )
+    )
     setDuplicating(c)
   }
 
@@ -76,7 +105,13 @@ export function CampaignsPage() {
     try {
       const view = await duplicateCampaign(duplicating.id, { id, name })
       setDuplicating(null)
-      toast.show({ tone: 'success', message: 'Duplicated as "' + view.campaign.name + '": the same brief and creatives, with no reviews or exports.', actionLabel: 'Open', onAction: () => navigate(campaignPath(view.campaign.id)) })
+      toast.show({
+        tone: 'success',
+        message:
+          'Duplicated as "' + view.campaign.name + '": the same brief and creatives, with no reviews or exports.',
+        actionLabel: 'Open',
+        onAction: () => navigate(campaignPath(view.campaign.id))
+      })
       reload()
     } catch (e) {
       setDuplicateError(errorText(e))
@@ -102,24 +137,41 @@ export function CampaignsPage() {
   }
 
   const newCampaign = () => navigate(NEW_CAMPAIGN_PATH)
-  const brandOptions = [{ value: 'all', label: 'All brands' }, ...(brands.data ?? []).map((b) => ({ value: b.id, label: b.brand.name }))]
+  const brandOptions = [
+    { value: 'all', label: 'All brands' },
+    ...(brands.data ?? []).map((b) => ({ value: b.id, label: b.brand.name }))
+  ]
 
   return (
-    <AppShell
-      topBar={libraryTopBar('campaigns', navigate)}
-    >
+    <AppShell topBar={libraryTopBar('campaigns', navigate)}>
       <div className="lg-page">
         <PageHeader
           title="Campaigns"
-          description={all.length === 0 ? undefined : plural(live.data?.length ?? 0, 'campaign') + (archivedCount ? ', ' + archivedCount + ' archived' : '')}
+          description={
+            all.length === 0
+              ? undefined
+              : plural(live.data?.length ?? 0, 'campaign') + (archivedCount ? ', ' + archivedCount + ' archived' : '')
+          }
           actions={
             <>
               <label className="lg-search">
                 <Icon name="search" />
-                <input type="search" placeholder="Search campaigns" aria-label="Search campaigns" autoComplete="off" value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} />
+                <input
+                  type="search"
+                  placeholder="Search campaigns"
+                  aria-label="Search campaigns"
+                  autoComplete="off"
+                  value={filter.q}
+                  onChange={(e) => setFilter({ ...filter, q: e.target.value })}
+                />
               </label>
               {brandOptions.length > 2 ? (
-                <select className="in sm lg-head-sel" aria-label="Brand kit" value={filter.brandId} onChange={(e) => setFilter({ ...filter, brandId: e.target.value })}>
+                <select
+                  className="in sm lg-head-sel"
+                  aria-label="Brand kit"
+                  value={filter.brandId}
+                  onChange={(e) => setFilter({ ...filter, brandId: e.target.value })}
+                >
                   {brandOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label === 'All brands' ? 'All brand kits' : o.label}
@@ -127,7 +179,12 @@ export function CampaignsPage() {
                   ))}
                 </select>
               ) : null}
-              <select className="in sm lg-head-sel" aria-label="Status" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value as CampaignFilter['status'] })}>
+              <select
+                className="in sm lg-head-sel"
+                aria-label="Status"
+                value={filter.status}
+                onChange={(e) => setFilter({ ...filter, status: e.target.value as CampaignFilter['status'] })}
+              >
                 {STATUS_FILTERS.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.value === 'any' ? 'All statuses' : o.label}
@@ -141,7 +198,15 @@ export function CampaignsPage() {
         <div className="lg-cols">
           <div className="lg-main">
             {failure && all.length === 0 ? (
-              <EmptyState eyebrow="Not available" title="The campaigns could not be loaded" action={<Button variant="primary" onClick={reload}>Try again</Button>}>
+              <EmptyState
+                eyebrow="Not available"
+                title="The campaigns could not be loaded"
+                action={
+                  <Button variant="primary" onClick={reload}>
+                    Try again
+                  </Button>
+                }
+              >
                 {errorText(failure)}
               </EmptyState>
             ) : loading ? (
@@ -149,7 +214,15 @@ export function CampaignsPage() {
                 <Spinner size={22} label="Loading the campaigns" />
               </div>
             ) : all.length === 0 ? (
-              <EmptyState eyebrow="Nothing here yet" title="No campaigns yet" action={<Button variant="primary" icon="plus" onClick={newCampaign}>New campaign</Button>}>
+              <EmptyState
+                eyebrow="Nothing here yet"
+                title="No campaigns yet"
+                action={
+                  <Button variant="primary" icon="plus" onClick={newCampaign}>
+                    New campaign
+                  </Button>
+                }
+              >
                 Start with a creative brief.
               </EmptyState>
             ) : shown.length === 0 ? (
@@ -159,55 +232,68 @@ export function CampaignsPage() {
                 action={
                   <>
                     <Button onClick={() => setFilter(NO_FILTER)}>Clear filters</Button>
-                    <Button variant="primary" onClick={newCampaign}>New campaign</Button>
+                    <Button variant="primary" onClick={newCampaign}>
+                      New campaign
+                    </Button>
                   </>
                 }
               >
-                {filter.q.trim() ? 'No campaign is called "' + filter.q.trim() + '" with these filters.' : isFiltered(filter) ? 'No campaign has this status for that brand.' : 'Nothing to show.'}
+                {filter.q.trim()
+                  ? 'No campaign is called "' + filter.q.trim() + '" with these filters.'
+                  : isFiltered(filter)
+                    ? 'No campaign has this status for that brand.'
+                    : 'Nothing to show.'}
               </EmptyState>
             ) : (
               <Panel padding="none" className="lg-rack">
                 {shown.map((c) => (
-                  <CampaignCard key={c.id} summary={c} brand={brandById.get(c.brandId)} onDuplicate={startDuplicate} onArchive={(x) => void toggleArchive(x)} onDelete={setDeleting} />
+                  <CampaignCard
+                    key={c.id}
+                    summary={c}
+                    brand={brandById.get(c.brandId)}
+                    onDuplicate={startDuplicate}
+                    onArchive={(x) => void toggleArchive(x)}
+                    onDelete={setDeleting}
+                  />
                 ))}
               </Panel>
             )}
           </div>
 
           <aside aria-label="Start a campaign">
-           <Panel>
-            <div className="lg-side">
-            <h2>Start from a creative brief</h2>
-            <ol className="lg-steps">
-              {HOW_IT_WORKS_STEPS.map((s) => (
-                <li key={s.label}>
-                  <b>{s.label}</b>
-                  <span>{s.text}</span>
-                </li>
-              ))}
-            </ol>
-            <Button variant="primary" icon="plus" onClick={newCampaign}>
-              New campaign
-            </Button>
-            <button type="button" className="lg-import" onClick={() => picker.current?.click()}>
-              <Icon name="upload" />
-              Import a brief file
-              <small>.json</small>
-            </button>
-            <input
-              ref={picker}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              aria-label="Choose a brief file"
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (f) setImportFile(f)
-              }}
-            />
-            </div>
-           </Panel>
+            <Panel>
+              <div className="lg-side">
+                <h2>Start from a creative brief</h2>
+                <ol className="lg-steps">
+                  {HOW_IT_WORKS_STEPS.map((s) => (
+                    <li key={s.label}>
+                      <b>{s.label}</b>
+                      <span>{s.text}</span>
+                    </li>
+                  ))}
+                </ol>
+                <Button variant="primary" icon="plus" onClick={newCampaign}>
+                  New campaign
+                </Button>
+                <button type="button" className="lg-import" onClick={() => picker.current?.click()}>
+                  <Icon name="upload" />
+                  Import a brief file
+                  <small>.json</small>
+                </button>
+                <input
+                  ref={picker}
+                  type="file"
+                  accept=".json,application/json"
+                  hidden
+                  aria-label="Choose a brief file"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    e.target.value = ''
+                    if (f) setImportFile(f)
+                  }}
+                />
+              </div>
+            </Panel>
           </aside>
         </div>
       </div>
@@ -222,7 +308,13 @@ export function CampaignsPage() {
         onCancel={() => setDuplicating(null)}
       >
         <p>Reviews, approvals, generation history and exports are not copied.</p>
-        <Field label="Copy name" value={copyTitle} onChange={(e) => setCopyTitle(e.target.value)} error={duplicateError} autoFocus />
+        <Field
+          label="Copy name"
+          value={copyTitle}
+          onChange={(e) => setCopyTitle(e.target.value)}
+          error={duplicateError}
+          autoFocus
+        />
       </FormDialog>
 
       <Dialog
@@ -235,7 +327,7 @@ export function CampaignsPage() {
         consequences={[
           { label: 'The brief and its copy', detail: 'removed' },
           { label: 'Creatives and their reviews', detail: plural(deleting?.counts.documents ?? 0, 'creative') },
-          { label: 'Images in the asset library', detail: 'stay' },
+          { label: 'Images in the asset library', detail: 'stay' }
         ]}
         onConfirm={() => void confirmDelete()}
         onCancel={() => setDeleting(null)}
@@ -243,8 +335,15 @@ export function CampaignsPage() {
         This cannot be undone.
       </Dialog>
 
-      <ImportBrief file={importFile} brands={brands.data ?? []} onClose={() => setImportFile(null)} onImported={() => { setImportFile(null); reload() }} />
+      <ImportBrief
+        file={importFile}
+        brands={brands.data ?? []}
+        onClose={() => setImportFile(null)}
+        onImported={() => {
+          setImportFile(null)
+          reload()
+        }}
+      />
     </AppShell>
   )
 }
-

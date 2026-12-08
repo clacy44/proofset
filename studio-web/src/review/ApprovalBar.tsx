@@ -58,7 +58,21 @@ export interface ApprovalBarProps {
  * would refuse: a creative that cannot be approved gets the reason and the action that helps; one that can gets the note
  * and Approve; an approved one says so once and offers to take it back; one that needs a review gets Review now.
  */
-export function ApprovalBar({ creative, result, revision, approved, approvalStale, staleReason, approval, onReview, onChanged, hold, fix, onNext, autoFocus }: ApprovalBarProps) {
+export function ApprovalBar({
+  creative,
+  result,
+  revision,
+  approved,
+  approvalStale,
+  staleReason,
+  approval,
+  onReview,
+  onChanged,
+  hold,
+  fix,
+  onNext,
+  autoFocus
+}: ApprovalBarProps) {
   const toast = useToast()
   const key = creative.campaignId + '/' + creative.productId + '/' + creative.formatId + '/' + creative.locale
   const [note, setNote] = useState('')
@@ -83,7 +97,10 @@ export function ApprovalBar({ creative, result, revision, approved, approvalStal
     setWorking(andNext ? 'next' : 'approve')
     setRefusal(undefined)
     try {
-      await approveDocument(creative, note.trim() ? { revision: result.revision, note: note.trim() } : { revision: result.revision })
+      await approveDocument(
+        creative,
+        note.trim() ? { revision: result.revision, note: note.trim() } : { revision: result.revision }
+      )
       toast.show({ tone: 'success', message: 'Approved.' })
       onChanged()
       if (andNext) onNext?.()
@@ -166,12 +183,21 @@ export function ApprovalBar({ creative, result, revision, approved, approvalStal
   }
 
   if (kind === 'needsReview') {
-    const said = result === null ? 'Not reviewed yet.' : needsReviewSentence(result?.stale ? staleReason : (staleReason ?? 'creativeChanged'), approvalStale)
+    const said =
+      result === null
+        ? 'Not reviewed yet.'
+        : needsReviewSentence(result?.stale ? staleReason : (staleReason ?? 'creativeChanged'), approvalStale)
     return (
       <div className="rv-appr" data-kind={kind} data-approved="false">
         <p className="rv-appr-line">{said}</p>
         <div className="rv-appr-row">
-          <Button variant="primary" autoFocus={autoFocus} loading={working === 'review'} disabled={working !== undefined} onClick={() => void review()}>
+          <Button
+            variant="primary"
+            autoFocus={autoFocus}
+            loading={working === 'review'}
+            disabled={working !== undefined}
+            onClick={() => void review()}
+          >
             Review now
           </Button>
         </div>
@@ -202,19 +228,43 @@ export function ApprovalBar({ creative, result, revision, approved, approvalStal
   return (
     <div className="rv-appr" data-kind={kind} data-approved="false">
       {before ? <p className="rv-appr-line">{before}</p> : null}
-      <Field size="small" label="Note" optional value={note} meta={note.length >= NOTE_SHOW_FROM ? note.length + '/' + NOTE_MAX : undefined} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} />
+      <Field
+        size="small"
+        label="Note"
+        optional
+        value={note}
+        meta={note.length >= NOTE_SHOW_FROM ? note.length + '/' + NOTE_MAX : undefined}
+        onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))}
+      />
       <div className="rv-appr-row">
         {onNext ? (
           <>
-            <Button variant="primary" autoFocus={autoFocus} loading={working === 'next'} disabled={busy} onClick={() => void approve(true)}>
+            <Button
+              variant="primary"
+              autoFocus={autoFocus}
+              loading={working === 'next'}
+              disabled={busy}
+              onClick={() => void approve(true)}
+            >
               Approve and next
             </Button>
-            <Button variant="secondary" loading={working === 'approve'} disabled={busy} onClick={() => void approve(false)}>
+            <Button
+              variant="secondary"
+              loading={working === 'approve'}
+              disabled={busy}
+              onClick={() => void approve(false)}
+            >
               Approve
             </Button>
           </>
         ) : (
-          <Button variant="primary" autoFocus={autoFocus} loading={working === 'approve'} disabled={busy} onClick={() => void approve(false)}>
+          <Button
+            variant="primary"
+            autoFocus={autoFocus}
+            loading={working === 'approve'}
+            disabled={busy}
+            onClick={() => void approve(false)}
+          >
             Approve
           </Button>
         )}

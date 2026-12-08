@@ -6,7 +6,16 @@ import { isStandIn } from '../assets/kinds'
 import { SHAPES, type Shape } from './generateModel'
 import { GeneratePanel } from './GeneratePanel'
 import { HeroLibrary } from './HeroLibrary'
-import { BACKDROP_FIRST, sheetTitle, wellAssetId, wellOpen, wellPurpose, WELL_NAMES, type HeroTab, type Well } from './heroModel'
+import {
+  BACKDROP_FIRST,
+  sheetTitle,
+  wellAssetId,
+  wellOpen,
+  wellPurpose,
+  WELL_NAMES,
+  type HeroTab,
+  type Well
+} from './heroModel'
 import './hero-sheet.css'
 
 export interface HeroSheetProps {
@@ -28,14 +37,27 @@ export interface HeroSheetProps {
 }
 
 /** The shape a new picture starts on: the square, unless the picture in the well was made in another. */
-const startingShape = (current: Asset | null | undefined): Shape => (SHAPES.find((s) => s.value === current?.provenance.shape)?.value ?? '1:1')
+const startingShape = (current: Asset | null | undefined): Shape =>
+  SHAPES.find((s) => s.value === current?.provenance.shape)?.value ?? '1:1'
 
 /**
  * One of a product's two pictures, in a sheet over the Product pictures screen: the product alone, or the backdrop behind it, with two parts.
  * Generate makes new pictures (the shared panel, for this picture's purpose); Library chooses or uploads one that exists. Built on the browser's
  * modal dialog, so the focus stays inside, the page behind cannot be clicked, and Escape or a click outside closes it.
  */
-export function HeroSheet({ open, campaign, productId, productName, well, tab, onTab, onWell, onClose, onChanged, onJobEnded }: HeroSheetProps) {
+export function HeroSheet({
+  open,
+  campaign,
+  productId,
+  productName,
+  well,
+  tab,
+  onTab,
+  onWell,
+  onClose,
+  onChanged,
+  onJobEnded
+}: HeroSheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const firstWell = useRef(true)
@@ -75,7 +97,9 @@ export function HeroSheet({ open, campaign, productId, productName, well, tab, o
         <div className="dlg-box hs" data-product={productId} data-well={well} data-tab={tab}>
           <header className="hs-head">
             <div className="hs-title">
-              <h3 id={titleId} tabIndex={-1}>{sheetTitle(productName, well)}</h3>
+              <h3 id={titleId} tabIndex={-1}>
+                {sheetTitle(productName, well)}
+              </h3>
               {current && isStandIn(current) ? <StatusBadge status="warning" label="Stand-in" /> : null}
             </div>
             <Button variant="secondary" size="sm" onClick={onClose}>
@@ -89,12 +113,15 @@ export function HeroSheet({ open, campaign, productId, productName, well, tab, o
                 onChange={onTab}
                 options={[
                   { value: 'generate', label: 'Generate' },
-                  { value: 'library', label: 'Library' },
+                  { value: 'library', label: 'Library' }
                 ]}
               />
             )}
           </header>
-          <div className="hs-body" {...(waiting ? {} : { role: 'tabpanel', 'aria-label': tab === 'library' ? 'Library' : 'Generate' })}>
+          <div
+            className="hs-body"
+            {...(waiting ? {} : { role: 'tabpanel', 'aria-label': tab === 'library' ? 'Library' : 'Generate' })}
+          >
             {waiting ? (
               <Notice
                 tone="note"
@@ -109,7 +136,15 @@ export function HeroSheet({ open, campaign, productId, productName, well, tab, o
                 {BACKDROP_FIRST}
               </Notice>
             ) : tab === 'library' ? (
-              <HeroLibrary key={well} campaignId={campaign.id} brandId={campaign.brandId} productId={productId} well={well} currentAssetId={currentId} onChanged={onChanged} />
+              <HeroLibrary
+                key={well}
+                campaignId={campaign.id}
+                brandId={campaign.brandId}
+                productId={productId}
+                well={well}
+                currentAssetId={currentId}
+                onChanged={onChanged}
+              />
             ) : (
               <GeneratePanel
                 key={productId + well}
@@ -119,7 +154,9 @@ export function HeroSheet({ open, campaign, productId, productName, well, tab, o
                 productName={productName}
                 heroAssetId={media?.heroAssetId}
                 // The product alone starts from the reference photo the campaign chose, else from its flat picture; a backdrop takes no reference.
-                referenceAssetId={well === 'product' ? (media?.referenceAssetId ?? media?.heroAssetId) : media?.referenceAssetId}
+                referenceAssetId={
+                  well === 'product' ? (media?.referenceAssetId ?? media?.heroAssetId) : media?.referenceAssetId
+                }
                 roleAssetId={currentId}
                 currentAssetId={currentId}
                 purpose={wellPurpose(well)}

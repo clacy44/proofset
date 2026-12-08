@@ -3,7 +3,10 @@ import { getAsset, listAssets } from '../api/assets'
 import type { Asset, AssetQuery } from '../api/types'
 
 /** Every page of a query, followed to the end (a library is a few hundred files, not millions). */
-export async function loadAllAssets(query: Omit<AssetQuery, 'cursor' | 'limit'>, signal?: AbortSignal): Promise<Asset[]> {
+export async function loadAllAssets(
+  query: Omit<AssetQuery, 'cursor' | 'limit'>,
+  signal?: AbortSignal
+): Promise<Asset[]> {
   const out: Asset[] = []
   let cursor: string | undefined
   for (let page = 0; page < 40; page++) {

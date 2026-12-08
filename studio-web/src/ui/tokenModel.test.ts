@@ -12,7 +12,7 @@ import {
   sameToken,
   splitTokens,
   takeFromText,
-  type InputKey,
+  type InputKey
 } from './tokenModel'
 
 describe('splitting what is pasted', () => {
@@ -126,7 +126,14 @@ describe('what is announced', () => {
 })
 
 describe('keys in the input', () => {
-  const key = (over: Partial<InputKey>): InputKey => ({ key: 'a', text: '', selectionStart: 0, selectionEnd: 0, count: 2, ...over })
+  const key = (over: Partial<InputKey>): InputKey => ({
+    key: 'a',
+    text: '',
+    selectionStart: 0,
+    selectionEnd: 0,
+    count: 2,
+    ...over
+  })
 
   it('adds on Enter and on a comma, whatever is typed', () => {
     expect(inputKeyAction(key({ key: 'Enter', text: 'word' }))).toBe('commit')
@@ -183,7 +190,10 @@ describe('a field that does not split on commas', () => {
   })
 
   it('splits a paste at line breaks only, keeping every comma inside its line', () => {
-    expect(splitTokens('Fresh, every morning.\nReady in minutes, not hours.\n', false)).toEqual(['Fresh, every morning.', 'Ready in minutes, not hours.'])
+    expect(splitTokens('Fresh, every morning.\nReady in minutes, not hours.\n', false)).toEqual([
+      'Fresh, every morning.',
+      'Ready in minutes, not hours.'
+    ])
     expect(splitTokens(sentence, false)).toEqual([sentence])
     expect(splitTokens(sentence)).toEqual(['Fresh', 'every morning.'])
   })

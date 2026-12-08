@@ -15,7 +15,7 @@ function frame(box: BoxLike, vp: Viewport): CSSProperties {
     top: vp.panY + box.y * vp.zoom,
     width: box.width * vp.zoom,
     height: box.height * vp.zoom,
-    transform: box.rotation ? 'rotate(' + box.rotation + 'deg)' : undefined,
+    transform: box.rotation ? 'rotate(' + box.rotation + 'deg)' : undefined
   }
 }
 
@@ -27,7 +27,7 @@ const HANDLE_POS: Record<HandleId, CSSProperties> = {
   se: { left: '100%', top: '100%' },
   s: { left: '50%', top: '100%' },
   sw: { left: 0, top: '100%' },
-  w: { left: 0, top: '50%' },
+  w: { left: 0, top: '50%' }
 }
 
 function SelectionFrame({ layer, vp, editable }: { layer: Layer; vp: Viewport; editable: boolean }) {
@@ -35,13 +35,20 @@ function SelectionFrame({ layer, vp, editable }: { layer: Layer; vp: Viewport; e
   const metrics = useSessionState((s) => s.metrics[layer.id])
   const box = boxOf(layer)
   const small = Math.min(box.width, box.height) * vp.zoom < 30
-  const handles = editable ? handlesFor(layer).filter((h) => !(small && h.length === 1 && handlesFor(layer).length > 2)) : []
+  const handles = editable
+    ? handlesFor(layer).filter((h) => !(small && h.length === 1 && handlesFor(layer).length > 2))
+    : []
   const overflow = metrics?.text?.overflow === true
   void session
   return (
     <div className="ed-frame" data-locked={!editable || undefined} style={frame(box, vp)}>
       {handles.map((h) => (
-        <span key={h} className="ed-handle" data-handle={h} style={{ ...HANDLE_POS[h], cursor: cursorFor(h, box.rotation) }} />
+        <span
+          key={h}
+          className="ed-handle"
+          data-handle={h}
+          style={{ ...HANDLE_POS[h], cursor: cursorFor(h, box.rotation) }}
+        />
       ))}
       {editable ? <span className="ed-rotate" data-handle="rotate" style={{ cursor: 'grab' }} title="Rotate" /> : null}
       {overflow ? <span className="ed-frame-note">Text does not fit its box</span> : null}
@@ -86,7 +93,10 @@ export function Overlay({ vp, overlay, safeArea }: { vp: Viewport; overlay: Over
         {layers.map((l) => (
           <div key={l.id} className="ed-frame ed-frame-member" style={frame(boxOf(l), vp)} />
         ))}
-        <div className="ed-frame ed-frame-multi" style={frame({ x: x1, y: y1, width: x2 - x1, height: y2 - y1, rotation: 0 }, vp)} />
+        <div
+          className="ed-frame ed-frame-multi"
+          style={frame({ x: x1, y: y1, width: x2 - x1, height: y2 - y1, rotation: 0 }, vp)}
+        />
       </>
     )
   }
@@ -102,7 +112,7 @@ export function Overlay({ vp, overlay, safeArea }: { vp: Viewport; overlay: Over
             left: vp.panX + sa.left * vp.zoom,
             top: vp.panY + sa.top * vp.zoom,
             width: (art.width - sa.left - sa.right) * vp.zoom,
-            height: (art.height - sa.top - sa.bottom) * vp.zoom,
+            height: (art.height - sa.top - sa.bottom) * vp.zoom
           }}
         />
       ) : null}
@@ -110,12 +120,42 @@ export function Overlay({ vp, overlay, safeArea }: { vp: Viewport; overlay: Over
       {cropping ? <CropOverlay vp={vp} /> : content}
       {overlay.guides.map((g, i) =>
         g.axis === 'x' ? (
-          <span key={i} className="ed-guide" data-kind={g.kind} style={{ left: vp.panX + g.value * vp.zoom, top: vp.panY + g.from * vp.zoom, width: 1, height: (g.to - g.from) * vp.zoom }} />
+          <span
+            key={i}
+            className="ed-guide"
+            data-kind={g.kind}
+            style={{
+              left: vp.panX + g.value * vp.zoom,
+              top: vp.panY + g.from * vp.zoom,
+              width: 1,
+              height: (g.to - g.from) * vp.zoom
+            }}
+          />
         ) : (
-          <span key={i} className="ed-guide" data-kind={g.kind} style={{ top: vp.panY + g.value * vp.zoom, left: vp.panX + g.from * vp.zoom, height: 1, width: (g.to - g.from) * vp.zoom }} />
-        ),
+          <span
+            key={i}
+            className="ed-guide"
+            data-kind={g.kind}
+            style={{
+              top: vp.panY + g.value * vp.zoom,
+              left: vp.panX + g.from * vp.zoom,
+              height: 1,
+              width: (g.to - g.from) * vp.zoom
+            }}
+          />
+        )
       )}
-      {overlay.marquee ? <span className="ed-marquee" style={{ left: overlay.marquee.x, top: overlay.marquee.y, width: overlay.marquee.width, height: overlay.marquee.height }} /> : null}
+      {overlay.marquee ? (
+        <span
+          className="ed-marquee"
+          style={{
+            left: overlay.marquee.x,
+            top: overlay.marquee.y,
+            width: overlay.marquee.width,
+            height: overlay.marquee.height
+          }}
+        />
+      ) : null}
       {overlay.readout ? (
         <span className="ed-readout" style={{ left: overlay.readout.x, top: overlay.readout.y }}>
           {overlay.readout.text}

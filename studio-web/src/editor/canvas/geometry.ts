@@ -60,7 +60,7 @@ export function boxCorners(b: BoxLike): [Vec, Vec, Vec, Vec] {
     { x: b.x, y: b.y },
     { x: b.x + b.width, y: b.y },
     { x: b.x + b.width, y: b.y + b.height },
-    { x: b.x, y: b.y + b.height },
+    { x: b.x, y: b.y + b.height }
   ]
   if (b.rotation === 0) return raw
   return raw.map((p) => rotatePoint(p, c, b.rotation)) as [Vec, Vec, Vec, Vec]
@@ -114,7 +114,7 @@ export const HANDLE_VECTORS: Record<HandleId, { x: -1 | 0 | 1; y: -1 | 0 | 1 }> 
   se: { x: 1, y: 1 },
   s: { x: 0, y: 1 },
   sw: { x: -1, y: 1 },
-  w: { x: -1, y: 0 },
+  w: { x: -1, y: 0 }
 }
 
 export interface ResizeOptions {
@@ -158,8 +158,8 @@ export function resizeBox(start: BoxLike, handle: HandleId, pointer: Vec, opts: 
   }
 
   // Local centre of the new box, relative to the start centre: the fixed side stays, the centre follows.
-  const lx = opts.fromCenter || v.x === 0 ? 0 : v.x * (w - w0) / 2
-  const ly = opts.fromCenter || v.y === 0 ? 0 : v.y * (h - h0) / 2
+  const lx = opts.fromCenter || v.x === 0 ? 0 : (v.x * (w - w0)) / 2
+  const ly = opts.fromCenter || v.y === 0 ? 0 : (v.y * (h - h0)) / 2
   const centre = rotatePoint({ x: c0.x + lx, y: c0.y + ly }, c0, start.rotation)
   return { x: centre.x - w / 2, y: centre.y - h / 2, width: w, height: h, rotation: start.rotation }
 }
@@ -187,5 +187,9 @@ export function cursorFor(handle: HandleId, rotation: number): string {
   const v = HANDLE_VECTORS[handle]
   const angle = toDeg(Math.atan2(v.y, v.x)) + rotation
   const idx = ((Math.round(angle / 45) % 8) + 8) % 8
-  return ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][idx] ?? 'move'
+  return (
+    ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][
+      idx
+    ] ?? 'move'
+  )
 }

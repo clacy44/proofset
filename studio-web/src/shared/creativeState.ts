@@ -31,15 +31,45 @@ export interface CreativeStateSpec {
 }
 
 export const CREATIVE_STATES: Record<CreativeStateKey, CreativeStateSpec> = {
-  toFix: { key: 'toFix', label: 'To fix', tone: 'block', icon: 'square', meaning: 'A check failed. It cannot be approved until it is fixed.' },
-  toLookAt: { key: 'toLookAt', label: 'To look at', tone: 'warn', icon: 'triangle', meaning: 'Worth a look before approving: a warning, or something the studio could not check.' },
-  needsReview: { key: 'needsReview', label: 'Needs review', tone: 'quiet', icon: 'dot', meaning: 'Not reviewed yet, or changed since it was reviewed.' },
-  ready: { key: 'ready', label: 'Ready', tone: 'ok', icon: 'ring', meaning: 'Every check passed. Waiting for a person to approve it.' },
-  approved: { key: 'approved', label: 'Approved', tone: 'ok', icon: 'check', meaning: 'A person approved it.' },
+  toFix: {
+    key: 'toFix',
+    label: 'To fix',
+    tone: 'block',
+    icon: 'square',
+    meaning: 'A check failed. It cannot be approved until it is fixed.'
+  },
+  toLookAt: {
+    key: 'toLookAt',
+    label: 'To look at',
+    tone: 'warn',
+    icon: 'triangle',
+    meaning: 'Worth a look before approving: a warning, or something the studio could not check.'
+  },
+  needsReview: {
+    key: 'needsReview',
+    label: 'Needs review',
+    tone: 'quiet',
+    icon: 'dot',
+    meaning: 'Not reviewed yet, or changed since it was reviewed.'
+  },
+  ready: {
+    key: 'ready',
+    label: 'Ready',
+    tone: 'ok',
+    icon: 'ring',
+    meaning: 'Every check passed. Waiting for a person to approve it.'
+  },
+  approved: { key: 'approved', label: 'Approved', tone: 'ok', icon: 'check', meaning: 'A person approved it.' }
 }
 
 /** Worst first: the order a list of states is read in, and the order a legend shows them. */
-export const CREATIVE_STATE_ORDER: readonly CreativeStateKey[] = ['toFix', 'toLookAt', 'needsReview', 'ready', 'approved']
+export const CREATIVE_STATE_ORDER: readonly CreativeStateKey[] = [
+  'toFix',
+  'toLookAt',
+  'needsReview',
+  'ready',
+  'approved'
+]
 
 /** The states the review screen and the matrix model already name (ReviewState, and the created cases of CellState). */
 export type ServerState = 'blocked' | 'warning' | 'notChecked' | 'passed' | 'approved' | 'notReviewed' | 'outOfDate'
@@ -103,7 +133,9 @@ export function creativeStateOfWorst(worst: Status | null | undefined, flags: Wo
  * `approved` only for an approval that counts; only reviewStale (the review model's own flag) turns a review into
  * "Needs review". That is the one difference from the matrix model's cellState, which has no such flag.
  */
-export function creativeStateOfCell(cell: Pick<MatrixCell, 'exists' | 'approved' | 'worst' | 'approvalStale'> & { reviewStale?: boolean }): CreativeStateKey | undefined {
+export function creativeStateOfCell(
+  cell: Pick<MatrixCell, 'exists' | 'approved' | 'worst' | 'approvalStale'> & { reviewStale?: boolean }
+): CreativeStateKey | undefined {
   if (!cell.exists) return undefined
   return creativeStateOfWorst(cell.worst, { approved: cell.approved, stale: cell.reviewStale })
 }

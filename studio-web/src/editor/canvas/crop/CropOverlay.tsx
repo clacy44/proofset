@@ -25,7 +25,8 @@ export function CropOverlay({ vp }: { vp: Viewport }) {
   const crop = useCrop()
   const { brand } = useEditorEnv()
   const vpRef = useLatest(vp)
-  const layer = useSessionState((s) => (crop.layerId ? s.doc.layers.find((l) => l.id === crop.layerId) : undefined)) as ImageLayer | undefined
+  const layer = useSessionState((s) => (crop.layerId ? s.doc.layers.find((l) => l.id === crop.layerId) : undefined)) as
+    ImageLayer | undefined
 
   // The wheel zooms the picture, not the view, while crop mode is open. The stage listens for the wheel too: this
   // listener runs first (capture) and keeps it to itself.
@@ -55,7 +56,7 @@ export function CropOverlay({ vp }: { vp: Viewport }) {
     top: vp.panY + layer.y * z,
     width: layer.width * z,
     height: layer.height * z,
-    transform: layer.rotation ? 'rotate(' + layer.rotation + 'deg)' : undefined,
+    transform: layer.rotation ? 'rotate(' + layer.rotation + 'deg)' : undefined
   }
   const pic = g ? { left: g.x * z, top: g.y * z, width: g.width * z, height: g.height * z } : undefined
   const mask = maskStyle(layer.mask, layer.width * z, layer.height * z)
@@ -65,11 +66,27 @@ export function CropOverlay({ vp }: { vp: Viewport }) {
   return (
     <>
       <div className="ed-crop" style={frame} data-testid="crop-frame">
-        {pic ? <img className="ed-crop-pic" data-crop-surface src={src} alt="" draggable={false} style={{ ...pic, filter }} /> : null}
-        {pic && tint ? <div className="ed-crop-tint ed-crop-tint-dim" style={{ ...pic, background: tint.color, opacity: tint.opacity * DIMMED }} /> : null}
+        {pic ? (
+          <img
+            className="ed-crop-pic"
+            data-crop-surface
+            src={src}
+            alt=""
+            draggable={false}
+            style={{ ...pic, filter }}
+          />
+        ) : null}
+        {pic && tint ? (
+          <div
+            className="ed-crop-tint ed-crop-tint-dim"
+            style={{ ...pic, background: tint.color, opacity: tint.opacity * DIMMED }}
+          />
+        ) : null}
         <div className="ed-crop-window" data-crop-surface style={mask}>
           {pic ? <img className="ed-crop-live" src={src} alt="" draggable={false} style={{ ...pic, filter }} /> : null}
-          {pic && tint ? <div className="ed-crop-tint" style={{ ...pic, background: tint.color, opacity: tint.opacity }} /> : null}
+          {pic && tint ? (
+            <div className="ed-crop-tint" style={{ ...pic, background: tint.color, opacity: tint.opacity }} />
+          ) : null}
         </div>
         <div className="ed-crop-edge" style={mask} />
         {pic ? <div className="ed-crop-extent" style={pic} /> : null}
@@ -84,12 +101,24 @@ export function CropOverlay({ vp }: { vp: Viewport }) {
           max={CROP_MAX_ZOOM}
           step={0.01}
           value={layer.crop.zoom}
-          style={{ '--fill': ((layer.crop.zoom - CROP_MIN_ZOOM) / (CROP_MAX_ZOOM - CROP_MIN_ZOOM)) * 100 + '%' } as CSSProperties}
+          style={
+            {
+              '--fill': ((layer.crop.zoom - CROP_MIN_ZOOM) / (CROP_MAX_ZOOM - CROP_MIN_ZOOM)) * 100 + '%'
+            } as CSSProperties
+          }
           disabled={!crop.image}
           onChange={(e) => crop.ctl.setZoom(Number(e.target.value))}
         />
-        <span className="mono ed-crop-zoomval">{layer.crop.zoom.toFixed(2)}{'\u00d7'}</span>
-        <Button size="sm" variant="quiet" disabled={sameCrop(layer.crop, DEFAULT_CROP)} onClick={() => crop.ctl.reset()}>
+        <span className="mono ed-crop-zoomval">
+          {layer.crop.zoom.toFixed(2)}
+          {'\u00d7'}
+        </span>
+        <Button
+          size="sm"
+          variant="quiet"
+          disabled={sameCrop(layer.crop, DEFAULT_CROP)}
+          onClick={() => crop.ctl.reset()}
+        >
           Reset
         </Button>
         <Button size="sm" variant="secondary" onClick={() => crop.ctl.cancel()}>
@@ -102,4 +131,3 @@ export function CropOverlay({ vp }: { vp: Viewport }) {
     </>
   )
 }
-

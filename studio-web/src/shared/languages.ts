@@ -18,7 +18,11 @@ const names: { language?: Intl.DisplayNames; standard?: Intl.DisplayNames; regio
 function displayNames() {
   try {
     names.language ??= new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' })
-    names.standard ??= new Intl.DisplayNames(['en'], { type: 'language', languageDisplay: 'standard', fallback: 'none' })
+    names.standard ??= new Intl.DisplayNames(['en'], {
+      type: 'language',
+      languageDisplay: 'standard',
+      fallback: 'none'
+    })
     return names as Required<typeof names>
   } catch {
     return undefined

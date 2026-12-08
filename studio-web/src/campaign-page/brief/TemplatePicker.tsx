@@ -25,7 +25,11 @@ function MadePicture({ url, by }: { url: string | undefined; by: string }) {
   const [failed, setFailed] = useState(false)
   return (
     <span className="bf-tpl-pic" data-failed={failed || undefined}>
-      {url && !failed ? <img src={url} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)} /> : <small>No preview</small>}
+      {url && !failed ? (
+        <img src={url} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)} />
+      ) : (
+        <small>No preview</small>
+      )}
       <span className="bf-tpl-spark" role="img" aria-label={by} title={by}>
         <Icon name="spark" size={12} strokeWidth={2} />
       </span>
@@ -85,7 +89,9 @@ function useColumns(ref: RefObject<HTMLElement | null>, fallback = 3): number {
     const el = ref.current
     if (!el) return
     const read = () => {
-      const tracks = getComputedStyle(el).gridTemplateColumns.split(' ').filter((w) => parseFloat(w) > 0).length
+      const tracks = getComputedStyle(el)
+        .gridTemplateColumns.split(' ')
+        .filter((w) => parseFloat(w) > 0).length
       if (tracks > 0) setColumns(tracks)
     }
     read()
@@ -104,7 +110,18 @@ function useColumns(ref: RefObject<HTMLElement | null>, fallback = 3): number {
  * chosen design is never one of the hidden: it opens the list). The arrow keys move the focus from card to card, and past the last card
  * drawn they open the rest. The made designs are always all drawn.
  */
-export function TemplatePicker({ templates, value, brand, onChange, previewFor, newTile, madeActions, showStandard = true, revealed = false, groupId }: TemplatePickerProps) {
+export function TemplatePicker({
+  templates,
+  value,
+  brand,
+  onChange,
+  previewFor,
+  newTile,
+  madeActions,
+  showStandard = true,
+  revealed = false,
+  groupId
+}: TemplatePickerProps) {
   const grid = useRef<HTMLDivElement>(null)
   const columns = useColumns(grid)
   const [focusNext, setFocusNext] = useState<string>()
@@ -131,7 +148,11 @@ export function TemplatePicker({ templates, value, brand, onChange, previewFor, 
     if (to === undefined || at < 0) return
     e.preventDefault()
     // Forward past the last card drawn, or End: the hidden designs are drawn first and the focus goes to the one the key means.
-    if (!folded.open && standard.length > folded.shown.length && ((to === at && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) || e.key === 'End')) {
+    if (
+      !folded.open &&
+      standard.length > folded.shown.length &&
+      ((to === at && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) || e.key === 'End')
+    ) {
       folded.expand()
       setFocusNext(e.key === 'End' ? standard[standard.length - 1]?.id : standard[folded.shown.length]?.id)
       return
@@ -150,9 +171,29 @@ export function TemplatePicker({ templates, value, brand, onChange, previewFor, 
                   {LAYOUT_WORDS.standardDesigns}
                 </span>
               ) : null}
-              <div className="bf-tpl-cell" role="presentation" data-menu={isMade(t) && madeActions ? '' : undefined} data-std={isMade(t) ? undefined : ''} data-reveal={!isMade(t) && revealed ? '' : undefined}>
-                <button id={i === 0 ? 'bf-template-first' : undefined} type="button" role="radio" aria-checked={t.id === value} className={cx('bf-tpl', t.id === value && 'on')} data-template={t.id} data-source={t.source} title={t.description} onClick={() => onChange(t.id)}>
-                  {isMade(t) ? <MadePicture url={previewFor?.(t.id)} by={madeBy(t)} /> : <StandardPicture id={t.id} url={previewFor?.(t.id)} brand={brand} />}
+              <div
+                className="bf-tpl-cell"
+                role="presentation"
+                data-menu={isMade(t) && madeActions ? '' : undefined}
+                data-std={isMade(t) ? undefined : ''}
+                data-reveal={!isMade(t) && revealed ? '' : undefined}
+              >
+                <button
+                  id={i === 0 ? 'bf-template-first' : undefined}
+                  type="button"
+                  role="radio"
+                  aria-checked={t.id === value}
+                  className={cx('bf-tpl', t.id === value && 'on')}
+                  data-template={t.id}
+                  data-source={t.source}
+                  title={t.description}
+                  onClick={() => onChange(t.id)}
+                >
+                  {isMade(t) ? (
+                    <MadePicture url={previewFor?.(t.id)} by={madeBy(t)} />
+                  ) : (
+                    <StandardPicture id={t.id} url={previewFor?.(t.id)} brand={brand} />
+                  )}
                   <b>{t.name}</b>
                 </button>
                 {isMade(t) && madeActions ? (
@@ -160,8 +201,17 @@ export function TemplatePicker({ templates, value, brand, onChange, previewFor, 
                     className="bf-tpl-more"
                     label={'More for ' + t.name}
                     items={[
-                      ...(canRevise(t) ? [{ label: LAYOUT_WORDS.revise, onSelect: () => madeActions.onRevise(t), disabled: madeActions.reviseOff !== undefined, reason: madeActions.reviseOff?.reason }] : []),
-                      { label: LAYOUT_WORDS.remove, tone: 'danger' as const, onSelect: () => madeActions.onRemove(t) },
+                      ...(canRevise(t)
+                        ? [
+                            {
+                              label: LAYOUT_WORDS.revise,
+                              onSelect: () => madeActions.onRevise(t),
+                              disabled: madeActions.reviseOff !== undefined,
+                              reason: madeActions.reviseOff?.reason
+                            }
+                          ]
+                        : []),
+                      { label: LAYOUT_WORDS.remove, tone: 'danger' as const, onSelect: () => madeActions.onRemove(t) }
                     ]}
                   />
                 ) : null}
@@ -171,7 +221,13 @@ export function TemplatePicker({ templates, value, brand, onChange, previewFor, 
         </div>
       ) : null}
       {folded.foldable && folded.canFold ? (
-        <button type="button" className="linkbtn bf-tpl-fold" aria-expanded={folded.open} aria-controls={groupId} onClick={folded.toggle}>
+        <button
+          type="button"
+          className="linkbtn bf-tpl-fold"
+          aria-expanded={folded.open}
+          aria-controls={groupId}
+          onClick={folded.toggle}
+        >
           {foldWords(standard.length, folded.open)}
         </button>
       ) : null}
@@ -206,13 +262,14 @@ const GROUPS: { id: Format['group']; label: string }[] = [
   { id: 'display', label: 'Display ads' },
   { id: 'web', label: 'Web' },
   { id: 'email', label: 'Email' },
-  { id: 'custom', label: 'Custom' },
+  { id: 'custom', label: 'Custom' }
 ]
 
 /** The sizes to make, grouped by where they are used. */
 export function SizePicker({ formats, value, onChange }: SizePickerProps) {
   const chosen = new Set(value)
-  const toggle = (id: string) => onChange(formats.map((f) => f.id).filter((x) => (x === id ? !chosen.has(id) : chosen.has(x))))
+  const toggle = (id: string) =>
+    onChange(formats.map((f) => f.id).filter((x) => (x === id ? !chosen.has(id) : chosen.has(x))))
   return (
     <div className="bf-sizes">
       {GROUPS.map((g) => {
@@ -223,13 +280,26 @@ export function SizePicker({ formats, value, onChange }: SizePickerProps) {
           <fieldset key={g.id}>
             <legend>
               {g.label}
-              <button type="button" className="linkbtn" onClick={() => onChange(formats.map((f) => f.id).filter((x) => (list.some((f) => f.id === x) ? !all : chosen.has(x))))}>
+              <button
+                type="button"
+                className="linkbtn"
+                onClick={() =>
+                  onChange(
+                    formats.map((f) => f.id).filter((x) => (list.some((f) => f.id === x) ? !all : chosen.has(x)))
+                  )
+                }
+              >
                 {all ? 'Clear' : 'Select all'}
               </button>
             </legend>
             {list.map((f) => (
               <label key={f.id} className="bf-size">
-                <input id={f.id === formats[0]?.id ? 'bf-size-first' : undefined} type="checkbox" checked={chosen.has(f.id)} onChange={() => toggle(f.id)} />
+                <input
+                  id={f.id === formats[0]?.id ? 'bf-size-first' : undefined}
+                  type="checkbox"
+                  checked={chosen.has(f.id)}
+                  onChange={() => toggle(f.id)}
+                />
                 <span>{f.name}</span>
                 <small className="mono">
                   {f.width} &times; {f.height}

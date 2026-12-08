@@ -44,14 +44,22 @@ export function UploadBar({ openRef, brandId, campaignId, onUploaded }: UploadBa
     }
   }, [openRef])
 
-  const update = (id: number, patch: Partial<Job>) => setJobs((all) => all.map((j) => (j.id === id ? { ...j, ...patch } : j)))
+  const update = (id: number, patch: Partial<Job>) =>
+    setJobs((all) => all.map((j) => (j.id === id ? { ...j, ...patch } : j)))
 
   const send = async (files: File[]) => {
     const started = files.map((f) => ({ id: nextJob++, file: f }))
-    setJobs((all) => [...all, ...started.map((s) => ({ id: s.id, name: s.file.name, progress: 0, state: 'sending' as const }))])
+    setJobs((all) => [
+      ...all,
+      ...started.map((s) => ({ id: s.id, name: s.file.name, progress: 0, state: 'sending' as const }))
+    ])
     for (const { id, file } of started) {
       try {
-        const asset = await uploadWithProgress(file, { brandId, kind, campaignId }, { onProgress: (f) => update(id, { progress: f }) })
+        const asset = await uploadWithProgress(
+          file,
+          { brandId, kind, campaignId },
+          { onProgress: (f) => update(id, { progress: f }) }
+        )
         rememberAsset(asset)
         update(id, { state: 'done', progress: 1 })
         onUploaded(asset)
@@ -144,7 +152,11 @@ export function UploadBar({ openRef, brandId, campaignId, onUploaded }: UploadBa
                   <small className="ub-err" role="alert">
                     {j.message}
                   </small>
-                  <button type="button" className="linkbtn" onClick={() => setJobs((all) => all.filter((x) => x.id !== j.id))}>
+                  <button
+                    type="button"
+                    className="linkbtn"
+                    onClick={() => setJobs((all) => all.filter((x) => x.id !== j.id))}
+                  >
                     Dismiss
                   </button>
                 </>

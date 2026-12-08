@@ -15,7 +15,30 @@ import { dirname, join } from 'node:path'
 import { clearApprovals, reviewAll, snapshot, snapshotDiff } from './drive-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const ORDER = ['drive-editor.mjs', 'drive-editor-more.mjs', 'drive-editor-a.mjs', 'drive-editor-b.mjs', 'drive-editor-keys.mjs', 'drive-editor-layers.mjs', 'drive-editor-hints.mjs', 'drive-matrix-export.mjs', 'drive-generation.mjs', 'drive-review.mjs', 'drive-demo.mjs', 'drive-layout.mjs', 'drive-assets.mjs', 'drive-brand.mjs', 'drive-editor-panels.mjs', 'drive-review-export.mjs', 'drive-heroes.mjs', 'drive-path.mjs', 'drive-brief.mjs', 'drive-layouts.mjs', 'drive-design.mjs', 'drive-editor-pictures.mjs']
+const ORDER = [
+  'drive-editor.mjs',
+  'drive-editor-more.mjs',
+  'drive-editor-a.mjs',
+  'drive-editor-b.mjs',
+  'drive-editor-keys.mjs',
+  'drive-editor-layers.mjs',
+  'drive-editor-hints.mjs',
+  'drive-matrix-export.mjs',
+  'drive-generation.mjs',
+  'drive-review.mjs',
+  'drive-demo.mjs',
+  'drive-layout.mjs',
+  'drive-assets.mjs',
+  'drive-brand.mjs',
+  'drive-editor-panels.mjs',
+  'drive-review-export.mjs',
+  'drive-heroes.mjs',
+  'drive-path.mjs',
+  'drive-brief.mjs',
+  'drive-layouts.mjs',
+  'drive-design.mjs',
+  'drive-editor-pictures.mjs'
+]
 const only = process.argv.slice(2)
 const scripts = only.length > 0 ? ORDER.filter((s) => only.some((w) => s.includes(w))) : ORDER
 const logs = process.env.DRIVE_LOGS ?? join(here, '.logs')
@@ -44,20 +67,35 @@ function run(script) {
 await clearApprovals()
 await reviewAll()
 const found = await snapshot()
-console.log('Data found: ' + found.filter((l) => / cell /.test(l)).length + ' creatives in ' + new Set(found.map((l) => l.split(' ')[0])).size + ' groups; each script must leave it as it is.\n')
+console.log(
+  'Data found: ' +
+    found.filter((l) => / cell /.test(l)).length +
+    ' creatives in ' +
+    new Set(found.map((l) => l.split(' ')[0])).size +
+    ' groups; each script must leave it as it is.\n'
+)
 
 /** The lines of a snapshot diff, with a changed creative shown by the layers that differ rather than the whole line. */
 function explain(lines) {
   const out = []
-  const pair = new Map(lines.filter((l) => l.startsWith('+ ')).map((l) => [l.slice(2).split(' layers=')[0], l.slice(2)]))
+  const pair = new Map(
+    lines.filter((l) => l.startsWith('+ ')).map((l) => [l.slice(2).split(' layers=')[0], l.slice(2)])
+  )
   for (const l of lines) {
     const head = l.slice(2).split(' layers=')[0]
     const other = l.startsWith('- ') ? pair.get(head) : undefined
-    if (l.startsWith('+ ') && lines.some((x) => x.startsWith('- ') && x.slice(2).split(' layers=')[0] === head)) continue
+    if (l.startsWith('+ ') && lines.some((x) => x.startsWith('- ') && x.slice(2).split(' layers=')[0] === head))
+      continue
     if (other && l.includes(' layers=')) {
       const was = l.slice(2).split(' layers=')[1].split(' ')
       const now = other.split(' layers=')[1].split(' ')
-      out.push(head + ': was ' + was.filter((t) => !now.includes(t)).join(' | ') + '  now ' + now.filter((t) => !was.includes(t)).join(' | '))
+      out.push(
+        head +
+          ': was ' +
+          was.filter((t) => !now.includes(t)).join(' | ') +
+          '  now ' +
+          now.filter((t) => !was.includes(t)).join(' | ')
+      )
     } else out.push(l)
   }
   return out
@@ -75,7 +113,13 @@ for (const script of scripts) {
   if (!m) {
     broken += 1
     console.log('FAIL ' + name.padEnd(14) + ' did not report a result (exit ' + r.code + ', ' + r.seconds + ' s)')
-    console.log(r.out.split('\n').slice(-8).map((l) => '       ' + l).join('\n'))
+    console.log(
+      r.out
+        .split('\n')
+        .slice(-8)
+        .map((l) => '       ' + l)
+        .join('\n')
+    )
     continue
   }
   const p = Number(m[1])
@@ -84,7 +128,18 @@ for (const script of scripts) {
   failed += f
   const ok = f === 0 && r.code === 0 && diff.length === 0
   if (!ok && f === 0) broken += 1
-  console.log((ok ? 'PASS ' : 'FAIL ') + name.padEnd(14) + p + ' passed, ' + f + ' failed (' + r.seconds + ' s)' + (r.code === 0 ? '' : ', exit ' + r.code) + (diff.length ? ', LEFT THE DATA CHANGED (' + diff.length + ' lines)' : ''))
+  console.log(
+    (ok ? 'PASS ' : 'FAIL ') +
+      name.padEnd(14) +
+      p +
+      ' passed, ' +
+      f +
+      ' failed (' +
+      r.seconds +
+      ' s)' +
+      (r.code === 0 ? '' : ', exit ' + r.code) +
+      (diff.length ? ', LEFT THE DATA CHANGED (' + diff.length + ' lines)' : '')
+  )
   for (const line of r.out.split('\n')) if (/^FAIL /.test(line)) console.log('       ' + line.slice(0, 300))
   for (const line of explain(diff).slice(0, 8)) console.log('       ' + line.slice(0, 400))
   if (diff.length > 0) {
@@ -92,5 +147,14 @@ for (const script of scripts) {
     await reviewAll()
   } // so the next script starts from the found state
 }
-console.log('\nTOTAL ' + scripts.length + ' scripts, ' + passed + ' passed, ' + failed + ' failed' + (broken ? ', ' + broken + ' did not run to the end' : ''))
+console.log(
+  '\nTOTAL ' +
+    scripts.length +
+    ' scripts, ' +
+    passed +
+    ' passed, ' +
+    failed +
+    ' failed' +
+    (broken ? ', ' + broken + ' did not run to the end' : '')
+)
 process.exit(failed === 0 && broken === 0 ? 0 : 1)

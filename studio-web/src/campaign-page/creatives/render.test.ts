@@ -9,7 +9,7 @@ describe('pickScale', () => {
     expect(pickScale(1080, 200, 2)).toBe(0.5)
   })
 
-  it('never asks for more than the creative\'s own size', () => {
+  it("never asks for more than the creative's own size", () => {
     expect(pickScale(120, 600, 2)).toBe(1)
   })
 })
@@ -18,7 +18,9 @@ describe('renderSrc', () => {
   const ref = { campaignId: 'golden', productId: 'hot-cake-mix', formatId: 'story', locale: 'es-MX' }
   it('addresses the render endpoint and adds the revision so a saved change shows at once', () => {
     expect(renderSrc(ref, 0.25)).toBe('/api/campaigns/golden/documents/hot-cake-mix/story/es-MX/render.png?scale=0.25')
-    expect(renderSrc(ref, 0.5, 4)).toBe('/api/campaigns/golden/documents/hot-cake-mix/story/es-MX/render.png?scale=0.5&v=4')
+    expect(renderSrc(ref, 0.5, 4)).toBe(
+      '/api/campaigns/golden/documents/hot-cake-mix/story/es-MX/render.png?scale=0.5&v=4'
+    )
   })
 })
 

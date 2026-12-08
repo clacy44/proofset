@@ -11,14 +11,28 @@ import { patchLayers } from '../editor/layers/ops/basics'
 import { CANNOT_SEPARATE, ONE_PHOTOGRAPH, backdropRoute } from '../editor/inspectors/pictureModel'
 import { useSeparate } from '../editor/inspectors/useSeparate'
 import { GeneratePanel } from './GeneratePanel'
-import { SHAPES, addedWords, generateButtonLabel, generatedLayerName, generateSheetTitle, hereWords, offersEveryFormat, purposeForLayer, shapeForBox, startShape, type Purpose, type Shape } from './generateModel'
+import {
+  SHAPES,
+  addedWords,
+  generateButtonLabel,
+  generatedLayerName,
+  generateSheetTitle,
+  hereWords,
+  offersEveryFormat,
+  purposeForLayer,
+  shapeForBox,
+  startShape,
+  type Purpose,
+  type Shape
+} from './generateModel'
 import './editor-generate.css'
 
 /**
  * What the sheet is for. "replace": the picture of one image layer is replaced (the inspector's control). "add": a new picture is
  * made and added to the creative as a layer of its own; `purpose` is the part the sheet opens on ("hero" is the Picture part).
  */
-export type GenerateMode = { kind: 'replace'; layer: ImageLayer; commit: Commit<ImageLayer> } | { kind: 'add'; purpose: Purpose }
+export type GenerateMode =
+  { kind: 'replace'; layer: ImageLayer; commit: Commit<ImageLayer> } | { kind: 'add'; purpose: Purpose }
 
 export interface EditorGenerateProps {
   mode: GenerateMode
@@ -36,7 +50,7 @@ function GenerateDialog({
   title,
   onClose,
   returnFocusTo,
-  children,
+  children
 }: {
   open: boolean
   title: string
@@ -101,7 +115,16 @@ function GenerateDialog({
  * (the photograph would hide it): the sheet says so and offers to separate them.
  */
 export function EditorGenerate(props: EditorGenerateProps) {
-  return props.mode.kind === 'replace' ? <ReplaceGenerate layer={props.mode.layer} commit={props.mode.commit} /> : <AddGenerate purpose={props.mode.purpose} open={props.open ?? false} onClose={props.onClose ?? (() => undefined)} opener={props.opener} />
+  return props.mode.kind === 'replace' ? (
+    <ReplaceGenerate layer={props.mode.layer} commit={props.mode.commit} />
+  ) : (
+    <AddGenerate
+      purpose={props.mode.purpose}
+      open={props.open ?? false}
+      onClose={props.onClose ?? (() => undefined)}
+      opener={props.opener}
+    />
+  )
 }
 
 function useProduct() {
@@ -128,7 +151,16 @@ interface ReplaceSheetProps {
  * The sheet that makes pictures for one image layer: the same panel for a picture, a backdrop and the product alone. What is
  * used for every format changes the campaign, and this creative then has to reload to show it.
  */
-function ReplaceSheet({ open, onClose, returnFocusTo, layer, purpose, onUseHere, everyFormat, everyLabel }: ReplaceSheetProps) {
+function ReplaceSheet({
+  open,
+  onClose,
+  returnFocusTo,
+  layer,
+  purpose,
+  onUseHere,
+  everyFormat,
+  everyLabel
+}: ReplaceSheetProps) {
   const { session } = useEditorEnv()
   const { campaign, productId, productName, media } = useProduct()
   const [stale, setStale] = useState(false)
@@ -138,17 +170,27 @@ function ReplaceSheet({ open, onClose, returnFocusTo, layer, purpose, onUseHere,
   const sameRole = purposeForLayer(layer, current ?? undefined) === purpose
 
   const fromAsset = sameRole ? current?.provenance.shape : undefined
-  const shape: Shape = SHAPES.some((s) => s.value === fromAsset) ? (fromAsset as Shape) : purpose === 'product' ? '1:1' : shapeForBox(layer.width, layer.height)
+  const shape: Shape = SHAPES.some((s) => s.value === fromAsset)
+    ? (fromAsset as Shape)
+    : purpose === 'product'
+      ? '1:1'
+      : shapeForBox(layer.width, layer.height)
   const prompt = sameRole && current?.provenance.origin === 'generated' ? current.provenance.creativePrompt : undefined
   // The product alone starts from the picture the studio shows the product with: the chosen reference photo, else the hero photograph.
   const reference = purpose === 'product' ? (media?.referenceAssetId ?? media?.heroAssetId) : media?.referenceAssetId
-  const roleAsset = purpose === 'product' ? media?.productAssetId : purpose === 'background' ? media?.backdropAssetId : undefined
+  const roleAsset =
+    purpose === 'product' ? media?.productAssetId : purpose === 'background' ? media?.backdropAssetId : undefined
 
   const reload = () => window.location.reload()
   const close = () => (stale ? reload() : onClose())
 
   return (
-    <GenerateDialog open={open} title={generateSheetTitle(purpose, productName)} onClose={close} returnFocusTo={returnFocusTo}>
+    <GenerateDialog
+      open={open}
+      title={generateSheetTitle(purpose, productName)}
+      onClose={close}
+      returnFocusTo={returnFocusTo}
+    >
       <GeneratePanel
         key={purpose}
         campaignId={campaign.campaign.id}
@@ -211,7 +253,15 @@ function ReplaceGenerate({ layer, commit }: { layer: ImageLayer; commit: Commit<
       >
         {generateButtonLabel(layer.link)}
       </Button>
-      <ReplaceSheet open={open} onClose={() => setOpen(false)} returnFocusTo={() => trigger.current} layer={layer} purpose={purpose} onUseHere={useHere} everyFormat={offersEveryFormat(layer.link, purpose)} />
+      <ReplaceSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        returnFocusTo={() => trigger.current}
+        layer={layer}
+        purpose={purpose}
+        onUseHere={useHere}
+        everyFormat={offersEveryFormat(layer.link, purpose)}
+      />
     </>
   )
 }
@@ -277,16 +327,46 @@ export function SeparateControls({ layer, lead }: { layer: ImageLayer; lead: Rea
  * one plain colour). Its pictures can only be used for every format: the photograph is not replaced in this size alone, as that would
  * put a product with no backdrop in its place.
  */
-export function ProductAloneSheet({ layer, open, onClose, opener }: { layer: ImageLayer; open: boolean; onClose: () => void; opener: HTMLElement | null | undefined }) {
-  return <ReplaceSheet open={open} onClose={onClose} returnFocusTo={() => opener} layer={layer} purpose="product" everyFormat everyLabel="Use for every format" />
+export function ProductAloneSheet({
+  layer,
+  open,
+  onClose,
+  opener
+}: {
+  layer: ImageLayer
+  open: boolean
+  onClose: () => void
+  opener: HTMLElement | null | undefined
+}) {
+  return (
+    <ReplaceSheet
+      open={open}
+      onClose={onClose}
+      returnFocusTo={() => opener}
+      layer={layer}
+      purpose="product"
+      everyFormat
+      everyLabel="Use for every format"
+    />
+  )
 }
 
 const PARTS = [
   { value: 'hero', label: 'Picture' },
-  { value: 'background', label: 'Backdrop' },
+  { value: 'background', label: 'Backdrop' }
 ] as const
 
-function AddGenerate({ purpose: first, open, onClose, opener }: { purpose: Purpose; open: boolean; onClose: () => void; opener: HTMLElement | null | undefined }) {
+function AddGenerate({
+  purpose: first,
+  open,
+  onClose,
+  opener
+}: {
+  purpose: Purpose
+  open: boolean
+  onClose: () => void
+  opener: HTMLElement | null | undefined
+}) {
   const { session } = useEditorEnv()
   const { campaign, productId, productName, media } = useProduct()
   const toast = useToast()
@@ -323,7 +403,14 @@ function AddGenerate({ purpose: first, open, onClose, opener }: { purpose: Purpo
       </div>
       {route.kind === 'separate' ? (
         <div className="gen-separate">
-          <SeparateControls layer={route.hero} lead={<Notice tone="note" icon="image">{ONE_PHOTOGRAPH}</Notice>} />
+          <SeparateControls
+            layer={route.hero}
+            lead={
+              <Notice tone="note" icon="image">
+                {ONE_PHOTOGRAPH}
+              </Notice>
+            }
+          />
         </div>
       ) : (
         <GeneratePanel
@@ -336,7 +423,9 @@ function AddGenerate({ purpose: first, open, onClose, opener }: { purpose: Purpo
           referenceAssetId={media?.referenceAssetId}
           layout="wide"
           purpose={purpose}
-          initialShape={route.kind === 'replace' ? shapeForBox(route.layer.width, route.layer.height) : startShape(purpose, art)}
+          initialShape={
+            route.kind === 'replace' ? shapeForBox(route.layer.width, route.layer.height) : startShape(purpose, art)
+          }
           everyFormat={false}
           hereLabel={route.kind === 'replace' ? 'Use as the backdrop' : 'Add to this creative'}
           beforeAccept={() => session.flush()}

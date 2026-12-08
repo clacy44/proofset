@@ -26,7 +26,7 @@ import {
   sway,
   TOUCH_HOLD_MS,
   type DragPlan,
-  type RowBox,
+  type RowBox
 } from './layerDrag'
 import { layerLabel } from './layerName'
 import { claimKey } from '../keys/shortcuts'
@@ -175,7 +175,7 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
         rowEl.removeEventListener('lostpointercapture', cancel)
       }
     },
-    [unwire],
+    [unwire]
   )
 
   // ---- measuring and planning
@@ -190,7 +190,14 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       const r = byId.get(id)
       if (!r) continue
       const group = r.layer.type === 'group'
-      out.push({ id, top: el.offsetTop, height: el.offsetHeight, depth: r.depth, group, expanded: group && !closed.has(id) })
+      out.push({
+        id,
+        top: el.offsetTop,
+        height: el.offsetHeight,
+        depth: r.depth,
+        group,
+        expanded: group && !closed.has(id)
+      })
     }
     return out
   }, [list])
@@ -207,7 +214,15 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       const own = liftedIds(d, L.ids)
       if (!L.boxes.some((b) => own.has(b.id) && y >= b.top && y < b.top + b.height)) L.armed = true
     }
-    return planDrag({ doc: d, rows: L.boxes, ids: L.ids, pressedId: L.pressedId, y, outside: L.outside, armed: L.armed })
+    return planDrag({
+      doc: d,
+      rows: L.boxes,
+      ids: L.ids,
+      pressedId: L.pressedId,
+      y,
+      outside: L.outside,
+      armed: L.armed
+    })
   }, [list])
 
   const homePlan = useCallback((): DragPlan | null => {
@@ -254,7 +269,7 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       window.clearTimeout(L.hold)
       setView({ ...v, phase, plan })
     },
-    [finish],
+    [finish]
   )
 
   const retreat = useCallback(() => {
@@ -279,9 +294,16 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       glide.from(glide.seen(), v.lifted)
       settle('commit', plan)
       session.apply((cur) => dropLayers(cur, L.ids, slot))
-      announce((own ? layerLabel(own) : '') + (more > 0 ? ' and ' + more + ' more' : '') + ', ' + (pos + 1) + ' of ' + after.length)
+      announce(
+        (own ? layerLabel(own) : '') +
+          (more > 0 ? ' and ' + more + ' more' : '') +
+          ', ' +
+          (pos + 1) +
+          ' of ' +
+          after.length
+      )
     },
-    [glide, settle, finish],
+    [glide, settle, finish]
   )
 
   const cancelDrag = useCallback(() => {
@@ -319,7 +341,7 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       lifted: liftedIds(d, L.ids),
       plan,
       phase: 'drag',
-      card: { left: r.left, top: r.top, width: r.width, height: r.height, count: L.ids.length },
+      card: { left: r.left, top: r.top, width: r.width, height: r.height, count: L.ids.length }
     }
     viewRef.current = next
     setView(next)
@@ -383,7 +405,11 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
     const old = L.boxes
     const shown = L.plan?.offsets ?? new Map<string, number>()
     const next = measure()
-    if (next.length === old.length && next.every((b, i) => b.id === old[i]?.id && b.top === old[i]?.top && b.height === old[i]?.height)) return
+    if (
+      next.length === old.length &&
+      next.every((b, i) => b.id === old[i]?.id && b.top === old[i]?.top && b.height === old[i]?.height)
+    )
+      return
     L.boxes = next
     const plan = planNow()
     if (!plan) return
@@ -399,7 +425,11 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
         else {
           const from = was.top + (shown.get(b.id) ?? 0) - b.top
           const to = plan.offsets.get(b.id) ?? 0
-          if (Math.abs(from - to) > 0.5) el.animate([{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], { duration: timing.ms, easing: timing.ease })
+          if (Math.abs(from - to) > 0.5)
+            el.animate([{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], {
+              duration: timing.ms,
+              easing: timing.ease
+            })
         }
       }
     }
@@ -442,15 +472,18 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
     return () => document.documentElement.removeAttribute('data-reordering')
   }, [active])
 
-  useEffect(() => () => {
-    const L = live.current
-    if (L) {
-      window.clearTimeout(L.hold)
-      window.clearTimeout(L.done)
-      cancelAnimationFrame(L.raf)
-    }
-    wired.current?.()
-  }, [])
+  useEffect(
+    () => () => {
+      const L = live.current
+      if (L) {
+        window.clearTimeout(L.hold)
+        window.clearTimeout(L.done)
+        cancelAnimationFrame(L.raf)
+      }
+      wired.current?.()
+    },
+    []
+  )
 
   // ---- the events of a press
   handlers.current = {
@@ -498,7 +531,7 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       const L = live.current
       if (!L?.lifted || L.over) return
       if (e.pointerId !== L.pointerId || e.button > 0) cancelDrag()
-    },
+    }
   }
 
   const press = useCallback(
@@ -535,7 +568,7 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
         into: null,
         reduced: false,
         done: undefined,
-        doc: null,
+        doc: null
       }
       try {
         rowEl.setPointerCapture(e.pointerId)
@@ -545,7 +578,7 @@ export function useLayerReorder(env: LayerReorderEnv): LayerReorder {
       wire(rowEl)
       if (e.pointerType !== 'mouse' && !fromGrip) live.current.hold = window.setTimeout(lift, TOUCH_HOLD_MS)
     },
-    [finish, lift, wire],
+    [finish, lift, wire]
   )
 
   const consumeClick = useCallback(() => {

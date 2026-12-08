@@ -14,14 +14,17 @@ export function CommonInspector({ layer, commit }: InspectorProps) {
   useEffect(() => setLock(keepsAspect(layer)), [layer.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const isGroup = layer.type === 'group'
   const hugs = layer.type === 'cta' && layer.hug
-  const apply = (patch: Partial<Layer>, coalesce: boolean, key: string) => commit(patch, coalesce ? { coalesce: key } : undefined)
+  const apply = (patch: Partial<Layer>, coalesce: boolean, key: string) =>
+    commit(patch, coalesce ? { coalesce: key } : undefined)
 
   const setW = (v: number, co: boolean) => {
-    if (lock && layer.height > 0 && layer.width > 0) apply({ width: v, height: (v * layer.height) / layer.width }, co, 'size')
+    if (lock && layer.height > 0 && layer.width > 0)
+      apply({ width: v, height: (v * layer.height) / layer.width }, co, 'size')
     else apply({ width: v }, co, 'width')
   }
   const setH = (v: number, co: boolean) => {
-    if (lock && layer.height > 0 && layer.width > 0) apply({ height: v, width: (v * layer.width) / layer.height }, co, 'size')
+    if (lock && layer.height > 0 && layer.width > 0)
+      apply({ height: v, width: (v * layer.width) / layer.height }, co, 'size')
     else apply({ height: v }, co, 'height')
   }
 
@@ -29,8 +32,24 @@ export function CommonInspector({ layer, commit }: InspectorProps) {
     <>
       <Section title="Position and size">
         <div className="ed-grid2">
-          <NumberInput caption="From left" label="From left" unit="px" digits={0} value={layer.x} step={1} onChange={(v, co) => apply({ x: v }, co, 'x')} />
-          <NumberInput caption="From top" label="From top" unit="px" digits={0} value={layer.y} step={1} onChange={(v, co) => apply({ y: v }, co, 'y')} />
+          <NumberInput
+            caption="From left"
+            label="From left"
+            unit="px"
+            digits={0}
+            value={layer.x}
+            step={1}
+            onChange={(v, co) => apply({ x: v }, co, 'x')}
+          />
+          <NumberInput
+            caption="From top"
+            label="From top"
+            unit="px"
+            digits={0}
+            value={layer.y}
+            step={1}
+            onChange={(v, co) => apply({ y: v }, co, 'y')}
+          />
           <NumberInput
             caption="Width"
             label="Width"
@@ -42,7 +61,16 @@ export function CommonInspector({ layer, commit }: InspectorProps) {
             title={hugs ? 'The width follows the text while "Fit to text" is on' : 'Width'}
             onChange={setW}
           />
-          <NumberInput caption="Height" label="Height" unit="px" digits={0} value={layer.height} min={1} disabled={isGroup} onChange={setH} />
+          <NumberInput
+            caption="Height"
+            label="Height"
+            unit="px"
+            digits={0}
+            value={layer.height}
+            min={1}
+            disabled={isGroup}
+            onChange={setH}
+          />
           <NumberInput
             caption="Rotation"
             label="Rotation in degrees"

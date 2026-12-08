@@ -21,7 +21,8 @@ export const BACKGROUND_REMOVED = 'Background removed. The original picture is s
  * the picture is already separate (`already`: nothing to do, the screen only has to read the campaign again), or anything else stopped it
  * (`failed`). The editor's button and the Product pictures screen both ask this, so they word the refusal alike.
  */
-export type SeparateOutcome = { kind: 'refused'; message: string } | { kind: 'already'; message: string } | { kind: 'failed'; message: string }
+export type SeparateOutcome =
+  { kind: 'refused'; message: string } | { kind: 'already'; message: string } | { kind: 'failed'; message: string }
 
 export function separateRefusal(e: unknown): SeparateOutcome {
   if (isApiError(e) && e.code === 'cannot_cut_out') return { kind: 'refused', message: e.message }
@@ -40,7 +41,7 @@ const round2 = (n: number): number => Math.round(n * 100) / 100
  */
 export function removeBackgroundPatch(
   layer: Pick<ImageLayer, 'x' | 'y' | 'width' | 'height' | 'rotation' | 'fit' | 'crop' | 'mask' | 'stroke'>,
-  cut: Pick<Asset, 'id' | 'file' | 'cutout'>,
+  cut: Pick<Asset, 'id' | 'file' | 'cutout'>
 ): Partial<ImageLayer> {
   const patch: Partial<ImageLayer> = { asset: cut.id, fit: 'contain', crop: { ...DEFAULT_CROP } }
   if (layer.mask) patch.mask = undefined
@@ -67,12 +68,13 @@ export function removeBackgroundPatch(
     x: round2(layer.x + left + facts.x * scale),
     y: round2(layer.y + top + facts.y * scale),
     width: round2(cut.file.width * scale),
-    height: round2(cut.file.height * scale),
+    height: round2(cut.file.height * scale)
   }
 }
 
 /** What the rail's generated backdrop does in a creative: replaces the Backdrop layer's picture, offers to separate the one photograph, or is added as a layer of its own. */
-export type BackdropRoute = { kind: 'replace'; layer: ImageLayer } | { kind: 'separate'; hero: ImageLayer } | { kind: 'add' }
+export type BackdropRoute =
+  { kind: 'replace'; layer: ImageLayer } | { kind: 'separate'; hero: ImageLayer } | { kind: 'add' }
 
 /**
  * Where a backdrop made from the tool rail goes. A creative shown as two layers has a Backdrop layer, and the picture replaces its picture. A

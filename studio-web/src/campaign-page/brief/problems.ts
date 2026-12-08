@@ -7,7 +7,16 @@ import type { InputProblem, ProblemKind } from '../../api/types'
 import { languageName } from '../../shared/languages'
 import type { BriefDraft, PartKey } from './brief'
 
-const KINDS: ReadonlySet<string> = new Set<ProblemKind>(['blank', 'tooFew', 'tooMany', 'tooLong', 'invalid', 'reserved', 'duplicate', 'unknown'])
+const KINDS: ReadonlySet<string> = new Set<ProblemKind>([
+  'blank',
+  'tooFew',
+  'tooMany',
+  'tooLong',
+  'invalid',
+  'reserved',
+  'duplicate',
+  'unknown'
+])
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 const numberWord = (n: number): string => NUMBER_WORDS[n] ?? String(n)
@@ -34,7 +43,7 @@ const BY_KIND: Record<ProblemKind, Say> = {
   invalid: () => 'This does not look right.',
   reserved: () => 'This name is reserved. Choose another.',
   duplicate: () => 'This is used twice.',
-  unknown: () => 'This is not available any more.',
+  unknown: () => 'This is not available any more.'
 }
 
 const chooseMarket = () => 'Choose a market.'
@@ -52,21 +61,38 @@ const BY_FIELD: Record<string, Partial<Record<ProblemKind, Say>>> = {
   'market.locale': { blank: chooseMarket, invalid: chooseMarket, reserved: chooseMarket },
   audience: { blank: () => 'Describe the audience.' },
   message: { blank: () => 'Add a headline.' },
-  translations: { blank: () => 'Add a headline.', invalid: () => 'This language is not valid.', reserved: () => 'This language is not valid.' },
-  products: {
-    tooFew: (p) => (p.limit === 1 ? 'Add at least one product.' : p.limit === undefined ? 'Add more products.' : 'Add at least ' + numberWord(p.limit) + ' products.'),
+  translations: {
+    blank: () => 'Add a headline.',
+    invalid: () => 'This language is not valid.',
+    reserved: () => 'This language is not valid.'
   },
-  'products.id': { blank: () => 'Use letters or numbers in the name.', invalid: () => 'Use letters or numbers in the name.', reserved: anotherName, duplicate: () => 'Another product has this name.' },
+  products: {
+    tooFew: (p) =>
+      p.limit === 1
+        ? 'Add at least one product.'
+        : p.limit === undefined
+          ? 'Add more products.'
+          : 'Add at least ' + numberWord(p.limit) + ' products.'
+  },
+  'products.id': {
+    blank: () => 'Use letters or numbers in the name.',
+    invalid: () => 'Use letters or numbers in the name.',
+    reserved: anotherName,
+    duplicate: () => 'Another product has this name.'
+  },
   'products.name': { blank: () => 'Add a name.' },
   'products.description': { blank: () => 'Add a description.' },
   formatIds: {
     tooFew: () => 'Choose at least one size.',
     duplicate: () => 'A size is chosen twice.',
-    unknown: () => 'A chosen size is not available.',
+    unknown: () => 'A chosen size is not available.'
   },
   templateId: { unknown: () => 'Choose a design.' },
-  designDirection: { tooLong: (p) => 'Keep it to ' + (p.limit ?? 200) + ' characters.', invalid: () => 'Use one line, with no key in it.' },
-  media: { unknown: () => 'A chosen picture is not available.', invalid: () => 'A chosen picture is not available.' },
+  designDirection: {
+    tooLong: (p) => 'Keep it to ' + (p.limit ?? 200) + ' characters.',
+    invalid: () => 'Use one line, with no key in it.'
+  },
+  media: { unknown: () => 'A chosen picture is not available.', invalid: () => 'A chosen picture is not available.' }
 }
 
 /** A problem in a person's words, from its field and kind. A kind this page does not know falls back to the server's sentence, tidied. */
@@ -123,7 +149,10 @@ export function fieldKeyOf(p: InputProblem, productKeys: readonly string[]): str
 }
 
 /** The problems in words, by field key, each sentence once per field. */
-export function problemsByField(issues: readonly InputProblem[], productKeys: readonly string[]): Record<string, string[]> {
+export function problemsByField(
+  issues: readonly InputProblem[],
+  productKeys: readonly string[]
+): Record<string, string[]> {
   const out: Record<string, string[]> = {}
   for (const issue of issues) {
     const words = describeProblem(issue)
@@ -134,7 +163,10 @@ export function problemsByField(issues: readonly InputProblem[], productKeys: re
 }
 
 /** The problems without the fields in [changedKeys]: what was said about a field the person has since changed is out of date. Returns the same object when nothing is dropped. */
-export function dropChanged(problems: Record<string, string[]>, changedKeys: readonly string[]): Record<string, string[]> {
+export function dropChanged(
+  problems: Record<string, string[]>,
+  changedKeys: readonly string[]
+): Record<string, string[]> {
   if (!changedKeys.some((k) => k in problems)) return problems
   const gone = new Set(changedKeys)
   return Object.fromEntries(Object.entries(problems).filter(([key]) => !gone.has(key)))
@@ -147,14 +179,15 @@ const IMPORT_FIELD: Record<string, string> = {
   'market.region': 'Market',
   'market.locale': 'Market',
   products: 'Products',
-  campaignId: 'Campaign',
+  campaignId: 'Campaign'
 }
 
 /** One problem of an imported file as a line of a list: it says which product or which field it concerns. */
 export function describeImportProblem(p: InputProblem): string {
   const words = describeProblem(p)
   if (p.field.startsWith('products.') && p.index !== undefined) return 'Product ' + (p.index + 1) + ': ' + words
-  const field = p.field === 'translations' ? (p.key ? 'Headline in ' + languageName(p.key) : undefined) : IMPORT_FIELD[p.field]
+  const field =
+    p.field === 'translations' ? (p.key ? 'Headline in ' + languageName(p.key) : undefined) : IMPORT_FIELD[p.field]
   return field ? field + ': ' + words : words
 }
 
@@ -170,7 +203,11 @@ export function partOfKey(key: string): PartKey {
 const FIXED_ORDER = ['name', 'campaignId', 'region', 'locale', 'audience', 'general', 'brandId', 'products', 'message']
 
 /** Field keys in the order the form shows them: the campaign, the brand kit, the products, the copy, then the design and sizes. */
-export function orderKeys(keys: readonly string[], productKeys: readonly string[], locales: readonly string[]): string[] {
+export function orderKeys(
+  keys: readonly string[],
+  productKeys: readonly string[],
+  locales: readonly string[]
+): string[] {
   const rank = (key: string): number => {
     const fixed = FIXED_ORDER.indexOf(key)
     if (fixed >= 0) return fixed
@@ -196,11 +233,13 @@ export function changedFields(a: BriefDraft, b: BriefDraft): string[] {
   if (a.locale !== b.locale) out.push('locale')
   if (a.brandId !== b.brandId) out.push('brandId')
   if (a.message !== b.message) out.push('message')
-  for (const loc of new Set([...Object.keys(a.translations), ...Object.keys(b.translations)])) if ((a.translations[loc] ?? '') !== (b.translations[loc] ?? '')) out.push(translationKey(loc))
+  for (const loc of new Set([...Object.keys(a.translations), ...Object.keys(b.translations)]))
+    if ((a.translations[loc] ?? '') !== (b.translations[loc] ?? '')) out.push(translationKey(loc))
   if (a.designDirection !== b.designDirection) out.push('designDirection')
   if (a.templateId !== b.templateId || a.designMode !== b.designMode) out.push('templateId')
   if (a.formatIds.join('|') !== b.formatIds.join('|')) out.push('formatIds')
-  if (a.products.length !== b.products.length || a.products.some((p, i) => p.key !== b.products[i]?.key)) out.push('products')
+  if (a.products.length !== b.products.length || a.products.some((p, i) => p.key !== b.products[i]?.key))
+    out.push('products')
   for (const p of b.products) {
     const before = a.products.find((x) => x.key === p.key)
     if (!before) continue

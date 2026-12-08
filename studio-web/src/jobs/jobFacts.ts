@@ -47,8 +47,10 @@ export interface JobFacts {
   heroes: HeroFacts
 }
 
-const num = (v: JsonValue | undefined): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined)
-const add = (sum: number | undefined, v: number | undefined): number | undefined => (v === undefined ? sum : (sum ?? 0) + v)
+const num = (v: JsonValue | undefined): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined
+const add = (sum: number | undefined, v: number | undefined): number | undefined =>
+  v === undefined ? sum : (sum ?? 0) + v
 
 function kindOf(data: Record<string, JsonValue | undefined>): RequestKind {
   switch (data.kind) {
@@ -69,7 +71,14 @@ function kindOf(data: Record<string, JsonValue | undefined>): RequestKind {
 
 /** The facts of a job from its events (any order, repeats allowed: an event is read once by its sequence number). */
 export function foldFacts(events: readonly JobEvent[]): JobFacts {
-  const facts: JobFacts = { requests: {}, failed: 0, standIns: 0, tokens: {}, tokenCalls: 0, heroes: { reused: 0, generated: 0, standIns: 0 } }
+  const facts: JobFacts = {
+    requests: {},
+    failed: 0,
+    standIns: 0,
+    tokens: {},
+    tokenCalls: 0,
+    heroes: { reused: 0, generated: 0, standIns: 0 }
+  }
   const seen = new Set<number>()
   const pictures = new Set<string>()
   for (const e of events) {
@@ -114,7 +123,7 @@ const WORDS: Record<RequestKind, [one: string, many: string]> = {
   look: ['look', 'looks'],
   locate: ['product search', 'product searches'],
   picture: ['picture', 'pictures'],
-  other: ['other request', 'other requests'],
+  other: ['other request', 'other requests']
 }
 
 const count = (n: number, [one, many]: [string, string]): string => n + ' ' + (n === 1 ? one : many)
@@ -131,7 +140,7 @@ export function tokensText(t: Tokens): string | undefined {
   const parts = [
     t.input !== undefined ? grouped(t.input) + ' in' : undefined,
     t.output !== undefined ? grouped(t.output) + ' out' : undefined,
-    t.thought !== undefined ? grouped(t.thought) + ' thinking' : undefined,
+    t.thought !== undefined ? grouped(t.thought) + ' thinking' : undefined
   ].filter((p): p is string => p !== undefined)
   if (parts.length > 0) return parts.join(', ')
   return t.total === undefined ? undefined : grouped(t.total) + ' in all'
@@ -146,14 +155,20 @@ export function workLines(facts: JobFacts): string[] {
     const time =
       facts.totalMs === undefined || facts.longestMs === undefined
         ? ''
-        : '. The calls took ' + formatElapsed(facts.totalMs) + ' added together, the longest ' + formatElapsed(facts.longestMs)
+        : '. The calls took ' +
+          formatElapsed(facts.totalMs) +
+          ' added together, the longest ' +
+          formatElapsed(facts.longestMs)
     const tokens = tokensText(facts.tokens)
     const requests = KIND_ORDER.reduce((sum, k) => sum + (facts.requests[k] ?? 0), 0)
-    const source = facts.tokenCalls === requests ? 'Tokens' : 'Tokens, from ' + facts.tokenCalls + ' of ' + requests + ' requests'
+    const source =
+      facts.tokenCalls === requests ? 'Tokens' : 'Tokens, from ' + facts.tokenCalls + ' of ' + requests + ' requests'
     lines.push('Asked the model for ' + asked + failed + time + (tokens ? '. ' + source + ': ' + tokens : '') + '.')
   }
   if (facts.standIns > 0) {
-    lines.push(count(facts.standIns, ['stand-in picture was', 'stand-in pictures were']) + ' drawn here with no model called.')
+    lines.push(
+      count(facts.standIns, ['stand-in picture was', 'stand-in pictures were']) + ' drawn here with no model called.'
+    )
   }
   return lines
 }

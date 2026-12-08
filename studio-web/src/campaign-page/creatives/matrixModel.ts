@@ -17,10 +17,21 @@ export function annotateCells(cells: readonly MatrixCell[], lookup: (key: string
 }
 
 /** One state per cell, so the counts of the states add up to the cells shown. */
-export type CellState = 'notCreated' | 'failed' | 'blocked' | 'warning' | 'approved' | 'passed' | 'notChecked' | 'notReviewed' | 'outOfDate'
+export type CellState =
+  'notCreated' | 'failed' | 'blocked' | 'warning' | 'approved' | 'passed' | 'notChecked' | 'notReviewed' | 'outOfDate'
 
 /** In the order the filter lists them. */
-export const CELL_STATES: readonly CellState[] = ['notCreated', 'failed', 'notReviewed', 'outOfDate', 'passed', 'notChecked', 'warning', 'blocked', 'approved']
+export const CELL_STATES: readonly CellState[] = [
+  'notCreated',
+  'failed',
+  'notReviewed',
+  'outOfDate',
+  'passed',
+  'notChecked',
+  'warning',
+  'blocked',
+  'approved'
+]
 
 export const STATE_LABELS: Record<CellState, string> = {
   notCreated: 'Not created',
@@ -31,7 +42,7 @@ export const STATE_LABELS: Record<CellState, string> = {
   notChecked: 'Not checked',
   warning: 'Warning',
   blocked: 'To fix',
-  approved: 'Approved',
+  approved: 'Approved'
 }
 
 /**
@@ -76,7 +87,18 @@ export function cellsOfLocale<C extends MatrixCell>(matrix: { cells: readonly C[
 export type StateCounts = Record<CellState, number> & { all: number }
 
 export function countStates(cells: readonly ReviewedCell[]): StateCounts {
-  const counts: StateCounts = { all: cells.length, notCreated: 0, failed: 0, notReviewed: 0, outOfDate: 0, passed: 0, notChecked: 0, warning: 0, blocked: 0, approved: 0 }
+  const counts: StateCounts = {
+    all: cells.length,
+    notCreated: 0,
+    failed: 0,
+    notReviewed: 0,
+    outOfDate: 0,
+    passed: 0,
+    notChecked: 0,
+    warning: 0,
+    blocked: 0,
+    approved: 0
+  }
   for (const c of cells) counts[cellState(c)] += 1
   return counts
 }
@@ -95,7 +117,11 @@ export function matches(c: ReviewedCell, filter: MatrixFilter): boolean {
 }
 
 /** The cells shown, row by row (the matrix's product order, then its format order): the order a range selects in. */
-export function shownCells<C extends ReviewedCell>(matrix: Pick<Matrix, 'products' | 'formats'> & { cells: readonly C[] }, locale: string, filter: MatrixFilter): C[] {
+export function shownCells<C extends ReviewedCell>(
+  matrix: Pick<Matrix, 'products' | 'formats'> & { cells: readonly C[] },
+  locale: string,
+  filter: MatrixFilter
+): C[] {
   const byKey = new Map(matrix.cells.map((c) => [c.key, c]))
   const out: C[] = []
   for (const p of matrix.products) {
@@ -109,7 +135,13 @@ export function shownCells<C extends ReviewedCell>(matrix: Pick<Matrix, 'product
 
 // ---------------------------------------------------------------- columns
 
-export const GROUP_LABELS: Record<FormatGroup, string> = { social: 'Social', display: 'Display', web: 'Web', email: 'Email', custom: 'Custom' }
+export const GROUP_LABELS: Record<FormatGroup, string> = {
+  social: 'Social',
+  display: 'Display',
+  web: 'Web',
+  email: 'Email',
+  custom: 'Custom'
+}
 
 export interface FormatColumns {
   group: FormatGroup
@@ -186,7 +218,11 @@ export interface SelectionFacts {
   missing: string[]
 }
 
-export function selectionFacts(selected: ReadonlySet<string>, cells: readonly MatrixCell[], shownKeys: ReadonlySet<string>): SelectionFacts {
+export function selectionFacts(
+  selected: ReadonlySet<string>,
+  cells: readonly MatrixCell[],
+  shownKeys: ReadonlySet<string>
+): SelectionFacts {
   const byKey = new Map(cells.map((c) => [c.key, c]))
   const existing: string[] = []
   const missing: string[] = []
@@ -211,11 +247,17 @@ export function pruneSelection(selected: ReadonlySet<string>, matrix: Matrix): S
  * Where the detail card goes when the language changes: the same product and size in the new language when that creative exists,
  * else nowhere (the card closes). A creative that is not there is not a place to follow to.
  */
-export function followLocale(focus: string | undefined, locale: string, cells: readonly MatrixCell[]): string | undefined {
+export function followLocale(
+  focus: string | undefined,
+  locale: string,
+  cells: readonly MatrixCell[]
+): string | undefined {
   if (focus === undefined) return undefined
   const from = cells.find((c) => c.key === focus)
   if (!from) return undefined
-  return cells.find((c) => c.productId === from.productId && c.formatId === from.formatId && c.locale === locale && c.exists)?.key
+  return cells.find(
+    (c) => c.productId === from.productId && c.formatId === from.formatId && c.locale === locale && c.exists
+  )?.key
 }
 
 /** The cells that do not exist yet. */

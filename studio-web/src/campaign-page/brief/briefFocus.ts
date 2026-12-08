@@ -7,7 +7,17 @@ import { BASE_LANGUAGE } from '../../shared/languages'
 import { type PartKey } from './brief'
 import { orderKeys, partOfKey } from './problems'
 
-export const FOCUS_KEYS = ['problem', 'headline', 'supporting', 'eyebrow', 'button', 'badge', 'legal', 'products', 'design'] as const
+export const FOCUS_KEYS = [
+  'problem',
+  'headline',
+  'supporting',
+  'eyebrow',
+  'button',
+  'badge',
+  'legal',
+  'products',
+  'design'
+] as const
 export type FocusKey = (typeof FOCUS_KEYS)[number]
 
 export interface FocusRequest {
@@ -38,7 +48,7 @@ export const FIELD_IDS = {
   addProduct: 'bf-add-product',
   template: 'bf-template-first',
   designDirection: 'bf-design-direction',
-  size: 'bf-size-first',
+  size: 'bf-size-first'
 } as const
 
 export const productFieldId = (formKey: string, part: 'name' | 'description'): string => 'bf-p-' + formKey + '-' + part
@@ -49,7 +59,7 @@ const COPY_FIELD: Partial<Record<FocusKey, string>> = {
   eyebrow: FIELD_IDS.eyebrow,
   button: FIELD_IDS.button,
   badge: FIELD_IDS.badge,
-  legal: FIELD_IDS.legal,
+  legal: FIELD_IDS.legal
 }
 
 export interface FocusContext {
@@ -68,13 +78,15 @@ function elementOfKey(key: string, productKeys: readonly string[]): FocusTarget 
   if (key === 'region' || key === 'locale') return { part, elementId: FIELD_IDS.market }
   if (key === 'audience') return { part, elementId: FIELD_IDS.audience }
   if (key === 'brandId') return { part, elementId: FIELD_IDS.brand }
-  if (key === 'products') return { part, elementId: productKeys[0] ? productFieldId(productKeys[0], 'name') : FIELD_IDS.addProduct }
+  if (key === 'products')
+    return { part, elementId: productKeys[0] ? productFieldId(productKeys[0], 'name') : FIELD_IDS.addProduct }
   if (key.startsWith('product:')) {
     const [, formKey = '', kind = 'name'] = key.split(':')
     return { part, elementId: productFieldId(formKey, kind === 'description' ? 'description' : 'name') }
   }
   if (key === 'message') return { part, elementId: FIELD_IDS.headline, locale: BASE_LANGUAGE }
-  if (key.startsWith('translation:')) return { part, elementId: FIELD_IDS.headline, locale: key.slice('translation:'.length) }
+  if (key.startsWith('translation:'))
+    return { part, elementId: FIELD_IDS.headline, locale: key.slice('translation:'.length) }
   if (key === 'templateId') return { part, elementId: FIELD_IDS.template }
   if (key === 'designDirection') return { part, elementId: FIELD_IDS.designDirection }
   return { part, elementId: FIELD_IDS.size }

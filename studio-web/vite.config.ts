@@ -11,12 +11,12 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': { target: api, changeOrigin: false },
-    },
+      '/api': { target: api, changeOrigin: false }
+    }
   },
   build: { sourcemap: false },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}'],
-  },
+    include: ['src/**/*.test.{ts,tsx}']
+  }
 })

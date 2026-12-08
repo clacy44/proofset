@@ -42,7 +42,7 @@ import {
   toCampaign,
   toCreateRequest,
   unsavedProducts,
-  wordsForLocale,
+  wordsForLocale
 } from './brief'
 
 describe('mapping to the API shapes', () => {
@@ -52,7 +52,9 @@ describe('mapping to the API shapes', () => {
       designMode: 'ai',
       designDirection: 'Big headline',
       objective: 'Launch it',
-      copy: { en: { eyebrow: 'New', subheadline: 'Sub', cta: 'Shop', legal: 'Fiction', badge: ['New'], legalRequired: true } },
+      copy: {
+        en: { eyebrow: 'New', subheadline: 'Sub', cta: 'Shop', legal: 'Fiction', badge: ['New'], legalRequired: true }
+      }
     })
     const back = toCampaign(c, draftFromCampaign(c))
     expect(back).toEqual(c)
@@ -61,9 +63,23 @@ describe('mapping to the API shapes', () => {
   it('leaves out an empty optional copy field and trims blank badge lines', () => {
     const c = campaign()
     const d = draftFromCampaign(c)
-    d.copy.en = { eyebrow: '', subheadline: '  ', cta: 'Shop now', legal: '', badge: ['New', ' ', ''], legalRequired: false }
+    d.copy.en = {
+      eyebrow: '',
+      subheadline: '  ',
+      cta: 'Shop now',
+      legal: '',
+      badge: ['New', ' ', ''],
+      legalRequired: false
+    }
     const out = toCampaign(c, d)
-    expect(out.copy.en).toEqual({ eyebrow: undefined, subheadline: undefined, cta: 'Shop now', legal: undefined, badge: ['New'], legalRequired: false })
+    expect(out.copy.en).toEqual({
+      eyebrow: undefined,
+      subheadline: undefined,
+      cta: 'Shop now',
+      legal: undefined,
+      badge: ['New'],
+      legalRequired: false
+    })
     expect(JSON.parse(JSON.stringify(out.copy.en))).toEqual({ cta: 'Shop now', badge: ['New'], legalRequired: false })
   })
 
@@ -80,14 +96,19 @@ describe('mapping to the API shapes', () => {
 
   it('keeps the product and backdrop pictures of a split product on save, with the hero and reference ones, and still drops an empty id', () => {
     const media = {
-      pancake: { heroAssetId: 'ast_a', referenceAssetId: 'ast_r', productAssetId: 'ast_cut', backdropAssetId: 'ast_back' },
-      syrup: { productAssetId: 'ast_cut2', backdropAssetId: 'ast_back2', heroAssetId: '' },
+      pancake: {
+        heroAssetId: 'ast_a',
+        referenceAssetId: 'ast_r',
+        productAssetId: 'ast_cut',
+        backdropAssetId: 'ast_back'
+      },
+      syrup: { productAssetId: 'ast_cut2', backdropAssetId: 'ast_back2', heroAssetId: '' }
     }
     const c = campaign({ media })
     const d = draftFromCampaign(c)
     expect(toCampaign(c, d).media).toEqual({
       pancake: media.pancake,
-      syrup: { productAssetId: 'ast_cut2', backdropAssetId: 'ast_back2' },
+      syrup: { productAssetId: 'ast_cut2', backdropAssetId: 'ast_back2' }
     })
     // A brief edit that touches nothing of the media must send the same ids the server holds, in a new creative's request as well.
     d.name = 'Renamed'
@@ -99,7 +120,14 @@ describe('mapping to the API shapes', () => {
     const c = campaign({ revision: 7, seeded: true, createdAt: 'then' })
     const d = draftFromCampaign(c)
     d.name = 'Renamed'
-    expect(toCampaign(c, d)).toMatchObject({ id: 'golden', revision: 7, seeded: true, archived: false, createdAt: 'then', name: 'Renamed' })
+    expect(toCampaign(c, d)).toMatchObject({
+      id: 'golden',
+      revision: 7,
+      seeded: true,
+      archived: false,
+      createdAt: 'then',
+      name: 'Renamed'
+    })
   })
 
   it('sends a cleared name as it is, so the server can refuse it, and never the old name in its place', () => {
@@ -131,14 +159,14 @@ describe('mapping to the API shapes', () => {
         audience: 'Adults',
         message: 'Make mornings golden',
         translations: { 'es-MX': 'Dale un toque dorado' },
-        products: [{ id: 'a', name: 'A', description: 'd' }],
+        products: [{ id: 'a', name: 'A', description: 'd' }]
       },
       objective: '',
       templateId: 'arch',
       formatIds: ['story'],
       copy: {},
       media: { a: { heroAssetId: 'ast_1' } },
-      designMode: 'standard',
+      designMode: 'standard'
     })
   })
 
@@ -147,8 +175,13 @@ describe('mapping to the API shapes', () => {
     expect(toCreateRequest(d).designMode).toBe('standard')
     expect(JSON.stringify(toCreateRequest(d))).not.toContain('designDirection')
     expect(toCreateRequest({ ...d, designMode: 'ai', designDirection: '   ' })).toMatchObject({ designMode: 'ai' })
-    expect(JSON.stringify(toCreateRequest({ ...d, designMode: 'ai', designDirection: '   ' }))).not.toContain('designDirection')
-    expect(toCreateRequest({ ...d, designMode: 'ai', designDirection: ' Big headline ' })).toMatchObject({ designMode: 'ai', designDirection: 'Big headline' })
+    expect(JSON.stringify(toCreateRequest({ ...d, designMode: 'ai', designDirection: '   ' }))).not.toContain(
+      'designDirection'
+    )
+    expect(toCreateRequest({ ...d, designMode: 'ai', designDirection: ' Big headline ' })).toMatchObject({
+      designMode: 'ai',
+      designDirection: 'Big headline'
+    })
   })
 
   it('reads who designs and the direction from a campaign (a campaign that says nothing is a standard one), and carries both back', () => {
@@ -157,12 +190,19 @@ describe('mapping to the API shapes', () => {
     const d = draftFromCampaign(c)
     expect(d).toMatchObject({ designMode: 'ai', designDirection: 'Big headline' })
     expect(toCampaign(c, d)).toMatchObject({ designMode: 'ai', designDirection: 'Big headline' })
-    expect(toCampaign(c, { ...d, designMode: 'standard', designDirection: '  ' })).toMatchObject({ designMode: 'standard' })
+    expect(toCampaign(c, { ...d, designMode: 'standard', designDirection: '  ' })).toMatchObject({
+      designMode: 'standard'
+    })
     expect(toCampaign(c, { ...d, designDirection: '  ' }).designDirection).toBeUndefined()
   })
 })
 
-const draftOf = (over: Partial<ReturnType<typeof emptyDraft>> = {}) => ({ ...emptyDraft('migasol', 'arch', ['story']), region: 'United States', locale: 'en-US', ...over })
+const draftOf = (over: Partial<ReturnType<typeof emptyDraft>> = {}) => ({
+  ...emptyDraft('migasol', 'arch', ['story']),
+  region: 'United States',
+  locale: 'en-US',
+  ...over
+})
 
 describe('the languages of a brief', () => {
   it('is the base language alone when the market is in English and nothing else was added', () => {
@@ -172,7 +212,11 @@ describe('the languages of a brief', () => {
   })
 
   it('lists the market language, then every translation, then every language with copy, none twice', () => {
-    const d = draftOf({ locale: 'es-MX', translations: { 'fr-CA': 'Bonjour', 'es-MX': 'Hola', de: 'Hallo' }, copy: { en: { ...emptyCopyOf() }, ja: { ...emptyCopyOf() }, 'FR-ca': { ...emptyCopyOf() } } })
+    const d = draftOf({
+      locale: 'es-MX',
+      translations: { 'fr-CA': 'Bonjour', 'es-MX': 'Hola', de: 'Hallo' },
+      copy: { en: { ...emptyCopyOf() }, ja: { ...emptyCopyOf() }, 'FR-ca': { ...emptyCopyOf() } }
+    })
     expect(formLocales(d)).toEqual(['en', 'es-MX', 'fr-CA', 'de', 'ja'])
   })
 
@@ -239,7 +283,10 @@ describe('adding and removing a language', () => {
   })
 
   it('removes the headline and the copy of a language, and keeps the others', () => {
-    const d = { ...addLanguage(addLanguage(draftOf(), 'fr-CA'), 'de'), translations: { 'fr-CA': 'Bonjour', de: 'Hallo' } }
+    const d = {
+      ...addLanguage(addLanguage(draftOf(), 'fr-CA'), 'de'),
+      translations: { 'fr-CA': 'Bonjour', de: 'Hallo' }
+    }
     const out = removeLanguage(d, 'fr-CA')
     expect(out.translations).toEqual({ de: 'Hallo' })
     expect(Object.keys(out.copy)).toEqual(['de'])
@@ -296,7 +343,7 @@ describe('the market', () => {
     expect(formLocales(d)).toEqual(['en', 'fr-FR'])
   })
 
-  it('keeps a proposed language that holds words and adds the new market\'s proposal', () => {
+  it("keeps a proposed language that holds words and adds the new market's proposal", () => {
     const typed = withHeadline(chooseMarket(draftOf(), 'Mexico'), 'es-MX', 'Hola')
     const d = chooseMarket(typed, 'France')
     expect(formLocales(d)).toEqual(['en', 'es-MX', 'fr-FR'])
@@ -406,16 +453,28 @@ describe('"Add language"', () => {
   })
 
   it('searches names, ignoring case and accents, every word of the search', () => {
-    const items = [{ name: 'Spanish (Mexico)' }, { name: 'Spanish (Spain)' }, { name: 'Portuguese (Brazil)' }, { name: 'Catalan' }, { name: 'Mexican Spanish' }]
+    const items = [
+      { name: 'Spanish (Mexico)' },
+      { name: 'Spanish (Spain)' },
+      { name: 'Portuguese (Brazil)' },
+      { name: 'Catalan' },
+      { name: 'Mexican Spanish' }
+    ]
     expect(searchByName(items, 'span mex').map((i) => i.name)).toEqual(['Spanish (Mexico)', 'Mexican Spanish'])
     expect(searchByName(items, 'span (mex').map((i) => i.name)).toEqual(['Spanish (Mexico)'])
     expect(searchByName(items, 'MEX').map((i) => i.name)).toEqual(['Mexican Spanish', 'Spanish (Mexico)'])
     expect(searchByName(items, '  ')).toHaveLength(5)
     // a search that is a tag comes first: "de" is German, not every name that has the letters in it
-    const tagged = [{ name: 'Bangla (Bangladesh)', tag: 'bn-BD' }, { name: 'German', tag: 'de' }, { name: 'Danish', tag: 'da' }]
+    const tagged = [
+      { name: 'Bangla (Bangladesh)', tag: 'bn-BD' },
+      { name: 'German', tag: 'de' },
+      { name: 'Danish', tag: 'da' }
+    ]
     expect(searchByName(tagged, 'de', (i) => i.tag).map((i) => i.name)).toEqual(['German', 'Bangla (Bangladesh)'])
     expect(searchByName(items, 'xyz')).toEqual([])
-    expect(searchByName([{ name: 'Sao Tome' }, { name: 'Zimbabwe' }], 'S\u00e3o').map((i) => i.name)).toEqual(['Sao Tome'])
+    expect(searchByName([{ name: 'Sao Tome' }, { name: 'Zimbabwe' }], 'S\u00e3o').map((i) => i.name)).toEqual([
+      'Sao Tome'
+    ])
     expect(searchByName([{ name: 'S\u00e3o Tom\u00e9' }], 'sao tome')).toHaveLength(1)
   })
 
@@ -432,15 +491,35 @@ describe('"Add language"', () => {
   })
 })
 
-describe('a new campaign\'s first values', () => {
+describe("a new campaign's first values", () => {
   const brand = (over: { name?: string; approved?: string[] } = {}): BrandView =>
-    ({ id: 'migasol', brand: { name: over.name ?? 'MigaSol' }, meta: { approvedMessaging: over.approved ?? [] } }) as unknown as BrandView
-  const input = { templateId: 'arch', formatIds: ['story'], templateIds: ['arch', 'orbit'], knownFormatIds: ['story', 'social-square'], takenNames: [] as string[] }
+    ({
+      id: 'migasol',
+      brand: { name: over.name ?? 'MigaSol' },
+      meta: { approvedMessaging: over.approved ?? [] }
+    }) as unknown as BrandView
+  const input = {
+    templateId: 'arch',
+    formatIds: ['story'],
+    templateIds: ['arch', 'orbit'],
+    knownFormatIds: ['story', 'social-square'],
+    takenNames: [] as string[]
+  }
 
   it('is complete without an earlier campaign: a name, a market in English, an audience, two products, a headline, the default design and sizes', () => {
     const { draft, from } = startingDraft({ ...input, brand: brand() })
     expect(from).toBeUndefined()
-    expect(draft).toMatchObject({ name: 'MigaSol campaign', brandId: 'migasol', region: 'United States', locale: 'en-US', audience: DEFAULT_AUDIENCE, message: 'Something new from MigaSol', templateId: 'arch', formatIds: ['story'], designDirection: '' })
+    expect(draft).toMatchObject({
+      name: 'MigaSol campaign',
+      brandId: 'migasol',
+      region: 'United States',
+      locale: 'en-US',
+      audience: DEFAULT_AUDIENCE,
+      message: 'Something new from MigaSol',
+      templateId: 'arch',
+      formatIds: ['story'],
+      designDirection: ''
+    })
     expect(formLocales(draft)).toEqual(['en'])
     expect(draft.products.map((p) => p.name)).toEqual(['MigaSol product 1', 'MigaSol product 2'])
     expect(draft.products.every((p) => p.description.endsWith('.') && p.description.includes('MigaSol'))).toBe(true)
@@ -451,7 +530,10 @@ describe('a new campaign\'s first values', () => {
   })
 
   it('creates as it stands: the request has no blank field the server asks for', () => {
-    const request = toCreateRequest({ ...startingDraft({ ...input, brand: brand() }).draft, id: 'migasol-migasol-campaign' })
+    const request = toCreateRequest({
+      ...startingDraft({ ...input, brand: brand() }).draft,
+      id: 'migasol-migasol-campaign'
+    })
     expect(request.brief.market).toEqual({ region: 'United States', locale: 'en-US' })
     expect(request.brief.audience).not.toBe('')
     expect(request.brief.message).not.toBe('')
@@ -462,34 +544,70 @@ describe('a new campaign\'s first values', () => {
   })
 
   it('uses the first approved line of the kit that fits a headline, else a sentence of the brand', () => {
-    expect(startingDraft({ ...input, brand: brand({ approved: ['', 'Golden mornings, every day'] }) }).draft.message).toBe('Golden mornings, every day')
-    expect(startingDraft({ ...input, brand: brand({ approved: ['x'.repeat(COPY_LIMITS.headline + 1), 'Short line'] }) }).draft.message).toBe('Short line')
-    expect(startingDraft({ ...input, brand: brand({ approved: ['x'.repeat(COPY_LIMITS.headline + 1)] }) }).draft.message).toBe('Something new from MigaSol')
+    expect(
+      startingDraft({ ...input, brand: brand({ approved: ['', 'Golden mornings, every day'] }) }).draft.message
+    ).toBe('Golden mornings, every day')
+    expect(
+      startingDraft({ ...input, brand: brand({ approved: ['x'.repeat(COPY_LIMITS.headline + 1), 'Short line'] }) })
+        .draft.message
+    ).toBe('Short line')
+    expect(
+      startingDraft({ ...input, brand: brand({ approved: ['x'.repeat(COPY_LIMITS.headline + 1)] }) }).draft.message
+    ).toBe('Something new from MigaSol')
   })
 
   it('gives a fresh name, numbered when the name is taken', () => {
-    expect(startingDraft({ ...input, brand: brand(), takenNames: ['MigaSol campaign'] }).draft.name).toBe('MigaSol campaign 2')
-    expect(startingDraft({ ...input, brand: brand(), takenNames: ['migasol campaign ', 'MigaSol campaign 2'] }).draft.name).toBe('MigaSol campaign 3')
+    expect(startingDraft({ ...input, brand: brand(), takenNames: ['MigaSol campaign'] }).draft.name).toBe(
+      'MigaSol campaign 2'
+    )
+    expect(
+      startingDraft({ ...input, brand: brand(), takenNames: ['migasol campaign ', 'MigaSol campaign 2'] }).draft.name
+    ).toBe('MigaSol campaign 3')
   })
 
   it('starts from the earlier campaign of the brand: market, languages, audience, products with their pictures, copy, sizes', () => {
     const earlier = campaign({
       name: 'Golden Mornings',
       objective: 'Launch it',
-      copy: { en: { eyebrow: 'New', subheadline: 'Sub', cta: 'Shop', legal: 'Fiction', badge: ['New'], legalRequired: true } },
+      copy: {
+        en: { eyebrow: 'New', subheadline: 'Sub', cta: 'Shop', legal: 'Fiction', badge: ['New'], legalRequired: true }
+      },
       media: { pancake: { heroAssetId: 'ast_a', referenceAssetId: 'ast_r' }, syrup: { heroAssetId: 'ast_b' } },
       templateId: 'orbit',
       formatIds: ['story', 'gone', 'social-square'],
       designMode: 'standard',
-      designDirection: 'Big headline',
+      designDirection: 'Big headline'
     })
     const { draft, from } = startingDraft({ ...input, brand: brand(), earlier, takenNames: ['Golden Mornings'] })
     expect(from).toBe('Golden Mornings')
-    expect(draft).toMatchObject({ region: 'Mexico', locale: 'es-MX', audience: 'Adults', message: 'Make mornings golden', translations: { 'es-MX': 'Dale un toque dorado' }, templateId: 'orbit', formatIds: ['story', 'social-square'], designDirection: 'Big headline', objective: '' })
+    expect(draft).toMatchObject({
+      region: 'Mexico',
+      locale: 'es-MX',
+      audience: 'Adults',
+      message: 'Make mornings golden',
+      translations: { 'es-MX': 'Dale un toque dorado' },
+      templateId: 'orbit',
+      formatIds: ['story', 'social-square'],
+      designDirection: 'Big headline',
+      objective: ''
+    })
     expect(draft.name).toBe('MigaSol campaign')
-    expect(draft.products.map((p) => [p.id, p.name, p.description, p.idLocked])).toEqual([['pancake-mix', 'Pancake Mix', 'A carton', false], ['syrup', 'Syrup', 'A bottle', false]])
-    expect(draft.media).toEqual({ 'pancake-mix': { heroAssetId: 'ast_a', referenceAssetId: 'ast_r' }, syrup: { heroAssetId: 'ast_b' } })
-    expect(draft.copy.en).toEqual({ eyebrow: 'New', subheadline: 'Sub', cta: 'Shop', legal: 'Fiction', badge: ['New'], legalRequired: true })
+    expect(draft.products.map((p) => [p.id, p.name, p.description, p.idLocked])).toEqual([
+      ['pancake-mix', 'Pancake Mix', 'A carton', false],
+      ['syrup', 'Syrup', 'A bottle', false]
+    ])
+    expect(draft.media).toEqual({
+      'pancake-mix': { heroAssetId: 'ast_a', referenceAssetId: 'ast_r' },
+      syrup: { heroAssetId: 'ast_b' }
+    })
+    expect(draft.copy.en).toEqual({
+      eyebrow: 'New',
+      subheadline: 'Sub',
+      cta: 'Shop',
+      legal: 'Fiction',
+      badge: ['New'],
+      legalRequired: true
+    })
     expect(draft.designMode).toBeUndefined()
     // the pictures reach the request, under the products' identifiers
     expect(toCreateRequest({ ...draft, id: 'x' }).media).toEqual(draft.media)
@@ -498,10 +616,20 @@ describe('a new campaign\'s first values', () => {
     expect(earlier.copy.en!.badge).toEqual(['New'])
   })
 
-  it('fills what the earlier campaign lacks, and a design or size that is gone, from the studio\'s own', () => {
-    const earlier = campaign({ brief: { ...campaign().brief, audience: ' ', message: '', products: [{ id: 'a', name: 'A', description: '' }] }, templateId: 'removed', formatIds: ['gone'], media: { a: { heroAssetId: 'ast_a' } } })
+  it("fills what the earlier campaign lacks, and a design or size that is gone, from the studio's own", () => {
+    const earlier = campaign({
+      brief: { ...campaign().brief, audience: ' ', message: '', products: [{ id: 'a', name: 'A', description: '' }] },
+      templateId: 'removed',
+      formatIds: ['gone'],
+      media: { a: { heroAssetId: 'ast_a' } }
+    })
     const { draft } = startingDraft({ ...input, brand: brand(), earlier })
-    expect(draft).toMatchObject({ audience: DEFAULT_AUDIENCE, message: 'Something new from MigaSol', templateId: 'arch', formatIds: ['story'] })
+    expect(draft).toMatchObject({
+      audience: DEFAULT_AUDIENCE,
+      message: 'Something new from MigaSol',
+      templateId: 'arch',
+      formatIds: ['story']
+    })
     expect(draft.products.map((p) => p.name)).toEqual(['MigaSol product 1', 'MigaSol product 2'])
     expect(draft.media).toEqual({})
   })
@@ -515,12 +643,19 @@ describe('a new campaign\'s first values', () => {
 })
 
 describe('a new campaign when its brand kit changes', () => {
-  const brand = (id: string, name: string): BrandView => ({ id, brand: { name }, meta: { approvedMessaging: [] } }) as unknown as BrandView
-  const input = { templateId: 'arch', formatIds: ['story'], templateIds: ['arch'], knownFormatIds: ['story'], takenNames: [] as string[] }
+  const brand = (id: string, name: string): BrandView =>
+    ({ id, brand: { name }, meta: { approvedMessaging: [] } }) as unknown as BrandView
+  const input = {
+    templateId: 'arch',
+    formatIds: ['story'],
+    templateIds: ['arch'],
+    knownFormatIds: ['story'],
+    takenNames: [] as string[]
+  }
   const a = startingDraft({ ...input, brand: brand('a', 'Alpha') }).draft
   const b = startingDraft({ ...input, brand: brand('b', 'Beta') }).draft
 
-  it('takes the new kit\'s values for everything the person left alone', () => {
+  it("takes the new kit's values for everything the person left alone", () => {
     const out = rebase({ ...a, brandId: 'b' }, a, b)
     expect(out).toMatchObject({ brandId: 'b', name: 'Beta campaign', message: 'Something new from Beta' })
     expect(out.products.map((p) => p.name)).toEqual(['Beta product 1', 'Beta product 2'])
@@ -529,12 +664,23 @@ describe('a new campaign when its brand kit changes', () => {
   it('keeps what the person changed, and takes the rest', () => {
     const typed = { ...a, brandId: 'b', name: 'Spring launch', audience: 'Gardeners', region: 'Peru', locale: 'es-PE' }
     const out = rebase(typed, a, b)
-    expect(out).toMatchObject({ name: 'Spring launch', audience: 'Gardeners', region: 'Peru', locale: 'es-PE', message: 'Something new from Beta' })
+    expect(out).toMatchObject({
+      name: 'Spring launch',
+      audience: 'Gardeners',
+      region: 'Peru',
+      locale: 'es-PE',
+      message: 'Something new from Beta'
+    })
     expect(out.products.map((p) => p.name)).toEqual(['Beta product 1', 'Beta product 2'])
   })
 
   it('keeps products the person changed but not their pictures, which belong to the old kit', () => {
-    const typed = { ...a, brandId: 'b', products: a.products.map((p, n) => (n === 0 ? { ...p, name: 'Oat milk' } : p)), media: { 'oat-milk': { heroAssetId: 'ast_1' } } }
+    const typed = {
+      ...a,
+      brandId: 'b',
+      products: a.products.map((p, n) => (n === 0 ? { ...p, name: 'Oat milk' } : p)),
+      media: { 'oat-milk': { heroAssetId: 'ast_1' } }
+    }
     const out = rebase(typed, a, b)
     expect(out.products.map((p) => p.name)).toEqual(['Oat milk', 'Alpha product 2'])
     expect(out.media).toEqual({})
@@ -573,7 +719,10 @@ describe('a product added to the brief', () => {
 
   it('gets its own identifier from its name, with no picture', () => {
     const d = draftOf()
-    const out = applyProducts(applyProducts(d, [newProduct([], 'X')]), [newProduct([], 'X'), newProduct([newProduct([], 'X')], 'X')])
+    const out = applyProducts(applyProducts(d, [newProduct([], 'X')]), [
+      newProduct([], 'X'),
+      newProduct([newProduct([], 'X')], 'X')
+    ])
     expect(out.products.map((p) => p.id)).toEqual(['new-product', 'new-product-2'])
     expect(out.media).toEqual({})
   })
@@ -585,13 +734,16 @@ describe('product identifiers', () => {
       productDraft({ id: 'old', name: 'Old', description: '' }, true),
       productDraft({ id: '', name: 'Maple Syrup', description: '' }, false),
       productDraft({ id: '', name: 'Maple Syrup', description: '' }, false),
-      productDraft({ id: '', name: '', description: '' }, false),
+      productDraft({ id: '', name: '', description: '' }, false)
     ]
     expect(syncProductIds(list).map((p) => p.id)).toEqual(['old', 'maple-syrup', 'maple-syrup-2', 'product'])
   })
 
   it('never renames a locked product, even to avoid a clash', () => {
-    const list = [productDraft({ id: 'maple-syrup', name: 'Renamed', description: '' }, true), productDraft({ id: '', name: 'Maple Syrup', description: '' }, false)]
+    const list = [
+      productDraft({ id: 'maple-syrup', name: 'Renamed', description: '' }, true),
+      productDraft({ id: '', name: 'Maple Syrup', description: '' }, false)
+    ]
     expect(syncProductIds(list).map((p) => p.id)).toEqual(['maple-syrup', 'maple-syrup-2'])
   })
 })
@@ -627,11 +779,23 @@ describe('what an autosave sends', () => {
   it('fixes the identifier of a named product when it is first saved, and leaves the rest as they are', () => {
     const c = campaign()
     const d = draftFromCampaign(c)
-    d.products = applyProducts(d, [...d.products, productDraft({ id: '', name: 'Maple Syrup', description: '' }, false), productDraft({ id: '', name: '', description: '' }, false)]).products
+    d.products = applyProducts(d, [
+      ...d.products,
+      productDraft({ id: '', name: 'Maple Syrup', description: '' }, false),
+      productDraft({ id: '', name: '', description: '' }, false)
+    ]).products
     const locked = lockForSave(d)
-    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([['pancake', true], ['syrup', true], ['maple-syrup', true], ['product', false]])
+    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([
+      ['pancake', true],
+      ['syrup', true],
+      ['maple-syrup', true],
+      ['product', false]
+    ])
     // renaming it afterwards no longer moves the identifier
-    const renamed = applyProducts(locked, locked.products.map((p) => (p.id === 'maple-syrup' ? { ...p, name: 'Maple Syrup Gold' } : p)))
+    const renamed = applyProducts(
+      locked,
+      locked.products.map((p) => (p.id === 'maple-syrup' ? { ...p, name: 'Maple Syrup Gold' } : p))
+    )
     expect(renamed.products[2]!.id).toBe('maple-syrup')
     expect(lockForSave(locked)).toBe(locked)
   })
@@ -655,25 +819,40 @@ describe('the identifier of a product that still has its starting name', () => {
 
   it('keeps a "New product" with no picture unlocked, so its identifier can still follow the name', () => {
     const locked = lockForSave(withNewProduct())
-    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([['pancake', true], ['syrup', true], ['new-product', false]])
+    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([
+      ['pancake', true],
+      ['syrup', true],
+      ['new-product', false]
+    ])
   })
 
   it('locks it as "cold-brew" once it is renamed', () => {
     const d = withNewProduct()
-    const renamed = applyProducts(d, d.products.map((p) => (p.id === 'new-product' ? { ...p, name: 'Cold Brew' } : p)))
+    const renamed = applyProducts(
+      d,
+      d.products.map((p) => (p.id === 'new-product' ? { ...p, name: 'Cold Brew' } : p))
+    )
     const locked = lockForSave({ ...d, products: renamed.products })
-    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([['pancake', true], ['syrup', true], ['cold-brew', true]])
+    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([
+      ['pancake', true],
+      ['syrup', true],
+      ['cold-brew', true]
+    ])
   })
 
   it('locks a "New product" that already has a picture', () => {
     const d = withNewProduct()
     const locked = lockForSave({ ...d, media: { ...d.media, 'new-product': { heroAssetId: 'ast_aaaaaaaaaaaa' } } })
-    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([['pancake', true], ['syrup', true], ['new-product', true]])
+    expect(locked.products.map((p) => [p.id, p.idLocked])).toEqual([
+      ['pancake', true],
+      ['syrup', true],
+      ['new-product', true]
+    ])
   })
 })
 
 describe('editing the product list', () => {
-  it('moves a product\'s chosen images with its identifier when the name changes', () => {
+  it("moves a product's chosen images with its identifier when the name changes", () => {
     const d = emptyDraft('migasol', 'arch', [])
     d.products = [productDraft({ id: 'maple-syrup', name: 'Maple syrup', description: 'd' }, false)]
     d.media = { 'maple-syrup': { heroAssetId: 'ast_1' } }
@@ -682,10 +861,13 @@ describe('editing the product list', () => {
     expect(renamed.media).toEqual({ 'maple-syrup-gold': { heroAssetId: 'ast_1' } })
   })
 
-  it('keeps a saved product\'s identifier and images when its name changes', () => {
+  it("keeps a saved product's identifier and images when its name changes", () => {
     const c = campaign()
     const d = draftFromCampaign(c)
-    const renamed = applyProducts(d, d.products.map((p) => (p.id === 'syrup' ? { ...p, name: 'Syrup deluxe' } : p)))
+    const renamed = applyProducts(
+      d,
+      d.products.map((p) => (p.id === 'syrup' ? { ...p, name: 'Syrup deluxe' } : p))
+    )
     expect(renamed.products.map((p) => p.id)).toEqual(['pancake', 'syrup'])
     expect(renamed.media).toEqual(d.media)
   })
@@ -693,15 +875,26 @@ describe('editing the product list', () => {
   it('drops the images of a removed product', () => {
     const c = campaign()
     const d = draftFromCampaign(c)
-    expect(applyProducts(d, d.products.filter((p) => p.id !== 'pancake')).media).toEqual({ syrup: { heroAssetId: 'ast_b' } })
+    expect(
+      applyProducts(
+        d,
+        d.products.filter((p) => p.id !== 'pancake')
+      ).media
+    ).toEqual({ syrup: { heroAssetId: 'ast_b' } })
   })
 })
 
 describe('the legal pre-check', () => {
   it('finds whole words only, ignoring case and accents of the list', () => {
-    expect(findProhibited('Guaranteed to be FREE of fuss', ['guaranteed', 'free', 'cure'])).toEqual(['guaranteed', 'free'])
+    expect(findProhibited('Guaranteed to be FREE of fuss', ['guaranteed', 'free', 'cure'])).toEqual([
+      'guaranteed',
+      'free'
+    ])
     expect(findProhibited('Carefree mornings, secure breakfast', ['free', 'cure'])).toEqual([])
-    expect(findProhibited('Sabor gratis, \u00a1garantizado!', ['garantizado', 'gratis'])).toEqual(['garantizado', 'gratis'])
+    expect(findProhibited('Sabor gratis, \u00a1garantizado!', ['garantizado', 'gratis'])).toEqual([
+      'garantizado',
+      'gratis'
+    ])
     expect(findProhibited('anything', ['', '  '])).toEqual([])
   })
 
@@ -710,14 +903,14 @@ describe('the legal pre-check', () => {
     expect(findProhibited('abc', ['a.c'])).toEqual([])
   })
 
-  it('reads the general list and the locale\'s own', () => {
+  it("reads the general list and the locale's own", () => {
     const brand = { prohibitedWords: ['free'], prohibitedWordsByLocale: { 'es-MX': ['gratis'] } }
     expect(wordsForLocale(brand, 'es-MX')).toEqual(['free', 'gratis'])
     expect(wordsForLocale(brand, 'en')).toEqual(['free'])
   })
 })
 
-describe('a new brief\'s progress', () => {
+describe("a new brief's progress", () => {
   it('counts a part done when its fields are filled', () => {
     const d = emptyDraft('migasol', 'arch', [])
     expect(partStates(d, false).map((p) => p.done)).toEqual([false, true, false, false, false])
@@ -726,7 +919,10 @@ describe('a new brief\'s progress', () => {
     d.audience = 'Adults'
     d.region = 'United States'
     d.message = 'Make mornings golden'
-    d.products = [productDraft({ id: 'a', name: 'A', description: 'd' }, false), productDraft({ id: 'b', name: 'B', description: 'd' }, false)]
+    d.products = [
+      productDraft({ id: 'a', name: 'A', description: 'd' }, false),
+      productDraft({ id: 'b', name: 'B', description: 'd' }, false)
+    ]
     expect(partStates(d, true).every((p) => p.done)).toBe(true)
     expect(firstOpenPart(partStates(d, true))).toBeUndefined()
     d.products[1]!.description = ''

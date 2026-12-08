@@ -16,7 +16,9 @@ export function NotFound({ missing }: { missing?: string }) {
       <div className="stub">
         <div className="stub-card">
           <EmptyState eyebrow="Nothing here" title="There is no page at this address" action={back}>
-            {missing ? missing + ' does not match any screen of the studio.' : 'The address does not match any screen of the studio.'}
+            {missing
+              ? missing + ' does not match any screen of the studio.'
+              : 'The address does not match any screen of the studio.'}
           </EmptyState>
         </div>
       </div>

@@ -40,7 +40,11 @@ export interface GuideBandProps {
 export function GuideBand({ step, title, why, action, done, kicker, lead, steps, onStep, className }: GuideBandProps) {
   const hasSteps = !!steps && steps.length > 0
   return (
-    <div className={cx('guide', done && 'done', hasSteps && 'guide-steps', className)} role="region" aria-label={step ? 'What to do next, ' + step.toLowerCase() : 'What to do next'}>
+    <div
+      className={cx('guide', done && 'done', hasSteps && 'guide-steps', className)}
+      role="region"
+      aria-label={step ? 'What to do next, ' + step.toLowerCase() : 'What to do next'}
+    >
       {lead ? <div className="g-lead">{lead}</div> : null}
       {hasSteps ? <StageLine steps={steps} onStep={onStep} /> : null}
       {title ? (
@@ -52,7 +56,13 @@ export function GuideBand({ step, title, why, action, done, kicker, lead, steps,
             {why ? <span className="g-why">{why}</span> : null}
           </div>
           {action ? (
-            <Button variant="attention" size="sm" iconAfter={action.icon ?? 'arrow'} disabled={action.disabled} onClick={action.onClick}>
+            <Button
+              variant="attention"
+              size="sm"
+              iconAfter={action.icon ?? 'arrow'}
+              disabled={action.disabled}
+              onClick={action.onClick}
+            >
               {action.label}
             </Button>
           ) : null}

@@ -12,7 +12,8 @@ export const CREATIVE = process.env.CREATIVE ?? 'hot-cake-mix/social-square/en'
 export const SHOTS = process.env.SHOTS ?? fileURLToPath(new URL('./.shots', import.meta.url))
 mkdirSync(SHOTS, { recursive: true })
 /** The browser every script uses: the Chromium that "npx playwright install chromium" fetched. CHROME_PATH may name another executable. */
-export const launchBrowser = () => chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) })
+export const launchBrowser = () =>
+  chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) })
 
 export const results = []
 export function check(name, ok, detail = '') {
@@ -42,10 +43,17 @@ export const editorUrl = BASE + '/campaigns/' + CAMPAIGN + '/editor/' + CREATIVE
 
 /** The studio refuses a request other than GET or HEAD without this header (it keeps a page from another origin from acting). */
 export const GUARD = { 'X-Studio-Request': '1' }
-export const requestHeaders = (method, body) => ({ ...(method === 'GET' || method === 'HEAD' ? {} : GUARD), ...(body ? { 'Content-Type': 'application/json' } : {}) })
+export const requestHeaders = (method, body) => ({
+  ...(method === 'GET' || method === 'HEAD' ? {} : GUARD),
+  ...(body ? { 'Content-Type': 'application/json' } : {})
+})
 
 export async function api(method, url, body) {
-  const res = await fetch(url, { method, headers: requestHeaders(method, body), body: body ? JSON.stringify(body) : undefined })
+  const res = await fetch(url, {
+    method,
+    headers: requestHeaders(method, body),
+    body: body ? JSON.stringify(body) : undefined
+  })
   const text = await res.text()
   return { status: res.status, json: text ? JSON.parse(text) : null }
 }
@@ -57,7 +65,8 @@ export async function api(method, url, body) {
  * The standard designs the studio lists (GET /api/templates with no campaign: the ones that come with it, no made design). A check that counts
  * cards of standard designs compares with this list's length; no number is held in a script.
  */
-export const standardDesigns = async () => ((await apiAt('GET', '/api/templates')).json ?? []).filter((t) => t.source === 'builtIn')
+export const standardDesigns = async () =>
+  ((await apiAt('GET', '/api/templates')).json ?? []).filter((t) => t.source === 'builtIn')
 
 /**
  * The brief draws the standard designs in two rows and keeps the rest behind "Show all N standard designs"; the editor's Design section does
@@ -72,7 +81,11 @@ export async function showAllStandard(page, fold = '.bf-tpl-fold') {
 }
 
 export async function apiAt(method, path, body) {
-  const res = await fetch(BASE + path, { method, headers: requestHeaders(method, body), body: body ? JSON.stringify(body) : undefined })
+  const res = await fetch(BASE + path, {
+    method,
+    headers: requestHeaders(method, body),
+    body: body ? JSON.stringify(body) : undefined
+  })
   const text = await res.text()
   let json = null
   try {
@@ -88,7 +101,9 @@ export const serverLayer = async (id) => (await serverDoc()).layers.find((l) => 
 /** Back to the template's own values: every override of the creative at this document URL is reset. Returns how many layers were reset. */
 export async function resetOverrides(url) {
   const cur = (await api('GET', url)).json
-  const edited = cur.document.layers.filter((l) => l.overrides.length > 0).map((l) => ({ layerId: l.id, properties: l.overrides }))
+  const edited = cur.document.layers
+    .filter((l) => l.overrides.length > 0)
+    .map((l) => ({ layerId: l.id, properties: l.overrides }))
   if (edited.length === 0) return 0
   await api('PUT', url, { baseRevision: cur.document.revision, document: cur.document, reset: edited })
   return edited.length
@@ -106,9 +121,16 @@ export async function setHeadline(url, text) {
 export async function cleanStart(restore = [], url = docUrl) {
   const current = (await api('GET', url)).json
   const reset = await resetOverrides(url)
-  const rebuilt = await api('POST', url + '/rebuild', { restoreSlots: [...restore, ...(current.document.removedSlots ?? [])] })
+  const rebuilt = await api('POST', url + '/rebuild', {
+    restoreSlots: [...restore, ...(current.document.removedSlots ?? [])]
+  })
   const doc = (await api('GET', url)).json.document
-  return { ok: rebuilt.status === 200 && doc.layers.every((l) => l.overrides.length === 0), status: rebuilt.status, reset, doc }
+  return {
+    ok: rebuilt.status === 200 && doc.layers.every((l) => l.overrides.length === 0),
+    status: rebuilt.status,
+    reset,
+    doc
+  }
 }
 
 /** The two campaigns every script shares. */
@@ -126,7 +148,9 @@ export async function reviewAll(campaigns = SEEDED) {
 export async function clearApprovals(campaigns = SEEDED) {
   for (const c of campaigns) {
     const m = (await api('GET', BASE + '/api/campaigns/' + c + '/matrix')).json
-    for (const cell of m.cells) if (cell.approved || cell.approvalStale) await api('DELETE', BASE + '/api/campaigns/' + c + '/documents/' + cell.key + '/approval')
+    for (const cell of m.cells)
+      if (cell.approved || cell.approvalStale)
+        await api('DELETE', BASE + '/api/campaigns/' + c + '/documents/' + cell.key + '/approval')
   }
 }
 
@@ -146,10 +170,47 @@ export async function snapshot(campaigns = SEEDED) {
     lines.push(c + ' counts ' + JSON.stringify(view.counts))
     const matrix = (await api('GET', BASE + '/api/campaigns/' + c + '/matrix')).json
     for (const cell of matrix.cells) {
-      lines.push(c + ' cell ' + cell.key + ' exists=' + cell.exists + ' worst=' + (cell.worst ?? '') + ' approved=' + cell.approved + ' stale=' + cell.approvalStale + (cell.failure ? ' failure=' + cell.failure.reason : ''))
+      lines.push(
+        c +
+          ' cell ' +
+          cell.key +
+          ' exists=' +
+          cell.exists +
+          ' worst=' +
+          (cell.worst ?? '') +
+          ' approved=' +
+          cell.approved +
+          ' stale=' +
+          cell.approvalStale +
+          (cell.failure ? ' failure=' + cell.failure.reason : '')
+      )
       if (!cell.exists) continue
       const doc = (await api('GET', BASE + '/api/campaigns/' + c + '/documents/' + cell.key)).json.document
-      lines.push(c + ' doc ' + cell.key + ' template=' + (doc.origin?.templateId ?? '') + ' removed=' + (doc.removedSlots ?? []).join(',') + ' layers=' + doc.layers.map((l) => [l.id, l.type, l.slot ?? '', l.text ?? '', Math.round(l.x), Math.round(l.y), Math.round(l.width), Math.round(l.height), l.overrides.join('+')].join(':')).join(' '))
+      lines.push(
+        c +
+          ' doc ' +
+          cell.key +
+          ' template=' +
+          (doc.origin?.templateId ?? '') +
+          ' removed=' +
+          (doc.removedSlots ?? []).join(',') +
+          ' layers=' +
+          doc.layers
+            .map((l) =>
+              [
+                l.id,
+                l.type,
+                l.slot ?? '',
+                l.text ?? '',
+                Math.round(l.x),
+                Math.round(l.y),
+                Math.round(l.width),
+                Math.round(l.height),
+                l.overrides.join('+')
+              ].join(':')
+            )
+            .join(' ')
+      )
     }
   }
   for (const b of brands) {
@@ -201,12 +262,19 @@ export async function breakLayout(key, campaign = CAMPAIGN) {
     await A('POST', camp + '/review', {})
     restored = true
   }
-  return { ok: put.status === 200 && built.status === 200 && built.json.failed.length === 1, failure: built.json.failed[0], restoreCopy, restore }
+  return {
+    ok: put.status === 200 && built.status === 200 && built.json.failed.length === 1,
+    failure: built.json.failed[0],
+    restoreCopy,
+    restore
+  }
 }
 
 /** The sentence the studio gives when the brand kit of a campaign is gone (a race the app cannot make). */
 export const kitGone = (brandId) =>
-  'The brand kit "' + brandId + '" of this campaign no longer exists, so this cannot be done. Make a new campaign with another brand kit, or create a kit with that id again.'
+  'The brand kit "' +
+  brandId +
+  '" of this campaign no longer exists, so this cannot be done. Make a new campaign with another brand kit, or create a kit with that id again.'
 
 /**
  * Makes the studio's answer to one kind of request a refusal, as the studio would send it (an error envelope), for the
@@ -214,7 +282,10 @@ export const kitGone = (brandId) =>
  * the app (a brand kit that is gone) or would cost a side effect (a busy studio). Nothing reaches the studio meanwhile.
  */
 export async function refuse(page, method, pattern, status, code, message) {
-  const handler = (route) => (route.request().method() === method ? route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ error: { code, message } }) }) : route.fallback())
+  const handler = (route) =>
+    route.request().method() === method
+      ? route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ error: { code, message } }) })
+      : route.fallback()
   await page.route(pattern, handler)
   return () => page.unroute(pattern, handler)
 }
@@ -227,7 +298,8 @@ export async function stubProviders(page) {
   const handler = async (route) => {
     const res = await route.fetch()
     const list = await res.json()
-    for (const p of list) if (p.id === 'gemini') Object.assign(p, { available: true, note: 'Ready', layoutModel: 'gemini-3.8-flash' })
+    for (const p of list)
+      if (p.id === 'gemini') Object.assign(p, { available: true, note: 'Ready', layoutModel: 'gemini-3.8-flash' })
     await route.fulfill({ response: res, json: list })
   }
   await page.route('**/api/providers', handler)
@@ -264,25 +336,50 @@ export async function openBrowser({ allow = [] } = {}) {
   const layerRequests = []
   page.on('pageerror', (e) => pageErrors.push('pageerror: ' + e.message))
   page.on('console', (m) => {
-    if (m.type() === 'error' && !/the server responded with a status of (404|409|422|429)/.test(m.text()) && !allow.some((s) => m.text().includes('status of ' + s))) pageErrors.push('console: ' + m.text())
+    if (
+      m.type() === 'error' &&
+      !/the server responded with a status of (404|409|422|429)/.test(m.text()) &&
+      !allow.some((s) => m.text().includes('status of ' + s))
+    )
+      pageErrors.push('console: ' + m.text())
   })
   page.on('requestfailed', (r) => {
     // A request cancelled on purpose is not an error (see cancelledOnPurpose); anything else that failed is reported.
     const path = new URL(r.url()).pathname
-    if (!cancelledOnPurpose(r.method(), path, r.failure()?.errorText)) pageErrors.push('requestfailed: ' + r.method() + ' ' + r.url().replace(BASE, '') + ' ' + (r.failure()?.errorText ?? ''))
+    if (!cancelledOnPurpose(r.method(), path, r.failure()?.errorText))
+      pageErrors.push(
+        'requestfailed: ' + r.method() + ' ' + r.url().replace(BASE, '') + ' ' + (r.failure()?.errorText ?? '')
+      )
   })
   page.on('response', (r) => {
-    if (r.status() >= 400 && ![404, 409, 422, 429, ...allow].includes(r.status())) pageErrors.push('http ' + r.status() + ': ' + r.request().method() + ' ' + r.url().replace(BASE, '') + ' ' + (r.request().postData() ?? '').slice(0, 400))
+    if (r.status() >= 400 && ![404, 409, 422, 429, ...allow].includes(r.status()))
+      pageErrors.push(
+        'http ' +
+          r.status() +
+          ': ' +
+          r.request().method() +
+          ' ' +
+          r.url().replace(BASE, '') +
+          ' ' +
+          (r.request().postData() ?? '').slice(0, 400)
+      )
   })
   page.on('request', (r) => {
     if (r.method() === 'POST' && r.url().endsWith('/render/layer')) {
       const b = JSON.parse(r.postData() ?? '{}')
-      layerRequests.push({ id: b.layer?.id, scale: b.scale, width: b.layer?.width, text: b.layer?.text, at: Date.now() })
+      layerRequests.push({
+        id: b.layer?.id,
+        scale: b.scale,
+        width: b.layer?.width,
+        text: b.layer?.text,
+        at: Date.now()
+      })
     }
   })
   let seen = 0
   const mark = (name) => {
-    if (pageErrors.length > seen) console.log('     (errors during "' + name + '": ' + pageErrors.slice(seen).join(' | ').slice(0, 300) + ')')
+    if (pageErrors.length > seen)
+      console.log('     (errors during "' + name + '": ' + pageErrors.slice(seen).join(' | ').slice(0, 300) + ')')
     seen = pageErrors.length
   }
   const shot = (name) => page.screenshot({ path: SHOTS + '/l7-' + name + '.png' })
@@ -301,13 +398,16 @@ export async function drag(page, from, to, steps = 12, mods = []) {
   for (const m of mods) await page.keyboard.down(m)
   await page.mouse.move(from.x, from.y)
   await page.mouse.down()
-  for (let i = 1; i <= steps; i++) await page.mouse.move(from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps)
+  for (let i = 1; i <= steps; i++)
+    await page.mouse.move(from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps)
   await page.mouse.up()
   for (const m of mods) await page.keyboard.up(m)
 }
 export const num = async (page, label) => Number(await page.getByLabel(label, { exact: true }).inputValue())
 export async function waitSaved(page, timeout = 8000) {
-  await page.waitForFunction(() => /^\s*Saved\s*$/.test(document.querySelector('.ed-save')?.textContent ?? ''), null, { timeout })
+  await page.waitForFunction(() => /^\s*Saved\s*$/.test(document.querySelector('.ed-save')?.textContent ?? ''), null, {
+    timeout
+  })
 }
 export const centre = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 })
 export const mid = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 })
@@ -324,8 +424,10 @@ export const productButton = (page) => page.getByRole('button', { name: /^Produc
 export const languageButton = (page) => page.getByRole('button', { name: /^Language: / })
 /** The size, product or language the button names, as the person reads it: the name without its "Size: " prefix and pixels. */
 export const sizeNow = async (page) => ((await page.locator('.ed-size-name').textContent()) ?? '').trim()
-export const productNow = async (page) => (((await productButton(page).getAttribute('aria-label')) ?? '').replace(/^Product: /, ''))
-export const languageNow = async (page) => (((await languageButton(page).getAttribute('aria-label')) ?? '').replace(/^Language: /, ''))
+export const productNow = async (page) =>
+  ((await productButton(page).getAttribute('aria-label')) ?? '').replace(/^Product: /, '')
+export const languageNow = async (page) =>
+  ((await languageButton(page).getAttribute('aria-label')) ?? '').replace(/^Language: /, '')
 /** Opens the menu of a top bar button and returns the menu's items as { name, checked }; the menu is left open. */
 export async function openMenu(page, trigger) {
   await trigger.click()
@@ -334,14 +436,21 @@ export async function openMenu(page, trigger) {
   const items = menu.first().getByRole('menuitemradio')
   const n = await items.count()
   const rows = []
-  for (let i = 0; i < n; i++) rows.push({ name: (await items.nth(i).getAttribute('aria-label')) ?? ((await items.nth(i).textContent()) ?? '').trim(), checked: (await items.nth(i).getAttribute('aria-checked')) === 'true' })
+  for (let i = 0; i < n; i++)
+    rows.push({
+      name: (await items.nth(i).getAttribute('aria-label')) ?? ((await items.nth(i).textContent()) ?? '').trim(),
+      checked: (await items.nth(i).getAttribute('aria-checked')) === 'true'
+    })
   return rows
 }
 /** Opens the menu of a top bar button and chooses the item with this name (a string matches the whole name, a RegExp a part of it). */
 export async function chooseMenuItem(page, trigger, name) {
   await trigger.click()
   await page.getByRole('menu').first().waitFor({ state: 'visible', timeout: 5000 })
-  await page.getByRole('menuitemradio', { name, exact: typeof name === 'string' }).first().click()
+  await page
+    .getByRole('menuitemradio', { name, exact: typeof name === 'string' })
+    .first()
+    .click()
 }
 
 export async function finish(pageErrors) {

@@ -17,9 +17,21 @@ import {
   type BoxLike,
   type HandleId,
   type Rect,
-  type Vec,
+  type Vec
 } from './geometry'
-import { boxOf, coversArtboard, effectiveStates, layerBounds, layerById, moveFrom, patchLayers, pickTarget, recomputeGroupBoxes, snapshotMovable, topLevelSelection } from '../layers/ops/basics'
+import {
+  boxOf,
+  coversArtboard,
+  effectiveStates,
+  layerBounds,
+  layerById,
+  moveFrom,
+  patchLayers,
+  pickTarget,
+  recomputeGroupBoxes,
+  snapshotMovable,
+  topLevelSelection
+} from '../layers/ops/basics'
 import { cropFor } from './crop/crop'
 import type { EditorSession } from '../session/session'
 import { collectTargets, snapRect, SNAP_SCREEN_PX, type Anchor, type SnapLine, type SnapTarget } from './snapping'
@@ -106,7 +118,15 @@ type Drag =
       /** A layer that covers the artboard: dragging it makes a marquee, not a move. */
       backdrop: boolean
     }
-  | { kind: 'resize'; id: string; handle: HandleId; start: BoxLike; targets: SnapTarget[]; began: boolean; aspect: boolean }
+  | {
+      kind: 'resize'
+      id: string
+      handle: HandleId
+      start: BoxLike
+      targets: SnapTarget[]
+      began: boolean
+      aspect: boolean
+    }
   | { kind: 'rotate'; id: string; start: BoxLike; began: boolean }
   | { kind: 'marquee'; from: Vec; base: string[]; additive: boolean }
   | { kind: 'place'; tool: Tool; from: Vec; moved: boolean }
@@ -151,7 +171,11 @@ export class GestureEngine {
       if (exclude.has(l.id) || l.type === 'group' || !eff.get(l.id)?.visible) continue
       layers.push(layerBounds(l))
     }
-    return collectTargets({ artboard: doc.artboard, safeArea: this.env.safeAreaOn() ? doc.artboard.safeArea : undefined, layers })
+    return collectTargets({
+      artboard: doc.artboard,
+      safeArea: this.env.safeAreaOn() ? doc.artboard.safeArea : undefined,
+      layers
+    })
   }
 
   private threshold(): number {
@@ -165,7 +189,8 @@ export class GestureEngine {
     const pos = { x: e.x, y: e.y }
     // Crop mode takes every press on the canvas (a drag moves the picture); its own bar and the pan keys are the exceptions.
     const crop = cropFor(session)
-    if (crop.active && e.button === 0 && !(this.env.spaceHeld() || this.env.tool() === 'hand')) return crop.pointerDown(e)
+    if (crop.active && e.button === 0 && !(this.env.spaceHeld() || this.env.tool() === 'hand'))
+      return crop.pointerDown(e)
     if (e.button === 1 || (e.button === 0 && (this.env.spaceHeld() || this.env.tool() === 'hand'))) {
       this.drag = { kind: 'pan', from: pos, vp: this.env.getViewport() }
       return true
@@ -192,7 +217,7 @@ export class GestureEngine {
             start: boxOf(layer),
             targets: this.snapTargets(new Set([layer.id])),
             began: false,
-            aspect: keepsAspect(layer),
+            aspect: keepsAspect(layer)
           }
         }
         return true
@@ -225,7 +250,7 @@ export class GestureEngine {
           moved: false,
           clicked: pick,
           wasSelected,
-          backdrop: !wasSelected && coversArtboard(doc, picked) && picked.type !== 'group',
+          backdrop: !wasSelected && coversArtboard(doc, picked) && picked.type !== 'group'
         }
         // The bounds of the whole selection are what snaps.
         const u = this.selectionBox(ids)
@@ -343,7 +368,11 @@ export class GestureEngine {
       if (!rectsIntersect(area, bounds)) continue
       // A background is selected only by a marquee that takes in the whole of it.
       if (coversArtboard(doc, l) && l.type !== 'group') {
-        const whole = area.x <= bounds.x && area.y <= bounds.y && area.x + area.width >= bounds.x + bounds.width && area.y + area.height >= bounds.y + bounds.height
+        const whole =
+          area.x <= bounds.x &&
+          area.y <= bounds.y &&
+          area.x + area.width >= bounds.x + bounds.width &&
+          area.y + area.height >= bounds.y + bounds.height
         if (!whole) continue
       }
       hits.push(l.id)
@@ -379,12 +408,19 @@ export class GestureEngine {
       }
     }
     const { x, y, width, height } = box
-    this.env.session.previewChange((cur) => recomputeGroupBoxes(patchLayers(cur, [d.id], () => ({ x, y, width, height }))), 'drag')
+    this.env.session.previewChange(
+      (cur) => recomputeGroupBoxes(patchLayers(cur, [d.id], () => ({ x, y, width, height }))),
+      'drag'
+    )
     const vp = this.env.getViewport()
     this.env.setOverlay({
       guides,
       hover: null,
-      readout: { text: Math.round(width) + ' \u00d7 ' + Math.round(height), x: vp.panX + (x + width / 2) * vp.zoom, y: vp.panY + (y + height) * vp.zoom + 22 },
+      readout: {
+        text: Math.round(width) + ' \u00d7 ' + Math.round(height),
+        x: vp.panX + (x + width / 2) * vp.zoom,
+        y: vp.panY + (y + height) * vp.zoom + 22
+      }
     })
   }
 
@@ -400,7 +436,11 @@ export class GestureEngine {
     this.env.setOverlay({
       hover: null,
       guides: [],
-      readout: { text: Math.round(rotation * 10) / 10 + '\u00b0', x: vp.panX + c.x * vp.zoom, y: vp.panY + (d.start.y + d.start.height) * vp.zoom + 22 },
+      readout: {
+        text: Math.round(rotation * 10) / 10 + '\u00b0',
+        x: vp.panX + c.x * vp.zoom,
+        y: vp.panY + (d.start.y + d.start.height) * vp.zoom + 22
+      }
     })
   }
 
@@ -455,7 +495,16 @@ export class GestureEngine {
       const one = sel.length === 1 ? layerById(doc, sel[0] as string) : undefined
       const at = this.toDoc({ x: e.x, y: e.y })
       const b = one ? layerBounds(one) : undefined
-      if (one && b && (one.type === 'text' || one.type === 'cta' || one.type === 'badge') && at.x >= b.x && at.x <= b.x + b.width && at.y >= b.y && at.y <= b.y + b.height) id = one.id
+      if (
+        one &&
+        b &&
+        (one.type === 'text' || one.type === 'cta' || one.type === 'badge') &&
+        at.x >= b.x &&
+        at.x <= b.x + b.width &&
+        at.y >= b.y &&
+        at.y <= b.y + b.height
+      )
+        id = one.id
     }
     const raw = id ? layerById(doc, id) : undefined
     if (!raw) return

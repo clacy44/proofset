@@ -32,7 +32,8 @@ export const savedOk = (result: SaveResult): boolean => result !== false && resu
 export const saveCancelled = (result: SaveResult): boolean => result === 'cancelled'
 
 /** What the guard does with a save's report: let the move go, stay as it is (the person said no to a question), or say it did not work. */
-export const saveOutcome = (r: SaveResult): 'proceed' | 'stay' | 'notSaved' => (savedOk(r) ? 'proceed' : saveCancelled(r) ? 'stay' : 'notSaved')
+export const saveOutcome = (r: SaveResult): 'proceed' | 'stay' | 'notSaved' =>
+  savedOk(r) ? 'proceed' : saveCancelled(r) ? 'stay' : 'notSaved'
 
 export const NOT_SAVED = 'Not saved. Fix what needs fixing, then try again.'
 export const NOT_SAVED_ERROR = 'Not saved. Try again.'

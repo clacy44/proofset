@@ -11,11 +11,22 @@ export const KIND_LABELS: Record<AssetKind, string> = {
   icon: 'Icon',
   decor: 'Decoration',
   reference: 'Reference photo',
-  export: 'Exported creative',
+  export: 'Exported creative'
 }
 
 /** The order the filter row lists kinds in. */
-export const KIND_ORDER: readonly AssetKind[] = ['packshot', 'cutout', 'hero', 'lifestyle', 'background', 'logo', 'icon', 'decor', 'reference', 'export']
+export const KIND_ORDER: readonly AssetKind[] = [
+  'packshot',
+  'cutout',
+  'hero',
+  'lifestyle',
+  'background',
+  'logo',
+  'icon',
+  'decor',
+  'reference',
+  'export'
+]
 
 /** What a person can choose as a product's hero or reference photo. */
 export const PRODUCT_IMAGE_KINDS: readonly AssetKind[] = ['packshot', 'cutout', 'hero', 'lifestyle', 'reference']
@@ -29,7 +40,7 @@ export const ORIGIN_LABELS: Record<AssetOrigin, string> = {
   edited: 'Edited',
   derived: 'Copied from another asset',
   seeded: 'Demo content',
-  exported: 'Exported',
+  exported: 'Exported'
 }
 
 /**
@@ -64,7 +75,7 @@ export function sourceLine(asset: Asset): string {
     edited: 'Edited',
     derived: 'Copy',
     seeded: 'Demo picture',
-    exported: 'Exported',
+    exported: 'Exported'
   }
   const parts = [base[origin]]
   if (isStandIn(asset)) parts.push('Stand-in')

@@ -30,12 +30,20 @@ export function AppShell({ topBar, guide, children, className }: AppShellProps) 
         ...guide,
         lead: campaignLead({ campaign, switcherLabel, campaigns, onSelectCampaign, onAllCampaigns, onNavigate }),
         steps,
-        onStep,
+        onStep
       }
     : guide
   return (
     <div className={cx('app', strip && 'app-guided', className)}>
-      <TopBar wordmark={PRODUCT_NAME} homeHref={CAMPAIGNS_PATH} onHome={() => navigate(CAMPAIGNS_PATH)} section={sectionOfPath(pathname)} onNavigate={onNavigate} {...bar} trailing={<SettingsButton />} />
+      <TopBar
+        wordmark={PRODUCT_NAME}
+        homeHref={CAMPAIGNS_PATH}
+        onHome={() => navigate(CAMPAIGNS_PATH)}
+        section={sectionOfPath(pathname)}
+        onNavigate={onNavigate}
+        {...bar}
+        trailing={<SettingsButton />}
+      />
       {strip ? <GuideBand {...strip} /> : null}
       <main className="main">{children}</main>
       <StorageLine />

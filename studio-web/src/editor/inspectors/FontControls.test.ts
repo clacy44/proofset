@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { BrandView, FontFamilyInfo } from '../../api/types'
 import { familyOptions, resolveFamily, shownWeight, weightLabel, weightName } from './FontControls'
 
-const brand = { display: { family: 'Outfit', weight: 800, italic: false }, text: { family: 'Outfit', weight: 500, italic: false } } as BrandView
+const brand = {
+  display: { family: 'Outfit', weight: 800, italic: false },
+  text: { family: 'Outfit', weight: 500, italic: false }
+} as BrandView
 const fonts: FontFamilyInfo[] = [
   { family: 'Inter', weights: [400, 500, 600], source: 'bundled' },
-  { family: 'Outfit', weights: [500, 700, 800], source: 'bundled' },
+  { family: 'Outfit', weights: [500, 700, 800], source: 'bundled' }
 ]
 
 describe('weight names', () => {

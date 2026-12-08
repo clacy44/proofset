@@ -4,12 +4,35 @@ import { languageName } from '../../shared/languages'
 import { cx, Icon, MenuButton, Field, SegmentedControl, Switch, TextArea } from '../../ui'
 import type { Writer } from '../../design/designModel'
 import { writerLine } from '../../design/layoutModel'
-import { avoidWordsLine, COPY_LIMITS, EMPTY_COPY, findProhibited, formLocales, headlineOf, isBaseLanguage, isEnglish, withHeadline, wordsForLocale, type BriefDraft, type CopyDraft } from './brief'
+import {
+  avoidWordsLine,
+  COPY_LIMITS,
+  EMPTY_COPY,
+  findProhibited,
+  formLocales,
+  headlineOf,
+  isBaseLanguage,
+  isEnglish,
+  withHeadline,
+  wordsForLocale,
+  type BriefDraft,
+  type CopyDraft
+} from './brief'
 import { FIELD_IDS } from './briefFocus'
 import { copyLanguageLabel } from './briefSummary'
 import { translationKey } from './problems'
 import { TranslateStrip, type TranslateNote } from './TranslateStrip'
-import { applyWritten, confirmed, edited, isMarked, isWrittenField, TRANSLATE_WORDS, usageLine, wroteSentence, type WrittenField } from './translation'
+import {
+  applyWritten,
+  confirmed,
+  edited,
+  isMarked,
+  isWrittenField,
+  TRANSLATE_WORDS,
+  usageLine,
+  wroteSentence,
+  type WrittenField
+} from './translation'
 
 export interface CopyFieldsProps {
   draft: BriefDraft
@@ -48,9 +71,23 @@ interface LanguageSwitchProps {
 /** The language being written: the segments of a short list, the menu of a long one. Each is named, and a language with no headline says "not made". */
 function LanguageSwitch({ locales, locale, draft, onLocale }: LanguageSwitchProps) {
   const labelOf = (l: string) => copyLanguageLabel(l, headlineOf(draft, l))
-  if (locales.length <= SEGMENTS_MAX) return <SegmentedControl label="Language" size="sm" value={locale} options={locales.map((l) => ({ value: l, label: labelOf(l) }))} onChange={onLocale} />
+  if (locales.length <= SEGMENTS_MAX)
+    return (
+      <SegmentedControl
+        label="Language"
+        size="sm"
+        value={locale}
+        options={locales.map((l) => ({ value: l, label: labelOf(l) }))}
+        onChange={onLocale}
+      />
+    )
   return (
-    <MenuButton trigger="button" label={'Language: ' + languageName(locale)} className="bf-langmenu" items={locales.map((l) => ({ label: labelOf(l), checked: l === locale, onSelect: () => onLocale(l) }))}>
+    <MenuButton
+      trigger="button"
+      label={'Language: ' + languageName(locale)}
+      className="bf-langmenu"
+      items={locales.map((l) => ({ label: labelOf(l), checked: l === locale, onSelect: () => onLocale(l) }))}
+    >
       {labelOf(locale)}
     </MenuButton>
   )
@@ -73,7 +110,16 @@ interface Written {
 }
 
 /** The words of the campaign, one language at a time: headline, supporting line, button text, legal line and badge. */
-export function CopyFields({ draft, brand, problems, onChange, locale: wanted, onLocale, onTouch, writer }: CopyFieldsProps) {
+export function CopyFields({
+  draft,
+  brand,
+  problems,
+  onChange,
+  locale: wanted,
+  onLocale,
+  onTouch,
+  writer
+}: CopyFieldsProps) {
   const locales = formLocales(draft)
   const locale = locales.includes(wanted) ? wanted : locales[0]!
   const copy: CopyDraft = draft.copy[locale] ?? EMPTY_COPY
@@ -86,7 +132,11 @@ export function CopyFields({ draft, brand, problems, onChange, locale: wanted, o
 
   /** A person typed in `field`: the words are theirs now, so the mark and the reason it was left empty both go, and no other field changes. */
   const typed = (next: BriefDraft, field: WrittenField): BriefDraft => {
-    if (mine?.problems[field] !== undefined) setWritten((w) => ({ ...w, [locale]: { ...w[locale]!, problems: { ...w[locale]!.problems, [field]: undefined } } }))
+    if (mine?.problems[field] !== undefined)
+      setWritten((w) => ({
+        ...w,
+        [locale]: { ...w[locale]!, problems: { ...w[locale]!.problems, [field]: undefined } }
+      }))
     return edited(next, locale, field)
   }
   const patch = (p: Partial<CopyDraft>) => {
@@ -99,7 +149,11 @@ export function CopyFields({ draft, brand, problems, onChange, locale: wanted, o
   const onWritten = (answer: TranslateResponse, sent: Record<WrittenField, string>) => {
     const applied = applyWritten(current.current, locale, answer, sent)
     onChange(applied.draft)
-    const note: TranslateNote = { sentence: wroteSentence(answer, applied.lines), usage: usageLine(answer.usage), model: writerLine(answer.provider, answer.model) }
+    const note: TranslateNote = {
+      sentence: wroteSentence(answer, applied.lines),
+      usage: usageLine(answer.usage),
+      model: writerLine(answer.provider, answer.model)
+    }
     setWritten((w) => ({ ...w, [locale]: { note, problems: applied.problems } }))
   }
   /** The mark, the reason it was left empty, and the warning about words to avoid, as the one line under a field. */
@@ -114,8 +168,14 @@ export function CopyFields({ draft, brand, problems, onChange, locale: wanted, o
       warning
     )
   }
-  const emptied = (field: WrittenField): string | undefined => (mine?.problems[field] ? (mine.problems[field] === TRANSLATE_WORDS.kept ? TRANSLATE_WORDS.kept : 'Left empty. ' + mine.problems[field]) : undefined)
-  const writtenClass = (field: WrittenField, text: string) => cx(warn(text), isMarked(draft, locale, field) && 'field-written')
+  const emptied = (field: WrittenField): string | undefined =>
+    mine?.problems[field]
+      ? mine.problems[field] === TRANSLATE_WORDS.kept
+        ? TRANSLATE_WORDS.kept
+        : 'Left empty. ' + mine.problems[field]
+      : undefined
+  const writtenClass = (field: WrittenField, text: string) =>
+    cx(warn(text), isMarked(draft, locale, field) && 'field-written')
   const headlineKey = isBaseLanguage(locale) ? 'message' : translationKey(locale)
   const headlineError = problems[headlineKey]?.[0]
   const hitsOf = (text: string) => findProhibited(text, words)
@@ -137,9 +197,19 @@ export function CopyFields({ draft, brand, problems, onChange, locale: wanted, o
 
   return (
     <div className="bf-copy">
-      {locales.length > 1 ? <LanguageSwitch locales={locales} locale={locale} draft={draft} onLocale={onLocale} /> : null}
+      {locales.length > 1 ? (
+        <LanguageSwitch locales={locales} locale={locale} draft={draft} onLocale={onLocale} />
+      ) : null}
       {isEnglish(locale) ? null : (
-        <TranslateStrip key={locale} draft={draft} locale={locale} writer={writer} last={mine?.note} onWritten={onWritten} onConfirm={() => onChange(confirmed(draft, locale))} />
+        <TranslateStrip
+          key={locale}
+          draft={draft}
+          locale={locale}
+          writer={writer}
+          last={mine?.note}
+          onWritten={onWritten}
+          onConfirm={() => onChange(confirmed(draft, locale))}
+        />
       )}
       <div className="bf-headline">
         <Field
@@ -165,11 +235,43 @@ export function CopyFields({ draft, brand, problems, onChange, locale: wanted, o
         ) : null}
       </div>
       <div className="bf-two">
-        <Field id={FIELD_IDS.supporting} label="Supporting line" optional maxLength={COPY_LIMITS.subheadline} value={copy.subheadline} onChange={(e) => patch({ subheadline: e.target.value })} error={emptied('subheadline')} help={helpOf('subheadline', copy.subheadline)} className={writtenClass('subheadline', copy.subheadline)} />
-        <Field id={FIELD_IDS.eyebrow} label="Eyebrow" optional maxLength={COPY_LIMITS.eyebrow} value={copy.eyebrow} onChange={(e) => patch({ eyebrow: e.target.value })} placeholder="New this season" error={emptied('eyebrow')} help={helpOf('eyebrow', copy.eyebrow)} className={writtenClass('eyebrow', copy.eyebrow)} />
+        <Field
+          id={FIELD_IDS.supporting}
+          label="Supporting line"
+          optional
+          maxLength={COPY_LIMITS.subheadline}
+          value={copy.subheadline}
+          onChange={(e) => patch({ subheadline: e.target.value })}
+          error={emptied('subheadline')}
+          help={helpOf('subheadline', copy.subheadline)}
+          className={writtenClass('subheadline', copy.subheadline)}
+        />
+        <Field
+          id={FIELD_IDS.eyebrow}
+          label="Eyebrow"
+          optional
+          maxLength={COPY_LIMITS.eyebrow}
+          value={copy.eyebrow}
+          onChange={(e) => patch({ eyebrow: e.target.value })}
+          placeholder="New this season"
+          error={emptied('eyebrow')}
+          help={helpOf('eyebrow', copy.eyebrow)}
+          className={writtenClass('eyebrow', copy.eyebrow)}
+        />
       </div>
       <div className="bf-two">
-        <Field id={FIELD_IDS.button} label="Button text" optional maxLength={COPY_LIMITS.cta} value={copy.cta} onChange={(e) => patch({ cta: e.target.value })} placeholder="Find a store" error={emptied('cta')} help={helpOf('cta', copy.cta)} className={writtenClass('cta', copy.cta)} />
+        <Field
+          id={FIELD_IDS.button}
+          label="Button text"
+          optional
+          maxLength={COPY_LIMITS.cta}
+          value={copy.cta}
+          onChange={(e) => patch({ cta: e.target.value })}
+          placeholder="Find a store"
+          error={emptied('cta')}
+          help={helpOf('cta', copy.cta)}
+          className={writtenClass('cta', copy.cta)}
+        />
         <TextArea
           id={FIELD_IDS.badge}
           label="Badge"
@@ -177,7 +279,14 @@ export function CopyFields({ draft, brand, problems, onChange, locale: wanted, o
           info={'A round sticker on the creative. One line per row, up to ' + COPY_LIMITS.badgeLines + ' lines.'}
           rows={2}
           value={badge}
-          onChange={(e) => patch({ badge: e.target.value.split('\n').slice(0, COPY_LIMITS.badgeLines).map((l) => l.slice(0, COPY_LIMITS.badgeLine)) })}
+          onChange={(e) =>
+            patch({
+              badge: e.target.value
+                .split('\n')
+                .slice(0, COPY_LIMITS.badgeLines)
+                .map((l) => l.slice(0, COPY_LIMITS.badgeLine))
+            })
+          }
           placeholder={'New\nIn stores now'}
           error={emptied('badge')}
           help={helpOf('badge', badge)}
@@ -196,7 +305,12 @@ export function CopyFields({ draft, brand, problems, onChange, locale: wanted, o
         help={helpOf('legal', copy.legal)}
         className={writtenClass('legal', copy.legal)}
       />
-      <Switch checked={copy.legalRequired} onChange={(v) => patch({ legalRequired: v })} label="Legal line required" description="A creative without it is marked To fix. A size with no room for it fails." />
+      <Switch
+        checked={copy.legalRequired}
+        onChange={(v) => patch({ legalRequired: v })}
+        label="Legal line required"
+        description="A creative without it is marked To fix. A size with no room for it fails."
+      />
     </div>
   )
 }

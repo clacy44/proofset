@@ -23,5 +23,5 @@ export const deleteBrand = (brandId: string, o?: RequestOptions) =>
 export const getPaletteSuggestion = (brandId: string, assetId: string, o: RequestOptions = {}) =>
   request<PaletteSuggestion>('GET', '/api/brands/' + seg(brandId) + '/palette-suggestion', undefined, {
     ...o,
-    query: { assetId, ...o.query },
+    query: { assetId, ...o.query }
   })

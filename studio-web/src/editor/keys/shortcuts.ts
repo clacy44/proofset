@@ -29,7 +29,7 @@ import {
   reorderSelection,
   selectAll,
   toggleSelection,
-  ungroupSelection,
+  ungroupSelection
 } from '../session/commands'
 import type { Tool } from '../canvas/gestures'
 import type { StackOp } from '../layers/ops/order'
@@ -100,7 +100,18 @@ export function resolveShortcut(k: KeyLike): ShortcutAction | null {
     if (!k.altKey && (k.key === '=' || k.key === '+' || k.code === 'NumpadAdd')) return { type: 'zoom', dir: 1 }
     if (!k.altKey && (k.key === '-' || k.key === '_' || k.code === 'NumpadSubtract')) return { type: 'zoom', dir: -1 }
     const side = bracketOf(k)
-    if (side) return { type: 'reorder', op: side === 'right' ? (k.shiftKey || k.altKey ? 'front' : 'forward') : k.shiftKey || k.altKey ? 'back' : 'backward' }
+    if (side)
+      return {
+        type: 'reorder',
+        op:
+          side === 'right'
+            ? k.shiftKey || k.altKey
+              ? 'front'
+              : 'forward'
+            : k.shiftKey || k.altKey
+              ? 'back'
+              : 'backward'
+      }
     if (k.altKey) return null
     const digit = digitOf(k)
     if (digit === '0') return { type: 'fit' }

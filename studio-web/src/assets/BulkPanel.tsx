@@ -34,7 +34,10 @@ export function BulkPanel({ assets, onPatched, onDelete, onClear }: BulkPanelPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
-  const patchAll = async (make: (a: Asset) => Parameters<typeof patchAsset>[1] | null, done: string): Promise<boolean> => {
+  const patchAll = async (
+    make: (a: Asset) => Parameters<typeof patchAsset>[1] | null,
+    done: string
+  ): Promise<boolean> => {
     setBusy(true)
     const changed: Asset[] = []
     let failure: string | undefined
@@ -89,7 +92,13 @@ export function BulkPanel({ assets, onPatched, onDelete, onClear }: BulkPanelPro
       </div>
 
       <Panel className="ad-edit">
-        <TokenField label="Tags for all" values={tags} onChange={changeTags} placeholder="Add a tag" info={saved.mark} />
+        <TokenField
+          label="Tags for all"
+          values={tags}
+          onChange={changeTags}
+          placeholder="Add a tag"
+          info={saved.mark}
+        />
         <div className="field">
           <label className="lbl" htmlFor="bulk-kind">
             <span>File all as</span>
@@ -101,7 +110,11 @@ export function BulkPanel({ assets, onPatched, onDelete, onClear }: BulkPanelPro
             disabled={busy}
             onChange={(e) => {
               const kind = e.target.value as AssetKind
-              if (kind) void patchAll((a) => (a.kind === kind ? null : { kind }), 'Filed ' + assets.length + ' assets as ' + KIND_LABELS[kind].toLowerCase() + '.')
+              if (kind)
+                void patchAll(
+                  (a) => (a.kind === kind ? null : { kind }),
+                  'Filed ' + assets.length + ' assets as ' + KIND_LABELS[kind].toLowerCase() + '.'
+                )
             }}
           >
             <option value="">Choose a type</option>

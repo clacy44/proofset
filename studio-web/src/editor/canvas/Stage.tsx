@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArtboardView } from './ArtboardView'
 import { useEditorEnv } from '../context'
-import { EMPTY_OVERLAY, GestureEngine, PLACE_TOOLS, type OverlayState, type PlaceRequest, type PointerInfo, type Tool } from './gestures'
+import {
+  EMPTY_OVERLAY,
+  GestureEngine,
+  PLACE_TOOLS,
+  type OverlayState,
+  type PlaceRequest,
+  type PointerInfo,
+  type Tool
+} from './gestures'
 import { Overlay } from './Overlay'
 import type { ViewportController } from './useViewport'
 import type { RenderScale } from '../../api/types'
@@ -38,9 +46,9 @@ export function Stage({ vpc, tool, spaceHeld, safeArea, focusContent, onPlace, s
         safeAreaOn: () => live.current.safeArea,
         setOverlay: (p) => setOverlayState((o) => ({ ...o, ...p })),
         focusContent: () => live.current.focusContent(),
-        place: (t, where) => live.current.onPlace(t, where),
+        place: (t, where) => live.current.onPlace(t, where)
       }),
-    [session],
+    [session]
   )
 
   // Follow the size of the stage.
@@ -90,7 +98,7 @@ export function Stage({ vpc, tool, spaceHeld, safeArea, focusContent, onPlace, s
       shift: e.shiftKey,
       alt: e.altKey,
       mod: e.ctrlKey || e.metaKey,
-      target: e.target as Element,
+      target: e.target as Element
     }
   }, [])
 
@@ -134,4 +142,3 @@ export function Stage({ vpc, tool, spaceHeld, safeArea, focusContent, onPlace, s
     </div>
   )
 }
-

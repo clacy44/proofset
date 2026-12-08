@@ -43,15 +43,41 @@ import {
   savedCandidateIds,
   unavailableProviders,
   providerChoices,
-  usableProviders,
+  usableProviders
 } from './generateModel'
 
-const gemini: ProviderInfo = { id: 'gemini', available: true, usesReference: true, model: 'gemini-nano-banana-2.1', isPlaceholder: false, note: '' }
-const openai: ProviderInfo = { id: 'openai', available: false, usesReference: false, model: 'gpt-image-2.5-sunburst', isPlaceholder: false, note: 'Not available: set OPENAI_API_KEY in the .env file and restart the studio.' }
-const placeholder: ProviderInfo = { id: 'placeholder', available: true, usesReference: false, isPlaceholder: true, note: 'Draws a flat stand-in picture.' }
+const gemini: ProviderInfo = {
+  id: 'gemini',
+  available: true,
+  usesReference: true,
+  model: 'gemini-nano-banana-2.1',
+  isPlaceholder: false,
+  note: ''
+}
+const openai: ProviderInfo = {
+  id: 'openai',
+  available: false,
+  usesReference: false,
+  model: 'gpt-image-2.5-sunburst',
+  isPlaceholder: false,
+  note: 'Not available: set OPENAI_API_KEY in the .env file and restart the studio.'
+}
+const placeholder: ProviderInfo = {
+  id: 'placeholder',
+  available: true,
+  usesReference: false,
+  isPlaceholder: true,
+  note: 'Draws a flat stand-in picture.'
+}
 
 let seq = 0
-const ev = (type: string, message: string, data?: JobEvent['data']): JobEvent => ({ seq: ++seq, at: '2026-12-05T06:00:00.000Z', type, message, data })
+const ev = (type: string, message: string, data?: JobEvent['data']): JobEvent => ({
+  seq: ++seq,
+  at: '2026-12-05T06:00:00.000Z',
+  type,
+  message,
+  data
+})
 
 function asset(over: Partial<Asset> & { id: string }): Asset {
   return {
@@ -65,7 +91,7 @@ function asset(over: Partial<Asset> & { id: string }): Asset {
     provenance: { origin: 'generated', derivedFrom: [], placeholder: false, createdAt: '2026-12-05T06:00:00.000Z' },
     createdAt: '2026-12-05T06:00:00.000Z',
     updatedAt: '2026-12-05T06:00:00.000Z',
-    ...over,
+    ...over
   }
 }
 
@@ -108,8 +134,10 @@ describe('providers', () => {
 })
 
 describe('what a provider cannot make', () => {
-  it('says the stand-in generator cannot make the product alone, in the studio\'s own sentence', () => {
-    expect(cannotMake(placeholder, 'product')).toBe('The placeholder draws a pattern, not a product, so it cannot make the product alone. Choose an image provider.')
+  it("says the stand-in generator cannot make the product alone, in the studio's own sentence", () => {
+    expect(cannotMake(placeholder, 'product')).toBe(
+      'The placeholder draws a pattern, not a product, so it cannot make the product alone. Choose an image provider.'
+    )
     expect(cannotMake(placeholder, 'product')).toBe(STAND_IN_CANNOT_MAKE_PRODUCT)
   })
   it('says nothing for the stand-in generator on the other purposes, nor for a real provider on any', () => {
@@ -118,7 +146,7 @@ describe('what a provider cannot make', () => {
     expect(cannotMake(gemini, 'product')).toBeUndefined()
     expect(cannotMake(undefined, 'product')).toBeUndefined()
   })
-  it('follows what the studio reports, not the provider\'s name', () => {
+  it("follows what the studio reports, not the provider's name", () => {
     expect(cannotMake({ ...gemini, isPlaceholder: true }, 'product')).toBe(STAND_IN_CANNOT_MAKE_PRODUCT)
     expect(cannotMake({ ...placeholder, isPlaceholder: false }, 'product')).toBeUndefined()
   })
@@ -141,7 +169,10 @@ describe('count', () => {
 })
 
 describe('prompt', () => {
-  const suggestion = { creativePrompt: 'A can on a table.', fullPrompt: 'A can on a table. The product is small in the frame. No text anywhere.' }
+  const suggestion = {
+    creativePrompt: 'A can on a table.',
+    fullPrompt: 'A can on a table. The product is small in the frame. No text anywhere.'
+  }
 
   it('finds the part that is always added', () => {
     expect(fixedPart(suggestion)).toBe('The product is small in the frame. No text anywhere.')
@@ -149,7 +180,15 @@ describe('prompt', () => {
     expect(fixedPart({ creativePrompt: 'one', fullPrompt: 'another thing' })).toBeUndefined()
   })
 
-  const base = { productId: 'p', shape: '1:1' as const, count: 3, provider: gemini, edited: null, suggestion, referenceAssetId: undefined }
+  const base = {
+    productId: 'p',
+    shape: '1:1' as const,
+    count: 3,
+    provider: gemini,
+    edited: null,
+    suggestion,
+    referenceAssetId: undefined
+  }
 
   it('leaves the creative prompt out while it is the suggestion', () => {
     expect(generationRequest(base)).toEqual({ productId: 'p', shape: '1:1', count: 3, provider: 'gemini' })
@@ -163,8 +202,12 @@ describe('prompt', () => {
 
   it('sends a reference photo only to a provider that takes one', () => {
     expect(generationRequest({ ...base, referenceAssetId: 'ast_ref' }).referenceAssetId).toBe('ast_ref')
-    expect(generationRequest({ ...base, provider: openai, referenceAssetId: 'ast_ref' }).referenceAssetId).toBeUndefined()
-    expect(generationRequest({ ...base, provider: placeholder, referenceAssetId: 'ast_ref' }).referenceAssetId).toBeUndefined()
+    expect(
+      generationRequest({ ...base, provider: openai, referenceAssetId: 'ast_ref' }).referenceAssetId
+    ).toBeUndefined()
+    expect(
+      generationRequest({ ...base, provider: placeholder, referenceAssetId: 'ast_ref' }).referenceAssetId
+    ).toBeUndefined()
   })
 
   it('asks the placeholder for one picture', () => {
@@ -173,41 +216,107 @@ describe('prompt', () => {
 })
 
 describe('the request for a backdrop', () => {
-  const base = { productId: 'p', shape: '16:9' as const, count: 2, provider: gemini, edited: null, suggestion: undefined, referenceAssetId: undefined }
+  const base = {
+    productId: 'p',
+    shape: '16:9' as const,
+    count: 2,
+    provider: gemini,
+    edited: null,
+    suggestion: undefined,
+    referenceAssetId: undefined
+  }
 
   it('leaves "purpose" out of a hero picture, so its body is exactly what it always was', () => {
     expect(generationRequest(base)).toEqual({ productId: 'p', shape: '16:9', count: 2, provider: 'gemini' })
-    expect(generationRequest({ ...base, purpose: 'hero' })).toEqual({ productId: 'p', shape: '16:9', count: 2, provider: 'gemini' })
-    expect(Object.keys(generationRequest({ ...base, purpose: 'hero', referenceAssetId: 'ast_ref' }))).toEqual(['productId', 'shape', 'count', 'provider', 'referenceAssetId'])
+    expect(generationRequest({ ...base, purpose: 'hero' })).toEqual({
+      productId: 'p',
+      shape: '16:9',
+      count: 2,
+      provider: 'gemini'
+    })
+    expect(Object.keys(generationRequest({ ...base, purpose: 'hero', referenceAssetId: 'ast_ref' }))).toEqual([
+      'productId',
+      'shape',
+      'count',
+      'provider',
+      'referenceAssetId'
+    ])
   })
 
   it('says "purpose" for a backdrop, and sends it no reference photo even from a provider that takes one', () => {
-    expect(generationRequest({ ...base, purpose: 'background' })).toEqual({ productId: 'p', shape: '16:9', count: 2, provider: 'gemini', purpose: 'background' })
-    expect(generationRequest({ ...base, purpose: 'background', referenceAssetId: 'ast_ref' }).referenceAssetId).toBeUndefined()
+    expect(generationRequest({ ...base, purpose: 'background' })).toEqual({
+      productId: 'p',
+      shape: '16:9',
+      count: 2,
+      provider: 'gemini',
+      purpose: 'background'
+    })
+    expect(
+      generationRequest({ ...base, purpose: 'background', referenceAssetId: 'ast_ref' }).referenceAssetId
+    ).toBeUndefined()
   })
 
   it('still sends what the person wrote for a backdrop', () => {
-    expect(generationRequest({ ...base, purpose: 'background', edited: 'Soft teal wash.' }).creativePrompt).toBe('Soft teal wash.')
+    expect(generationRequest({ ...base, purpose: 'background', edited: 'Soft teal wash.' }).creativePrompt).toBe(
+      'Soft teal wash.'
+    )
   })
 })
 
 describe('the request for the product alone', () => {
-  const base = { productId: 'p', shape: '1:1' as const, count: 2, provider: gemini, edited: null, suggestion: undefined, referenceAssetId: undefined }
+  const base = {
+    productId: 'p',
+    shape: '1:1' as const,
+    count: 2,
+    provider: gemini,
+    edited: null,
+    suggestion: undefined,
+    referenceAssetId: undefined
+  }
 
   it('says "purpose" product, and sends the reference photo to a provider that takes one', () => {
-    expect(generationRequest({ ...base, purpose: 'product' })).toEqual({ productId: 'p', shape: '1:1', count: 2, provider: 'gemini', purpose: 'product' })
-    expect(generationRequest({ ...base, purpose: 'product', referenceAssetId: 'ast_ref' })).toEqual({ productId: 'p', shape: '1:1', count: 2, provider: 'gemini', purpose: 'product', referenceAssetId: 'ast_ref' })
+    expect(generationRequest({ ...base, purpose: 'product' })).toEqual({
+      productId: 'p',
+      shape: '1:1',
+      count: 2,
+      provider: 'gemini',
+      purpose: 'product'
+    })
+    expect(generationRequest({ ...base, purpose: 'product', referenceAssetId: 'ast_ref' })).toEqual({
+      productId: 'p',
+      shape: '1:1',
+      count: 2,
+      provider: 'gemini',
+      purpose: 'product',
+      referenceAssetId: 'ast_ref'
+    })
   })
 
   it('sends no reference photo to a provider that takes none, and still sends what the person wrote', () => {
-    expect(generationRequest({ ...base, purpose: 'product', provider: openai, referenceAssetId: 'ast_ref' }).referenceAssetId).toBeUndefined()
-    expect(generationRequest({ ...base, purpose: 'product', provider: placeholder, referenceAssetId: 'ast_ref' })).toMatchObject({ purpose: 'product', count: 1 })
-    expect(generationRequest({ ...base, purpose: 'product', edited: 'A can, front on.' }).creativePrompt).toBe('A can, front on.')
+    expect(
+      generationRequest({ ...base, purpose: 'product', provider: openai, referenceAssetId: 'ast_ref' }).referenceAssetId
+    ).toBeUndefined()
+    expect(
+      generationRequest({ ...base, purpose: 'product', provider: placeholder, referenceAssetId: 'ast_ref' })
+    ).toMatchObject({ purpose: 'product', count: 1 })
+    expect(generationRequest({ ...base, purpose: 'product', edited: 'A can, front on.' }).creativePrompt).toBe(
+      'A can, front on.'
+    )
   })
 
   it('sends a backdrop no reference photo, whatever the provider takes, while the studio refuses a reference with a backdrop (third cut taken)', () => {
-    expect(generationRequest({ ...base, purpose: 'background', referenceAssetId: 'ast_ref' })).toEqual({ productId: 'p', shape: '1:1', count: 2, provider: 'gemini', purpose: 'background' })
-    expect([takesReference('hero'), takesReference('product'), takesReference('background')]).toEqual([true, true, false])
+    expect(generationRequest({ ...base, purpose: 'background', referenceAssetId: 'ast_ref' })).toEqual({
+      productId: 'p',
+      shape: '1:1',
+      count: 2,
+      provider: 'gemini',
+      purpose: 'background'
+    })
+    expect([takesReference('hero'), takesReference('product'), takesReference('background')]).toEqual([
+      true,
+      true,
+      false
+    ])
   })
 })
 
@@ -239,7 +348,7 @@ describe('the words and reach of the sheet that follows the link of a layer', ()
     expect([hereWords('background'), hereWords('product'), hereWords('hero')]).toEqual([
       'The backdrop is used in this creative only.',
       'The product is used in this creative only.',
-      'The picture is used in this creative only.',
+      'The picture is used in this creative only.'
     ])
   })
 
@@ -262,13 +371,24 @@ describe('what "Use for every format" asks the studio', () => {
   })
 
   it('says what the picture becomes and for which product, for the product and the backdrop, and never uses both forms', () => {
-    expect(everyFormatRequest('product', 'golden', 'syrup')).toEqual({ campaignId: 'golden', useAs: 'product', forProduct: 'syrup' })
-    expect(everyFormatRequest('backdrop', 'golden', 'syrup')).toEqual({ campaignId: 'golden', useAs: 'backdrop', forProduct: 'syrup' })
-    for (const role of ['product', 'backdrop'] as const) expect(everyFormatRequest(role, 'golden', 'syrup')).not.toHaveProperty('useAsHeroFor')
+    expect(everyFormatRequest('product', 'golden', 'syrup')).toEqual({
+      campaignId: 'golden',
+      useAs: 'product',
+      forProduct: 'syrup'
+    })
+    expect(everyFormatRequest('backdrop', 'golden', 'syrup')).toEqual({
+      campaignId: 'golden',
+      useAs: 'backdrop',
+      forProduct: 'syrup'
+    })
+    for (const role of ['product', 'backdrop'] as const)
+      expect(everyFormatRequest(role, 'golden', 'syrup')).not.toHaveProperty('useAsHeroFor')
   })
 
   it('takes the role from the purpose of the sheet', () => {
-    expect(['hero', 'background', 'product'].map((p) => roleOfPurpose(p as 'hero' | 'background' | 'product'))).toEqual(['hero', 'backdrop', 'product'])
+    expect(['hero', 'background', 'product'].map((p) => roleOfPurpose(p as 'hero' | 'background' | 'product'))).toEqual(
+      ['hero', 'backdrop', 'product']
+    )
   })
 })
 
@@ -356,12 +476,27 @@ describe('what a generated picture is for', () => {
 
 describe('events of a generation', () => {
   const events = [
-    ev('providerCall', 'Gemini answered in 21 s.', { provider: 'gemini', model: 'gemini-nano-banana-2.1', shape: '1:1', ms: 21000, withReference: true, placeholder: false, ok: true }),
+    ev('providerCall', 'Gemini answered in 21 s.', {
+      provider: 'gemini',
+      model: 'gemini-nano-banana-2.1',
+      shape: '1:1',
+      ms: 21000,
+      withReference: true,
+      placeholder: false,
+      ok: true
+    }),
     ev('candidateSaved', 'Picture 1 of 2 is saved.', { assetId: 'ast_a', index: 1 }),
-    ev('providerCall', 'Gemini did not answer.', { provider: 'gemini', shape: '1:1', ms: 180000, placeholder: false, ok: false, error: 'No reply after three tries.' }),
+    ev('providerCall', 'Gemini did not answer.', {
+      provider: 'gemini',
+      shape: '1:1',
+      ms: 180000,
+      placeholder: false,
+      ok: false,
+      error: 'No reply after three tries.'
+    }),
     ev('candidateSaved', 'Picture 2 of 2 is saved.', { assetId: 'ast_b', index: 2 }),
     ev('candidateSaved', 'Picture 2 of 2 is saved.', { assetId: 'ast_b', index: 2 }),
-    ev('warning', 'A call failed.'),
+    ev('warning', 'A call failed.')
   ]
 
   it('lists the saved candidates in the order announced, each once', () => {
@@ -372,7 +507,13 @@ describe('events of a generation', () => {
   it('reads each provider call with the numbers the server sent', () => {
     const calls = providerCalls(events)
     expect(calls).toHaveLength(2)
-    expect(calls[0]).toMatchObject({ provider: 'gemini', model: 'gemini-nano-banana-2.1', ms: 21000, ok: true, withReference: true })
+    expect(calls[0]).toMatchObject({
+      provider: 'gemini',
+      model: 'gemini-nano-banana-2.1',
+      ms: 21000,
+      ok: true,
+      withReference: true
+    })
     expect(calls[1]).toMatchObject({ ok: false, error: 'No reply after three tries.', model: undefined })
   })
 
@@ -394,12 +535,23 @@ describe('milliseconds', () => {
 
 describe('candidates', () => {
   it('describes a candidate from its provenance and nothing else', () => {
-    const a = asset({ id: 'a', provenance: { origin: 'generated', derivedFrom: [], placeholder: false, provider: 'gemini', model: 'm1', durationMs: 21000, createdAt: 'x' } })
+    const a = asset({
+      id: 'a',
+      provenance: {
+        origin: 'generated',
+        derivedFrom: [],
+        placeholder: false,
+        provider: 'gemini',
+        model: 'm1',
+        durationMs: 21000,
+        createdAt: 'x'
+      }
+    })
     expect(candidateLine(a)).toBe('Gemini, m1')
     expect(candidateLine(asset({ id: 'b' }))).toBe('')
   })
 
-  it('puts this job\'s candidates first, then earlier ones newest first, and hides what was decided', () => {
+  it("puts this job's candidates first, then earlier ones newest first, and hides what was decided", () => {
     const a = asset({ id: 'a', createdAt: '2026-12-05T06:03:00.000Z' })
     const b = asset({ id: 'b', createdAt: '2026-12-05T06:05:00.000Z' })
     const c = asset({ id: 'c', createdAt: '2026-12-05T06:01:00.000Z' })
@@ -418,22 +570,34 @@ describe('candidates', () => {
 })
 
 describe('jobs', () => {
-  const times = { createdAt: '2026-12-05T06:00:00.000Z', startedAt: '2026-12-05T06:00:01.000Z', finishedAt: '2026-12-05T06:00:08.000Z' }
+  const times = {
+    createdAt: '2026-12-05T06:00:00.000Z',
+    startedAt: '2026-12-05T06:00:01.000Z',
+    finishedAt: '2026-12-05T06:00:08.000Z'
+  }
 
   it('titles a job by its kind, and by its product for a generation', () => {
     expect(jobTitle({ kind: 'produce', request: {} })).toBe('Creatives created')
     expect(jobTitle({ kind: 'export', request: {} })).toBe('Export')
-    expect(jobTitle({ kind: 'generateHero', request: { productId: 'citrus' } }, () => 'Citrus Water')).toBe('Flat picture for Citrus Water')
+    expect(jobTitle({ kind: 'generateHero', request: { productId: 'citrus' } }, () => 'Citrus Water')).toBe(
+      'Flat picture for Citrus Water'
+    )
     expect(jobTitle({ kind: 'generateHero', request: {} })).toBe('Flat picture')
   })
 
   it('names a picture job in the words of the Product pictures history: the product picture, the backdrop or a flat picture', () => {
-    const named = (purpose: 'product' | 'background' | undefined) => jobTitle({ kind: 'generateHero', request: { productId: 'citrus', ...(purpose ? { purpose } : {}) } }, () => 'Citrus Water')
+    const named = (purpose: 'product' | 'background' | undefined) =>
+      jobTitle(
+        { kind: 'generateHero', request: { productId: 'citrus', ...(purpose ? { purpose } : {}) } },
+        () => 'Citrus Water'
+      )
     expect(named('product')).toBe('Product picture for Citrus Water')
     expect(named('background')).toBe('Backdrop for Citrus Water')
     expect(named(undefined)).toBe('Flat picture for Citrus Water')
     for (const purpose of ['product', 'background', undefined] as const) {
-      expect(named(purpose)).toBe(pictureJobTitle({ productId: 'citrus', ...(purpose ? { purpose } : {}) }, 'Citrus Water'))
+      expect(named(purpose)).toBe(
+        pictureJobTitle({ productId: 'citrus', ...(purpose ? { purpose } : {}) }, 'Citrus Water')
+      )
     }
     expect(JSON.stringify(Object.values(JOB_KIND_LABELS))).not.toMatch(/hero/i)
   })
@@ -444,10 +608,18 @@ describe('jobs', () => {
     expect(jobTitle({ kind: 'produce', request: {}, status: 'failed' })).toBe('Create creatives')
     expect(jobTitle({ kind: 'produce', request: {}, status: 'cancelled' })).toBe('Create creatives')
     expect(jobTitle({ kind: 'produce', request: {}, status: 'failed', result: {} })).toBe('Create creatives')
-    expect(jobTitle({ kind: 'produce', request: {}, status: 'failed', result: { built: 0, failed: 3 } })).toBe('No creatives created')
-    expect(jobTitle({ kind: 'produce', request: {}, status: 'cancelled', result: { built: 4 } })).toBe('Creatives created')
-    expect(jobTitle({ kind: 'produce', request: {}, status: 'succeeded', result: { built: 0, failed: 3 } })).toBe('No creatives created')
-    expect(jobTitle({ kind: 'produce', request: {}, status: 'succeeded', result: { built: 2 } })).toBe('Creatives created')
+    expect(jobTitle({ kind: 'produce', request: {}, status: 'failed', result: { built: 0, failed: 3 } })).toBe(
+      'No creatives created'
+    )
+    expect(jobTitle({ kind: 'produce', request: {}, status: 'cancelled', result: { built: 4 } })).toBe(
+      'Creatives created'
+    )
+    expect(jobTitle({ kind: 'produce', request: {}, status: 'succeeded', result: { built: 0, failed: 3 } })).toBe(
+      'No creatives created'
+    )
+    expect(jobTitle({ kind: 'produce', request: {}, status: 'succeeded', result: { built: 2 } })).toBe(
+      'Creatives created'
+    )
     expect(jobTitle({ kind: 'produce', request: {}, status: 'succeeded' })).toBe('Creatives created')
     expect(jobTitle({ kind: 'generateHero', request: {}, status: 'running' })).toBe('Flat picture')
   })
@@ -456,7 +628,9 @@ describe('jobs', () => {
     expect(jobTitle({ kind: 'produce', request: {}, result: { built: 0, failed: 3 } })).toBe('No creatives created')
     expect(jobTitle({ kind: 'produce', request: {}, result: { built: 0, blocked: 2 } })).toBe('No creatives created')
     expect(jobTitle({ kind: 'produce', request: {}, result: { built: 2 } })).toBe('Creatives created')
-    expect(jobTitle({ kind: 'produce', request: {}, result: { built: 2, failed: 1, blocked: 1 } })).toBe('Creatives created')
+    expect(jobTitle({ kind: 'produce', request: {}, result: { built: 2, failed: 1, blocked: 1 } })).toBe(
+      'Creatives created'
+    )
     expect(jobTitle({ kind: 'produce', request: {} })).toBe('Creatives created')
     expect(jobTitle({ kind: 'produce', request: {}, result: {} })).toBe('Creatives created')
     // the card's title once it ended reads the same job result
@@ -468,36 +642,54 @@ describe('jobs', () => {
 
   it('names a picture job of an unknown product by nothing (never "Flat picture for ")', () => {
     expect(jobTitle({ kind: 'generateHero', request: { productId: 'x' } }, () => '')).toBe('Flat picture')
-    expect(jobTitle({ kind: 'generateHero', request: { productId: 'x' } }, () => ' Citrus ')).toBe('Flat picture for Citrus')
+    expect(jobTitle({ kind: 'generateHero', request: { productId: 'x' } }, () => ' Citrus ')).toBe(
+      'Flat picture for Citrus'
+    )
   })
 
   it('never names a product by its identifier: without a name lookup the title names none', () => {
     expect(jobTitle({ kind: 'generateHero', request: { productId: 'citrus-sparkling-water' } })).toBe('Flat picture')
   })
 
-  it('says a job\'s state in one word, the same everywhere', () => {
-    expect((['queued', 'running', 'succeeded', 'failed', 'cancelled'] as const).map(jobStatusLabel)).toEqual(['Waiting', 'Working', 'Finished', 'Failed', 'Cancelled'])
+  it("says a job's state in one word, the same everywhere", () => {
+    expect((['queued', 'running', 'succeeded', 'failed', 'cancelled'] as const).map(jobStatusLabel)).toEqual([
+      'Waiting',
+      'Working',
+      'Finished',
+      'Failed',
+      'Cancelled'
+    ])
   })
 
   it('reports an outcome only from the result the server sent', () => {
-    expect(jobOutcome({ kind: 'produce', status: 'succeeded', result: { runId: 'r', built: 60, failed: 0, blocked: 0 } })).toBe('60 created')
-    expect(jobOutcome({ kind: 'produce', status: 'succeeded', result: { runId: 'r', built: 58, failed: 2, blocked: 30 } })).toBe('58 created, 2 failed, 30 to fix')
+    expect(
+      jobOutcome({ kind: 'produce', status: 'succeeded', result: { runId: 'r', built: 60, failed: 0, blocked: 0 } })
+    ).toBe('60 created')
+    expect(
+      jobOutcome({ kind: 'produce', status: 'succeeded', result: { runId: 'r', built: 58, failed: 2, blocked: 30 } })
+    ).toBe('58 created, 2 failed, 30 to fix')
     expect(jobOutcome({ kind: 'generateHero', status: 'succeeded', result: { assetIds: ['a'] } })).toBe('1 picture')
-    expect(jobOutcome({ kind: 'generateHero', status: 'succeeded', result: { assetIds: ['a', 'b'] } })).toBe('2 pictures')
+    expect(jobOutcome({ kind: 'generateHero', status: 'succeeded', result: { assetIds: ['a', 'b'] } })).toBe(
+      '2 pictures'
+    )
     expect(jobOutcome({ kind: 'produce', status: 'running', result: { built: 3 } })).toBeUndefined()
     expect(jobOutcome({ kind: 'produce', status: 'cancelled', result: undefined })).toBeUndefined()
     expect(jobOutcome({ kind: 'export', status: 'succeeded', result: { exportId: 'e' } })).toBeUndefined()
   })
 
-  it('takes the duration from the job\'s own stamps once it is over', () => {
+  it("takes the duration from the job's own stamps once it is over", () => {
     expect(jobDuration(times)).toBe('7 s')
     expect(jobDuration({ createdAt: times.createdAt, startedAt: times.startedAt })).toBeUndefined()
     expect(jobDuration({ ...times, finishedAt: 'later' })).toBeUndefined()
   })
 
   it('says what a cancel leaves with the provider, from the provider the job used', () => {
-    expect(cancelSentence({ status: 'cancelled', request: { provider: 'gemini' } })).toBe('Cancelled. A request already sent to the provider may still finish and be billed; its image is discarded.')
-    expect(cancelSentence({ status: 'cancelled', request: { provider: 'placeholder' } })).toContain('nothing was billed')
+    expect(cancelSentence({ status: 'cancelled', request: { provider: 'gemini' } })).toBe(
+      'Cancelled. A request already sent to the provider may still finish and be billed; its image is discarded.'
+    )
+    expect(cancelSentence({ status: 'cancelled', request: { provider: 'placeholder' } })).toContain(
+      'nothing was billed'
+    )
     expect(cancelSentence({ status: 'cancelled', request: {} })).toBeUndefined()
     expect(cancelSentence({ status: 'running', request: { provider: 'gemini' } })).toBeUndefined()
   })
@@ -505,7 +697,11 @@ describe('jobs', () => {
 
 describe('production', () => {
   it('reads the result of a production', () => {
-    expect(produceResult({ runId: 'r', built: 58, failed: 2, blocked: 1 })).toEqual({ built: 58, failed: 2, blocked: 1 })
+    expect(produceResult({ runId: 'r', built: 58, failed: 2, blocked: 1 })).toEqual({
+      built: 58,
+      failed: 2,
+      blocked: 1
+    })
     expect(produceResult({ built: 4 })).toEqual({ built: 4, failed: 0, blocked: 0 }) // a job recorded before the studio counted blocked creatives
     expect(produceResult(undefined)).toBeUndefined()
   })

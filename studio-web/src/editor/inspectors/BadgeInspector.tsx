@@ -14,7 +14,7 @@ const SHAPES: { value: BadgeShape; label: string }[] = [
   { value: 'circle', label: 'Circle' },
   { value: 'burst', label: 'Burst' },
   { value: 'ribbon', label: 'Ribbon' },
-  { value: 'pill', label: 'Pill' },
+  { value: 'pill', label: 'Pill' }
 ]
 
 const MAX_LINES = 3
@@ -31,16 +31,34 @@ export function BadgeInspector({ layer, commit }: InspectorProps<BadgeLayer>) {
           <div className="ed-lines">
             {layer.lines.map((line, i) => (
               <div className="ed-line" key={i}>
-                <TextInput label={'Badge line ' + (i + 1)} contentField={i === 0} required maxLength={24} value={line} onChange={(v) => setLine(i, v)} />
+                <TextInput
+                  label={'Badge line ' + (i + 1)}
+                  contentField={i === 0}
+                  required
+                  maxLength={24}
+                  value={line}
+                  onChange={(v) => setLine(i, v)}
+                />
                 {layer.lines.length > 1 ? (
-                  <button type="button" className="ed-icon-btn" aria-label={'Remove line ' + (i + 1)} title="Remove this line" onClick={() => set({ lines: layer.lines.filter((_, j) => j !== i) })}>
+                  <button
+                    type="button"
+                    className="ed-icon-btn"
+                    aria-label={'Remove line ' + (i + 1)}
+                    title="Remove this line"
+                    onClick={() => set({ lines: layer.lines.filter((_, j) => j !== i) })}
+                  >
                     <EditorIcon name="trash" />
                   </button>
                 ) : null}
               </div>
             ))}
             {layer.lines.length < MAX_LINES ? (
-              <Button size="sm" variant="secondary" icon="plus" onClick={() => set({ lines: [...layer.lines, 'More'] })}>
+              <Button
+                size="sm"
+                variant="secondary"
+                icon="plus"
+                onClick={() => set({ lines: [...layer.lines, 'More'] })}
+              >
                 Add a line
               </Button>
             ) : null}
@@ -51,17 +69,43 @@ export function BadgeInspector({ layer, commit }: InspectorProps<BadgeLayer>) {
       <Section title="Colours">
         <div className="ed-row-field">
           <span className="ed-row-label">Fill</span>
-          <FillField label="Fill" value={layer.fill} allowNone={false} onChange={(fill, co) => fill && set({ fill }, co && 'fill')} />
+          <FillField
+            label="Fill"
+            value={layer.fill}
+            allowNone={false}
+            onChange={(fill, co) => fill && set({ fill }, co && 'fill')}
+          />
         </div>
-        <ColorField label="Text colour" value={layer.textColor} onChange={(textColor, co) => set({ textColor }, co && 'textColor')} />
-        <StrokeField label="Border" value={layer.stroke} defaultColor={layer.textColor} onChange={(stroke, co) => set({ stroke }, co && 'stroke')} />
+        <ColorField
+          label="Text colour"
+          value={layer.textColor}
+          onChange={(textColor, co) => set({ textColor }, co && 'textColor')}
+        />
+        <StrokeField
+          label="Border"
+          value={layer.stroke}
+          defaultColor={layer.textColor}
+          onChange={(stroke, co) => set({ stroke }, co && 'stroke')}
+        />
       </Section>
       <Section title="Typography">
         <FontControls font={layer.font} onChange={(font) => set({ font })} />
         <Row label="Largest size">
-          <NumberInput label="Font size" unit="px" min={4} max={400} digits={0} value={layer.fontSize} onChange={(v, co) => set({ fontSize: v }, co && 'fontSize')} />
+          <NumberInput
+            label="Font size"
+            unit="px"
+            min={4}
+            max={400}
+            digits={0}
+            value={layer.fontSize}
+            onChange={(v, co) => set({ fontSize: v }, co && 'fontSize')}
+          />
         </Row>
-        <Toggle label="Capital letters" checked={layer.transform === 'uppercase'} onChange={(on) => set({ transform: on ? 'uppercase' : 'none' })} />
+        <Toggle
+          label="Capital letters"
+          checked={layer.transform === 'uppercase'}
+          onChange={(on) => set({ transform: on ? 'uppercase' : 'none' })}
+        />
       </Section>
     </>
   )

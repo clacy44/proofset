@@ -275,7 +275,9 @@
   background: none;
   color: var(--ink-3);
   cursor: pointer;
-  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+  transition:
+    background 0.15s var(--ease),
+    color 0.15s var(--ease);
 }
 .lg-ico:hover {
   background: var(--paper);

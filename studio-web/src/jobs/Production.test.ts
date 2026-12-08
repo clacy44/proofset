@@ -4,7 +4,9 @@ import { keptLine, refusedOnlyForStandIns, sheetProductIds } from './Production'
 describe('a refusal that is only about stand-ins the person chose', () => {
   it('is one when every refused product has a stand-in as its chosen picture', () => {
     expect(refusedOnlyForStandIns(['maple-granola'], ['maple-granola', 'cinnamon-oat-bar'])).toBe(true)
-    expect(refusedOnlyForStandIns(['maple-granola', 'cinnamon-oat-bar'], ['cinnamon-oat-bar', 'maple-granola'])).toBe(true)
+    expect(refusedOnlyForStandIns(['maple-granola', 'cinnamon-oat-bar'], ['cinnamon-oat-bar', 'maple-granola'])).toBe(
+      true
+    )
   })
   it('is not one when a product with no picture at all is among them', () => {
     expect(refusedOnlyForStandIns(['maple-granola', 'plain-oat'], ['maple-granola'])).toBe(false)
@@ -32,7 +34,7 @@ describe('what a cancelled production says it kept', () => {
   it('says nothing until the campaign was read again', () => {
     expect(keptLine(undefined)).toBeUndefined()
   })
-  it('says none were kept, from the studio\'s own count of creatives', () => {
+  it("says none were kept, from the studio's own count of creatives", () => {
     expect(keptLine(0)).toBe('None of them were kept.')
   })
   it('says how many were kept when the cancel came after they were saved', () => {

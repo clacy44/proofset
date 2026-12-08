@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { SHORTCUT_GROUPS, shortcutGroups } from './ShortcutsSheet'
 import { cropKey } from '../canvas/crop/crop'
-import { claimKey, ownsKey, resolveShortcut, sheetHasKeys, takesText, type KeyLike, type ShortcutAction } from './shortcuts'
+import {
+  claimKey,
+  ownsKey,
+  resolveShortcut,
+  sheetHasKeys,
+  takesText,
+  type KeyLike,
+  type ShortcutAction
+} from './shortcuts'
 
 /** A key press as the browser reports it: what it types, where it sits, and the modifiers held. */
-function press(key: string, code: string, mods: Partial<Pick<KeyLike, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>> = {}): KeyLike {
+function press(
+  key: string,
+  code: string,
+  mods: Partial<Pick<KeyLike, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>> = {}
+): KeyLike {
   return { key, code, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...mods }
 }
 const ctrl = { ctrlKey: true }
@@ -70,7 +82,13 @@ describe('resolveShortcut: the documented keys', () => {
 
 describe('resolveShortcut: keys that arrive in another form', () => {
   it('reads a tool letter the same with Caps Lock on or Shift held', () => {
-    for (const [letter, tool] of [['V', 'select'], ['T', 'text'], ['R', 'rect'], ['O', 'ellipse'], ['H', 'hand']] as const) {
+    for (const [letter, tool] of [
+      ['V', 'select'],
+      ['T', 'text'],
+      ['R', 'rect'],
+      ['O', 'ellipse'],
+      ['H', 'hand']
+    ] as const) {
       expect(act(press(letter, 'Key' + letter))).toEqual({ type: 'tool', tool }) // Caps Lock: upper-case, no Shift
       expect(act(press(letter, 'Key' + letter, shift))).toEqual({ type: 'tool', tool }) // Shift held
     }
@@ -126,7 +144,8 @@ describe('ownsKey: who the key belongs to', () => {
 
   it('gives a text field every key', () => {
     for (const t of [field, area, { tag: 'DIV', editable: true }, { tag: 'INPUT', type: 'number' }]) {
-      for (const key of ['v', 'Delete', 'Backspace', 'ArrowLeft', 'z', 'Escape', ' ']) expect(ownsKey(t, key)).toBe(true)
+      for (const key of ['v', 'Delete', 'Backspace', 'ArrowLeft', 'z', 'Escape', ' '])
+        expect(ownsKey(t, key)).toBe(true)
     }
     expect(takesText(slider)).toBe(false)
     expect(takesText(box)).toBe(false)
@@ -178,7 +197,12 @@ describe('the sheet of shortcuts', () => {
     'Ctrl+D': [press('d', 'KeyD', ctrl)],
     'Ctrl+A': [press('a', 'KeyA', ctrl)],
     'Delete, or Backspace': [press('Delete', 'Delete'), press('Backspace', 'Backspace')],
-    Arrows: [press('ArrowLeft', 'ArrowLeft'), press('ArrowRight', 'ArrowRight'), press('ArrowUp', 'ArrowUp'), press('ArrowDown', 'ArrowDown')],
+    Arrows: [
+      press('ArrowLeft', 'ArrowLeft'),
+      press('ArrowRight', 'ArrowRight'),
+      press('ArrowUp', 'ArrowUp'),
+      press('ArrowDown', 'ArrowDown')
+    ],
     Enter: [press('Enter', 'Enter')],
     Esc: [press('Escape', 'Escape')],
     'Ctrl+G': [press('g', 'KeyG', ctrl)],
@@ -195,7 +219,7 @@ describe('the sheet of shortcuts', () => {
     'Ctrl+0': [press('0', 'Digit0', ctrl)],
     'Ctrl+1': [press('1', 'Digit1', ctrl)],
     'Ctrl+Plus, Ctrl+Minus': [press('=', 'Equal', ctrl), press('-', 'Minus', ctrl)],
-    '?': [press('?', 'Slash', shift)],
+    '?': [press('?', 'Slash', shift)]
   }
   // The rows that are not a key press of the keyboard.
   const NOT_KEYS = ['Mouse wheel']
@@ -203,7 +227,7 @@ describe('the sheet of shortcuts', () => {
   const CROP_KEYS = ['Enter']
   const platforms = [
     { name: 'Windows and Linux', mac: false },
-    { name: 'a Mac', mac: true },
+    { name: 'a Mac', mac: true }
   ]
 
   for (const { name, mac } of platforms) {
@@ -224,12 +248,16 @@ describe('the sheet of shortcuts', () => {
       expect(keyRows.length).toBe(Object.keys(PRESSES).length - 2)
     })
 
-    it('shows to front and to back as ' + (mac ? 'Option+Command+] and Option+Command+[' : 'Ctrl+Shift+] and Ctrl+Shift+['), () => {
-      const front = rows.find((r) => r.what === 'Bring to front')
-      const back = rows.find((r) => r.what === 'Send to back')
-      expect(front?.keys).toBe(mac ? 'Option+Command+]' : 'Ctrl+Shift+]')
-      expect(back?.keys).toBe(mac ? 'Option+Command+[' : 'Ctrl+Shift+[')
-    })
+    it(
+      'shows to front and to back as ' +
+        (mac ? 'Option+Command+] and Option+Command+[' : 'Ctrl+Shift+] and Ctrl+Shift+['),
+      () => {
+        const front = rows.find((r) => r.what === 'Bring to front')
+        const back = rows.find((r) => r.what === 'Send to back')
+        expect(front?.keys).toBe(mac ? 'Option+Command+]' : 'Ctrl+Shift+]')
+        expect(back?.keys).toBe(mac ? 'Option+Command+[' : 'Ctrl+Shift+[')
+      }
+    )
 
     it('shows no shortcut a browser keeps for itself, on ' + name, () => {
       // Chrome and Safari take Command+Shift+[ and Command+Shift+] to change tabs: a page on a Mac never receives them.
@@ -240,10 +268,18 @@ describe('the sheet of shortcuts', () => {
   }
 
   it('does the same for the other combination of to front and to back, on every platform', () => {
-    for (const k of [press('}', 'BracketRight', { ...ctrl, ...shift }), press(']', 'BracketRight', { ...ctrl, altKey: true }), press('\u2018', 'BracketRight', { ...cmd, altKey: true })]) {
+    for (const k of [
+      press('}', 'BracketRight', { ...ctrl, ...shift }),
+      press(']', 'BracketRight', { ...ctrl, altKey: true }),
+      press('\u2018', 'BracketRight', { ...cmd, altKey: true })
+    ]) {
       expect(act(k)).toEqual({ type: 'reorder', op: 'front' })
     }
-    for (const k of [press('{', 'BracketLeft', { ...ctrl, ...shift }), press('[', 'BracketLeft', { ...ctrl, altKey: true }), press('\u201c', 'BracketLeft', { ...cmd, altKey: true })]) {
+    for (const k of [
+      press('{', 'BracketLeft', { ...ctrl, ...shift }),
+      press('[', 'BracketLeft', { ...ctrl, altKey: true }),
+      press('\u201c', 'BracketLeft', { ...cmd, altKey: true })
+    ]) {
       expect(act(k)).toEqual({ type: 'reorder', op: 'back' })
     }
     // Command+Shift+] is the browser's, and a Mac page that did receive it (another browser) would still reorder

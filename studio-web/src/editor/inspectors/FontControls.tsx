@@ -32,13 +32,17 @@ export function shownWeight(wanted: number, weights: readonly number[]): number 
 }
 
 /** The families to offer: the brand's own two first (named by what they are), then every other family the studio has. */
-export function familyOptions(fonts: readonly FontFamilyInfo[], brand: BrandView | undefined, current: string): SelectOption<string>[] {
+export function familyOptions(
+  fonts: readonly FontFamilyInfo[],
+  brand: BrandView | undefined,
+  current: string
+): SelectOption<string>[] {
   const head = brand?.display.family ? ' (' + brand.display.family + ')' : ''
   const body = brand?.text.family ? ' (' + brand.text.family + ')' : ''
   const list: SelectOption<string>[] = [
     { value: 'brand:display', label: 'Brand headline font' + head },
     { value: 'brand:text', label: 'Brand body font' + body },
-    ...fonts.filter((f) => f.source !== 'brand').map((f) => ({ value: f.family, label: f.family })),
+    ...fonts.filter((f) => f.source !== 'brand').map((f) => ({ value: f.family, label: f.family }))
   ]
   if (!list.some((o) => o.value === current)) list.push({ value: current, label: current })
   return list
@@ -49,7 +53,15 @@ export function familyOptions(fonts: readonly FontFamilyInfo[], brand: BrandView
  * are offered, and for a brand font that is the weights of the brand kit's family. A family with one weight says so
  * instead. A layer that names a weight its family lacks shows the nearest one and keeps its own until a choice is made.
  */
-export function FontControls({ font, onChange, label = 'Font' }: { font: FontRef; onChange: (font: FontRef) => void; label?: string }) {
+export function FontControls({
+  font,
+  onChange,
+  label = 'Font'
+}: {
+  font: FontRef
+  onChange: (font: FontRef) => void
+  label?: string
+}) {
   const { fonts, brand } = useEditorEnv()
   const families = useMemo(() => familyOptions(fonts, brand, font.family), [fonts, brand, font.family])
   const resolved = resolveFamily(font.family, brand)
@@ -65,7 +77,11 @@ export function FontControls({ font, onChange, label = 'Font' }: { font: FontRef
       return
     }
     const next = fonts.find((f) => f.family === family)
-    onChange({ ...font, family, weight: next && next.weights.length > 0 ? shownWeight(font.weight, next.weights) : font.weight })
+    onChange({
+      ...font,
+      family,
+      weight: next && next.weights.length > 0 ? shownWeight(font.weight, next.weights) : font.weight
+    })
   }
   return (
     <>
@@ -84,7 +100,12 @@ export function FontControls({ font, onChange, label = 'Font' }: { font: FontRef
               onChange={(v) => onChange({ ...font, weight: Number(v) })}
             />
           ) : (
-            <SelectInput label={label + ' weight'} value={String(shown)} options={weightOptions} onChange={(v) => onChange({ ...font, weight: Number(v) })} />
+            <SelectInput
+              label={label + ' weight'}
+              value={String(shown)}
+              options={weightOptions}
+              onChange={(v) => onChange({ ...font, weight: Number(v) })}
+            />
           )}
         </Row>
       ) : null}
