@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 private const val SEEDED_PACK_SHOT = "examples/migasol/assets/hot-cake-mix/reference.png"
-private const val SEEDED_SCENE = "examples/migasol/assets/maple-style-syrup/generated-1x1-64f16335.jpg"
+private const val SEEDED_SCENE = "examples/migasol/assets/maple-style-syrup/generated-1x1-850832e7.jpg"
 private const val PLAN_FOLDER = "src/test/resources/layout-live-batch/"
 
 /** The studio sets zoom and focus of a pack shot's window itself; the model chooses the window. */

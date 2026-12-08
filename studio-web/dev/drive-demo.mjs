@@ -191,7 +191,7 @@ try {
       .locator('input[type="file"]')
       .first()
       .setInputFiles(
-        join(here, '..', '..', 'examples', 'migasol', 'assets', 'maple-style-syrup', 'generated-1x1-64f16335.jpg')
+        join(here, '..', '..', 'examples', 'migasol', 'assets', 'maple-style-syrup', 'generated-1x1-850832e7.jpg')
       )
     await until(async () => (await page.locator('button[aria-label^="Select "]').count()) === before + 1, 30000)
     const newest = await listAssets()

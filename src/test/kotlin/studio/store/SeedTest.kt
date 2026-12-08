@@ -87,7 +87,7 @@ class SeedTest {
         val app = seededApp(dir)
         val generated = app.assets.all().filter { it.kind == AssetKind.HERO && it.provenance.origin == AssetOrigin.GENERATED }
         assertEquals(
-            setOf("maple-style-syrup/generated-1x1-64f16335.jpg", "sea-salt-dark-chocolate/generated-1x1-68f60510.jpg"),
+            setOf("maple-style-syrup/generated-1x1-850832e7.jpg", "sea-salt-dark-chocolate/generated-1x1-14fb5dc6.jpg"),
             generated.map { it.provenance.pipelineKey }.toSet()
         )
         generated.forEach {
@@ -122,8 +122,8 @@ class SeedTest {
     @Test
     fun `the example images are saved under the name the current square prompt hashes to`() {
         val expected = mapOf(
-            "larkwell" to ("sea-salt-dark-chocolate" to "sea-salt-dark-chocolate/generated-1x1-68f60510.jpg"),
-            "migasol" to ("maple-style-syrup" to "maple-style-syrup/generated-1x1-64f16335.jpg")
+            "larkwell" to ("sea-salt-dark-chocolate" to "sea-salt-dark-chocolate/generated-1x1-14fb5dc6.jpg"),
+            "migasol" to ("maple-style-syrup" to "maple-style-syrup/generated-1x1-850832e7.jpg")
         )
         for ((brandId, product) in expected) {
             val (productId, key) = product
@@ -162,7 +162,7 @@ class SeedTest {
         val citrus = app.assets.require(c.media.getValue("citrus-sparkling-water").heroAssetId!!)
         assertEquals("hero.jpg", citrus.file.name)
         val chocolate = app.assets.require(c.media.getValue("sea-salt-dark-chocolate").heroAssetId!!)
-        assertEquals("sea-salt-dark-chocolate/generated-1x1-68f60510.jpg", chocolate.provenance.pipelineKey)
+        assertEquals("sea-salt-dark-chocolate/generated-1x1-14fb5dc6.jpg", chocolate.provenance.pipelineKey)
         // The seeded brief.json is the example brief, read by the pipeline's own parser.
         val file = app.workspace.root.resolve("campaigns/summer-refresh/brief.json")
         assertEquals(loadBrief(Path.of("examples/larkwell/brief.json")), parseBrief(Files.readString(file)))
@@ -357,8 +357,8 @@ class SeedTest {
         assertEquals(reference.id, pack.heroAssetId)
         val flat = mapOf(
             "citrus-sparkling-water" to "hero.jpg",
-            "sea-salt-dark-chocolate" to "generated-1x1-68f60510.jpg",
-            "maple-style-syrup" to "generated-1x1-64f16335.jpg"
+            "sea-salt-dark-chocolate" to "generated-1x1-14fb5dc6.jpg",
+            "maple-style-syrup" to "generated-1x1-850832e7.jpg"
         )
         for (product in exampleProducts.filter { it.productId != "hot-cake-mix" }) {
             val media = app.campaigns.require(product.campaignId).media.getValue(product.productId)

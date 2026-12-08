@@ -78,7 +78,7 @@ internal val migasol: ExampleBrand by lazy {
             ExampleProduct(
                 "maple-style-syrup",
                 "Maple Style Syrup",
-                "examples/migasol/assets/maple-style-syrup/generated-1x1-64f16335.jpg"
+                "examples/migasol/assets/maple-style-syrup/generated-1x1-850832e7.jpg"
             )
         ),
         mapOf(
@@ -115,7 +115,7 @@ internal val larkwell: ExampleBrand by lazy {
             ExampleProduct(
                 "sea-salt-dark-chocolate",
                 "Sea Salt Dark Chocolate",
-                "examples/larkwell/assets/sea-salt-dark-chocolate/generated-1x1-68f60510.jpg"
+                "examples/larkwell/assets/sea-salt-dark-chocolate/generated-1x1-14fb5dc6.jpg"
             )
         ),
         mapOf(

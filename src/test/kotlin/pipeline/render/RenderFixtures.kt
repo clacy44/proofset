@@ -38,7 +38,7 @@ private fun read(path: String): BufferedImage = ImageIO.read(Path.of(path).toFil
 /** The seed pictures under examples/migasol: the logo, and two photographs by reference. */
 internal val seedImages: ImageSource by lazy {
     val logo = migasolKit.logo
-    val scene = read("examples/migasol/assets/maple-style-syrup/generated-1x1-64f16335.jpg")
+    val scene = read("examples/migasol/assets/maple-style-syrup/generated-1x1-850832e7.jpg")
     val pack = read("examples/migasol/assets/hot-cake-mix/reference.png")
     ImageSource { ref ->
         when (ref) {
