@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.model
 
-import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import java.awt.Color
 import java.nio.file.Files
 import java.nio.file.Path

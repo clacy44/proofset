@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.document
 
 import io.github.clacy44.creative.pipeline.check.Status
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.approvalOf

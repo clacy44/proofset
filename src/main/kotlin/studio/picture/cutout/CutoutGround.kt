@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.picture.cutout
 
-import io.github.clacy44.creative.pipeline.template.plan.measurePicture
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measurePicture
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max

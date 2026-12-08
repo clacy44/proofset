@@ -13,7 +13,7 @@ import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobEvent
 import io.github.clacy44.creative.studio.job.model.isActive
 import io.github.clacy44.creative.studio.pngBytes
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger

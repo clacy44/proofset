@@ -1,14 +1,14 @@
 package io.github.clacy44.creative.pipeline.render
 
-import io.github.clacy44.creative.pipeline.document.BadgeShape
-import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.HAlign
-import io.github.clacy44.creative.pipeline.document.LogoVariant
-import io.github.clacy44.creative.pipeline.document.Shadow
-import io.github.clacy44.creative.pipeline.document.ShapeKind
-import io.github.clacy44.creative.pipeline.document.TextFit
-import io.github.clacy44.creative.pipeline.document.TextTransform
+import io.github.clacy44.creative.pipeline.document.style.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.CtaIcon
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.Shadow
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.TextFit
+import io.github.clacy44.creative.pipeline.document.style.TextTransform
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
 import io.github.clacy44.creative.pipeline.render.color.brandTokens

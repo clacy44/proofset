@@ -1,10 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.plan.codec
 
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.PanelShape
-import io.github.clacy44.creative.pipeline.template.plan.PictureMask
 import io.github.clacy44.creative.pipeline.template.plan.compiler.goodPlanFiles
 import io.github.clacy44.creative.pipeline.template.plan.compiler.planText
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureMask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

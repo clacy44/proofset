@@ -1,5 +1,8 @@
 package io.github.clacy44.creative.pipeline.document
 
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.render.migasolContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.render.rgbAt

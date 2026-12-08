@@ -5,6 +5,9 @@ import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk

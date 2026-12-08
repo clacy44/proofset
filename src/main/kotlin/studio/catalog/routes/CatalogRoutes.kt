@@ -3,9 +3,9 @@ package io.github.clacy44.creative.studio.catalog.routes
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.FormatGroup
 import io.github.clacy44.creative.pipeline.format.formatProblems
-import io.github.clacy44.creative.pipeline.render.FontFamilyInfo
-import io.github.clacy44.creative.pipeline.render.bundledFontFile
-import io.github.clacy44.creative.pipeline.render.bundledFonts
+import io.github.clacy44.creative.pipeline.render.text.FontFamilyInfo
+import io.github.clacy44.creative.pipeline.render.text.bundledFontFile
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.StudioApp
@@ -16,8 +16,8 @@ import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
+import io.github.clacy44.creative.studio.catalog.model.TemplateInfo
 import io.github.clacy44.creative.studio.keys.providers
-import io.github.clacy44.creative.studio.model.TemplateInfo
 import io.github.clacy44.creative.studio.render.matches
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders

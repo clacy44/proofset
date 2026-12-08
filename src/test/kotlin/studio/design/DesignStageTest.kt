@@ -3,9 +3,9 @@ package io.github.clacy44.creative.studio.design
 import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
-import io.github.clacy44.creative.pipeline.template.plan.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
-import io.github.clacy44.creative.pipeline.template.plan.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.proof.PlanProof
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import io.github.clacy44.creative.studio.GOLDEN
@@ -42,8 +42,6 @@ import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.production.awaitJob
 import io.github.clacy44.creative.studio.production.picturesApp
 import io.github.clacy44.creative.studio.putJson
-import io.github.clacy44.creative.studio.run.SavedDesign
-import io.github.clacy44.creative.studio.run.chooseDesign
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication

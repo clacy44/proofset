@@ -1,15 +1,15 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof
 
 import io.github.clacy44.creative.pipeline.template.exampleBrands
-import io.github.clacy44.creative.pipeline.template.plan.Area
-import io.github.clacy44.creative.pipeline.template.plan.BannerBadge
-import io.github.clacy44.creative.pipeline.template.plan.BannerDevices
-import io.github.clacy44.creative.pipeline.template.plan.Panel
-import io.github.clacy44.creative.pipeline.template.plan.PanelShape
-import io.github.clacy44.creative.pipeline.template.plan.PlanBanners
-import io.github.clacy44.creative.pipeline.template.plan.Role
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
+import io.github.clacy44.creative.pipeline.template.plan.model.Area
+import io.github.clacy44.creative.pipeline.template.plan.model.BannerBadge
+import io.github.clacy44.creative.pipeline.template.plan.model.BannerDevices
+import io.github.clacy44.creative.pipeline.template.plan.model.Panel
+import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanBanners
+import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.systemPlan
 import kotlin.test.Test
 import kotlin.test.assertEquals

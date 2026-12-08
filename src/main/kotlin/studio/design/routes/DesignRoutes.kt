@@ -4,8 +4,8 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
-import io.github.clacy44.creative.studio.run.campaignDesign
-import io.github.clacy44.creative.studio.run.describeDesign
+import io.github.clacy44.creative.studio.design.campaignDesign
+import io.github.clacy44.creative.studio.design.describeDesign
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get

@@ -3,7 +3,7 @@ package io.github.clacy44.creative.studio.catalog.store
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.loadCustomFormats
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import kotlinx.serialization.builtins.ListSerializer
 
 private val formatListSerializer = ListSerializer(Format.serializer())

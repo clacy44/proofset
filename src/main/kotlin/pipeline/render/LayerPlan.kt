@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.render
 
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.Shadow
+import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.draw.shadowOf
 import java.awt.AlphaComposite

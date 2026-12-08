@@ -1,10 +1,10 @@
 package io.github.clacy44.creative.pipeline.render.logo
 
-import io.github.clacy44.creative.pipeline.document.GradientStop
-import io.github.clacy44.creative.pipeline.document.LinearFill
-import io.github.clacy44.creative.pipeline.document.LogoVariant
 import io.github.clacy44.creative.pipeline.document.Point
-import io.github.clacy44.creative.pipeline.document.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.GradientStop
+import io.github.clacy44.creative.pipeline.document.style.LinearFill
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.imageLayer
 import io.github.clacy44.creative.pipeline.render.migasolTokens

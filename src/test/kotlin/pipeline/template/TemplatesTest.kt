@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.check.turnedBounds
+import io.github.clacy44.creative.pipeline.check.document.turnedBounds
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
@@ -17,6 +17,10 @@ import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.measureLayer
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import java.nio.file.Files
 import java.nio.file.Path

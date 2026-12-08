@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio
 
 import io.github.clacy44.creative.pipeline.generate.silenceSdkLogs
-import io.github.clacy44.creative.studio.store.SeedException
+import io.github.clacy44.creative.studio.workspace.seed.SeedException
 import java.nio.file.Path
 import kotlin.system.exitProcess
 

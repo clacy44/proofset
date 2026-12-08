@@ -4,6 +4,9 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.getJson
+import io.github.clacy44.creative.studio.job.JobFailure
+import io.github.clacy44.creative.studio.job.JobRunner
+import io.github.clacy44.creative.studio.job.MAX_ACTIVE_JOBS
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobEvent
 import io.github.clacy44.creative.studio.job.model.JobKind
@@ -11,15 +14,12 @@ import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.job.model.isActive
 import io.github.clacy44.creative.studio.job.store.JobStore
 import io.github.clacy44.creative.studio.obj
-import io.github.clacy44.creative.studio.run.JobFailure
-import io.github.clacy44.creative.studio.run.JobRunner
-import io.github.clacy44.creative.studio.run.MAX_ACTIVE_JOBS
 import io.github.clacy44.creative.studio.seededApp
-import io.github.clacy44.creative.studio.store.Workspace
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post

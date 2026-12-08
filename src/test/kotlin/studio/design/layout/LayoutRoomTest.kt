@@ -4,8 +4,8 @@ import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.pipeline.storage.StoreProblem
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.proof.PlanProof
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
@@ -18,6 +18,8 @@ import io.github.clacy44.creative.studio.design.asAi
 import io.github.clacy44.creative.studio.design.conceptAnswers
 import io.github.clacy44.creative.studio.design.designApp
 import io.github.clacy44.creative.studio.design.designBlock
+import io.github.clacy44.creative.studio.design.library.LAYOUTS_LOCK
+import io.github.clacy44.creative.studio.design.library.SavedCandidate
 import io.github.clacy44.creative.studio.design.model.LayoutProofRecord
 import io.github.clacy44.creative.studio.design.model.LayoutProvenance
 import io.github.clacy44.creative.studio.design.model.LayoutSource
@@ -31,8 +33,6 @@ import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.awaitJob
-import io.github.clacy44.creative.studio.run.LAYOUTS_LOCK
-import io.github.clacy44.creative.studio.run.SavedCandidate
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication

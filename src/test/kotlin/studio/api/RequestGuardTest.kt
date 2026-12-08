@@ -5,12 +5,12 @@ import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.assertError
+import io.github.clacy44.creative.studio.job.MAX_ACTIVE_JOBS
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.isActive
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.realApp
-import io.github.clacy44.creative.studio.run.MAX_ACTIVE_JOBS
 import io.github.clacy44.creative.studio.seededApp
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication

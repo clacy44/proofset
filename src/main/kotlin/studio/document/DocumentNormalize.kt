@@ -4,12 +4,12 @@ import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.HAlign
 import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.draw.ctaHugSize
 import kotlin.math.abs

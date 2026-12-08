@@ -9,11 +9,11 @@ import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.RenderedDocument
 import io.github.clacy44.creative.pipeline.render.renderDocument
-import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.ExampleBrand
-import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 
 /** A document built from an example brand's own template and copy, with the context it renders in. */

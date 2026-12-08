@@ -10,7 +10,7 @@ import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_IMAGE_
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.design.layout.layoutModelFor
-import io.github.clacy44.creative.studio.model.ProviderInfo
+import io.github.clacy44.creative.studio.keys.model.ProviderInfo
 
 /**
  * A provider id of a request ("gemini", "openai", "placeholder") as the pipeline's own [GeneratorName]; anything else

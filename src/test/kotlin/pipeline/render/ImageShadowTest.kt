@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.pipeline.render
 
-import io.github.clacy44.creative.pipeline.document.ImageFit
-import io.github.clacy44.creative.pipeline.document.Mask
-import io.github.clacy44.creative.pipeline.document.Shadow
-import io.github.clacy44.creative.pipeline.document.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.ImageFit
+import io.github.clacy44.creative.pipeline.document.style.Mask
+import io.github.clacy44.creative.pipeline.document.style.Shadow
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import java.awt.Color
 import java.awt.image.BufferedImage
 import kotlin.math.abs

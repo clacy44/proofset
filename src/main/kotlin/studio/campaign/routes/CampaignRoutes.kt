@@ -24,6 +24,7 @@ import io.github.clacy44.creative.studio.campaign.checkCampaign
 import io.github.clacy44.creative.studio.campaign.checkLegalLine
 import io.github.clacy44.creative.studio.campaign.model.BriefFields
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.model.CampaignView
 import io.github.clacy44.creative.studio.campaign.model.CreateCampaignRequest
 import io.github.clacy44.creative.studio.campaign.model.DesignMode
 import io.github.clacy44.creative.studio.campaign.model.DuplicateCampaignRequest
@@ -31,13 +32,12 @@ import io.github.clacy44.creative.studio.campaign.model.UpdateCampaignRequest
 import io.github.clacy44.creative.studio.campaign.nameProblem
 import io.github.clacy44.creative.studio.campaign.refuseUnknownTemplate
 import io.github.clacy44.creative.studio.campaign.requireCampaignSlug
+import io.github.clacy44.creative.studio.design.library.withLayoutChoice
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.job.model.isActive
-import io.github.clacy44.creative.studio.model.CampaignView
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.production.briefText
 import io.github.clacy44.creative.studio.production.writeBriefFile
-import io.github.clacy44.creative.studio.run.withLayoutChoice
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.ContentType

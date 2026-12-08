@@ -4,7 +4,7 @@ import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.template.Built
+import io.github.clacy44.creative.pipeline.template.layout.Built
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.build

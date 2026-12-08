@@ -7,8 +7,8 @@ import io.github.clacy44.creative.studio.keys.KeyFile
 import io.github.clacy44.creative.studio.keys.KeyStore
 import io.github.clacy44.creative.studio.keys.probeProviderKey
 import io.github.clacy44.creative.studio.production.seedProduction
-import io.github.clacy44.creative.studio.store.SeedException
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.seed.SeedException
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.nio.file.Path
 import kotlinx.coroutines.runBlocking
 

@@ -13,6 +13,10 @@ import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.receiveBodyOr
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.tooLarge
+import io.github.clacy44.creative.studio.asset.image.MAX_UPLOAD_BYTES
+import io.github.clacy44.creative.studio.asset.image.displayName
+import io.github.clacy44.creative.studio.asset.image.extensionOf
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.AcceptAssetRequest
 import io.github.clacy44.creative.studio.asset.model.AcceptRole
 import io.github.clacy44.creative.studio.asset.model.Asset
@@ -21,6 +25,7 @@ import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.model.AssetPatch
 import io.github.clacy44.creative.studio.asset.model.AssetStatus
 import io.github.clacy44.creative.studio.asset.model.AssetUploadMeta
+import io.github.clacy44.creative.studio.asset.model.Dependent
 import io.github.clacy44.creative.studio.asset.model.Provenance
 import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.asset.store.AssetQuery
@@ -29,12 +34,7 @@ import io.github.clacy44.creative.studio.asset.store.DEFAULT_ASSET_PAGE
 import io.github.clacy44.creative.studio.asset.store.MAX_ASSET_PAGE
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
-import io.github.clacy44.creative.studio.model.Dependent
 import io.github.clacy44.creative.studio.render.encodePng
-import io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES
-import io.github.clacy44.creative.studio.store.displayName
-import io.github.clacy44.creative.studio.store.extensionOf
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.ContentType

@@ -1,5 +1,9 @@
 package io.github.clacy44.creative.pipeline.document
 
+import io.github.clacy44.creative.pipeline.document.style.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

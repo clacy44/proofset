@@ -1,11 +1,11 @@
 package io.github.clacy44.creative.pipeline.check
 
-import io.github.clacy44.creative.pipeline.document.AccentLine
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.ShapeKind
-import io.github.clacy44.creative.pipeline.document.TextAccent
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
 import io.github.clacy44.creative.pipeline.render.color.neededContrast
 import io.github.clacy44.creative.pipeline.render.color.resolveColor

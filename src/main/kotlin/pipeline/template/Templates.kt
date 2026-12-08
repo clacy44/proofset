@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.document.ShapeKind
-import io.github.clacy44.creative.pipeline.document.ToneMode
 import io.github.clacy44.creative.pipeline.document.checkColor
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

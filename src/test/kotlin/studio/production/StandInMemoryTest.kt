@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.studio.production
 
 import io.github.clacy44.creative.studio.assertError
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
@@ -14,7 +15,6 @@ import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.realApp
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule

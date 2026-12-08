@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.snapshotLine
 import java.nio.file.Files
 import java.nio.file.Path

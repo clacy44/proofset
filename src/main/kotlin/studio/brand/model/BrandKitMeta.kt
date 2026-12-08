@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.brand.model
 
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import kotlinx.serialization.Serializable
 
 /**

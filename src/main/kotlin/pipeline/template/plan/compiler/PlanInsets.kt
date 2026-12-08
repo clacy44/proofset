@@ -1,17 +1,15 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
 import io.github.clacy44.creative.pipeline.template.BoxSpec
-import io.github.clacy44.creative.pipeline.template.plan.Area
-import io.github.clacy44.creative.pipeline.template.plan.GRID
-import io.github.clacy44.creative.pipeline.template.plan.MAX_OPACITY
-import io.github.clacy44.creative.pipeline.template.plan.Panel
-import io.github.clacy44.creative.pipeline.template.plan.Role
-import io.github.clacy44.creative.pipeline.template.plan.ShapeLayout
-import io.github.clacy44.creative.pipeline.template.plan.UnderColor
-import io.github.clacy44.creative.pipeline.template.plan.box
-import io.github.clacy44.creative.pipeline.template.plan.isMark
-import io.github.clacy44.creative.pipeline.template.plan.number
-import io.github.clacy44.creative.pipeline.template.plan.underArea
+import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMark
+import io.github.clacy44.creative.pipeline.template.plan.model.Area
+import io.github.clacy44.creative.pipeline.template.plan.model.Panel
+import io.github.clacy44.creative.pipeline.template.plan.model.Role
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
+import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_OPACITY
+import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 
 /**
  * How far the words are kept from an edge they would otherwise touch: a fifth of a cell, which is one sixtieth of the

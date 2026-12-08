@@ -7,7 +7,7 @@ import io.github.clacy44.creative.pipeline.hero.HeroMode
 import io.github.clacy44.creative.pipeline.hero.HeroSource
 import io.github.clacy44.creative.pipeline.localize.MessageSource
 import io.github.clacy44.creative.pipeline.storage.impl.LocalStorage
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test

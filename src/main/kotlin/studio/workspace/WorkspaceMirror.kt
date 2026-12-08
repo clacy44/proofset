@@ -5,8 +5,7 @@ import io.github.clacy44.creative.pipeline.storage.ObjectStore
 import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.pipeline.storage.StoredObject
 import io.github.clacy44.creative.pipeline.storage.impl.openS3ObjectStore
-import io.github.clacy44.creative.studio.store.SeedException
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.seed.SeedException
 import java.nio.file.Path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

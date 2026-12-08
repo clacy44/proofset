@@ -7,7 +7,7 @@ import io.github.clacy44.creative.pipeline.hero.HeroMode
 import io.github.clacy44.creative.pipeline.hero.HeroSource
 import io.github.clacy44.creative.pipeline.localize.MessageSource
 import io.github.clacy44.creative.pipeline.storage.Storage
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 

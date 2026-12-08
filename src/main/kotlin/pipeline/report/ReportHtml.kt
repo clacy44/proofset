@@ -4,7 +4,7 @@ import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.LegalFlag
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.slotSentenceName
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 
 private const val STYLE = """
 body { font-family: system-ui, sans-serif; background: #f6f6f4; color: #222; margin: 2rem; }

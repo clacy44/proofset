@@ -1,17 +1,17 @@
 package io.github.clacy44.creative.studio.design.look
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.template.plan.HeadlineAccent
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.Mend
-import io.github.clacy44.creative.pipeline.template.plan.MendKind
-import io.github.clacy44.creative.pipeline.template.plan.PlanType
-import io.github.clacy44.creative.pipeline.template.plan.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodeShape
-import io.github.clacy44.creative.pipeline.template.plan.planShapes
-import io.github.clacy44.creative.pipeline.template.plan.word
+import io.github.clacy44.creative.pipeline.template.plan.mend.Mend
+import io.github.clacy44.creative.pipeline.template.plan.mend.MendKind
+import io.github.clacy44.creative.pipeline.template.plan.model.HeadlineAccent
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
+import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
+import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
+import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

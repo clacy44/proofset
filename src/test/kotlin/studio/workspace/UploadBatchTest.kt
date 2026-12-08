@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.studio.workspace
 
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
-import io.github.clacy44.creative.studio.store.Workspace
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit

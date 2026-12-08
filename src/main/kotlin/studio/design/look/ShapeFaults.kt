@@ -1,14 +1,14 @@
 package io.github.clacy44.creative.studio.design.look
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.PlanLayouts
-import io.github.clacy44.creative.pipeline.template.plan.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.checkPlan
-import io.github.clacy44.creative.pipeline.template.plan.planShapes
-import io.github.clacy44.creative.pipeline.template.plan.planTypeWord
-import io.github.clacy44.creative.pipeline.template.plan.word
+import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanLayouts
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
+import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.word
 
 /**
  * One fault the studio found in an answer, filed under the [shape] that has to mend it: null for a fault of the plan as

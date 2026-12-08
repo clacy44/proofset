@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.studio.asset.image
 
 import io.github.clacy44.creative.studio.seededApp
-import io.github.clacy44.creative.studio.store.ImageGate
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.ktor.client.request.get

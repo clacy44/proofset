@@ -10,7 +10,7 @@ import io.github.clacy44.creative.studio.document.normalize
 import io.github.clacy44.creative.studio.document.restackedDocument
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.document.store.DocumentStore
-import io.github.clacy44.creative.studio.run.JobContext
+import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.workspace.nowIso
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

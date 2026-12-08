@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.export.store
 
 import io.github.clacy44.creative.studio.export.model.ExportRecord
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.childFolders
 import java.nio.file.Files
 

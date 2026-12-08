@@ -4,6 +4,8 @@ import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import java.awt.Color
 import java.nio.file.Files

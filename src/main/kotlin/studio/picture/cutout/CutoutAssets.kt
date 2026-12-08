@@ -1,14 +1,14 @@
 package io.github.clacy44.creative.studio.picture.cutout
 
 import io.github.clacy44.creative.studio.api.invalid
+import io.github.clacy44.creative.studio.asset.image.ImageGate
+import io.github.clacy44.creative.studio.asset.image.InspectedImage
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.model.Provenance
 import io.github.clacy44.creative.studio.render.encodeJpeg
 import io.github.clacy44.creative.studio.render.encodePng
-import io.github.clacy44.creative.studio.store.ImageGate
-import io.github.clacy44.creative.studio.store.InspectedImage
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.workspace.nowIso
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO

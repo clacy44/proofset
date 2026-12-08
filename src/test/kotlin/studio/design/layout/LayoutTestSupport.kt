@@ -7,10 +7,10 @@ import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
 import io.github.clacy44.creative.pipeline.generate.gemini.GeminiSubjectLocator
 import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.FilledPlan
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.PROMPT_VERSION
-import io.github.clacy44.creative.pipeline.template.plan.WordsMeter
+import io.github.clacy44.creative.pipeline.template.plan.fill.FilledPlan
+import io.github.clacy44.creative.pipeline.template.plan.fill.WordsMeter
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
@@ -27,9 +27,8 @@ import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FAKE_KEY
-import io.github.clacy44.creative.studio.run.Corrections
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.HttpClient
 import io.ktor.client.statement.bodyAsText
 import java.nio.file.Path

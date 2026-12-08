@@ -3,11 +3,7 @@ package io.github.clacy44.creative.pipeline.template.layout
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.format.formatProblems
-import io.github.clacy44.creative.pipeline.template.Built
-import io.github.clacy44.creative.pipeline.template.Failed
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts

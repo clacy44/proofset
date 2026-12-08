@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.picture
 
 import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
@@ -19,6 +19,7 @@ import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.assertError
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
@@ -43,7 +44,6 @@ import io.github.clacy44.creative.studio.production.awaitJob
 import io.github.clacy44.creative.studio.production.field
 import io.github.clacy44.creative.studio.production.providerApp
 import io.github.clacy44.creative.studio.production.toBrief
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule

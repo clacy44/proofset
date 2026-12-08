@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.studio.design.look
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.template.plan.Mend
-import io.github.clacy44.creative.pipeline.template.plan.planShapes
-import io.github.clacy44.creative.pipeline.template.plan.word
+import io.github.clacy44.creative.pipeline.template.plan.mend.Mend
+import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
+import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import io.github.clacy44.creative.studio.document.words
 
 /** The most distinct faults a repair request tells for one shape. */

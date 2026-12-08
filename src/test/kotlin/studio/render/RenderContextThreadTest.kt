@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.render
 
+import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.realApp
-import io.github.clacy44.creative.studio.store.ImageGate
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

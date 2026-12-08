@@ -1,5 +1,8 @@
 package io.github.clacy44.creative.pipeline.check
 
+import io.github.clacy44.creative.pipeline.check.document.CheckInput
+import io.github.clacy44.creative.pipeline.check.document.documentChecks
+import io.github.clacy44.creative.pipeline.check.document.label
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer

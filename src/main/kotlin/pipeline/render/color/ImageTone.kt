@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.render.color
 
-import io.github.clacy44.creative.pipeline.document.ImageTone
-import io.github.clacy44.creative.pipeline.document.ToneMode
+import io.github.clacy44.creative.pipeline.document.style.ImageTone
+import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import java.awt.image.BufferedImage
 import java.util.WeakHashMap
 import kotlin.math.pow

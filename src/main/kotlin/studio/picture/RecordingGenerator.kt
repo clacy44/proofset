@@ -6,8 +6,8 @@ import io.github.clacy44.creative.pipeline.generate.ProviderFailure
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.generate.providerFailure
 import io.github.clacy44.creative.pipeline.model.AspectRatio
+import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.keys.redactSecrets
-import io.github.clacy44.creative.studio.run.JobContext
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.Locale

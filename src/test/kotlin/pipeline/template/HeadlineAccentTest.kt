@@ -1,10 +1,10 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.document.AccentLine
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.TextAccent
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.encodeDocument
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
@@ -14,6 +14,8 @@ import io.github.clacy44.creative.pipeline.render.color.contrastRatio
 import io.github.clacy44.creative.pipeline.render.color.neededContrast
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.renderDocument
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import java.awt.Color

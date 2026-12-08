@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.AccentLine
-import io.github.clacy44.creative.pipeline.document.Stroke
-import io.github.clacy44.creative.pipeline.document.TextAccent
 import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.Stroke
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.render.RenderedDocument
 import io.github.clacy44.creative.pipeline.render.argb
 import io.github.clacy44.creative.pipeline.render.doc

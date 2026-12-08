@@ -1,13 +1,13 @@
 package io.github.clacy44.creative.studio.asset.store
 
 import io.github.clacy44.creative.pipeline.model.InvalidInputException
+import io.github.clacy44.creative.studio.asset.model.Dependent
+import io.github.clacy44.creative.studio.asset.model.UsageRole
 import io.github.clacy44.creative.studio.brand.store.BrandStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
 import io.github.clacy44.creative.studio.document.store.DocumentStore
-import io.github.clacy44.creative.studio.model.Dependent
-import io.github.clacy44.creative.studio.model.UsageRole
 
 /**
  * What uses an asset (G.2 usage, and the guard on delete): campaign heroes, product cut-outs, backdrops and reference

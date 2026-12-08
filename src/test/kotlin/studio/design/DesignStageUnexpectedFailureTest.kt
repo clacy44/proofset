@@ -12,14 +12,14 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.examplesFolder
+import io.github.clacy44.creative.studio.job.JobFailure
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.production.FAKE_KEY
 import io.github.clacy44.creative.studio.production.awaitJob
-import io.github.clacy44.creative.studio.run.JobFailure
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.io.IOException
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicInteger

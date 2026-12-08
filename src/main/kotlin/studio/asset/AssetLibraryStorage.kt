@@ -5,6 +5,8 @@ import io.github.clacy44.creative.pipeline.hero.Hero
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 import io.github.clacy44.creative.pipeline.model.SLUG
 import io.github.clacy44.creative.pipeline.storage.Storage
+import io.github.clacy44.creative.studio.asset.image.extensionOf
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
@@ -14,12 +16,10 @@ import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
+import io.github.clacy44.creative.studio.job.JobFailure
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.render.encodePng
-import io.github.clacy44.creative.studio.run.JobFailure
 import io.github.clacy44.creative.studio.serverLog
-import io.github.clacy44.creative.studio.store.extensionOf
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.workspace.nowIso
 import java.io.IOException
 

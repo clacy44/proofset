@@ -2,7 +2,7 @@ package io.github.clacy44.creative.studio.job.store
 
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.isActive
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path

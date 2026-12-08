@@ -5,8 +5,8 @@ import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.model.Product
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
-import io.github.clacy44.creative.studio.model.MatrixCell
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
+import io.github.clacy44.creative.studio.campaign.model.MatrixCell
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

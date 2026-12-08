@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.studio.brand.routes
 
 import io.github.clacy44.creative.pipeline.check.Status
-import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.model.AdCopy
 import io.github.clacy44.creative.pipeline.model.BrandColors
 import io.github.clacy44.creative.pipeline.model.InputProblem
@@ -15,7 +15,11 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.approvalOf
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.asset.model.Asset
+import io.github.clacy44.creative.studio.brand.model.BrandInput
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
+import io.github.clacy44.creative.studio.brand.model.BrandSaveCheck
+import io.github.clacy44.creative.studio.brand.model.BrandSaveImpact
+import io.github.clacy44.creative.studio.brand.model.BrandView
 import io.github.clacy44.creative.studio.brand.model.CreateBrandRequest
 import io.github.clacy44.creative.studio.brand.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.brand.model.seal
@@ -27,10 +31,6 @@ import io.github.clacy44.creative.studio.design.layout.recordedText
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.documentReferencing
 import io.github.clacy44.creative.studio.getText
-import io.github.clacy44.creative.studio.model.BrandInput
-import io.github.clacy44.creative.studio.model.BrandSaveCheck
-import io.github.clacy44.creative.studio.model.BrandSaveImpact
-import io.github.clacy44.creative.studio.model.BrandView
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson

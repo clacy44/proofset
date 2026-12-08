@@ -5,6 +5,7 @@ import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.assertError
+import io.github.clacy44.creative.studio.brand.model.BrandView
 import io.github.clacy44.creative.studio.brand.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.brand.model.seal
 import io.github.clacy44.creative.studio.build
@@ -15,7 +16,6 @@ import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.layer
 import io.github.clacy44.creative.studio.long
-import io.github.clacy44.creative.studio.model.BrandView
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.awaitJob

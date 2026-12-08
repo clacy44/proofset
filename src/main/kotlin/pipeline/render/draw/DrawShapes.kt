@@ -1,12 +1,12 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.Fill
-import io.github.clacy44.creative.pipeline.document.LinearFill
 import io.github.clacy44.creative.pipeline.document.Point
-import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.SolidFill
-import io.github.clacy44.creative.pipeline.document.Stroke
+import io.github.clacy44.creative.pipeline.document.style.Fill
+import io.github.clacy44.creative.pipeline.document.style.LinearFill
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.LayerPlan
 import io.github.clacy44.creative.pipeline.render.RenderContext

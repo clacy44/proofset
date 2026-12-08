@@ -3,12 +3,12 @@ package io.github.clacy44.creative.pipeline.template
 import io.github.clacy44.creative.pipeline.model.AdCopy
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
-import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.pipeline.render.bundledFonts
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.brandTokens
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import java.awt.image.BufferedImage
 import java.nio.file.Path
 import java.util.Locale

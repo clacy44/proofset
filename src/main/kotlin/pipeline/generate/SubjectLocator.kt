@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.generate
 
-import io.github.clacy44.creative.pipeline.template.plan.Frac
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Frac
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull

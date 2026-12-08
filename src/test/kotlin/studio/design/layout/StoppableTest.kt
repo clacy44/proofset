@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.studio.design.layout
 
 import io.github.clacy44.creative.studio.design.designApp
-import io.github.clacy44.creative.studio.run.LayoutDesign
 import java.io.IOException
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean

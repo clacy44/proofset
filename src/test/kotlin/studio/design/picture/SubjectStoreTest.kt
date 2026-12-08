@@ -6,9 +6,9 @@ import io.github.clacy44.creative.pipeline.generate.SubjectFound
 import io.github.clacy44.creative.pipeline.generate.SubjectNotFound
 import io.github.clacy44.creative.pipeline.generate.SubjectRateLimited
 import io.github.clacy44.creative.pipeline.generate.SubjectUnusable
-import io.github.clacy44.creative.pipeline.template.plan.Frac
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Frac
 import io.github.clacy44.creative.studio.design.store.LayoutStore
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64

@@ -1,5 +1,16 @@
 package io.github.clacy44.creative.pipeline.document
 
+import io.github.clacy44.creative.pipeline.document.style.ColorRef
+import io.github.clacy44.creative.pipeline.document.style.Fill
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.ImageTone
+import io.github.clacy44.creative.pipeline.document.style.LinearFill
+import io.github.clacy44.creative.pipeline.document.style.Shadow
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.style.Stroke
+import io.github.clacy44.creative.pipeline.document.style.ToneMode
+
 private val colorPattern = Regex(
     "#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?|brand:(primary|secondary|accent|surface|ink|onPrimary|onAccent)"
 )

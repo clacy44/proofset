@@ -13,12 +13,12 @@ import io.github.clacy44.creative.studio.api.slugProblem
 import io.github.clacy44.creative.studio.brand.routes.key
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.routes.requireBrand
+import io.github.clacy44.creative.studio.design.layout.DirectionFault
+import io.github.clacy44.creative.studio.design.layout.MAX_DIRECTION_LENGTH
+import io.github.clacy44.creative.studio.design.layout.directionFault
+import io.github.clacy44.creative.studio.design.library.LAYOUT_LEGAL_REQUIRED_SENTENCE
+import io.github.clacy44.creative.studio.design.library.marksLegalRequired
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
-import io.github.clacy44.creative.studio.run.DirectionFault
-import io.github.clacy44.creative.studio.run.LAYOUT_LEGAL_REQUIRED_SENTENCE
-import io.github.clacy44.creative.studio.run.MAX_DIRECTION_LENGTH
-import io.github.clacy44.creative.studio.run.directionFault
-import io.github.clacy44.creative.studio.run.marksLegalRequired
 
 private const val MAX_NAME_LENGTH = 120
 

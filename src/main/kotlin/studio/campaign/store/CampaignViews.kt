@@ -3,18 +3,18 @@ package io.github.clacy44.creative.studio.campaign.store
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.localize.localizedMessages
 import io.github.clacy44.creative.pipeline.model.InputProblem
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.brand.store.BrandStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.CampaignStatus
+import io.github.clacy44.creative.studio.campaign.model.CampaignSummary
+import io.github.clacy44.creative.studio.campaign.model.CampaignView
+import io.github.clacy44.creative.studio.campaign.model.Counts
+import io.github.clacy44.creative.studio.campaign.model.HeroState
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.document.store.DocumentStore
-import io.github.clacy44.creative.studio.model.CampaignSummary
-import io.github.clacy44.creative.studio.model.CampaignView
-import io.github.clacy44.creative.studio.model.Counts
-import io.github.clacy44.creative.studio.model.HeroState
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.production.toBrief
@@ -22,7 +22,7 @@ import io.github.clacy44.creative.studio.review.CreativeState
 import io.github.clacy44.creative.studio.review.brandStampOf
 import io.github.clacy44.creative.studio.review.countsFor
 import io.github.clacy44.creative.studio.review.store.ReviewStore
-import io.github.clacy44.creative.studio.store.UnsafePathException
+import io.github.clacy44.creative.studio.workspace.UnsafePathException
 
 /**
  * The one rule for a creative that "failed": the template could not lay it out and it has no document to show instead.

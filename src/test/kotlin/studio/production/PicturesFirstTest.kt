@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.studio.production
 
-import io.github.clacy44.creative.pipeline.document.Crop
 import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.style.Crop
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
-import io.github.clacy44.creative.pipeline.template.plan.PictureFocus
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureFocus
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.design.conceptAnswers

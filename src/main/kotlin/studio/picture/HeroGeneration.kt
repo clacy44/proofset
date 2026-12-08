@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.picture
 
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.hero.PromptReference
@@ -21,6 +21,8 @@ import io.github.clacy44.creative.studio.api.missingBrandKit
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.requireAssetId
 import io.github.clacy44.creative.studio.api.requireSlug
+import io.github.clacy44.creative.studio.asset.image.ImageGate
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.model.AssetStatus
@@ -30,6 +32,8 @@ import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.brand.store.suggestPalette
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
+import io.github.clacy44.creative.studio.job.JobContext
+import io.github.clacy44.creative.studio.job.JobFailure
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.keys.holdsKey
@@ -42,10 +46,6 @@ import io.github.clacy44.creative.studio.picture.model.GenerateHeroRequest
 import io.github.clacy44.creative.studio.picture.model.PromptSuggestion
 import io.github.clacy44.creative.studio.production.briefProblems
 import io.github.clacy44.creative.studio.production.toBrief
-import io.github.clacy44.creative.studio.run.JobContext
-import io.github.clacy44.creative.studio.run.JobFailure
-import io.github.clacy44.creative.studio.store.ImageGate
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.workspace.nowIso
 import java.awt.Color

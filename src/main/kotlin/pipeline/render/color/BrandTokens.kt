@@ -1,14 +1,14 @@
 package io.github.clacy44.creative.pipeline.render.color
 
-import io.github.clacy44.creative.pipeline.document.ColorRef
-import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.ColorRef
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.parseHexColor
-import io.github.clacy44.creative.pipeline.render.BRAND_FAMILY
-import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.logo.LogoInk
 import io.github.clacy44.creative.pipeline.render.logo.logoInkOf
+import io.github.clacy44.creative.pipeline.render.text.BRAND_FAMILY
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import java.awt.Color
 import kotlin.math.abs
 

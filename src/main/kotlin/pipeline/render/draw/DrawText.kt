@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.AccentLine
-import io.github.clacy44.creative.pipeline.document.HAlign
 import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.VAlign
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.VAlign
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.LayerPlan
 import io.github.clacy44.creative.pipeline.render.RenderContext

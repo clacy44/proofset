@@ -10,12 +10,9 @@ import io.github.clacy44.creative.pipeline.document.legacyDropKind
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.renderDocument
-import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.ExampleBrand
 import io.github.clacy44.creative.pipeline.template.ExampleProduct
-import io.github.clacy44.creative.pipeline.template.Failed
-import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.template.exampleBrands

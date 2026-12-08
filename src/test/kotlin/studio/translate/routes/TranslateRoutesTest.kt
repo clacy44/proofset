@@ -24,12 +24,12 @@ import io.github.clacy44.creative.studio.keys.providers
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FAKE_KEY
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.stubTokens
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.testCatalog
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import java.nio.file.Path

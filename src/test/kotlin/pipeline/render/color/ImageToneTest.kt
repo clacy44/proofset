@@ -1,10 +1,10 @@
 package io.github.clacy44.creative.pipeline.render.color
 
-import io.github.clacy44.creative.pipeline.document.ImageTone
-import io.github.clacy44.creative.pipeline.document.ToneMode
 import io.github.clacy44.creative.pipeline.document.decodeDocument
 import io.github.clacy44.creative.pipeline.document.documentJson
 import io.github.clacy44.creative.pipeline.document.encodeDocument
+import io.github.clacy44.creative.pipeline.document.style.ImageTone
+import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.render.alphaAt
 import io.github.clacy44.creative.pipeline.render.ctx

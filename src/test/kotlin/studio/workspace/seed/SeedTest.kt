@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.workspace.seed
 
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.hero.HeroSource
@@ -19,9 +19,6 @@ import io.github.clacy44.creative.studio.asset.model.CutoutFacts
 import io.github.clacy44.creative.studio.campaign.model.CampaignStatus
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.seededApp
-import io.github.clacy44.creative.studio.store.SeedException
-import io.github.clacy44.creative.studio.store.WorkspaceInfo
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.testApp
 import java.awt.Color
 import java.awt.image.BufferedImage

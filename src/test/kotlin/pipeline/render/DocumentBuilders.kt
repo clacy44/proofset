@@ -2,31 +2,31 @@ package io.github.clacy44.creative.pipeline.render
 
 import io.github.clacy44.creative.pipeline.document.Artboard
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.BadgeShape
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.Crop
-import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.Fill
-import io.github.clacy44.creative.pipeline.document.FontRef
 import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.HAlign
-import io.github.clacy44.creative.pipeline.document.ImageFit
 import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.ImageTone
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.Mask
 import io.github.clacy44.creative.pipeline.document.Point
-import io.github.clacy44.creative.pipeline.document.Shadow
-import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.SolidFill
-import io.github.clacy44.creative.pipeline.document.Stroke
-import io.github.clacy44.creative.pipeline.document.TextFit
 import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.TextTransform
-import io.github.clacy44.creative.pipeline.document.VAlign
+import io.github.clacy44.creative.pipeline.document.style.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.Crop
+import io.github.clacy44.creative.pipeline.document.style.CtaIcon
+import io.github.clacy44.creative.pipeline.document.style.Fill
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.ImageFit
+import io.github.clacy44.creative.pipeline.document.style.ImageTone
+import io.github.clacy44.creative.pipeline.document.style.Mask
+import io.github.clacy44.creative.pipeline.document.style.Shadow
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.style.Stroke
+import io.github.clacy44.creative.pipeline.document.style.TextFit
+import io.github.clacy44.creative.pipeline.document.style.TextTransform
+import io.github.clacy44.creative.pipeline.document.style.VAlign
 
 // Short builders for tests and the gallery: every layer property that matters has a parameter, the rest takes the
 // default.

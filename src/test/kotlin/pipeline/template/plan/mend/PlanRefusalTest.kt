@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.mend
 
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.MAX_PLAN_TEXT
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
@@ -9,6 +8,7 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.goodPlanFiles
 import io.github.clacy44.creative.pipeline.template.plan.compiler.planText
 import io.github.clacy44.creative.pipeline.template.plan.compiler.readPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

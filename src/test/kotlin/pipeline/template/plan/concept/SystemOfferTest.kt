@@ -1,11 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.plan.concept
 
-import io.github.clacy44.creative.pipeline.template.plan.PictureTone
-import io.github.clacy44.creative.pipeline.template.plan.PlanMotif
-import io.github.clacy44.creative.pipeline.template.plan.PlanType
-import io.github.clacy44.creative.pipeline.template.plan.Role
-import io.github.clacy44.creative.pipeline.template.plan.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureTone
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
+import io.github.clacy44.creative.pipeline.template.plan.model.Role
+import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

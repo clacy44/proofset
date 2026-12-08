@@ -1,13 +1,13 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.HAlign
-import io.github.clacy44.creative.pipeline.document.LinkField
 import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.LogoVariant
-import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.SolidFill
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.LinkField
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.logo.MIN_SEEN_SHARE
@@ -18,7 +18,6 @@ import io.github.clacy44.creative.pipeline.render.logo.worstSeenShare
 import io.github.clacy44.creative.pipeline.template.Anchor
 import io.github.clacy44.creative.pipeline.template.BoxSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
-import io.github.clacy44.creative.pipeline.template.LayoutBuilder
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt

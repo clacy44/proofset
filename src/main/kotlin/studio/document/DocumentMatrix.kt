@@ -2,12 +2,12 @@ package io.github.clacy44.creative.studio.document
 
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.model.MatrixCell
 import io.github.clacy44.creative.studio.document.model.Matrix
-import io.github.clacy44.creative.studio.model.MatrixCell
 import io.github.clacy44.creative.studio.review.brandStampOf
 import io.github.clacy44.creative.studio.review.countsFor
 import io.github.clacy44.creative.studio.review.creativeState
-import io.github.clacy44.creative.studio.store.UnsafePathException
+import io.github.clacy44.creative.studio.workspace.UnsafePathException
 
 /**
  * The matrix of a campaign (G.2): the products and formats as rows and columns, the locales, and one cell for every

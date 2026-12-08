@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan.rules
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.ToneMode
+import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
 import io.github.clacy44.creative.pipeline.render.color.neededContrast

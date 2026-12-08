@@ -1,19 +1,14 @@
 package io.github.clacy44.creative.pipeline.template.plan.rules
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.template.plan.Area
-import io.github.clacy44.creative.pipeline.template.plan.BannerBadge
-import io.github.clacy44.creative.pipeline.template.plan.BannerDevices
-import io.github.clacy44.creative.pipeline.template.plan.GRID
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.Limits
-import io.github.clacy44.creative.pipeline.template.plan.MAX_BANNER_PANELS
-import io.github.clacy44.creative.pipeline.template.plan.MAX_OPACITY
-import io.github.clacy44.creative.pipeline.template.plan.MIN_OPACITY
-import io.github.clacy44.creative.pipeline.template.plan.bandProblem
-import io.github.clacy44.creative.pipeline.template.plan.isFade
-import io.github.clacy44.creative.pipeline.template.plan.panelAreaLimits
-import io.github.clacy44.creative.pipeline.template.plan.word
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.bandProblem
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.isFade
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
+import io.github.clacy44.creative.pipeline.template.plan.model.Area
+import io.github.clacy44.creative.pipeline.template.plan.model.BannerBadge
+import io.github.clacy44.creative.pipeline.template.plan.model.BannerDevices
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.MAX_BANNER_PANELS
 
 /**
  * The refusals of the banner devices (PlanBanners): more than [MAX_BANNER_PANELS] panels in a shape, a fade, an area

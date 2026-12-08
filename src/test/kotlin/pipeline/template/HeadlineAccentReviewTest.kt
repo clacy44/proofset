@@ -3,13 +3,15 @@ package io.github.clacy44.creative.pipeline.template
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.of
 import io.github.clacy44.creative.pipeline.check.review
-import io.github.clacy44.creative.pipeline.document.AccentLine
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.TextAccent
 import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import java.awt.Color
 import java.util.Locale
 import kotlin.test.Test

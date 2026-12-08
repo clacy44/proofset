@@ -1,17 +1,17 @@
 package io.github.clacy44.creative.studio.design.layout
 
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.PlanType
-import io.github.clacy44.creative.pipeline.template.plan.ShapeLayout
-import io.github.clacy44.creative.pipeline.template.plan.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
+import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
 import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
-import io.github.clacy44.creative.pipeline.template.plan.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.mend.with
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
-import io.github.clacy44.creative.pipeline.template.plan.planShapes
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
+import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.systemPlan
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
-import io.github.clacy44.creative.pipeline.template.plan.with
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.design.picture.designLook
@@ -19,7 +19,6 @@ import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.production.awaitJob
-import io.github.clacy44.creative.studio.run.designSystemSpecs
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import java.nio.file.Path

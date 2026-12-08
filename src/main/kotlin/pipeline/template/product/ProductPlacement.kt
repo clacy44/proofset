@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.product
 
-import io.github.clacy44.creative.pipeline.document.Crop
-import io.github.clacy44.creative.pipeline.document.HAlign
-import io.github.clacy44.creative.pipeline.document.Mask
+import io.github.clacy44.creative.pipeline.document.style.Crop
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.Mask
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.draw.contained
 import io.github.clacy44.creative.pipeline.render.draw.shapePath

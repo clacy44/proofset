@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio
 
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get

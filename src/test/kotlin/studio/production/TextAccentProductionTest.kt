@@ -1,14 +1,15 @@
 package io.github.clacy44.creative.studio.production
 
-import io.github.clacy44.creative.pipeline.document.AccentLine
-import io.github.clacy44.creative.pipeline.document.TextAccent
 import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
-import io.github.clacy44.creative.pipeline.template.plan.HeadlineAccent
+import io.github.clacy44.creative.pipeline.template.plan.model.HeadlineAccent
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.build
+import io.github.clacy44.creative.studio.campaign.model.CampaignView
 import io.github.clacy44.creative.studio.campaign.model.UpdateCampaignRequest
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.layoutApp
@@ -16,7 +17,6 @@ import io.github.clacy44.creative.studio.design.layout.okRecorded
 import io.github.clacy44.creative.studio.design.layout.recordedPlan
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.document.store.DocKey
-import io.github.clacy44.creative.studio.model.CampaignView
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.putJson

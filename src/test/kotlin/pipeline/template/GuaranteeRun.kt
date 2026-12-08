@@ -1,16 +1,19 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.FontRef
 import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.pipeline.render.brandFamilies
-import io.github.clacy44.creative.pipeline.render.bundledFonts
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.measureLayer
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
+import io.github.clacy44.creative.pipeline.render.text.brandFamilies
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import java.util.Locale
 

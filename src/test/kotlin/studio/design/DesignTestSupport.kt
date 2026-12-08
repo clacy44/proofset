@@ -9,6 +9,7 @@ import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.campaign.model.DesignMode
+import io.github.clacy44.creative.studio.design.layout.Corrections
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
 import io.github.clacy44.creative.studio.design.layout.withoutFill
@@ -17,9 +18,8 @@ import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FAKE_KEY
-import io.github.clacy44.creative.studio.run.Corrections
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.HttpClient
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText

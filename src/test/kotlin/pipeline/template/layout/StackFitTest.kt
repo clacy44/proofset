@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
 import io.github.clacy44.creative.pipeline.document.DropKind
-import io.github.clacy44.creative.pipeline.document.VAlign
+import io.github.clacy44.creative.pipeline.document.style.VAlign
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals

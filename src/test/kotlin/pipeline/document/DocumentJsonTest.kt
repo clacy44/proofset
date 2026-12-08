@@ -1,5 +1,17 @@
 package io.github.clacy44.creative.pipeline.document
 
+import io.github.clacy44.creative.pipeline.document.style.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.ColorRef
+import io.github.clacy44.creative.pipeline.document.style.Crop
+import io.github.clacy44.creative.pipeline.document.style.Fill
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.GradientStop
+import io.github.clacy44.creative.pipeline.document.style.LinearFill
+import io.github.clacy44.creative.pipeline.document.style.Mask
+import io.github.clacy44.creative.pipeline.document.style.Shadow
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.style.TextFit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -8,9 +20,9 @@ import kotlin.test.assertTrue
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive
 
 private val sample: String =

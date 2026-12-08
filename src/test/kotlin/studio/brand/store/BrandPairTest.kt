@@ -4,13 +4,13 @@ import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
 import io.github.clacy44.creative.studio.brand.model.seal
 import io.github.clacy44.creative.studio.brand.routes.brandView
 import io.github.clacy44.creative.studio.examplesFolder
-import io.github.clacy44.creative.studio.store.ImageGate
-import io.github.clacy44.creative.studio.store.Workspace
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.Workspace
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path

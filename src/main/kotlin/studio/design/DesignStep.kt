@@ -1,0 +1,192 @@
+package io.github.clacy44.creative.studio.design
+
+import io.github.clacy44.creative.pipeline.template.builtInTemplate
+import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
+import io.github.clacy44.creative.pipeline.template.plan.prompt.planUserPrompt
+import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.api.ApiException
+import io.github.clacy44.creative.studio.api.badRequest
+import io.github.clacy44.creative.studio.api.conflict
+import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.model.DesignMode
+import io.github.clacy44.creative.studio.design.layout.DirectionFault
+import io.github.clacy44.creative.studio.design.layout.LayoutContext
+import io.github.clacy44.creative.studio.design.layout.MAX_DIRECTION_LENGTH
+import io.github.clacy44.creative.studio.design.layout.MAX_LAYOUT_COUNT
+import io.github.clacy44.creative.studio.design.layout.designSystemSpecs
+import io.github.clacy44.creative.studio.design.layout.directionFault
+import io.github.clacy44.creative.studio.design.layout.layoutModelId
+import io.github.clacy44.creative.studio.design.layout.layoutUnavailableNote
+import io.github.clacy44.creative.studio.design.library.marksLegalRequired
+import io.github.clacy44.creative.studio.design.library.templateChosenFor
+import io.github.clacy44.creative.studio.design.model.FallbackReason
+import io.github.clacy44.creative.studio.design.store.LayoutLookup
+import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
+import io.github.clacy44.creative.studio.keys.redactConfigured
+
+/**
+ * What a production's "design" field asks for: [AUTO] designs when the campaign has no made design, [NEW] designs
+ * another, [KEEP] never asks the model.
+ */
+internal enum class DesignChoice { AUTO, NEW, KEEP }
+
+/** The choice a request names: absent or "auto", "new" or "keep"; anything else is a 400. */
+internal fun designChoiceOf(design: String?): DesignChoice = when (design) {
+    null, "auto" -> DesignChoice.AUTO
+    "new" -> DesignChoice.NEW
+    "keep" -> DesignChoice.KEEP
+    else -> throw badRequest("The \"design\" must be auto, new or keep, but is \"${design.take(20)}\".")
+}
+
+/**
+ * What a production does about the design of its campaign, decided before the job is queued. [Standard] is a campaign
+ * that uses a standard design: nothing is added to the production. [Keep] builds with the design the campaign has.
+ * [Fallback] wanted a design and cannot ask for one now, so it builds with [Fallback.fallbackId] and says why. [Ask]
+ * asks the model for designs, and builds with [Ask.fallbackId] if none can be used. [unusable] is the sentence for a
+ * made design of the campaign that can no longer be used, which `fallbackId` then replaces.
+ */
+internal sealed interface DesignStep {
+    data object Standard : DesignStep
+    data object Keep : DesignStep
+    class Fallback(
+        val reason: FallbackReason,
+        val fallbackId: String,
+        val unusable: String?,
+        val note: String? = null
+    ) : DesignStep
+    class Ask(
+        val direction: String?,
+        val fallbackId: String,
+        val unusable: String?
+    ) : DesignStep
+}
+
+/** The design the model made and the proof's own counts of what it left out and squeezed, as the stage saved it. */
+internal class SavedDesign(
+    val layoutId: String,
+    val index: Int,
+    val name: String,
+    val dropped: Int,
+    val squeezed: Int
+)
+
+/**
+ * What asking the model for a production's designs came to: the ones saved, or when none was, why and the sentence (the
+ * provider's for CALLS_FAILED, the studio's for TIME_LIMIT). [stopped] counts the candidates the studio stopped asking.
+ */
+internal class DesignAsk(
+    val saved: List<SavedDesign>,
+    val reason: FallbackReason?,
+    val sentence: String?,
+    val stopped: Int = 0
+)
+
+/**
+ * The order the saved designs are tried in: the fewest left out, then the fewest squeezed, then the lowest candidate
+ * number.
+ */
+internal fun chooseDesign(saved: List<SavedDesign>): List<SavedDesign> = saved.sortedWith(
+    compareBy({ it.dropped }, { it.squeezed }, { it.index })
+)
+
+/**
+ * The 400 for a design direction of a campaign that now fails the rule it was stored under (a key configured later,
+ * say): the stage would send it to the model.
+ */
+internal fun StudioApp.requireUsableDirection(direction: String) {
+    when (directionFault(direction, secretValues())) {
+        DirectionFault.TOO_LONG -> throw badRequest("The design direction of this campaign is longer than $MAX_DIRECTION_LENGTH characters. Change it in the brief.")
+        DirectionFault.NOT_ONE_LINE -> throw badRequest("The design direction of this campaign is not one line of plain text. Change it in the brief.")
+        DirectionFault.HOLDS_KEY -> throw badRequest("The design direction of this campaign holds something that looks like a secret key. Change it in the brief.")
+        null -> {}
+    }
+}
+
+/**
+ * The design the production is checked and built with before the stage has run: the fallback's for a stage that is
+ * wanted, else the campaign's own.
+ */
+internal fun DesignStep.templateIdFor(c: Campaign): String = when (this) {
+    is DesignStep.Fallback -> fallbackId
+    is DesignStep.Ask -> fallbackId
+    DesignStep.Standard, DesignStep.Keep -> c.templateId
+}
+
+/** The sentence for a brief that holds a configured key, which is never sent. */
+internal const val BRIEF_HOLDS_KEY_SENTENCE = "The brief holds the provider key, so nothing can be sent to the model. Remove it from the brief."
+
+/**
+ * True when what the model would be told of [context] and [direction] holds one of the configured keys (or a piece of
+ * one): then nothing is sent. The request without a concept is checked, and so is the request of each candidate in the
+ * job's [round] (designRound), with its concept and worked example, for every kind of photograph the concepts depend
+ * on: those are the studio's own words, but they are sent, so a key that only one candidate's request holds stops the
+ * job as well. The candidates are those of a request for the most designs and those of one for [count], because the
+ * round and the number asked for together pick a concept.
+ */
+internal fun StudioApp.briefHoldsKey(
+    context: LayoutContext,
+    direction: String?,
+    round: Int,
+    count: Int = MAX_LAYOUT_COUNT
+): Boolean {
+    val secrets = secretValues()
+    fun holds(prompt: String) = redactConfigured(prompt, secrets) != prompt
+    if (holds(planUserPrompt(context.brief(null, direction)))) return true
+    return (PictureKind.entries + null).any { kind ->
+        setOf(MAX_LAYOUT_COUNT, count).any { asked ->
+            val concepts = conceptsFor(asked, kind, context.proof.tokens, round, systems = designSystemSpecs())
+            concepts.withIndex().any { (i, concept) ->
+                holds(
+                    planUserPrompt(
+                        context.brief(concept, direction, null, concepts.filter { it !== concept }, i + 1, asked)
+                    )
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The standard design a brand's campaigns fall back to: the kit's own template when it is one of the standard designs,
+ * else the first.
+ */
+private fun StudioApp.brandStandardId(c: Campaign): String =
+    brands.readBrand(c.brandId)?.template?.takeIf { builtInTemplate(it) != null } ?: DEFAULT_STANDARD_DESIGN
+
+/** Why the made design of [c] cannot be used now, in a sentence, or null when it can be; nothing is written. */
+private fun StudioApp.unusableDesign(c: Campaign): String? {
+    try {
+        templateChosenFor(c, c.templateId)
+        return null
+    } catch (_: ApiException) {
+        return when (val found = layouts.lookup(c.templateId)) {
+            LayoutLookup.Missing -> "The campaign's design is no longer there."
+            is LayoutLookup.Unreadable -> "The campaign's design" + (found.name?.let { " \"$it\"" } ?: "") + " cannot be read: ${found.problem}."
+            is LayoutLookup.Found -> "The campaign's design \"${found.accepted.plan.name}\" cannot be used."
+        }
+    }
+}
+
+/**
+ * What a production of [c] with [choice] does about its design. Pure: no writer is built and nothing is written. A
+ * campaign that uses a standard design is [DesignStep.Standard] (and 409 standard_design for [DesignChoice.NEW]); the
+ * picture provider of the request is never read here.
+ */
+internal fun StudioApp.designStepFor(c: Campaign, choice: DesignChoice): DesignStep {
+    if (c.designMode == DesignMode.STANDARD) {
+        if (choice == DesignChoice.NEW) throw conflict("standard_design", "This campaign uses a standard design, so the model does not design it. Switch it to the model's design first.")
+        return DesignStep.Standard
+    }
+    if (choice == DesignChoice.KEEP) return DesignStep.Keep
+    val made = isMadeLayoutId(c.templateId)
+    val unusable = if (made) unusableDesign(c) else null
+    if (choice == DesignChoice.AUTO && made && unusable == null) return DesignStep.Keep
+    val fallbackId = if (made && unusable != null) brandStandardId(c) else c.templateId
+    return when {
+        layoutModelId(this) == null -> DesignStep.Fallback(FallbackReason.UNAVAILABLE, fallbackId, unusable, layoutUnavailableNote(this))
+        marksLegalRequired(c) -> DesignStep.Fallback(FallbackReason.LEGAL_REQUIRED, fallbackId, unusable)
+        !layoutLibrary.hasRoom() -> DesignStep.Fallback(FallbackReason.LIMIT, fallbackId, unusable)
+        else -> DesignStep.Ask(c.designDirection, fallbackId, unusable)
+    }
+}

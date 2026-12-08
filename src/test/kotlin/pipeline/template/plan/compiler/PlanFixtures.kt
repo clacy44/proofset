@@ -9,11 +9,10 @@ import io.github.clacy44.creative.pipeline.template.briefOf
 import io.github.clacy44.creative.pipeline.template.campaignContent
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.localesOf
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
-import io.github.clacy44.creative.pipeline.template.plan.compilePlan
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.proof.ProofCampaign
 import java.nio.file.Files
 import java.nio.file.Path

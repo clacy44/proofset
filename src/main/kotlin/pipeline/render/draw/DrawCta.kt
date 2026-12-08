@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.document.CtaLayer
+import io.github.clacy44.creative.pipeline.document.style.CtaIcon
 import io.github.clacy44.creative.pipeline.render.LayerPlan
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.TextMetrics

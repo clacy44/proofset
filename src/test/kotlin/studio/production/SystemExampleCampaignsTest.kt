@@ -1,21 +1,21 @@
 package io.github.clacy44.creative.studio.production
 
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
-import io.github.clacy44.creative.pipeline.template.plan.TypeSet
-import io.github.clacy44.creative.pipeline.template.plan.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.compiler.provedTypeSets
+import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
-import io.github.clacy44.creative.pipeline.template.plan.planTypeWord
-import io.github.clacy44.creative.pipeline.template.plan.provedTypeSets
+import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
+import io.github.clacy44.creative.studio.design.layout.designSystemSpecs
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
 import io.github.clacy44.creative.studio.design.layout.layoutApp
 import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.design.picture.designLook
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.photographExamples
-import io.github.clacy44.creative.studio.run.designSystemSpecs
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals

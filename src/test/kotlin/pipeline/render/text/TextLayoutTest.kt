@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.render.text
 
-import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.document.TextTransform
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.TextTransform
 import io.github.clacy44.creative.pipeline.render.migasolContext
 import io.github.clacy44.creative.pipeline.render.migasolTokens
 import io.github.clacy44.creative.pipeline.render.testFonts

@@ -3,9 +3,9 @@ package io.github.clacy44.creative.studio
 import io.github.clacy44.creative.pipeline.storage.ObjectStore
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
 import io.github.clacy44.creative.studio.api.STUDIO_REQUEST_HEADER
-import io.github.clacy44.creative.studio.store.Workspace
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.WorkspaceMirror
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest

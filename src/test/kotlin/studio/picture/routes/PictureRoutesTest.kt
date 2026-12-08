@@ -2,6 +2,7 @@ package io.github.clacy44.creative.studio.picture.routes
 
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.assertError
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
@@ -14,7 +15,6 @@ import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.picture.cutout.NOT_PLAIN
 import io.github.clacy44.creative.studio.seededApp
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication

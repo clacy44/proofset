@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.design
 
-import io.github.clacy44.creative.studio.run.FIRST_DESIGN_GRACE
-import io.github.clacy44.creative.studio.run.PRODUCTION_DESIGN_BUDGET
+import io.github.clacy44.creative.studio.design.layout.FIRST_DESIGN_GRACE
+import io.github.clacy44.creative.studio.design.layout.PRODUCTION_DESIGN_BUDGET
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration

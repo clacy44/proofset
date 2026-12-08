@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.LayerPlan
 import io.github.clacy44.creative.pipeline.render.RenderContext

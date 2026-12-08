@@ -1,7 +1,5 @@
 package io.github.clacy44.creative.studio.workspace
 
-import io.github.clacy44.creative.studio.store.UnsafePathException
-import io.github.clacy44.creative.studio.store.Workspace
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path

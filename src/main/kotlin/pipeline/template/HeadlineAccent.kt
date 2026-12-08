@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.document.ColorRef
-import io.github.clacy44.creative.pipeline.document.TextAccent
+import io.github.clacy44.creative.pipeline.document.style.ColorRef
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
 import io.github.clacy44.creative.pipeline.render.color.neededContrast

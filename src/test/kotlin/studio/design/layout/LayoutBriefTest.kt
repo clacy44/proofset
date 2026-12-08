@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.design.layout
 
 import io.github.clacy44.creative.pipeline.model.Market
-import io.github.clacy44.creative.pipeline.template.plan.planUserPrompt
+import io.github.clacy44.creative.pipeline.template.plan.prompt.planUserPrompt
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.campaign.model.CampaignCopy
 import java.nio.file.Path

@@ -18,6 +18,7 @@ import io.github.clacy44.creative.pipeline.render.draw.planImage
 import io.github.clacy44.creative.pipeline.render.draw.planLogo
 import io.github.clacy44.creative.pipeline.render.draw.planShape
 import io.github.clacy44.creative.pipeline.render.draw.planText
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import java.util.Locale

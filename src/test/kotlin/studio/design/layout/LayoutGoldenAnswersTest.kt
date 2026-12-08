@@ -1,20 +1,19 @@
 package io.github.clacy44.creative.studio.design.layout
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
-import io.github.clacy44.creative.pipeline.template.plan.PlanGround
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.conceptProblems
-import io.github.clacy44.creative.pipeline.template.plan.conceptsFor
-import io.github.clacy44.creative.pipeline.template.plan.directionProblems
-import io.github.clacy44.creative.pipeline.template.plan.fitPlan
+import io.github.clacy44.creative.pipeline.template.plan.concept.PlanGround
+import io.github.clacy44.creative.pipeline.template.plan.concept.conceptProblems
+import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
+import io.github.clacy44.creative.pipeline.template.plan.fit.fitPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
-import io.github.clacy44.creative.pipeline.template.plan.pictureProblems
-import io.github.clacy44.creative.pipeline.template.plan.planTypeWord
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureProblems
+import io.github.clacy44.creative.pipeline.template.plan.rules.directionProblems
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.design.picture.designLook
-import io.github.clacy44.creative.studio.run.planDigest
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -8,7 +8,7 @@ import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test

@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.picture.cutout
 
-import io.github.clacy44.creative.pipeline.template.plan.measurePicture
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measurePicture
 import io.github.clacy44.creative.studio.asset.model.CutoutFacts
 import java.awt.image.BufferedImage
 

@@ -6,9 +6,9 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.job.model.isActive
 import io.github.clacy44.creative.studio.openStudio
-import io.github.clacy44.creative.studio.store.SeedException
-import io.github.clacy44.creative.studio.store.Workspace
-import io.github.clacy44.creative.studio.store.willSeed
+import io.github.clacy44.creative.studio.workspace.Workspace
+import io.github.clacy44.creative.studio.workspace.seed.SeedException
+import io.github.clacy44.creative.studio.workspace.seed.willSeed
 import java.io.IOException
 import java.nio.file.Files
 import kotlin.concurrent.thread

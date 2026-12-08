@@ -8,11 +8,11 @@ import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.production.awaitJob
 import io.github.clacy44.creative.studio.putJson
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.workspace.openWorkspace
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.request.delete
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode

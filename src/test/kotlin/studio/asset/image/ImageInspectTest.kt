@@ -3,9 +3,6 @@ package io.github.clacy44.creative.studio.asset.image
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.jpegBytes
 import io.github.clacy44.creative.studio.pngBytes
-import io.github.clacy44.creative.studio.store.displayName
-import io.github.clacy44.creative.studio.store.inspectImage
-import io.github.clacy44.creative.studio.store.sniffMediaType
 import io.github.clacy44.creative.studio.transparentPng
 import io.ktor.http.HttpStatusCode
 import java.awt.image.BufferedImage

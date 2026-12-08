@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.asset.image.MAX_UPLOAD_BYTES
 import io.github.clacy44.creative.studio.studioJson
-import io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES
 import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -15,6 +15,7 @@ import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.header
 import io.ktor.utils.io.discard
 import io.ktor.utils.io.readBuffer
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
@@ -25,7 +26,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import kotlin.time.Duration.Companion.milliseconds
 
 /** G.3: JSON request bodies are at most 2 MB. */
 const val MAX_JSON_BODY_BYTES = 2L * 1024 * 1024

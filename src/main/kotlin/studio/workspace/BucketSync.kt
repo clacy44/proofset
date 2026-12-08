@@ -5,7 +5,6 @@ import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.pipeline.storage.StoreProblem
 import io.github.clacy44.creative.pipeline.storage.StoredObject
 import io.github.clacy44.creative.studio.serverLog
-import io.github.clacy44.creative.studio.store.Workspace
 import java.nio.file.Files
 import java.nio.file.InvalidPathException
 import java.nio.file.Path

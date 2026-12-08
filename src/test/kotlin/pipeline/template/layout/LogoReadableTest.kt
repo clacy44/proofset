@@ -4,10 +4,10 @@ import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.LogoVariant
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.SolidFill
 import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
@@ -17,10 +17,7 @@ import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.logo.LogoInk
 import io.github.clacy44.creative.pipeline.render.logo.logoInkOf
 import io.github.clacy44.creative.pipeline.render.measureLayer
-import io.github.clacy44.creative.pipeline.template.BuildResult
-import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.GalleryBrand
-import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplateIds
 import io.github.clacy44.creative.pipeline.template.builtInTemplates

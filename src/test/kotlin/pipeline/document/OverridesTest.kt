@@ -1,11 +1,14 @@
 package io.github.clacy44.creative.pipeline.document
 
+import io.github.clacy44.creative.pipeline.document.style.Crop
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.format.builtInFormats
-import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.ExampleBrand
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
-import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.exampleFonts
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import kotlin.test.Test
 import kotlin.test.assertEquals

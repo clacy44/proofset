@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.rules
 
-import io.github.clacy44.creative.pipeline.document.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -10,16 +10,15 @@ import io.github.clacy44.creative.pipeline.template.ItemSpec
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.layout.frameOf
-import io.github.clacy44.creative.pipeline.template.plan.ASKED_IDEA_LENGTH
-import io.github.clacy44.creative.pipeline.template.plan.GRID
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.assertOwnWithPicture
-import io.github.clacy44.creative.pipeline.template.plan.box
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
+import io.github.clacy44.creative.pipeline.template.plan.compiler.box
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.planFamilyIds
-import io.github.clacy44.creative.pipeline.template.plan.planShapes
-import io.github.clacy44.creative.pipeline.template.plan.word
+import io.github.clacy44.creative.pipeline.template.plan.prompt.ASKED_IDEA_LENGTH
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals

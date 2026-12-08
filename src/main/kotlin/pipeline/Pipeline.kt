@@ -1,15 +1,14 @@
 package io.github.clacy44.creative.pipeline
 
 import io.github.clacy44.creative.pipeline.check.CreativeFacts
-import io.github.clacy44.creative.pipeline.check.LegalFlag
 import io.github.clacy44.creative.pipeline.check.legalCheck
 import io.github.clacy44.creative.pipeline.check.reviewCreative
 import io.github.clacy44.creative.pipeline.check.worst
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.LogoVariant
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.encodeDocument
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.events.CreativeDone
 import io.github.clacy44.creative.pipeline.events.CreativeFailed
@@ -20,8 +19,6 @@ import io.github.clacy44.creative.pipeline.events.Stage
 import io.github.clacy44.creative.pipeline.events.StageFinished
 import io.github.clacy44.creative.pipeline.events.StageStarted
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.format.builtInFormats
-import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.hero.Hero
 import io.github.clacy44.creative.pipeline.hero.HeroMode
 import io.github.clacy44.creative.pipeline.hero.HeroResults
@@ -36,30 +33,23 @@ import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.Brief
 import io.github.clacy44.creative.pipeline.model.InvalidInputException
 import io.github.clacy44.creative.pipeline.model.Product
-import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.RenderedDocument
-import io.github.clacy44.creative.pipeline.render.bundledFonts
-import io.github.clacy44.creative.pipeline.render.color.BrandTokens
-import io.github.clacy44.creative.pipeline.render.color.brandTokens
 import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.report.CreativeReport
 import io.github.clacy44.creative.pipeline.report.RunReport
 import io.github.clacy44.creative.pipeline.report.writeReport
-import io.github.clacy44.creative.pipeline.storage.Storage
-import io.github.clacy44.creative.pipeline.template.Built
-import io.github.clacy44.creative.pipeline.template.ContentSource
 import io.github.clacy44.creative.pipeline.template.CreativeContent
-import io.github.clacy44.creative.pipeline.template.Failed
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplateIds
-import io.github.clacy44.creative.pipeline.template.defaultContentSource
 import io.github.clacy44.creative.pipeline.template.heroShapeForFormat
 import io.github.clacy44.creative.pipeline.template.heroShapesNeeded
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.time.Instant
@@ -69,51 +59,11 @@ import kotlin.time.TimeSource
 import kotlin.time.measureTimedValue
 
 /** The template the brand names, or the reason it cannot be used. */
-private fun brandTemplate(brand: BrandKit): Template =
+internal fun brandTemplate(brand: BrandKit): Template =
     builtInTemplate(brand.brand.template) ?: throw InvalidInputException(
         "brand kit",
         listOf("template \"${brand.brand.template}\" is not a template; use one of ${builtInTemplateIds.joinToString(", ")}"),
     )
-
-/**
- * Everything a run needs besides the brief. Everything after [heroMode] is optional, so a caller that wants the plain behavior passes the first five:
- * the brand's own [template], the default set of [formats], [content] from the brand's adCopy, the bundled [fonts], the brand's
- * [tokens], and no pictures beyond the run's own. [images] is asked last, after the run's own heroes and the brand's logos.
- * [heroRef] names the picture a hero layer shows; [events] hears what the run does as it goes and may be called from several threads.
- */
-class PipelineConfig(
-    val brand: BrandKit,
-    val assets: Storage,
-    val output: Storage,
-    val generator: ImageGenerator,
-    val heroMode: HeroMode,
-    val template: Template = brandTemplate(brand),
-    val formats: List<Format> = builtInFormats().filter { it.inDefaultSet },
-    val content: ContentSource = defaultContentSource(brand.brand),
-    val fonts: FontRegistry = bundledFonts(),
-    val tokens: BrandTokens = brandTokens(brand),
-    val images: ImageSource = ImageSource { null },
-    val heroRef: (productId: String, shape: AspectRatio, hero: Hero) -> String = { productId, shape, _ -> "hero/$productId/" + shape.folder },
-    val events: (PipelineEvent) -> Unit = {},
-)
-
-/**
- * Stages 2 to 4 of a run, done: what [finishRun] needs. Made only by [prepareRun] and held in memory for the length of one run. [heroes] is the hero of
- * each product and generation shape; it is empty when the copy is legally flagged, because nothing is generated then.
- */
-class PreparedRun internal constructor(
-    internal val brief: Brief,
-    internal val config: PipelineConfig,
-    internal val startedAt: Instant,
-    internal val preparedMs: Long,
-    internal val messages: Map<String, LocalizedMessage>,
-    internal val contents: Map<String, List<CreativeContent>>,
-    internal val flags: List<LegalFlag>,
-    internal val failures: List<String>,
-    internal val warnings: List<String>,
-    internal val heroMs: Long,
-    val heroes: Map<Pair<String, AspectRatio>, Hero>,
-)
 
 /**
  * Stages 2 to 4 for an already validated [brief]: the copy in every language, the legal check of every string the creatives will carry, and the hero
@@ -227,23 +177,6 @@ private suspend fun <T> stage(events: (PipelineEvent) -> Unit, stage: Stage, blo
     events(StageFinished(stage, time.inWholeMilliseconds))
     return value
 }
-
-/** [this] with [template] as its template and every other field as it is. */
-private fun PipelineConfig.withTemplate(template: Template): PipelineConfig = PipelineConfig(
-    brand = brand,
-    assets = assets,
-    output = output,
-    generator = generator,
-    heroMode = heroMode,
-    template = template,
-    formats = formats,
-    content = content,
-    fonts = fonts,
-    tokens = tokens,
-    images = images,
-    heroRef = heroRef,
-    events = events,
-)
 
 /** Every string a creative will carry, for the legal check: all of its copy, one badge line at a time. */
 private fun copyStrings(content: CreativeContent): List<String> =

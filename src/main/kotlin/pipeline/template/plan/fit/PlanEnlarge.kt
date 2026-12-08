@@ -2,26 +2,24 @@ package io.github.clacy44.creative.pipeline.template.plan.fit
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.Area
-import io.github.clacy44.creative.pipeline.template.plan.Finding
-import io.github.clacy44.creative.pipeline.template.plan.GRID
-import io.github.clacy44.creative.pipeline.template.plan.Kind
-import io.github.clacy44.creative.pipeline.template.plan.LabeledFacts
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.compilePlan
-import io.github.clacy44.creative.pipeline.template.plan.fitPlan
-import io.github.clacy44.creative.pipeline.template.plan.mendPictures
-import io.github.clacy44.creative.pipeline.template.plan.pictureFindings
-import io.github.clacy44.creative.pipeline.template.plan.shares
-import io.github.clacy44.creative.pipeline.template.plan.withPictures
+import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
+import io.github.clacy44.creative.pipeline.template.plan.mend.mendPictures
+import io.github.clacy44.creative.pipeline.template.plan.model.Area
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Finding
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Kind
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.LabeledFacts
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureFindings
+import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
+import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 
 // A plan whose only fault is a product drawn under the size floor is mended by the studio and not sent back to the
 // model: the window grows into the room the plan leaves free, one cell at a time, until the product is drawn at the

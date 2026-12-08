@@ -13,6 +13,7 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.asset.model.Asset
 import io.github.clacy44.creative.studio.design.asAi
+import io.github.clacy44.creative.studio.design.layout.Corrections
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.candidateOf
 import io.github.clacy44.creative.studio.design.layout.events
@@ -22,10 +23,9 @@ import io.github.clacy44.creative.studio.design.startedProduction
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobEvent
 import io.github.clacy44.creative.studio.photographExamples
-import io.github.clacy44.creative.studio.run.Corrections
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.HttpClient
 import java.nio.file.Files
 import java.nio.file.Path

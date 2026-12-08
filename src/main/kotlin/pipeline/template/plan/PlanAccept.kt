@@ -5,6 +5,9 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
+import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 
 /** A plan that passed checks 1 to 9: the plan as read and the template it compiles to. */
 class AcceptedPlan(

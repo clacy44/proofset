@@ -2,10 +2,10 @@ package io.github.clacy44.creative.studio.render
 
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.HAlign
-import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.template.Built
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.template.layout.Built
 import io.github.clacy44.creative.studio.document.newDocument
 import io.github.clacy44.creative.studio.document.normalize
 import io.github.clacy44.creative.studio.document.store.DocKey

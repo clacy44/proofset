@@ -1,14 +1,14 @@
 package io.github.clacy44.creative.studio.render
 
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.InvalidInputException
-import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.pipeline.render.bundledFonts
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.draw.DecodedImageCache
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.api.missingBrandKit

@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.document.FontRef
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.BrandColors
 import io.github.clacy44.creative.pipeline.model.BrandKit

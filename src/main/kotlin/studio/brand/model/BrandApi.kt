@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.studio.brand.model
 
-import io.github.clacy44.creative.studio.model.BrandInput
 import kotlinx.serialization.Serializable
 
 /** POST /api/brands: the new kit's folder name, its brand fields and its kit data. */

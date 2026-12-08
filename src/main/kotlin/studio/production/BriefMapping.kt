@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.model.briefIssues
 import io.github.clacy44.creative.pipeline.model.parseBrief
 import io.github.clacy44.creative.pipeline.model.validateBrief
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import kotlinx.serialization.json.Json
 
 /**

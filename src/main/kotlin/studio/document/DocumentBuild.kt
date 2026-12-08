@@ -8,11 +8,11 @@ import io.github.clacy44.creative.pipeline.document.contentOverrides
 import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.localize.localizedMessages
 import io.github.clacy44.creative.pipeline.model.isWindowsDeviceName
-import io.github.clacy44.creative.pipeline.template.BuildResult
-import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.CreativeContent
-import io.github.clacy44.creative.pipeline.template.Failed
-import io.github.clacy44.creative.pipeline.template.buildDocument
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
@@ -20,14 +20,14 @@ import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.requireLocale
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.design.library.templateFor
 import io.github.clacy44.creative.studio.document.model.KeepOverrides
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.production.campaignContent
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.production.toBrief
 import io.github.clacy44.creative.studio.production.withSplit
-import io.github.clacy44.creative.studio.run.templateFor
-import io.github.clacy44.creative.studio.store.UnsafePathException
+import io.github.clacy44.creative.studio.workspace.UnsafePathException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

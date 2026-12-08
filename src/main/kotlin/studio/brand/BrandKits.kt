@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.brand
 
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.format.selectFormats
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.InputProblem
@@ -11,14 +11,14 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.revisionConflictOf
+import io.github.clacy44.creative.studio.brand.model.BrandInput
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
+import io.github.clacy44.creative.studio.brand.model.BrandSaveImpact
 import io.github.clacy44.creative.studio.brand.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.brand.model.seal
 import io.github.clacy44.creative.studio.brand.routes.BrandLook
 import io.github.clacy44.creative.studio.brand.routes.key
 import io.github.clacy44.creative.studio.brand.routes.toInput
-import io.github.clacy44.creative.studio.model.BrandInput
-import io.github.clacy44.creative.studio.model.BrandSaveImpact
 import io.github.clacy44.creative.studio.workspace.nowIso
 import java.nio.file.Files
 import java.nio.file.Path

@@ -9,7 +9,7 @@ import io.github.clacy44.creative.pipeline.model.parseBrief
 import io.github.clacy44.creative.studio.campaign.model.BriefFields
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.CampaignCopy
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test

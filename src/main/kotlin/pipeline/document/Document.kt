@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.pipeline.document
 
+import io.github.clacy44.creative.pipeline.document.style.ColorRef
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

@@ -5,7 +5,6 @@ import io.github.clacy44.creative.pipeline.template.BannerPicture
 import io.github.clacy44.creative.pipeline.template.BoxSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.HeroSpec
-import io.github.clacy44.creative.pipeline.template.isBannerSlot
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min

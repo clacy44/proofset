@@ -1,9 +1,8 @@
 package io.github.clacy44.creative.pipeline.render.text
 
-import io.github.clacy44.creative.pipeline.document.FontRef
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
-import io.github.clacy44.creative.pipeline.render.bundledFonts
 import io.github.clacy44.creative.pipeline.render.color.brandTokens
 import io.github.clacy44.creative.pipeline.render.migasolTokens
 import io.github.clacy44.creative.pipeline.render.testFonts

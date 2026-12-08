@@ -13,10 +13,10 @@ import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
 import io.github.clacy44.creative.studio.document.canonicalKey
 import io.github.clacy44.creative.studio.document.model.BuildDocumentsRequest
+import io.github.clacy44.creative.studio.document.model.DocumentView
 import io.github.clacy44.creative.studio.document.model.RebuildDocumentRequest
 import io.github.clacy44.creative.studio.document.model.SaveDocumentRequest
 import io.github.clacy44.creative.studio.document.store.DocKey
-import io.github.clacy44.creative.studio.model.DocumentView
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode

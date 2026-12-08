@@ -3,11 +3,12 @@ package io.github.clacy44.creative.studio.document
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.AspectClass
-import io.github.clacy44.creative.pipeline.template.Built
+import io.github.clacy44.creative.pipeline.template.layout.Built
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.build
+import io.github.clacy44.creative.studio.campaign.model.CampaignView
 import io.github.clacy44.creative.studio.campaign.model.UpdateCampaignRequest
 import io.github.clacy44.creative.studio.changingLayer
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
@@ -18,7 +19,6 @@ import io.github.clacy44.creative.studio.document
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.layer
-import io.github.clacy44.creative.studio.model.CampaignView
 import io.github.clacy44.creative.studio.num
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson

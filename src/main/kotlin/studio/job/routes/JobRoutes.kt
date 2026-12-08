@@ -4,8 +4,8 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.requireJobId
 import io.github.clacy44.creative.studio.api.slug
+import io.github.clacy44.creative.studio.job.StreamItem
 import io.github.clacy44.creative.studio.job.model.JobStatus
-import io.github.clacy44.creative.studio.run.StreamItem
 import io.github.clacy44.creative.studio.studioJson
 import io.ktor.http.ContentType
 import io.ktor.server.response.header

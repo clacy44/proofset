@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.codec
 
-import io.github.clacy44.creative.pipeline.template.plan.compilePlan
-import io.github.clacy44.creative.pipeline.template.plan.encodeTemplate
+import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
+import io.github.clacy44.creative.pipeline.template.plan.compiler.encodeTemplate
 import io.github.clacy44.creative.studio.design.store.templateDigest
 import java.nio.file.Files
 import java.nio.file.Path

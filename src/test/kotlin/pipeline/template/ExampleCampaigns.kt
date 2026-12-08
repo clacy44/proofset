@@ -15,6 +15,8 @@ import io.github.clacy44.creative.pipeline.model.loadBrief
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.nio.file.Path

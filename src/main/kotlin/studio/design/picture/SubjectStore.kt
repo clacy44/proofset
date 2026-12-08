@@ -6,10 +6,10 @@ import io.github.clacy44.creative.pipeline.generate.SubjectLocation
 import io.github.clacy44.creative.pipeline.generate.SubjectNotFound
 import io.github.clacy44.creative.pipeline.generate.subjectBoxOf
 import io.github.clacy44.creative.pipeline.generate.wholeNumber
-import io.github.clacy44.creative.pipeline.template.plan.Frac
+import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Frac
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
-import io.github.clacy44.creative.studio.store.Workspace
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.nowIso
 import java.io.IOException
 import java.nio.file.Files

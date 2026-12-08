@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.check
 
-import io.github.clacy44.creative.pipeline.document.ImageTone
-import io.github.clacy44.creative.pipeline.document.ToneMode
+import io.github.clacy44.creative.pipeline.document.style.ImageTone
+import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.render.doc
 import io.github.clacy44.creative.pipeline.render.fixtureImages
 import io.github.clacy44.creative.pipeline.render.imageLayer

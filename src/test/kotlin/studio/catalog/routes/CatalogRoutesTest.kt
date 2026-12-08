@@ -2,15 +2,15 @@ package io.github.clacy44.creative.studio.catalog.routes
 
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.FormatGroup
-import io.github.clacy44.creative.pipeline.render.FontFamilyInfo
-import io.github.clacy44.creative.pipeline.render.bundledFontFile
-import io.github.clacy44.creative.pipeline.render.bundledFonts
+import io.github.clacy44.creative.pipeline.render.text.FontFamilyInfo
+import io.github.clacy44.creative.pipeline.render.text.bundledFontFile
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import io.github.clacy44.creative.pipeline.template.builtInTemplateIds
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.campaignJson
+import io.github.clacy44.creative.studio.catalog.model.TemplateInfo
 import io.github.clacy44.creative.studio.getText
-import io.github.clacy44.creative.studio.model.ProviderInfo
-import io.github.clacy44.creative.studio.model.TemplateInfo
+import io.github.clacy44.creative.studio.keys.model.ProviderInfo
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.seededApp
 import io.github.clacy44.creative.studio.studioJson

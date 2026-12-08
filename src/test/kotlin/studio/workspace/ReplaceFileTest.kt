@@ -1,7 +1,5 @@
 package io.github.clacy44.creative.studio.workspace
 
-import io.github.clacy44.creative.studio.store.REPLACE_PATIENCE_MS
-import io.github.clacy44.creative.studio.store.replaceFile
 import java.nio.file.AccessDeniedException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException

@@ -1,11 +1,11 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.model.BrandKit
-import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.pipeline.render.bundledFonts
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.brandTokens
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
+import io.github.clacy44.creative.pipeline.render.text.bundledFonts
 import java.util.Locale
 
 /**

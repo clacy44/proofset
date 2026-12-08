@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.keys
 
 import io.github.clacy44.creative.pipeline.utils.readEnvFile
-import io.github.clacy44.creative.studio.store.replaceFile
+import io.github.clacy44.creative.studio.workspace.replaceFile
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction

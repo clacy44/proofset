@@ -17,21 +17,21 @@ import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.asset.store.AssetUsage
-import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
 import io.github.clacy44.creative.studio.brand.store.BrandStore
-import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.routes.CatalogSources
 import io.github.clacy44.creative.studio.catalog.routes.defaultCatalogSources
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
 import io.github.clacy44.creative.studio.design.layout.LAYOUT_LOOK_SETTING
+import io.github.clacy44.creative.studio.design.layout.LayoutDesign
 import io.github.clacy44.creative.studio.design.layout.LookMode
 import io.github.clacy44.creative.studio.design.layout.layoutLookMode
 import io.github.clacy44.creative.studio.design.layout.layoutModelId
 import io.github.clacy44.creative.studio.design.layout.layoutThinkingFor
 import io.github.clacy44.creative.studio.design.layout.layoutThinkingNote
 import io.github.clacy44.creative.studio.design.layout.layoutUnavailableNote
+import io.github.clacy44.creative.studio.design.library.LayoutLibrary
 import io.github.clacy44.creative.studio.design.picture.SubjectStore
 import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.document.DocumentService
@@ -39,6 +39,7 @@ import io.github.clacy44.creative.studio.document.Propagation
 import io.github.clacy44.creative.studio.document.store.DocumentStore
 import io.github.clacy44.creative.studio.export.Exporter
 import io.github.clacy44.creative.studio.export.store.ExportStore
+import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.store.JobStore
 import io.github.clacy44.creative.studio.keys.KeyStore
 import io.github.clacy44.creative.studio.keys.ProviderKey
@@ -53,56 +54,13 @@ import io.github.clacy44.creative.studio.render.RenderService
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.review.ReviewService
 import io.github.clacy44.creative.studio.review.store.ReviewStore
-import io.github.clacy44.creative.studio.run.JobRunner
-import io.github.clacy44.creative.studio.run.LayoutDesign
-import io.github.clacy44.creative.studio.run.LayoutLibrary
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.duringStart
 import io.github.clacy44.creative.studio.workspace.fillFromBucket
 import io.github.clacy44.creative.studio.workspace.openWorkspace
-import java.nio.file.Path
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-/**
- * What a studio is started with: the [workspace] folder, the [port], the built front end [web] (null to serve the API
- * only) and the [examples] folder.
- */
-data class StudioConfig(
-    val workspace: Path,
-    val port: Int,
-    val web: Path?,
-    val examples: Path
-)
-
-/**
- * Where the core routes tell the run lane that something changed. Both default to doing nothing; the lane that rebuilds
- * documents (Propagation, B.4) sets them at start. They are called after the change is saved and the campaign lock is
- * released, so a hook may take the lock itself.
- */
-class StudioHooks {
-    /**
-     * A campaign was changed through the API: `before` is null for a new one. Copy, media, template and format changes
-     * propagate from here.
-     */
-    var campaignSaved: suspend (before: Campaign?, after: Campaign) -> Unit = { _, _ -> }
-
-    /** A brand kit was saved; a changed logo propagates from here. */
-    var brandSaved: suspend (before: BrandKitMeta?, after: BrandKitMeta) -> Unit = { _, _ -> }
-
-    /**
-     * The brand's default button text or legal line (its adCopy) was changed by a save: the creatives of its campaigns
-     * that use a default are rebuilt.
-     */
-    var brandCopyChanged: suspend (brandId: String) -> Unit = { }
-
-    /**
-     * The brand's colors or typography were changed by a save: the creatives of its campaigns are laid out again,
-     * because the weight and width of what they draw are written into them.
-     */
-    var brandLookChanged: suspend (brandId: String) -> Unit = { }
-}
 
 /**
  * The wiring of the running studio: the workspace and its stores and, as later lanes add them, the job runner and

@@ -3,6 +3,9 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
+import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
 
 /** The ids of the four plan families, the words of their [PlanType]s: the ids that have a built-in plan. */
 val planFamilyIds: List<String> = PlanType.entries.map { planTypeWord(it) }

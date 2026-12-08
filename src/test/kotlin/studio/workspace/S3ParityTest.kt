@@ -12,6 +12,7 @@ import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.brand.model.BrandView
 import io.github.clacy44.creative.studio.brand.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.builtSquare
@@ -21,11 +22,11 @@ import io.github.clacy44.creative.studio.design.layout.startLayouts
 import io.github.clacy44.creative.studio.document
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.getText
+import io.github.clacy44.creative.studio.job.StreamItem
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.job.model.isActive
-import io.github.clacy44.creative.studio.model.BrandView
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
@@ -33,10 +34,7 @@ import io.github.clacy44.creative.studio.production.FAKE_KEY
 import io.github.clacy44.creative.studio.production.awaitJob
 import io.github.clacy44.creative.studio.production.seedProduction
 import io.github.clacy44.creative.studio.putJson
-import io.github.clacy44.creative.studio.run.StreamItem
 import io.github.clacy44.creative.studio.save
-import io.github.clacy44.creative.studio.store.seedIfNeeded
-import io.github.clacy44.creative.studio.store.willSeed
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
@@ -44,6 +42,8 @@ import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.upload
 import io.github.clacy44.creative.studio.uploadMeta
 import io.github.clacy44.creative.studio.withText
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.seed.willSeed
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.statement.bodyAsText

@@ -8,6 +8,7 @@ import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.approvalOf
+import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.brand.model.seal
 import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.documentReferencing
@@ -15,7 +16,6 @@ import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.getBytes
 import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.reviewOf
-import io.github.clacy44.creative.studio.store.ImageGate
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.ktor.client.request.get

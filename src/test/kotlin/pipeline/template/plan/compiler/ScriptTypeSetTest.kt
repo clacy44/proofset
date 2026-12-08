@@ -1,18 +1,17 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.render.SCRIPT_FAMILY
-import io.github.clacy44.creative.pipeline.render.brandFamilies
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.render.text.SCRIPT_FAMILY
+import io.github.clacy44.creative.pipeline.render.text.brandFamilies
 import io.github.clacy44.creative.pipeline.template.Pairing
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.template.migasol
-import io.github.clacy44.creative.pipeline.template.plan.TypeSet
+import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.proof.ProofCampaign
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
-import io.github.clacy44.creative.pipeline.template.plan.typedTemplate
 import io.github.clacy44.creative.pipeline.template.under
 import java.nio.file.Files
 import java.nio.file.Path

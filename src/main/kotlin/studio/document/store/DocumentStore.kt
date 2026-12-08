@@ -3,10 +3,10 @@ package io.github.clacy44.creative.studio.document.store
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.decodeDocument
 import io.github.clacy44.creative.pipeline.document.documentJson
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.api.revisionConflict
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import java.nio.file.Files
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer

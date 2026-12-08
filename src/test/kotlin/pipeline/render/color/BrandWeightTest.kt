@@ -1,11 +1,11 @@
 package io.github.clacy44.creative.pipeline.render.color
 
-import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.render.BRAND_FAMILY
-import io.github.clacy44.creative.pipeline.render.FontRegistry
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.render.migasolTokens
-import io.github.clacy44.creative.pipeline.render.nearestWeight
 import io.github.clacy44.creative.pipeline.render.testFonts
+import io.github.clacy44.creative.pipeline.render.text.BRAND_FAMILY
+import io.github.clacy44.creative.pipeline.render.text.FontRegistry
+import io.github.clacy44.creative.pipeline.render.text.nearestWeight
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

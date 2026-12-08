@@ -12,6 +12,7 @@ import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImage
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.design.layout.Corrections
 import io.github.clacy44.creative.studio.design.layout.LAYOUT_LOOK_SETTING
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
@@ -19,8 +20,7 @@ import io.github.clacy44.creative.studio.design.layout.modelReply
 import io.github.clacy44.creative.studio.design.layout.withoutFill
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.production.FAKE_KEY
-import io.github.clacy44.creative.studio.run.Corrections
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration

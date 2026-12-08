@@ -3,11 +3,11 @@ package io.github.clacy44.creative.studio.brand.store
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
+import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
 import io.github.clacy44.creative.studio.brand.model.seal
-import io.github.clacy44.creative.studio.store.ImageGate
-import io.github.clacy44.creative.studio.store.Workspace
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.foldersHolding
 import java.nio.file.Files
 import java.nio.file.Path

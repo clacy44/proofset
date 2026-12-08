@@ -1,8 +1,9 @@
 package io.github.clacy44.creative.studio.workspace
 
 import io.github.clacy44.creative.pipeline.check.Status
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import io.github.clacy44.creative.studio.api.ApiException
+import io.github.clacy44.creative.studio.asset.image.inspectImage
 import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.model.AssetStatus
@@ -27,8 +28,6 @@ import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.review.model.Approval
 import io.github.clacy44.creative.studio.review.model.ReviewResult
 import io.github.clacy44.creative.studio.review.store.ReviewStore
-import io.github.clacy44.creative.studio.store.Workspace
-import io.github.clacy44.creative.studio.store.inspectImage
 import io.github.clacy44.creative.studio.studioJson
 import io.ktor.http.HttpStatusCode
 import java.awt.Color

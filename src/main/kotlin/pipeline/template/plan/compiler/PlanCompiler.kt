@@ -1,0 +1,290 @@
+package io.github.clacy44.creative.pipeline.template.plan.compiler
+
+import io.github.clacy44.creative.pipeline.document.Point
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.ImageTone
+import io.github.clacy44.creative.pipeline.document.style.ShapeKind
+import io.github.clacy44.creative.pipeline.document.style.ToneMode
+import io.github.clacy44.creative.pipeline.document.style.VAlign
+import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.template.BannerPicture
+import io.github.clacy44.creative.pipeline.template.BoxSpec
+import io.github.clacy44.creative.pipeline.template.ClassLayout
+import io.github.clacy44.creative.pipeline.template.FillSpec
+import io.github.clacy44.creative.pipeline.template.LengthTerm
+import io.github.clacy44.creative.pipeline.template.ShapeSpec
+import io.github.clacy44.creative.pipeline.template.StackSpec
+import io.github.clacy44.creative.pipeline.template.StrokeSpec
+import io.github.clacy44.creative.pipeline.template.Template
+import io.github.clacy44.creative.pipeline.template.builtInTemplate
+import io.github.clacy44.creative.pipeline.template.parseLength
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.decorShapes
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.isDecor
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
+import io.github.clacy44.creative.pipeline.template.plan.model.Area
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.Panel
+import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureTone
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
+import io.github.clacy44.creative.pipeline.template.plan.model.Role
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.model.TextAlign
+import io.github.clacy44.creative.pipeline.template.plan.model.TextValign
+import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
+import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
+import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.UnderProblem
+import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.onGroundSide
+import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
+import io.github.clacy44.creative.pipeline.template.plan.rules.word
+import io.github.clacy44.creative.pipeline.template.templateProblems
+import java.util.Locale
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.json.Json
+
+/**
+ * The least share of its width the picture of a compiled strip, and of a compiled wide banner, is asked to take
+ * (BannerShare.kt).
+ */
+private const val STRIP_PICTURE_SHARE = 0.25
+private const val WIDE_PICTURE_SHARE = 0.30
+
+/** The order every list of a compiled template is written in, so that the same plan always gives the same bytes. */
+private val templateWriter = Json { prettyPrint = true; encodeDefaults = true }
+
+/**
+ * A compiled template as JSON text in the format of the built-in template files; the same plan and id always give the
+ * same text.
+ */
+fun encodeTemplate(template: Template): String = templateWriter.encodeToString(Template.serializer(), template)
+
+/** The width of a ring's line: the width of the orbit ring of the Orbit family. */
+internal const val RING_WIDTH = "0.012u"
+
+/** The width of the outline of a picture window: the width of the outline of the Arch family's window. */
+internal const val OUTLINE_WIDTH = "0.006u"
+
+/** The width of the border of a framed picture window. */
+internal const val FRAME_WIDTH = "0.016u + 2px"
+
+internal class Refusal(val sentence: String) : Exception(sentence)
+
+/**
+ * Check 9: turns a plan that passed [checkPlan] into a template of the format the four built-in families use, or says
+ * why it cannot. A pure function: the same [plan] and [id] give the same template, bit for bit. Nothing here takes a
+ * number from the plan that is not a whole number of twelfths or a fixed word, so every length written is one this file
+ * chose. [id] must be a template id (lowercase letters and digits joined by single hyphens). A plan that was not
+ * checked may be refused here with the sentence the check would have given, and a plan that was never going to compile
+ * is refused with a sentence rather than an exception.
+ */
+fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
+    val base = builtInTemplate(plan.type.name.lowercase()) ?: return PlanRefused(listOf("compile: there is no built-in family \"${plan.type.name.lowercase()}\" to build on"))
+    val template = try {
+        val layouts = AspectClass.entries.associateWith { shape ->
+            val layout = plan.layouts[shape]
+            val baseLayout = base.layouts.getValue(shape)
+            val designed = if (layout == null) {
+                bannerLayout(baseLayout, plan.layouts.landscape, plan.banners.devicesOf(shape), shape, lineWidth(plan.typeSet)).inToneOf(plan.layouts.landscape)
+                    .copy(bannerPicture = BannerPicture(if (shape == AspectClass.STRIP) STRIP_PICTURE_SHARE else WIDE_PICTURE_SHARE))
+            } else compileShape(shape, layout, baseLayout, plan.type, plan.typeSet)
+            withHeadlineAccent(withTypeSet(designed, plan.typeSet, shape), plan.headlineAccent)
+        }
+        Template(
+            id,
+            plan.name,
+            plan.idea.ifBlank { "A layout made from a plan on the ${base.name} family." },
+            base.categories,
+            layouts,
+            virtualFrame = true
+        )
+    } catch (e: Refusal) {
+        return PlanRefused(listOf(e.sentence))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        return PlanRefused(
+            listOf("compile: the plan could not be turned into a template (${e.message ?: e::class.simpleName})")
+        )
+    }
+    val problems = templateProblems(template)
+    return if (problems.isEmpty()) PlanOk(template) else PlanRefused(problems.map { "compile: $it" })
+}
+
+private fun compileShape(
+    shape: AspectClass,
+    layout: ShapeLayout,
+    base: ClassLayout,
+    type: PlanType,
+    typeSet: TypeSet
+): ClassLayout {
+    val where = shape.word
+    val textOn = underColor(where, "text area", layout, layout.text.area)
+    val legalOn = underColor(where, "legal area", layout, layout.legal.area)
+    val buttonArea = layout.button.area
+    val buttonOn = if (buttonArea == null) textOn else underColor(where, "button area", if (layout.button.straddle) layout.onGroundSide() else layout, buttonArea)
+    if (buttonOn.name == layout.button.color.name) throw Refusal("$where button: its color, ${layout.button.color.name.lowercase()}, is the color it sits on; use the other color")
+    val main = StackSpec(
+        "main",
+        paddedBox(layout.text.area, areaInsets(layout, layout.text.area)),
+        layout.text.align.toHAlign(),
+        layout.text.valign.toVAlign(),
+        listOf(
+            eyebrowItem(where, base, layout.text, textOn),
+            headlineItem(where, base, layout.text, textOn),
+            textItem(where, base, "subheadline", textOn)
+        ) + if (buttonArea == null) listOf(buttonItem(where, base, layout.button)) else emptyList()
+    )
+    val stacks = buildList {
+        add(main)
+        if (buttonArea != null) add(
+            StackSpec(
+                "cta",
+                paddedBox(buttonArea, areaInsets(layout, buttonArea)),
+                layout.text.align.toHAlign(),
+                VAlign.MIDDLE,
+                listOf(buttonItem(where, base, layout.button))
+            )
+        )
+        add(
+            StackSpec(
+                "legal",
+                paddedBox(layout.legal.area, areaInsets(layout, layout.legal.area)),
+                layout.text.align.toHAlign(),
+                VAlign.BOTTOM,
+                listOf(textItem(where, base, "legal", legalOn))
+            )
+        )
+    }
+    return ClassLayout(
+        background = brand(layout.background),
+        shapes = layout.panels.flatMapIndexed { i, panel ->
+            if (panel.shape.isDecor) decorShapes(i + 1, panel, shape, layout, type, lineWidth(typeSet)) else listOf(panelShape(i + 1, panel, lineWidth(typeSet)))
+        },
+        hero = layout.picture?.let { heroSpec(it, layout.background, outlineWidth(typeSet)) },
+        logo = logoBox(base, layout.logo),
+        stacks = stacks,
+        badge = layout.badge?.let { badgeSpec(it, base) },
+        dropOrder = listOf("badge", "subheadline", "eyebrow", "legal")
+    )
+}
+
+private fun underColor(where: String, what: String, layout: ShapeLayout, area: Area): Role =
+    when (val under = underArea(where, what, layout, area)) {
+        is UnderColor -> under.role
+        is UnderProblem -> throw Refusal(under.sentence)
+    }
+
+internal fun brand(role: Role) = "brand:${role.name.lowercase()}"
+
+/**
+ * The color of text on [role]: the brand's own text color for its primary and accent, its ink on its surface and the
+ * reverse.
+ */
+internal fun textColorOn(role: Role): String = when (role) {
+    Role.PRIMARY -> "brand:onPrimary"
+    Role.ACCENT -> "brand:onAccent"
+    Role.SURFACE -> "brand:ink"
+    Role.INK -> "brand:surface"
+    Role.SECONDARY -> throw Refusal("compile: text cannot sit on the secondary color")
+}
+
+private fun TextAlign.toHAlign() = when (this) {
+    TextAlign.LEFT -> HAlign.LEFT
+    TextAlign.CENTER -> HAlign.CENTER
+    TextAlign.RIGHT -> HAlign.RIGHT
+}
+
+private fun TextValign.toVAlign() = when (this) {
+    TextValign.TOP -> VAlign.TOP
+    TextValign.MIDDLE -> VAlign.MIDDLE
+    TextValign.BOTTOM -> VAlign.BOTTOM
+}
+
+// Numbers and lengths. A length is written only from whole twelfths or from a base family's own terms scaled by a fixed
+// factor.
+
+internal fun number(value: Double): String {
+    val text = String.format(Locale.ROOT, "%.6f", value).trimEnd('0').trimEnd('.')
+    return if (text.isEmpty() || text == "-0") "0" else text
+}
+
+private fun twelfths(count: Int, unit: String) = "${number(count / GRID.toDouble())}$unit"
+
+internal fun box(area: Area, aspect: Double? = null) =
+    BoxSpec(twelfths(area.x, "w"), twelfths(area.y, "h"), twelfths(area.w, "w"), twelfths(area.h, "h"), aspect)
+
+internal fun lengthOf(terms: List<LengthTerm>): String = terms.withIndex().joinToString("") { (i, term) ->
+    val unit = term.unit.name.lowercase()
+    when {
+        i == 0 -> "${number(term.value)}$unit"
+        term.value < 0 -> " - ${number(-term.value)}$unit"
+        else -> " + ${number(term.value)}$unit"
+    }
+}
+
+/** [length] with every term multiplied by [factor]; a factor of 1 gives the text back unchanged. */
+internal fun scaled(length: String, factor: Double): String =
+    if (factor == 1.0) length else lengthOf(parseLength(length).terms.map { LengthTerm(it.value * factor, it.unit) })
+
+/**
+ * The box-relative points of a slantUp or slantDown: a rectangle whose top edge alone is slanted, by 0.18 of its height
+ * (about a fifth), rising from left to right for slantUp and falling for slantDown; no other edge slants. Empty for
+ * every other word.
+ */
+internal fun slantPoints(shape: PanelShape): List<Point> = when (shape) {
+    PanelShape.SLANT_UP -> listOf(Point(0.0, 0.18), Point(1.0, 0.0), Point(1.0, 1.0), Point(0.0, 1.0))
+    PanelShape.SLANT_DOWN -> listOf(Point(0.0, 0.0), Point(1.0, 0.18), Point(1.0, 1.0), Point(0.0, 1.0))
+    else -> emptyList()
+}
+
+internal fun panelShape(number: Int, panel: Panel, line: String): ShapeSpec {
+    val kind = when (panel.shape) {
+        PanelShape.RECT, PanelShape.ROUNDED -> ShapeKind.RECT
+        PanelShape.ELLIPSE, PanelShape.CIRCLE, PanelShape.RING -> ShapeKind.ELLIPSE
+        PanelShape.ARCH -> ShapeKind.ARCH
+        PanelShape.SLANT_UP, PanelShape.SLANT_DOWN -> ShapeKind.POLYGON
+        else -> error("a ${panel.shape.word} is compiled by decorShapes")
+    }
+    val points = slantPoints(panel.shape)
+    // A circle and a ring are true circles: the engine shrinks their box to the largest square in the area, centered
+    // (BoxSpec.aspect).
+    val round = panel.shape == PanelShape.CIRCLE || panel.shape == PanelShape.RING
+    val ring = panel.shape == PanelShape.RING
+    return ShapeSpec(
+        slot = "panel-$number", name = "Panel $number", shape = kind, box = box(panel.area, if (round) 1.0 else null), points = points,
+        cornerRadius = if (panel.shape == PanelShape.ROUNDED) "0.03u" else null,
+        fill = if (ring) null else FillSpec(color = brand(panel.color)),
+        stroke = if (ring) StrokeSpec(brand(panel.color), line) else null,
+        aboveHero = panel.overPicture, opacity = panel.opacity / 100.0
+    )
+}
+
+/**
+ * The color of a picture window's outline: the brand's primary, or its accent where the primary would not show against
+ * the [background].
+ */
+internal fun outlineColor(background: Role): String = brand(if (background == Role.PRIMARY || background == Role.INK) Role.ACCENT else Role.PRIMARY)
+
+/** The tone a picture is drawn in: tinted takes the background color of its shape as its tint. */
+internal fun toneOf(tone: PictureTone, background: Role): ImageTone = when (tone) {
+    PictureTone.NONE -> ImageTone()
+    PictureTone.MONO -> ImageTone(ToneMode.MONO)
+    PictureTone.TINTED -> ImageTone(ToneMode.TINTED, brand(background))
+    PictureTone.DEEP -> ImageTone(ToneMode.DEEP)
+}
+
+/**
+ * This layout with its picture in the tone of the picture of [landscape], the plan's own wide layout, so that the wide
+ * and strip sizes, which the family draws, are toned as the plan's other sizes are. The layout itself is returned when
+ * the landscape keeps its colors or has no picture, so that a plan without a tone compiles to the bytes it always did.
+ */
+private fun ClassLayout.inToneOf(landscape: ShapeLayout): ClassLayout {
+    val picture = landscape.picture ?: return this
+    val hero = hero ?: return this
+    return if (picture.tone == PictureTone.NONE) this else copy(hero = hero.copy(tone = toneOf(picture.tone, landscape.background)))
+}

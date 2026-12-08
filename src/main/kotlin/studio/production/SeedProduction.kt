@@ -5,12 +5,12 @@ import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.job.model.isActive
 import io.github.clacy44.creative.studio.picture.model.ProduceRequest
-import io.github.clacy44.creative.studio.store.SeedException
+import io.github.clacy44.creative.studio.workspace.seed.SeedException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /**
- * F.5 step 5, for [seedIfNeeded][io.github.clacy44.creative.studio.store.seedIfNeeded]: one PRODUCE job per seeded
+ * F.5 step 5, for [seedIfNeeded][io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded]: one PRODUCE job per seeded
  * campaign with the placeholder generator, then a review of every creative (the job does both). Every product of a
  * seeded campaign has a hero image, so no generator is called and the job's history says so ("Seed production: no
  * images generated."); the claim is only made when it is true. The jobs are real jobs, kept with the campaign like any

@@ -12,8 +12,8 @@ import io.github.clacy44.creative.pipeline.render.TextMetrics
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.render.renderLayer
-import io.github.clacy44.creative.pipeline.template.Built
-import io.github.clacy44.creative.pipeline.template.Failed
+import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.Failed
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.invalid
@@ -21,6 +21,7 @@ import io.github.clacy44.creative.studio.api.layoutFailure
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.tooLarge
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.document.freshDocument
 import io.github.clacy44.creative.studio.document.model.RenderLayerRequest
 import io.github.clacy44.creative.studio.document.normalize
@@ -28,7 +29,6 @@ import io.github.clacy44.creative.studio.document.rebuiltDocument
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.review.BrandStamp
-import io.github.clacy44.creative.studio.run.templateChosenFor
 import io.github.clacy44.creative.studio.studioJson
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicInteger

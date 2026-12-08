@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.studio.design.library
 
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.PictureFocus
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureFocus
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini

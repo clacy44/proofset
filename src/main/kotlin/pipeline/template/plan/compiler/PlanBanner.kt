@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.BadgeShape
-import io.github.clacy44.creative.pipeline.document.GradientStop
-import io.github.clacy44.creative.pipeline.document.LinearFill
+import io.github.clacy44.creative.pipeline.document.style.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.GradientStop
+import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.BadgeSpec
 import io.github.clacy44.creative.pipeline.template.BoxSpec
@@ -11,25 +11,23 @@ import io.github.clacy44.creative.pipeline.template.FillSpec
 import io.github.clacy44.creative.pipeline.template.ItemSpec
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
 import io.github.clacy44.creative.pipeline.template.StrokeSpec
-import io.github.clacy44.creative.pipeline.template.plan.BannerBadge
-import io.github.clacy44.creative.pipeline.template.plan.BannerButton
-import io.github.clacy44.creative.pipeline.template.plan.BannerDevices
-import io.github.clacy44.creative.pipeline.template.plan.Button
-import io.github.clacy44.creative.pipeline.template.plan.FamilyDecor
-import io.github.clacy44.creative.pipeline.template.plan.FillRole
-import io.github.clacy44.creative.pipeline.template.plan.MAX_LAYOUT_SHAPES
-import io.github.clacy44.creative.pipeline.template.plan.PanelShape
-import io.github.clacy44.creative.pipeline.template.plan.PlanBanners
-import io.github.clacy44.creative.pipeline.template.plan.RING_WIDTH
-import io.github.clacy44.creative.pipeline.template.plan.Role
-import io.github.clacy44.creative.pipeline.template.plan.ShapeLayout
-import io.github.clacy44.creative.pipeline.template.plan.UnderColor
-import io.github.clacy44.creative.pipeline.template.plan.bannerDecorShapes
-import io.github.clacy44.creative.pipeline.template.plan.bannerMarkCount
-import io.github.clacy44.creative.pipeline.template.plan.isMark
-import io.github.clacy44.creative.pipeline.template.plan.planCtaLook
-import io.github.clacy44.creative.pipeline.template.plan.shareOut
-import io.github.clacy44.creative.pipeline.template.plan.underArea
+import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.bannerDecorShapes
+import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.MAX_LAYOUT_SHAPES
+import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.bannerMarkCount
+import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMark
+import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.shareOut
+import io.github.clacy44.creative.pipeline.template.plan.model.BannerBadge
+import io.github.clacy44.creative.pipeline.template.plan.model.BannerButton
+import io.github.clacy44.creative.pipeline.template.plan.model.BannerDevices
+import io.github.clacy44.creative.pipeline.template.plan.model.Button
+import io.github.clacy44.creative.pipeline.template.plan.model.FamilyDecor
+import io.github.clacy44.creative.pipeline.template.plan.model.FillRole
+import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
+import io.github.clacy44.creative.pipeline.template.plan.model.PlanBanners
+import io.github.clacy44.creative.pipeline.template.plan.model.Role
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 
 /**
  * The wide and strip shapes of a made design: the family's own layout for the shape, drawn in the colors of the plan's

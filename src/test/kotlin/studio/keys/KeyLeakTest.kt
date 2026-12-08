@@ -14,6 +14,7 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.campaign.model.DesignMode
+import io.github.clacy44.creative.studio.design.BRIEF_HOLDS_KEY_SENTENCE
 import io.github.clacy44.creative.studio.design.asAi
 import io.github.clacy44.creative.studio.design.designApp
 import io.github.clacy44.creative.studio.design.designBlock
@@ -34,6 +35,7 @@ import io.github.clacy44.creative.studio.design.startProduction
 import io.github.clacy44.creative.studio.design.startedProduction
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.getText
+import io.github.clacy44.creative.studio.job.JobFailure
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
@@ -43,14 +45,12 @@ import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.production.awaitJob
 import io.github.clacy44.creative.studio.production.providerApp
 import io.github.clacy44.creative.studio.putJson
-import io.github.clacy44.creative.studio.run.BRIEF_HOLDS_KEY_SENTENCE
-import io.github.clacy44.creative.studio.run.JobFailure
 import io.github.clacy44.creative.studio.seededApp
-import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse

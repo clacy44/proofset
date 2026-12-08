@@ -1,11 +1,12 @@
 package io.github.clacy44.creative.studio.api
 
-import io.github.clacy44.creative.studio.mapStrings
-import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.pipeline.model.InputProblem
 import io.github.clacy44.creative.pipeline.model.InvalidInputException
 import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
-import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
+import io.github.clacy44.creative.studio.mapStrings
+import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.UnsafePathException
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -15,12 +16,10 @@ import io.ktor.server.plugins.PayloadTooLargeException
 import io.ktor.server.plugins.UnsupportedMediaTypeException
 import io.ktor.server.plugins.statuspages.StatusPagesConfig
 import io.ktor.server.response.respondText
-import io.github.clacy44.creative.studio.store.UnsafePathException
 import io.ktor.util.cio.ChannelWriteException
 import io.ktor.utils.io.ClosedByteChannelException
 import java.io.IOException
 import java.nio.channels.ClosedChannelException
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
@@ -28,28 +27,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-
-/**
- * A failure with a status and a stable [code] for the client; thrown anywhere under a route and answered by
- * [installErrorMapping].
- */
-class ApiException(
-    val status: HttpStatusCode,
-    val code: String,
-    message: String,
-    val details: JsonObject? = null
-) : RuntimeException(message)
-
-@Serializable
-data class ErrorBody(
-    val code: String,
-    val message: String,
-    val details: JsonObject? = null
-)
-
-/** Every non-2xx answer: `{"error": {"code", "message", "details"?}}`. */
-@Serializable
-data class ErrorEnvelope(val error: ErrorBody)
 
 fun badRequest(message: String, details: JsonObject? = null) = ApiException(
     HttpStatusCode.BadRequest,

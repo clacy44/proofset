@@ -1,19 +1,19 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
-import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.document.HAlign
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LinkField
-import io.github.clacy44.creative.pipeline.document.SolidFill
-import io.github.clacy44.creative.pipeline.document.Stroke
-import io.github.clacy44.creative.pipeline.document.TextFit
 import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.VAlign
 import io.github.clacy44.creative.pipeline.document.slotSentenceName
+import io.github.clacy44.creative.pipeline.document.style.CtaIcon
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.HAlign
+import io.github.clacy44.creative.pipeline.document.style.LinkField
+import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.style.Stroke
+import io.github.clacy44.creative.pipeline.document.style.TextFit
+import io.github.clacy44.creative.pipeline.document.style.VAlign
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.render.Box
@@ -22,7 +22,6 @@ import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.text.measureText
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.ItemSpec
-import io.github.clacy44.creative.pipeline.template.LayoutBuilder
 import io.github.clacy44.creative.pipeline.template.StackSpec
 import io.github.clacy44.creative.pipeline.template.headlineAccent
 import kotlin.math.max

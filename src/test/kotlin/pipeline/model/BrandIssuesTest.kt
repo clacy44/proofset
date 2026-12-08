@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.model
 
-import io.github.clacy44.creative.pipeline.document.FontRef
+import io.github.clacy44.creative.pipeline.document.style.FontRef
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption

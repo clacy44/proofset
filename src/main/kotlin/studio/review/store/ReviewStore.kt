@@ -3,7 +3,7 @@ package io.github.clacy44.creative.studio.review.store
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.review.model.Approval
 import io.github.clacy44.creative.studio.review.model.ReviewResult
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 

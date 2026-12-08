@@ -1,11 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
 import io.github.clacy44.creative.pipeline.template.AccentSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
-import io.github.clacy44.creative.pipeline.template.plan.HeadlineAccent
-import io.github.clacy44.creative.pipeline.template.plan.Role
-import io.github.clacy44.creative.pipeline.template.plan.brand
+import io.github.clacy44.creative.pipeline.template.plan.model.HeadlineAccent
+import io.github.clacy44.creative.pipeline.template.plan.model.Role
 
 /**
  * The colors a headline's accent line may take, in the order the engine tries them: the brand's accent, then its

@@ -1,5 +1,8 @@
 package io.github.clacy44.creative.pipeline.document
 
+import io.github.clacy44.creative.pipeline.document.style.AccentLine
+import io.github.clacy44.creative.pipeline.document.style.FontRef
+import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

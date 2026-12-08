@@ -6,8 +6,7 @@ import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.examplesFolder
-import io.github.clacy44.creative.studio.store.Workspace
-import io.github.clacy44.creative.studio.store.seedIfNeeded
+import io.github.clacy44.creative.studio.workspace.seed.seedIfNeeded
 import java.nio.file.Path
 import java.util.concurrent.BrokenBarrierException
 import java.util.concurrent.CountDownLatch

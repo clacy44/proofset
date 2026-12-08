@@ -2,20 +2,13 @@ package io.github.clacy44.creative.pipeline.template.plan.prompt
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.migasol
-import io.github.clacy44.creative.pipeline.template.plan.HeadlineAccent
-import io.github.clacy44.creative.pipeline.template.plan.PROMPT_VERSION
-import io.github.clacy44.creative.pipeline.template.plan.PlanBrief
-import io.github.clacy44.creative.pipeline.template.plan.PlanProduct
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
-import io.github.clacy44.creative.pipeline.template.plan.compactPlanText
-import io.github.clacy44.creative.pipeline.template.plan.conceptsFor
-import io.github.clacy44.creative.pipeline.template.plan.examplePlan
+import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.concept.workedExampleFor
+import io.github.clacy44.creative.pipeline.template.plan.concept.workedPlanFor
+import io.github.clacy44.creative.pipeline.template.plan.model.HeadlineAccent
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
-import io.github.clacy44.creative.pipeline.template.plan.planSystemPrompt
-import io.github.clacy44.creative.pipeline.template.plan.planUserPrompt
-import io.github.clacy44.creative.pipeline.template.plan.workedExampleFor
-import io.github.clacy44.creative.pipeline.template.plan.workedPlanFor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

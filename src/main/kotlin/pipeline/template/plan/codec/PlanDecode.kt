@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.codec
 
-import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
-import io.github.clacy44.creative.pipeline.template.plan.ShapeLayout
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import kotlinx.serialization.json.Json
 
 /** The longest answer, in characters, that is read at all. */

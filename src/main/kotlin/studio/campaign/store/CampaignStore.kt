@@ -2,7 +2,7 @@ package io.github.clacy44.creative.studio.campaign.store
 
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.store.Workspace
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.foldersHolding
 import java.nio.file.Files
 

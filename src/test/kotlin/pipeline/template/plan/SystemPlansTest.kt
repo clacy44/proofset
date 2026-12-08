@@ -5,7 +5,10 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
+import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
+import io.github.clacy44.creative.pipeline.template.plan.prompt.ASKED_IDEA_LENGTH
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
+import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test

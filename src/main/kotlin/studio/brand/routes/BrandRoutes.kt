@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.brand.routes
 
-import io.github.clacy44.creative.pipeline.document.LogoVariant
+import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.model.AdCopy
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.BrandColors
@@ -16,10 +16,14 @@ import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.requireAssetId
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
+import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.brand.checkedBrand
 import io.github.clacy44.creative.studio.brand.impactOf
 import io.github.clacy44.creative.studio.brand.lookOf
+import io.github.clacy44.creative.studio.brand.model.BrandInput
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
+import io.github.clacy44.creative.studio.brand.model.BrandSaveCheck
+import io.github.clacy44.creative.studio.brand.model.BrandView
 import io.github.clacy44.creative.studio.brand.model.CreateBrandRequest
 import io.github.clacy44.creative.studio.brand.model.PaletteSuggestion
 import io.github.clacy44.creative.studio.brand.model.UpdateBrandRequest
@@ -29,10 +33,6 @@ import io.github.clacy44.creative.studio.brand.saveBrand
 import io.github.clacy44.creative.studio.brand.store.newInstance
 import io.github.clacy44.creative.studio.brand.store.suggestPalette
 import io.github.clacy44.creative.studio.brand.unchanged
-import io.github.clacy44.creative.studio.model.BrandInput
-import io.github.clacy44.creative.studio.model.BrandSaveCheck
-import io.github.clacy44.creative.studio.model.BrandView
-import io.github.clacy44.creative.studio.store.ImageGate
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respond
