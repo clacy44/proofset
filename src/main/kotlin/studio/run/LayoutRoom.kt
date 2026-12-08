@@ -20,7 +20,10 @@ internal fun createdInstant(iso: String): Instant = try {
 }
 
 /** A design that was removed to make room: its id, and its name as the plan gave it. */
-class RemovedDesign(val id: String, val name: String)
+class RemovedDesign(
+    val id: String,
+    val name: String
+)
 
 /**
  * The sentence that says [removed] was removed: told in the job of the production or of "New layout", and in the reply of an import or a taking.
@@ -37,7 +40,10 @@ fun removedSentence(removed: RemovedDesign): String =
  * asked only of the designs that come before the first that may go.
  */
 internal fun chooseForRemoval(
-    layouts: Collection<MadeLayout>, inUse: (MadeLayout) -> Boolean, running: (MadeLayout) -> Boolean, keep: Set<String> = emptySet(),
+    layouts: Collection<MadeLayout>,
+    inUse: (MadeLayout) -> Boolean,
+    running: (MadeLayout) -> Boolean,
+    keep: Set<String> = emptySet(),
 ): MadeLayout? {
     val oldestFirst = compareBy<MadeLayout>({ createdInstant(it.provenance.createdAt) }, { it.id })
     fun oldestThatMayGo(status: LayoutStatus): MadeLayout? = layouts.filter { it.status == status && it.id !in keep }.sortedWith(oldestFirst)

@@ -41,7 +41,10 @@ private val safeCode = Regex("[A-Za-z0-9._-]{1,60}")
  * [ObjectStoreException] whose sentence is written here from the kind of failure, so that nothing the SDK says (an ARN, an account
  * number, a request id) is passed on.
  */
-class S3ObjectStore(private val s3: S3Client, private val bucket: String) : ObjectStore {
+class S3ObjectStore(
+    private val s3: S3Client,
+    private val bucket: String
+) : ObjectStore {
     override val location: String = "$S3_SCHEME$bucket"
 
     override fun check() {

@@ -18,7 +18,10 @@ data class ExportRecord(
 
 /** A creative that is not in the export: [key] and a plain sentence saying why. */
 @Serializable
-data class ExportSkipped(val key: String, val reason: String)
+data class ExportSkipped(
+    val key: String,
+    val reason: String
+)
 
 @Serializable
 enum class ExportFormat {

@@ -17,11 +17,19 @@ import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.migasol
 
 /** A document built from an example brand's own template and copy, with the context it renders in. */
-internal class BuiltCreative(val doc: CreativeDocument, val ctx: RenderContext, val brand: ExampleBrand)
+internal class BuiltCreative(
+    val doc: CreativeDocument,
+    val ctx: RenderContext,
+    val brand: ExampleBrand
+)
 
 internal fun builtCreative(
-    brand: ExampleBrand = migasol, formatId: String = "social-square", locale: String = "en", product: Int = 0,
-    templateId: String = brand.kit.brand.template, withBadge: Boolean = true,
+    brand: ExampleBrand = migasol,
+    formatId: String = "social-square",
+    locale: String = "en",
+    product: Int = 0,
+    templateId: String = brand.kit.brand.template,
+    withBadge: Boolean = true,
 ): BuiltCreative {
     val format = builtInFormats().single { it.id == formatId }
     val content = brand.content(brand.products[product], locale).let { if (withBadge) it else it.copy(badge = emptyList()) }
@@ -35,7 +43,12 @@ internal fun renderPair(doc: CreativeDocument, ctx: RenderContext): Pair<Rendere
     return renderDocument(doc, ctx, 1.0) to renderDocument(doc, ctx, 1.0, copy)
 }
 
-internal fun review(doc: CreativeDocument, ctx: RenderContext, kit: BrandKit, facts: CreativeFacts = CreativeFacts()): List<CheckOutcome> {
+internal fun review(
+    doc: CreativeDocument,
+    ctx: RenderContext,
+    kit: BrandKit,
+    facts: CreativeFacts = CreativeFacts()
+): List<CheckOutcome> {
     val (rendered, background) = renderPair(doc, ctx)
     return reviewCreative(doc, rendered, background, ctx, kit, facts)
 }

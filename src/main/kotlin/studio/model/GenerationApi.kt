@@ -4,7 +4,10 @@ import kotlinx.serialization.Serializable
 
 /** GET /api/campaigns/{cid}/prompt: the part of the prompt a person may edit, and the whole text the provider will be sent. */
 @Serializable
-data class PromptSuggestion(val creativePrompt: String, val fullPrompt: String)
+data class PromptSuggestion(
+    val creativePrompt: String,
+    val fullPrompt: String
+)
 
 /**
  * POST /api/campaigns/{cid}/generations (H.1). [shape] is "1:1", "9:16" or "16:9"; [count] is 1 to 4. [purpose] is "hero" or
@@ -50,4 +53,7 @@ data class ReviewCampaignResponse(val results: List<ReviewResult>)
 
 /** POST D/approval: the revision the person looked at, and an optional note. */
 @Serializable
-data class ApprovalRequest(val revision: Long, val note: String? = null)
+data class ApprovalRequest(
+    val revision: Long,
+    val note: String? = null
+)

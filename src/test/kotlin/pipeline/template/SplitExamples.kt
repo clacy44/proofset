@@ -16,7 +16,10 @@ import javax.imageio.ImageIO
  * place in the picture it came from is known) over its backdrop (backdrop.jpg or backdrop.png), two pictures and not one photograph. [content] holds the product and the backdrop where the
  * single-photograph content holds a hero; [context] draws it.
  */
-internal class SplitExample(val brand: ExampleBrand, val product: ExampleProduct) {
+internal class SplitExample(
+    val brand: ExampleBrand,
+    val product: ExampleProduct
+) {
     private val folder: Path = Path.of("examples/${brand.id}/assets/${product.id}")
     private val cut: CutOut = checkNotNull(cutOutOriginal(Files.readAllBytes(folder.resolve("cutout.png"))) as? CutOut) { "${folder.resolve("cutout.png")} cannot be cut" }
     private val backdrop: BufferedImage = ImageIO.read(listOf("backdrop.jpg", "backdrop.png").map { folder.resolve(it) }.first { Files.isRegularFile(it) }.toFile())

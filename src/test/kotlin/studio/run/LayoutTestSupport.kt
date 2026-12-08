@@ -65,7 +65,13 @@ fun recordedText(name: String, key: String = ""): String {
  * The text of a layout file as a person could write it by hand: [plan] is the text of its plan, and the proof it carries says [templateDigest]
  * was checked (nothing was, by default). The campaign and brand are the seeded Golden Mornings and MigaSol.
  */
-fun madeLayoutFile(id: String, status: String, plan: String, name: String = "Hand Made", templateDigest: String? = null): String =
+fun madeLayoutFile(
+    id: String,
+    status: String,
+    plan: String,
+    name: String = "Hand Made",
+    templateDigest: String? = null
+): String =
     "{\"id\":\"$id\",\"name\":\"$name\",\"idea\":\"\",\"status\":\"$status\",\"plan\":$plan,\"source\":\"file\"," +
         "\"provenance\":{\"promptVersion\":1,\"campaignId\":\"migasol-golden-mornings\",\"brandId\":\"migasol\",\"attempts\":0,\"createdAt\":\"2026-12-05T00:00:00Z\"}," +
         "\"proof\":{\"sizes\":17,\"locales\":1,\"builds\":68,\"dropped\":0,\"squeezed\":0" +
@@ -75,7 +81,10 @@ fun madeLayoutFile(id: String, status: String, plan: String, name: String = "Han
 fun recordedPlan(name: String): JsonObject = Json.parseToJsonElement(recordedText(name)).jsonObject
 
 /** One picture of a request, as the scripted provider read it: its type and the bytes decoded from the request's text. */
-class ScriptedPicture(val mimeType: String, val bytes: ByteArray)
+class ScriptedPicture(
+    val mimeType: String,
+    val bytes: ByteArray
+)
 
 /** The text of a request's "input": the string itself, or the text blocks of a list, joined (the pictures of a list are read by [ScriptedGemini]). */
 private fun inputText(input: JsonElement?): String = when (input) {
@@ -88,13 +97,20 @@ private fun inputText(input: JsonElement?): String = when (input) {
 private fun pictureBlocks(input: JsonElement?): List<JsonObject> = (input as? JsonArray).orEmpty().map { it.jsonObject }.filter { it["type"]?.jsonPrimitive?.content == "image" }
 
 /** A picture as requests carry it: the text of its "data" field, and what that text decodes to. */
-private class PooledPicture(val data: String, val picture: ScriptedPicture)
+private class PooledPicture(
+    val data: String,
+    val picture: ScriptedPicture
+)
 
 /**
  * One request as [ScriptedGemini] keeps it: the text of the request cut at its pictures' data ([segments], one more than [carried]), and the pictures,
  * which every request that carries the same one shares. [text] is the request as it came in; [pictures] are the pictures it carried.
  */
-private class KeptRequest(private val segments: List<String>, private val carried: List<String>, val pictures: List<ScriptedPicture>) {
+private class KeptRequest(
+    private val segments: List<String>,
+    private val carried: List<String>,
+    val pictures: List<ScriptedPicture>
+) {
     fun text(): String = buildString {
         segments.forEachIndexed { index, segment ->
             append(segment)
@@ -244,7 +260,11 @@ internal fun Corrections.withoutFill() = Corrections(plan, pictures, noFill, noA
 internal fun Corrections.withoutSmallHeadline() = Corrections(plan, pictures, fill, airy, noSmallHeadline)
 
 fun layoutApp(
-    dir: Path, gemini: ScriptedGemini, key: String? = FAKE_KEY, extra: Map<String, String> = emptyMap(), timeout: Duration = LAYOUT_CALL_TIMEOUT,
+    dir: Path,
+    gemini: ScriptedGemini,
+    key: String? = FAKE_KEY,
+    extra: Map<String, String> = emptyMap(),
+    timeout: Duration = LAYOUT_CALL_TIMEOUT,
     folder: String = "workspace",
     // The recorded answers were made before systems (prompt 12 and earlier), so a studio asks for none unless a test says which it offers.
     designSystems: List<String> = emptyList(),
@@ -329,8 +349,14 @@ fun seededCanBox(): HttpReply = locateFound(320, 415, 755, 585)
  * [layoutApp] itself builds none: a studio made with no locator factory never locates.
  */
 fun locateApp(
-    dir: Path, gemini: ScriptedGemini, locate: ScriptedGemini, key: String? = FAKE_KEY, extra: Map<String, String> = emptyMap(), timeout: Duration = LAYOUT_CALL_TIMEOUT,
-    folder: String = "workspace", built: AtomicInteger = AtomicInteger(),
+    dir: Path,
+    gemini: ScriptedGemini,
+    locate: ScriptedGemini,
+    key: String? = FAKE_KEY,
+    extra: Map<String, String> = emptyMap(),
+    timeout: Duration = LAYOUT_CALL_TIMEOUT,
+    folder: String = "workspace",
+    built: AtomicInteger = AtomicInteger(),
 ): StudioApp {
     val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(
@@ -358,7 +384,12 @@ fun designTime(n: Int): String = Instant.parse("2026-01-01T00:00:00Z").plusSecon
  * That is all a choice of which design to remove reads. It was made for [campaignId] of [brandId], by the job [jobId] when one is given.
  */
 fun StudioApp.storeDesign(
-    name: String, status: LayoutStatus, createdAt: String, jobId: String? = null, brandId: String = "migasol", campaignId: String = GOLDEN,
+    name: String,
+    status: LayoutStatus,
+    createdAt: String,
+    jobId: String? = null,
+    brandId: String = "migasol",
+    campaignId: String = GOLDEN,
 ): String {
     val id = layouts.newId()
     layouts.write(

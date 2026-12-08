@@ -15,7 +15,10 @@ const val MAX_RELATIVE_TERM = 5.0
 const val MAX_PIXEL_TERM = 2048.0
 
 /** One signed term of a length: [value] times a unit, such as -0.02u. */
-data class LengthTerm(val value: Double, val unit: LengthUnit)
+data class LengthTerm(
+    val value: Double,
+    val unit: LengthUnit
+)
 
 /** A parsed length expression: the sum of its signed [terms]. */
 data class Length(val terms: List<LengthTerm>) {

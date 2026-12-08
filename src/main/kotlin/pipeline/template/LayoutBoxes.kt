@@ -10,7 +10,11 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /** The artboard a layout is computed on: its size, the unit u (the shorter side) and the safe area as a box. */
-internal class Frame(val width: Double, val height: Double, val safe: Box) {
+internal class Frame(
+    val width: Double,
+    val height: Double,
+    val safe: Box
+) {
     val u: Double = min(width, height)
 
     fun length(expression: String): Double = evaluateLength(expression, width, height)

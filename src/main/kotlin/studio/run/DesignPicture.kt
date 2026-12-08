@@ -42,7 +42,14 @@ private const val PROMPT_PICTURE_TYPE = "image/png"
  * studio measured in the photograph's pixels (its own size, whether it is a pack shot, where the product is) and, for a scene, where the model located
  * the product when it did; [prompt] is the copy that goes to the model (null when the setting says to send none).
  */
-class DesignPicture(val number: Int, val productName: String, val assetId: String, val facts: PictureFacts, val prompt: PromptPicture?, val formats: List<Format> = builtInFormats()) {
+class DesignPicture(
+    val number: Int,
+    val productName: String,
+    val assetId: String,
+    val facts: PictureFacts,
+    val prompt: PromptPicture?,
+    val formats: List<Format> = builtInFormats()
+) {
     val kind: PictureKind get() = facts.kind
 
     /**
@@ -60,7 +67,10 @@ class DesignPicture(val number: Int, val productName: String, val assetId: Strin
  * What the designer knows of the photographs of one campaign, read once for a job: [pictures] in product order, and what the model is told of them.
  * Nothing here holds an asset's path: a picture is its decoded pixels and a label.
  */
-class DesignLook(val pictures: List<DesignPicture>, val notes: List<PlanPictureNote>) {
+class DesignLook(
+    val pictures: List<DesignPicture>,
+    val notes: List<PlanPictureNote>
+) {
     /** The photographs as the picture rules take them. */
     val labelled: List<LabelledFacts> get() = pictures.map { it.labelled }
 
@@ -76,10 +86,18 @@ class DesignLook(val pictures: List<DesignPicture>, val notes: List<PlanPictureN
  * request that was sent (not of an answer that was read from the store) so that the job can say so, and [stopped], which is true once the job must send
  * no more requests because the provider is limiting them.
  */
-class PictureLocating(val locator: SubjectLocator, val report: (LocateCall) -> Unit, val stopped: () -> Boolean)
+class PictureLocating(
+    val locator: SubjectLocator,
+    val report: (LocateCall) -> Unit,
+    val stopped: () -> Boolean
+)
 
 /** One request to the locator as the job reports it: the product's [number], the measured [ms] and the [location] it came to. */
-class LocateCall(val number: Int, val ms: Long, val location: SubjectLocation)
+class LocateCall(
+    val number: Int,
+    val ms: Long,
+    val location: SubjectLocation
+)
 
 /** A value that is made by the first caller that wants it and shared by every later one, as the pictures of a job are. */
 class LoadedOnce<T : Any> {
@@ -184,7 +202,13 @@ internal fun StudioApp.lookImages(campaign: Campaign, hero: DesignPicture, image
  * stored when it is well formed. Null when there is no box: not found, an unusable or failed answer, or a job that may send no more requests. A photograph
  * of the same bytes in two products is asked about once per job ([asked]), and by two jobs at once once in all ([SubjectStore.locked]).
  */
-private suspend fun StudioApp.locatedBox(locating: PictureLocating, number: Int, product: Product, bytes: ByteArray, asked: MutableMap<String, Frac?>): Frac? {
+private suspend fun StudioApp.locatedBox(
+    locating: PictureLocating,
+    number: Int,
+    product: Product,
+    bytes: ByteArray,
+    asked: MutableMap<String, Frac?>
+): Frac? {
     val digest = photographDigest(bytes)
     if (digest in asked) return asked[digest]
     // Two jobs that hold the same photograph take turns: the second finds the first one's answer in the store instead of asking again.
@@ -197,7 +221,12 @@ private suspend fun StudioApp.locatedBox(locating: PictureLocating, number: Int,
 }
 
 /** One request to the locator for the photograph [bytes], reported to [locating] and stored when well formed; the locator's answer, or a failed one when it throws. */
-private suspend fun StudioApp.askLocator(locating: PictureLocating, number: Int, product: Product, bytes: ByteArray): SubjectLocation {
+private suspend fun StudioApp.askLocator(
+    locating: PictureLocating,
+    number: Int,
+    product: Product,
+    bytes: ByteArray
+): SubjectLocation {
     val locator = locating.locator
     val started = TimeSource.Monotonic.markNow()
     val answer = try {

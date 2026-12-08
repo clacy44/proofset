@@ -10,7 +10,14 @@ import kotlin.test.assertTrue
 
 class StackFitTest {
     /** An item whose height is [lineHeight] x size x [lines], at any size, in a column of any width. */
-    private fun item(slot: String, min: Double, max: Double, lines: Int = 1, gap: Double = 0.0, lineHeight: Double = 1.0) =
+    private fun item(
+        slot: String,
+        min: Double,
+        max: Double,
+        lines: Int = 1,
+        gap: Double = 0.0,
+        lineHeight: Double = 1.0
+    ) =
         FitItem(slot, gap, min, max) { size -> ItemFits(size * 5, size * lineHeight * lines) }
 
     private fun fitted(result: StackFit): StackFitted = assertIs<StackFitted>(result)

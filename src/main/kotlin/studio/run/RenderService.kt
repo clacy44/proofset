@@ -37,12 +37,22 @@ private const val SPRITE_CACHE_BYTES = 200L * 1024 * 1024
 private const val PNG_CACHE_BYTES = 96L * 1024 * 1024
 
 /** One sprite as answered: the PNG, the metrics for X-Layer-Metrics (base64url of the JSON) and the time spent. */
-class SpriteAnswer(val png: ByteArray, val metricsHeader: String, val renderMs: Long)
+class SpriteAnswer(
+    val png: ByteArray,
+    val metricsHeader: String,
+    val renderMs: Long
+)
 
 /** A rendered creative; [png] is null when the caller already has this [etag]. */
-class DocumentPng(val etag: String, val png: ByteArray?)
+class DocumentPng(
+    val etag: String,
+    val png: ByteArray?
+)
 
-private class CachedSprite(val png: ByteArray, val metricsHeader: String)
+private class CachedSprite(
+    val png: ByteArray,
+    val metricsHeader: String
+)
 
 /** Pictures of documents and layers: render.png, the download, the editor's sprites (D.4) and the layout preview. */
 class RenderService(private val app: StudioApp) {
@@ -80,7 +90,13 @@ class RenderService(private val app: StudioApp) {
      * G.4: [doc] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened on white as a JPEG at
      * 0.92; the file name and the bytes. A transparent PNG stays transparent only where the document draws no background.
      */
-    fun exportCreative(c: Campaign, key: DocKey, doc: CreativeDocument, jpeg: Boolean, brand: BrandRender = app.renderContexts.forBrand(c.brandId)): Pair<String, ByteArray> {
+    fun exportCreative(
+        c: Campaign,
+        key: DocKey,
+        doc: CreativeDocument,
+        jpeg: Boolean,
+        brand: BrandRender = app.renderContexts.forBrand(c.brandId)
+    ): Pair<String, ByteArray> {
         val image = drawn(doc, c, key, 1.0, brand)
         val bytes = if (jpeg) encodeJpeg(image) else encodePng(image)
         return exportFileName(c.id, key, doc.artboard.width, doc.artboard.height, jpeg) to bytes
@@ -105,7 +121,13 @@ class RenderService(private val app: StudioApp) {
         }
     }
 
-    private fun drawn(doc: CreativeDocument, c: Campaign, key: DocKey, scale: Double, brand: BrandRender = app.renderContexts.forBrand(c.brandId)) = run {
+    private fun drawn(
+        doc: CreativeDocument,
+        c: Campaign,
+        key: DocKey,
+        scale: Double,
+        brand: BrandRender = app.renderContexts.forBrand(c.brandId)
+    ) = run {
         val problems = validateDocument(doc)
         if (problems.isNotEmpty()) throw invalid("The creative $key has problems and cannot be drawn.", problems)
         requireSize(doc.artboard.width * scale, doc.artboard.height * scale)

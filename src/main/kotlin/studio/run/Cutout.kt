@@ -22,7 +22,11 @@ sealed interface CutOutcome
  * The product alone ([cutout], trimmed to the product plus two pixels, with transparency), where it stood ([facts]) and the picture without it
  * ([plate], in the size of the source; null when the source was already transparent, so there was no background to keep).
  */
-class CutOut(val cutout: BufferedImage, val facts: CutoutFacts, val plate: BufferedImage?) : CutOutcome
+class CutOut(
+    val cutout: BufferedImage,
+    val facts: CutoutFacts,
+    val plate: BufferedImage?
+) : CutOutcome
 
 /** The picture cannot be cut out; [sentence] says why, in words for the person who chose it. */
 data class NotCut(val sentence: String) : CutOutcome

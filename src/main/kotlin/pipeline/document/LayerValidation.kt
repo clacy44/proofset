@@ -69,7 +69,13 @@ private fun MutableList<String>.checkFont(where: String, font: FontRef) {
     if (font.weight !in 1..1000) add("$where: font weight must be 1 to 1000, but is ${font.weight}")
 }
 
-private fun MutableList<String>.checkLength(where: String, what: String, text: String, max: Int, oneLine: Boolean = false) {
+private fun MutableList<String>.checkLength(
+    where: String,
+    what: String,
+    text: String,
+    max: Int,
+    oneLine: Boolean = false
+) {
     if (text.isEmpty() || text.length > max) add("$where: $what must be 1 to $max characters, but has ${text.length}")
     if (oneLine && text.contains('\n')) add("$where: $what must be one line")
 }

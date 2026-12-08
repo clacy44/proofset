@@ -72,18 +72,38 @@ internal fun designChoiceOf(design: String?): DesignChoice = when (design) {
 internal sealed interface DesignStep {
     data object Standard : DesignStep
     data object Keep : DesignStep
-    class Fallback(val reason: FallbackReason, val fallbackId: String, val unusable: String?, val note: String? = null) : DesignStep
-    class Ask(val direction: String?, val fallbackId: String, val unusable: String?) : DesignStep
+    class Fallback(
+        val reason: FallbackReason,
+        val fallbackId: String,
+        val unusable: String?,
+        val note: String? = null
+    ) : DesignStep
+    class Ask(
+        val direction: String?,
+        val fallbackId: String,
+        val unusable: String?
+    ) : DesignStep
 }
 
 /** The design the model made and the proof's own counts of what it left out and squeezed, as the stage saved it. */
-internal class SavedDesign(val layoutId: String, val index: Int, val name: String, val dropped: Int, val squeezed: Int)
+internal class SavedDesign(
+    val layoutId: String,
+    val index: Int,
+    val name: String,
+    val dropped: Int,
+    val squeezed: Int
+)
 
 /**
  * What asking the model for a production's designs came to: the ones saved, or when none was, why and the sentence (the provider's for CALLS_FAILED, the studio's for TIME_LIMIT).
  * [stopped] counts the candidates the studio stopped asking.
  */
-internal class DesignAsk(val saved: List<SavedDesign>, val reason: FallbackReason?, val sentence: String?, val stopped: Int = 0)
+internal class DesignAsk(
+    val saved: List<SavedDesign>,
+    val reason: FallbackReason?,
+    val sentence: String?,
+    val stopped: Int = 0
+)
 
 /** The order the saved designs are tried in: the fewest left out, then the fewest squeezed, then the lowest candidate number. */
 internal fun chooseDesign(saved: List<SavedDesign>): List<SavedDesign> = saved.sortedWith(compareBy({ it.dropped }, { it.squeezed }, { it.index }))
@@ -114,7 +134,12 @@ internal const val BRIEF_HOLDS_KEY_SENTENCE = "The brief holds the provider key,
  * photograph the concepts depend on: those are the studio's own words, but they are sent, so a key that only one candidate's request holds stops the job as well.
  * The candidates are those of a request for the most designs and those of one for [count], because the round and the number asked for together pick a concept.
  */
-internal fun StudioApp.briefHoldsKey(context: LayoutContext, direction: String?, round: Int, count: Int = MAX_LAYOUT_COUNT): Boolean {
+internal fun StudioApp.briefHoldsKey(
+    context: LayoutContext,
+    direction: String?,
+    round: Int,
+    count: Int = MAX_LAYOUT_COUNT
+): Boolean {
     val secrets = secretValues()
     fun holds(prompt: String) = redactConfigured(prompt, secrets) != prompt
     if (holds(planUserPrompt(context.brief(null, direction)))) return true
@@ -169,7 +194,11 @@ internal fun StudioApp.designStepFor(c: Campaign, choice: DesignChoice): DesignS
 }
 
 /** What the design stage leaves for the rest of the production: the campaign and template to build with, and the block for the result (null for a standard campaign). */
-internal class DesignRun(val campaign: Campaign, val template: Template, val design: ProductionDesign?)
+internal class DesignRun(
+    val campaign: Campaign,
+    val template: Template,
+    val design: ProductionDesign?
+)
 
 private fun DesignInfo.phrase() = if (source == DesignSource.STANDARD) "the standard design $name" else "the design $name"
 
@@ -263,8 +292,14 @@ private fun StudioApp.lastProductionDesign(campaignId: String): LastProductionDe
  * emit nothing (a kept one adds its block to the result). [writer] is set for [DesignStep.Ask] only. A fallback never fails the job.
  */
 internal suspend fun StudioApp.runDesignStage(
-    ctx: JobContext, c: Campaign, step: DesignStep, template: Template, writer: LayoutWriter?, photographs: Map<String, String> = emptyMap(),
-    locator: SubjectLocator? = null, looker: DesignLooker? = null,
+    ctx: JobContext,
+    c: Campaign,
+    step: DesignStep,
+    template: Template,
+    writer: LayoutWriter?,
+    photographs: Map<String, String> = emptyMap(),
+    locator: SubjectLocator? = null,
+    looker: DesignLooker? = null,
 ): DesignRun = when (step) {
     DesignStep.Standard -> DesignRun(c, template, null)
     DesignStep.Keep -> {
@@ -306,7 +341,14 @@ private fun unusable(ctx: JobContext, c: Campaign, sentence: String) =
     ctx.emit("warning", sentence, "design", buildJsonObject { put("reason", "unusable"); put("templateId", c.templateId) })
 
 private suspend fun StudioApp.ask(
-    ctx: JobContext, c: Campaign, step: DesignStep.Ask, template: Template, writer: LayoutWriter, photographs: Map<String, String>, locator: SubjectLocator?, looker: DesignLooker?,
+    ctx: JobContext,
+    c: Campaign,
+    step: DesignStep.Ask,
+    template: Template,
+    writer: LayoutWriter,
+    photographs: Map<String, String>,
+    locator: SubjectLocator?,
+    looker: DesignLooker?,
 ): DesignRun {
     val context = layoutContext(c.id, photographs)
     // Told once for the job, before the key check: the check builds the requests of this round, and the candidates are made in it.
@@ -347,7 +389,14 @@ private suspend fun StudioApp.ask(
  * another standard design that is used becomes the campaign's design, as a standard design that replaces one that cannot be used does.
  */
 private suspend fun StudioApp.provenFallBack(
-    ctx: JobContext, c: Campaign, step: DesignStep.Ask, template: Template, context: LayoutContext, reason: FallbackReason, providerSentence: String?, candidates: List<String>,
+    ctx: JobContext,
+    c: Campaign,
+    step: DesignStep.Ask,
+    template: Template,
+    context: LayoutContext,
+    reason: FallbackReason,
+    providerSentence: String?,
+    candidates: List<String>,
 ): DesignRun {
     val own = step.fallbackId
     if (builtInTemplate(own) == null) return fallBack(ctx, c, own, template, reason, providerSentence, null, candidates)
@@ -385,7 +434,16 @@ private fun provedSentence(own: String, used: String?, failed: List<Pair<String,
 /** The most characters of one design's first problem in the sentence that says why it was not used. */
 private const val MAX_PROVED_PROBLEM = 120
 
-private fun StudioApp.made(ctx: JobContext, c: Campaign, after: Campaign, design: SavedDesign, passed: Int, stopped: Int, candidates: List<String>, writer: LayoutWriter): DesignRun {
+private fun StudioApp.made(
+    ctx: JobContext,
+    c: Campaign,
+    after: Campaign,
+    design: SavedDesign,
+    passed: Int,
+    stopped: Int,
+    candidates: List<String>,
+    writer: LayoutWriter
+): DesignRun {
     val provider = writer.id.replaceFirstChar { it.uppercase() }
     val message = if (passed > 1) {
         "The creatives use ${design.name}, the design by $provider that leaves out and squeezes the least of the $passed that passed."
@@ -413,7 +471,13 @@ private fun StudioApp.made(ctx: JobContext, c: Campaign, after: Campaign, design
  * with [template]) when the design it has now cannot be used. A fallback never fails the job.
  */
 private suspend fun StudioApp.changed(
-    ctx: JobContext, c: Campaign, current: Campaign, fallbackId: String, template: Template, reason: FallbackReason, candidates: List<String>,
+    ctx: JobContext,
+    c: Campaign,
+    current: Campaign,
+    fallbackId: String,
+    template: Template,
+    reason: FallbackReason,
+    candidates: List<String>,
 ): DesignRun {
     val own = try {
         templateChosenFor(current, current.templateId)
@@ -429,7 +493,14 @@ private suspend fun StudioApp.changed(
  * failed the proof ([proved] says why, and is added to the message).
  */
 private suspend fun StudioApp.fallBack(
-    ctx: JobContext, c: Campaign, usedId: String, template: Template, reason: FallbackReason, providerSentence: String?, note: String?, candidates: List<String>,
+    ctx: JobContext,
+    c: Campaign,
+    usedId: String,
+    template: Template,
+    reason: FallbackReason,
+    providerSentence: String?,
+    note: String?,
+    candidates: List<String>,
     proved: String? = null,
 ): DesignRun {
     val info = labelOf(c.brandId, usedId)

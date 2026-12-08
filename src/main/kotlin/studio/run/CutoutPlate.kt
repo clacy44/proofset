@@ -27,7 +27,15 @@ internal fun colourOf(c: Int, below: Int?, a: Float): Int {
  * right of it, or copies the one side that exists at the edge of the picture (the colour of [ground] for a row that is all run); the rows are then
  * averaged along each column of the filled area, so that the noise of the ground does not draw lines in it.
  */
-internal fun plateOf(rgb: IntArray, w: Int, h: Int, ground: Int, filled: BooleanArray, groundOnly: BooleanArray, fromRow: Double): BufferedImage {
+internal fun plateOf(
+    rgb: IntArray,
+    w: Int,
+    h: Int,
+    ground: Int,
+    filled: BooleanArray,
+    groundOnly: BooleanArray,
+    fromRow: Double
+): BufferedImage {
     val fading = filled.copyOf()
     val queue = IntArray(rgb.size)
     var seeded = 0

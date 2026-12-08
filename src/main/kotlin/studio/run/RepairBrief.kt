@@ -26,8 +26,14 @@ internal fun wordsOf(words: List<String>): String = if (words.size <= 1) words.j
  * the studio set ([fitted]), the smallest windows ([windows]) and the ranges of a window's width over its height ([ranges]). [first] is the first request, which it repeats.
  */
 internal class RepairBrief(
-    val first: String, val plan: String, val mends: List<Mend>, val kept: Set<AspectClass>, val faults: List<Fault>,
-    val fitted: List<String> = emptyList(), val windows: List<String> = emptyList(), val ranges: List<String> = emptyList(),
+    val first: String,
+    val plan: String,
+    val mends: List<Mend>,
+    val kept: Set<AspectClass>,
+    val faults: List<Fault>,
+    val fitted: List<String> = emptyList(),
+    val windows: List<String> = emptyList(),
+    val ranges: List<String> = emptyList(),
 ) {
     /** The faults the request tells: distinct sentences, at most [MAX_FAULTS_PER_SHAPE] for a shape and [MAX_FAULTS_IN_BRIEF] in all, taken one shape at a time so that every shape that failed is named. */
     val shown: List<Fault> = shownFaults(faults)
@@ -123,7 +129,13 @@ internal fun answerRepairText(first: String, answer: String, reasons: List<Strin
 private const val MAX_REPAIR_REASONS = 16
 
 /** The first request again, then the answer that passed, the faults the look saw in the studio's own words, and what is asked of the mended answer. */
-internal fun lookRepairText(first: String, answer: String, sentences: List<String>, fitted: List<String>, shapes: List<String>): String = buildString {
+internal fun lookRepairText(
+    first: String,
+    answer: String,
+    sentences: List<String>,
+    fitted: List<String>,
+    shapes: List<String>
+): String = buildString {
     append(first)
     appendLine()
     appendLine()

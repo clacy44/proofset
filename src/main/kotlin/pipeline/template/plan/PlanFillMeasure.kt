@@ -26,7 +26,15 @@ import io.github.clacy44.creative.pipeline.template.layoutArtboardOf
  * [cut] is the largest share of a pack shot's width or height that the picture window cuts off as drawn (the picture rules' measure, [HeroMeasure.cut]), for content that is one photograph and a meter
  * that was given the photograph's facts; 0 otherwise (a cut-out over a backdrop is placed by the engine in the clear part of its window and is not cut).
  */
-class WordsReading(val key: String, val headline: Double, val rows: Double, val leftOut: Set<String>, val subject: Double = 0.0, val shortSide: Double = 0.0, val cut: Double = 0.0)
+class WordsReading(
+    val key: String,
+    val headline: Double,
+    val rows: Double,
+    val leftOut: Set<String>,
+    val subject: Double = 0.0,
+    val shortSide: Double = 0.0,
+    val cut: Double = 0.0
+)
 
 /** Reads the words of [shape] in [template] at every size of the shape and in every language of the campaign. */
 fun interface WordsMeter {
@@ -38,7 +46,11 @@ fun interface WordsMeter {
  * rules take them) a content that is one photograph is also measured for how much of the pack shot the window cuts off ([WordsReading.cut]), so that a step of the fill that cuts the subject more is refused.
  */
 fun campaignMeter(
-    formats: List<Format>, copy: Map<String, CreativeContent>, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts> = emptyList(),
+    formats: List<Format>,
+    copy: Map<String, CreativeContent>,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts> = emptyList(),
 ): WordsMeter = WordsMeter { template, shape ->
     val measured = pictures.filter { it.facts.subject != null }
     val layout = template.layouts[shape]
@@ -144,7 +156,14 @@ internal fun headlineLawOf(shape: AspectClass): Double? = when (shape) {
  * What the headline of [shape] is at one size in one language: [have] is its font size in the plan's words area, [can] the size the same copy, type set and brand reach in the reference area,
  * and [target] is the lesser of [can] and the law's share of the [shortSide] (all in pixels).
  */
-internal class HeadlineReach(val shape: AspectClass, val key: String, val have: Double, val can: Double, val target: Double, val shortSide: Double) {
+internal class HeadlineReach(
+    val shape: AspectClass,
+    val key: String,
+    val have: Double,
+    val can: Double,
+    val target: Double,
+    val shortSide: Double
+) {
     val ratio: Double get() = if (target > 0.0) have / target else 1.0
 }
 
@@ -184,7 +203,13 @@ private fun placementsAlong(size: Int, extra: Set<Int> = emptySet()): List<Int> 
  * never how large the headline is), and everything else (the type set, the eyebrow and the size word, the button, the legal line, the badge, the logo) stays as the plan wrote it.
  * Null when the plan will not compile so.
  */
-internal fun referenceCopy(accepted: AcceptedPlan, shape: AspectClass, reference: Cells, x: Int, y: Int): AcceptedPlan? {
+internal fun referenceCopy(
+    accepted: AcceptedPlan,
+    shape: AspectClass,
+    reference: Cells,
+    x: Int,
+    y: Int
+): AcceptedPlan? {
     val layout = accepted.plan.layouts[shape] ?: return null
     val bare = layout.copy(
         picture = null, panels = emptyList(), text = layout.text.copy(area = Area(x.coerceIn(0, GRID - reference.cols), y.coerceIn(0, GRID - reference.rows), reference.cols, reference.rows)),

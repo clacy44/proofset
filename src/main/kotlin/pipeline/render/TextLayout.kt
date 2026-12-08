@@ -16,15 +16,26 @@ private const val HEIGHT_TOLERANCE = 0.5
 private const val FIT_ITERATIONS = 14
 
 /** One broken line: the JDK layout to draw, and its width without the trailing space the line breaker lets hang. */
-class TextLine(val layout: TextLayout, val width: Double)
+class TextLine(
+    val layout: TextLayout,
+    val width: Double
+)
 
 /** The text broken into lines at one size. [wordTooWide] is true when a word is wider than the line (words are never split). */
-class LaidOutText(val lines: List<TextLine>, val size: Double, val wordTooWide: Boolean) {
+class LaidOutText(
+    val lines: List<TextLine>,
+    val size: Double,
+    val wordTooWide: Boolean
+) {
     val widest: Double get() = lines.maxOfOrNull { it.width } ?: 0.0
 }
 
 /** What a text needs in a column, for layout engines: no glyphs are kept. */
-data class TextExtent(val lines: Int, val width: Double, val height: Double)
+data class TextExtent(
+    val lines: Int,
+    val width: Double,
+    val height: Double
+)
 
 /**
  * The font as the layout uses it: [size] in px, kerning and ligatures on (Java2D applies neither by default) and
@@ -44,7 +55,12 @@ fun styledFont(font: Font, size: Double, letterSpacing: Double = 0.0): Font = fo
  * the column or more than [maxLines] lines are needed. Words are never split.
  */
 fun layoutText(
-    text: String, font: Font, size: Double, maxWidth: Double, letterSpacing: Double = 0.0, maxLines: Int? = null,
+    text: String,
+    font: Font,
+    size: Double,
+    maxWidth: Double,
+    letterSpacing: Double = 0.0,
+    maxLines: Int? = null,
     locale: Locale = Locale.ROOT,
 ): LaidOutText? {
     val laid = breakLines(text, font, size, maxWidth, letterSpacing, locale)
@@ -57,8 +73,16 @@ fun layoutText(
  * caller decides what to do).
  */
 fun fitText(
-    text: String, font: Font, maxSize: Double, minSize: Double, width: Double, maxLines: Int?, height: Double? = null,
-    lineHeight: Double = 1.15, letterSpacing: Double = 0.0, locale: Locale = Locale.ROOT,
+    text: String,
+    font: Font,
+    maxSize: Double,
+    minSize: Double,
+    width: Double,
+    maxLines: Int?,
+    height: Double? = null,
+    lineHeight: Double = 1.15,
+    letterSpacing: Double = 0.0,
+    locale: Locale = Locale.ROOT,
 ): LaidOutText? {
     fun at(size: Double): LaidOutText? = layoutText(text, font, size, width, letterSpacing, maxLines, locale)
         ?.takeIf { height == null || it.lines.size * size * lineHeight <= height + HEIGHT_TOLERANCE }
@@ -89,8 +113,15 @@ fun applyTransform(text: String, transform: TextTransform, locale: Locale): Stri
  * more than [maxLines] lines are needed. Height is lines x size x [lineHeight].
  */
 fun measureText(
-    text: String, fontRef: FontRef, size: Double, width: Double, ctx: RenderContext, lineHeight: Double = 1.15,
-    letterSpacing: Double = 0.0, maxLines: Int? = null, transform: TextTransform = TextTransform.NONE,
+    text: String,
+    fontRef: FontRef,
+    size: Double,
+    width: Double,
+    ctx: RenderContext,
+    lineHeight: Double = 1.15,
+    letterSpacing: Double = 0.0,
+    maxLines: Int? = null,
+    transform: TextTransform = TextTransform.NONE,
 ): TextExtent? {
     val font = ctx.fonts.resolve(fontRef, ctx.tokens).font
     val laid = layoutText(applyTransform(text, transform, ctx.locale), font, size, width, letterSpacing, maxLines, ctx.locale) ?: return null
@@ -104,7 +135,14 @@ fun measureText(
  * line width, so a word that fits a column exactly is pushed to the next line. Line-break opportunities come from
  * BreakIterator; widths are summed per segment and then checked against the real layout of each line.
  */
-internal fun breakLines(text: String, font: Font, size: Double, maxWidth: Double, letterSpacing: Double, locale: Locale): LaidOutText {
+internal fun breakLines(
+    text: String,
+    font: Font,
+    size: Double,
+    maxWidth: Double,
+    letterSpacing: Double,
+    locale: Locale
+): LaidOutText {
     val styled = styledFont(font, size, letterSpacing)
     val trailing = letterSpacing * size // tracking is added after every glyph, the last one included
     var tooWide = false

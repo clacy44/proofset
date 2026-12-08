@@ -131,7 +131,14 @@ private val arcScales = listOf(1.0, 0.72, 0.44)
  * layout and the plan's family, which a texture mark reads to keep off the words, the button, the badge, the logo and the product ([markShapes]); [line] is the width of a line in
  * the plan's type set. A texture mark gives its own shapes, and a lean gives one parallelogram with a level top and bottom.
  */
-internal fun decorShapes(number: Int, panel: Panel, shape: AspectClass, layout: ShapeLayout, type: PlanType, line: String = RING_WIDTH): List<ShapeSpec> {
+internal fun decorShapes(
+    number: Int,
+    panel: Panel,
+    shape: AspectClass,
+    layout: ShapeLayout,
+    type: PlanType,
+    line: String = RING_WIDTH
+): List<ShapeSpec> {
     if (panel.shape.isMark) return markShapes(number, panel, shape, layout, type, line)
     return plainDecorShapes(number, panel, shape, line)
 }
@@ -140,7 +147,13 @@ internal fun decorShapes(number: Int, panel: Panel, shape: AspectClass, layout: 
  * The devices a plan adds to a banner of [shape] (PlanBanner.kt), compiled as the plan's own panels are but with the slots "banner-[number]" (and "-arc2", "-arc3" of arcs): a plain word
  * or a decoration word is one shape or the few it is made of. A texture mark is compiled by [bannerMarkShapes], [marks] of its small shapes at most.
  */
-internal fun bannerDecorShapes(number: Int, panel: Panel, shape: AspectClass, line: String = RING_WIDTH, marks: Int = MAX_LAYOUT_SHAPES): List<ShapeSpec> {
+internal fun bannerDecorShapes(
+    number: Int,
+    panel: Panel,
+    shape: AspectClass,
+    line: String = RING_WIDTH,
+    marks: Int = MAX_LAYOUT_SHAPES
+): List<ShapeSpec> {
     if (panel.shape.isMark) return bannerMarkShapes(number, panel, shape, line, marks)
     val plain = if (panel.shape.isDecor) plainDecorShapes(number, panel, shape, line) else listOf(panelShape(number, panel, line))
     return plain.map { it.copy(slot = "banner-" + it.slot.removePrefix("panel-"), name = "Banner " + it.name.replaceFirstChar { c -> c.lowercase() }) }

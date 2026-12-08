@@ -17,7 +17,11 @@ class OverridesTest {
     private val brand: ExampleBrand = migasol
     private val product = brand.products[0]
 
-    private fun build(template: String, headline: String = "Good mornings start here", subheadline: String? = null): CreativeDocument {
+    private fun build(
+        template: String,
+        headline: String = "Good mornings start here",
+        subheadline: String? = null
+    ): CreativeDocument {
         val base = brand.content(product, "en")
         val content = base.copy(headline = headline, subheadline = subheadline ?: base.subheadline)
         return (buildDocument(builtInTemplate(template)!!, format, content, brand.tokens, exampleFonts) as Built).document

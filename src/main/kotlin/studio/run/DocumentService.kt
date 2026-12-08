@@ -68,7 +68,12 @@ class DocumentService(private val app: StudioApp) {
         viewOf(c, key, requireDocument(campaignId, key))
     }
 
-    private fun viewOf(c: Campaign, key: DocKey, doc: CreativeDocument, restored: List<RestoreOutcome>? = null): DocumentView {
+    private fun viewOf(
+        c: Campaign,
+        key: DocKey,
+        doc: CreativeDocument,
+        restored: List<RestoreOutcome>? = null
+    ): DocumentView {
         val problems = validateDocument(doc)
         if (problems.isNotEmpty()) throw invalid("The saved creative ${key} has problems.", problems)
         val brand = app.renderContexts.forBrand(c.brandId)
@@ -151,7 +156,12 @@ class DocumentService(private val app: StudioApp) {
      * Saves [next] unless it equals what is stored (a rebuild that changed nothing must not stale an approval). A document saved before the
      * kind of a dropped slot existed is compared with its kinds filled in, because the rebuild always writes them.
      */
-    private fun store(campaignId: String, key: DocKey, current: CreativeDocument?, next: CreativeDocument): CreativeDocument {
+    private fun store(
+        campaignId: String,
+        key: DocKey,
+        current: CreativeDocument?,
+        next: CreativeDocument
+    ): CreativeDocument {
         if (current != null) {
             val same = next.copy(revision = current.revision)
             if (same == current || same == current.withLegacyDropKinds()) return current

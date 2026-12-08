@@ -55,7 +55,12 @@ class GeminiSubjectLocatorTest {
         suspend fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
     }
 
-    private fun locate(script: Script, name: String = "Citrus Sparkling Water", description: String = "A 330 ml can of sparkling water.", timeout: Duration = LOCATE_CALL_TIMEOUT): SubjectLocation =
+    private fun locate(
+        script: Script,
+        name: String = "Citrus Sparkling Water",
+        description: String = "A 330 ml can of sparkling water.",
+        timeout: Duration = LOCATE_CALL_TIMEOUT
+    ): SubjectLocation =
         runBlocking {
             GeminiSubjectLocator("some-model", { holdsKey(it, emptyList()) }, retryWait = Duration.ZERO, timeout = timeout) { script.send(it) }.locate(photograph, name, description)
         }

@@ -77,7 +77,10 @@ private const val OVER_PRODUCT_TALL = "Layout 1 was looked at in 3 sizes and the
 private const val KEPT_AS_PASSED = "so the layout stays as it passed the checks."
 
 /** A looker whose look fails with an ordinary exception, the way a defect in a provider's code would: no [LookResult], which the seam promises. It counts its looks in [looks]. */
-private class ThrowingLooker(private val message: String, val looks: AtomicInteger = AtomicInteger()) : DesignLooker {
+private class ThrowingLooker(
+    private val message: String,
+    val looks: AtomicInteger = AtomicInteger()
+) : DesignLooker {
     override val id = "gemini"
     override val model = "gemini-test-throws"
     override val thinkingLevel = LOOK_THINKING
@@ -125,7 +128,11 @@ class DesignLookTest {
     lateinit var dir: Path
 
     /** One job of the designer run to its end on a studio of its own. */
-    private class Run(val app: StudioApp, val job: Job, val script: LookScript) {
+    private class Run(
+        val app: StudioApp,
+        val job: Job,
+        val script: LookScript
+    ) {
         val saved get() = job.events("layoutSaved")
         val looked get() = job.events("layoutLooked")
         fun calls(kind: String) = job.events("providerCall").filter { it.data?.str("kind") == kind }
@@ -139,7 +146,12 @@ class DesignLookTest {
     }
 
     private fun run(
-        script: LookScript, mode: String? = "on", count: Int = 1, extra: Map<String, String> = emptyMap(), folder: String = "workspace", body: String = "{\"count\":$count}",
+        script: LookScript,
+        mode: String? = "on",
+        count: Int = 1,
+        extra: Map<String, String> = emptyMap(),
+        folder: String = "workspace",
+        body: String = "{\"count\":$count}",
         prepare: (StudioApp) -> Unit = {},
     ): Run {
         val app = lookApp(dir.resolve(folder), script.gemini, mode, extra = extra, folder = "w")
@@ -168,7 +180,11 @@ class DesignLookTest {
     private fun isRepairOfLook(input: String) = "was then looked at as finished pictures" in input
 
     /** A script whose look names [fault] in the tall picture and whose repair answers [repair] (the studio's own plan when it is not a mended one). */
-    private fun naming(fault: String = "overProduct", picture: Int = 1, repair: suspend (String) -> HttpReply = { input -> modelReply(mendedTall(input)) }) = LookScript(
+    private fun naming(
+        fault: String = "overProduct",
+        picture: Int = 1,
+        repair: suspend (String) -> HttpReply = { input -> modelReply(mendedTall(input)) }
+    ) = LookScript(
         looks = { _, _ -> modelReply(lookNames(fault, picture)) },
         layout = { _, input, _ -> if (isRepairOfLook(input)) repair(input) else goodAnswerFor(input) },
     )
@@ -625,7 +641,13 @@ class DesignLookTest {
 
     // ---- what is kept ----
 
-    private fun keptCase(name: String, repair: suspend (String) -> HttpReply, reason: String, tail: String, calls: Int = 2) {
+    private fun keptCase(
+        name: String,
+        repair: suspend (String) -> HttpReply,
+        reason: String,
+        tail: String,
+        calls: Int = 2
+    ) {
         val r = run(naming(repair = repair), folder = name)
         assertEquals(JobStatus.SUCCEEDED, r.job.status, "$name: ${r.job.error}")
         val made = r.layoutFile()

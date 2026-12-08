@@ -73,9 +73,22 @@ class PlanMarksTest {
 
     private val line = "0.012u"
 
-    private fun panel(word: PanelShape, area: Area, over: Boolean = false, opacity: Int = 100, color: Role = Role.ACCENT) = Panel(word, area, color, opacity, over)
+    private fun panel(
+        word: PanelShape,
+        area: Area,
+        over: Boolean = false,
+        opacity: Int = 100,
+        color: Role = Role.ACCENT
+    ) = Panel(word, area, color, opacity, over)
 
-    private fun marksOf(word: PanelShape, area: Area, shape: AspectClass = AspectClass.SQUARE, layout: ShapeLayout = free, line: String = this.line, opacity: Int = 100): List<ShapeSpec> {
+    private fun marksOf(
+        word: PanelShape,
+        area: Area,
+        shape: AspectClass = AspectClass.SQUARE,
+        layout: ShapeLayout = free,
+        line: String = this.line,
+        opacity: Int = 100
+    ): List<ShapeSpec> {
         val panel = panel(word, area, opacity = opacity)
         return decorShapes(1, panel, shape, layout.copy(panels = listOf(panel)), PlanType.DIAGONAL, line)
     }

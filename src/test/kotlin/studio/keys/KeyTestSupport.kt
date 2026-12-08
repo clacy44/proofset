@@ -89,7 +89,12 @@ class KeyRecorder {
 /** A layout writer that makes no request: it answers with nothing. */
 class FakeWriter(override val model: String) : LayoutWriter {
     override val id = "gemini"
-    override suspend fun write(system: String, prompt: String, pictures: List<PromptPicture>, thinking: String?): LayoutReply = LayoutNone(schemaDropped = false)
+    override suspend fun write(
+        system: String,
+        prompt: String,
+        pictures: List<PromptPicture>,
+        thinking: String?
+    ): LayoutReply = LayoutNone(schemaDropped = false)
 }
 
 private class FakeLocator(override val model: String) : SubjectLocator {
@@ -116,7 +121,11 @@ fun listingFor(key: ProviderKey): HttpReply = HttpReply(200, if (key == Provider
  * [probe] is the store's scripted check, and [probed] holds every (provider, key) it was asked about. Nothing here reaches a provider.
  */
 class KeyedStudio(
-    val app: StudioApp, val store: KeyStore, val settingsFile: Path, val recorder: KeyRecorder, val probed: CopyOnWriteArrayList<Pair<ProviderKey, String>>,
+    val app: StudioApp,
+    val store: KeyStore,
+    val settingsFile: Path,
+    val recorder: KeyRecorder,
+    val probed: CopyOnWriteArrayList<Pair<ProviderKey, String>>,
 )
 
 /** [text] written as the settings file at [path] (its folder made), and [path]. */

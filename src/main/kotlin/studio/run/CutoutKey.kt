@@ -148,7 +148,15 @@ internal fun mendKeyEdge(pixels: IntArray, w: Int, h: Int, ground: Int) {
 }
 
 /** Puts into [into] the mean colour of the [inside] pixels in the 3 x 3 around the one nearest to ([x], [y]) within [MEND_SEARCH]; false when there is none. */
-private fun insideColour(pixels: IntArray, inside: BooleanArray, w: Int, h: Int, x: Int, y: Int, into: DoubleArray): Boolean {
+private fun insideColour(
+    pixels: IntArray,
+    inside: BooleanArray,
+    w: Int,
+    h: Int,
+    x: Int,
+    y: Int,
+    into: DoubleArray
+): Boolean {
     var best = -1
     var bestDistance = Int.MAX_VALUE
     for (yy in max(0, y - MEND_SEARCH)..min(h - 1, y + MEND_SEARCH)) {

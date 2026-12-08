@@ -18,10 +18,17 @@ enum class StaleReason {
  * Which brand kit, at which seal: the kit's [instance] (see BrandKitMeta.instance) and its seal revision (BrandKitMeta.seal), which moves only
  * when a save changes something drawing or review reads. Revision numbers start at 0 for every kit, so alone they do not say which kit.
  */
-data class BrandStamp(val instance: String, val revision: Long)
+data class BrandStamp(
+    val instance: String,
+    val revision: Long
+)
 
 /** What a creative is at this moment: the document's revision, the sha256 of its saved bytes, and the instance and revision of its brand kit. */
-data class CreativeState(val revision: Long, val documentHash: String, val brand: BrandStamp)
+data class CreativeState(
+    val revision: Long,
+    val documentHash: String,
+    val brand: BrandStamp
+)
 
 /** What a review or an approval was made for. A value that is missing was never recorded, and does not match anything. */
 interface Sealed {

@@ -90,7 +90,11 @@ class StaleBoxesTest {
     }
 
     /** What the editor saves when a person types [words] into the headline of the creative [key]. */
-    private suspend fun HttpClient.typeHeadline(key: DocKey, words: String, also: (kotlinx.serialization.json.JsonObject) -> kotlinx.serialization.json.JsonObject = { it }) {
+    private suspend fun HttpClient.typeHeadline(
+        key: DocKey,
+        words: String,
+        also: (kotlinx.serialization.json.JsonObject) -> kotlinx.serialization.json.JsonObject = { it }
+    ) {
         val view = getJson(path(key))
         val edited = view.document().changingLayer("headline") { also(it.withText("text", words)) }
         val saved = save(path(key), view, edited)

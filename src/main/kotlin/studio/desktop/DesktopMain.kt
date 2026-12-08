@@ -23,7 +23,10 @@ private const val EXIT_USAGE = 2
 private enum class Phase { STARTING, RUNNING, FAILED }
 
 /** The running application: the window, the lock and, once they exist, the studio and its server. */
-private class Desktop(private val home: DesktopHome, private val lock: InstanceLock) {
+private class Desktop(
+    private val home: DesktopHome,
+    private val lock: InstanceLock
+) {
     private var phase = Phase.STARTING
     private var closing = false
     private var app: StudioApp? = null

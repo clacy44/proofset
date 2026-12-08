@@ -158,7 +158,16 @@ class PlanGeneratorTest {
         if (seen == null && findings.size < 60) findings += "[$kind] $detail" + (plan?.let { "\n  PLAN: " + encodePlan(it) } ?: "")
     }
 
-    private fun buildOne(tag: String, plan: LayoutPlan, template: Template, format: Format, label: String, content: CreativeContent, brandIndex: Int, stats: MutableMap<String, Int>) {
+    private fun buildOne(
+        tag: String,
+        plan: LayoutPlan,
+        template: Template,
+        format: Format,
+        label: String,
+        content: CreativeContent,
+        brandIndex: Int,
+        stats: MutableMap<String, Int>
+    ) {
         val brand = exampleBrands[brandIndex]
         val started = System.nanoTime()
         try {

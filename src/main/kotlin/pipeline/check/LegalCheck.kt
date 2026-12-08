@@ -5,7 +5,11 @@ import kotlinx.serialization.Serializable
 
 /** One prohibited word found in one message: which language's message, which word, and the full message text, for the report. */
 @Serializable
-data class LegalFlag(val locale: String, val word: String, val message: String)
+data class LegalFlag(
+    val locale: String,
+    val word: String,
+    val message: String
+)
 
 /**
  * Finds prohibited words in the campaign message of each language, so a run can stop before any money is spent.

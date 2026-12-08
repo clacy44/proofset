@@ -65,7 +65,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** What a studio is started with: the [workspace] folder, the [port], the built front end [web] (null to serve the API only) and the [examples] folder. */
-data class StudioConfig(val workspace: Path, val port: Int, val web: Path?, val examples: Path)
+data class StudioConfig(
+    val workspace: Path,
+    val port: Int,
+    val web: Path?,
+    val examples: Path
+)
 
 /**
  * Where the core routes tell the run lane that something changed. Both default to doing nothing; the lane that rebuilds

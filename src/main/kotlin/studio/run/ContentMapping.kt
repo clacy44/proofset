@@ -21,7 +21,11 @@ import io.github.clacy44.creative.pipeline.template.ProductCut
  * Wrap it as the layout engine's ContentSource with: ContentSource { product, locale, message -> campaignContent(c, product, locale, message) }.
  */
 fun campaignContent(
-    c: Campaign, product: Product, locale: String, message: LocalizedMessage, brandCopy: Map<String, AdCopy> = emptyMap(),
+    c: Campaign,
+    product: Product,
+    locale: String,
+    message: LocalizedMessage,
+    brandCopy: Map<String, AdCopy> = emptyMap(),
 ): CreativeContent {
     val words = c.copy[locale]
     val brandWords = brandCopy[locale]

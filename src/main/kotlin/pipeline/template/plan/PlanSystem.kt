@@ -11,8 +11,16 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
  * the engine can place by itself, shown as a cut-out over its backdrop, and not for one uncut photograph.
  */
 class SystemSpec(
-    val id: String, val plan: LayoutPlan, val family: PlanType, val typeSet: TypeSet, val tone: PictureTone, val motif: PlanMotif, val ground: PlanGround?,
-    val wordsOn: Role, val devices: List<PanelShape>, val needsFreeProduct: Boolean = false,
+    val id: String,
+    val plan: LayoutPlan,
+    val family: PlanType,
+    val typeSet: TypeSet,
+    val tone: PictureTone,
+    val motif: PlanMotif,
+    val ground: PlanGround?,
+    val wordsOn: Role,
+    val devices: List<PanelShape>,
+    val needsFreeProduct: Boolean = false,
 )
 
 /** The shapes in which a system is read and checked: the three that have room for a design (the same as the studio's ground checks). */
@@ -72,7 +80,10 @@ val systemSpecs: List<SystemSpec> by lazy {
  * with no photograph has no product to keep off.
  */
 fun systemsOffered(
-    kind: PictureKind?, typeSets: List<TypeSet>, specs: List<SystemSpec> = systemSpecs, cutOut: Boolean = kind == PictureKind.PRODUCT,
+    kind: PictureKind?,
+    typeSets: List<TypeSet>,
+    specs: List<SystemSpec> = systemSpecs,
+    cutOut: Boolean = kind == PictureKind.PRODUCT,
 ): List<SystemSpec> {
     val families = familyOrderOf(kind)
     val toned = kind == PictureKind.SCENE || kind == PictureKind.PRODUCT

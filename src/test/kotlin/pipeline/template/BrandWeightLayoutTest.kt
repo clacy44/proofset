@@ -26,7 +26,14 @@ class BrandWeightLayoutTest {
     private val templates = builtInTemplates()
     private val formats = builtInFormats()
 
-    private fun build(template: Template, format: Format, brand: ExampleBrand, pairing: Pairing?, locale: String = "en", product: Int = 0): CreativeDocument {
+    private fun build(
+        template: Template,
+        format: Format,
+        brand: ExampleBrand,
+        pairing: Pairing?,
+        locale: String = "en",
+        product: Int = 0
+    ): CreativeDocument {
         val tokens = if (pairing == null) brand.tokens else brand.under(pairing)
         val result = buildDocument(template, format, brand.content(brand.products[product], locale), tokens, exampleFonts)
         return (result as? Built)?.document ?: error("${template.id} ${format.id} did not build: ${(result as Failed).failure}")

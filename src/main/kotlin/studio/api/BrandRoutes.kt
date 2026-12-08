@@ -62,7 +62,12 @@ suspend fun brandView(app: StudioApp, id: String): BrandView {
 internal fun LogoVariant.key() = name.lowercase()
 
 /** What a kit says about how its creatives look: the two colours it always has, its palette and its typography. */
-internal data class BrandLook(val textColor: String, val accentColor: String, val colors: BrandColors?, val typography: Typography?)
+internal data class BrandLook(
+    val textColor: String,
+    val accentColor: String,
+    val colors: BrandColors?,
+    val typography: Typography?
+)
 
 /** G.2 brand endpoints. */
 fun Route.brandRoutes(app: StudioApp) {

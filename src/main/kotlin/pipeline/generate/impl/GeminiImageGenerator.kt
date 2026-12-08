@@ -40,7 +40,12 @@ fun geminiImageGenerator(apiKey: String, model: String): GeminiImageGenerator =
  * Builds the request JSON. It takes the ratio's label as the aspect ratio, and "2K" is at least every output size.
  * Without a [reference] the input is the prompt text; with one it is the prompt and then the photo, as the Interactions API takes them.
  */
-internal fun geminiImageRequestBody(model: String, prompt: String, ratio: AspectRatio, reference: ReferenceImage? = null): String =
+internal fun geminiImageRequestBody(
+    model: String,
+    prompt: String,
+    ratio: AspectRatio,
+    reference: ReferenceImage? = null
+): String =
     GeminiRequest(
         model = model,
         input = geminiInput(prompt, listOfNotNull(reference?.let { imageBlock(it.bytes, it.mimeType) })),

@@ -373,7 +373,13 @@ class SceneLocationTest {
         assertFalse(holds("Citrus Sparkling Water. Lightly sparkling water with lemon and lime, in a slim can"))
     }
 
-    private fun productionApp(folder: String, scripted: ScriptedGemini, locate: ScriptedGemini, builtWriters: AtomicInteger, builtLocators: AtomicInteger): StudioApp {
+    private fun productionApp(
+        folder: String,
+        scripted: ScriptedGemini,
+        locate: ScriptedGemini,
+        builtWriters: AtomicInteger,
+        builtLocators: AtomicInteger
+    ): StudioApp {
         val app = StudioApp(
             StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), mapOf("GEMINI_API_KEY" to FAKE_KEY),
             // recorded before systems (prompt 12 and earlier)

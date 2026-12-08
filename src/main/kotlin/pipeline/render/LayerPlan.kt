@@ -16,7 +16,12 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** A shadow with its colour resolved; [color] already carries the shadow's opacity. */
-internal class ShadowSpec(val color: Color, val dx: Double, val dy: Double, val blur: Double)
+internal class ShadowSpec(
+    val color: Color,
+    val dx: Double,
+    val dy: Double,
+    val blur: Double
+)
 
 /**
  * One layer ready to draw: what it measured, and how to paint it unrotated at opacity 1. [paint] draws in artboard
@@ -92,7 +97,14 @@ internal fun spriteImage(plan: LayerPlan, scale: Double): BufferedImage {
 }
 
 /** Draws [image], whose top-left corner is the user-space point (originX, originY) at [scale] device pixels per user pixel, into a graphics already in user space. */
-internal fun blit(g: Graphics2D, image: BufferedImage, originX: Double, originY: Double, scale: Double, opacity: Double = 1.0) {
+internal fun blit(
+    g: Graphics2D,
+    image: BufferedImage,
+    originX: Double,
+    originY: Double,
+    scale: Double,
+    opacity: Double = 1.0
+) {
     val previous = g.composite
     if (opacity < 1.0) g.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity.toFloat().coerceIn(0f, 1f))
     val hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION)

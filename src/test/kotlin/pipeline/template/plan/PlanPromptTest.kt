@@ -25,10 +25,16 @@ class PlanPromptTest {
     }
 
     private fun brief(
-        message: String = "Make mornings golden", direction: String? = null, concept: PlanConcept? = concepts[0],
+        message: String = "Make mornings golden",
+        direction: String? = null,
+        concept: PlanConcept? = concepts[0],
         products: List<PlanProduct> = listOf(PlanProduct("Hot Cake Mix", "Classic pancake mix")),
-        guidelines: String? = null, objective: String? = null, revises: String? = null, badge: List<String> = emptyList(),
-        pictures: List<PlanPictureNote> = emptyList(), example: String? = concept?.let { workedExample(it) },
+        guidelines: String? = null,
+        objective: String? = null,
+        revises: String? = null,
+        badge: List<String> = emptyList(),
+        pictures: List<PlanPictureNote> = emptyList(),
+        example: String? = concept?.let { workedExample(it) },
         exampleKind: ExampleKind = concept?.let { workedExampleFor(it)?.kind } ?: ExampleKind.FORMAT_ONLY,
     ) = PlanBrief(
         brandName = "MigaSol", voice = "Warm and plain", tokens = migasol.tokens, message = message, cta = "Find a store", eyebrow = "New in Mexico",

@@ -140,7 +140,11 @@ class TemplatesTest {
     }
 
     /** Every piece of copy, the logo and the badge of every document of the examples under the tokens [tokensOf] gives, kept apart; what is not is listed. */
-    private fun overlapOffenders(label: String, productsOf: (ExampleBrand) -> List<ExampleProduct>, tokensOf: (ExampleBrand) -> BrandTokens): List<String> {
+    private fun overlapOffenders(
+        label: String,
+        productsOf: (ExampleBrand) -> List<ExampleProduct>,
+        tokensOf: (ExampleBrand) -> BrandTokens
+    ): List<String> {
         val offenders = mutableListOf<String>()
         for (template in templates) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) for (product in productsOf(brand)) {
             val tokens = tokensOf(brand)

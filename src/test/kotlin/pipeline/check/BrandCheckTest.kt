@@ -14,7 +14,11 @@ import kotlin.test.assertTrue
 private val formatIds = listOf("social-square", "story", "leaderboard", "mobile-banner")
 
 /** A built, rendered creative and the rectangle its logo was drawn in, the two things the pixel checks take. */
-private class Shot(val image: BufferedImage, val logoBox: Rectangle2D, val kit: BrandKit)
+private class Shot(
+    val image: BufferedImage,
+    val logoBox: Rectangle2D,
+    val kit: BrandKit
+)
 
 private fun shot(brandIndex: Int = 0, formatId: String = "social-square"): Shot {
     val brand = exampleBrands[brandIndex]

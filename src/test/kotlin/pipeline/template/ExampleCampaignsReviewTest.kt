@@ -20,7 +20,11 @@ class ExampleCampaignsReviewTest {
     private val formats = builtInFormats().filter { it.inDefaultSet }
 
     /** What is wrong with every creative of the example campaign of [brand] made on [template]: one sentence each, empty when sound. */
-    private fun problemsOf(template: Template, brand: ExampleBrand, creatives: MutableList<String> = mutableListOf()): List<String> {
+    private fun problemsOf(
+        template: Template,
+        brand: ExampleBrand,
+        creatives: MutableList<String> = mutableListOf()
+    ): List<String> {
         val problems = mutableListOf<String>()
         val brief = briefOf(brand)
         for (variant in CopyVariant.values()) for (locale in localesOf(brand)) for (product in brief.products) for (format in formats) {
@@ -84,7 +88,11 @@ class ExampleCampaignsReviewTest {
     }
 
     /** Every set of words a creative of this brand is made with in the tests: the contact sheets', the command line's and the studio's. */
-    private fun wordsOf(brand: ExampleBrand, product: ExampleProduct, locale: String): List<Pair<String, CreativeContent>> {
+    private fun wordsOf(
+        brand: ExampleBrand,
+        product: ExampleProduct,
+        locale: String
+    ): List<Pair<String, CreativeContent>> {
         val brief = briefOf(brand).products.first { it.id == product.id }
         return listOf("sheet" to brand.content(product, locale)) + CopyVariant.values().map { it.name.lowercase() to campaignContent(brand, it, brief, locale) }
     }

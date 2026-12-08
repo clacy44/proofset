@@ -63,8 +63,11 @@ private const val PRODUCT_SHADOW_OPACITY = 0.28
  * where the hero would be. Text is fitted by [fitStack]; whatever the layout leaves out is listed in the document's origin.
  */
 fun buildDocument(
-    template: Template, format: Format, content: CreativeContent,
-    tokens: BrandTokens, fonts: FontRegistry,
+    template: Template,
+    format: Format,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
 ): BuildResult {
     if (template.virtualFrame && format.safeArea != null) return buildInVirtualFrame(template, format, content, tokens, fonts)
     val first = buildWithRetries(template, format, content, tokens, fonts, null)
@@ -112,7 +115,14 @@ private fun CreativeDocument.leavesNoMoreThan(other: CreativeDocument): Boolean 
  * this order and the first that builds is the result, so a build that succeeds at an earlier try never changes: the logo set against the top of its box (it leaves the copy more height), then
  * the copy beside the logo instead of under it, then on a strip class format under 60 px tall the headline down to 8 px, the same two ways again.
  */
-private fun buildWithRetries(template: Template, format: Format, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, bannerShare: Double?): BuildResult {
+private fun buildWithRetries(
+    template: Template,
+    format: Format,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    bannerShare: Double?
+): BuildResult {
     val builder = LayoutBuilder(template, format, content, tokens, fonts, bannerShare = bannerShare)
     val first = builder.run()
     if (first !is Failed || !builder.logoWidened) return first
@@ -135,18 +145,26 @@ data class Failed(val failure: LayoutFailure) : BuildResult
 
 @Serializable
 data class LayoutFailure(
-    val templateId: String, val formatId: String, val productId: String, val locale: String,
+    val templateId: String,
+    val formatId: String,
+    val productId: String,
+    val locale: String,
     val slot: String, // the element that could not be placed
     // a sentence, e.g. "the headline needs 3 lines at the 14 px minimum; this column allows 2"
     val reason: String,
-    val neededPx: Double? = null, val availablePx: Double? = null,
+    val neededPx: Double? = null,
+    val availablePx: Double? = null,
 )
 
 internal class LayoutAbort(val failure: LayoutFailure) : Exception(failure.reason)
 
 /** The state of one layout run; the stacks' part of it is in LayoutStacks.kt. */
 internal class LayoutBuilder(
-    val template: Template, val format: Format, val content: CreativeContent, val tokens: BrandTokens, fonts: FontRegistry,
+    val template: Template,
+    val format: Format,
+    val content: CreativeContent,
+    val tokens: BrandTokens,
+    fonts: FontRegistry,
     /** True for the second try at a format whose widened logo left the copy too little room: the widened logo then sits against the top of its box. */
     val raiseWidenedLogo: Boolean = false,
     /** True for the third try: a column that overlaps a widened logo sideways starts beside it instead of under it. */

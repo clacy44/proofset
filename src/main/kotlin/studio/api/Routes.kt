@@ -9,7 +9,10 @@ import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Health(val ok: Boolean, val version: String)
+data class Health(
+    val ok: Boolean,
+    val version: String
+)
 
 /**
  * Mounts every route file under /api. Each lane adds one call below the health route (campaigns, brands, assets and catalog are the

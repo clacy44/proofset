@@ -31,4 +31,7 @@ enum class StoreProblem {
  * written by the store's implementation from the kind of failure, never copied from the store's own text. There is no cause on purpose,
  * because a cause's text would reach a log with a stack trace.
  */
-class ObjectStoreException(val problem: StoreProblem, message: String) : IOException(message)
+class ObjectStoreException(
+    val problem: StoreProblem,
+    message: String
+) : IOException(message)

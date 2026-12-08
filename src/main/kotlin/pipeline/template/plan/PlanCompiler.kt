@@ -85,7 +85,13 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
     return if (problems.isEmpty()) PlanOk(template) else PlanRefused(problems.map { "compile: $it" })
 }
 
-private fun compileShape(shape: AspectClass, layout: ShapeLayout, base: ClassLayout, type: PlanType, typeSet: TypeSet): ClassLayout {
+private fun compileShape(
+    shape: AspectClass,
+    layout: ShapeLayout,
+    base: ClassLayout,
+    type: PlanType,
+    typeSet: TypeSet
+): ClassLayout {
     val where = shape.word
     val textOn = underColour(where, "text area", layout, layout.text.area)
     val legalOn = underColour(where, "legal area", layout, layout.legal.area)

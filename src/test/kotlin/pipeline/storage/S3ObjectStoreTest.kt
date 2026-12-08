@@ -45,7 +45,10 @@ private const val REQUEST_ID = "4442587FB7D0A2F9"
 private const val EXTENDED_ID = "azQ3k2d9Pq0xYV7r5lFhJt1m8sW+uN4c6BgE0oA/iZ2yHnKfLvCwTb3dRe9XjUaM="
 
 /** A bucket held in memory behind the SDK's client interface; [failure] is thrown by every call when it is set; listings come [pageSize] objects at a time. */
-private class FakeBucketClient(var failure: SdkException? = null, val pageSize: Int = 1000) : S3Client {
+private class FakeBucketClient(
+    var failure: SdkException? = null,
+    val pageSize: Int = 1000
+) : S3Client {
     val bytesByKey = TreeMap<String, ByteArray>()
     val contentTypeByKey = mutableMapOf<String, String>()
 

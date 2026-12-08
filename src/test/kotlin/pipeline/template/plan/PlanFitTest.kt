@@ -164,7 +164,13 @@ class PlanFitTest {
      * The best pair by the rules' own measures, one compiled template for each pair: whole, inside the mask, clear by [margin]; with [grown] also with the four corners of the
      * product, grown by 7 percent of the window's width and height, inside the mask's outline. Null when no pair does, and with the pair's size.
      */
-    private fun measured(area: Area, mask: PictureMask, own: Pair<PictureFocus, Int>, margin: Double, grown: Boolean): Pair<Pair<PictureFocus, Int>, Double>? {
+    private fun measured(
+        area: Area,
+        mask: PictureMask,
+        own: Pair<PictureFocus, Int>,
+        margin: Double,
+        grown: Boolean
+    ): Pair<Pair<PictureFocus, Int>, Double>? {
         val kind = if (mask == PictureMask.ARCH) ShapeKind.ARCH else ShapeKind.ELLIPSE
         val trials = PictureFocus.entries.flatMap { focus -> (MIN_ZOOM..MAX_ZOOM step 5).map { focus to it } }.plus(own).distinct().mapNotNull { (focus, zoom) ->
             val template = squareWith(Picture(area, mask, focus, zoom)).template
@@ -269,10 +275,23 @@ class PlanFitTest {
     // ---- the product is kept clear of what is drawn over the picture ----
 
     /** One pair as the rules measure it, plan by plan: the least margin, size and cover over every size, and whether the located scene is whole, with 3 percent added to its box. */
-    private class Measured(val pair: Pair<PictureFocus, Int>, val own: Boolean, val margin: Double, val size: Double, val whole: Boolean, val clear: Boolean, val sceneShown: Boolean)
+    private class Measured(
+        val pair: Pair<PictureFocus, Int>,
+        val own: Boolean,
+        val margin: Double,
+        val size: Double,
+        val whole: Boolean,
+        val clear: Boolean,
+        val sceneShown: Boolean
+    )
 
     /** What the fit's clear choice is worked out as from the rules' own measures: every pair of the grid and [own], each in a compiled template of [panels] over a plain window [area]. */
-    private fun measuredPairs(area: Area, panels: List<Panel>, own: Pair<PictureFocus, Int>, pictures: List<LabelledFacts>): List<Measured> {
+    private fun measuredPairs(
+        area: Area,
+        panels: List<Panel>,
+        own: Pair<PictureFocus, Int>,
+        pictures: List<LabelledFacts>
+    ): List<Measured> {
         val padded = pictures.map { p ->
             val box = p.facts.subject!!
             if (!p.facts.located) p else LabelledFacts(p.label, p.asset, p.facts.locatedAt(Frac(maxOf(0.0, box.x - 0.03 * box.w), maxOf(0.0, box.y - 0.03 * box.h),

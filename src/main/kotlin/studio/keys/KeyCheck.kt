@@ -27,7 +27,11 @@ const val NO_PROBE_SENTENCE = "This studio was not set up to check keys."
 private val codeWord = Regex("[A-Za-z_]{3,40}")
 
 /** What a check came to: its [outcome], the [sentence] for the person, and the HTTP status for the server log (null when there was none). */
-private class Verdict(val outcome: KeyCheckOutcome, val sentence: String, val status: Int? = null)
+private class Verdict(
+    val outcome: KeyCheckOutcome,
+    val sentence: String,
+    val status: Int? = null
+)
 
 /** The real probe: one model listing request to the provider of [key]. */
 suspend fun probeProviderKey(key: ProviderKey, value: String): HttpReply = when (key) {

@@ -423,7 +423,10 @@ class LayoutRoutesTest {
 
     private fun idsOf(text: String): List<String> = studioJson.parseToJsonElement(text).jsonArray.map { it.jsonObject.str("id") }
 
-    private suspend fun HttpClient.saveWithTemplate(campaignId: String, templateId: String): io.ktor.client.statement.HttpResponse {
+    private suspend fun HttpClient.saveWithTemplate(
+        campaignId: String,
+        templateId: String
+    ): io.ktor.client.statement.HttpResponse {
         val current = studioJson.decodeFromString<CampaignView>(getText("/api/campaigns/$campaignId")).campaign
         return putJson("/api/campaigns/$campaignId", studioJson.encodeToString(UpdateCampaignRequest(current.revision, current.copy(templateId = templateId))))
     }

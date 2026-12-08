@@ -33,7 +33,11 @@ import kotlinx.serialization.json.Json
 
 /** workspace/workspace.json: written last, so its presence means the seed finished. */
 @Serializable
-data class WorkspaceInfo(val schema: Int = 1, val seededAt: String, val seedVersion: Int = 1)
+data class WorkspaceInfo(
+    val schema: Int = 1,
+    val seededAt: String,
+    val seedVersion: Int = 1
+)
 
 /** The workspace cannot be used or seeded; the message says which folder and what to do. */
 open class SeedException(message: String) : Exception(message)
@@ -48,17 +52,35 @@ private fun fileNamed(base: String, name: String) = Regex("$base\\.(png|jpg|jpeg
 
 /** Where a seeded picture came from, as pictures.json beside it records it (a provider drew it): the same fields a generated asset's provenance holds. */
 @Serializable
-private data class PictureOrigin(val provider: String? = null, val model: String? = null, val prompt: String? = null, val creativePrompt: String? = null, val shape: String? = null)
+private data class PictureOrigin(
+    val provider: String? = null,
+    val model: String? = null,
+    val prompt: String? = null,
+    val creativePrompt: String? = null,
+    val shape: String? = null
+)
 
 /** examples/<brand>/assets/<product>/pictures.json: where cutout.png and backdrop.png (or .jpg) came from; either may be left out. */
 @Serializable
-private data class PicturesFile(val cutout: PictureOrigin? = null, val backdrop: PictureOrigin? = null)
+private data class PicturesFile(
+    val cutout: PictureOrigin? = null,
+    val backdrop: PictureOrigin? = null
+)
 
 /** The ids of the two assets a product is shown with when it is split: the product alone, and its backdrop. */
-private class SplitPictures(val productId: String, val backdropId: String)
+private class SplitPictures(
+    val productId: String,
+    val backdropId: String
+)
 
 /** A product's folder under examples/<brand>/assets/, and what its assets are filed under. */
-private class ProductFolder(val folder: Path, val brandId: String, val campaignId: String?, val productId: String, val productName: String) {
+private class ProductFolder(
+    val folder: Path,
+    val brandId: String,
+    val campaignId: String?,
+    val productId: String,
+    val productName: String
+) {
     val where = "examples/$brandId/assets/$productId"
 }
 
@@ -129,7 +151,10 @@ private fun separateAtSeed(app: StudioApp, hero: Asset, product: Product, campai
 }
 
 /** The two demonstration campaigns (F.5 steps 3 and 4), as data: the code below is the same for any brand folder. */
-private class CampaignSeed(val campaign: (now: String, formatIds: List<String>) -> Campaign, val productNames: Map<String, String>)
+private class CampaignSeed(
+    val campaign: (now: String, formatIds: List<String>) -> Campaign,
+    val productNames: Map<String, String>
+)
 
 private fun larkwellSeed(examples: Path): CampaignSeed {
     val brief = loadBrief(examples.resolve("larkwell").resolve("brief.json"))

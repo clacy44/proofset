@@ -24,7 +24,12 @@ private const val DEFAULT_FONT = "Inter-SemiBold.ttf"
  * The pipeline's Brand for [input]: the server owns the file paths. The logo is the primary logo asset's original, found from
  * brands/<id>/ as ../../assets/<assetId>/original.<ext>; the font is the brand's own fonts/brand.ttf.
  */
-private fun buildBrand(app: StudioApp, input: BrandInput, meta: BrandKitMeta, issues: MutableList<InputProblem>): Brand? {
+private fun buildBrand(
+    app: StudioApp,
+    input: BrandInput,
+    meta: BrandKitMeta,
+    issues: MutableList<InputProblem>
+): Brand? {
     val logoPaths = LogoVariant.entries.mapNotNull { variant ->
         val assetId = meta.logoAssets[variant] ?: return@mapNotNull null
         val asset = app.assets.get(assetId)
@@ -136,7 +141,13 @@ internal fun saveBrand(app: StudioApp, id: String, input: BrandInput, meta: Bran
 }
 
 /** True when [input] and [meta] say what is stored already: everything but the revision, the seal and the two dates is compared. */
-internal fun unchanged(app: StudioApp, id: String, input: BrandInput, meta: BrandKitMeta, current: BrandKitMeta): Boolean {
+internal fun unchanged(
+    app: StudioApp,
+    id: String,
+    input: BrandInput,
+    meta: BrandKitMeta,
+    current: BrandKitMeta
+): Boolean {
     val stored = app.brands.readBrand(id)?.toInput() ?: return false
     return stored == input && meta.copy(revision = current.revision, sealRevision = current.sealRevision, updatedAt = current.updatedAt) == current
 }
@@ -148,13 +159,21 @@ internal fun unchanged(app: StudioApp, id: String, input: BrandInput, meta: Bran
  * future pictures; the template and formats are only the defaults of a new campaign), and so are the kit's words and references. This
  * is the one place that knows which fields those are.
  */
-private fun sealedPart(input: BrandInput, logoAssets: Map<LogoVariant, String>): Pair<BrandInput, Map<LogoVariant, String>> =
+private fun sealedPart(
+    input: BrandInput,
+    logoAssets: Map<LogoVariant, String>
+): Pair<BrandInput, Map<LogoVariant, String>> =
     input.copy(name = "", imageStyle = "", promptTemplate = "", template = "", formats = emptyList()) to logoAssets
 
 internal fun lookOf(input: BrandInput) = BrandLook(input.textColor, input.accentColor, input.colors, input.typography)
 
 /** A save of a kit as the PUT sees it: the stored kit's meta and input (null when brand.json cannot be read), the meta it would write, and whether it would move the seal. */
-internal class PlannedSave(val current: BrandKitMeta, val stored: BrandInput?, val meta: BrandKitMeta, val resets: Boolean)
+internal class PlannedSave(
+    val current: BrandKitMeta,
+    val stored: BrandInput?,
+    val meta: BrandKitMeta,
+    val resets: Boolean
+)
 
 /**
  * The part of a save that the PUT and the check share, under the kit's lock: the kit must exist (404), the request must be based on its

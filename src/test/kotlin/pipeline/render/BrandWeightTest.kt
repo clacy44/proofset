@@ -22,7 +22,10 @@ class BrandWeightTest {
 
     @Test
     fun `a shifted weight is the template's weight plus the shift, kept within 100 and 900`() {
-        assertEquals(700, shiftedWeight(800, -100))
+        assertEquals(
+        700,
+        shiftedWeight(800, -100)
+    )
         assertEquals(900, shiftedWeight(800, 100))
         assertEquals(900, shiftedWeight(900, 400))
         assertEquals(900, shiftedWeight(600, 500))
@@ -43,7 +46,10 @@ class BrandWeightTest {
 
     @Test
     fun `a family is drawn in the nearest weight it has, an unknown family in Inter's, an empty registry keeps the weight`() {
-        assertEquals(500, testFonts.snapWeight("Outfit", 400)) // Outfit has 500, 700 and 800
+        assertEquals(
+        500,
+        testFonts.snapWeight("Outfit", 400)
+    ) // Outfit has 500, 700 and 800
         assertEquals(700, testFonts.snapWeight("Outfit", 600))
         assertEquals(800, testFonts.snapWeight("Outfit", 900))
         assertEquals(800, testFonts.snapWeight("outfit", 800)) // the family is found whatever its case

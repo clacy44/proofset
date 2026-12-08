@@ -8,7 +8,10 @@ internal const val MAX_QUOTED_CHARACTERS = 300
  * [reason] is the service's own error message when its body had one. It is the cause of the [ImageGenerationException] a failed call
  * throws, for callers that must show the failure to someone else and so must not repeat the reply (the studio).
  */
-class ProviderFailure(val summary: String, val reason: String?) : RuntimeException(summary, null, false, false)
+class ProviderFailure(
+    val summary: String,
+    val reason: String?
+) : RuntimeException(summary, null, false, false)
 
 /** The [ProviderFailure] in this throwable's cause chain (a copy made by coroutine stack recovery may be in front of the original), or null. */
 internal val Throwable.providerFailure: ProviderFailure?

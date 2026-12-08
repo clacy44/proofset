@@ -140,7 +140,12 @@ class GeminiTranslator(
     }
 
     /** The answer's text as a result: the fields that passed their checks, a refusal, or an answer that is not in the shape asked for. */
-    private fun read(text: String, request: TranslationRequest, elapsed: Duration, facts: LayoutCallFacts): TranslationResult =
+    private fun read(
+        text: String,
+        request: TranslationRequest,
+        elapsed: Duration,
+        facts: LayoutCallFacts
+    ): TranslationResult =
         when (val reading = readTranslation(text, request)) {
             is AnswerReading.Fields -> TranslationWritten(reading.fields, elapsed, facts)
             is AnswerReading.Refused -> TranslationDeclined(reading.reason?.asQuotedLine(), elapsed, facts)

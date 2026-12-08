@@ -12,7 +12,10 @@ open class ImageGenerationException(message: String) : Exception(message)
  * A photo of the real product, given to a generator so that the picture it makes shows that product.
  * [mimeType] is "image/png" or "image/jpeg". A plain class, because a byte array has no value equality to give a data class.
  */
-class ReferenceImage(val bytes: ByteArray, val mimeType: String)
+class ReferenceImage(
+    val bytes: ByteArray,
+    val mimeType: String
+)
 
 /** The seam between the pipeline and any image provider, so a provider is one new file and tests need no network. */
 interface ImageGenerator {

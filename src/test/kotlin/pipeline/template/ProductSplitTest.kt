@@ -191,7 +191,10 @@ class ProductSplitTest {
 
     @Test
     fun `a one-photograph document rebuilt with split content puts backdrop then product where the hero stood and keeps the person's edits`() {
-        val (saved, own) = editedOnePhotograph()
+        val (
+        saved,
+        own
+    ) = editedOnePhotograph()
         val rebuilt = mergeRebuild(build("arch", "social-square", splitContent()), saved)
 
         val heroAt = saved.ids().indexOf("hero")

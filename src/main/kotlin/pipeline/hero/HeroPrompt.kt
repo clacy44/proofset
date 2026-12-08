@@ -144,11 +144,21 @@ fun productCreative(product: Product): String {
  * product small, and a small product would be a small, coarse cut-out. The framing, no-text and reference sentences are added here, so editing the
  * creative part cannot remove them.
  */
-fun productAlonePromptFrom(creative: String, colourWord: String, colourHex: String, withReference: Boolean = false): String =
+fun productAlonePromptFrom(
+    creative: String,
+    colourWord: String,
+    colourHex: String,
+    withReference: Boolean = false
+): String =
     productAlonePromptFrom(creative, colourWord, colourHex, photoReference(withReference))
 
 /** [productAlonePromptFrom] for what the attached image shows: nothing, a photograph of the product, or the brand's logo. */
-fun productAlonePromptFrom(creative: String, colourWord: String, colourHex: String, reference: PromptReference): String {
+fun productAlonePromptFrom(
+    creative: String,
+    colourWord: String,
+    colourHex: String,
+    reference: PromptReference
+): String {
     val composition = "Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, " +
         "on a flat background of one pure colour, $colourWord ($colourHex), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
         "no shadow, no reflection, no props and no other object. Use that colour nowhere on the product."

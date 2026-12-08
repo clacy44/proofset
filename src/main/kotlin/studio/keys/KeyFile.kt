@@ -11,14 +11,20 @@ import java.nio.file.attribute.PosixFilePermissions
 import kotlin.random.Random
 
 /** The settings file cannot be read or written; [notText] says it is not plain UTF-8 text, and [reason] names the kind of failure (never its message, which may quote what was being written). */
-class KeyFileException(val notText: Boolean, val reason: String) :
+class KeyFileException(
+    val notText: Boolean,
+    val reason: String
+) :
     Exception(if (notText) "the settings file is not UTF-8 text" else "the settings file could not be written")
 
 /** The most bytes a settings file may have for the studio to change it. */
 private const val MAX_FILE_BYTES = 1024 * 1024
 
 /** One line of the file: its [text] and the [ending] that followed it (empty for a last line the file does not end with a line break after). */
-private class FileLine(val text: String, val ending: String)
+private class FileLine(
+    val text: String,
+    val ending: String
+)
 
 private val lineBreak = Regex("\r\n|\n|\r")
 
@@ -72,7 +78,10 @@ private fun settingChanged(lines: List<FileLine>, name: String, value: String?):
  * that sets the name is replaced or removed and every other line keeps its bytes. A change is written to a temporary file beside it, read back with [readEnvFile] and compared, then moved over the
  * file, so the file is whole before and after. [move] puts the temporary file in place; tests replace it to see a move fail.
  */
-class KeyFile(path: Path, private val move: (from: Path, to: Path) -> Unit = ::replaceFile) {
+class KeyFile(
+    path: Path,
+    private val move: (from: Path, to: Path) -> Unit = ::replaceFile
+) {
     /** The file, as an absolute and normalised path. */
     val path: Path = path.toAbsolutePath().normalize()
 

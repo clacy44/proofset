@@ -144,7 +144,10 @@ class PlanProofTest {
     }
 
     /** A map of copy that runs [cancel] when it is read for the third time, and counts the reads: one read is one build. */
-    private class CancellingCopy(private val inner: Map<String, CreativeContent>, private val cancel: () -> Unit) : Map<String, CreativeContent> by inner {
+    private class CancellingCopy(
+        private val inner: Map<String, CreativeContent>,
+        private val cancel: () -> Unit
+    ) : Map<String, CreativeContent> by inner {
         val reads = AtomicInteger()
 
         override fun get(key: String): CreativeContent? {

@@ -6,7 +6,11 @@ import java.awt.image.BufferedImage
 import java.util.WeakHashMap
 
 /** A tone with its tint colour looked up: what [toned] needs and what the cache of toned pictures is keyed by, with the picture itself. */
-internal data class ResolvedTone(val mode: ToneMode, val tint: Int, val amount: Int)
+internal data class ResolvedTone(
+    val mode: ToneMode,
+    val tint: Int,
+    val amount: Int
+)
 
 /** The tone of [tone] against the brand's colours; null for a picture that keeps its colours. A tinted tone without a tint colour reads as mono. */
 internal fun resolveTone(tone: ImageTone, tokens: BrandTokens): ResolvedTone? = when {

@@ -26,7 +26,10 @@ data class LayoutPlan(
  * the button, the logo, the badge or the product, so a device never decides whether a plan passes. A shape left out keeps the family's own banner.
  */
 @Serializable
-data class PlanBanners(val wide: BannerDevices? = null, val strip: BannerDevices? = null)
+data class PlanBanners(
+    val wide: BannerDevices? = null,
+    val strip: BannerDevices? = null
+)
 
 /** The family's own decoration in a banner: keep leaves it as it is; drop takes out the shapes in the colour of the family's button (a stripe, a sun), keeping those that make the ground. */
 @Serializable
@@ -97,7 +100,11 @@ enum class PlanType {
 /** The five shapes a plan lays out; the wide and strip shapes follow the family and are not the plan's to write. */
 @Serializable
 data class PlanLayouts(
-    val skyscraper: ShapeLayout, val tall: ShapeLayout, val portrait: ShapeLayout, val square: ShapeLayout, val landscape: ShapeLayout,
+    val skyscraper: ShapeLayout,
+    val tall: ShapeLayout,
+    val portrait: ShapeLayout,
+    val square: ShapeLayout,
+    val landscape: ShapeLayout,
 ) {
     operator fun get(shape: AspectClass): ShapeLayout? = when (shape) {
         AspectClass.SKYSCRAPER -> skyscraper
@@ -127,7 +134,12 @@ data class ShapeLayout(
 
 /** A place on the artboard in twelfths: [x] and [w] of its width, [y] and [h] of its height. */
 @Serializable
-data class Area(val x: Int, val y: Int, val w: Int, val h: Int)
+data class Area(
+    val x: Int,
+    val y: Int,
+    val w: Int,
+    val h: Int
+)
 
 /** The colours of a brand kit a plan may name; the brand decides what they look like. */
 @Serializable
@@ -198,7 +210,13 @@ enum class PanelShape {
 
 /** A coloured shape. [opacity] is a percentage; [overPicture] draws it after the picture instead of before. */
 @Serializable
-data class Panel(val shape: PanelShape, val area: Area, val color: Role, val opacity: Int, val overPicture: Boolean)
+data class Panel(
+    val shape: PanelShape,
+    val area: Area,
+    val color: Role,
+    val opacity: Int,
+    val overPicture: Boolean
+)
 
 /**
  * The shape of the picture window. none shows the whole rectangle; ellipse is an oval that fills the area; arch is a rectangle with a round top.
@@ -243,7 +261,13 @@ enum class PictureTone {
 
 /** The picture window; [zoom] is a percentage. A [tone] of none may be left out and is never written, so a stored plan keeps its digest (PlanStrict.kt). */
 @Serializable
-data class Picture(val area: Area, val mask: PictureMask, val focus: PictureFocus, val zoom: Int, val tone: PictureTone = PictureTone.NONE)
+data class Picture(
+    val area: Area,
+    val mask: PictureMask,
+    val focus: PictureFocus,
+    val zoom: Int,
+    val tone: PictureTone = PictureTone.NONE
+)
 
 @Serializable
 enum class TextAlign {
@@ -274,7 +298,13 @@ enum class EyebrowCase {
 
 /** The column that holds the eyebrow, headline, subheadline and, when the button has no area of its own, the button. */
 @Serializable
-data class TextBlock(val area: Area, val align: TextAlign, val valign: TextValign, val size: HeadlineSize, val eyebrow: EyebrowCase)
+data class TextBlock(
+    val area: Area,
+    val align: TextAlign,
+    val valign: TextValign,
+    val size: HeadlineSize,
+    val eyebrow: EyebrowCase
+)
 
 /** The colours a button or a badge may be filled with. */
 @Serializable
@@ -304,7 +334,13 @@ enum class ButtonIcon {
  * and the colour rules measure it on its ground side (PlanRules.kt). It is false, and not written, for every button that does not.
  */
 @Serializable
-data class Button(val area: Area?, val color: FillRole, val shape: ButtonShape, val icon: ButtonIcon, val straddle: Boolean = false)
+data class Button(
+    val area: Area?,
+    val color: FillRole,
+    val shape: ButtonShape,
+    val icon: ButtonIcon,
+    val straddle: Boolean = false
+)
 
 @Serializable
 data class LegalBlock(val area: Area)
@@ -328,7 +364,10 @@ enum class LogoSize {
 
 /** Where the logo goes and how large; the engine moves it into the safe area. */
 @Serializable
-data class PlanLogo(val place: LogoCorner, val size: LogoSize)
+data class PlanLogo(
+    val place: LogoCorner,
+    val size: LogoSize
+)
 
 @Serializable
 enum class BadgeStyle {
@@ -340,4 +379,9 @@ enum class BadgeStyle {
 
 /** A promotional badge; [tilt] is in degrees. */
 @Serializable
-data class Badge(val area: Area, val shape: BadgeStyle, val color: FillRole, val tilt: Int)
+data class Badge(
+    val area: Area,
+    val shape: BadgeStyle,
+    val color: FillRole,
+    val tilt: Int
+)

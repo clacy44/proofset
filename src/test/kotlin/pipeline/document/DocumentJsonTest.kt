@@ -16,10 +16,21 @@ import kotlinx.serialization.json.jsonPrimitive
 private val sample: String =
     DocumentJsonTest::class.java.getResource("/documents/b5-migasol-social-square-es-mx.json")!!.readText()
 
-private fun text(id: String = "t", w: Double = 100.0, h: Double = 40.0, text: String = "Hello", color: ColorRef = "#112233") =
+private fun text(
+    id: String = "t",
+    w: Double = 100.0,
+    h: Double = 40.0,
+    text: String = "Hello",
+    color: ColorRef = "#112233"
+) =
     TextLayer(id = id, name = id, x = 0.0, y = 0.0, width = w, height = h, text = text, font = FontRef("Inter"), fontSize = 20.0, color = color)
 
-private fun shape(id: String = "s", kind: ShapeKind = ShapeKind.RECT, fill: Fill? = SolidFill("brand:primary"), points: List<Point> = emptyList()) =
+private fun shape(
+    id: String = "s",
+    kind: ShapeKind = ShapeKind.RECT,
+    fill: Fill? = SolidFill("brand:primary"),
+    points: List<Point> = emptyList()
+) =
     ShapeLayer(id = id, name = id, x = 0.0, y = 0.0, width = 50.0, height = 50.0, shape = kind, points = points, fill = fill)
 
 private fun doc(vararg layers: Layer, artboard: Artboard = Artboard(1080, 1080, null, Insets(10.0, 10.0, 10.0, 10.0))) =

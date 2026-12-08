@@ -90,7 +90,11 @@ class SystemSignatureTest {
     }
 
     /** A system over the red plan whose devices are [devices], and a plan with one panel of each of [drawn] in every shape and [skyscraper] in the skyscraper only. */
-    private fun problemsWith(devices: List<PanelShape>, drawn: List<PanelShape>, skyscraper: List<PanelShape> = emptyList()): List<String> {
+    private fun problemsWith(
+        devices: List<PanelShape>,
+        drawn: List<PanelShape>,
+        skyscraper: List<PanelShape> = emptyList()
+    ): List<String> {
         val red = systemSpecs.single { it.id == "red-geometric" }
         val spec = SystemSpec("red-geometric", red.plan, red.family, red.typeSet, red.tone, red.motif, red.ground, red.wordsOn, devices)
         fun panels(words: List<PanelShape>) = words.map { Panel(it, Area(0, 0, 1, 1), Role.ACCENT, 100, false) }

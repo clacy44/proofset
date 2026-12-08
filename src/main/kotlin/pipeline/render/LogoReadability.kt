@@ -7,14 +7,20 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /** One colour a logo is drawn in and the share of the logo's opaque pixels that carry it. */
-class InkShare(val color: Color, val share: Double)
+class InkShare(
+    val color: Color,
+    val share: Double
+)
 
 /**
  * The colours a logo is made of, largest share first; the shares add up to 1. The layout reads it to see whether the logo can be read on its
  * ground. [carriesGround] is true for a logo with a background of its own (a badge or a box): its edge is opaque, so what it sits on does not
  * change what a person reads in it.
  */
-class LogoInk(val shares: List<InkShare>, val carriesGround: Boolean)
+class LogoInk(
+    val shares: List<InkShare>,
+    val carriesGround: Boolean
+)
 
 /** A pixel counts as part of the logo when at least this opaque (of 255). */
 private const val OPAQUE_ALPHA = 128

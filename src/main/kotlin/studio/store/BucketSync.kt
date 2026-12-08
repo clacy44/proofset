@@ -12,7 +12,12 @@ import java.security.MessageDigest
 import java.util.HexFormat
 
 /** What bringing the folder level with the bucket did: files fetched, files that already matched, local files removed and bucket objects that cannot be files here. */
-data class SyncReport(val downloaded: Int, val unchanged: Int, val removed: Int, val skipped: Int)
+data class SyncReport(
+    val downloaded: Int,
+    val unchanged: Int,
+    val removed: Int,
+    val skipped: Int
+)
 
 private val md5Etag = Regex("[0-9a-f]{32}")
 private val windowsForbidden = Regex("[<>:\"|?*\\\\\u0000-\u001f]")

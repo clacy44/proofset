@@ -94,7 +94,13 @@ internal fun geminiInput(text: String, images: List<GeminiInputBlock>): JsonElem
  * sent when there is one. The pictures follow the prompt, one image block each, in order.
  */
 internal fun geminiTextRequest(
-    model: String, system: String, prompt: String, pictures: List<PromptPicture>, thinking: String, maxOutputTokens: Int, schema: JsonObject? = null,
+    model: String,
+    system: String,
+    prompt: String,
+    pictures: List<PromptPicture>,
+    thinking: String,
+    maxOutputTokens: Int,
+    schema: JsonObject? = null,
 ) = GeminiRequest(
     model = model,
     systemInstruction = system,

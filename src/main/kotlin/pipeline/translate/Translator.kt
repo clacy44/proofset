@@ -7,7 +7,11 @@ import kotlin.time.Duration
  * The text fields a campaign writes in each language. [key] is the name the studio's API and its campaign file give the field; [limit] is the most
  * characters one line of it may have (the lengths the brief form advises, which the layout engine then fits); [lines] is how many lines the field may have.
  */
-enum class CopyField(val key: String, val limit: Int, val lines: Int = 1) {
+enum class CopyField(
+    val key: String,
+    val limit: Int,
+    val lines: Int = 1
+) {
     HEADLINE("headline", 40),
     EYEBROW("eyebrow", 26),
     SUBHEADLINE("subheadline", 80),
@@ -72,10 +76,17 @@ data class TranslationUnusable(
 ) : TranslationResult
 
 /** The provider answered HTTP 429, so the account is limited and nothing more is sent. */
-data class TranslationRateLimited(override val elapsed: Duration, override val facts: LayoutCallFacts = LayoutCallFacts()) : TranslationResult
+data class TranslationRateLimited(
+    override val elapsed: Duration,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : TranslationResult
 
 /** The provider did not answer within [limit]. */
-data class TranslationTimedOut(val limit: Duration, override val elapsed: Duration, override val facts: LayoutCallFacts = LayoutCallFacts()) : TranslationResult
+data class TranslationTimedOut(
+    val limit: Duration,
+    override val elapsed: Duration,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : TranslationResult
 
 /** The call failed (no reply, a status that is not 200 or 429); [sentence] is the provider's status line, never its own text. */
 data class TranslationFailed(

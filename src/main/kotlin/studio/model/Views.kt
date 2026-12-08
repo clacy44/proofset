@@ -19,7 +19,15 @@ import kotlinx.serialization.Serializable
  * that counts now, whatever its worst status, so "never reviewed" (0) is told apart from "reviewed, nothing to fix" (blocking 0).
  */
 @Serializable
-data class Counts(val expected: Int, val documents: Int, val failed: Int, val blocking: Int, val warnings: Int, val approved: Int, val reviewed: Int = 0)
+data class Counts(
+    val expected: Int,
+    val documents: Int,
+    val failed: Int,
+    val blocking: Int,
+    val warnings: Int,
+    val approved: Int,
+    val reviewed: Int = 0
+)
 
 /** What a product's chosen hero picture is: nothing, a real photo, a generated picture, or a stand-in made by the placeholder provider. */
 @Serializable
@@ -102,11 +110,19 @@ data class MatrixCell(
 
 /** A slot the creative does not show, and why: deleted by the person, or left out by the layout ([kind]). [reason] is the layout's sentence; a deleted slot has none. */
 @Serializable
-data class NotShownSlot(val slot: String, val kind: DropKind, val reason: String? = null)
+data class NotShownSlot(
+    val slot: String,
+    val kind: DropKind,
+    val reason: String? = null
+)
 
 /** What a Restore did for one slot: whether the layer is in the saved creative now, and when it is not, why (absent when the campaign has no text for the slot). */
 @Serializable
-data class RestoreOutcome(val slot: String, val shown: Boolean, val kind: DropKind? = null)
+data class RestoreOutcome(
+    val slot: String,
+    val shown: Boolean,
+    val kind: DropKind? = null
+)
 
 /** [notShown] lists every slot missing from the creative; [restored] is present only on the answer to a rebuild that restored slots. */
 @Serializable
@@ -122,15 +138,26 @@ data class DocumentView(
 
 /** What a brand-kit save would do to one campaign's reviews and approvals. */
 @Serializable
-data class BrandSaveImpact(val campaignId: String, val campaignName: String, val reviewed: Int, val approved: Int)
+data class BrandSaveImpact(
+    val campaignId: String,
+    val campaignName: String,
+    val reviewed: Int,
+    val approved: Int
+)
 
 /** The answer to "what would this save do": whether it takes approvals away, and from which campaigns. */
 @Serializable
-data class BrandSaveCheck(val resets: Boolean, val campaigns: List<BrandSaveImpact>)
+data class BrandSaveCheck(
+    val resets: Boolean,
+    val campaigns: List<BrandSaveImpact>
+)
 
 /** One page of the asset library; [nextCursor] is absent on the last page. */
 @Serializable
-data class AssetPage(val items: List<Asset>, val nextCursor: String? = null)
+data class AssetPage(
+    val items: List<Asset>,
+    val nextCursor: String? = null
+)
 
 /** The role an asset plays in a [Dependent]: the machine reading of its type. */
 @Serializable

@@ -31,7 +31,11 @@ data class ReviewResult(
 
 /** What a screen shows of an approval: which revision, when, and the note (absent when there is none). */
 @Serializable
-data class ApprovalSummary(val revision: Long, val approvedAt: String, val note: String? = null)
+data class ApprovalSummary(
+    val revision: Long,
+    val approvedAt: String,
+    val note: String? = null
+)
 
 /** An approval records what it was given for, as a review does. One that no longer matches the creative is "stale": shown, not counted. */
 @Serializable

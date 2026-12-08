@@ -54,7 +54,12 @@ private fun studioContent(brand: ExampleBrand, product: Product, locale: String,
 }
 
 /** The content of one creative of the example campaign of [brand], with the hero reference the contact sheets and tests use. */
-internal fun campaignContent(brand: ExampleBrand, variant: CopyVariant, product: Product, locale: String): CreativeContent {
+internal fun campaignContent(
+    brand: ExampleBrand,
+    variant: CopyVariant,
+    product: Product,
+    locale: String
+): CreativeContent {
     val message = localizedMessages(briefOf(brand)).getValue(locale)
     val content = when (variant) {
         CopyVariant.BRIEF -> defaultContentSource(brand.kit.brand).content(product, locale, message)
@@ -64,7 +69,11 @@ internal fun campaignContent(brand: ExampleBrand, variant: CopyVariant, product:
 }
 
 /** One creative of a campaign as the pipeline makes it: laid out, drawn with and without its copy, and reviewed. */
-internal class ReviewedCreative(val document: CreativeDocument, val context: RenderContext, val outcomes: List<CheckOutcome>)
+internal class ReviewedCreative(
+    val document: CreativeDocument,
+    val context: RenderContext,
+    val outcomes: List<CheckOutcome>
+)
 
 /** A picture of one flat [color], for every hero reference and nothing else. */
 internal fun flatHeroes(brand: ExampleBrand, color: Color): ImageSource {
@@ -81,7 +90,11 @@ internal fun flatHeroes(brand: ExampleBrand, color: Color): ImageSource {
  * tokens, drawn at 1.0, drawn again with the copy hidden, reviewed. [images] replaces the brand's pictures when a test needs others.
  */
 internal fun reviewedCreative(
-    template: Template, format: Format, brand: ExampleBrand, content: CreativeContent, images: ImageSource = brand.images,
+    template: Template,
+    format: Format,
+    brand: ExampleBrand,
+    content: CreativeContent,
+    images: ImageSource = brand.images,
 ): ReviewedCreative? {
     val built = buildDocument(template, format, content, brand.tokens, exampleFonts) as? Built ?: return null
     val doc = built.document

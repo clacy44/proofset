@@ -32,7 +32,11 @@ class StudioUsageException(message: String) : Exception(message)
  * Reads `--flag value` and `--flag=value`. A flag that is absent falls back to [defaultExamples] and [defaultWeb].
  * Throws [StudioUsageException] for an unknown flag, a missing value or a bad port.
  */
-fun parseStudioArgs(args: Array<String>, defaultExamples: Path = Path.of("examples"), defaultWeb: Path? = null): StudioConfig {
+fun parseStudioArgs(
+    args: Array<String>,
+    defaultExamples: Path = Path.of("examples"),
+    defaultWeb: Path? = null
+): StudioConfig {
     val values = mutableMapOf<String, String>()
     var i = 0
     while (i < args.size) {

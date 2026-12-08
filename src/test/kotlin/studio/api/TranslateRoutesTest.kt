@@ -53,7 +53,11 @@ class TranslateRoutesTest {
     lateinit var dir: Path
 
     /** A translator that answers [result] and keeps what it was asked and by which model. */
-    private class FakeTranslator(override val model: String, val result: () -> TranslationResult, val asked: MutableList<TranslationRequest>) : Translator {
+    private class FakeTranslator(
+        override val model: String,
+        val result: () -> TranslationResult,
+        val asked: MutableList<TranslationRequest>
+    ) : Translator {
         override val id = "gemini"
                 override suspend fun translate(request: TranslationRequest): TranslationResult = result().also { asked += request }
     }
@@ -62,17 +66,28 @@ class TranslateRoutesTest {
     private val models = mutableListOf<String>()
     private var answer: () -> TranslationResult = { written() }
 
-    private fun written(vararg fields: Pair<CopyField, FieldOutcome>, facts: LayoutCallFacts = LayoutCallFacts(inputTokens = 420, outputTokens = 80, totalTokens = 500)) =
+    private fun written(
+        vararg fields: Pair<CopyField, FieldOutcome>,
+        facts: LayoutCallFacts = LayoutCallFacts(inputTokens = 420, outputTokens = 80, totalTokens = 500)
+    ) =
         TranslationWritten(linkedMapOf(*fields), 3200.milliseconds, facts)
 
-    private fun app(settings: Map<String, String> = mapOf("GEMINI_API_KEY" to FAKE_KEY), withFactory: Boolean = true): StudioApp = StudioApp(
+    private fun app(
+        settings: Map<String, String> = mapOf("GEMINI_API_KEY" to FAKE_KEY),
+        withFactory: Boolean = true
+    ): StudioApp = StudioApp(
         StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), settings, catalog = testCatalog, tokensFor = ::stubTokens,
         translatorFactory = if (withFactory) { _, model -> models += model; FakeTranslator(model, { answer() }, asked) } else null,
     ).also { runBlocking { seedIfNeeded(it) } }
 
     private fun body(
-        locale: String = "es-MX", headline: String = "Make mornings golden", cta: String = "Find a store", badge: String = """["New", " In stores now "]""", extra: String = "",
-        brand: String = "migasol", names: String = """["MigaSol Classic Pancake Mix", "Maple-Style Syrup"]""",
+        locale: String = "es-MX",
+        headline: String = "Make mornings golden",
+        cta: String = "Find a store",
+        badge: String = """["New", " In stores now "]""",
+        extra: String = "",
+        brand: String = "migasol",
+        names: String = """["MigaSol Classic Pancake Mix", "Maple-Style Syrup"]""",
     ) = """{"brandId":"$brand","targetLocale":"$locale","region":" Mexico ","audience":"Adults who like a quick breakfast","productNames":$names,
         "source":{"headline":"$headline","eyebrow":"","cta":"$cta","badge":$badge}$extra}"""
 
@@ -166,7 +181,12 @@ class TranslateRoutesTest {
         )
     }
 
-    private suspend fun StudioTestApplication.refusal(result: TranslationResult, status: HttpStatusCode, code: String, settings: Map<String, String> = mapOf("GEMINI_API_KEY" to FAKE_KEY)): String {
+    private suspend fun StudioTestApplication.refusal(
+        result: TranslationResult,
+        status: HttpStatusCode,
+        code: String,
+        settings: Map<String, String> = mapOf("GEMINI_API_KEY" to FAKE_KEY)
+    ): String {
         val app = app(settings)
         answer = { result }
         application { studioModule(app) }
@@ -229,7 +249,11 @@ class TranslateRoutesTest {
 
     // What is refused before anything is asked.
 
-    private suspend fun StudioTestApplication.refused(request: String, status: HttpStatusCode = HttpStatusCode.BadRequest, code: String = "bad_request"): JsonObject {
+    private suspend fun StudioTestApplication.refused(
+        request: String,
+        status: HttpStatusCode = HttpStatusCode.BadRequest,
+        code: String = "bad_request"
+    ): JsonObject {
         val app = app()
         application { studioModule(app) }
         return assertError(client.postJson("/api/translations", request), status, code).also { assertTrue(asked.isEmpty(), "nothing was asked") }

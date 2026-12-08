@@ -16,7 +16,10 @@ import kotlinx.serialization.json.JsonPrimitive
  * usual top folders of a Unix machine) by "[path]". When the studio keeps its record in S3 ([awsErrors]), what AWS puts in its error texts (ARNs, account numbers,
  * request ids) is removed too, by [redactAws]; with no bucket the text is not touched for that. It never fails and never lengthens a message beyond its labels.
  */
-class MachinePaths(folders: List<Pair<Path, String>>, private val awsErrors: Boolean = false) {
+class MachinePaths(
+    folders: List<Pair<Path, String>>,
+    private val awsErrors: Boolean = false
+) {
     private val known: List<Pair<Regex, String>> = folders
         .map { (folder, label) -> folder.toAbsolutePath().normalize().toString() to label }
         .filter { it.first.length >= 4 }

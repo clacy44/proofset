@@ -70,7 +70,10 @@ class PlanLineRuleTest {
     @Test
     fun `a line that only grazes the edge of the product's box is not a crossing, and one that reaches inside the two percent of its inset is`() {
         // The right edge of the rectangle is a line 4 px wide centred on x = 252 (250 to 254); the box is inset by 2 percent of 500, which is 10 px, so it starts at 260.
-        assertNull(lineAcross(Box(100.0, 0.0, 152.0, 1000.0)), "a line from 250 to 254 grazes the edge")
+        assertNull(
+        lineAcross(Box(100.0, 0.0, 152.0, 1000.0)),
+        "a line from 250 to 254 grazes the edge"
+    )
         assertNull(lineAcross(Box(100.0, 0.0, 156.0, 1000.0)), "a line from 254 to 258 stops short of the inset")
         assertEquals("panel 1", lineAcross(Box(100.0, 0.0, 160.0, 1000.0)), "a line from 258 to 262 reaches 2 px past the inset")
         assertEquals("panel 1", lineAcross(Box(100.0, 0.0, 400.0, 1000.0)), "a line through the middle")

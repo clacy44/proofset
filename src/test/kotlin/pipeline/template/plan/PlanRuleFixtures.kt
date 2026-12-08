@@ -34,7 +34,11 @@ internal fun rulePictures(): List<LabelledFacts> = listOf(LabelledFacts("product
 
 /** The sentences of the picture rules for [template] in every preset size, built for [brand]'s colours (or [tokens]) and its words in [locale]. */
 internal fun ruleSentences(
-    template: Template, brand: ExampleBrand = migasol, tokens: BrandTokens = brand.tokens, pictures: List<LabelledFacts> = rulePictures(), locale: String = "en",
+    template: Template,
+    brand: ExampleBrand = migasol,
+    tokens: BrandTokens = brand.tokens,
+    pictures: List<LabelledFacts> = rulePictures(),
+    locale: String = "en",
 ): List<String> = pictureProblems(template, builtInFormats(), proofCampaignOf(brand).copy.getValue(locale), tokens, exampleFonts, pictures)
 
 /** The first sentence word of a plan's picture rules for the shape [word]: the sentences about one shape only. */
@@ -49,7 +53,11 @@ private fun answerPlanOf(file: Path): LayoutPlan? {
 }
 
 /** A design on file: its [name] says where it is kept. A design that came from a plan holds the [plan] as well, which the studio fits to the picture before it measures it. */
-internal class DesignOnFile(val name: String, val template: Template, val plan: LayoutPlan? = null)
+internal class DesignOnFile(
+    val name: String,
+    val template: Template,
+    val plan: LayoutPlan? = null
+)
 
 /**
  * Every design the rules must leave alone: the four built-in templates, the four built-in plans, the plans written by hand for the tests, every plan under
@@ -84,7 +92,12 @@ internal enum class PictureRule { LINE, BUTTON, STUB, SLIVER, WORDS_LINE }
  * [design] as the studio measures it for [brand] in the words of [locale]: a design that came from a plan is fitted to [pictures] first (fitPlan, which the designer runs
  * before the picture rules), a built-in template and a design with no photograph are measured as they are.
  */
-internal fun fittedFor(design: DesignOnFile, brand: ExampleBrand, pictures: List<LabelledFacts>, locale: String = "en"): Template {
+internal fun fittedFor(
+    design: DesignOnFile,
+    brand: ExampleBrand,
+    pictures: List<LabelledFacts>,
+    locale: String = "en"
+): Template {
     val plan = design.plan
     if (plan == null || pictures.isEmpty()) return design.template
     val copy = proofCampaignOf(brand).copy.getValue(locale)

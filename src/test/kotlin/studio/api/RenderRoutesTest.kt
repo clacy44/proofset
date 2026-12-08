@@ -51,7 +51,12 @@ class RenderRoutesTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun layerRequest(view: JsonObject, layer: JsonObject, scale: Double = 1.0, locale: String = "es-MX"): String =
+    private fun layerRequest(
+        view: JsonObject,
+        layer: JsonObject,
+        scale: Double = 1.0,
+        locale: String = "es-MX"
+    ): String =
         buildJsonObject {
             put("locale", locale)
             put("artboard", view.document().getValue("artboard"))

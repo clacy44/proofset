@@ -15,7 +15,10 @@ private const val HEIGHT_TOLERANCE = 0.5
 private const val INK_PAD = 0.5
 
 /** The vertical numbers of a font at one size; first baseline follows the contract: centred in the line pitch. */
-internal class FontBox(val ascent: Double, val descent: Double)
+internal class FontBox(
+    val ascent: Double,
+    val descent: Double
+)
 
 internal fun fontBox(font: Font, size: Double, letterSpacing: Double = 0.0): FontBox {
     val metrics = styledFont(font, size, letterSpacing).getLineMetrics("Hxg", textRenderContext)
@@ -23,10 +26,19 @@ internal fun fontBox(font: Font, size: Double, letterSpacing: Double = 0.0): Fon
 }
 
 /** Where each line of a laid-out text sits in a box. */
-internal class Placement(val baselines: List<Double>, val lefts: List<Double>, val contentHeight: Double)
+internal class Placement(
+    val baselines: List<Double>,
+    val lefts: List<Double>,
+    val contentHeight: Double
+)
 
 internal fun place(
-    laid: LaidOutText, box: Box, lineHeight: Double, align: HAlign, vertical: VAlign, font: FontBox,
+    laid: LaidOutText,
+    box: Box,
+    lineHeight: Double,
+    align: HAlign,
+    vertical: VAlign,
+    font: FontBox,
 ): Placement {
     val pitch = laid.size * lineHeight
     val contentHeight = laid.lines.size * pitch
@@ -128,7 +140,14 @@ internal fun accentLineIndex(widths: List<Double>, line: AccentLine): Int? {
     return if (line == AccentLine.FIRST) worded.first() else worded.last()
 }
 
-private fun chooseLayout(text: String, font: Font, layer: TextLayer, box: Box, allowed: Int?, locale: Locale): LaidOutText {
+private fun chooseLayout(
+    text: String,
+    font: Font,
+    layer: TextLayer,
+    box: Box,
+    allowed: Int?,
+    locale: Locale
+): LaidOutText {
     val fit = layer.fit
     if (fit == null) return breakLines(text, font, layer.fontSize, box.width, layer.letterSpacing, locale)
     val minSize = min(fit.minSize, fit.maxSize)

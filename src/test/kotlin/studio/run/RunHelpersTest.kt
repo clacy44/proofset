@@ -92,7 +92,10 @@ class RunHelpersTest {
 
     @Test
     fun `an export folder is the engine's ratio folder of the hero shape nearest the size, so every size lands in 1x1, 9x16 or 16x9`() {
-        assertEquals("1x1", ratioFolder(1080, 1080))
+        assertEquals(
+        "1x1",
+        ratioFolder(1080, 1080)
+    )
         assertEquals("1x1", ratioFolder(300, 300))
         assertEquals("9x16", ratioFolder(1080, 1920))
         assertEquals("16x9", ratioFolder(1920, 1080))

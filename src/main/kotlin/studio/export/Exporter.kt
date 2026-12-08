@@ -48,7 +48,10 @@ import kotlinx.serialization.json.put
 private const val MAX_KEYS = 2_000
 
 /** What an export will write: the creatives (in order) and the ones already known to be missing. */
-private class Plan(val keys: List<DocKey>, val skipped: List<ExportSkipped>)
+private class Plan(
+    val keys: List<DocKey>,
+    val skipped: List<ExportSkipped>
+)
 
 /**
  * G.4: writes the creatives of a campaign as image files and a ZIP. Each is drawn from its saved revision at scale 1 (no layer is added,
@@ -175,7 +178,10 @@ class Exporter(private val app: StudioApp) {
 
     /** What one creative is, read together: its saved document, what it is now, and the review and approval stored for it. */
     private class Snapshot(
-        val doc: CreativeDocument?, val state: CreativeState?, val approval: Approval?, val review: ReviewResult?,
+        val doc: CreativeDocument?,
+        val state: CreativeState?,
+        val approval: Approval?,
+        val review: ReviewResult?,
         /** The brand kit as drawn with, taken once: the seal in [state] and the picture both use this one revision. */
         val brand: BrandRender?,
     )
@@ -193,7 +199,15 @@ class Exporter(private val app: StudioApp) {
     internal var beforeDrawing: (DocKey) -> Unit = {}
 
     /** Draws the snapshot's document and writes the file; the reason in plain words when it cannot be done. */
-    private fun exportOne(c: Campaign, key: DocKey, jpeg: Boolean, selection: ExportSelection, snapshot: Snapshot, dir: Path, uploads: UploadBatch): Outcome {
+    private fun exportOne(
+        c: Campaign,
+        key: DocKey,
+        jpeg: Boolean,
+        selection: ExportSelection,
+        snapshot: Snapshot,
+        dir: Path,
+        uploads: UploadBatch
+    ): Outcome {
         val doc = snapshot.doc ?: return NotWritten("The creative was deleted before it could be exported.")
         val brand = snapshot.brand ?: return NotWritten("Its brand kit cannot be used to draw.")
         val approved = snapshot.approval.countsFor(snapshot.state)

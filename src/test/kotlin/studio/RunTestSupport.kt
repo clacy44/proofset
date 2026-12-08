@@ -89,7 +89,12 @@ fun saveBody(view: JsonObject, document: JsonObject = view.document(), reset: Js
         if (reset != null) put("reset", reset)
     }.toString()
 
-suspend fun HttpClient.save(path: String, view: JsonObject, document: JsonObject = view.document(), reset: JsonElement? = null): HttpResponse =
+suspend fun HttpClient.save(
+    path: String,
+    view: JsonObject,
+    document: JsonObject = view.document(),
+    reset: JsonElement? = null
+): HttpResponse =
     putJson(path, saveBody(view, document, reset))
 
 fun resetOf(layerId: String, vararg properties: String): JsonElement = buildJsonArray {

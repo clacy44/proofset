@@ -146,10 +146,18 @@ private fun carryOver(fresh: Layer, current: Layer, only: Set<String>? = null): 
     return if (only == null || carried.overrides == names) carried else withOverrides(carried, names)
 }
 /** A group that stays whole after a switch: the group layer, its slot layers (in the new order, next to each other) and its layers of the person. */
-private class KeptGroup(val group: Layer, val slots: List<String>, val own: Map<String?, List<Layer>>)
+private class KeptGroup(
+    val group: Layer,
+    val slots: List<String>,
+    val own: Map<String?, List<Layer>>
+)
 
 /** Layers of the person that go together: where they are in the current document, the slot below them there, and the layers. */
-private class OwnBlock(val at: Int, val anchor: String?, val layers: List<Layer>)
+private class OwnBlock(
+    val at: Int,
+    val anchor: String?,
+    val layers: List<Layer>
+)
 
 /**
  * The layers of the person in [group], from where the group layer stands in [layers] over its members, by the slot layer of [slots] that

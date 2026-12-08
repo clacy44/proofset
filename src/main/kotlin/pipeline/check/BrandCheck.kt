@@ -35,13 +35,22 @@ data class CheckResult(
  * count as a difference; null expects the logo alone, as before. [Review] maps the results to outcomes; the contrast check is per layer and lives in DocumentChecks.kt.
  */
 fun brandChecks(
-    image: BufferedImage, logoBox: Rectangle2D?, brand: BrandKit, logo: BufferedImage = brand.logo, ground: BufferedImage? = null,
+    image: BufferedImage,
+    logoBox: Rectangle2D?,
+    brand: BrandKit,
+    logo: BufferedImage = brand.logo,
+    ground: BufferedImage? = null,
 ): List<CheckResult> = listOf(
     logoPresent(image, logoBox, logo, ground),
     brandColorUsed(image, brand),
 )
 
-private fun logoPresent(image: BufferedImage, box: Rectangle2D?, logo: BufferedImage, ground: BufferedImage?): CheckResult {
+private fun logoPresent(
+    image: BufferedImage,
+    box: Rectangle2D?,
+    logo: BufferedImage,
+    ground: BufferedImage?
+): CheckResult {
     if (box == null || box.width <= 0.0 || box.height <= 0.0) return CheckResult("logo_present", false, "the creative has no logo to compare")
     // The brand's logo drawn the way the renderer draws a logo layer, into a patch that covers the box to whole pixels. Scaling it to
     // whole pixels instead would sample differently from the picture, and a small, sharp logo would fail by that alone.
@@ -83,7 +92,15 @@ private fun logoPresent(image: BufferedImage, box: Rectangle2D?, logo: BufferedI
  * A [width] x [height] patch with [logo] drawn into [box] the way the renderer draws a logo layer, over the pixels of [ground] that start
  * at ([x0], [y0]) when there is a ground, else on nothing.
  */
-private fun logoPatch(width: Int, height: Int, ground: BufferedImage?, x0: Int, y0: Int, logo: BufferedImage, box: Box): BufferedImage {
+private fun logoPatch(
+    width: Int,
+    height: Int,
+    ground: BufferedImage?,
+    x0: Int,
+    y0: Int,
+    logo: BufferedImage,
+    box: Box
+): BufferedImage {
     val patch = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
     if (ground != null) {
         for (y in 0 until height) for (x in 0 until width) {

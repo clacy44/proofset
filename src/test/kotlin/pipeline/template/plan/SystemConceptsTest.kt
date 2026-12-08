@@ -12,7 +12,13 @@ class SystemConceptsTest {
     private val kinds = PictureKind.entries + null
     private val tokens = migasol.tokens
 
-    private fun withSystems(count: Int, kind: PictureKind?, round: Int, systems: List<SystemSpec> = systemSpecs, cutOut: Boolean = true) =
+    private fun withSystems(
+        count: Int,
+        kind: PictureKind?,
+        round: Int,
+        systems: List<SystemSpec> = systemSpecs,
+        cutOut: Boolean = true
+    ) =
         conceptsFor(count, kind, tokens, round, TypeSet.entries, systems, cutOut)
 
     @Test

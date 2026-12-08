@@ -51,14 +51,22 @@ internal val LOOK_FORMAT_IDS = listOf("half-page", "social-portrait", "social-sq
 internal fun lookFormats(): List<Format> = LOOK_FORMAT_IDS.map { id -> builtInFormats().first { it.id == id } }
 
 /** One picture a look is shown: the [format] it is drawn at, its [shape], its one-line [size] ("Vertical story 1080x1920") and the PNG. */
-internal class LookRender(val format: Format, val shape: AspectClass, val size: String, val picture: PromptPicture)
+internal class LookRender(
+    val format: Format,
+    val shape: AspectClass,
+    val size: String,
+    val picture: PromptPicture
+)
 
 /**
  * The words the layout request that asked for a design sent, as the look may draw them: the message, the button label, the eyebrow, the brand's name and every
  * product's name and description ([words]), and the first badge words the request names ([badges]). A value the request sent cut (more than
  * [MAX_PROMPT_VALUE] characters once trimmed) was not sent as it is, so it is not here. Each is kept as [lookKey] writes it: case and spacing are the only freedom.
  */
-internal class SentWords(val words: Set<String>, val badges: Set<String>) {
+internal class SentWords(
+    val words: Set<String>,
+    val badges: Set<String>
+) {
     /** True when [text] is a word of the request (a headline, an eyebrow, a button label, a name or a description), whatever its case and spacing. */
     fun sent(text: String): Boolean = lookKey(text) in words
 
@@ -104,7 +112,12 @@ private fun greyBox(layer: Layer) = ShapeLayer(
  * market and the first product's photograph, and drawn with only what the layout request sent ([standIns]) at a scale that makes its longest side
  * [MAX_PROMPT_PICTURE_SIDE] pixels. A build that fails is a failure of the render, and the caller's.
  */
-internal suspend fun StudioApp.lookRenders(context: LayoutContext, accepted: AcceptedPlan, hero: DesignPicture, sent: SentWords): List<LookRender> {
+internal suspend fun StudioApp.lookRenders(
+    context: LayoutContext,
+    accepted: AcceptedPlan,
+    hero: DesignPicture,
+    sent: SentWords
+): List<LookRender> {
     val brand = renderContexts.forBrandSuspending(context.brandId)
     // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one photograph.
     val shown = context.marketContent.copy(product = null, backdrop = null)
@@ -113,7 +126,13 @@ internal suspend fun StudioApp.lookRenders(context: LayoutContext, accepted: Acc
 
 /** [lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no other picture is ever asked for. */
 internal suspend fun lookRendersOf(
-    template: Template, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, images: ImageSource, heroAsset: String, sent: SentWords,
+    template: Template,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    images: ImageSource,
+    heroAsset: String,
+    sent: SentWords,
 ): List<LookRender> = withContext(Dispatchers.Default) {
     val only = ImageSource { ref -> if (ref == heroAsset) images.image(ref) else null }
     val ctx = RenderContext(tokens, fonts, only, Locale.forLanguageTag(content.locale))
@@ -151,7 +170,10 @@ internal fun lookRepairSentence(fault: LookFault, shape: AspectClass, where: Str
 }
 
 /** One fault the look named, with the picture it was seen in. */
-internal class LookSeen(val fault: LookFault, val render: LookRender)
+internal class LookSeen(
+    val fault: LookFault,
+    val render: LookRender
+)
 
 /** What came of a look, in the words of the event and of the stored record (outcome and reason). */
 internal const val LOOK_CLEAN = "clean"
@@ -180,7 +202,14 @@ private val notLookedSentences = mapOf(
  * The sentence of a layoutLooked event, for layout [index] looked at in [sizes] sizes: [outcome] is one of the words above, [faults] what was seen (each with the name of the
  * format it was seen in), [reason] why a layout was kept or could not be looked at, and [sentence] the call's own sentence when its answer could not be used or it failed.
  */
-internal fun lookedMessage(index: Int, outcome: String, faults: List<Pair<LookFault, String>>, reason: String?, sentence: String?, sizes: Int): String {
+internal fun lookedMessage(
+    index: Int,
+    outcome: String,
+    faults: List<Pair<LookFault, String>>,
+    reason: String?,
+    sentence: String?,
+    sizes: Int
+): String {
     if (outcome == LOOK_NOT_LOOKED) {
         val because = notLookedSentences[reason] ?: sentence.orEmpty().trim().let { if (it.endsWith(".")) it else "$it." }
         return "Layout $index could not be looked at, so it stays as it passed the checks. $because"

@@ -27,7 +27,11 @@ import io.github.clacy44.creative.studio.model.CampaignCopy
  * campaign has none chosen (in memory only, never stored with the layout).
  */
 class LayoutContext(
-    val campaign: Campaign, private val meta: BrandKitMeta, val proof: ProofCampaign, private val formats: List<Format>, private val locales: List<String>,
+    val campaign: Campaign,
+    private val meta: BrandKitMeta,
+    val proof: ProofCampaign,
+    private val formats: List<Format>,
+    private val locales: List<String>,
     val photographs: Map<String, String> = emptyMap(),
 ) {
     val brandId: String get() = campaign.brandId
@@ -45,7 +49,12 @@ class LayoutContext(
      * else its built-in design, and [PlanBrief.exampleKind] says which; a family with neither shows the plan that shows the format only.
      */
     fun brief(
-        concept: PlanConcept?, direction: String?, revises: String? = null, others: List<PlanConcept> = emptyList(), number: Int = 1, of: Int = 1,
+        concept: PlanConcept?,
+        direction: String?,
+        revises: String? = null,
+        others: List<PlanConcept> = emptyList(),
+        number: Int = 1,
+        of: Int = 1,
         pictures: List<PlanPictureNote> = emptyList(),
     ): PlanBrief {
         val c = campaign

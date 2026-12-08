@@ -28,8 +28,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-private fun headline(text: String = "Good mornings", x: Double = 40.0, y: Double = 40.0, w: Double = 400.0, h: Double = 80.0, size: Double = 40.0,
-                     color: String = "#FFFFFF", weight: Int = 400, family: String = "Inter") =
+private fun headline(
+    text: String = "Good mornings",
+    x: Double = 40.0,
+    y: Double = 40.0,
+    w: Double = 400.0,
+    h: Double = 80.0,
+    size: Double = 40.0,
+    color: String = "#FFFFFF",
+    weight: Int = 400,
+    family: String = "Inter"
+) =
     (textLayer("headline", text, x, y, w, h, size, family = family, weight = weight, color = color)).copy(slot = "headline")
 
 private fun logo(x: Double = 40.0, y: Double = 200.0, w: Double = 120.0, h: Double = 60.0) =
@@ -45,7 +54,11 @@ private fun backdrop(color: String, w: Double = 480.0, h: Double = 320.0) = shap
 private fun checks(d: CreativeDocument, facts: CreativeFacts = CreativeFacts()): List<CheckOutcome> =
     review(d, migasolContext(), migasolKit, facts)
 
-private fun on(color: String, vararg layers: io.github.clacy44.creative.pipeline.document.Layer, safe: Insets = Insets(0.0, 0.0, 0.0, 0.0)): CreativeDocument =
+private fun on(
+    color: String,
+    vararg layers: io.github.clacy44.creative.pipeline.document.Layer,
+    safe: Insets = Insets(0.0, 0.0, 0.0, 0.0)
+): CreativeDocument =
     doc(480, 320, backdrop(color), *layers).let { it.copy(artboard = it.artboard.copy(safeArea = safe)) }
 
 class DocumentChecksTest {
@@ -210,7 +223,10 @@ class DocumentChecksTest {
         assertEquals(Status.BLOCKING, checks(on("#000000", hidden, logo(), picture())).of("required_content").single().status)
     }
 
-    private fun requiredContent(vararg layers: io.github.clacy44.creative.pipeline.document.Layer, legalRequired: Boolean = false): List<CheckOutcome> =
+    private fun requiredContent(
+        vararg layers: io.github.clacy44.creative.pipeline.document.Layer,
+        legalRequired: Boolean = false
+    ): List<CheckOutcome> =
         checks(on("#000000", *layers).let { it.copy(origin = Origin("diagonal", "social-square", "p", "en", legalRequired = legalRequired)) }).of("required_content")
 
     @Test

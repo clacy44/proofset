@@ -56,7 +56,11 @@ class AssetRoutesTest {
     @TempDir
     lateinit var dir: Path
 
-    private suspend fun io.ktor.client.HttpClient.uploadOk(bytes: ByteArray, name: String, meta: String = uploadMeta()): Asset {
+    private suspend fun io.ktor.client.HttpClient.uploadOk(
+        bytes: ByteArray,
+        name: String,
+        meta: String = uploadMeta()
+    ): Asset {
         val response = upload(bytes, name, meta)
         val text = response.bodyAsText()
         assertEquals(HttpStatusCode.Created, response.status, text)

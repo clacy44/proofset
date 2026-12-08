@@ -18,13 +18,23 @@ const val MAX_TILT = 12
 const val DIAGONAL_DEGREES = 18
 
 /** A range of whole numbers a field may take. */
-class Limits(val min: Int, val max: Int) {
+class Limits(
+    val min: Int,
+    val max: Int
+) {
     operator fun contains(value: Int) = value in min..max
     override fun toString() = "$min to $max"
 }
 
 /** The ranges of an area's four numbers. */
-class AreaLimits(val x: Limits, val y: Limits, val w: Limits, val h: Limits, val visibleCols: Int, val visibleRows: Int)
+class AreaLimits(
+    val x: Limits,
+    val y: Limits,
+    val w: Limits,
+    val h: Limits,
+    val visibleCols: Int,
+    val visibleRows: Int
+)
 
 /** Text, legal, button and badge areas lie wholly on the artboard. */
 val placedAreaLimits = AreaLimits(Limits(0, GRID - 1), Limits(0, GRID - 1), Limits(1, GRID), Limits(1, GRID), 1, 1)
@@ -36,7 +46,10 @@ val pictureAreaLimits = AreaLimits(Limits(-3, GRID - 1), Limits(-3, GRID - 1), L
 val panelAreaLimits = AreaLimits(Limits(-6, GRID - 1), Limits(-6, GRID - 1), Limits(1, 2 * GRID), Limits(1, 2 * GRID), 1, 1)
 
 /** A size in cells: [cols] twelfths of the width by [rows] twelfths of the height. */
-class Cells(val cols: Int, val rows: Int) {
+class Cells(
+    val cols: Int,
+    val rows: Int
+) {
     override fun toString() = "$cols by $rows"
 }
 
@@ -117,7 +130,13 @@ private fun Int.isHidden() = Character.getType(this).let {
     it == Character.FORMAT.toInt() || it == Character.PRIVATE_USE.toInt() || it == Character.SURROGATE.toInt() || it == Character.UNASSIGNED.toInt()
 }
 
-private fun MutableList<String>.number(where: String, field: String, value: Int, limits: Limits, noun: String = "a whole number") {
+private fun MutableList<String>.number(
+    where: String,
+    field: String,
+    value: Int,
+    limits: Limits,
+    noun: String = "a whole number"
+) {
     if (value in limits) return
     add("$where $field: $value is too ${if (value < limits.min) "small" else "large"}; use $noun from ${limits.min} to ${limits.max}")
 }
@@ -286,7 +305,12 @@ private fun straddleProblems(where: String, layout: ShapeLayout, area: Area?): L
 private fun Area.containsWhole(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
 
 /** The window of a circle picture in cells, as a fraction of cells: the largest square of the shape's usual artboard, centred in the picture's area. */
-private class Window(val x: Double, val y: Double, val w: Double, val h: Double) {
+private class Window(
+    val x: Double,
+    val y: Double,
+    val w: Double,
+    val h: Double
+) {
     /** How much of the cell at [column], [row] lies in the window, in cells. */
     fun overlap(column: Int, row: Int): Double =
         (minOf(x + w, column + 1.0) - maxOf(x, column.toDouble())).coerceAtLeast(0.0) * (minOf(y + h, row + 1.0) - maxOf(y, row.toDouble())).coerceAtLeast(0.0)

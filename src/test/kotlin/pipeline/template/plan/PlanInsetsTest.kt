@@ -22,12 +22,23 @@ import kotlinx.serialization.json.jsonPrimitive
 class PlanInsetsTest {
     private val none = Insets(0.0, 0.0, 0.0, 0.0)
 
-    private fun panel(area: Area, color: Role = Role.PRIMARY, shape: PanelShape = PanelShape.RECT, opacity: Int = 100, overPicture: Boolean = false) =
+    private fun panel(
+        area: Area,
+        color: Role = Role.PRIMARY,
+        shape: PanelShape = PanelShape.RECT,
+        opacity: Int = 100,
+        overPicture: Boolean = false
+    ) =
         Panel(shape, area, color, opacity, overPicture)
 
     /** The square layout of the example plan with the given panels, picture and areas; the button is accent so that it never sits on its own colour. */
     private fun layout(
-        panels: List<Panel>, text: Area, legal: Area, picture: Picture? = null, button: Area? = null, background: Role = Role.SURFACE,
+        panels: List<Panel>,
+        text: Area,
+        legal: Area,
+        picture: Picture? = null,
+        button: Area? = null,
+        background: Role = Role.SURFACE,
     ): ShapeLayout {
         val own = basePlan.layouts.square
         return own.copy(
@@ -44,7 +55,15 @@ class PlanInsetsTest {
     /** A compiled length of the plan's own writing: a number of the artboard's width or height, as [number] writes it. */
     private fun fraction(length: String): Double = length.dropLast(1).toDouble()
 
-    private fun assertBox(expected: Area, box: BoxSpec, message: String, left: Double = 0.0, top: Double = 0.0, right: Double = 0.0, bottom: Double = 0.0) {
+    private fun assertBox(
+        expected: Area,
+        box: BoxSpec,
+        message: String,
+        left: Double = 0.0,
+        top: Double = 0.0,
+        right: Double = 0.0,
+        bottom: Double = 0.0
+    ) {
         val x = (expected.x + left) / GRID
         val y = (expected.y + top) / GRID
         val tolerance = 0.000002

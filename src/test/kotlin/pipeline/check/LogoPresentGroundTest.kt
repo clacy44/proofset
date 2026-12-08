@@ -24,7 +24,11 @@ import kotlin.test.assertTrue
  * soft edges, and that is not a change to the logo.
  */
 class LogoPresentGroundTest {
-    private data class Case(val brandId: String, val templateId: String, val formatId: String)
+    private data class Case(
+        val brandId: String,
+        val templateId: String,
+        val formatId: String
+    )
 
     private val cases = listOf(Case("maison-orvane", "fullbleed", "social-landscape"), Case("strideon", "diagonal", "mobile-banner"))
 

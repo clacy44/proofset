@@ -129,7 +129,11 @@ class LayoutReplyLimitTest {
     }
 
     /** What a request that reached the stand-in held: its line, every header as sent, and its body. */
-    private class Received(val line: String, val headers: Map<String, List<String>>, val body: String)
+    private class Received(
+        val line: String,
+        val headers: Map<String, List<String>>,
+        val body: String
+    )
 
     @Test
     fun `the key is the value of the x-goog-api-key header of a request that was sent, and is nowhere else in it`() {

@@ -46,11 +46,19 @@ data class LayoutProvenance(
  * or stopped (the job was cancelled during the look). [faults] are those the look named, [model] the model that looked, when a look was sent.
  */
 @Serializable
-data class LayoutLookRecord(val outcome: String, val faults: List<LookFaultRecord> = emptyList(), val reason: String? = null, val model: String? = null)
+data class LayoutLookRecord(
+    val outcome: String,
+    val faults: List<LookFaultRecord> = emptyList(),
+    val reason: String? = null,
+    val model: String? = null
+)
 
 /** One fault the look named: its word (overProduct, pictureNotched, sliver or emptyEnd) and the shape of the picture it was seen in (tall, portrait or square). */
 @Serializable
-data class LookFaultRecord(val fault: String, val shape: String)
+data class LookFaultRecord(
+    val fault: String,
+    val shape: String
+)
 
 /**
  * What the proof found of a layout when it was made: the numbers and at most ten notes. The [templateDigest] is the SHA-256 of the template that
@@ -58,7 +66,12 @@ data class LookFaultRecord(val fault: String, val shape: String)
  */
 @Serializable
 data class LayoutProofRecord(
-    val sizes: Int, val locales: Int, val builds: Int, val dropped: Int, val squeezed: Int, val notes: List<String> = emptyList(),
+    val sizes: Int,
+    val locales: Int,
+    val builds: Int,
+    val dropped: Int,
+    val squeezed: Int,
+    val notes: List<String> = emptyList(),
     val templateDigest: String? = null,
 )
 
@@ -82,7 +95,10 @@ data class MadeLayout(
 
 /** What the page is told of a layout's proof. */
 @Serializable
-data class LayoutProofView(val sizes: Int, val notes: List<String>)
+data class LayoutProofView(
+    val sizes: Int,
+    val notes: List<String>
+)
 
 /** One made layout as the API gives it. [problem] is present only for a file that can no longer be read, and says why in a sentence. */
 @Serializable

@@ -14,7 +14,11 @@ import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.io.TempDir
 
 @Serializable
-private data class Sample(val name: String, val n: Int = 1, val note: String? = null)
+private data class Sample(
+    val name: String,
+    val n: Int = 1,
+    val note: String? = null
+)
 
 class WorkspaceTest {
     @TempDir

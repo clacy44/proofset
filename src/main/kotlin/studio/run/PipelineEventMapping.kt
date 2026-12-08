@@ -58,7 +58,12 @@ private fun HeroSource.sentence(origin: AssetOrigin?): String = when (this) {
 }
 
 /** One pipeline event as a job event (G.2): its type, its stage, one plain sentence, and the event's own fields as data. */
-class ForwardedEvent(val type: String, val stage: String?, val message: String, val data: JsonObject)
+class ForwardedEvent(
+    val type: String,
+    val stage: String?,
+    val message: String,
+    val data: JsonObject
+)
 
 /**
  * The job event for [e] in campaign [c]. Names are the campaign's own (product names, format names) so that a sentence reads on its
@@ -66,7 +71,8 @@ class ForwardedEvent(val type: String, val stage: String?, val message: String, 
  * a creativeDone carries stays in memory and is never part of it.
  */
 fun forwardPipelineEvent(
-    e: PipelineEvent, c: Campaign,
+    e: PipelineEvent,
+    c: Campaign,
     /** The recorded origin of the picture chosen as a product's hero, or null when none is chosen. */
     heroOrigin: (productId: String) -> AssetOrigin? = { null },
     formatName: (String) -> String?,

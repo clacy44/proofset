@@ -37,7 +37,10 @@ import kotlinx.serialization.json.JsonObject
  * A job failure whose message was written for the person reading it: it is shown as it is. Any other exception ends a job with a plain
  * sentence only, because its message may carry a file path or a name from the machine; its details go to the server log.
  */
-open class JobFailure(message: String, cause: Throwable? = null) : Exception(message, cause)
+open class JobFailure(
+    message: String,
+    cause: Throwable? = null
+) : Exception(message, cause)
 
 /** What a client is told of a job that ended with an error nobody wrote a message for. */
 private const val SERVER_PROBLEM_SENTENCE = "The job could not finish because of a problem on the server. The details are in the server log."
@@ -84,8 +87,13 @@ const val MAX_ACTIVE_JOBS = 8
 
 /** The state of a job that is queued or running, in memory; the file under jobs/ is rewritten at every status change and every 20 events (F.1). */
 class LiveJob internal constructor(
-    val id: String, private val kind: JobKind, private val campaignId: String, private val request: JsonObject,
-    private val createdAt: String, private val store: JobStore, private val scrub: (String) -> String = { it },
+    val id: String,
+    private val kind: JobKind,
+    private val campaignId: String,
+    private val request: JsonObject,
+    private val createdAt: String,
+    private val store: JobStore,
+    private val scrub: (String) -> String = { it },
 ) {
     private val lock = Any()
     private val events = ArrayList<JobEvent>()

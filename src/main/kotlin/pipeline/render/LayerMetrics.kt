@@ -3,7 +3,12 @@ package io.github.clacy44.creative.pipeline.render
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Box(val x: Double, val y: Double, val width: Double, val height: Double)
+data class Box(
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double
+)
 
 /** What the renderer measured for one layer. Serialised: the browser receives it to place selection handles and the text caret. */
 @Serializable

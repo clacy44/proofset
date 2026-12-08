@@ -51,7 +51,10 @@ private fun LayoutFailure.hasNoArea(): Boolean =
  */
 class CustomSizeSweepTest {
     /** What a sweep found: the refusals by key and how many builds went through. */
-    private class Sweep(val refused: Map<String, LayoutFailure>, val built: Int)
+    private class Sweep(
+        val refused: Map<String, LayoutFailure>,
+        val built: Int
+    )
 
     /** Every build of [templates] over the sweep, keyed by "id size brand copy": the refusals and how many were built. */
     private fun sweep(templates: List<Template>): Sweep {

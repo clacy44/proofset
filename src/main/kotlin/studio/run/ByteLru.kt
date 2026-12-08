@@ -4,7 +4,10 @@ package io.github.clacy44.creative.studio.run
  * A least-recently-used map bounded by the total weight of its values (bytes, not entries, because one 4096 px PNG weighs as much
  * as a thousand sprites). One value larger than the bound is not kept. Safe to share between threads.
  */
-class ByteLru<V : Any>(private val maxBytes: Long, private val weight: (V) -> Long) {
+class ByteLru<V : Any>(
+    private val maxBytes: Long,
+    private val weight: (V) -> Long
+) {
     private val entries = LinkedHashMap<String, V>(64, 0.75f, true)
     private var total = 0L
 

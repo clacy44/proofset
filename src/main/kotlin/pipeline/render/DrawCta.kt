@@ -18,7 +18,10 @@ private const val HUG_LINE = 1.2 // the hug height is 1.2 x font size + 2 x padd
 private const val SHRINK_FLOOR = 0.6
 
 /** One line of text at [size]: its layout and its width without the trailing tracking. */
-internal class OneLine(val layout: TextLayout, val width: Double)
+internal class OneLine(
+    val layout: TextLayout,
+    val width: Double
+)
 
 internal fun oneLine(text: String, font: Font, size: Double, letterSpacing: Double): OneLine {
     val layout = TextLayout(text.ifEmpty { " " }, styledFont(font, size, letterSpacing), textRenderContext)

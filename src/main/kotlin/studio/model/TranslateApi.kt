@@ -29,11 +29,19 @@ data class TranslateRequest(
 
 /** What came of one field: the [lines] that passed every check (one for most fields, the badge's lines for the badge), or the [problem] that says why there are none. */
 @Serializable
-data class TranslatedField(val lines: List<String> = emptyList(), val problem: String? = null)
+data class TranslatedField(
+    val lines: List<String> = emptyList(),
+    val problem: String? = null
+)
 
 /** The usage counts of the call exactly as the provider sent them; a count it did not send is left out. Nothing here is computed. */
 @Serializable
-data class TranslateUsage(val inputTokens: Long? = null, val outputTokens: Long? = null, val thoughtTokens: Long? = null, val totalTokens: Long? = null)
+data class TranslateUsage(
+    val inputTokens: Long? = null,
+    val outputTokens: Long? = null,
+    val thoughtTokens: Long? = null,
+    val totalTokens: Long? = null
+)
 
 /**
  * The answer to a translation request. [fields] has one entry for each field that was asked for (every field of the source that has words), by the name the

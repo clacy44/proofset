@@ -11,8 +11,14 @@ import java.awt.Color
  * A candidate that carries a studio design system has its id in [system] (PlanSystem.kt): its [wordsOn], [motif], [ground] and [typeSet] are the system's, and its worked example is the system's plan.
  */
 data class PlanConcept(
-    val id: String, val family: PlanType, val wordsOn: Role, val button: FillRole, val brief: String,
-    val motif: PlanMotif? = null, val ground: PlanGround? = null, val typeSet: TypeSet = TypeSet.CLASSIC,
+    val id: String,
+    val family: PlanType,
+    val wordsOn: Role,
+    val button: FillRole,
+    val brief: String,
+    val motif: PlanMotif? = null,
+    val ground: PlanGround? = null,
+    val typeSet: TypeSet = TypeSet.CLASSIC,
     val system: String? = null,
 )
 
@@ -78,7 +84,12 @@ internal fun typeSetPreference(motif: PlanMotif, round: Int): List<TypeSet> = ty
  * ([typeSetPreference], kept to what is offered) that no earlier candidate has, and that is not the set the candidate with the same number had in the round before ([before]);
  * where that leaves nothing, a set no earlier candidate has, then one that differs from [before], then the first of the list. With one set offered, every candidate has it.
  */
-private fun typeSetsOfRound(motifs: List<PlanMotif>, round: Int, offered: List<TypeSet>, before: List<TypeSet>): List<TypeSet> =
+private fun typeSetsOfRound(
+    motifs: List<PlanMotif>,
+    round: Int,
+    offered: List<TypeSet>,
+    before: List<TypeSet>
+): List<TypeSet> =
     motifs.foldIndexed(emptyList()) { i, taken, motif ->
         val list = typeSetPreference(motif, round).filter { it in offered }.ifEmpty { offered.ifEmpty { listOf(TypeSet.CLASSIC) } }
         val free = list.filter { it !in taken }
@@ -204,7 +215,12 @@ private fun positionTurn(round: Int, cycle: Int): Int = if (cycle % positionSent
  * families ([withSystems]; [cutOut], whether the product is shown as a cut-out over a backdrop, decides which of them are offered); with none, the concepts are those above. There is no randomness: the same arguments give the same concepts.
  */
 fun conceptsFor(
-    count: Int, kind: PictureKind?, tokens: BrandTokens, round: Int = 0, typeSets: List<TypeSet> = TypeSet.entries, systems: List<SystemSpec> = emptyList(),
+    count: Int,
+    kind: PictureKind?,
+    tokens: BrandTokens,
+    round: Int = 0,
+    typeSets: List<TypeSet> = TypeSet.entries,
+    systems: List<SystemSpec> = emptyList(),
     cutOut: Boolean = kind == PictureKind.PRODUCT,
 ): List<PlanConcept> {
     require(round >= 0) { "the round is not negative, but is $round" }
@@ -241,7 +257,13 @@ fun conceptsFor(
  * next of the family's systems is tried, and a candidate with none left is as the plain concept has it. The candidate keeps its family and its position; what the system sets is its
  * own: the colour under the words and the button that goes with it, the motif, the ground, the type set and the id.
  */
-private fun withSystems(concepts: List<PlanConcept>, order: List<PlanType>, count: Int, round: Int, offered: List<SystemSpec>): List<PlanConcept> {
+private fun withSystems(
+    concepts: List<PlanConcept>,
+    order: List<PlanType>,
+    count: Int,
+    round: Int,
+    offered: List<SystemSpec>
+): List<PlanConcept> {
     if (offered.none { system -> order.any { it == system.family } }) return concepts
     val stride = roundStride(count, order.size)
     val seen = mutableMapOf<PlanType, Int>()
@@ -279,7 +301,10 @@ fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buil
 }
 
 /** The design that a concept shows as its worked example, and what it is: [kind] is [ExampleKind.SYSTEM_DESIGN] for the plan of a system, [ExampleKind.FINISHED_DESIGN] for a worked plan and [ExampleKind.BUILT_IN_DESIGN] for a built-in one. */
-class WorkedExample(val plan: LayoutPlan, val kind: ExampleKind)
+class WorkedExample(
+    val plan: LayoutPlan,
+    val kind: ExampleKind
+)
 
 /**
  * The design that a concept shows as its worked example: the plan of its system where it carries one, else the family's worked plan (a resource under /layouts/worked, a finished design that shows what the

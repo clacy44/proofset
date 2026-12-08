@@ -40,7 +40,10 @@ class PipelineRunnerTest {
     private val summer = "summer-refresh"
     private val twoFormats = """"formatIds":["social-square","leaderboard"]"""
 
-    private suspend fun io.ktor.client.HttpClient.produce(campaign: String, body: String): io.ktor.client.statement.HttpResponse =
+    private suspend fun io.ktor.client.HttpClient.produce(
+        campaign: String,
+        body: String
+    ): io.ktor.client.statement.HttpResponse =
         postJson("/api/campaigns/$campaign/produce", body)
 
     @Test

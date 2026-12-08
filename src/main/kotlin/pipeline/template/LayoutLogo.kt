@@ -43,7 +43,11 @@ private val plateColors = listOf("brand:surface", "brand:ink")
 private val contrastVariants = listOf(LogoVariant.LIGHT, LogoVariant.DARK, LogoVariant.SECONDARY, LogoVariant.PRIMARY, LogoVariant.MARK)
 
 /** A logo variant and the box the layout gives it. */
-private class LogoPlace(val variant: LogoVariant, val box: Box, val widened: Boolean = false)
+private class LogoPlace(
+    val variant: LogoVariant,
+    val box: Box,
+    val widened: Boolean = false
+)
 
 /**
  * The logo layer. The logo is the brand's primary variant, unless it would be under [MIN_LOGO_HEIGHT] tall (then the mark variant when the kit
@@ -180,7 +184,12 @@ private fun LayoutBuilder.neighboursOfLogo(): List<Box> =
     copyBoxes.filter { it !== logoBox } + layers.filterIsInstance<BadgeLayer>().map { turned(Box(it.x, it.y, it.width, it.height), it.rotation) }
 
 /** The room a plate has round each side of the logo: the margin it wants, cut back to the artboard and to the nearest neighbour on that side. */
-private class PlateReach(var left: Double, var top: Double, var right: Double, var bottom: Double)
+private class PlateReach(
+    var left: Double,
+    var top: Double,
+    var right: Double,
+    var bottom: Double
+)
 
 /** The box of the plate round [logo]: [PLATE_PAD_X] and [PLATE_PAD_Y] of the logo's height on each side, held inside the artboard and off every one of [neighbours]. */
 private fun LayoutBuilder.plateBox(logo: Box, neighbours: List<Box>): Box {

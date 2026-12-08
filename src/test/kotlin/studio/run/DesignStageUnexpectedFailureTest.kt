@@ -45,7 +45,12 @@ class DesignStageUnexpectedFailureTest {
     private fun brokenWriter(failure: () -> Throwable) = object : LayoutWriter {
         override val id: String get() = throw failure()
         override val model: String get() = "broken-model"
-        override suspend fun write(system: String, prompt: String, pictures: List<PromptPicture>, thinking: String?): LayoutReply = error("no call is made")
+        override suspend fun write(
+            system: String,
+            prompt: String,
+            pictures: List<PromptPicture>,
+            thinking: String?
+        ): LayoutReply = error("no call is made")
     }
 
     private fun appWith(writer: LayoutWriter, built: AtomicInteger = AtomicInteger()): StudioApp {

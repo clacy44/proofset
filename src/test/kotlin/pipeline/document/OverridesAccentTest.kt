@@ -16,7 +16,11 @@ class OverridesAccentTest {
 
     private fun origin(templateId: String) = Origin(templateId, "social-square", "p", "en")
 
-    private fun headline(text: String = "Make mornings golden", accent: TextAccent? = null, overrides: Set<String> = emptySet()) = TextLayer(
+    private fun headline(
+        text: String = "Make mornings golden",
+        accent: TextAccent? = null,
+        overrides: Set<String> = emptySet()
+    ) = TextLayer(
         id = "headline", name = "headline", slot = "headline", x = 20.0, y = 20.0, width = 300.0, height = 420.0, text = text,
         font = FontRef("Inter", 800), fontSize = 64.0, color = "#000000", accent = accent, overrides = overrides,
     )

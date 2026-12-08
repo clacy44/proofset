@@ -69,7 +69,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.io.TempDir
 
 /** A generator that keeps the prompt and the reference image of every call, to check what a provider is really sent. */
-private class RecordingProvider(override val usesReference: Boolean, private val answer: (AspectRatio) -> ByteArray = { pngBytes(it.width / 4, it.height / 4) }) : ImageGenerator {
+private class RecordingProvider(
+    override val usesReference: Boolean,
+    private val answer: (AspectRatio) -> ByteArray = { pngBytes(it.width / 4, it.height / 4) }
+) : ImageGenerator {
     override val id = "gemini"
     override val model: String? = "fake-model-1"
     val prompts = CopyOnWriteArrayList<String>()
@@ -88,7 +91,13 @@ class HeroGenerationTest {
 
     private val generations = "/api/campaigns/$GOLDEN/generations"
 
-    private fun request(provider: String = "gemini", count: Int = 2, extra: String = "", product: String = "hot-cake-mix", shape: String = "1:1") =
+    private fun request(
+        provider: String = "gemini",
+        count: Int = 2,
+        extra: String = "",
+        product: String = "hot-cake-mix",
+        shape: String = "1:1"
+    ) =
         "{\"productId\":\"$product\",\"shape\":\"$shape\",\"count\":$count,\"provider\":\"$provider\"$extra}"
 
     private suspend fun HttpClient.start(body: String) = postJson(generations, body)
@@ -508,7 +517,12 @@ class HeroGenerationTest {
     }
 
     /** A flat 512 x 512 picture of [ground] with a 120 x 200 block of [block] in the middle, as PNG: a product alone on a key colour. */
-    private fun productOn(ground: Int, block: Int = 0x6A2D12, blockWidth: Int = 120, blockHeight: Int = 200): ByteArray {
+    private fun productOn(
+        ground: Int,
+        block: Int = 0x6A2D12,
+        blockWidth: Int = 120,
+        blockHeight: Int = 200
+    ): ByteArray {
         val image = BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB)
         val g = image.createGraphics()
         g.color = Color(ground); g.fillRect(0, 0, 512, 512)
@@ -564,7 +578,12 @@ class HeroGenerationTest {
     }
 
     /** The facts of [asset] describe the standard frame of aspect [aspect]: centred, [tallShare] of the canvas height (or 0.80 of its width when that is wider), base at 0.86. */
-    private fun assertStandardFrame(asset: Asset, aspect: Double, tallShare: Double? = null, wideShare: Double? = null) {
+    private fun assertStandardFrame(
+        asset: Asset,
+        aspect: Double,
+        tallShare: Double? = null,
+        wideShare: Double? = null
+    ) {
         val facts = asset.cutout!!
         val w = asset.file.width
         val h = asset.file.height

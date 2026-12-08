@@ -19,7 +19,10 @@ private const val LINE_PITCH = 1.08
 private const val SMALLEST_SIZE = 6.0
 
 /** The outline of a badge shape in its box, and the inner box its label must fit (circle: the inscribed square). */
-private class BadgeGeometry(val outline: Shape, val inner: Box)
+private class BadgeGeometry(
+    val outline: Shape,
+    val inner: Box
+)
 
 private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
     val cx = box.x + box.width / 2

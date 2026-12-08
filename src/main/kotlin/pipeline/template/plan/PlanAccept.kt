@@ -3,7 +3,10 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.template.Template
 
 /** A plan that passed checks 1 to 9: the plan as read and the template it compiles to. */
-class AcceptedPlan(val plan: LayoutPlan, val template: Template)
+class AcceptedPlan(
+    val plan: LayoutPlan,
+    val template: Template
+)
 
 /**
  * Checks 1 to 9 in order for an answer's [text] (decode, then [checkPlan], then [compilePlan] under [id]); stops at the first step that has

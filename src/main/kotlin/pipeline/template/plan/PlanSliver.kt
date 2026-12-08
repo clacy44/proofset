@@ -51,7 +51,15 @@ private const val NO_REGION = -1
 private const val FAR = 1e12
 
 /** What one layer, or the artboard's background, paints in the flat picture: its [name] in a sentence, its [outline] and fill, and the [key] that two surfaces share when they are one region where they touch. */
-private class Surface(val name: String, val key: Any, val outline: Shape, val fill: Fill?, val box: Box, val opacity: Double, val panel: Boolean) {
+private class Surface(
+    val name: String,
+    val key: Any,
+    val outline: Shape,
+    val fill: Fill?,
+    val box: Box,
+    val opacity: Double,
+    val panel: Boolean
+) {
     private val bounds = outline.bounds2D
 
     /** Whether the surface shows at [point]: the point is inside its outline and the fill there is not entirely clear. */
@@ -61,7 +69,12 @@ private class Surface(val name: String, val key: Any, val outline: Shape, val fi
 
 /** One connected region of the flat picture of one document: what it is, how much of the artboard it takes, how thick it is, where it lies and what lies next to it. */
 internal class Region(
-    val what: String, val points: Int, val share: Double, val thickness: Double, val rows: IntRange, val columns: IntRange,
+    val what: String,
+    val points: Int,
+    val share: Double,
+    val thickness: Double,
+    val rows: IntRange,
+    val columns: IntRange,
     /** The names of the (up to two) layers that lie longest along the region's edge, bottom layer first. */
     val between: List<String>,
     /** The panel whose size decides the region: the region itself when it is a panel, or else the topmost panel of [between]; null when there is none. */
@@ -74,7 +87,14 @@ internal class Region(
  * How much of one filled decoration with straight sides of one size lies on the artboard, as a share of its own drawn area; [name] is what a sentence calls the layer.
  * [edges] is the number of artboard edges its drawn outline passes, and [visible] is whether the part on the artboard is at least [PICTURE_MIN_STUB_AREA] of the artboard.
  */
-internal class CutMeasure(val shape: AspectClass, val where: String, val name: String, val share: Double, val edges: Int, val visible: Boolean)
+internal class CutMeasure(
+    val shape: AspectClass,
+    val where: String,
+    val name: String,
+    val share: Double,
+    val edges: Int,
+    val visible: Boolean
+)
 
 /** [share] in whole hundredths of a percent: finer than a sentence shows, and the same for a half and for the half that the four decimals of a decoration's points leave just under it. */
 private fun basisPoints(share: Double): Int = (share * 10_000).roundToInt()
@@ -85,7 +105,10 @@ private val CutMeasure.percentOn: Int get() = basisPoints(share) / 100
 /** Whether the shape is a stub: under [PICTURE_MIN_ON_ARTBOARD] of it is on the artboard, it runs off exactly one edge, and something of it is on the artboard. */
 internal fun CutMeasure.isStub(): Boolean = share < PICTURE_MIN_ON_ARTBOARD && edges == 1 && visible
 
-private class Component(val surfaces: Int, val group: Int) {
+private class Component(
+    val surfaces: Int,
+    val group: Int
+) {
     var points = 0
     var minX = Int.MAX_VALUE
     var maxX = 0
@@ -338,14 +361,26 @@ private val leftoverNames = setOf("the background", "the photograph")
  * One thin leftover of one size (R6a): the [region] and the artboard's [short] side in pixels, which the sentence gives it in. [onSlant] is true when a panel that lies
  * beside the strip is a slantUp or slantDown, whose top edge alone slants (the sentence then says so).
  */
-internal class SliverMeasure(val shape: AspectClass, val where: String, val short: Int, val region: Region, val onSlant: Boolean = false) {
+internal class SliverMeasure(
+    val shape: AspectClass,
+    val where: String,
+    val short: Int,
+    val region: Region,
+    val onSlant: Boolean = false
+) {
     val what: String = region.what
     val thickness: Double = region.thickness
     val length: Double = region.length
 }
 
 /** The thin leftovers of [document] (R6a), of every length: the regions of the background or of the photograph under [SLIVER_MAX_THICKNESS] thick. The map is built once, here. */
-internal fun sliverMeasures(document: CreativeDocument, window: HeroWindow?, tokens: BrandTokens, shape: AspectClass, where: String): List<SliverMeasure> {
+internal fun sliverMeasures(
+    document: CreativeDocument,
+    window: HeroWindow?,
+    tokens: BrandTokens,
+    shape: AspectClass,
+    where: String
+): List<SliverMeasure> {
     val short = min(document.artboard.width, document.artboard.height)
     val slants = document.layers.filterIsInstance<ShapeLayer>().filter { it.isSlant() }.map { nameOf(it) }.toSet()
     return regionMap(document, window, tokens).filter { it.what in leftoverNames && it.thickness < SLIVER_MAX_THICKNESS }

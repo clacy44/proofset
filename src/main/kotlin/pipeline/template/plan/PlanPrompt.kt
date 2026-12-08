@@ -66,7 +66,10 @@ val examplePlan: LayoutPlan by lazy {
 const val MAX_PROMPT_VALUE = 300
 
 /** A product the campaign is for. */
-class PlanProduct(val name: String, val description: String)
+class PlanProduct(
+    val name: String,
+    val description: String
+)
 
 /** What the worked example of a request is, which decides the sentence that is printed over it. */
 enum class ExampleKind {
@@ -128,7 +131,12 @@ class PlanBrief(
  * studio neither sends nor measures, because the request already holds as many photographs as it takes.
  */
 class PlanPictureNote(
-    val product: Int, val attached: Int?, val width: Int?, val height: Int?, val facts: List<String> = emptyList(), val overLimit: Boolean = false,
+    val product: Int,
+    val attached: Int?,
+    val width: Int?,
+    val height: Int?,
+    val facts: List<String> = emptyList(),
+    val overLimit: Boolean = false,
 )
 
 /** The most photographs that go with a request: the first products that have one. */

@@ -30,7 +30,12 @@ import kotlinx.serialization.json.put
  * Returns the keys the run made, in order.
  */
 suspend fun importRun(
-    app: StudioApp, ctx: JobContext, campaignId: String, runDocs: Map<DocKey, CreativeDocument>, heroAssets: Map<String, String>, report: RunReport,
+    app: StudioApp,
+    ctx: JobContext,
+    campaignId: String,
+    runDocs: Map<DocKey, CreativeDocument>,
+    heroAssets: Map<String, String>,
+    report: RunReport,
 ): List<DocKey> {
     ctx.emit("stageStarted", "Saving the creatives.", "import")
     var created = 0

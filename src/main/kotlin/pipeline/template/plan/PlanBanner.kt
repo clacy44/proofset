@@ -21,7 +21,13 @@ import io.github.clacy44.creative.pipeline.template.StrokeSpec
  * When [T] and [K] are the family's own ground and button colour, [base] itself is returned and the compiled bytes do not change.
  * [devices], when the plan has them for this banner [shape], are added on top of that (see [withDevices]); without them the result is exactly what it always was.
  */
-internal fun bannerLayout(base: ClassLayout, landscape: ShapeLayout, devices: BannerDevices? = null, shape: AspectClass = AspectClass.WIDE, line: String = RING_WIDTH): ClassLayout {
+internal fun bannerLayout(
+    base: ClassLayout,
+    landscape: ShapeLayout,
+    devices: BannerDevices? = null,
+    shape: AspectClass = AspectClass.WIDE,
+    line: String = RING_WIDTH
+): ClassLayout {
     val drawn = familyBanner(base, landscape)
     return if (devices == null) drawn else withDevices(drawn, base, landscape, devices, shape, line)
 }
@@ -62,7 +68,14 @@ private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout
  * for the landscape ([planCtaLook]) and the badge the devices ask for. No box of the words, the picture or the logo moves. The engine leaves out a device that would meet the
  * copy, the logo, the badge or the product when it builds the banner (LayoutEngine.kt).
  */
-private fun withDevices(drawn: ClassLayout, base: ClassLayout, landscape: ShapeLayout, devices: BannerDevices, shape: AspectClass, line: String): ClassLayout {
+private fun withDevices(
+    drawn: ClassLayout,
+    base: ClassLayout,
+    landscape: ShapeLayout,
+    devices: BannerDevices,
+    shape: AspectClass,
+    line: String
+): ClassLayout {
     val groundColour = base.background
     val kept = if (devices.familyDecor == FamilyDecor.DROP) {
         val dropped = base.shapes.withIndex().filter { (_, spec) -> (spec.fill?.color ?: spec.stroke?.color)?.let { it != groundColour } == true }.map { it.index }.toSet()

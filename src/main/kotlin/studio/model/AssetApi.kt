@@ -39,8 +39,16 @@ enum class AcceptRole {
  * [useAs] and [forProduct] go together, and neither goes with [useAsHeroFor].
  */
 @Serializable
-data class AcceptAssetRequest(val campaignId: String? = null, val useAsHeroFor: String? = null, val useAs: AcceptRole? = null, val forProduct: String? = null)
+data class AcceptAssetRequest(
+    val campaignId: String? = null,
+    val useAsHeroFor: String? = null,
+    val useAs: AcceptRole? = null,
+    val forProduct: String? = null
+)
 
 /** The answer of the separate route: the product alone and the backdrop it stood on. */
 @Serializable
-data class SeparatedProduct(val product: Asset, val backdrop: Asset)
+data class SeparatedProduct(
+    val product: Asset,
+    val backdrop: Asset
+)

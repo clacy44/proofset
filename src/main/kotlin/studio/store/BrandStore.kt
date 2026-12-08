@@ -73,7 +73,10 @@ class BrandStore(private val ws: Workspace) {
     }
 
     /** What the two files said at one moment: the text of brand.json (null when there is none) and the parsed kit.json. Nothing is decoded under the lock. */
-    class StoredKit(val brandText: String?, val meta: BrandKitMeta)
+    class StoredKit(
+        val brandText: String?,
+        val meta: BrandKitMeta
+    )
 
     /** The pair, read as bytes under the pair lock and parsed after it is released; null when there is no such kit. Never writes. */
     fun readPair(id: String): StoredKit? {

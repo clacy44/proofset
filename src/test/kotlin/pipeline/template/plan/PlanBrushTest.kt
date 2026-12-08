@@ -21,7 +21,12 @@ class PlanBrushTest {
         logo = PlanLogo(LogoCorner.TOP_LEFT, LogoSize.SMALL), badge = null,
     )
 
-    private fun brush(area: Area, shape: AspectClass = AspectClass.SQUARE, color: Role = Role.SECONDARY, opacity: Int = 90): List<ShapeSpec> {
+    private fun brush(
+        area: Area,
+        shape: AspectClass = AspectClass.SQUARE,
+        color: Role = Role.SECONDARY,
+        opacity: Int = 90
+    ): List<ShapeSpec> {
         val panel = Panel(PanelShape.BRUSH, area, color, opacity, false)
         return decorShapes(1, panel, shape, layout.copy(panels = listOf(panel)), PlanType.DIAGONAL)
     }

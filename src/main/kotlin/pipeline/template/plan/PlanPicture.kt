@@ -148,7 +148,12 @@ internal const val EDGE_TOLERANCE = 0.5
 private const val SIDE_REPORTED = 0.005
 
 /** A rectangle in fractions of a picture: [x] and [w] of its width, [y] and [h] of its height. */
-data class Frac(val x: Double, val y: Double, val w: Double, val h: Double)
+data class Frac(
+    val x: Double,
+    val y: Double,
+    val w: Double,
+    val h: Double
+)
 
 /**
  * What the studio knows of a photograph: its size, whether it shows one product on a plain ground ([PictureKind.PACK_SHOT]) or anything else
@@ -156,7 +161,13 @@ data class Frac(val x: Double, val y: Double, val w: Double, val h: Double)
  * measured from its pixels; a scene has none unless the model located the product in it (SubjectLocator), when it keeps its kind and carries the
  * located box as its subject ([located]).
  */
-data class PictureFacts(val width: Int, val height: Int, val kind: PictureKind, val subject: Frac?, val ground: Color?)
+data class PictureFacts(
+    val width: Int,
+    val height: Int,
+    val kind: PictureKind,
+    val subject: Frac?,
+    val ground: Color?
+)
 
 /** True for a scene whose product was located: it is not a pack shot, and it has a subject box that is approximate, where a pack shot's is measured. */
 val PictureFacts.located: Boolean get() = kind == PictureKind.SCENE && subject != null
@@ -168,7 +179,11 @@ internal val PictureFacts.measured: Boolean get() = (kind == PictureKind.PACK_SH
 fun PictureFacts.locatedAt(box: Frac): PictureFacts = if (kind == PictureKind.SCENE) copy(subject = box) else this
 
 /** A photograph's facts with the name the request gives it ([label], such as "product 1") and the asset that holds it. */
-class LabelledFacts(val label: String, val asset: String, val facts: PictureFacts)
+class LabelledFacts(
+    val label: String,
+    val asset: String,
+    val facts: PictureFacts
+)
 
 /**
  * Measures a photograph: a copy of at most [PICTURE_SCAN_SIDE] pixels is scanned; the ground is the median colour of the border band; a
@@ -205,7 +220,14 @@ fun measurePicture(image: BufferedImage): PictureFacts {
 }
 
 /** The columns and rows of the window [xs] by [ys] that hold at least [share] of its rows or columns, and at least [PICTURE_OCCUPIED_MIN] pixels, of foreground. */
-private fun occupied(far: BooleanArray, w: Int, h: Int, xs: IntRange, ys: IntRange, share: Double): Pair<List<Int>, List<Int>> {
+private fun occupied(
+    far: BooleanArray,
+    w: Int,
+    h: Int,
+    xs: IntRange,
+    ys: IntRange,
+    share: Double
+): Pair<List<Int>, List<Int>> {
     val cols = xs.filter { x -> ys.count { y -> far[y * w + x] } >= max(PICTURE_OCCUPIED_MIN.toDouble(), share * ys.count()) }
     val rows = ys.filter { y -> xs.count { x -> far[y * w + x] } >= max(PICTURE_OCCUPIED_MIN.toDouble(), share * xs.count()) }
     return cols to rows
@@ -269,7 +291,11 @@ internal fun nominalAspect(shape: AspectClass): Double = builtInFormats().first 
  * every window from 2 to 12 cells each way and taking the least and the greatest ratio that does, to two decimals, inward. Null for a scene and for a product no window
  * can keep whole.
  */
-fun windowGuide(facts: PictureFacts, shape: AspectClass, formats: List<Format> = builtInFormats()): ClosedFloatingPointRange<Double>? {
+fun windowGuide(
+    facts: PictureFacts,
+    shape: AspectClass,
+    formats: List<Format> = builtInFormats()
+): ClosedFloatingPointRange<Double>? {
     if (!facts.measured) return null
     val subject = facts.subject ?: return null
     val aspects = formats.filter { layoutClassOf(it) == shape }.map { layoutFormatOf(it).let { f -> f.width.toDouble() / f.height } }.ifEmpty { listOf(nominalAspect(shape)) }
@@ -308,7 +334,11 @@ private fun rangeSentence(shape: AspectClass, range: ClosedFloatingPointRange<Do
  * for every pack shot or product on its own backdrop among [pictures], worked out over every size of [formats]; the sentence of a campaign with several of them begins
  * with the name of the product it is about.
  */
-fun windowRangeSentences(pictures: List<LabelledFacts>, problems: List<String>, formats: List<Format> = builtInFormats()): List<String> {
+fun windowRangeSentences(
+    pictures: List<LabelledFacts>,
+    problems: List<String>,
+    formats: List<Format> = builtInFormats()
+): List<String> {
     val shapes = planShapes.filter { shape -> problems.any { it.startsWith(shape.word + " ") } }
     val measured = pictures.filter { it.facts.measured }
     return measured.flatMap { picture ->
@@ -326,7 +356,12 @@ private fun drawnSubject(facts: PictureFacts, subject: Frac, window: Box, source
 /** The kinds of problem [pictureProblems] finds, in the order of its sentences. */
 internal enum class Kind { CUT, MASK, COVER, LINE, MARGIN, SIZE, BAND, BUTTON, STUB, SLIVER, WORDS_LINE }
 
-internal class Finding(val kind: Kind, val shape: AspectClass, val label: String?, val sentence: String)
+internal class Finding(
+    val kind: Kind,
+    val shape: AspectClass,
+    val label: String?,
+    val sentence: String
+)
 
 /**
  * What was measured of one picture window of one size for one pack shot. [cutLeft] to [cutBottom] are the shares of the product's width or
@@ -335,10 +370,24 @@ internal class Finding(val kind: Kind, val shape: AspectClass, val label: String
  * product's drawn width over the artboard's and its drawn height over the artboard's.
  */
 internal class HeroMeasure(
-    val shape: AspectClass, val where: String, val label: String?, val name: String, val drawn: Box, val artboard: Box, val maskWord: String?,
-    val cutLeft: Double, val cutRight: Double, val cutTop: Double, val cutBottom: Double,
-    val masked: Double, val covered: Double, val coveredBy: String?, val coveredByShare: Double,
-    val margin: Double?, val marginSide: String?, val size: Double,
+    val shape: AspectClass,
+    val where: String,
+    val label: String?,
+    val name: String,
+    val drawn: Box,
+    val artboard: Box,
+    val maskWord: String?,
+    val cutLeft: Double,
+    val cutRight: Double,
+    val cutTop: Double,
+    val cutBottom: Double,
+    val masked: Double,
+    val covered: Double,
+    val coveredBy: String?,
+    val coveredByShare: Double,
+    val margin: Double?,
+    val marginSide: String?,
+    val size: Double,
     /** True for the product of a scene, which has a located box: it is judged for the cut, the mask and the cover only (see [heroFindings]). */
     val scene: Boolean = false,
     /** What the name of the first line drawn after the picture whose stroke crosses the product's visible box is, or null when none does (see [PICTURE_LINE_INSET]). */
@@ -350,7 +399,14 @@ internal class HeroMeasure(
 }
 
 /** The longest empty band of one size: from [from] to [to] along an axis [length] long. */
-internal class BandMeasure(val shape: AspectClass, val where: String, val byRows: Boolean, val from: Double, val to: Double, val length: Double) {
+internal class BandMeasure(
+    val shape: AspectClass,
+    val where: String,
+    val byRows: Boolean,
+    val from: Double,
+    val to: Double,
+    val length: Double
+) {
     val share: Double = (to - from) / length
 }
 
@@ -358,11 +414,22 @@ internal class BandMeasure(val shape: AspectClass, val where: String, val byRows
  * One size's button and what lies under its centre, when both are one flat colour: the button's colour role ([role]), what it lies on as a sentence names it
  * ([under]: "the ground" or the name of the panel) and the contrast ratio of the two colours.
  */
-internal class ButtonMeasure(val shape: AspectClass, val where: String, val name: String, val role: String, val under: String, val ratio: Double)
+internal class ButtonMeasure(
+    val shape: AspectClass,
+    val where: String,
+    val name: String,
+    val role: String,
+    val under: String,
+    val ratio: Double
+)
 
 internal class Measured(
-    val heroes: List<HeroMeasure>, val bands: List<BandMeasure>, val buttons: List<ButtonMeasure> = emptyList(),
-    val cuts: List<CutMeasure> = emptyList(), val slivers: List<SliverMeasure> = emptyList(), val wordsLines: List<WordsLineMeasure> = emptyList(),
+    val heroes: List<HeroMeasure>,
+    val bands: List<BandMeasure>,
+    val buttons: List<ButtonMeasure> = emptyList(),
+    val cuts: List<CutMeasure> = emptyList(),
+    val slivers: List<SliverMeasure> = emptyList(),
+    val wordsLines: List<WordsLineMeasure> = emptyList(),
 )
 
 /**
@@ -385,7 +452,12 @@ internal class Measured(
  * where it stood in its photograph; for one photograph the product is where the photograph and the crop put it.
  */
 fun pictureProblems(
-    template: Template, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
+    template: Template,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts>,
 ): List<String> = firstOfEachShape(pictureFindings(template, formats, content, tokens, fonts, pictures), { f -> f.shape }, MAX_PICTURE_PROBLEMS).map { it.sentence }
 
 /**
@@ -393,7 +465,12 @@ fun pictureProblems(
  * [Kind]. The enlargement of a window ([enlargeToSizeFloor]) reads the kinds to know whether the size floor is the only fault.
  */
 internal fun pictureFindings(
-    template: Template, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
+    template: Template,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts>,
 ): List<Finding> {
     val measured = measurePictureRules(template, formats, content, tokens, fonts, pictures)
     val found = measured.heroes.flatMap { heroFindings(it) } + measured.bands.mapNotNull { bandFinding(it) } + measured.buttons.mapNotNull { buttonFinding(it) } +
@@ -426,7 +503,12 @@ fun spreadByShape(sentences: List<String>, max: Int): List<String> =
 
 /** Everything [pictureProblems] measures, size by size in the order of [formats], before any threshold is applied. */
 internal fun measurePictureRules(
-    template: Template, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
+    template: Template,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts>,
 ): Measured {
     val hero = heroAssetOf(content, pictures)
     // A pack shot's measured subject, and a scene's located one, are judged; the findings that apply to a scene are fewer (heroFindings).
@@ -451,7 +533,13 @@ internal fun measurePictureRules(
     return Measured(heroes, bands, buttons, cuts, slivers, wordsLines)
 }
 
-private fun builtFor(template: Template, format: Format, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry): CreativeDocument? = try {
+private fun builtFor(
+    template: Template,
+    format: Format,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry
+): CreativeDocument? = try {
     (buildDocument(template, format, content, tokens, fonts) as? Built)?.document
 } catch (e: CancellationException) {
     throw e
@@ -469,7 +557,14 @@ private fun artboardOf(document: CreativeDocument) = Box(0.0, 0.0, document.artb
  * read a window through this, so that they use the same crop, the same outline and the same sampling.
  */
 internal class HeroWindow(
-    val shape: AspectClass, val where: String, val window: Box, val artboard: Box, val mask: Shape?, val maskWord: String?, val crop: Crop, val over: List<Layer>,
+    val shape: AspectClass,
+    val where: String,
+    val window: Box,
+    val artboard: Box,
+    val mask: Shape?,
+    val maskWord: String?,
+    val crop: Crop,
+    val over: List<Layer>,
     /** The lines drawn after the picture: shapes with a stroke and no fill, which [over] does not hold because they hide nothing. */
     val lines: List<ShapeLayer> = emptyList(),
     /**
@@ -482,7 +577,12 @@ internal class HeroWindow(
     val view: Box? = intersection(window, artboard)
 }
 
-internal fun heroWindowOf(document: CreativeDocument, shape: AspectClass, where: String, artboard: Box = artboardOf(document)): HeroWindow? {
+internal fun heroWindowOf(
+    document: CreativeDocument,
+    shape: AspectClass,
+    where: String,
+    artboard: Box = artboardOf(document)
+): HeroWindow? {
     val hero = document.layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot in PICTURE_WINDOW_SLOTS && it.visible } ?: return null
     val window = boxOf(hero)
     val mask: Shape? = maskOutline(hero)
@@ -496,7 +596,13 @@ internal fun heroWindowOf(document: CreativeDocument, shape: AspectClass, where:
 
 /** The hero windows of [shape] in every size of [formats] that has that shape, of [template] built with [content] and the hero set to the first of [pictures]. */
 internal fun heroWindowsOf(
-    template: Template, shape: AspectClass, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
+    template: Template,
+    shape: AspectClass,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts>,
 ): List<HeroWindow> {
     val hero = heroAssetOf(content, pictures)
     return formats.filter { layoutClassOf(template, it) == shape }.mapNotNull { format ->
@@ -523,7 +629,14 @@ private fun heroMeasures(window: HeroWindow?, packShots: List<LabelledFacts>): L
  * are arithmetic on the product's box are all the same, and the fit asks for them often. [lines] true (with [sampled]) also finds the line of the window's [HeroWindow.lines]
  * that crosses the product ([lineCrossing]), which takes the area of a stroked outline: the picture rules ask for it once per built document, the fit never does.
  */
-internal fun measureHero(w: HeroWindow, picture: LabelledFacts, crop: Crop, alone: Boolean, sampled: Boolean = true, lines: Boolean = false): HeroMeasure {
+internal fun measureHero(
+    w: HeroWindow,
+    picture: LabelledFacts,
+    crop: Crop,
+    alone: Boolean,
+    sampled: Boolean = true,
+    lines: Boolean = false
+): HeroMeasure {
     val subject = checkNotNull(picture.facts.subject)
     val window = w.window
     val view = w.view
@@ -567,7 +680,10 @@ private fun lineCrossing(w: HeroWindow, drawn: Box): String? {
 internal fun lineOutline(layer: ShapeLayer): Shape = strokeOf(checkNotNull(layer.stroke)).createStrokedShape(outlineOf(layer))
 
 /** Where the drawn product lies for one crop, and the shares of its width and height that [view] leaves out on each side. */
-private class Edges(val drawn: Box, val cuts: List<Double>) {
+private class Edges(
+    val drawn: Box,
+    val cuts: List<Double>
+) {
     val cutHigh: Double = min(1.0, cuts[2] + cuts[3])
     val cutWide: Double = min(1.0, cuts[0] + cuts[1])
 
@@ -791,7 +907,12 @@ internal fun flatColour(fill: Fill?, tokens: BrandTokens): Color? = (fill as? So
  * hides what is below it, as the cover rule counts one ([covers] and [hides]), or the ground. The sentence's name of it and its flat colour; null when it is a picture, words,
  * a badge, a logo or a shape that is not one flat opaque colour at that point (a fade, a gradient, a tint), because no one colour is under the point.
  */
-private fun groundUnder(before: List<Layer>, point: Point2D, background: ColorRef?, tokens: BrandTokens): Pair<String, Color>? {
+private fun groundUnder(
+    before: List<Layer>,
+    point: Point2D,
+    background: ColorRef?,
+    tokens: BrandTokens
+): Pair<String, Color>? {
     for (layer in before.asReversed()) {
         if (!layer.visible) continue
         if (layer is ImageLayer) {
@@ -815,7 +936,12 @@ private fun groundUnder(before: List<Layer>, point: Point2D, background: ColorRe
  * For each visible button of [document] that is one flat colour with no stroke that shows, the contrast ratio of that colour and the flat colour under the button's centre
  * ([groundUnder]); a button on the photograph, or on a fade or a gradient, or with a stroke, has no measure. The button's box is what is drawn: the renderer fills its box.
  */
-internal fun buttonMeasures(document: CreativeDocument, shape: AspectClass, where: String, tokens: BrandTokens): List<ButtonMeasure> =
+internal fun buttonMeasures(
+    document: CreativeDocument,
+    shape: AspectClass,
+    where: String,
+    tokens: BrandTokens
+): List<ButtonMeasure> =
     document.layers.withIndex().mapNotNull { (index, layer) ->
         if (layer !is CtaLayer || !layer.visible || layer.opacity < 1.0) return@mapNotNull null
         val stroke = layer.stroke
@@ -832,7 +958,13 @@ internal fun buttonMeasures(document: CreativeDocument, shape: AspectClass, wher
  * What a button that straddles the picture lies on, on its ground side: where the centre of [button] is on a picture, the ground under the first of the four middles of its sides (a fifth of its
  * shorter side in from the edge) that is not on one; null where there is none, or where the centre is not on a picture (the button has no measure there, as before).
  */
-private fun groundSideOf(button: CtaLayer, before: List<Layer>, centre: Point2D, background: ColorRef?, tokens: BrandTokens): Pair<String, Color>? {
+private fun groundSideOf(
+    button: CtaLayer,
+    before: List<Layer>,
+    centre: Point2D,
+    background: ColorRef?,
+    tokens: BrandTokens
+): Pair<String, Color>? {
     val onPicture = before.any { it is ImageLayer && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(centre) }
     if (!onPicture) return null
     val inset = min(button.width, button.height) / 5
@@ -855,7 +987,13 @@ private fun buttonFinding(m: ButtonMeasure): Finding? {
  * One line of one size that is drawn after a panel the words sit on and runs inside it: the line's name ([line], as a sentence says it: "panel 4"), that panel's name ([panel])
  * and the length of the line's visible stroke inside the panel, in cells of the artboard's grid ([cells], the smaller side of a cell).
  */
-internal class WordsLineMeasure(val shape: AspectClass, val where: String, val line: String, val panel: String, val cells: Double)
+internal class WordsLineMeasure(
+    val shape: AspectClass,
+    val where: String,
+    val line: String,
+    val panel: String,
+    val cells: Double
+)
 
 /** The layers of words a panel is the ground of: the eyebrow, the headline and the subheadline. The legal line is small print and is not one of them. */
 private val wordSlots = setOf("eyebrow", "headline", "subheadline")
@@ -898,7 +1036,12 @@ private fun strokeInside(line: ShapeLayer, panel: Shape, artboard: Rectangle2D):
  * its stroke is what the renderer draws of it ([strokeInside]), as far as it lies on the artboard (a line drawn before the panel passes behind it and is not measured). The layers
  * a plan line compiles to are one line ([nameOf] gives them one name): the circles of an arcs panel are summed into one length, as the sentence names the one panel.
  */
-internal fun wordsLineMeasures(document: CreativeDocument, shape: AspectClass, where: String, tokens: BrandTokens): List<WordsLineMeasure> {
+internal fun wordsLineMeasures(
+    document: CreativeDocument,
+    shape: AspectClass,
+    where: String,
+    tokens: BrandTokens
+): List<WordsLineMeasure> {
     val layers = document.layers
     val words = layers.filter { it is TextLayer && it.visible && it.slot in wordSlots && it.width > 0.0 && it.height > 0.0 }
     if (words.isEmpty() || layers.none { it is ShapeLayer && it.visible && isLine(it) }) return emptyList()

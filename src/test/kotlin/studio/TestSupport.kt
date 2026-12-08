@@ -170,7 +170,11 @@ fun documentReferencing(assetId: String): CreativeDocument = CreativeDocument(
 
 /** POST /api/assets as the browser sends it: the file part, then the "meta" field holding JSON text. */
 suspend fun HttpClient.upload(
-    bytes: ByteArray, fileName: String, meta: String, contentType: String = "application/octet-stream", url: String = "/api/assets",
+    bytes: ByteArray,
+    fileName: String,
+    meta: String,
+    contentType: String = "application/octet-stream",
+    url: String = "/api/assets",
 ): HttpResponse = submitFormWithBinaryData(
     url = url,
     formData = formData {
@@ -227,8 +231,11 @@ private val TEST_LIMIT = 5.minutes
  * [revision] overrides the revision only, to make a result of an older revision.
  */
 fun StudioApp.reviewOf(
-    campaignId: String, key: io.github.clacy44.creative.studio.store.DocKey, worst: io.github.clacy44.creative.pipeline.check.Status,
-    outcomes: List<io.github.clacy44.creative.pipeline.check.CheckOutcome> = emptyList(), revision: Long? = null,
+    campaignId: String,
+    key: io.github.clacy44.creative.studio.store.DocKey,
+    worst: io.github.clacy44.creative.pipeline.check.Status,
+    outcomes: List<io.github.clacy44.creative.pipeline.check.CheckOutcome> = emptyList(),
+    revision: Long? = null,
 ): io.github.clacy44.creative.studio.model.ReviewResult {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
     val brandStamp = io.github.clacy44.creative.studio.review.brandStampOf(brands, campaigns.require(campaignId).brandId)!!
@@ -239,7 +246,10 @@ fun StudioApp.reviewOf(
 
 /** An approval as the studio's own approval stores it: bound to the creative as it is now; [revision] overrides the revision only. */
 fun StudioApp.approvalOf(
-    campaignId: String, key: io.github.clacy44.creative.studio.store.DocKey, revision: Long? = null, note: String = "",
+    campaignId: String,
+    key: io.github.clacy44.creative.studio.store.DocKey,
+    revision: Long? = null,
+    note: String = "",
 ): io.github.clacy44.creative.studio.model.Approval {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
     val brandStamp = io.github.clacy44.creative.studio.review.brandStampOf(brands, campaigns.require(campaignId).brandId)!!

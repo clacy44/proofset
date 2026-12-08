@@ -44,7 +44,13 @@ private fun decorOf(number: Int, panel: Panel, shape: AspectClass): List<ShapeSp
 class PlanDecorTest {
     private val area = Area(0, 4, 12, 8)
 
-    private fun panel(shape: PanelShape, area: Area = this.area, color: Role = Role.ACCENT, opacity: Int = 100, over: Boolean = true) = Panel(shape, area, color, opacity, over)
+    private fun panel(
+        shape: PanelShape,
+        area: Area = this.area,
+        color: Role = Role.ACCENT,
+        opacity: Int = 100,
+        over: Boolean = true
+    ) = Panel(shape, area, color, opacity, over)
 
     private fun points(spec: ShapeSpec) = spec.points.map { it.x to it.y }
 
@@ -94,7 +100,10 @@ class PlanDecorTest {
 
     @Test
     fun `the design's angle is 18 degrees and the rise of a band in a square area is worked out on paper`() {
-        assertEquals(18, DIAGONAL_DEGREES)
+        assertEquals(
+        18,
+        DIAGONAL_DEGREES
+    )
         // A = 1, the area is 12 by 8 cells: r = 12 * 1 * tan(18) / 8 = 0.48738...
         assertEquals(listOf(0.0 to 0.4874, 1.0 to 0.0, 1.0 to 0.5126, 0.0 to 1.0), points(specs(PanelShape.BAND_UP).single()))
         assertEquals(listOf(0.0 to 0.0, 1.0 to 0.4874, 1.0 to 1.0, 0.0 to 0.5126), points(specs(PanelShape.BAND_DOWN).single()))

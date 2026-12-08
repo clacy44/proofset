@@ -18,7 +18,11 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 
 /** The address of one creative inside a campaign: product, format and locale. Its text form "p/f/l" is the key used everywhere. */
-data class DocKey(val productId: String, val formatId: String, val locale: String) {
+data class DocKey(
+    val productId: String,
+    val formatId: String,
+    val locale: String
+) {
     override fun toString() = "$productId/$formatId/$locale"
 
     companion object {
@@ -31,7 +35,10 @@ data class DocKey(val productId: String, val formatId: String, val locale: Strin
 }
 
 /** The revision of a saved document and the sha256 (hex) of its file's bytes. */
-data class DocStamp(val revision: Long, val sha256: String)
+data class DocStamp(
+    val revision: Long,
+    val sha256: String
+)
 
 private val pretty = Json(documentJson) { prettyPrint = true }
 private val failuresSerializer = MapSerializer(String.serializer(), LayoutFailure.serializer())
@@ -89,7 +96,12 @@ class DocumentStore(private val ws: Workspace) {
      * Saves [document] with revision = the stored one + 1 (1 for a new document) and returns it. With [baseRevision] set, a
      * stored revision that differs throws 409 revision_conflict.
      */
-    fun write(campaignId: String, key: DocKey, document: CreativeDocument, baseRevision: Long? = null): CreativeDocument {
+    fun write(
+        campaignId: String,
+        key: DocKey,
+        document: CreativeDocument,
+        baseRevision: Long? = null
+    ): CreativeDocument {
         val current = revision(campaignId, key)
         if (baseRevision != null && current != null && current != baseRevision) throw revisionConflict(current)
         val saved = document.copy(revision = (current ?: 0L) + 1)
@@ -98,7 +110,11 @@ class DocumentStore(private val ws: Workspace) {
     }
 
     /** A document to store with [DocumentStore.writeMany]: [baseRevision] is as for [DocumentStore.write]. */
-    class Pending(val key: DocKey, val document: CreativeDocument, val baseRevision: Long? = null)
+    class Pending(
+        val key: DocKey,
+        val document: CreativeDocument,
+        val baseRevision: Long? = null
+    )
 
     /**
      * Saves every document of [pending] as [write] saves one, except that the bucket is given all of them a few at a time before any file on disk changes,

@@ -29,7 +29,13 @@ import io.github.clacy44.creative.studio.store.UnsafePathException
  * saved. Throws 404 when the product, format or locale is not part of the campaign and 400 for a template that does not exist (a made layout that is only a candidate is a 409 unless [allowCandidate], which a preview sets).
  * The words a person wrote into [words] (the text of a layer that is one of its overrides) are the words the columns are laid out for, as they are the words drawn.
  */
-fun StudioApp.freshDocument(c: Campaign, key: DocKey, templateId: String, allowCandidate: Boolean = false, words: CreativeDocument? = null): BuildResult {
+fun StudioApp.freshDocument(
+    c: Campaign,
+    key: DocKey,
+    templateId: String,
+    allowCandidate: Boolean = false,
+    words: CreativeDocument? = null
+): BuildResult {
     val product = c.brief.products.firstOrNull { it.id == key.productId } ?: throw notFound("There is no product \"${key.productId}\" in this campaign.")
     val message = localizedMessages(toBrief(c))[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
     val format = if (key.formatId in c.formatIds) formats.find(key.formatId) else null
@@ -135,8 +141,13 @@ private fun withContentOverridesOnly(doc: CreativeDocument): CreativeDocument = 
  * is the fresh one all the same). The result has [current]'s revision; the store adds one when it is saved.
  */
 fun StudioApp.rebuiltDocument(
-    c: Campaign, key: DocKey, current: CreativeDocument, templateId: String? = null, restore: Set<String> = emptySet(),
-    keep: KeepOverrides? = null, allowCandidate: Boolean = false,
+    c: Campaign,
+    key: DocKey,
+    current: CreativeDocument,
+    templateId: String? = null,
+    restore: Set<String> = emptySet(),
+    keep: KeepOverrides? = null,
+    allowCandidate: Boolean = false,
 ): BuildResult {
     val origin = current.origin
     val own = origin?.takeIf { it.templateOverridden }?.templateId

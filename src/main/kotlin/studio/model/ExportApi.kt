@@ -15,7 +15,11 @@ enum class ExportSelection {
 
 /** POST /api/campaigns/{cid}/exports. [keys] belongs to the selection "keys" only; [format] is PNG when left out. */
 @Serializable
-data class ExportRequest(val selection: ExportSelection, val keys: List<String>? = null, val format: ExportFormat = ExportFormat.PNG)
+data class ExportRequest(
+    val selection: ExportSelection,
+    val keys: List<String>? = null,
+    val format: ExportFormat = ExportFormat.PNG
+)
 
 /** The 202 answer: the job to watch; its result holds the exportId. */
 @Serializable

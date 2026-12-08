@@ -25,7 +25,12 @@ class BriefMappingTest {
 
     private val products = listOf(Product("alpha", "Alpha", "First"), Product("beta", "Beta", "Second"))
 
-    private fun campaign(id: String = "mapping-test", message: String = "Hello", locale: String = "es-MX", translations: Map<String, String> = mapOf("es-MX" to "Hola")) = Campaign(
+    private fun campaign(
+        id: String = "mapping-test",
+        message: String = "Hello",
+        locale: String = "es-MX",
+        translations: Map<String, String> = mapOf("es-MX" to "Hola")
+    ) = Campaign(
         id = id, name = "Mapping", brandId = "larkwell", brief = BriefFields(Market("Mexico", locale), "Everyone", message, translations, products),
         formatIds = listOf("story"), createdAt = "t", updatedAt = "t",
     )
@@ -42,7 +47,10 @@ class BriefMappingTest {
 
     @Test
     fun `problems are the pipeline's own validation, with its wording`() {
-        assertEquals(emptyList(), briefProblems(campaign()))
+        assertEquals(
+        emptyList(),
+        briefProblems(campaign())
+    )
         assertEquals(listOf("message must not be blank, but is \"\""), briefProblems(campaign(message = "")))
         assertTrue(briefProblems(campaign(id = "Bad Id")).single().startsWith("campaignId must be lowercase letters, digits and single hyphens"))
         val oneProduct = campaign().let { it.copy(brief = it.brief.copy(products = products.take(1))) }

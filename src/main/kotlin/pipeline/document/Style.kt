@@ -8,7 +8,11 @@ typealias ColorRef = String
 
 /** A family in the font registry ("Inter", "Oswald", "Playfair Display", "Outfit") or "brand:display" / "brand:text". */
 @Serializable
-data class FontRef(val family: String, val weight: Int = 400, val italic: Boolean = false)
+data class FontRef(
+    val family: String,
+    val weight: Int = 400,
+    val italic: Boolean = false
+)
 
 @Serializable
 sealed class Fill
@@ -25,15 +29,25 @@ data class LinearFill(
 ) : Fill()
 
 @Serializable
-data class GradientStop(val offset: Double, val color: ColorRef, val opacity: Double = 1.0)
+data class GradientStop(
+    val offset: Double,
+    val color: ColorRef,
+    val opacity: Double = 1.0
+)
 
 /** Width in px, centred on the edge. */
 @Serializable
-data class Stroke(val color: ColorRef, val width: Double)
+data class Stroke(
+    val color: ColorRef,
+    val width: Double
+)
 
 /** One line of a text in another colour: the first or the last of the lines with words that the text is set in (DrawText.kt, accentLineIndex). */
 @Serializable
-data class TextAccent(val line: AccentLine, val color: ColorRef)
+data class TextAccent(
+    val line: AccentLine,
+    val color: ColorRef
+)
 
 @Serializable
 enum class AccentLine {
@@ -42,7 +56,13 @@ enum class AccentLine {
 }
 
 @Serializable
-data class Shadow(val color: ColorRef, val dx: Double, val dy: Double, val blur: Double, val opacity: Double = 0.35)
+data class Shadow(
+    val color: ColorRef,
+    val dx: Double,
+    val dy: Double,
+    val blur: Double,
+    val opacity: Double = 0.35
+)
 
 /**
  * How a picture is toned before it is drawn: none leaves its colours, mono turns it to greys, tinted lays a colour over the greys, deep turns it to greys that are darker and
@@ -61,16 +81,32 @@ const val DEFAULT_TONE_AMOUNT = 70
 
 /** The tone of a picture. [tint] is the colour a tinted picture is laid over with, [amount] its share in 100 (0 to 100); a mono or a plain picture has no use for either. */
 @Serializable
-data class ImageTone(val mode: ToneMode = ToneMode.NONE, val tint: ColorRef? = null, val amount: Int = DEFAULT_TONE_AMOUNT)
+data class ImageTone(
+    val mode: ToneMode = ToneMode.NONE,
+    val tint: ColorRef? = null,
+    val amount: Int = DEFAULT_TONE_AMOUNT
+)
 
 @Serializable
-data class Crop(val focusX: Double = 0.5, val focusY: Double = 0.5, val zoom: Double = 1.0)
+data class Crop(
+    val focusX: Double = 0.5,
+    val focusY: Double = 0.5,
+    val zoom: Double = 1.0
+)
 
 @Serializable
-data class Mask(val shape: ShapeKind, val cornerRadius: Double = 0.0, val points: List<Point> = emptyList())
+data class Mask(
+    val shape: ShapeKind,
+    val cornerRadius: Double = 0.0,
+    val points: List<Point> = emptyList()
+)
 
 @Serializable
-data class TextFit(val minSize: Double, val maxSize: Double, val maxLines: Int)
+data class TextFit(
+    val minSize: Double,
+    val maxSize: Double,
+    val maxLines: Int
+)
 
 /** ARCH: the box with its top edge replaced by a semicircle whose diameter is the box width (a top half-ellipse when the box is shorter than half its width). */
 @Serializable

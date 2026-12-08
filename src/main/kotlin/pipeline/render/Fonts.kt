@@ -20,7 +20,11 @@ fun FontRegistry.brandFamilies(): List<FontFamilyInfo> = families().filter { it.
 
 /** The registered fonts: bundled families plus, in the studio, a brand's own file as family "brand". */
 class FontRegistry {
-    private class Entry(val weight: Int, val italic: Boolean, val font: Font)
+    private class Entry(
+        val weight: Int,
+        val italic: Boolean,
+        val font: Font
+    )
 
     private val entries = LinkedHashMap<String, MutableList<Entry>>()
     private val sources = HashMap<String, String>()
@@ -89,19 +93,35 @@ class FontRegistry {
 internal fun nearestWeight(available: Collection<Int>, wanted: Int): Int? =
     available.minWithOrNull(compareBy<Int> { kotlin.math.abs(it - wanted) }.thenByDescending { it })
 
-data class ResolvedFont(val font: Font, val fallback: Boolean)
+data class ResolvedFont(
+    val font: Font,
+    val fallback: Boolean
+)
 
 /** [source] is "bundled" or "brand". */
 @Serializable
-data class FontFamilyInfo(val family: String, val weights: List<Int>, val source: String)
+data class FontFamilyInfo(
+    val family: String,
+    val weights: List<Int>,
+    val source: String
+)
 
 @Serializable
 private data class FontManifest(val fonts: List<ManifestEntry>)
 
 @Serializable
-private data class ManifestEntry(val family: String, val weight: Int, val italic: Boolean = false, val file: String, val licence: String? = null)
+private data class ManifestEntry(
+    val family: String,
+    val weight: Int,
+    val italic: Boolean = false,
+    val file: String,
+    val licence: String? = null
+)
 
-private class BundledFont(val entry: ManifestEntry, val font: Font)
+private class BundledFont(
+    val entry: ManifestEntry,
+    val font: Font
+)
 
 private val bundledManifest: List<ManifestEntry> by lazy {
     val manifestText = resourceStream("fonts.json").use { it.readBytes().decodeToString() }

@@ -188,7 +188,10 @@ class PlanCompilerTest {
 
     @Test
     fun `the headline is a size larger or smaller by the factor the plan names, and the eyebrow's case follows the plan`() {
-        fun headline(size: HeadlineSize, eyebrow: EyebrowCase) = compiled(basePlan.withShape(AspectClass.SQUARE) { it.copy(text = it.text.copy(size = size, eyebrow = eyebrow)) })
+        fun headline(
+        size: HeadlineSize,
+        eyebrow: EyebrowCase
+    ) = compiled(basePlan.withShape(AspectClass.SQUARE) { it.copy(text = it.text.copy(size = size, eyebrow = eyebrow)) })
             .layouts.getValue(AspectClass.SQUARE).stacks.first().items
         val regular = headline(HeadlineSize.REGULAR, EyebrowCase.UPPER)
         assertEquals("0.12075u", regular.first { it.slot == "headline" }.style.maxSize)

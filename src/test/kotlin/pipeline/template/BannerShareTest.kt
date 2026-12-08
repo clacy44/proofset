@@ -53,7 +53,10 @@ class BannerShareTest {
     private fun Built.product(): ImageLayer = document.layers.filterIsInstance<ImageLayer>().first { it.slot == "product" }
 
     /** Every build of every system plan at [formats]: the template as compiled and the same template with the larger picture left out. */
-    private fun forEachBuild(formats: List<Format>, check: (label: String, format: Format, example: SplitExample, locale: String, with: Built, without: Built) -> Unit) {
+    private fun forEachBuild(
+        formats: List<Format>,
+        check: (label: String, format: Format, example: SplitExample, locale: String, with: Built, without: Built) -> Unit
+    ) {
         for (id in systemPlanIds) {
             val template = accepted(id).template
             val plain = template.withoutBannerPicture()
@@ -98,7 +101,10 @@ class BannerShareTest {
 
     @Test
     fun `the shares tried run from the largest down, below the smallest only to the family's own picture, and never to or under it`() {
-        assertEquals(listOf(0.45, 0.40, 0.35, 0.30, 0.25, 0.20, 0.15), bannerShares(BannerPicture(0.25), 0.14).map { Math.round(it * 100) / 100.0 })
+        assertEquals(
+        listOf(0.45, 0.40, 0.35, 0.30, 0.25, 0.20, 0.15),
+        bannerShares(BannerPicture(0.25), 0.14).map { Math.round(it * 100) / 100.0 }
+    )
         assertEquals(listOf(0.45, 0.40, 0.35), bannerShares(BannerPicture(0.30), 0.30).map { Math.round(it * 100) / 100.0 })
         assertEquals(emptyList(), bannerShares(BannerPicture(0.30), 0.45))
         assertEquals(listOf(0.40, 0.35), bannerShares(BannerPicture(0.25, 0.40), 0.30).map { Math.round(it * 100) / 100.0 })
@@ -131,7 +137,10 @@ class BannerShareTest {
     }
 
     /** The devices of [built] that meet the product or a piece of copy (its ink), as sentences. */
-    private fun devicesMeeting(built: Built, ctx: io.github.clacy44.creative.pipeline.render.RenderContext): List<String> {
+    private fun devicesMeeting(
+        built: Built,
+        ctx: io.github.clacy44.creative.pipeline.render.RenderContext
+    ): List<String> {
         val doc = built.document
         val product = built.product().let { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
         val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, ctx).bounds.let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }

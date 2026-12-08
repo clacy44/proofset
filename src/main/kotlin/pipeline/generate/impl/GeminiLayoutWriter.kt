@@ -85,7 +85,12 @@ class GeminiLayoutWriter(
         requireThinkingLevel(thinking)
     }
 
-    override suspend fun write(system: String, prompt: String, pictures: List<PromptPicture>, thinking: String?): LayoutReply {
+    override suspend fun write(
+        system: String,
+        prompt: String,
+        pictures: List<PromptPicture>,
+        thinking: String?
+    ): LayoutReply {
         thinking?.let(::requireThinkingLevel)
         val call = Call(system, prompt, pictures, level = thinking ?: this.thinking)
         try {
@@ -99,7 +104,12 @@ class GeminiLayoutWriter(
     }
 
     /** One call of [write]: whether its schema was dropped, and the provider's words when this call had it refused. */
-    private inner class Call(val system: String, val prompt: String, val pictures: List<PromptPicture>, val level: String) {
+    private inner class Call(
+        val system: String,
+        val prompt: String,
+        val pictures: List<PromptPicture>,
+        val level: String
+    ) {
         var schemaDropped = false
         var schemaRefusal: String? = null
 
@@ -147,11 +157,21 @@ private val GeminiOutcome.schemaRefusalMessage: String?
     get() = (this as? GeminiOutcome.Failed)?.takeIf { it.status == 400 }?.reason?.takeIf { it.contains("schema", ignoreCase = true) }
 
 /** The writer on the real service; [url] is another only in a test. The key travels only in a request header. */
-fun geminiLayoutWriter(apiKey: String, model: String, thinking: String = DEFAULT_LAYOUT_THINKING, url: String = GEMINI_URL): GeminiLayoutWriter =
+fun geminiLayoutWriter(
+    apiKey: String,
+    model: String,
+    thinking: String = DEFAULT_LAYOUT_THINKING,
+    url: String = GEMINI_URL
+): GeminiLayoutWriter =
     GeminiLayoutWriter(model, thinking = thinking, send = geminiTextSend(apiKey, url))
 
 /** The body of one layout request: [geminiTextRequest] with the writer's token budget unless another is given, and the [schema] when there is one. */
 internal fun geminiLayoutRequestBody(
-    model: String, system: String, prompt: String, schema: JsonObject?, pictures: List<PromptPicture> = emptyList(),
-    thinking: String = DEFAULT_LAYOUT_THINKING, maxOutputTokens: Int = MAX_OUTPUT_TOKENS,
+    model: String,
+    system: String,
+    prompt: String,
+    schema: JsonObject?,
+    pictures: List<PromptPicture> = emptyList(),
+    thinking: String = DEFAULT_LAYOUT_THINKING,
+    maxOutputTokens: Int = MAX_OUTPUT_TOKENS,
 ): String = geminiTextRequest(model, system, prompt, pictures, thinking, maxOutputTokens, schema).toJson()

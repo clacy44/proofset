@@ -44,7 +44,12 @@ fun openAiImageGenerator(apiKey: String, model: String): OpenAiImageGenerator {
 
 /** The request: only these four fields are sent; the models reject response_format. [outputFormat] has no default, because a default would not be written. */
 @Serializable
-private data class OpenAiRequest(val model: String, val prompt: String, val size: String, @SerialName("output_format") val outputFormat: String)
+private data class OpenAiRequest(
+    val model: String,
+    val prompt: String,
+    val size: String,
+    @SerialName("output_format") val outputFormat: String
+)
 
 /** Builds the request JSON. */
 internal fun openAiRequestBody(model: String, prompt: String, ratio: AspectRatio): String =

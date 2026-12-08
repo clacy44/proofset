@@ -13,7 +13,13 @@ import java.awt.Color
  * every word (WCAG ratio, [neededContrast]) at the size and weight the layer is written at, and that is not [words], the colour the words themselves have; null
  * when none does, and the text is drawn in one colour. Nothing is refused. A colour the brand cannot resolve counts as not standing out; this never throws.
  */
-internal fun headlineAccent(spec: AccentSpec, words: ColorRef, sizePx: Double, weight: Int, tokens: BrandTokens): TextAccent? {
+internal fun headlineAccent(
+    spec: AccentSpec,
+    words: ColorRef,
+    sizePx: Double,
+    weight: Int,
+    tokens: BrandTokens
+): TextAccent? {
     val ground = resolveOrNull(spec.on, tokens) ?: return null
     val own = resolveOrNull(words, tokens)
     val needed = neededContrast(sizePx, weight)

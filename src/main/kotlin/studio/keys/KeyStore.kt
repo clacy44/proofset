@@ -22,10 +22,16 @@ import kotlinx.coroutines.withContext
 typealias KeyProbe = suspend (key: ProviderKey, value: String) -> HttpReply
 
 /** What the studio knows of one provider's key at one moment: the [value] (null when none is set) and the [version] of it. */
-class KeySnapshot(val value: String?, val version: Int)
+class KeySnapshot(
+    val value: String?,
+    val version: Int
+)
 
 /** The settings of one moment and the number of changes made to each provider's key since the start; replaced whole, never changed. */
-private class KeyState(val settings: Map<String, String>, val versions: Map<String, Int>)
+private class KeyState(
+    val settings: Map<String, String>,
+    val versions: Map<String, Int>
+)
 
 /**
  * The provider keys of a running studio. [start] is what the start read (the settings file under the environment); [current] is the settings with the keys saved or removed since,
@@ -33,7 +39,11 @@ private class KeyState(val settings: Map<String, String>, val versions: Map<Stri
  * that quotes a key that was replaced or removed is still cleaned. Writes are one at a time, and a key that [environment] sets is read-only here (it would hide a saved one at the next start).
  * [file] is null for a studio that cannot save; [probe] is null for one that cannot check.
  */
-class KeyStore(val file: KeyFile?, private val environment: Map<String, String>, val probe: KeyProbe?) {
+class KeyStore(
+    val file: KeyFile?,
+    private val environment: Map<String, String>,
+    val probe: KeyProbe?
+) {
     /** What the start read: the settings file, then the environment over it. */
     val start: Map<String, String> = file?.let { settingsFrom(it.path, environment) } ?: environment.filterValues { it.isNotBlank() }
 

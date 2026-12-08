@@ -45,11 +45,24 @@ internal fun cropOf(focus: PictureFocus, zoom: Int): Crop = when (focus) {
 }
 
 /** The pair [fit] chose: [size] is the least, over the windows and pictures it was asked about, of the share of the artboard the product is drawn at. */
-internal class FitChoice(val focus: PictureFocus, val zoom: Int, val size: Double)
+internal class FitChoice(
+    val focus: PictureFocus,
+    val zoom: Int,
+    val size: Double
+)
 
-private class Placed(val window: HeroWindow, val picture: LabelledFacts, val measure: HeroMeasure)
+private class Placed(
+    val window: HeroWindow,
+    val picture: LabelledFacts,
+    val measure: HeroMeasure
+)
 
-private class Trial(val focus: PictureFocus, val zoom: Int, val own: Boolean, val placed: List<Placed>) {
+private class Trial(
+    val focus: PictureFocus,
+    val zoom: Int,
+    val own: Boolean,
+    val placed: List<Placed>
+) {
     val size: Double = placed.minOf { it.measure.size }
 }
 
@@ -67,7 +80,10 @@ private class Trial(val focus: PictureFocus, val zoom: Int, val own: Boolean, va
  * when it comes up in the order of sizes at the floor or more, and only when some window has a layer over its picture.
  */
 internal fun bestFit(
-    windows: List<HeroWindow>, pictures: List<LabelledFacts>, own: Pair<PictureFocus, Int>?, floor: Double,
+    windows: List<HeroWindow>,
+    pictures: List<LabelledFacts>,
+    own: Pair<PictureFocus, Int>?,
+    floor: Double,
     allowed: (PictureFocus, Int) -> Boolean = { _, _ -> true },
 ): FitChoice? {
     if (windows.isEmpty() || pictures.isEmpty()) return null
@@ -115,7 +131,12 @@ private fun insideMasks(trial: Trial, clear: Double): Boolean = trial.placed.all
 }
 
 /** True when a shape or a layer drawn over the picture covers more of any pack shot's product in one of [windows] than the rules allow, with the crop of [focus] and [zoom]. */
-private fun coversTooMuch(windows: List<HeroWindow>, pictures: List<LabelledFacts>, focus: PictureFocus, zoom: Int): Boolean {
+private fun coversTooMuch(
+    windows: List<HeroWindow>,
+    pictures: List<LabelledFacts>,
+    focus: PictureFocus,
+    zoom: Int
+): Boolean {
     val crop = cropOf(focus, zoom)
     return windows.any { w -> pictures.any { p -> measureHero(w, p, crop, alone = true).covered > PICTURE_MAX_COVERED } }
 }
@@ -144,7 +165,13 @@ private fun nearestFocuses(own: PictureFocus): List<PictureFocus> {
 }
 
 /** True when, with the crop of [focus] and [zoom], the located product of every one of [scenes] is whole, inside the mask and uncovered in every one of [windows]. */
-private fun sceneProductShown(windows: List<HeroWindow>, scenes: List<LabelledFacts>, padded: List<LabelledFacts>, focus: PictureFocus, zoom: Int): Boolean {
+private fun sceneProductShown(
+    windows: List<HeroWindow>,
+    scenes: List<LabelledFacts>,
+    padded: List<LabelledFacts>,
+    focus: PictureFocus,
+    zoom: Int
+): Boolean {
     val crop = cropOf(focus, zoom)
     return windows.all { w ->
         scenes.indices.all { i ->
@@ -160,7 +187,11 @@ private fun sceneProductShown(windows: List<HeroWindow>, scenes: List<LabelledFa
  * does, trying the answer's own zoom and then each lower zoom in steps of 5 down to [MIN_ZOOM], each with every focus word, the one nearest the answer's own first.
  * Null when no pair does: the answer's own stays, and the rules report what they find.
  */
-internal fun sceneFit(windows: List<HeroWindow>, scenes: List<LabelledFacts>, own: Pair<PictureFocus, Int>): Pair<PictureFocus, Int>? {
+internal fun sceneFit(
+    windows: List<HeroWindow>,
+    scenes: List<LabelledFacts>,
+    own: Pair<PictureFocus, Int>
+): Pair<PictureFocus, Int>? {
     if (windows.isEmpty() || scenes.isEmpty()) return null
     val padded = paddedScenes(scenes)
     val lower = generateSequence(own.second - (if (own.second % FIT_ZOOM_STEP == 0) FIT_ZOOM_STEP else own.second % FIT_ZOOM_STEP)) { it - FIT_ZOOM_STEP }.takeWhile { it >= MIN_ZOOM }
@@ -170,7 +201,10 @@ internal fun sceneFit(windows: List<HeroWindow>, scenes: List<LabelledFacts>, ow
 }
 
 /** What [fitPlan] made of an answer: the plan that is proved, stored and shown ([accepted]), and the [shapes] whose zoom or focus the studio changed. */
-class FittedPlan(val accepted: AcceptedPlan, val shapes: List<AspectClass>)
+class FittedPlan(
+    val accepted: AcceptedPlan,
+    val shapes: List<AspectClass>
+)
 
 /**
  * Sets zoom and focus of every shape of [accepted] whose window shows a pack shot of [pictures] to the pair [bestFit] finds for it, and compiles the plan again under
@@ -182,7 +216,12 @@ class FittedPlan(val accepted: AcceptedPlan, val shapes: List<AspectClass>)
  * plan the studio proves and stores.
  */
 fun fitPlan(
-    accepted: AcceptedPlan, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
+    accepted: AcceptedPlan,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts>,
 ): FittedPlan {
     val packShots = pictures.filter { it.facts.measured }
     val located = pictures.filter { it.facts.located }
@@ -230,7 +269,10 @@ internal fun LayoutPlan.withPictures(changes: Map<AspectClass, Picture>): Layout
 fun fitSentence(facts: PictureFacts): String? = if (facts.measured) FIT_SENTENCE else null
 
 /** The window masks the smallest window is worked out for, with the words a sentence calls them by. */
-private enum class Frame(val phrase: String, val mask: PictureMask) {
+private enum class Frame(
+    val phrase: String,
+    val mask: PictureMask
+) {
     NONE("no mask", PictureMask.NONE),
     ARCH("an arch", PictureMask.ARCH),
     OVAL("an oval", PictureMask.ELLIPSE),
@@ -241,7 +283,13 @@ private enum class Frame(val phrase: String, val mask: PictureMask) {
  * A window of [cols] by [rows] cells in the middle of the artboard of every size in [formats] that has [shape], in the form the fit reads, with the outline of
  * [frame]: the cells are twelfths of each size's own width and height, so a narrow size of the shape gets a narrow window, as the compiler lays it.
  */
-private fun cellWindows(formats: List<Format>, shape: AspectClass, cols: Int, rows: Int, frame: Frame): List<HeroWindow> =
+private fun cellWindows(
+    formats: List<Format>,
+    shape: AspectClass,
+    cols: Int,
+    rows: Int,
+    frame: Frame
+): List<HeroWindow> =
     formats.filter { layoutClassOf(it) == shape }.map { format ->
         // The cells are twelfths of the size the layout is built at: the whole size, or the virtual frame of one with a safe area of its own, set below the band the apps cover.
         val built = layoutFormatOf(format)
@@ -268,7 +316,12 @@ private fun cellWindows(formats: List<Format>, shape: AspectClass, cols: Int, ro
  * columns by rows. The window is taken in the middle of each artboard, clear of its edges, as the margin rule counts every edge of a window that does not lie on the
  * artboard's. Null when no window of up to [GRID] cells each way does.
  */
-private fun smallestWindow(facts: PictureFacts, shape: AspectClass, frame: Frame, formats: List<Format>): Pair<Int, Int>? {
+private fun smallestWindow(
+    facts: PictureFacts,
+    shape: AspectClass,
+    frame: Frame,
+    formats: List<Format>
+): Pair<Int, Int>? {
     val picture = listOf(LabelledFacts("the product", "", facts))
     val floor = sizeFloor(shape)
     val windows = (2..GRID).flatMap { cols -> (2..GRID).map { rows -> cols to rows } }
@@ -302,7 +355,11 @@ fun smallestWindowSentence(facts: PictureFacts, shape: AspectClass, formats: Lis
  * For a repair after a refusal at the picture stage: the smallest-window sentence of every shape that one of [problems] names (each begins with its shape's word), for
  * every pack shot among [pictures], worked out over every size of [formats]; the sentence of a campaign with several pack shots begins with the name of the product it is about.
  */
-fun smallestWindowSentences(pictures: List<LabelledFacts>, problems: List<String>, formats: List<Format> = builtInFormats()): List<String> {
+fun smallestWindowSentences(
+    pictures: List<LabelledFacts>,
+    problems: List<String>,
+    formats: List<Format> = builtInFormats()
+): List<String> {
     val shapes = planShapes.filter { shape -> problems.any { it.startsWith(shape.word + " ") } }
     val packShots = pictures.filter { it.facts.measured }
     return packShots.flatMap { picture ->

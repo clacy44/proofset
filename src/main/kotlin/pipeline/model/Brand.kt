@@ -69,11 +69,17 @@ data class BrandColors(
 
 /** The two typefaces of the brand's ads: headline and the rest. */
 @Serializable
-data class Typography(val display: FontRef, val text: FontRef)
+data class Typography(
+    val display: FontRef,
+    val text: FontRef
+)
 
 /** The call to action and legal line the brand approves for one locale. */
 @Serializable
-data class AdCopy(val cta: String? = null, val legal: String? = null)
+data class AdCopy(
+    val cta: String? = null,
+    val legal: String? = null
+)
 
 /**
  * The brand ready to draw with: logo decoded, font loaded, colours parsed.

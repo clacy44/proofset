@@ -43,7 +43,10 @@ private val client = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT.toJa
 typealias Send = suspend (body: String) -> HttpReply
 
 /** The status and body of one reply. Status 0 means the request got no reply at all, with the reason in [body]. */
-data class HttpReply(val status: Int, val body: String) {
+data class HttpReply(
+    val status: Int,
+    val body: String
+) {
     val noReply: Boolean get() = status == 0
     val rateLimited: Boolean get() = status == 429
     val serverError: Boolean get() = status >= 500
@@ -58,7 +61,13 @@ private fun keyRefused(provider: String) = ImageGenerationException("$provider: 
  * turns out to hold more, is a "too large" failure after at most [maxBytes] + 1 bytes have been read (without it the whole reply is read, as
  * the image providers need).
  */
-suspend fun postJson(url: String, headers: Map<String, String>, body: String, provider: String, maxBytes: Long? = null): HttpReply {
+suspend fun postJson(
+    url: String,
+    headers: Map<String, String>,
+    body: String,
+    provider: String,
+    maxBytes: Long? = null
+): HttpReply {
     // The JDK accepts some characters a server will not (it sends a curly quote as it is), so the check is made here as well as by the JDK.
     if (headers.values.any { value -> value.any { it.code !in 0x20..0x7E } }) {
         throw keyRefused(provider)
@@ -91,7 +100,13 @@ suspend fun postJson(url: String, headers: Map<String, String>, body: String, pr
  * JDK refuses is reported as [provider] saying so, without the value. A request that gets no reply is status 0; one that outlasts [timeout] throws [HttpTimeoutException], so that a
  * caller can tell a timeout from no answer.
  */
-suspend fun getJson(url: String, headers: Map<String, String>, provider: String, maxBytes: Long, timeout: Duration): HttpReply {
+suspend fun getJson(
+    url: String,
+    headers: Map<String, String>,
+    provider: String,
+    maxBytes: Long,
+    timeout: Duration
+): HttpReply {
     if (headers.values.any { value -> value.any { it.code !in 0x20..0x7E } }) throw keyRefused(provider)
     val request = try {
         HttpRequest.newBuilder(URI.create(url))
@@ -149,7 +164,11 @@ suspend fun sendUnlessLimited(wait: Duration, request: suspend () -> HttpReply):
     sendTrying(wait, request) { it.noReply || it.serverError }
 
 /** Sends up to [SEND_TRIES] times while [retry] holds for the reply, waiting [wait] before the second try and twice that before the third. */
-private suspend fun sendTrying(wait: Duration, send: suspend () -> HttpReply, retry: (HttpReply) -> Boolean): HttpReply {
+private suspend fun sendTrying(
+    wait: Duration,
+    send: suspend () -> HttpReply,
+    retry: (HttpReply) -> Boolean
+): HttpReply {
     var reply = send()
     for (attempt in 1 until SEND_TRIES) {
         if (!retry(reply)) break

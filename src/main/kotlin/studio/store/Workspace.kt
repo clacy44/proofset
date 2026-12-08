@@ -52,7 +52,11 @@ private val pretty = Json(studioJson) { prettyPrint = true }
  * change to a file in the workspace goes through this class (the write and delete methods below); nothing else in the studio may
  * write or delete there, or the change would be lost at the next start.
  */
-class Workspace private constructor(root: Path, private val move: (from: Path, to: Path) -> Unit, val mirror: WorkspaceMirror?) {
+class Workspace private constructor(
+    root: Path,
+    private val move: (from: Path, to: Path) -> Unit,
+    val mirror: WorkspaceMirror?
+) {
     constructor(root: Path, move: (from: Path, to: Path) -> Unit = ::replaceFile) : this(root, move, null)
 
     constructor(root: Path, mirror: WorkspaceMirror?, move: (from: Path, to: Path) -> Unit = ::replaceFile) : this(root, move, mirror)
@@ -338,7 +342,10 @@ fun replaceFile(from: Path, to: Path, patienceMs: Long = REPLACE_PATIENCE_MS) {
  * when too many are queued, so memory stays bounded) and [finish] waits for all of them. Each write is a [Workspace.writeBytes]: the mirror
  * first, then the folder. After the first failure no more start, and [finish] throws it.
  */
-class UploadBatch internal constructor(private val ws: Workspace, parallelism: Int) {
+class UploadBatch internal constructor(
+    private val ws: Workspace,
+    parallelism: Int
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(parallelism))
     private val room = Semaphore(parallelism * 2)
     private val pending = ConcurrentLinkedQueue<Deferred<Unit>>()

@@ -111,7 +111,13 @@ suspend fun resolveHero(
     return Hero(image, HeroSource.GENERATED_NOW, fromReference, key)
 }
 
-private fun generatedKey(product: Product, shape: AspectRatio, prompt: String, reference: ReferenceImage?, extension: String) =
+private fun generatedKey(
+    product: Product,
+    shape: AspectRatio,
+    prompt: String,
+    reference: ReferenceImage?,
+    extension: String
+) =
     "${product.id}/generated-${shape.folder}-${inputHash(prompt, reference)}.$extension"
 
 private fun inputHash(prompt: String, reference: ReferenceImage?): String {

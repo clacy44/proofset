@@ -50,7 +50,14 @@ class LayoutLookRenderTest {
     lateinit var dir: Path
 
     /** The seeded Golden Mornings campaign, drawn as the studio would draw it. */
-    private class World(val app: StudioApp, val context: LayoutContext, val hero: DesignPicture, val brief: PlanBrief, val accepted: AcceptedPlan, val images: ImageSource) {
+    private class World(
+        val app: StudioApp,
+        val context: LayoutContext,
+        val hero: DesignPicture,
+        val brief: PlanBrief,
+        val accepted: AcceptedPlan,
+        val images: ImageSource
+    ) {
         val tokens get() = context.proof.tokens
         val fonts get() = context.proof.fonts
         val base: CreativeContent get() = context.marketContent
@@ -65,7 +72,9 @@ class LayoutLookRenderTest {
     }
 
     private fun World.render(
-        content: CreativeContent = base, sent: SentWords = sentWordsOf(brief), images: ImageSource = this.images,
+        content: CreativeContent = base,
+        sent: SentWords = sentWordsOf(brief),
+        images: ImageSource = this.images,
     ): List<LookRender> = runBlocking { lookRendersOf(accepted.template, content, tokens, fonts, images, hero.assetId, sent) }
 
     private fun List<LookRender>.bytes() = map { it.picture.bytes }

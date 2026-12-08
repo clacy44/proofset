@@ -14,20 +14,31 @@ import io.github.clacy44.creative.pipeline.template.Template
 // fault names (PlanMend.kt). Nothing here lowers a limit; the caller runs every check again on what this makes.
 
 /** One picture window that was enlarged: the [shape] it is in, and its area [before] and [after] in cells. */
-data class WindowGrowth(val shape: AspectClass, val before: Area, val after: Area) {
+data class WindowGrowth(
+    val shape: AspectClass,
+    val before: Area,
+    val after: Area
+) {
     val cellsBefore: Int get() = before.w * before.h
     val cellsAfter: Int get() = after.w * after.h
 }
 
 /** A plan with its small windows enlarged: [accepted] is the plan as the studio fitted it, and [growth] says which windows grew and by how much. */
-class EnlargedPlan(val accepted: AcceptedPlan, val growth: List<WindowGrowth>)
+class EnlargedPlan(
+    val accepted: AcceptedPlan,
+    val growth: List<WindowGrowth>
+)
 
 /** The sides of a picture window that may grow. */
 internal enum class Side { LEFT, RIGHT, TOP, BOTTOM }
 
 /** What the picture rules are asked about: the sizes, the copy, the brand, the fonts and the photographs of a job. */
 internal class PictureJob(
-    val formats: List<Format>, val content: CreativeContent, val tokens: BrandTokens, val fonts: FontRegistry, val pictures: List<LabelledFacts>,
+    val formats: List<Format>,
+    val content: CreativeContent,
+    val tokens: BrandTokens,
+    val fonts: FontRegistry,
+    val pictures: List<LabelledFacts>,
 ) {
     /** The sizes of [formats] that fall into [shape]. */
     fun sizesOf(shape: AspectClass): List<Format> = formats.filter { layoutClassOf(it) == shape }
@@ -48,7 +59,12 @@ internal class PictureJob(
  * plan returned, as it does for any answer. [mendPictures] is the wider call, which also mends a cut and a margin; this one stays for the callers that ask for the floor alone.
  */
 fun enlargeToSizeFloor(
-    accepted: AcceptedPlan, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
+    accepted: AcceptedPlan,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts>,
 ): EnlargedPlan? {
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)
@@ -63,7 +79,13 @@ fun enlargeToSizeFloor(
  * The growth of the window of [shape] in [accepted], or null when no size of it within the room draws the product with the fault mended. The window grows one cell at a time on
  * the [sides] that have room; the first size at which [settled] says yes to the faults of the shape's own sizes is the one taken.
  */
-internal fun enlargedWindow(job: PictureJob, accepted: AcceptedPlan, shape: AspectClass, sides: Set<Side>, settled: (List<Finding>) -> Boolean): WindowGrowth? {
+internal fun enlargedWindow(
+    job: PictureJob,
+    accepted: AcceptedPlan,
+    shape: AspectClass,
+    sides: Set<Side>,
+    settled: (List<Finding>) -> Boolean
+): WindowGrowth? {
     val layout = accepted.plan.layouts[shape] ?: return null
     val picture = layout.picture ?: return null
     val sizes = job.sizesOf(shape)

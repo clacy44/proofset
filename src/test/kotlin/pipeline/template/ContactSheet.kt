@@ -17,8 +17,15 @@ private const val HEADING = 44
 private val paper = Color(0xE9, 0xE6, 0xE0)
 
 /** One creative on a contact sheet: its format, its picture (null when it could not be laid out) and a note under it. */
-internal class SheetTile(val format: Format, val image: BufferedImage?, val note: String)
-internal class SheetSection(val title: String, val tiles: List<SheetTile>)
+internal class SheetTile(
+    val format: Format,
+    val image: BufferedImage?,
+    val note: String
+)
+internal class SheetSection(
+    val title: String,
+    val tiles: List<SheetTile>
+)
 
 internal fun writeFlat(path: Path, image: BufferedImage) {
     // The sheets and creatives are opaque: flatten onto white so that viewers that ignore alpha show the same picture.
@@ -36,7 +43,13 @@ private fun scaleFor(format: Format): Double = if (max(format.width, format.heig
 
 internal fun contactSheet(title: String, sections: List<SheetSection>): BufferedImage {
     // Shelf packing: tiles go left to right, a new row starts when the next one does not fit.
-    class Placed(val tile: SheetTile, val x: Int, val y: Int, val w: Int, val h: Int)
+    class Placed(
+        val tile: SheetTile,
+        val x: Int,
+        val y: Int,
+        val w: Int,
+        val h: Int
+    )
     val placed = mutableListOf<Placed>()
     val headings = mutableListOf<Pair<String, Int>>()
     var y = GAP
@@ -97,7 +110,11 @@ private const val REFERENCE_WIDTH = 620
  * [sheet] with the reference picture [reference] beside it, on the left at the top, scaled to [REFERENCE_WIDTH] px wide, so that the one image shows a system's reference and the
  * system's own creatives at every size. The reference is only drawn: it is a third party's picture and is never copied into the project.
  */
-internal fun withReference(sheet: BufferedImage, reference: BufferedImage?, label: String = "reference"): BufferedImage {
+internal fun withReference(
+    sheet: BufferedImage,
+    reference: BufferedImage?,
+    label: String = "reference"
+): BufferedImage {
     if (reference == null) return sheet
     val height = (reference.height * REFERENCE_WIDTH.toDouble() / reference.width).toInt()
     val image = BufferedImage(GAP + REFERENCE_WIDTH + sheet.width, max(sheet.height, GAP + HEADING + height + GAP), BufferedImage.TYPE_INT_RGB)

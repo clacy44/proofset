@@ -57,7 +57,12 @@ class FakeGenerator(
  * "set" to [FAKE_KEY], and [make] standing in for the pipeline's generators: the real ones are never built, so nothing can call out.
  */
 fun providerApp(
-    dir: Path, keys: Boolean = true, key: String = FAKE_KEY, folder: String = "workspace", examples: Path = examplesFolder, make: (GeneratorName) -> ImageGenerator,
+    dir: Path,
+    keys: Boolean = true,
+    key: String = FAKE_KEY,
+    folder: String = "workspace",
+    examples: Path = examplesFolder,
+    make: (GeneratorName) -> ImageGenerator,
 ): StudioApp {
     val settings = if (keys) mapOf("GEMINI_API_KEY" to key, "OPENAI_API_KEY" to key) else emptyMap()
     val app = StudioApp(

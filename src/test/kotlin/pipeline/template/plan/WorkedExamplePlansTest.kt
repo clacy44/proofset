@@ -86,7 +86,11 @@ class WorkedExamplePlansTest {
 
     @Test
     fun `each worked plan passes the proof for both example campaigns and leaves out and squeezes nothing in the campaign's own copy at the formats it is looked at`() = runBlocking {
-        assertEquals(workedFormatIds.size, formats.count { it.id in workedFormatIds }, "every format named is a built-in one")
+        assertEquals(
+        workedFormatIds.size,
+        formats.count { it.id in workedFormatIds },
+        "every format named is a built-in one"
+    )
         for (file in workedPlanFiles.keys) {
             val template = accepted(file).template
             for (brand in exampleBrands) {

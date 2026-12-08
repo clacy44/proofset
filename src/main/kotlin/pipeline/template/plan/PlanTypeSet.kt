@@ -41,7 +41,12 @@ internal data class SlotType(
 )
 
 /** What a type set changes: the type of three slots, and whether every line it draws is a hairline. */
-internal data class TypeSetStyle(val eyebrow: SlotType, val headline: SlotType, val button: SlotType, val hairlines: Boolean)
+internal data class TypeSetStyle(
+    val eyebrow: SlotType,
+    val headline: SlotType,
+    val button: SlotType,
+    val hairlines: Boolean
+)
 
 /** The line height of a headline of capitals: the least that keeps the accent of a capital clear of the line above (Outfit, on the contact sheets: 1.0 and 1.02 touch, 1.05 clears). */
 internal const val CAPITAL_LINE_HEIGHT = 1.05
@@ -100,7 +105,10 @@ private const val KICKER_EYEBROW_SCALE = 1.6
 private fun SlotType.weightOnly() = SlotType(weight = weight, font = font)
 
 /** The factors a type set multiplies the family's sizes by in one shape: both the largest and the smallest size of the headline, and of the eyebrow. */
-internal data class SizeFactor(val headline: Double = 1.0, val eyebrow: Double = 1.0)
+internal data class SizeFactor(
+    val headline: Double = 1.0,
+    val eyebrow: Double = 1.0
+)
 
 /** No change of size. */
 private val unchanged = SizeFactor()

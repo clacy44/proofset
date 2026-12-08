@@ -26,12 +26,20 @@ sealed class Layer {
 @Serializable
 @SerialName("text")
 data class TextLayer(
-    override val id: String, override val name: String, override val slot: String? = null,
+    override val id: String,
+    override val name: String,
+    override val slot: String? = null,
     override val groupId: String? = null,
-    override val x: Double, override val y: Double, override val width: Double, override val height: Double,
-    override val rotation: Double = 0.0, override val opacity: Double = 1.0,
-    override val visible: Boolean = true, override val locked: Boolean = false,
-    override val link: LinkField? = null, override val overrides: Set<String> = emptySet(),
+    override val x: Double,
+    override val y: Double,
+    override val width: Double,
+    override val height: Double,
+    override val rotation: Double = 0.0,
+    override val opacity: Double = 1.0,
+    override val visible: Boolean = true,
+    override val locked: Boolean = false,
+    override val link: LinkField? = null,
+    override val overrides: Set<String> = emptySet(),
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     val text: String, // 1..500 characters; "\n" forces a line break
     val font: FontRef,
@@ -52,12 +60,20 @@ data class TextLayer(
 @Serializable
 @SerialName("shape")
 data class ShapeLayer(
-    override val id: String, override val name: String, override val slot: String? = null,
+    override val id: String,
+    override val name: String,
+    override val slot: String? = null,
     override val groupId: String? = null,
-    override val x: Double, override val y: Double, override val width: Double, override val height: Double,
-    override val rotation: Double = 0.0, override val opacity: Double = 1.0,
-    override val visible: Boolean = true, override val locked: Boolean = false,
-    override val link: LinkField? = null, override val overrides: Set<String> = emptySet(),
+    override val x: Double,
+    override val y: Double,
+    override val width: Double,
+    override val height: Double,
+    override val rotation: Double = 0.0,
+    override val opacity: Double = 1.0,
+    override val visible: Boolean = true,
+    override val locked: Boolean = false,
+    override val link: LinkField? = null,
+    override val overrides: Set<String> = emptySet(),
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     val shape: ShapeKind,
     val cornerRadius: Double = 0.0, // px, RECT only
@@ -69,12 +85,20 @@ data class ShapeLayer(
 @Serializable
 @SerialName("image")
 data class ImageLayer(
-    override val id: String, override val name: String, override val slot: String? = null,
+    override val id: String,
+    override val name: String,
+    override val slot: String? = null,
     override val groupId: String? = null,
-    override val x: Double, override val y: Double, override val width: Double, override val height: Double,
-    override val rotation: Double = 0.0, override val opacity: Double = 1.0,
-    override val visible: Boolean = true, override val locked: Boolean = false,
-    override val link: LinkField? = null, override val overrides: Set<String> = emptySet(),
+    override val x: Double,
+    override val y: Double,
+    override val width: Double,
+    override val height: Double,
+    override val rotation: Double = 0.0,
+    override val opacity: Double = 1.0,
+    override val visible: Boolean = true,
+    override val locked: Boolean = false,
+    override val link: LinkField? = null,
+    override val overrides: Set<String> = emptySet(),
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     // Resolved by ImageSource (studio: asset id; a run of the pipeline on its own: "hero/<productId>/<ratio folder>").
     val asset: String,
@@ -91,12 +115,20 @@ data class ImageLayer(
 @Serializable
 @SerialName("logo")
 data class LogoLayer(
-    override val id: String, override val name: String, override val slot: String? = null,
+    override val id: String,
+    override val name: String,
+    override val slot: String? = null,
     override val groupId: String? = null,
-    override val x: Double, override val y: Double, override val width: Double, override val height: Double,
-    override val rotation: Double = 0.0, override val opacity: Double = 1.0,
-    override val visible: Boolean = true, override val locked: Boolean = false,
-    override val link: LinkField? = null, override val overrides: Set<String> = emptySet(),
+    override val x: Double,
+    override val y: Double,
+    override val width: Double,
+    override val height: Double,
+    override val rotation: Double = 0.0,
+    override val opacity: Double = 1.0,
+    override val visible: Boolean = true,
+    override val locked: Boolean = false,
+    override val link: LinkField? = null,
+    override val overrides: Set<String> = emptySet(),
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     val variant: LogoVariant = LogoVariant.PRIMARY, // resolved through the brand kit at render time
     val asset: String? = null, // an explicit asset wins over the variant
@@ -106,12 +138,20 @@ data class LogoLayer(
 @Serializable
 @SerialName("cta")
 data class CtaLayer(
-    override val id: String, override val name: String, override val slot: String? = null,
+    override val id: String,
+    override val name: String,
+    override val slot: String? = null,
     override val groupId: String? = null,
-    override val x: Double, override val y: Double, override val width: Double, override val height: Double,
-    override val rotation: Double = 0.0, override val opacity: Double = 1.0,
-    override val visible: Boolean = true, override val locked: Boolean = false,
-    override val link: LinkField? = null, override val overrides: Set<String> = emptySet(),
+    override val x: Double,
+    override val y: Double,
+    override val width: Double,
+    override val height: Double,
+    override val rotation: Double = 0.0,
+    override val opacity: Double = 1.0,
+    override val visible: Boolean = true,
+    override val locked: Boolean = false,
+    override val link: LinkField? = null,
+    override val overrides: Set<String> = emptySet(),
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     val text: String, // 1..40 characters, one line
     val font: FontRef,
@@ -134,12 +174,20 @@ data class CtaLayer(
 @Serializable
 @SerialName("badge")
 data class BadgeLayer(
-    override val id: String, override val name: String, override val slot: String? = null,
+    override val id: String,
+    override val name: String,
+    override val slot: String? = null,
     override val groupId: String? = null,
-    override val x: Double, override val y: Double, override val width: Double, override val height: Double,
-    override val rotation: Double = 0.0, override val opacity: Double = 1.0,
-    override val visible: Boolean = true, override val locked: Boolean = false,
-    override val link: LinkField? = null, override val overrides: Set<String> = emptySet(),
+    override val x: Double,
+    override val y: Double,
+    override val width: Double,
+    override val height: Double,
+    override val rotation: Double = 0.0,
+    override val opacity: Double = 1.0,
+    override val visible: Boolean = true,
+    override val locked: Boolean = false,
+    override val link: LinkField? = null,
+    override val overrides: Set<String> = emptySet(),
     // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
     val shape: BadgeShape,
     val lines: List<String>, // 1..3 lines, centred, each 1..24 characters
@@ -155,10 +203,18 @@ data class BadgeLayer(
 @Serializable
 @SerialName("group")
 data class GroupLayer(
-    override val id: String, override val name: String, override val slot: String? = null,
+    override val id: String,
+    override val name: String,
+    override val slot: String? = null,
     override val groupId: String? = null,
-    override val x: Double, override val y: Double, override val width: Double, override val height: Double,
-    override val rotation: Double = 0.0, override val opacity: Double = 1.0,
-    override val visible: Boolean = true, override val locked: Boolean = false,
-    override val link: LinkField? = null, override val overrides: Set<String> = emptySet(),
+    override val x: Double,
+    override val y: Double,
+    override val width: Double,
+    override val height: Double,
+    override val rotation: Double = 0.0,
+    override val opacity: Double = 1.0,
+    override val visible: Boolean = true,
+    override val locked: Boolean = false,
+    override val link: LinkField? = null,
+    override val overrides: Set<String> = emptySet(),
 ) : Layer()

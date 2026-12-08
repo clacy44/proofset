@@ -60,7 +60,13 @@ private const val EDGE_SHARE = 1e-3
  * Builds [format] for a template that takes the virtual frame: the layout of [virtualFormatOf] is built by [buildDocument] unchanged, then every layer is moved down by the top band,
  * what touched the frame's top or bottom is carried out to the real edge ([bled]), and the document's artboard is the real one.
  */
-internal fun buildInVirtualFrame(template: Template, format: Format, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry): BuildResult {
+internal fun buildInVirtualFrame(
+    template: Template,
+    format: Format,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry
+): BuildResult {
     val virtual = checkNotNull(virtualFormatOf(format)) { "a format with no safe area of its own has no virtual frame" }
     return when (val built = buildDocument(template, virtual, content, tokens, fonts)) {
         is Failed -> built

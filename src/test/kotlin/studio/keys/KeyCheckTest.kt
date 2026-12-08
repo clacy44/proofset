@@ -22,10 +22,18 @@ class KeyCheckTest {
     private val link = "https://example.invalid/key/$KEY_ONE"
 
     /** A store that holds [value] as the key of [key] and answers each check with [answer]. */
-    private fun storeAnswering(key: ProviderKey = ProviderKey.GEMINI, value: String = KEY_ONE, answer: suspend (ProviderKey, String) -> HttpReply): KeyStore =
+    private fun storeAnswering(
+        key: ProviderKey = ProviderKey.GEMINI,
+        value: String = KEY_ONE,
+        answer: suspend (ProviderKey, String) -> HttpReply
+    ): KeyStore =
         KeyStore(KeyFile(settingsFileWith(dir.resolve("settings/.env"), "${key.setting}=$value\n")), emptyMap(), answer)
 
-    private fun check(key: ProviderKey = ProviderKey.GEMINI, held: Collection<String> = listOf(KEY_ONE), answer: suspend (ProviderKey, String) -> HttpReply): KeyCheckView =
+    private fun check(
+        key: ProviderKey = ProviderKey.GEMINI,
+        held: Collection<String> = listOf(KEY_ONE),
+        answer: suspend (ProviderKey, String) -> HttpReply
+    ): KeyCheckView =
         runBlocking { checkKey(storeAnswering(key, answer = answer), key, held) }
 
     private fun gemini(status: Int, body: String) = check { _, _ -> HttpReply(status, body) }

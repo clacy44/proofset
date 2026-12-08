@@ -25,7 +25,12 @@ private const val HEIGHT_TOLERANCE = 0.01
 sealed interface ItemFit
 
 /** [inkAbove] and [inkBelow] say how far the drawn ink reaches above the item's top and below its bottom, in px; negative when it stays inside. */
-class ItemFits(val width: Double, val height: Double, val inkAbove: Double = 0.0, val inkBelow: Double = 0.0) : ItemFit
+class ItemFits(
+    val width: Double,
+    val height: Double,
+    val inkAbove: Double = 0.0,
+    val inkBelow: Double = 0.0
+) : ItemFit
 
 /**
  * Why an item does not fit; [describe] runs only when the answer is used, because the fit tries many sizes. The numbers are
@@ -38,14 +43,21 @@ class ItemMisfit(describe: () -> Misfit) : ItemFit {
     val available: Double? get() = detail.available
 }
 
-class Misfit(val reason: String, val needed: Double? = null, val available: Double? = null)
+class Misfit(
+    val reason: String,
+    val needed: Double? = null,
+    val available: Double? = null
+)
 
 /**
  * One item of a stack: [measure] answers for a size in px. [maxSize] and [minSize] already include the floors. A required item
  * may be squeezed below its [minSize], down to [squeezeFloor], when it cannot be set at its minimum (the default: no squeeze).
  */
 class FitItem(
-    val slot: String, val gapBefore: Double, val minSize: Double, val maxSize: Double,
+    val slot: String,
+    val gapBefore: Double,
+    val minSize: Double,
+    val maxSize: Double,
     val squeezeFloor: Double = minSize,
     /** True: the item is kept only while it costs the others little (see [YIELD_TOLERANCE]); a required legal line never yields. */
     val yields: Boolean = false,
@@ -67,15 +79,30 @@ class FitItem(
 }
 
 /** An item as placed: its [size], extent, and [y] from the top of the stack box. */
-class PlacedItem(val slot: String, val size: Double, val width: Double, val height: Double, val y: Double)
+class PlacedItem(
+    val slot: String,
+    val size: Double,
+    val width: Double,
+    val height: Double,
+    val y: Double
+)
 
 sealed interface StackFit
 
-class StackFitted(val items: List<PlacedItem>, val dropped: List<DroppedSlot>, val squeezed: List<SqueezedSlot> = emptyList()) : StackFit
+class StackFitted(
+    val items: List<PlacedItem>,
+    val dropped: List<DroppedSlot>,
+    val squeezed: List<SqueezedSlot> = emptyList()
+) : StackFit
 
 private const val SQUEEZE_STEP = 0.5
 
-class StackFailed(val slot: String, val reason: String, val neededPx: Double?, val availablePx: Double?) : StackFit
+class StackFailed(
+    val slot: String,
+    val reason: String,
+    val neededPx: Double?,
+    val availablePx: Double?
+) : StackFit
 
 /**
  * How much smaller than they would be without it the other items of a stack may be set to keep an item that [FitItem.yields]:
@@ -90,7 +117,12 @@ internal const val YIELD_TOLERANCE = 0.15
  * whose ink would otherwise come closer than that; it never narrows one, and a clearance of 0 leaves every gap as the layout gives it.
  */
 fun fitStack(
-    width: Double, height: Double, items: List<FitItem>, dropOrder: List<String>, valign: VAlign, legalRequired: Boolean = false,
+    width: Double,
+    height: Double,
+    items: List<FitItem>,
+    dropOrder: List<String>,
+    valign: VAlign,
+    legalRequired: Boolean = false,
     clearance: Double = 0.0,
 ): StackFit {
     items.firstOrNull { !it.isFinite() }?.let {
@@ -123,7 +155,13 @@ private fun keepsTheOthers(with: StackFitted, without: StackFitted, soft: List<F
  * undroppable. When nothing is left to drop the result names the item that falls shortest.
  */
 private fun fitAll(
-    width: Double, height: Double, items: List<FitItem>, dropOrder: List<String>, valign: VAlign, legalRequired: Boolean, clearance: Double,
+    width: Double,
+    height: Double,
+    items: List<FitItem>,
+    dropOrder: List<String>,
+    valign: VAlign,
+    legalRequired: Boolean,
+    clearance: Double,
 ): StackFit {
     var live = items
     val dropped = mutableListOf<DroppedSlot>()
@@ -150,7 +188,12 @@ private fun fitAll(
 }
 
 private fun fitted(
-    placedItems: List<FitItem>, original: List<FitItem>, attempt: Attempt, height: Double, valign: VAlign, dropped: List<DroppedSlot>,
+    placedItems: List<FitItem>,
+    original: List<FitItem>,
+    attempt: Attempt,
+    height: Double,
+    valign: VAlign,
+    dropped: List<DroppedSlot>,
 ): StackFitted {
     val placed = place(placedItems, attempt, height, valign)
     val squeezed = placed.mapNotNull { item ->
@@ -165,7 +208,12 @@ private fun fitted(
  * largest size, at most 0.5 px steps below its minimum, at which it can; giving up other slots would not help it. Returns the items
  * with their new minimums and the fit of them.
  */
-private fun squeezeMisfits(items: List<FitItem>, attempt: Attempt, height: Double, clearance: Double): Pair<List<FitItem>, Attempt> {
+private fun squeezeMisfits(
+    items: List<FitItem>,
+    attempt: Attempt,
+    height: Double,
+    clearance: Double
+): Pair<List<FitItem>, Attempt> {
     val squeezable = items.indices.filter { attempt.fits[it] is ItemMisfit && items[it].squeezeFloor < items[it].minSize }
     if (squeezable.isEmpty()) return items to attempt
     val lowered = items.mapIndexed { i, item ->
@@ -208,7 +256,13 @@ private fun squeezePriority(slot: String) = when (slot) {
 }
 
 /** One try at a scale: [gaps] holds the gap before each item as placed, the first being unused. */
-private class Attempt(val fitted: Boolean, val sizes: List<Double>, val fits: List<ItemFit>, val total: Double, val gaps: List<Double>)
+private class Attempt(
+    val fitted: Boolean,
+    val sizes: List<Double>,
+    val fits: List<ItemFit>,
+    val total: Double,
+    val gaps: List<Double>
+)
 
 /** Px added so that rounding never leaves two inks a hair inside the spacing rule. */
 private const val INK_MARGIN = 0.01

@@ -11,11 +11,19 @@ import kotlinx.serialization.SerialName
 
 /** GET /api/campaigns/{cid}/matrix: the rows, the columns and one cell for every expected creative, built or not. */
 @Serializable
-data class Matrix(val products: List<Product>, val formats: List<Format>, val locales: List<String>, val cells: List<MatrixCell>)
+data class Matrix(
+    val products: List<Product>,
+    val formats: List<Format>,
+    val locales: List<String>,
+    val cells: List<MatrixCell>
+)
 
 /** POST .../documents/build. [keys] default to every expected creative; [mode] is "missing" or "rebuild". */
 @Serializable
-data class BuildDocumentsRequest(val keys: List<String>? = null, val mode: BuildMode)
+data class BuildDocumentsRequest(
+    val keys: List<String>? = null,
+    val mode: BuildMode
+)
 
 @Serializable
 enum class BuildMode {
@@ -24,14 +32,24 @@ enum class BuildMode {
 }
 
 @Serializable
-data class BuildDocumentsResponse(val built: List<String>, val failed: List<LayoutFailure>)
+data class BuildDocumentsResponse(
+    val built: List<String>,
+    val failed: List<LayoutFailure>
+)
 
 /** Properties of one layer to hand back to the template: they leave its overrides and take the campaign's value again. */
 @Serializable
-data class ResetOverride(val layerId: String, val properties: List<String>)
+data class ResetOverride(
+    val layerId: String,
+    val properties: List<String>
+)
 
 @Serializable
-data class SaveDocumentRequest(val baseRevision: Long, val document: CreativeDocument, val reset: List<ResetOverride> = emptyList())
+data class SaveDocumentRequest(
+    val baseRevision: Long,
+    val document: CreativeDocument,
+    val reset: List<ResetOverride> = emptyList()
+)
 
 /**
  * Which of the user's hand edits a rebuild keeps. ALL: every override survives. CONTENT: only the words and pictures (text, lines,
@@ -54,4 +72,9 @@ data class RebuildDocumentRequest(
 
 /** D.4: one layer as the client has it, saved or not, to be drawn alone. [scale] is one of 0.25, 0.5, 1 and 2. */
 @Serializable
-data class RenderLayerRequest(val locale: String, val artboard: Artboard, val layer: Layer, val scale: Double)
+data class RenderLayerRequest(
+    val locale: String,
+    val artboard: Artboard,
+    val layer: Layer,
+    val scale: Double
+)

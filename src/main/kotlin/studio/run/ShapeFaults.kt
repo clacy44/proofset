@@ -14,7 +14,10 @@ import io.github.clacy44.creative.pipeline.template.plan.word
  * One fault the studio found in an answer, filed under the [shape] that has to mend it: null for a fault of the plan as a whole (its name, its idea, its family). Every stage of the
  * judging gives its faults in this form, so that a shape that has none of them from any stage can be kept as it is (see [keptShapes]).
  */
-internal class Fault(val shape: AspectClass?, val sentence: String)
+internal class Fault(
+    val shape: AspectClass?,
+    val sentence: String
+)
 
 /** The shape a sentence of the rules, the concept, the picture rules or the look is about: its first word, when that is the word of a shape. Null for a sentence about the plan as a whole. */
 internal fun shapeOfSentence(sentence: String): AspectClass? =

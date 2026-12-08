@@ -166,7 +166,12 @@ class RendererTest {
     }
 
     // The three invariants of the old ComposerTest that were about drawing, held on documents the layout engine built (E.5).
-    private fun built(brand: io.github.clacy44.creative.pipeline.template.ExampleBrand, template: String, formatId: String, hero: BufferedImage? = null) =
+    private fun built(
+        brand: io.github.clacy44.creative.pipeline.template.ExampleBrand,
+        template: String,
+        formatId: String,
+        hero: BufferedImage? = null
+    ) =
         (buildDocument(
             builtInTemplate(template)!!, builtInFormats().single { it.id == formatId },
             brand.content(brand.products[0], "en"), brand.tokens, exampleFonts,

@@ -82,7 +82,15 @@ private fun cutoutPicture(): ByteArray {
 }
 
 /** An asset of [kind] in the library, as a route or a job would have made it; [cutout] says where a cut-out stood in its canvas. */
-private fun StudioApp.addAsset(name: String, kind: AssetKind, brandId: String, campaignId: String, productId: String, bytes: ByteArray, cutout: CutoutFacts? = null): Asset =
+private fun StudioApp.addAsset(
+    name: String,
+    kind: AssetKind,
+    brandId: String,
+    campaignId: String,
+    productId: String,
+    bytes: ByteArray,
+    cutout: CutoutFacts? = null
+): Asset =
     assets.create(
         AssetDraft(name, kind, brandId, campaignId, productId, fileName = "$name.png", cutout = cutout),
         inspectImage(bytes), Provenance(origin = AssetOrigin.DERIVED, createdAt = nowIso()),

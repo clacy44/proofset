@@ -5,7 +5,11 @@ import kotlinx.serialization.Serializable
 
 /** The three social ad shapes the pipeline produces, with their output size in pixels. */
 @Serializable
-enum class AspectRatio(val label: String, val width: Int, val height: Int) {
+enum class AspectRatio(
+    val label: String,
+    val width: Int,
+    val height: Int
+) {
     @SerialName("1:1")
     SQUARE("1:1", 1080, 1080),
 

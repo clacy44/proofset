@@ -24,7 +24,10 @@ import kotlinx.coroutines.withContext
 private const val NO_BACKDROP = "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph with its background."
 
 /** What a separation saved: the campaign as it is now, and the two assets it made. */
-private class Separation(val campaign: Campaign, val answer: SeparatedProduct)
+private class Separation(
+    val campaign: Campaign,
+    val answer: SeparatedProduct
+)
 
 /**
  * The picture routes: removing the background of a library picture (POST /api/assets/{assetId}/cutout) and turning a product's one photograph

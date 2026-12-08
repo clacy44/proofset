@@ -54,7 +54,11 @@ class GeminiTranslatorTest {
         })
     }.toString().let { if (usage == null) it else it.dropLast(1) + ",\"usage\":" + usage + "}" })
 
-    private class Script(private vararg val replies: HttpReply, val takes: Duration = Duration.ZERO, val clock: TestTimeSource = TestTimeSource()) {
+    private class Script(
+        private vararg val replies: HttpReply,
+        val takes: Duration = Duration.ZERO,
+        val clock: TestTimeSource = TestTimeSource()
+    ) {
         val bodies = mutableListOf<String>()
         suspend fun send(body: String): HttpReply {
             clock += takes
@@ -62,7 +66,11 @@ class GeminiTranslatorTest {
         }
     }
 
-    private fun translate(script: Script, timeout: Duration = TRANSLATE_CALL_TIMEOUT, asked: TranslationRequest = request): TranslationResult = runBlocking {
+    private fun translate(
+        script: Script,
+        timeout: Duration = TRANSLATE_CALL_TIMEOUT,
+        asked: TranslationRequest = request
+    ): TranslationResult = runBlocking {
         GeminiTranslator("some-model", retryWait = Duration.ZERO, timeout = timeout, clock = script.clock) { script.send(it) }.translate(asked)
     }
 

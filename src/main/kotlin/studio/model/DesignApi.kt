@@ -81,7 +81,11 @@ data class ProductionDesign(
 
 /** The newest production that finished with a design block in its result. */
 @Serializable
-data class LastProductionDesign(val jobId: String, val finishedAt: String? = null, val design: ProductionDesign)
+data class LastProductionDesign(
+    val jobId: String,
+    val finishedAt: String? = null,
+    val design: ProductionDesign
+)
 
 /** GET /api/campaigns/{cid}/design: who designs the campaign, whether the model could be asked now, what the next production would do, and what the last one did. */
 @Serializable

@@ -15,7 +15,12 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-class RenderContext(val tokens: BrandTokens, val fonts: FontRegistry, val images: ImageSource, val locale: Locale)
+class RenderContext(
+    val tokens: BrandTokens,
+    val fonts: FontRegistry,
+    val images: ImageSource,
+    val locale: Locale
+)
 
 /**
  * Draws the document at [scale]; the image is TYPE_INT_ARGB and round(w * scale) by round(h * scale).
@@ -23,7 +28,12 @@ class RenderContext(val tokens: BrandTokens, val fonts: FontRegistry, val images
  * Layers draw in list order, rotated about their box centre, at their opacity times their group's; the metrics cover every
  * layer that is not in [hide], visible or not.
  */
-fun renderDocument(doc: CreativeDocument, ctx: RenderContext, scale: Double = 1.0, hide: Set<String> = emptySet()): RenderedDocument {
+fun renderDocument(
+    doc: CreativeDocument,
+    ctx: RenderContext,
+    scale: Double = 1.0,
+    hide: Set<String> = emptySet()
+): RenderedDocument {
     val artboard = doc.artboard
     val image = BufferedImage(max(1, (artboard.width * scale).roundToInt()), max(1, (artboard.height * scale).roundToInt()), BufferedImage.TYPE_INT_ARGB)
     val g = createGraphics(image)
@@ -58,7 +68,10 @@ fun renderDocument(doc: CreativeDocument, ctx: RenderContext, scale: Double = 1.
     return RenderedDocument(image, metrics)
 }
 
-class RenderedDocument(val image: BufferedImage, val metrics: Map<String, LayerMetrics>)
+class RenderedDocument(
+    val image: BufferedImage,
+    val metrics: Map<String, LayerMetrics>
+)
 
 /** One layer alone, for the editor's sprites; null for a GroupLayer. See [LayerMetrics.sprite] for what the image covers. */
 fun renderLayer(layer: Layer, ctx: RenderContext, scale: Double): LayerSprite? {
@@ -67,7 +80,10 @@ fun renderLayer(layer: Layer, ctx: RenderContext, scale: Double): LayerSprite? {
     return LayerSprite(spriteImage(plan, scale), plan.metrics)
 }
 
-class LayerSprite(val image: BufferedImage, val metrics: LayerMetrics)
+class LayerSprite(
+    val image: BufferedImage,
+    val metrics: LayerMetrics
+)
 
 /** Layout and measurement without pixels; used for text layout and CTA hugging (see [ctaHugSize]). */
 fun measureLayer(layer: Layer, ctx: RenderContext): LayerMetrics = planLayer(layer, ctx).metrics

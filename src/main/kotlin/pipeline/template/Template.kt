@@ -54,11 +54,17 @@ data class ClassLayout(
  * copy still fits as large as it does without the picture window, and falls back to smaller shares when none does. Shares are fractions of the artboard's width.
  */
 @Serializable
-data class BannerPicture(val minShare: Double, val maxShare: Double = 0.45)
+data class BannerPicture(
+    val minShare: Double,
+    val maxShare: Double = 0.45
+)
 
 @Serializable
 data class BoxSpec(
-    val x: String, val y: String, val w: String, val h: String, // length expressions (Length.kt), artboard frame
+    val x: String,
+    val y: String,
+    val w: String,
+    val h: String, // length expressions (Length.kt), artboard frame
     val aspect: Double? = null, // if set: the largest box of this width/height ratio inside, placed by anchor
     val anchor: Anchor = Anchor.CENTER,
 )
@@ -93,10 +99,16 @@ data class ShapeSpec(
 
 /** Exactly one of [color] and [gradient] is set. */
 @Serializable
-data class FillSpec(val color: ColorRef? = null, val gradient: LinearFill? = null)
+data class FillSpec(
+    val color: ColorRef? = null,
+    val gradient: LinearFill? = null
+)
 
 @Serializable
-data class StrokeSpec(val color: ColorRef, val width: String)
+data class StrokeSpec(
+    val color: ColorRef,
+    val width: String
+)
 
 @Serializable
 data class HeroSpec(
@@ -137,13 +149,18 @@ data class ItemSpec(
  * words sit on, and that is not the colour of the words themselves (HeadlineAccent.kt). The compiler lists the brand's accent, then its secondary colour.
  */
 @Serializable
-data class AccentSpec(val line: AccentLine, val colors: List<ColorRef>, val on: ColorRef)
+data class AccentSpec(
+    val line: AccentLine,
+    val colors: List<ColorRef>,
+    val on: ColorRef
+)
 
 @Serializable
 data class TextStyleSpec(
     val font: String, // "brand:display" | "brand:text" | a registered family
     val weight: Int,
-    val maxSize: String, val minSize: String,
+    val maxSize: String,
+    val minSize: String,
     val maxLines: Int,
     val lineHeight: Double = 1.15,
     val letterSpacing: Double = 0.0,
@@ -160,16 +177,25 @@ data class TextStyleSpec(
 
 @Serializable
 data class CtaStyleSpec(
-    val fill: ColorRef, val textColor: ColorRef, val stroke: StrokeSpec? = null,
+    val fill: ColorRef,
+    val textColor: ColorRef,
+    val stroke: StrokeSpec? = null,
     val radius: String, // length expression, "pill", or "circle" (as wide as high)
-    val padX: String, val padY: String,
+    val padX: String,
+    val padY: String,
     val icon: CtaIcon = CtaIcon.ARROW,
 )
 
 @Serializable
 data class BadgeSpec(
-    val box: BoxSpec, val shape: BadgeShape, val fill: ColorRef, val textColor: ColorRef,
-    val font: String, val weight: Int, val maxSize: String, val rotation: Double = 0.0,
+    val box: BoxSpec,
+    val shape: BadgeShape,
+    val fill: ColorRef,
+    val textColor: ColorRef,
+    val font: String,
+    val weight: Int,
+    val maxSize: String,
+    val rotation: Double = 0.0,
     // A pill that is no larger than its words need, set against the side of its box that is nearest the picture (LayoutEngine.kt, [hugBox]); never written when false, so a template
     // that does not ask for it, as every family template, keeps its bytes.
     @OptIn(ExperimentalSerializationApi::class)

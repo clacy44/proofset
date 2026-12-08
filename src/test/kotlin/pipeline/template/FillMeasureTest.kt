@@ -116,7 +116,12 @@ class FillMeasureTest {
     }
 
     /** One measured build: the group of its plan, "" or "@fill", its size class, and every measure by its name. */
-    private class Record(val group: String, val fill: String, val sizeClass: String, val values: Map<String, String>)
+    private class Record(
+        val group: String,
+        val fill: String,
+        val sizeClass: String,
+        val values: Map<String, String>
+    )
 
     /** The share of the 144 cells of the plan's layout for [sizeClass] that lie in no area, in percent; "-" for the banner shapes, which the plan does not write. */
     private fun freePercent(plan: AcceptedPlan, sizeClass: String): String {
@@ -213,7 +218,14 @@ class FillMeasureTest {
 
     private fun pct(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.0f", it * 100) } ?: "-"
 
-    private fun measure(plan: String, brand: String, template: Template, format: Format, content: CreativeContent, ctx: RenderContext): List<String> {
+    private fun measure(
+        plan: String,
+        brand: String,
+        template: Template,
+        format: Format,
+        content: CreativeContent,
+        ctx: RenderContext
+    ): List<String> {
         val shape = aspectClassOf(format)
         val lead = listOf(plan, brand, "${format.width}x${format.height}", shape.name.lowercase())
         val built = buildDocument(template, format, content, ctx.tokens, exampleFonts)

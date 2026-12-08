@@ -4,7 +4,11 @@ import java.net.URI
 import java.net.URISyntaxException
 
 /** Scheme, host and port of an address; a port the address leaves out is the scheme's own (80 for http, 443 for https). */
-data class Origin(val scheme: String, val host: String, val port: Int)
+data class Origin(
+    val scheme: String,
+    val host: String,
+    val port: Int
+)
 
 /** The origin of the studio server on [port], which is what the window may show. */
 fun appOrigin(port: Int): Origin = Origin("http", "127.0.0.1", port)
@@ -104,7 +108,10 @@ fun windowTitle(pageTitle: String?): String? {
 }
 
 /** The size the window opens at. */
-data class WindowSize(val width: Int, val height: Int)
+data class WindowSize(
+    val width: Int,
+    val height: Int
+)
 
 const val CLIENT_WIDTH = 1440
 const val CLIENT_HEIGHT = 900

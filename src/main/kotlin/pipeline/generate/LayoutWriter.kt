@@ -25,20 +25,35 @@ sealed interface LayoutReply {
 }
 
 /** The text of an answer that ran to its end. */
-data class LayoutText(val text: String, override val schemaDropped: Boolean, override val facts: LayoutCallFacts = LayoutCallFacts()) : LayoutReply
+data class LayoutText(
+    val text: String,
+    override val schemaDropped: Boolean,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : LayoutReply
 
 /** The text of an answer that stopped before its end, whatever there was of it. */
-data class LayoutCutOff(val text: String, override val schemaDropped: Boolean, override val facts: LayoutCallFacts = LayoutCallFacts()) : LayoutReply
+data class LayoutCutOff(
+    val text: String,
+    override val schemaDropped: Boolean,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : LayoutReply
 
 /**
  * The provider would not answer; [sentence] says so in words a person may read. A writer answers with it only when its provider's reply has a
  * place where the model refuses: the Gemini reply has none (a status of "failed" or "cancelled" is a failed call, and a completed answer with no
  * text is [LayoutNone]), so no writer produces it today.
  */
-data class LayoutDeclined(val sentence: String, override val schemaDropped: Boolean, override val facts: LayoutCallFacts = LayoutCallFacts()) : LayoutReply
+data class LayoutDeclined(
+    val sentence: String,
+    override val schemaDropped: Boolean,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : LayoutReply
 
 /** The provider answered with no text at all. */
-data class LayoutNone(override val schemaDropped: Boolean, override val facts: LayoutCallFacts = LayoutCallFacts()) : LayoutReply
+data class LayoutNone(
+    override val schemaDropped: Boolean,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : LayoutReply
 
 /**
  * A call that failed after the provider refused the plan's schema and the question was asked again without it: [original] is the failure the
@@ -46,7 +61,10 @@ data class LayoutNone(override val schemaDropped: Boolean, override val facts: L
  * [ImageGenerationException] whose cause is [original]. [schemaRefusal] is the provider's message when this call's own schema was refused (see
  * [LayoutCallFacts]); null when the schema was not asked for because an earlier call of the same writer had it refused.
  */
-class SchemaDroppedFailure(val original: Exception, val schemaRefusal: String? = null) : ImageGenerationException(original.message.orEmpty()) {
+class SchemaDroppedFailure(
+    val original: Exception,
+    val schemaRefusal: String? = null
+) : ImageGenerationException(original.message.orEmpty()) {
     init {
         initCause(original)
     }
@@ -56,7 +74,11 @@ class SchemaDroppedFailure(val original: Exception, val schemaRefusal: String? =
  * A picture that goes with a request: its [bytes] as the provider takes them (PNG), its [mimeType], and a [label] that names it for the records
  * (never the bytes, a path or an asset id). The pictures of a request follow its text, one block each, in the order of the list.
  */
-class PromptPicture(val bytes: ByteArray, val mimeType: String, val label: String)
+class PromptPicture(
+    val bytes: ByteArray,
+    val mimeType: String,
+    val label: String
+)
 
 /**
  * The seam between the studio and any provider that writes layout plans, so a provider is one new file and tests need no network. A call that
@@ -78,5 +100,10 @@ interface LayoutWriter {
      * [thinking] asks this one call at another level than [thinkingLevel] (the designer asks again one level lower after an answer that thinking cut
      * off); null keeps the writer's own.
      */
-    suspend fun write(system: String, prompt: String, pictures: List<PromptPicture> = emptyList(), thinking: String? = null): LayoutReply
+    suspend fun write(
+        system: String,
+        prompt: String,
+        pictures: List<PromptPicture> = emptyList(),
+        thinking: String? = null
+    ): LayoutReply
 }

@@ -76,7 +76,10 @@ class FlashScriptPlanTest {
 
     @Test
     fun `the plan passes the plan rules and the template check, and is accepted as a model's answer is`() {
-        assertEquals(emptyList(), checkPlan(plan))
+        assertEquals(
+        emptyList(),
+        checkPlan(plan)
+    )
         val accepted = accepted()
         assertEquals(emptyList(), templateProblems(accepted.template))
     }

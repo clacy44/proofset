@@ -12,7 +12,12 @@ internal const val TEXT_PADDING_CELLS = 0.2
  * How far each side of an area is moved in, in cells: 0 or [TEXT_PADDING_CELLS]. Two sides of a one-cell axis moving in leave 1 - 2 * [TEXT_PADDING_CELLS] of it, which
  * is positive, so an area is never left empty. [left] and [right] are of the artboard's width over twelve, [top] and [bottom] of its height over twelve.
  */
-internal data class Insets(val left: Double, val top: Double, val right: Double, val bottom: Double) {
+internal data class Insets(
+    val left: Double,
+    val top: Double,
+    val right: Double,
+    val bottom: Double
+) {
     val isNone: Boolean get() = left == 0.0 && top == 0.0 && right == 0.0 && bottom == 0.0
 }
 

@@ -27,7 +27,11 @@ private val logoPiece = Regex("""\blogo\b""")
  */
 class GalleryLayoutTest {
     /** Every gallery build at the copy [copyOf] makes: how many were built, the refusals as sentences, and the spacing problems of the ones built that name the logo. */
-    private class Sweep(val built: Int, val refused: List<String>, val overlaps: List<String>)
+    private class Sweep(
+        val built: Int,
+        val refused: List<String>,
+        val overlaps: List<String>
+    )
 
     private fun sweep(copyOf: (CreativeContent) -> CreativeContent): Sweep {
         val refused = mutableListOf<String>()
@@ -84,7 +88,13 @@ class GalleryLayoutTest {
     }
 
     /** True when logo_present blocks the creative built with [tokens], false when it does not; null when the build is refused. */
-    private fun logoPresentBlocks(brand: GalleryBrand, template: Template, format: Format, content: CreativeContent, tokens: BrandTokens): Boolean? {
+    private fun logoPresentBlocks(
+        brand: GalleryBrand,
+        template: Template,
+        format: Format,
+        content: CreativeContent,
+        tokens: BrandTokens
+    ): Boolean? {
         val doc = (buildDocument(template, format, content, tokens, exampleFonts) as? Built)?.document ?: return null
         val ctx = RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(content.locale))
         val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()

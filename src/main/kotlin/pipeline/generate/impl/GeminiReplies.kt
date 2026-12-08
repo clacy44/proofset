@@ -22,14 +22,25 @@ import kotlinx.serialization.json.longOrNull
  * malformed one cannot make a reply unreadable); the other fields of the reply are not used.
  */
 @Serializable
-internal data class GeminiReply(val status: String? = null, val steps: List<GeminiStep> = emptyList(), val usage: JsonElement? = null)
+internal data class GeminiReply(
+    val status: String? = null,
+    val steps: List<GeminiStep> = emptyList(),
+    val usage: JsonElement? = null
+)
 
 @Serializable
-internal data class GeminiStep(val type: String = "", val content: List<GeminiContent> = emptyList())
+internal data class GeminiStep(
+    val type: String = "",
+    val content: List<GeminiContent> = emptyList()
+)
 
 /** A block of a reply's answer: text, or an image as Base64 [data]. Any other key of a block (mime_type included) is ignored, whatever its JSON type. */
 @Serializable
-internal data class GeminiContent(val type: String = "", val data: String? = null, val text: String? = null)
+internal data class GeminiContent(
+    val type: String = "",
+    val data: String? = null,
+    val text: String? = null
+)
 
 /** The blocks of the answer: those of the model_output steps (a thought is not the answer). */
 internal val GeminiReply.output: List<GeminiContent>
@@ -66,10 +77,16 @@ internal fun wordOf(status: String) = status.filter { it.isLetterOrDigit() || it
 /** What one reply to a text request comes to; each caller maps every case to its own result. */
 internal sealed interface GeminiOutcome {
     /** Status "completed", or none: the answer's text, which may be blank. */
-    data class Answer(val text: String, val facts: LayoutCallFacts) : GeminiOutcome
+    data class Answer(
+        val text: String,
+        val facts: LayoutCallFacts
+    ) : GeminiOutcome
 
     /** Status "incomplete" or "requires_continuation": what there is of the text. */
-    data class CutOff(val text: String, val facts: LayoutCallFacts) : GeminiOutcome
+    data class CutOff(
+        val text: String,
+        val facts: LayoutCallFacts
+    ) : GeminiOutcome
 
     /** HTTP 429: the account is limited, and the caller sends nothing more. */
     data class RateLimited(val error: ImageGenerationException) : GeminiOutcome
@@ -81,7 +98,11 @@ internal sealed interface GeminiOutcome {
     data object TooLarge : GeminiOutcome
 
     /** Any other end: [status] is the HTTP status (0: no reply; 200: a body that is no answer) and [error] carries the [ProviderFailure]. */
-    data class Failed(val status: Int, val error: ImageGenerationException, val facts: LayoutCallFacts = LayoutCallFacts()) : GeminiOutcome {
+    data class Failed(
+        val status: Int,
+        val error: ImageGenerationException,
+        val facts: LayoutCallFacts = LayoutCallFacts()
+    ) : GeminiOutcome {
         /** The status line, which a person may be told; never the provider's own text. */
         val summary: String get() = error.providerFailure?.summary ?: COULD_NOT_BE_ASKED
 

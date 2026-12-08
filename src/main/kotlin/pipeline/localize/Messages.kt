@@ -9,7 +9,10 @@ import io.github.clacy44.creative.pipeline.model.Brief
 enum class MessageSource { SUPPLIED, MACHINE_TRANSLATED }
 
 /** A campaign message in one language, with where the text came from, which the report shows. */
-data class LocalizedMessage(val text: String, val source: MessageSource)
+data class LocalizedMessage(
+    val text: String,
+    val source: MessageSource
+)
 
 /** The tag of the language a brief is written in: its `message` is the headline in it, and it is always the first language produced. */
 const val BASE_LANGUAGE = "en"

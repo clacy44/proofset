@@ -47,7 +47,13 @@ private val plansOnFile: List<Pair<String, LayoutPlan>> by lazy {
 
 private val modelFixtureNames = setOf("live1-1-arch", "live1-2-red-geometric", "live1-3-orbit", "live2-1-orbit", "live2-2-arch", "live2-3-diagonal-flash-script")
 
-private class Pair2(val shape: AspectClass, val model: Boolean, val old: Double, val now: Double, val short: Double)
+private class Pair2(
+    val shape: AspectClass,
+    val model: Boolean,
+    val old: Double,
+    val now: Double,
+    val short: Double
+)
 
 class PlanHeadlineCeilingTest {
     @Test

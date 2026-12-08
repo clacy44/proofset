@@ -64,17 +64,26 @@ class ProofCampaign(
  * (not the copy at the limits): what the person will see. They are for choosing between candidates that passed, which all faced the same limit copy.
  */
 class PlanProof(
-    val problems: List<String>, val notes: List<String>,
-    val builds: Int, val sizes: Int, val locales: Int, val dropped: Int, val squeezed: Int,
+    val problems: List<String>,
+    val notes: List<String>,
+    val builds: Int,
+    val sizes: Int,
+    val locales: Int,
+    val dropped: Int,
+    val squeezed: Int,
     val engineErrors: List<String> = emptyList(),
-    val campaignDropped: Int = 0, val campaignSqueezed: Int = 0,
+    val campaignDropped: Int = 0,
+    val campaignSqueezed: Int = 0,
     val faults: List<ProofFault> = problems.map { ProofFault(null, it) },
 ) {
     val passed: Boolean = problems.isEmpty()
 }
 
 /** One sentence of a proof and the shape that has to mend it: null for a fault of the campaign (a language it has no copy for) and not of a size. */
-class ProofFault(val shape: AspectClass?, val sentence: String)
+class ProofFault(
+    val shape: AspectClass?,
+    val sentence: String
+)
 
 /** The copy cases the proof builds. Every built-in template keeps its copy apart at the limits too (PlanProofTest), so the overlap rules apply to both. */
 private enum class CopyCase(val word: String) {
@@ -126,7 +135,12 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
 }
 
 /** One fault found in one build: the size, the language, the copy case and the reason, which begins with the slot it names. */
-private class BuildFault(val format: Format, val locale: String, val case: CopyCase, val reason: String)
+private class BuildFault(
+    val format: Format,
+    val locale: String,
+    val case: CopyCase,
+    val reason: String
+)
 
 /**
  * The [builtFaults] as sentences, in the order the sizes and faults were first met: one sentence for each size and reason, which names every language and every copy case it was
@@ -145,11 +159,20 @@ private fun mergedFaults(builtFaults: List<BuildFault>, languages: List<String>)
 /** [words] as a list in a sentence: "en", "en and es-MX", "a, b and c". */
 private fun joinedWords(words: List<String>): String = if (words.size <= 1) words.joinToString() else words.dropLast(1).joinToString(", ") + " and " + words.last()
 
-private class Found(val problems: List<String>, val dropped: List<String>, val squeezed: List<String>, val engineErrors: List<String> = emptyList())
+private class Found(
+    val problems: List<String>,
+    val dropped: List<String>,
+    val squeezed: List<String>,
+    val engineErrors: List<String> = emptyList()
+)
 
 /** One build and everything measured of it. An engine that throws is a problem in a fixed sentence, not an exception, and the exception is kept in [PlanProof.engineErrors]: a made layout must never take a job down, and what a person reads never quotes the engine. */
 private fun buildAndMeasure(
-    template: Template, format: Format, content: CreativeContent, campaign: ProofCampaign, locale: String,
+    template: Template,
+    format: Format,
+    content: CreativeContent,
+    campaign: ProofCampaign,
+    locale: String,
 ): Found = try {
     when (val result = buildDocument(template, format, content, campaign.tokens, campaign.fonts)) {
         is Failed -> Found(listOf("${result.failure.slot}: ${result.failure.reason}"), emptyList(), emptyList())

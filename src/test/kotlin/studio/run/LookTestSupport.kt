@@ -58,8 +58,16 @@ class LookScript(
  * [writers]. Its picture providers are the placeholder only.
  */
 fun lookApp(
-    dir: Path, gemini: ScriptedGemini, mode: String? = "on", key: String? = FAKE_KEY, extra: Map<String, String> = emptyMap(), timeout: Duration = LAYOUT_CALL_TIMEOUT,
-    folder: String = "workspace", lookers: AtomicInteger = AtomicInteger(), writers: AtomicInteger = AtomicInteger(), lookTimeout: Duration = LOOK_CALL_TIMEOUT,
+    dir: Path,
+    gemini: ScriptedGemini,
+    mode: String? = "on",
+    key: String? = FAKE_KEY,
+    extra: Map<String, String> = emptyMap(),
+    timeout: Duration = LAYOUT_CALL_TIMEOUT,
+    folder: String = "workspace",
+    lookers: AtomicInteger = AtomicInteger(),
+    writers: AtomicInteger = AtomicInteger(),
+    lookTimeout: Duration = LOOK_CALL_TIMEOUT,
 ): StudioApp {
     val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + (if (mode == null) emptyMap() else mapOf(LAYOUT_LOOK_SETTING to mode)) + extra
     val app = StudioApp(

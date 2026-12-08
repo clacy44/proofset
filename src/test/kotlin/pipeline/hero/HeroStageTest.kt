@@ -52,7 +52,12 @@ class HeroStageTest {
     private val logo = ReferenceImage(byteArrayOf(4, 5, 6), "image/png")
     private val photo = byteArrayOf(7, 8, 9)
 
-    private fun resolve(generator: ImageGenerator, logo: ReferenceImage?, withPhoto: Boolean = false, events: (PipelineEvent) -> Unit = {}): HeroResults {
+    private fun resolve(
+        generator: ImageGenerator,
+        logo: ReferenceImage?,
+        withPhoto: Boolean = false,
+        events: (PipelineEvent) -> Unit = {}
+    ): HeroResults {
         val assets = LocalStorage(dir)
         if (withPhoto) assets.write("citrus/reference.png", photo)
         return runBlocking { resolveHeroes(brief, brand, HeroMode.SINGLE, assets, generator, events, logo = logo) }

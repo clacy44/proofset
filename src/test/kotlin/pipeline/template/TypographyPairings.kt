@@ -5,7 +5,11 @@ import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.brandFamilies
 
 /** A typography a brand kit can name: a family and a weight for each face. */
-internal class Pairing(val name: String, val display: FontRef, val text: FontRef)
+internal class Pairing(
+    val name: String,
+    val display: FontRef,
+    val text: FontRef
+)
 
 /** The example brand's tokens with the typography of [pairing] in place of its own. */
 internal fun ExampleBrand.under(pairing: Pairing) = BrandTokens(tokens.colors, pairing.display, pairing.text, tokens.logos, tokens.logoAspects, tokens.revision)

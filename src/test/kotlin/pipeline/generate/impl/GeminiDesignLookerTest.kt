@@ -56,7 +56,12 @@ class GeminiDesignLookerTest {
         suspend fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
     }
 
-    private fun look(script: Script, timeout: Duration = LOOK_CALL_TIMEOUT, shown: List<PromptPicture> = pictures, named: List<String> = sizes): LookResult = runBlocking {
+    private fun look(
+        script: Script,
+        timeout: Duration = LOOK_CALL_TIMEOUT,
+        shown: List<PromptPicture> = pictures,
+        named: List<String> = sizes
+    ): LookResult = runBlocking {
         GeminiDesignLooker("some-model", retryWait = Duration.ZERO, timeout = timeout) { script.send(it) }.look(shown, named)
     }
 

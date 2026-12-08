@@ -55,8 +55,15 @@ internal fun recordedGenerator(file: String, onCall: suspend (Int) -> Unit = {})
  * noted in [asked]. Nothing can call out.
  */
 internal fun picturesApp(
-    dir: Path, scripted: ScriptedGemini, generator: ImageGenerator, locate: ScriptedGemini? = null, folder: String = "workspace", keys: Boolean = true,
-    built: AtomicInteger = AtomicInteger(), asked: MutableList<GeneratorName?> = CopyOnWriteArrayList(), extra: Map<String, String> = emptyMap(),
+    dir: Path,
+    scripted: ScriptedGemini,
+    generator: ImageGenerator,
+    locate: ScriptedGemini? = null,
+    folder: String = "workspace",
+    keys: Boolean = true,
+    built: AtomicInteger = AtomicInteger(),
+    asked: MutableList<GeneratorName?> = CopyOnWriteArrayList(),
+    extra: Map<String, String> = emptyMap(),
 ): StudioApp {
     val settings = (if (keys) mapOf("GEMINI_API_KEY" to FAKE_KEY) else emptyMap()) + extra
     val app = StudioApp(
@@ -109,7 +116,14 @@ internal fun Job.indexOf(type: String, stage: String): Int = events.indexOfFirst
 internal fun Job.stageSequence(): List<Pair<String, String?>> = events.filter { it.type == "stageStarted" || it.type == "stageFinished" }.map { it.type to it.stage }
 
 /** A job's start and end, with the studio it ran in and what its providers were asked. */
-internal class Produced(val app: StudioApp, val job: Job, val scripted: ScriptedGemini, val generator: FakeGenerator, val built: AtomicInteger, val asked: List<GeneratorName?>)
+internal class Produced(
+    val app: StudioApp,
+    val job: Job,
+    val scripted: ScriptedGemini,
+    val generator: FakeGenerator,
+    val built: AtomicInteger,
+    val asked: List<GeneratorName?>
+)
 
 /**
  * Runs one production of [campaign] on a studio made by [picturesApp] and returns it when it has ended. [ai] makes the campaign one whose design the model makes, the
@@ -117,9 +131,19 @@ internal class Produced(val app: StudioApp, val job: Job, val scripted: Scripted
  * answers.
  */
 internal fun produced(
-    dir: Path, scripted: ScriptedGemini, generator: FakeGenerator, campaign: String = GOLDEN, removed: List<String> = emptyList(), ai: Boolean = true,
-    body: String = GENERATING_BODY, locate: ScriptedGemini? = null, folder: String = "workspace", keys: Boolean = true, extra: Map<String, String> = emptyMap(),
-    prepare: (StudioApp) -> Unit = {}, then: suspend (HttpClient, Produced) -> Unit = { _, _ -> },
+    dir: Path,
+    scripted: ScriptedGemini,
+    generator: FakeGenerator,
+    campaign: String = GOLDEN,
+    removed: List<String> = emptyList(),
+    ai: Boolean = true,
+    body: String = GENERATING_BODY,
+    locate: ScriptedGemini? = null,
+    folder: String = "workspace",
+    keys: Boolean = true,
+    extra: Map<String, String> = emptyMap(),
+    prepare: (StudioApp) -> Unit = {},
+    then: suspend (HttpClient, Produced) -> Unit = { _, _ -> },
 ): Produced {
     val built = AtomicInteger()
     val asked = CopyOnWriteArrayList<GeneratorName?>()

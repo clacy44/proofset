@@ -43,7 +43,11 @@ fun shippedTemplates(): List<TemplateInfo> = builtInTemplates().map { TemplateIn
 fun defaultCatalogSources() = CatalogSources(templates = ::shippedTemplates, fonts = { bundledFonts().families() })
 
 @Serializable
-private data class CreateFormatRequest(val name: String, val width: Int, val height: Int)
+private data class CreateFormatRequest(
+    val name: String,
+    val width: Int,
+    val height: Int
+)
 
 private const val MAX_FONT_FAMILY_LENGTH = 64
 private val fontWeightPattern = Regex("[0-9]{1,4}")
@@ -53,7 +57,10 @@ private val fontFileType = ContentType("font", "ttf")
 private fun fontEtag(bytes: ByteArray) = "\"" + sha256Hex(bytes).take(16) + "\""
 
 /** A bundled face as served: its bytes and their validator, worked out once because a bundled file never changes while the server runs. */
-private class ServedFont(val bytes: ByteArray, val etag: String)
+private class ServedFont(
+    val bytes: ByteArray,
+    val etag: String
+)
 
 /** GET /api/templates (with an optional campaignId), /formats, /fonts and /providers, and the custom formats (G.2). */
 fun Route.catalogRoutes(app: StudioApp) {

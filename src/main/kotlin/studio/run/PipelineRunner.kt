@@ -51,10 +51,18 @@ class ProductionStopped(message: String) : JobFailure(message)
 
 /** What a run will do, decided and checked before the job is queued so that a mistake is an HTTP error and not a failed job. */
 private class ProductionPlan(
-    val campaign: Campaign, val brief: Brief, val formats: List<Format>, val template: Template, val generator: ImageGenerator,
-    val request: ProduceRequest, val note: String?, val step: DesignStep, val writer: LayoutWriter?,
+    val campaign: Campaign,
+    val brief: Brief,
+    val formats: List<Format>,
+    val template: Template,
+    val generator: ImageGenerator,
+    val request: ProduceRequest,
+    val note: String?,
+    val step: DesignStep,
+    val writer: LayoutWriter?,
     /** What finds a product in a photograph and what looks at the finished pictures, built with the writer when the job is accepted so that the whole production uses the key it was accepted with; none unless the model designs. */
-    val locator: SubjectLocator?, val looker: DesignLooker?,
+    val locator: SubjectLocator?,
+    val looker: DesignLooker?,
 )
 
 /**
@@ -207,7 +215,13 @@ class PipelineRunner(private val app: StudioApp) {
         }
     }
 
-    private fun onEvent(ctx: JobContext, c: Campaign, e: PipelineEvent, prompts: ConcurrentHashMap<String, String>, documents: ConcurrentHashMap<DocKey, CreativeDocument>) {
+    private fun onEvent(
+        ctx: JobContext,
+        c: Campaign,
+        e: PipelineEvent,
+        prompts: ConcurrentHashMap<String, String>,
+        documents: ConcurrentHashMap<DocKey, CreativeDocument>
+    ) {
         when (e) {
             is HeroStarted -> prompts["${e.productId}|${e.shape}"] = e.prompt
             is CreativeDone -> e.document?.let { documents[DocKey(e.productId, e.formatId, e.locale)] = it }

@@ -111,7 +111,14 @@ internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
 }
 
 /** Draws [source] in [box] as the layer's fit says, after [tone] is laid on its pixels. */
-private fun drawFitted(g: Graphics2D, source: BufferedImage, layer: ImageLayer, box: Box, scale: Double, tone: ResolvedTone?) {
+private fun drawFitted(
+    g: Graphics2D,
+    source: BufferedImage,
+    layer: ImageLayer,
+    box: Box,
+    scale: Double,
+    tone: ResolvedTone?
+) {
     val image = toned(source, tone)
     val iw = image.width.toDouble()
     val ih = image.height.toDouble()

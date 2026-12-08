@@ -33,7 +33,10 @@ class UploadLimitTest {
     private fun head() = "--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"big.png\"\r\nContent-Type: image/png\r\n\r\n"
     private fun tail() = "\r\n--$boundary\r\nContent-Disposition: form-data; name=\"meta\"\r\n\r\n{\"brandId\":\"larkwell\",\"kind\":\"hero\"}\r\n--$boundary--\r\n"
 
-    private class Upload(val megabytes: Int, val chunked: Boolean)
+    private class Upload(
+        val megabytes: Int,
+        val chunked: Boolean
+    )
 
     private fun OutputStream.part(upload: Upload, bytes: ByteArray) {
         if (upload.chunked) write("${Integer.toHexString(bytes.size)}\r\n".toByteArray())

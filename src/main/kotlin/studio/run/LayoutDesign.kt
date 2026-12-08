@@ -226,7 +226,12 @@ internal fun StudioApp.designSystemSpecs(): List<SystemSpec> = designSystems.map
 
 /** What a job makes, checked before it is queued. [source] is the plan of the layout a revision changes. */
 private class DesignPlan(
-    val context: LayoutContext, val writer: LayoutWriter, val count: Int, val direction: String?, val request: GenerateLayoutsRequest, val source: LayoutPlan? = null,
+    val context: LayoutContext,
+    val writer: LayoutWriter,
+    val count: Int,
+    val direction: String?,
+    val request: GenerateLayoutsRequest,
+    val source: LayoutPlan? = null,
     /** What finds where a product is in a scene photograph, or null where there is none: a job has one only where it has a writer (StudioApp.subjectLocatorFor). */
     val locator: SubjectLocator? = null,
     /** What looks at a design that passed every check before it is saved, or null where there is none: a job has one only where it has a writer (StudioApp.designLookerFor). */
@@ -267,7 +272,13 @@ private class DesignPlan(
 }
 
 private sealed interface Outcome {
-    class Saved(val layoutId: String, val index: Int, val name: String, val dropped: Int, val squeezed: Int) : Outcome
+    class Saved(
+        val layoutId: String,
+        val index: Int,
+        val name: String,
+        val dropped: Int,
+        val squeezed: Int
+    ) : Outcome
     class Refused : Outcome
     class CallFailed(val sentence: String) : Outcome
     class Unsaved : Outcome
@@ -281,13 +292,25 @@ private sealed interface Outcome {
  * corrected, and [kept] are the shapes that every stage judged and found nothing in.
  */
 private data class Judged(
-    val stage: String, val outcome: String, val problems: List<String>, val canRepair: Boolean,
-    val accepted: AcceptedPlan? = null, val proof: PlanProof? = null, val fitted: List<String> = emptyList(), val pictureProblems: List<String> = emptyList(),
-    val mends: List<Mend> = emptyList(), val corrected: LayoutPlan? = null, val faults: List<Fault> = emptyList(), val kept: Set<AspectClass> = emptySet(),
+    val stage: String,
+    val outcome: String,
+    val problems: List<String>,
+    val canRepair: Boolean,
+    val accepted: AcceptedPlan? = null,
+    val proof: PlanProof? = null,
+    val fitted: List<String> = emptyList(),
+    val pictureProblems: List<String> = emptyList(),
+    val mends: List<Mend> = emptyList(),
+    val corrected: LayoutPlan? = null,
+    val faults: List<Fault> = emptyList(),
+    val kept: Set<AspectClass> = emptySet(),
 )
 
 /** The plan of the last answer of a candidate that was judged as a plan, with the shapes that passed every check in it: what the next answer's passed shapes are taken from. */
-private class Kept(val plan: LayoutPlan, val shapes: Set<AspectClass>)
+private class Kept(
+    val plan: LayoutPlan,
+    val shapes: Set<AspectClass>
+)
 
 /** The studio's corrections and the fill, which the judging calls: a test may put its own in their place. */
 internal class Corrections(
@@ -299,10 +322,20 @@ internal class Corrections(
 )
 
 /** What the picture stage came to for one plan: the plan as the studio fitted it, the shapes it fitted, and the picture rules' sentences for it. */
-private class PictureJudgement(val accepted: AcceptedPlan, val fitted: List<String>, val problems: List<String>)
+private class PictureJudgement(
+    val accepted: AcceptedPlan,
+    val fitted: List<String>,
+    val problems: List<String>
+)
 
 /** What a candidate that passed is saved as: the plan and its proof, the number of the call whose answer it is, and what the look at it came to (null when none was due). */
-private class ToSave(val accepted: AcceptedPlan, val proof: PlanProof, val attempts: Int, val look: LayoutLookRecord?, val mends: List<Mend> = emptyList()) {
+private class ToSave(
+    val accepted: AcceptedPlan,
+    val proof: PlanProof,
+    val attempts: Int,
+    val look: LayoutLookRecord?,
+    val mends: List<Mend> = emptyList()
+) {
     fun withLook(record: LayoutLookRecord) = ToSave(accepted, proof, attempts, record, mends)
 }
 
@@ -446,7 +479,14 @@ class LayoutDesign(private val app: StudioApp) {
      * "ask" always finishes, also when no candidate was made. The [writer], [locator] and [looker] are the ones the production built when it was accepted, so that one production uses one key.
      */
     internal suspend fun askForProduction(
-        ctx: JobContext, context: LayoutContext, writer: LayoutWriter, locator: SubjectLocator?, looker: DesignLooker?, direction: String?, round: Int, base: Template? = null,
+        ctx: JobContext,
+        context: LayoutContext,
+        writer: LayoutWriter,
+        locator: SubjectLocator?,
+        looker: DesignLooker?,
+        direction: String?,
+        round: Int,
+        base: Template? = null,
     ): DesignAsk {
         val started = TimeSource.Monotonic.markNow()
         val plan = DesignPlan(
@@ -593,7 +633,13 @@ class LayoutDesign(private val app: StudioApp) {
      * ([RepairBrief]); for one that is not, the answer as it was and the reasons. A refusal at the picture stage repeats the smallest window of each shape it names: what the model
      * changes is the window, the studio fits the photograph.
      */
-    private fun repairRequest(plan: DesignPlan, first: String, reply: LayoutReply, result: Judged, look: DesignLook): String {
+    private fun repairRequest(
+        plan: DesignPlan,
+        first: String,
+        reply: LayoutReply,
+        result: Judged,
+        look: DesignLook
+    ): String {
         val corrected = result.corrected ?: return answerRepairText(first, answerOf(reply), result.problems)
         val shown = shownFaults(result.faults).map { it.sentence }.toSet()
         val named = result.pictureProblems.filter { it in shown }
@@ -641,7 +687,14 @@ class LayoutDesign(private val app: StudioApp) {
      * and says so in a warning event for each design removed; when none may be removed it saves nothing and warns instead (an unsaved outcome). The event names
      * what the look came to when one was made.
      */
-    private suspend fun save(ctx: JobContext, plan: DesignPlan, index: Int, id: String, chosen: ToSave, concept: PlanConcept?): Outcome {
+    private suspend fun save(
+        ctx: JobContext,
+        plan: DesignPlan,
+        index: Int,
+        id: String,
+        chosen: ToSave,
+        concept: PlanConcept?
+    ): Outcome {
         val provenance = LayoutProvenance(
             provider = plan.writer.id, model = plan.writer.model, promptVersion = PROMPT_VERSION, jobId = ctx.jobId, campaignId = plan.context.campaign.id,
             brandId = plan.context.brandId, direction = plan.direction, fromLayoutId = plan.request.fromLayoutId,
@@ -711,8 +764,18 @@ class LayoutDesign(private val app: StudioApp) {
      * in "layout"; a 429 stops the job's further requests; nothing here sends a third call.
      */
     private suspend fun lookAndRepair(
-        ctx: JobContext, plan: DesignPlan, index: Int, id: String, passed: ToSave, first: String, reply: LayoutReply, fitted: List<String>, concept: PlanConcept?,
-        look: DesignLook, thinking: String?, sent: SentWords,
+        ctx: JobContext,
+        plan: DesignPlan,
+        index: Int,
+        id: String,
+        passed: ToSave,
+        first: String,
+        reply: LayoutReply,
+        fitted: List<String>,
+        concept: PlanConcept?,
+        look: DesignLook,
+        thinking: String?,
+        sent: SentWords,
     ): ToSave {
         val looker = plan.looker ?: return passed
         if (plan.lookMode == LookMode.OFF || concept == null || look.prompt.isEmpty()) return passed
@@ -812,7 +875,16 @@ class LayoutDesign(private val app: StudioApp) {
      * in layouts/answers/ as the studio read it. A 429 stops the job's requests, as the writer's does. The event has index 0: the call is the candidate's, made after its answer
      * was judged, so that the page, which counts a failed providerCall against the candidate it names, counts none.
      */
-    private fun lookCall(ctx: JobContext, plan: DesignPlan, looker: DesignLooker, index: Int, attempt: Int, ms: Long, renders: List<LookRender>, result: LookResult) {
+    private fun lookCall(
+        ctx: JobContext,
+        plan: DesignPlan,
+        looker: DesignLooker,
+        index: Int,
+        attempt: Int,
+        ms: Long,
+        renders: List<LookRender>,
+        result: LookResult
+    ) {
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
         val provider = looker.id.replaceFirstChar { it.uppercase() }
         val failure = when (result) {
@@ -853,7 +925,14 @@ class LayoutDesign(private val app: StudioApp) {
     }
 
     /** The layoutLooked event of layout [index]: what the look came to, in a sentence and in fields (the faults with their shape and the id of the format they were seen in). */
-    private fun looked(ctx: JobContext, index: Int, outcome: String, faults: List<LookSeen> = emptyList(), reason: String? = null, sentence: String? = null) {
+    private fun looked(
+        ctx: JobContext,
+        index: Int,
+        outcome: String,
+        faults: List<LookSeen> = emptyList(),
+        reason: String? = null,
+        sentence: String? = null
+    ) {
         val message = lookedMessage(index, outcome, faults.map { it.fault to it.render.format.name }, reason, sentence, lookFormats().size)
         ctx.emit(
             "layoutLooked", redactSecrets(message, app.secretValues()), "ask",
@@ -924,7 +1003,15 @@ class LayoutDesign(private val app: StudioApp) {
 
     /** One call, reported with a providerCall event that holds its measured time, whether it came back or not. */
     private suspend fun call(
-        ctx: JobContext, plan: DesignPlan, index: Int, attempt: Int, prompt: String, pictures: List<PromptPicture>, kind: String, thinking: String?, layout: Int? = null,
+        ctx: JobContext,
+        plan: DesignPlan,
+        index: Int,
+        attempt: Int,
+        prompt: String,
+        pictures: List<PromptPicture>,
+        kind: String,
+        thinking: String?,
+        layout: Int? = null,
     ): LayoutReply {
         val started = TimeSource.Monotonic.markNow()
         try {
@@ -941,8 +1028,18 @@ class LayoutDesign(private val app: StudioApp) {
     }
 
     private fun providerCall(
-        ctx: JobContext, plan: DesignPlan, index: Int, attempt: Int, ms: Long, schemaDropped: Boolean, failure: String?, facts: LayoutCallFacts, kind: String, pictures: Int,
-        thinking: String?, layout: Int? = null,
+        ctx: JobContext,
+        plan: DesignPlan,
+        index: Int,
+        attempt: Int,
+        ms: Long,
+        schemaDropped: Boolean,
+        failure: String?,
+        facts: LayoutCallFacts,
+        kind: String,
+        pictures: Int,
+        thinking: String?,
+        layout: Int? = null,
     ) {
         val seconds = "%.1f".format(Locale.ROOT, ms / 1000.0)
         val message = if (failure == null) "Gemini returned a layout in $seconds s." else "Gemini did not return a layout after $seconds s: $failure"
@@ -951,8 +1048,20 @@ class LayoutDesign(private val app: StudioApp) {
 
     /** The providerCall event of any call of the job, a layout's or a locating one: [more] adds the fields that only that kind of call has. */
     private fun emitProviderCall(
-        ctx: JobContext, message: String, provider: String, model: String, index: Int, attempt: Int, ms: Long, schemaDropped: Boolean, failure: String?, facts: LayoutCallFacts,
-        kind: String, pictures: Int, thinking: String?, more: JsonObjectBuilder.() -> Unit = {},
+        ctx: JobContext,
+        message: String,
+        provider: String,
+        model: String,
+        index: Int,
+        attempt: Int,
+        ms: Long,
+        schemaDropped: Boolean,
+        failure: String?,
+        facts: LayoutCallFacts,
+        kind: String,
+        pictures: Int,
+        thinking: String?,
+        more: JsonObjectBuilder.() -> Unit = {},
     ) {
         ctx.emit(
             "providerCall", message, null,
@@ -1008,7 +1117,14 @@ class LayoutDesign(private val app: StudioApp) {
      * them is ignored, as are its family, its type set and its headline accent, so that what passed is judged again unchanged.
      */
     private suspend fun judge(
-        ctx: JobContext, plan: DesignPlan, index: Int, id: String, reply: LayoutReply, concept: PlanConcept? = null, look: DesignLook? = null, previous: Kept? = null,
+        ctx: JobContext,
+        plan: DesignPlan,
+        index: Int,
+        id: String,
+        reply: LayoutReply,
+        concept: PlanConcept? = null,
+        look: DesignLook? = null,
+        previous: Kept? = null,
     ): Judged {
         val secrets = app.secretValues()
         val text = when (reply) {
@@ -1063,7 +1179,15 @@ class LayoutDesign(private val app: StudioApp) {
      * adds no fault the plan as written did not have, and the corrections are told.
      */
     private suspend fun judgePlan(
-        ctx: JobContext, plan: DesignPlan, index: Int, id: String, corrected: LayoutPlan, mends: List<Mend>, concept: PlanConcept?, look: DesignLook?, mendPicturesAllowed: Boolean,
+        ctx: JobContext,
+        plan: DesignPlan,
+        index: Int,
+        id: String,
+        corrected: LayoutPlan,
+        mends: List<Mend>,
+        concept: PlanConcept?,
+        look: DesignLook?,
+        mendPicturesAllowed: Boolean,
     ): Judged {
         if (answerRepeatsKey(encodePlan(corrected), app.secretValues())) {
             return Judged("rules", "refusedByRules", listOf(KEY_SENTENCE), canRepair = false, faults = listOf(Fault(null, KEY_SENTENCE)))
@@ -1134,7 +1258,13 @@ class LayoutDesign(private val app: StudioApp) {
      * or the system finds a fault in the filled plan that it did not find in [accepted], when the picture rules find a kind of fault in a shape that they did not find in [accepted], or when the
      * work stops. The plan then stays as the model wrote it.
      */
-    private fun filledJudgement(plan: DesignPlan, accepted: AcceptedPlan, look: DesignLook, concept: PlanConcept?, conceptFaults: List<Fault>): Pair<PictureJudgement, List<Mend>>? = try {
+    private fun filledJudgement(
+        plan: DesignPlan,
+        accepted: AcceptedPlan,
+        look: DesignLook,
+        concept: PlanConcept?,
+        conceptFaults: List<Fault>
+    ): Pair<PictureJudgement, List<Mend>>? = try {
         val proofOf0 = plan.context.proof
         val filled = corrections.fill(accepted, campaignMeter(formatsOf(plan), proofOf0.copy, proofOf0.tokens, proofOf0.fonts, look.labelled))
         val kept = conceptFaults.map { it.sentence }.toSet()
@@ -1223,8 +1353,19 @@ class LayoutDesign(private val app: StudioApp) {
     }
 
     private fun record(
-        plan: DesignPlan, ctx: JobContext, index: Int, attempt: Int, prompt: String, answer: String, outcome: String, problems: List<String>,
-        schemaDropped: Boolean = false, schemaRefusal: String? = null, kind: String = "compose", pictures: List<PromptPicture> = emptyList(), thinking: String? = null,
+        plan: DesignPlan,
+        ctx: JobContext,
+        index: Int,
+        attempt: Int,
+        prompt: String,
+        answer: String,
+        outcome: String,
+        problems: List<String>,
+        schemaDropped: Boolean = false,
+        schemaRefusal: String? = null,
+        kind: String = "compose",
+        pictures: List<PromptPicture> = emptyList(),
+        thinking: String? = null,
         fitted: List<String> = emptyList(),
     ) {
         val secrets = app.secretValues()

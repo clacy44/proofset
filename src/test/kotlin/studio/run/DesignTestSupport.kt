@@ -37,7 +37,12 @@ fun placeholderBody(extra: String = ""): String = "{$DESIGN_FORMATS,\"provider\"
  * must name the placeholder.
  */
 fun designApp(
-    dir: Path, gemini: ScriptedGemini, key: String? = FAKE_KEY, folder: String = "workspace", built: AtomicInteger = AtomicInteger(), extra: Map<String, String> = emptyMap(),
+    dir: Path,
+    gemini: ScriptedGemini,
+    key: String? = FAKE_KEY,
+    folder: String = "workspace",
+    built: AtomicInteger = AtomicInteger(),
+    extra: Map<String, String> = emptyMap(),
 ): StudioApp {
     val settings = (if (key == null) emptyMap() else mapOf("GEMINI_API_KEY" to key)) + extra
     val app = StudioApp(

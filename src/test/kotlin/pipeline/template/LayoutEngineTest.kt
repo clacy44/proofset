@@ -39,7 +39,10 @@ class LayoutEngineTest {
         assertTrue(problems.isEmpty(), problems.take(10).joinToString("\n"))
     }
 
-    private fun turned(b: io.github.clacy44.creative.pipeline.render.Box, layer: Layer): io.github.clacy44.creative.pipeline.render.Box {
+    private fun turned(
+        b: io.github.clacy44.creative.pipeline.render.Box,
+        layer: Layer
+    ): io.github.clacy44.creative.pipeline.render.Box {
         if (layer.rotation == 0.0) return b
         val cx = layer.x + layer.width / 2
         val cy = layer.y + layer.height / 2

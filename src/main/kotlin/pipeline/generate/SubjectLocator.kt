@@ -46,16 +46,25 @@ sealed interface SubjectLocation {
 }
 
 /** The product is in the photograph, in [box] (fractions of its width and height, [Frac.x] and [Frac.y] the top left corner); the box passed [subjectBoxOf]. */
-data class SubjectFound(val box: Frac, override val facts: LayoutCallFacts = LayoutCallFacts()) : SubjectLocation
+data class SubjectFound(
+    val box: Frac,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : SubjectLocation
 
 /** The model answered that the product is not clearly in the photograph. */
 data class SubjectNotFound(override val facts: LayoutCallFacts = LayoutCallFacts()) : SubjectLocation
 
 /** The answer was malformed, cut off, empty, or its box failed [subjectBoxOf]; [sentence] says which in one plain sentence. */
-data class SubjectUnusable(val sentence: String, override val facts: LayoutCallFacts = LayoutCallFacts()) : SubjectLocation
+data class SubjectUnusable(
+    val sentence: String,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : SubjectLocation
 
 /** The call failed (no reply, a status that is not 200 or 429, no answer in time, a name or description that holds a key); [sentence] says so in one plain sentence. */
-data class SubjectFailed(val sentence: String, override val facts: LayoutCallFacts = LayoutCallFacts()) : SubjectLocation
+data class SubjectFailed(
+    val sentence: String,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : SubjectLocation
 
 /** The provider answered HTTP 429 (after the tries of the transport), so the caller should send no more requests. */
 data class SubjectRateLimited(override val facts: LayoutCallFacts = LayoutCallFacts()) : SubjectLocation

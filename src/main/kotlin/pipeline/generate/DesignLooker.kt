@@ -12,7 +12,10 @@ enum class LookFault(val word: String) {
 fun lookFaultOf(word: String): LookFault? = LookFault.entries.firstOrNull { it.word == word }
 
 /** One fault seen in one picture; [picture] counts from 1, in the order the pictures were sent. */
-data class LookFinding(val picture: Int, val fault: LookFault)
+data class LookFinding(
+    val picture: Int,
+    val fault: LookFault
+)
 
 /**
  * What looking at the finished pictures of one design came to. Every case holds the call's own record, [facts], so that the caller can report the call. No case
@@ -27,13 +30,22 @@ sealed interface LookResult {
 class LookClean(override val facts: LayoutCallFacts = LayoutCallFacts()) : LookResult
 
 /** The model named [findings], at least one, in the order it gave them and with none twice. */
-class LookFound(val findings: List<LookFinding>, override val facts: LayoutCallFacts = LayoutCallFacts()) : LookResult
+class LookFound(
+    val findings: List<LookFinding>,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : LookResult
 
 /** The answer was malformed, cut off, empty, or named a fault or a picture that is not on the list; [sentence] says which in one plain sentence. */
-class LookUnusable(val sentence: String, override val facts: LayoutCallFacts = LayoutCallFacts()) : LookResult
+class LookUnusable(
+    val sentence: String,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : LookResult
 
 /** The call failed (nothing to look at, no reply, a status that is not 200 or 429, no answer in time); [sentence] says so in one plain sentence. */
-class LookFailed(val sentence: String, override val facts: LayoutCallFacts = LayoutCallFacts()) : LookResult
+class LookFailed(
+    val sentence: String,
+    override val facts: LayoutCallFacts = LayoutCallFacts()
+) : LookResult
 
 /** The provider answered HTTP 429, so the caller should send no more requests. */
 class LookRateLimited(override val facts: LayoutCallFacts = LayoutCallFacts()) : LookResult

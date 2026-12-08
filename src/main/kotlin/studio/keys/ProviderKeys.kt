@@ -10,7 +10,11 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /** The providers whose keys the settings can hold: [id] names one in the routes, [label] in sentences, [setting] in the settings file and the environment. */
-enum class ProviderKey(val id: String, val label: String, val setting: String) {
+enum class ProviderKey(
+    val id: String,
+    val label: String,
+    val setting: String
+) {
     GEMINI("gemini", "Gemini", GEMINI_KEY_SETTING),
     OPENAI("openai", "OpenAI", OPENAI_KEY_SETTING),
 }
@@ -75,7 +79,10 @@ internal fun StudioApp.keyIn(settings: Map<String, String>, key: ProviderKey): S
 fun StudioApp.keyNow(key: ProviderKey): String = keyIn(settingsNow(), key)
 
 /** Why the studio cannot change keys: a [code] for the client and the [sentence] of it. */
-class KeyLock(val code: String, val sentence: String)
+class KeyLock(
+    val code: String,
+    val sentence: String
+)
 
 /** The reason the settings file cannot be changed by this studio, or null when it can: no store, or a file inside a folder the studio stores, serves, levels, exports or starts from. */
 fun keyLockOf(app: StudioApp): KeyLock? {

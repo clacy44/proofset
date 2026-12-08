@@ -78,7 +78,12 @@ fun providerFailureMessage(generator: ImageGenerator, e: Throwable, secrets: Col
     providerFailureMessage(generator.id, e, secrets)
 
 /** [providerFailureMessage] for any provider, a writer of layouts included: [providerId] names it, and [what] says what it was asked to make. */
-fun providerFailureMessage(providerId: String, e: Throwable, secrets: Collection<String> = emptyList(), what: String = "the picture"): String {
+fun providerFailureMessage(
+    providerId: String,
+    e: Throwable,
+    secrets: Collection<String> = emptyList(),
+    what: String = "the picture"
+): String {
     val message = when (e) {
         is ImageGenerationException -> {
             val failure = e.providerFailure

@@ -20,13 +20,22 @@ const val AIRY_CELLS = 43
 enum class FillStep { LEGAL, WORDS, PICTURE, MEET, TRIM }
 
 /** A growth the rules refused: the [shape] and [step] it was tried in, and the [reason] (the sentence of the written rules, or that the plan did not compile). */
-data class FillRefusal(val shape: AspectClass, val step: FillStep, val reason: String)
+data class FillRefusal(
+    val shape: AspectClass,
+    val step: FillStep,
+    val reason: String
+)
 
 /**
  * The plan [accepted] after the fill: [shapes] are the shapes that changed, [mends] say what was done in each (one sentence per shape), and [refusals] are the growths the written rules refused.
  * A plan the fill changes nothing in comes back as it was.
  */
-class FilledPlan(val accepted: AcceptedPlan, val shapes: List<AspectClass>, val mends: List<Mend>, val refusals: List<FillRefusal>)
+class FilledPlan(
+    val accepted: AcceptedPlan,
+    val shapes: List<AspectClass>,
+    val mends: List<Mend>,
+    val refusals: List<FillRefusal>
+)
 
 /**
  * [accepted] with every shape except the two banners filled. In the skyscraper, tall and portrait shapes the order is the legal line, the picture, the words, the picture again;
@@ -105,7 +114,11 @@ private fun longestRun(values: List<Int>): IntRange? {
 private fun runWords(what: String, run: IntRange): String = if (run.first == run.last) "${what.removeSuffix("s")} ${run.first} is" else "$what ${run.first} to ${run.last} are"
 
 /** One shape being filled: the plan as it stands, and the steps, each kept only when the rules still accept the plan. */
-private class ShapeFiller(private val start: AcceptedPlan, val shape: AspectClass, private val meter: WordsMeter? = null) {
+private class ShapeFiller(
+    private val start: AcceptedPlan,
+    val shape: AspectClass,
+    private val meter: WordsMeter? = null
+) {
     var accepted: AcceptedPlan = start
     private var reading: List<WordsReading> = emptyList()
     val refusals = mutableListOf<FillRefusal>()
@@ -201,7 +214,12 @@ private class ShapeFiller(private val start: AcceptedPlan, val shape: AspectClas
      * The first of [options] that [take] accepts. When none is, only the first refusal is kept, since the others say the same of the same step. With [ranked] the options are in the
      * order of what is wanted (the legal line's rows, the edge first), so the first refusal is kept when a later one is taken: it says why the best was not.
      */
-    private fun takeFirst(options: List<ShapeLayout>, step: FillStep, ranked: Boolean = false, check: Check = Check.RULES): Boolean {
+    private fun takeFirst(
+        options: List<ShapeLayout>,
+        step: FillStep,
+        ranked: Boolean = false,
+        check: Check = Check.RULES
+    ): Boolean {
         val mark = refusals.size
         for ((i, option) in options.withIndex()) {
             if (take(option, step, check)) {

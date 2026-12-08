@@ -112,7 +112,13 @@ internal fun galleryDocument(): CreativeDocument {
     val accent = solid("brand:accent")
     val primary = solid("brand:primary")
     val ghost = solid("#49271A1A")
-    class Preset(val name: String, val fill: Fill?, val text: String, val radius: Double, val stroke: Stroke?)
+    class Preset(
+        val name: String,
+        val fill: Fill?,
+        val text: String,
+        val radius: Double,
+        val stroke: Stroke?
+    )
     val presets = listOf(
         Preset("pill", accent, "brand:onAccent", 42.0, null),
         Preset("pill outline", null, "brand:primary", 42.0, Stroke("brand:primary", 3.0)),
@@ -170,7 +176,14 @@ internal fun galleryDocument(): CreativeDocument {
     val vertical = LinearFill(90.0, listOf(GradientStop(0.0, "brand:surface"), GradientStop(0.5, "brand:accent"), GradientStop(1.0, "brand:primary")))
     val diagonal = listOf(Point(0.0, 0.0), Point(1.0, 0.0), Point(0.72, 1.0), Point(0.0, 1.0))
     val hexagon = listOf(Point(0.25, 0.0), Point(0.75, 0.0), Point(1.0, 0.5), Point(0.75, 1.0), Point(0.25, 1.0), Point(0.0, 0.5))
-    class ShapeCell(val name: String, val kind: ShapeKind, val fill: Fill?, val stroke: Stroke?, val radius: Double = 0.0, val points: List<Point> = emptyList())
+    class ShapeCell(
+        val name: String,
+        val kind: ShapeKind,
+        val fill: Fill?,
+        val stroke: Stroke?,
+        val radius: Double = 0.0,
+        val points: List<Point> = emptyList()
+    )
     val shapeCells = listOf(
         ShapeCell("rectangle, radius 36, solid", ShapeKind.RECT, primary, null, 36.0),
         ShapeCell("rectangle, gradient 135, stroke 8", ShapeKind.RECT, gradient, Stroke("brand:primary", 8.0), 12.0),
@@ -193,7 +206,14 @@ internal fun galleryDocument(): CreativeDocument {
     // ---- Images ----
     heading(y, "Images: masks and crop")
     y += 82.0
-    class ImageCell(val name: String, val asset: String, val mask: Mask?, val crop: Crop = Crop(), val fit: ImageFit = ImageFit.COVER, val stroke: Stroke? = null)
+    class ImageCell(
+        val name: String,
+        val asset: String,
+        val mask: Mask?,
+        val crop: Crop = Crop(),
+        val fit: ImageFit = ImageFit.COVER,
+        val stroke: Stroke? = null
+    )
     val imageCells = listOf(
         ImageCell("no mask (cover)", "scene", null),
         ImageCell("rounded rectangle, radius 48", "scene", Mask(ShapeKind.RECT, 48.0)),

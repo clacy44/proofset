@@ -83,7 +83,12 @@ class GeminiSubjectLocator(
 }
 
 /** Builds the locator for the real service ([url] is the service's, and another only in a test); the [apiKey] only ever travels in a request header. */
-fun geminiSubjectLocator(apiKey: String, model: String, holdsKey: (String) -> Boolean, url: String = GEMINI_URL): GeminiSubjectLocator =
+fun geminiSubjectLocator(
+    apiKey: String,
+    model: String,
+    holdsKey: (String) -> Boolean,
+    url: String = GEMINI_URL
+): GeminiSubjectLocator =
     GeminiSubjectLocator(model, holdsKey, send = geminiTextSend(apiKey, url))
 
 /**

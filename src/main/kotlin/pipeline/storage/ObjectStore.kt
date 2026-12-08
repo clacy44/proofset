@@ -4,7 +4,11 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /** One object a store holds: its [key], its [size] in bytes and its [etag] (the store's fingerprint of the bytes), or null when the store gives none. */
-data class StoredObject(val key: String, val size: Long, val etag: String? = null)
+data class StoredObject(
+    val key: String,
+    val size: Long,
+    val etag: String? = null
+)
 
 /**
  * A flat bucket of named objects, addressed by key: a path with forward slashes, such as "proofset/campaigns/summer/campaign.json".

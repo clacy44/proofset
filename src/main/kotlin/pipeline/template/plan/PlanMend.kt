@@ -14,10 +14,17 @@ import io.github.clacy44.creative.pipeline.template.CreativeContent
 enum class MendKind { NAME, BUTTON_COLOUR, DECOR_CROSSES_WORDS, DECOR_OVER_PICTURE, WINDOW_SIZE, WINDOW_CUT, WINDOW_MARGIN, FILL }
 
 /** One correction: the [shape] it was made in (null for the name), what [kind] of fault it mended and a [sentence] that says what was changed. */
-data class Mend(val shape: AspectClass?, val kind: MendKind, val sentence: String)
+data class Mend(
+    val shape: AspectClass?,
+    val kind: MendKind,
+    val sentence: String
+)
 
 /** A plan the studio corrected: [accepted] is the corrected plan, which passed the written rules and compiled, and [mends] says what was changed. */
-class MendedPlan(val accepted: AcceptedPlan, val mends: List<Mend>)
+class MendedPlan(
+    val accepted: AcceptedPlan,
+    val mends: List<Mend>
+)
 
 /** The most cells a decoration is trimmed or moved by to keep off the words; a crossing deeper than this is left to the model. */
 internal const val MAX_MEND_CELLS = 2
@@ -47,7 +54,12 @@ fun mendPlan(plan: LayoutPlan): Pair<LayoutPlan, List<Mend>> {
  * The caller runs every check again on the plan returned.
  */
 fun mendPictures(
-    accepted: AcceptedPlan, formats: List<Format>, content: CreativeContent, tokens: BrandTokens, fonts: FontRegistry, pictures: List<LabelledFacts>,
+    accepted: AcceptedPlan,
+    formats: List<Format>,
+    content: CreativeContent,
+    tokens: BrandTokens,
+    fonts: FontRegistry,
+    pictures: List<LabelledFacts>,
 ): MendedPlan? {
     val job = PictureJob(formats, content, tokens, fonts, pictures)
     val findings = job.findings(accepted.template)
@@ -88,7 +100,10 @@ internal fun cutAtWord(text: String, max: Int): String {
 
 // The shapes.
 
-private class ShapeMend(val layout: ShapeLayout, val mends: List<Mend>)
+private class ShapeMend(
+    val layout: ShapeLayout,
+    val mends: List<Mend>
+)
 
 /** One shape of [plan] with its crossings, its cover of the picture and its button colour mended, in that order, so that each is judged on what the one before left. */
 private fun mendShape(plan: LayoutPlan, shape: AspectClass): ShapeMend {
@@ -113,7 +128,10 @@ internal fun PlanLayouts.with(shape: AspectClass, layout: ShapeLayout): PlanLayo
 private fun LayoutPlan.with(shape: AspectClass, layout: ShapeLayout): LayoutPlan = copy(layouts = layouts.with(shape, layout))
 
 /** A place the words sit in: [what] names it as the sentences of the rules do. */
-private class WordArea(val what: String, val area: Area)
+private class WordArea(
+    val what: String,
+    val area: Area
+)
 
 /** The text area, the legal area and a button's own area of [layout], in the order the rules judge them. */
 private fun wordAreas(layout: ShapeLayout): List<WordArea> =
@@ -166,7 +184,11 @@ private fun mendCrossings(shape: AspectClass, start: ShapeLayout, mends: Mutable
 }
 
 /** A corrected layout, the sentence that says what was done and the [panel] that was changed in it. */
-private class Made(val layout: ShapeLayout, val sentence: String, val panel: Panel)
+private class Made(
+    val layout: ShapeLayout,
+    val sentence: String,
+    val panel: Panel
+)
 
 /**
  * The correction of panel [number] of [layout], which crosses [word]: behind the plain panel that already holds the area, or trimmed or moved. Null for a panel that holds words
@@ -202,7 +224,10 @@ private fun behindHolder(shape: AspectClass, layout: ShapeLayout, number: Int, w
 private enum class Edge { LEFT, RIGHT, TOP, BOTTOM }
 
 /** A cut of [cells] cells at [edge] of a panel. */
-private class Cut(val edge: Edge, val cells: Int) {
+private class Cut(
+    val edge: Edge,
+    val cells: Int
+) {
     /** The area with [edge] moved in by [cells]; it may have no width or height left. */
     fun trim(area: Area): Area = when (edge) {
         Edge.LEFT -> Area(area.x + cells, area.y, area.w - cells, area.h)
@@ -279,7 +304,12 @@ private fun shapeProblems(plan: LayoutPlan, shape: AspectClass, layout: ShapeLay
  * [layout] with panels over the picture put behind it, when the ones over it cover more than half of it: those that share no cell with a word area and cover the picture, the one
  * that covers most of it first, one at a time until the fault is gone. When all of them together do not clear it, the layout is left as it was.
  */
-private fun mendCover(plan: LayoutPlan, shape: AspectClass, layout: ShapeLayout, mends: MutableList<Mend>): ShapeLayout {
+private fun mendCover(
+    plan: LayoutPlan,
+    shape: AspectClass,
+    layout: ShapeLayout,
+    mends: MutableList<Mend>
+): ShapeLayout {
     val picture = layout.picture ?: return layout
     if (!coversTooMuch(plan, shape, layout)) return layout
     val words = wordAreas(layout)
@@ -318,7 +348,10 @@ private fun mendButton(shape: AspectClass, layout: ShapeLayout, mends: MutableLi
 // The pictures.
 
 /** What one shape's picture mend made: the plan [accepted] and the [mends]. */
-private class PictureMend(val accepted: AcceptedPlan, val mends: List<Mend>)
+private class PictureMend(
+    val accepted: AcceptedPlan,
+    val mends: List<Mend>
+)
 
 /** The kinds of fault a window that grows can mend. */
 private val windowKinds = setOf(Kind.SIZE, Kind.CUT, Kind.MARGIN)
@@ -330,7 +363,12 @@ private val panelOfFinding = Regex("^\\w+ panel (\\d+) \\(")
  * the faults of the shape). A panel is moved only when it shares no cell with a word area; the panels the faults name come first. The change is kept only when the shape then has
  * no such fault and no kind of fault it did not have before. Null when there is no such fault, no panel to move or no set of panels that clears it.
  */
-private fun mendLayering(job: PictureJob, current: AcceptedPlan, shape: AspectClass, findings: List<Finding>): PictureMend? {
+private fun mendLayering(
+    job: PictureJob,
+    current: AcceptedPlan,
+    shape: AspectClass,
+    findings: List<Finding>
+): PictureMend? {
     val faults = findings.filter { it.kind == Kind.COVER || it.kind == Kind.LINE }
     val layout = current.plan.layouts[shape]
     if (faults.isEmpty() || layout == null) return null
@@ -361,7 +399,12 @@ private fun mendLayering(job: PictureJob, current: AcceptedPlan, shape: AspectCl
  * [current] with the button of [shape] drawn in the other colour, when the picture rules find it the colour of what lies under it (its contrast with that is too low, which can be
  * so for a brand whose two button colours are near to its ground). Kept only when the shape then has no such fault and no kind of fault it did not have before; null otherwise.
  */
-private fun mendPictureButton(job: PictureJob, current: AcceptedPlan, shape: AspectClass, findings: List<Finding>): PictureMend? {
+private fun mendPictureButton(
+    job: PictureJob,
+    current: AcceptedPlan,
+    shape: AspectClass,
+    findings: List<Finding>
+): PictureMend? {
     val layout = current.plan.layouts[shape]
     if (findings.none { it.kind == Kind.BUTTON } || layout == null) return null
     val colour = layout.button.color

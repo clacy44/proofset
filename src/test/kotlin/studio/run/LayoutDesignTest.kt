@@ -1258,7 +1258,10 @@ class LayoutDesignTest {
 
     @Test
     fun `the studio's digest of a plan says what is the same layout, a new name or idea is and another composition is not`() {
-        assertEquals(planDigest(examplePlan), planDigest(examplePlan.copy(name = "Another Name", idea = "Said another way")))
+        assertEquals(
+        planDigest(examplePlan),
+        planDigest(examplePlan.copy(name = "Another Name", idea = "Said another way"))
+    )
         assertTrue(planDigest(examplePlan) != planDigest(examplePlan.copy(type = PlanType.entries.first { it != examplePlan.type })))
         assertTrue(planDigest(examplePlan) != planDigest(examplePlan.copy(layouts = examplePlan.layouts.copy(square = examplePlan.layouts.tall))))
         assertTrue(Regex("[0-9a-f]{64}").matches(planDigest(examplePlan)))

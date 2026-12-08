@@ -11,7 +11,11 @@ import kotlin.test.assertTrue
 
 /** The strict reading of a model's answer, field by field: no network is touched. */
 class TranslationAnswerTest {
-    private fun request(vararg source: Pair<CopyField, List<String>>, names: List<String> = listOf("MigaSol"), avoid: List<String> = emptyList()) = TranslationRequest(
+    private fun request(
+        vararg source: Pair<CopyField, List<String>>,
+        names: List<String> = listOf("MigaSol"),
+        avoid: List<String> = emptyList()
+    ) = TranslationRequest(
         source = linkedMapOf(*source), sourceLocale = "en", targetLocale = "es-MX", region = "Mexico", audience = "Adults", tone = "", namesToKeep = names, wordsToAvoid = avoid,
     )
 

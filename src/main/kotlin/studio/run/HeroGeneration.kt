@@ -93,14 +93,22 @@ private fun standardFrame(shape: AspectRatio, width: Int, height: Int, ground: S
  * (which the studio removes, so the picture saved is a cut-out). [noun] is what a picture is called in the job's sentences; [kind] and [label] give the
  * candidate's asset kind and the word in its name.
  */
-private enum class Purpose(val word: String, val noun: String, val kind: AssetKind, val label: String) {
+private enum class Purpose(
+    val word: String,
+    val noun: String,
+    val kind: AssetKind,
+    val label: String
+) {
     HERO("hero", "picture", AssetKind.HERO, "hero"),
     BACKGROUND("background", "backdrop", AssetKind.BACKGROUND, "backdrop"),
     PRODUCT("product", "product picture", AssetKind.CUTOUT, "alone"),
 }
 
 /** A flat colour the product alone may be drawn on: the studio removes it afterwards, so it must be one the product does not use. */
-private class KeyColour(val word: String, val hex: String) {
+private class KeyColour(
+    val word: String,
+    val hex: String
+) {
     val rgb = Color.decode(hex)
 
     /** The distance in RGB to the colour [hexOther]. */
@@ -124,8 +132,16 @@ class GenerationFailed(message: String) : JobFailure(message)
 
 /** What a generation will do, checked before the job is queued. */
 private class GenerationPlan(
-    val campaign: Campaign, val product: Product, val shape: AspectRatio, val count: Int, val generator: ImageGenerator,
-    val creativePrompt: String, val prompt: String, val reference: Pair<String, ReferenceImage>?, val logo: ReferenceImage?, val request: GenerateHeroRequest,
+    val campaign: Campaign,
+    val product: Product,
+    val shape: AspectRatio,
+    val count: Int,
+    val generator: ImageGenerator,
+    val creativePrompt: String,
+    val prompt: String,
+    val reference: Pair<String, ReferenceImage>?,
+    val logo: ReferenceImage?,
+    val request: GenerateHeroRequest,
     val purpose: Purpose,
 ) {
     /** The image sent with each call: the chosen photograph, else the brand's logo, else none. */
@@ -145,7 +161,14 @@ private class GenerationPlan(
  */
 class HeroGeneration(private val app: StudioApp) {
     /** GET .../prompt: the creative part (the brand's prompt template filled in for the product) and the full prompt a provider would be sent. */
-    suspend fun prompt(campaignId: String, productId: String, shape: String, withReference: Boolean, purpose: String? = null, provider: String? = null): PromptSuggestion {
+    suspend fun prompt(
+        campaignId: String,
+        productId: String,
+        shape: String,
+        withReference: Boolean,
+        purpose: String? = null,
+        provider: String? = null
+    ): PromptSuggestion {
         val kind = purposeOf(purpose)
         val c = app.campaigns.require(campaignId)
         val product = productOf(c, productId)
@@ -205,7 +228,13 @@ class HeroGeneration(private val app: StudioApp) {
         else -> PromptReference.NONE
     }
 
-    private fun promptFor(purpose: Purpose, creative: String, shape: AspectRatio, reference: PromptReference, key: KeyColour): String = when (purpose) {
+    private fun promptFor(
+        purpose: Purpose,
+        creative: String,
+        shape: AspectRatio,
+        reference: PromptReference,
+        key: KeyColour
+    ): String = when (purpose) {
         Purpose.HERO -> heroPromptFrom(creative, shape, reference)
         // A backdrop has no product to print the logo on, so only a photograph changes its prompt.
         Purpose.BACKGROUND -> backdropPromptFrom(creative, shape, reference == PromptReference.PHOTO)
@@ -307,7 +336,14 @@ class HeroGeneration(private val app: StudioApp) {
      * product alone is saved as the cut-out of what the provider drew, with the facts of a standard frame ([standardFrame]), not of where the model drew it; a picture that cannot be cut out is not saved
      * and the call fails with the sentence that says why. Returns the asset id.
      */
-    private suspend fun save(ctx: JobContext, plan: GenerationPlan, bytes: ByteArray, index: Int, calls: Int, callMs: Long): String {
+    private suspend fun save(
+        ctx: JobContext,
+        plan: GenerationPlan,
+        bytes: ByteArray,
+        index: Int,
+        calls: Int,
+        callMs: Long
+    ): String {
         val keyed = if (plan.purpose == Purpose.PRODUCT) {
             when (val outcome = withContext(Dispatchers.IO) { cutOutOriginal(bytes) }) {
                 is CutOut -> outcome

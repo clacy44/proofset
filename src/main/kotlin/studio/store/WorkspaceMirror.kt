@@ -45,7 +45,11 @@ inline fun <T> Workspace.duringStart(block: () -> T): T =
  * inside the workspace folder ("campaigns/summer/campaign.json" is "proofset/campaigns/summer/campaign.json"). The folder is a working copy of
  * this. All keys given to and returned by a mirror are relative to the prefix, with forward slashes. A failure is an [ObjectStoreException].
  */
-class WorkspaceMirror(private val store: ObjectStore, prefix: String, private val parallelism: Int = UPLOAD_PARALLELISM) {
+class WorkspaceMirror(
+    private val store: ObjectStore,
+    prefix: String,
+    private val parallelism: Int = UPLOAD_PARALLELISM
+) {
     /** The prefix, with no slash at either end. */
     val prefix: String = prefix.trim('/')
 
@@ -127,7 +131,11 @@ fun workingCopyOf(root: Path, bucket: String, prefix: String): Path {
  * [DEFAULT_S3_PREFIX]); its folder on this computer is then a working copy in [workingCopyOf], never [root]. A bucket that cannot be used stops the
  * start with a [StorageStartException] that says why: there is no fallback to the folder. [openStore] makes the store for a bucket name; tests replace it.
  */
-fun openWorkspace(root: Path, settings: Map<String, String>, openStore: (bucket: String) -> ObjectStore = ::openS3ObjectStore): Workspace {
+fun openWorkspace(
+    root: Path,
+    settings: Map<String, String>,
+    openStore: (bucket: String) -> ObjectStore = ::openS3ObjectStore
+): Workspace {
     val bucket = settings[S3_BUCKET_SETTING]?.trim().orEmpty()
     if (bucket.isEmpty()) return Workspace(root)
     if (!bucketNamePattern.matches(bucket)) {

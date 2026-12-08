@@ -27,39 +27,61 @@ data class StageStarted(val stage: Stage) : PipelineEvent
 
 @Serializable
 @SerialName("stageFinished")
-data class StageFinished(val stage: Stage, val ms: Long) : PipelineEvent
+data class StageFinished(
+    val stage: Stage,
+    val ms: Long
+) : PipelineEvent
 
 /** Fires before the asset-library lookup, so the prompt is known whatever the source turns out to be. */
 @Serializable
 @SerialName("heroStarted")
 data class HeroStarted(
-    val productId: String, val shape: String, val generator: String,
-    val prompt: String, val withReference: Boolean,
+    val productId: String,
+    val shape: String,
+    val generator: String,
+    val prompt: String,
+    val withReference: Boolean,
 ) : PipelineEvent
 
 @Serializable
 @SerialName("heroResolved")
 data class HeroResolved(
-    val productId: String, val shape: String, val source: HeroSource,
-    val fromReference: Boolean, val key: String?, val ms: Long,
+    val productId: String,
+    val shape: String,
+    val source: HeroSource,
+    val fromReference: Boolean,
+    val key: String?,
+    val ms: Long,
 ) : PipelineEvent
 
 @Serializable
 @SerialName("heroFailed")
-data class HeroFailed(val productId: String, val shape: String, val message: String) : PipelineEvent
+data class HeroFailed(
+    val productId: String,
+    val shape: String,
+    val message: String
+) : PipelineEvent
 
 /** [document] is handed over in memory and never serialised. */
 @Serializable
 @SerialName("creativeDone")
 data class CreativeDone(
-    val productId: String, val formatId: String, val locale: String,
-    val file: String, val worst: Status,
+    val productId: String,
+    val formatId: String,
+    val locale: String,
+    val file: String,
+    val worst: Status,
     @Transient val document: CreativeDocument? = null,
 ) : PipelineEvent
 
 @Serializable
 @SerialName("creativeFailed")
-data class CreativeFailed(val productId: String, val formatId: String, val locale: String, val reason: String) : PipelineEvent
+data class CreativeFailed(
+    val productId: String,
+    val formatId: String,
+    val locale: String,
+    val reason: String
+) : PipelineEvent
 
 @Serializable
 @SerialName("warning")

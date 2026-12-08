@@ -139,11 +139,17 @@ internal fun unreadable(found: LayoutLookup.Unreadable) = invalid(
 )
 
 /** A design saved by [LayoutLibrary.saveCandidate], and the designs that were removed to make room for it, in the order they were removed. */
-class SavedCandidate(val layout: MadeLayout, val removed: List<RemovedDesign>)
+class SavedCandidate(
+    val layout: MadeLayout,
+    val removed: List<RemovedDesign>
+)
 
 /** What came of adopting a design for a campaign: it was, the campaign was not as the production left it, or the design is no longer one that can be adopted. */
 internal sealed interface AdoptResult {
-    class Adopted(val before: Campaign, val after: Campaign) : AdoptResult
+    class Adopted(
+        val before: Campaign,
+        val after: Campaign
+    ) : AdoptResult
     class CampaignChanged(val current: Campaign) : AdoptResult
     data object LayoutGone : AdoptResult
 }
@@ -257,8 +263,13 @@ class LayoutLibrary(private val app: StudioApp) {
      * may be removed, and nothing is written then. The count, the removal and the write are one step under [LAYOUTS_LOCK].
      */
     suspend fun saveCandidate(
-        id: String, accepted: AcceptedPlan, proof: PlanProof, source: LayoutSource, provenance: LayoutProvenance,
-        status: LayoutStatus = LayoutStatus.CANDIDATE, keep: Set<String> = emptySet(),
+        id: String,
+        accepted: AcceptedPlan,
+        proof: PlanProof,
+        source: LayoutSource,
+        provenance: LayoutProvenance,
+        status: LayoutStatus = LayoutStatus.CANDIDATE,
+        keep: Set<String> = emptySet(),
     ): SavedCandidate? = app.workspace.withCampaignLock(LAYOUTS_LOCK) {
         val removed = room.makeRoom(keep) ?: return@withCampaignLock null
         val layout = MadeLayout(
@@ -315,7 +326,11 @@ class LayoutLibrary(private val app: StudioApp) {
      * no longer [expectedTemplateId], that the model no longer designs, or that now marks the legal line required is [AdoptResult.CampaignChanged]
      * and nothing is written. A design that is gone, unreadable, of another brand or rejected is [AdoptResult.LayoutGone]. The other candidates stay as they are.
      */
-    internal suspend fun adoptForCampaign(campaignId: String, layoutId: String, expectedTemplateId: String): AdoptResult =
+    internal suspend fun adoptForCampaign(
+        campaignId: String,
+        layoutId: String,
+        expectedTemplateId: String
+    ): AdoptResult =
         app.workspace.withCampaignLock(campaignId) {
             app.workspace.withCampaignLock(LAYOUTS_LOCK) {
                 val current = app.campaigns.require(campaignId)

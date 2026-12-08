@@ -42,7 +42,13 @@ class PipelineSplitTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun config(folder: String, generator: ImageGenerator, mode: HeroMode = HeroMode.SINGLE, template: String = "arch", events: (PipelineEvent) -> Unit = {}) =
+    private fun config(
+        folder: String,
+        generator: ImageGenerator,
+        mode: HeroMode = HeroMode.SINGLE,
+        template: String = "arch",
+        events: (PipelineEvent) -> Unit = {}
+    ) =
         PipelineConfig(
             exampleBrandKit, LocalStorage(dir.resolve("$folder-assets")), LocalStorage(dir.resolve(folder)), generator, mode, template = builtInTemplate(template)!!,
             formats = twoFormats, events = events,

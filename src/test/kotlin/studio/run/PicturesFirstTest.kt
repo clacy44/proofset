@@ -22,8 +22,12 @@ import org.junit.jupiter.api.io.TempDir
 
 /** The refusals, the calls, the adopted design and the creatives of a production whose model designs, as the tests below compare them. */
 private class Look(
-    val refusals: List<Triple<Int, String, List<String>>>, val callsOfCandidate: Map<Int, Int>, val outcome: String, val index: Int?,
-    val portrait: Pair<PictureFocus, Int>, val crops: Map<String, Crop>,
+    val refusals: List<Triple<Int, String, List<String>>>,
+    val callsOfCandidate: Map<Int, Int>,
+    val outcome: String,
+    val index: Int?,
+    val portrait: Pair<PictureFocus, Int>,
+    val crops: Map<String, Crop>,
 )
 
 private fun Produced.look(): Look {

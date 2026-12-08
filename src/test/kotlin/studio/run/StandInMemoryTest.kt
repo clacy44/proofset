@@ -78,7 +78,11 @@ class StandInMemoryTest {
 
     private fun draft(name: String, kind: AssetKind = AssetKind.HERO) = AssetDraft(name, kind, "larkwell", fileName = "$name.png")
 
-    private fun made(origin: AssetOrigin = AssetOrigin.UPLOADED, derivedFrom: List<String> = emptyList(), placeholder: Boolean = false) =
+    private fun made(
+        origin: AssetOrigin = AssetOrigin.UPLOADED,
+        derivedFrom: List<String> = emptyList(),
+        placeholder: Boolean = false
+    ) =
         Provenance(origin = origin, derivedFrom = derivedFrom, placeholder = placeholder, createdAt = nowIso())
 
     @Test

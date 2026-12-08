@@ -58,12 +58,21 @@ class PlanPictureTest {
 
     private fun packPictures() = listOf(LabelledFacts("product 1", "hero/hot-cake-mix", packShot))
 
-    private fun problems(template: Template, pictures: List<LabelledFacts> = packPictures(), formats: List<io.github.clacy44.creative.pipeline.format.Format> = builtInFormats()) =
+    private fun problems(
+        template: Template,
+        pictures: List<LabelledFacts> = packPictures(),
+        formats: List<io.github.clacy44.creative.pipeline.format.Format> = builtInFormats()
+    ) =
         pictureProblems(template, formats, migasolCopy, migasol.tokens, exampleFonts, pictures)
 
     private fun planProblems(file: String, pictures: List<LabelledFacts> = packPictures()) = problems(compiled(readPlan(file)), pictures)
 
-    private fun synthetic(width: Int, height: Int, ground: Color = Color.WHITE, draw: (Graphics2D) -> Unit): BufferedImage {
+    private fun synthetic(
+        width: Int,
+        height: Int,
+        ground: Color = Color.WHITE,
+        draw: (Graphics2D) -> Unit
+    ): BufferedImage {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
         val g = image.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
@@ -326,7 +335,11 @@ class PlanPictureTest {
     // ---- the rules ----
 
     /** The example plan with its square shape changed; its second panel, an accent stripe over the left column of the picture, is dropped unless [panels] says otherwise. */
-    private fun squarePlan(panels: List<Panel>? = null, picture: Picture? = null, change: (ShapeLayout) -> ShapeLayout = { it }): Template =
+    private fun squarePlan(
+        panels: List<Panel>? = null,
+        picture: Picture? = null,
+        change: (ShapeLayout) -> ShapeLayout = { it }
+    ): Template =
         compiled(basePlan.withShape(AspectClass.SQUARE) { shape ->
             change(shape.copy(panels = panels ?: shape.panels.take(1), picture = picture ?: shape.picture))
         })
@@ -335,7 +348,10 @@ class PlanPictureTest {
 
     @Test
     fun `the example plan's square, a half-width window with the product whole in it, has no problem`() {
-        assertEquals(emptyList(), squareSentences(compiled(basePlan)))
+        assertEquals(
+        emptyList(),
+        squareSentences(compiled(basePlan))
+    )
     }
 
     @Test

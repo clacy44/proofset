@@ -94,19 +94,34 @@ internal fun markSlot(number: Int, k: Int): String = "panel-$number-m$k"
 internal fun isMarkSlot(slot: String?): Boolean = slot != null && markSlotPattern.matches(slot)
 
 /** A box in cells of the grid, as fractions of a cell. */
-private data class MarkReach(val x: Double, val y: Double, val w: Double, val h: Double)
+private data class MarkReach(
+    val x: Double,
+    val y: Double,
+    val w: Double,
+    val h: Double
+)
 
 /**
  * One small shape of a mark before the studio decides to keep it: how it is drawn ([kind], [box], [points], [opacity] as a share of the panel's) and the [reach], the box in
  * cells that it lies in at every size of the shape. A hairline's reach counts the widest it can be drawn.
  */
-private class MarkPart(val kind: ShapeKind, val box: BoxSpec, val reach: MarkReach, val points: List<Point> = emptyList(), val opacity: Double = 1.0)
+private class MarkPart(
+    val kind: ShapeKind,
+    val box: BoxSpec,
+    val reach: MarkReach,
+    val points: List<Point> = emptyList(),
+    val opacity: Double = 1.0
+)
 
 /**
  * The area of a mark panel as the geometry sees it: sizes are in cell heights, so that a square is a square, in the nominal artboard of the shape. [aspect] is the width of a cell
  * over its height there. A part is placed in the frame by [place], so it lies in the panel's area in cells whatever the size of the artboard; [line] is a hairline's width.
  */
-private class MarkFrame(val area: Area, val aspect: Double, val line: String) {
+private class MarkFrame(
+    val area: Area,
+    val aspect: Double,
+    val line: String
+) {
     val width = area.w * aspect
     val height = area.h.toDouble()
     val long = max(width, height)
@@ -136,7 +151,15 @@ private fun lengthAt(cells: Double, unit: LengthUnit, line: String, times: Doubl
     return joinLength(listOf(LengthTerm(cells / GRID, unit)) + moved)
 }
 
-private fun polygon(frame: MarkFrame, x: Double, y: Double, w: Double, h: Double, points: List<Point>, opacity: Double = 1.0): MarkPart =
+private fun polygon(
+    frame: MarkFrame,
+    x: Double,
+    y: Double,
+    w: Double,
+    h: Double,
+    points: List<Point>,
+    opacity: Double = 1.0
+): MarkPart =
     frame.place(x, y, w, h).let { MarkPart(ShapeKind.POLYGON, cellBox(it), it, points, opacity) }
 
 private fun bar(frame: MarkFrame, x: Double, y: Double, w: Double, h: Double): MarkPart = frame.place(x, y, w, h).let { MarkPart(ShapeKind.RECT, cellBox(it), it) }
@@ -351,7 +374,13 @@ private fun bannerParts(panel: Panel, shape: AspectClass, line: String): List<Ma
  * product, because a banner is not a layout the plan wrote: the engine leaves out each shape that meets them when it builds the banner (LayoutEngine.kt). Slots are
  * "banner-[number]-m1" and on. At most [count] shapes are kept, thinned evenly, so that the banner stays within the layout's cap of shapes.
  */
-internal fun bannerMarkShapes(number: Int, panel: Panel, shape: AspectClass, line: String, count: Int = MAX_LAYOUT_SHAPES): List<ShapeSpec> =
+internal fun bannerMarkShapes(
+    number: Int,
+    panel: Panel,
+    shape: AspectClass,
+    line: String,
+    count: Int = MAX_LAYOUT_SHAPES
+): List<ShapeSpec> =
     thinned(bannerParts(panel, shape, line), count).mapIndexed { i, part ->
         ShapeSpec(
             slot = "banner-$number-m${i + 1}", name = "Banner panel $number mark ${i + 1}", shape = part.kind, box = part.box, points = part.points,
@@ -472,7 +501,14 @@ private fun <T> thinned(parts: List<T>, count: Int): List<T> = when {
  * of cornerMarks are that thick. Every mark of [layout] is worked out together, so that the layout stays at [MAX_LAYOUT_SHAPES] shapes: a mark that would take more than its
  * share is thinned evenly. A [panel] that is not at place [number] of [layout] is taken as the last of the panels before it. The same arguments give the same shapes.
  */
-internal fun markShapes(number: Int, panel: Panel, shape: AspectClass, layout: ShapeLayout, type: PlanType, line: String): List<ShapeSpec> {
+internal fun markShapes(
+    number: Int,
+    panel: Panel,
+    shape: AspectClass,
+    layout: ShapeLayout,
+    type: PlanType,
+    line: String
+): List<ShapeSpec> {
     val atPlace = layout.panels.getOrNull(number - 1) == panel
     val placed = if (atPlace) layout else layout.copy(panels = layout.panels.take(number - 1) + panel)
     val own = if (atPlace) number - 1 else placed.panels.lastIndex

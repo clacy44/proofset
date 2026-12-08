@@ -80,7 +80,12 @@ class LayoutRoomTest {
         proof = LayoutProofRecord(0, 0, 0, 0, 0),
     )
 
-    private fun choose(layouts: List<MadeLayout>, used: Set<String> = emptySet(), running: Set<String> = emptySet(), keep: Set<String> = emptySet()): String? =
+    private fun choose(
+        layouts: List<MadeLayout>,
+        used: Set<String> = emptySet(),
+        running: Set<String> = emptySet(),
+        keep: Set<String> = emptySet()
+    ): String? =
         chooseForRemoval(layouts, { it.id in used }, { it.id in running }, keep)?.id
 
     // The limit.

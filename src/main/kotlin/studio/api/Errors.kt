@@ -30,10 +30,19 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /** A failure with a status and a stable [code] for the client; thrown anywhere under a route and answered by [installErrorMapping]. */
-class ApiException(val status: HttpStatusCode, val code: String, message: String, val details: JsonObject? = null) : RuntimeException(message)
+class ApiException(
+    val status: HttpStatusCode,
+    val code: String,
+    message: String,
+    val details: JsonObject? = null
+) : RuntimeException(message)
 
 @Serializable
-data class ErrorBody(val code: String, val message: String, val details: JsonObject? = null)
+data class ErrorBody(
+    val code: String,
+    val message: String,
+    val details: JsonObject? = null
+)
 
 /** Every non-2xx answer: `{"error": {"code", "message", "details"?}}`. */
 @Serializable
@@ -87,7 +96,13 @@ fun layoutFailure(failure: LayoutFailure) =
 fun revisionConflict(currentRevision: Long) =
     conflict("revision_conflict", "This creative changed since you opened it; revision $currentRevision is current.", buildJsonObject { put("currentRevision", currentRevision) })
 
-private suspend fun ApplicationCall.fail(status: HttpStatusCode, code: String, message: String, details: JsonObject? = null, hide: (String) -> String = { it }) {
+private suspend fun ApplicationCall.fail(
+    status: HttpStatusCode,
+    code: String,
+    message: String,
+    details: JsonObject? = null,
+    hide: (String) -> String = { it }
+) {
     // A refusal for size is sent after the rest of the body has been taken in, so the client has finished sending when it reads it.
     if (status == HttpStatusCode.PayloadTooLarge) drainRequestBody()
     // Written as text, not through content negotiation: a request that asks for "Accept: image/png" must still get the JSON envelope.

@@ -20,8 +20,14 @@ data class CreateCampaignRequest(
 
 /** PUT /api/campaigns/{id}: the revision the editor started from, and the campaign it now holds. */
 @Serializable
-data class UpdateCampaignRequest(val baseRevision: Long, val campaign: Campaign)
+data class UpdateCampaignRequest(
+    val baseRevision: Long,
+    val campaign: Campaign
+)
 
 /** POST /api/campaigns/{id}/duplicate: the id and the name of the copy. */
 @Serializable
-data class DuplicateCampaignRequest(val id: String, val name: String)
+data class DuplicateCampaignRequest(
+    val id: String,
+    val name: String
+)

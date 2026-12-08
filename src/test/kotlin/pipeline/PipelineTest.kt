@@ -351,7 +351,10 @@ class PipelineTest {
 
     @Test
     fun `a product without a reference photo is handed the brand's logo and the logo prompt, not the photo prompt`() {
-        assets.write("$CITRUS/reference.png", png(8))
+        assets.write(
+        "$CITRUS/reference.png",
+        png(8)
+    )
         val generator = FakeGenerator(usesReference = true)
         run(generator = generator)
         val (chocolatePrompt, chocolateReference) = generator.requests.single { "Sea Salt Dark Chocolate" in it.first }
@@ -453,7 +456,10 @@ class PipelineTest {
 
     @Test
     fun `a real hero is not blocked, and the example brand's own checks pass on it`() {
-        listOf(CITRUS, CHOCOLATE).forEach { assets.write("$it/hero.png", png(2048)) }
+        listOf(
+        CITRUS,
+        CHOCOLATE
+    ).forEach { assets.write("$it/hero.png", png(2048)) }
         val report = run(generator = FakeGenerator())
         assertTrue(report.creatives.none { c -> c.outcomes.any { it.status == Status.BLOCKING } }, report.creatives.flatMap { it.outcomes }.filter { it.status == Status.BLOCKING }.toString())
         assertTrue(report.creatives.all { it.worst <= Status.INFO }, report.creatives.flatMap { it.outcomes }.filter { it.status > Status.INFO }.toString())

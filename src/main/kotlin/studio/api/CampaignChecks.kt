@@ -39,7 +39,14 @@ internal fun nameProblem(name: String): InputProblem? {
 }
 
 /** A refusal with one problem: the sentence is [message] and [kind] and [field] say what it is about. */
-private fun refuse(field: String, kind: ProblemKind, message: String, key: String? = null, limit: Int? = null, actual: Int? = null): Nothing =
+private fun refuse(
+    field: String,
+    kind: ProblemKind,
+    message: String,
+    key: String? = null,
+    limit: Int? = null,
+    actual: Int? = null
+): Nothing =
     throw badRequest(message, InputProblem(field, kind, message, key = key, limit = limit, actual = actual))
 
 /** The refusal of a made layout that is no choice of this campaign's brand (it does not exist, is not accepted, or is another brand's): an id that names nothing. */

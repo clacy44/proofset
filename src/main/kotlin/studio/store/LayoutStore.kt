@@ -68,24 +68,43 @@ sealed interface Reproof {
     class Passed(val proof: LayoutProofRecord) : Reproof
 
     /** The layout cannot be used: [problem] says why. A [transient] failure is not the layout's (the engine stopped, say), and nothing is kept of it. */
-    class Failed(val problem: String, val transient: Boolean = false) : Reproof
+    class Failed(
+        val problem: String,
+        val transient: Boolean = false
+    ) : Reproof
 }
 
 /** What looking a made layout up came to. */
 sealed interface LayoutLookup {
     /** The file was read, and its plan passed the checks and compiled. */
-    class Found(val layout: MadeLayout, val accepted: AcceptedPlan) : LayoutLookup
+    class Found(
+        val layout: MadeLayout,
+        val accepted: AcceptedPlan
+    ) : LayoutLookup
 
     /** There is a file that cannot be used: [problem] says why in a sentence, [name] is the layout's name when the file still tells it. */
-    class Unreadable(val id: String, val name: String?, val problem: String, val layout: MadeLayout?) : LayoutLookup
+    class Unreadable(
+        val id: String,
+        val name: String?,
+        val problem: String,
+        val layout: MadeLayout?
+    ) : LayoutLookup
 
     data object Missing : LayoutLookup
 }
 
-private class Cached(val modified: Long, val size: Long, val lookup: LayoutLookup)
+private class Cached(
+    val modified: Long,
+    val size: Long,
+    val lookup: LayoutLookup
+)
 
 /** What reading a file came to: the lookup, whether the file was written again on the way, and whether nothing of it is to be kept (a failure that is not the file's). */
-private class Read(val lookup: LayoutLookup, val rewritten: Boolean = false, val transient: Boolean = false)
+private class Read(
+    val lookup: LayoutLookup,
+    val rewritten: Boolean = false,
+    val transient: Boolean = false
+)
 
 /**
  * workspace/layouts/<id>.json, one file per made layout, and layouts/answers/<jobId>-<n>-<attempt>.json for every answer a provider gave. An

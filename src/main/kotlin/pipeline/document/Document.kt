@@ -25,10 +25,18 @@ data class Artboard(
 )
 
 @Serializable
-data class Insets(val top: Double, val right: Double, val bottom: Double, val left: Double)
+data class Insets(
+    val top: Double,
+    val right: Double,
+    val bottom: Double,
+    val left: Double
+)
 
 @Serializable
-data class Point(val x: Double, val y: Double)
+data class Point(
+    val x: Double,
+    val y: Double
+)
 
 @Serializable
 data class Origin(
@@ -62,7 +70,11 @@ enum class DropKind {
  * program. Every layout writes [kind]; it is absent only in a document saved before it existed (see [legacyDropKind]).
  */
 @Serializable
-data class DroppedSlot(val slot: String, val reason: String, val kind: DropKind? = null)
+data class DroppedSlot(
+    val slot: String,
+    val reason: String,
+    val kind: DropKind? = null
+)
 
 /**
  * The kind of a drop recorded without one, from the layout's own sentence. Only documents saved before [DroppedSlot.kind] existed need
@@ -105,4 +117,8 @@ fun CreativeDocument.withLegacyDropKinds(): CreativeDocument {
 
 /** A required slot (the headline, the call to action) that stays in the creative but at [size] px, where its layout asks for at least [minimum] px. */
 @Serializable
-data class SqueezedSlot(val slot: String, val size: Double, val minimum: Double)
+data class SqueezedSlot(
+    val slot: String,
+    val size: Double,
+    val minimum: Double
+)

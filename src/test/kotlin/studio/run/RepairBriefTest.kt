@@ -136,7 +136,10 @@ class RepairBriefTest {
 
     @Test
     fun `a sentence is filed under the shape it begins with, and a sentence that begins with none is the plan's`() {
-        assertEquals(AspectClass.TALL, shapeOfSentence("tall text area: panel 3 crosses it"))
+        assertEquals(
+        AspectClass.TALL,
+        shapeOfSentence("tall text area: panel 3 crosses it")
+    )
         assertEquals(AspectClass.SQUARE, shapeOfSentence("square panel 1 (Square social 1080x1080): it covers 8% of product 1"))
         assertEquals(AspectClass.SKYSCRAPER, shapeOfSentence("skyscraper: x"))
         assertEquals(null, shapeOfSentence("type: is \"arch\""))

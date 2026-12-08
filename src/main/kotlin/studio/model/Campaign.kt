@@ -59,7 +59,12 @@ data class CampaignCopy(
 )
 
 @Serializable
-data class ProductMedia(val heroAssetId: String? = null, val referenceAssetId: String? = null, val productAssetId: String? = null, val backdropAssetId: String? = null)
+data class ProductMedia(
+    val heroAssetId: String? = null,
+    val referenceAssetId: String? = null,
+    val productAssetId: String? = null,
+    val backdropAssetId: String? = null
+)
 
 /**
  * Computed, never stored: ARCHIVED if archived; DRAFT if validateBrief finds problems; READY if there are no documents;

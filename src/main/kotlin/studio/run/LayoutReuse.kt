@@ -18,7 +18,10 @@ internal const val ALREADY_AVAILABLE_SENTENCE = "This design is already availabl
  * imported plan takes for that campaign ([LayoutLibrary.importPlan]: the key check, the written rules, and the proof against the campaign's own words, fonts, languages and
  * sizes) and stores the result as a new accepted design of the campaign's brand. Nothing here asks a provider, and nothing here runs unless a person asks.
  */
-class LayoutReuse(private val app: StudioApp, private val library: LayoutLibrary) {
+class LayoutReuse(
+    private val app: StudioApp,
+    private val library: LayoutLibrary
+) {
     /**
      * GET .../layouts/reusable: the accepted made designs of the brands other than [campaignId]'s, newest first, with what the page needs to pick one (nothing of the
      * plan beyond its name and its idea). A design that cannot be read now is not listed. 404 for a campaign that does not exist.

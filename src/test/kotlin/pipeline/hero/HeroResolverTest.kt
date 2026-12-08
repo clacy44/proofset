@@ -26,7 +26,10 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 
-private class CountingGenerator(private val bytes: ByteArray, override val isPlaceholder: Boolean = false) : ImageGenerator {
+private class CountingGenerator(
+    private val bytes: ByteArray,
+    override val isPlaceholder: Boolean = false
+) : ImageGenerator {
     override val id = "fake"
     val requests = mutableListOf<Pair<String, AspectRatio>>()
     val references = mutableListOf<ReferenceImage?>()

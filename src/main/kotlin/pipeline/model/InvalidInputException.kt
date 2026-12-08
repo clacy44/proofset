@@ -13,7 +13,11 @@ import kotlinx.serialization.SerializationException
  * [issues] are the same problems with a field and a kind, for the studio; when both are given they are parallel, and the
  * message is still built from [problems] only, so every line of the message is unchanged.
  */
-class InvalidInputException(val source: String, val problems: List<String>, val issues: List<InputProblem> = emptyList()) :
+class InvalidInputException(
+    val source: String,
+    val problems: List<String>,
+    val issues: List<InputProblem> = emptyList()
+) :
     Exception((listOf("The $source is invalid:") + problems.map { "  - $it" }).joinToString("\n"))
 
 /**

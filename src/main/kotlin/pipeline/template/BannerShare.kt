@@ -36,7 +36,12 @@ internal fun bannerShares(picture: BannerPicture, family: Double): List<Double> 
  * the button's column ends there, keeping its width, and the headline's column ends [BUTTON_AIR] before the button itself, which [buttonWidth] gives (the column's left edge when null); elsewhere each column that reaches past the picture is cut back. The logo stays.
  * Every length written is in px. Null when the layout has no picture on the right or a column would have no room, so the engine keeps the layout as it is.
  */
-internal fun ClassLayout.withBannerShare(share: Double, frame: Frame, shape: AspectClass, buttonWidth: Double? = null): ClassLayout? {
+internal fun ClassLayout.withBannerShare(
+    share: Double,
+    frame: Frame,
+    shape: AspectClass,
+    buttonWidth: Double? = null
+): ClassLayout? {
     val picture = hero ?: return null
     if (familyPictureShare(frame) == null) return null
     val inner = (1.0 - share) * frame.width

@@ -62,7 +62,16 @@ private fun reduceStep(image: BufferedImage, width: Int, height: Int): BufferedI
  * Draws the part of [image] given by the source window (sx, sy, sw, sh) into the destination box [dest], at [scale] device
  * pixels per user pixel. A picture much bigger than the destination is averaged down first.
  */
-internal fun drawPicture(g: Graphics2D, image: BufferedImage, sx: Double, sy: Double, sw: Double, sh: Double, dest: Box, scale: Double) {
+internal fun drawPicture(
+    g: Graphics2D,
+    image: BufferedImage,
+    sx: Double,
+    sy: Double,
+    sw: Double,
+    sh: Double,
+    dest: Box,
+    scale: Double
+) {
     val ratio = max(sw / (dest.width * scale), sh / (dest.height * scale))
     val source = reducedFor(image, ratio)
     val fx = image.width.toDouble() / source.width

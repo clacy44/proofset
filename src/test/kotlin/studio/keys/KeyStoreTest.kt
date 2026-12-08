@@ -34,7 +34,11 @@ class KeyStoreTest {
     private val gemini = ProviderKey.GEMINI.setting
     private val file: Path get() = dir.resolve("settings").resolve(".env")
 
-    private fun store(text: String? = null, environment: Map<String, String> = emptyMap(), move: ((Path, Path) -> Unit)? = null): KeyStore {
+    private fun store(
+        text: String? = null,
+        environment: Map<String, String> = emptyMap(),
+        move: ((Path, Path) -> Unit)? = null
+    ): KeyStore {
         if (text != null) settingsFileWith(file, text)
         return KeyStore(if (move == null) KeyFile(file) else KeyFile(file, move), environment, null)
     }

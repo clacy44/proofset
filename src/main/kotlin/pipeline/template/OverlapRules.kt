@@ -18,7 +18,10 @@ internal const val CLEARANCE = 0.008
 internal const val SIDE_CLEARANCE = 0.03
 
 /** How far apart two pieces are ([gap], negative by the shallower intrusion when they overlap) and how far apart the rules keep them ([needed]). */
-internal class Spacing(val gap: Double, val needed: Double)
+internal class Spacing(
+    val gap: Double,
+    val needed: Double
+)
 
 /**
  * The spacing of two pieces on an artboard whose shorter side is [u] px: the pieces of a side-by-side pair need [SIDE_CLEARANCE], the rest [CLEARANCE], and a
@@ -35,7 +38,11 @@ internal fun spacingOf(a: Box, b: Box, u: Double, badge: Boolean = false): Spaci
 }
 
 /** What the creative draws for one piece of copy: the ink of a text, the button of a CTA, the box of the logo or badge. */
-private class Piece(val id: String, val bounds: Box, val isBadge: Boolean)
+private class Piece(
+    val id: String,
+    val bounds: Box,
+    val isBadge: Boolean
+)
 
 /** The pairs of text, button, logo and badge of [doc] that are closer than the spacing rules allow, as sentences; empty when it is sound. */
 internal fun overlapProblems(doc: CreativeDocument, ctx: RenderContext, format: Format): List<String> {

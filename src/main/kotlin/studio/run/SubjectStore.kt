@@ -34,7 +34,13 @@ private const val NOT_FOUND = "notFound"
  * photograph's bytes, a Base64 text, an asset id or a path.
  */
 @Serializable
-data class StoredSubject(val outcome: String, val box: List<JsonElement>? = null, val provider: String, val model: String, val date: String)
+data class StoredSubject(
+    val outcome: String,
+    val box: List<JsonElement>? = null,
+    val provider: String,
+    val model: String,
+    val date: String
+)
 
 /** The SHA-256 of [bytes], in lower-case hex: the name of a photograph's answer, so that the same bytes are never asked about twice. */
 fun photographDigest(bytes: ByteArray): String = sha256Hex(bytes)

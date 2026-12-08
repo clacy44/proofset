@@ -87,7 +87,13 @@ private fun requireFit(app: StudioApp, request: TranslateRequest) {
 }
 
 /** The answer for [result]: the fields and the measured numbers of a written one; for any other, the refusal in the sentence a person may read. */
-private fun answerOf(app: StudioApp, locale: String, provider: String, model: String, result: TranslationResult): TranslateResponse = when (result) {
+private fun answerOf(
+    app: StudioApp,
+    locale: String,
+    provider: String,
+    model: String,
+    result: TranslationResult
+): TranslateResponse = when (result) {
     is TranslationWritten -> TranslateResponse(locale, provider, model, result.elapsed.inWholeMilliseconds, fieldsOf(app, result), usageOf(result.facts))
     is TranslationDeclined -> throw ApiException(
         HttpStatusCode.UnprocessableEntity, "translation_declined",

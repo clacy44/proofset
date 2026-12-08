@@ -48,7 +48,10 @@ class ToneEngineTest {
 
     @Test
     fun `a hero picture takes the template's tone, and a template without one leaves the picture in colour`() {
-        assertEquals(ImageTone(ToneMode.MONO), build(template(PictureTone.MONO), content).picture("hero").tone)
+        assertEquals(
+        ImageTone(ToneMode.MONO),
+        build(template(PictureTone.MONO), content).picture("hero").tone
+    )
         assertEquals(ImageTone(), build(template(PictureTone.NONE), content).picture("hero").tone)
     }
 }

@@ -7,11 +7,18 @@ import kotlinx.serialization.json.Json
 
 /** The market a campaign runs in: a region for the prompt and a locale for the language. */
 @Serializable
-data class Market(val region: String, val locale: String)
+data class Market(
+    val region: String,
+    val locale: String
+)
 
 /** One product to make ads for. Its id becomes a folder name. */
 @Serializable
-data class Product(val id: String, val name: String, val description: String)
+data class Product(
+    val id: String,
+    val name: String,
+    val description: String
+)
 
 /** One campaign: what to say, to whom, where, and for which products and shapes. */
 @Serializable

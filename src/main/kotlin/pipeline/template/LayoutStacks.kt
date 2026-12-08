@@ -49,7 +49,13 @@ private val links = mapOf(
 )
 
 /** One item with its content, its limits in px and its font: what the fit and the layer builder both need. */
-private class Entry(val item: ItemSpec, val text: String, val font: FontRef, val minSize: Double, val maxSize: Double)
+private class Entry(
+    val item: ItemSpec,
+    val text: String,
+    val font: FontRef,
+    val minSize: Double,
+    val maxSize: Double
+)
 
 private fun LayoutBuilder.contentFor(slot: String): String? {
     val raw = when (slot) {
@@ -210,7 +216,13 @@ private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): Fit
  * it (the same layer, the same [measureLayer]); a ring over a capital or the tail of a descender reaches past the line box.
  */
 private fun LayoutBuilder.inkFits(
-    entry: Entry, stack: StackSpec, width: Double, size: Double, extentWidth: Double, extentHeight: Double, lines: Int,
+    entry: Entry,
+    stack: StackSpec,
+    width: Double,
+    size: Double,
+    extentWidth: Double,
+    extentHeight: Double,
+    lines: Int,
 ): ItemFits {
     val ink = measureLayer(textLayerAt(entry, stack, 0.0, 0.0, width, extentHeight, size, lines), ctx).bounds
     return ItemFits(extentWidth, extentHeight, -ink.y, ink.y + ink.height - extentHeight)
@@ -238,7 +250,13 @@ private fun extentX(align: HAlign, box: Box, width: Double): Double = when (alig
     HAlign.RIGHT -> box.x + box.width - width
 }
 
-private fun LayoutBuilder.textLayer(entry: Entry, stack: StackSpec, box: Box, y: Double, placed: PlacedItem): TextLayer {
+private fun LayoutBuilder.textLayer(
+    entry: Entry,
+    stack: StackSpec,
+    box: Box,
+    y: Double,
+    placed: PlacedItem
+): TextLayer {
     val style = entry.item.style
     copyBoxes += Box(extentX(stack.align, box, placed.width), y, placed.width, placed.height)
     // A squeezed text may run to more lines than the template's own limit; the layer says so, or the renderer would cut it again.
@@ -253,7 +271,14 @@ private fun LayoutBuilder.textLayer(entry: Entry, stack: StackSpec, box: Box, y:
 
 /** The text layer of [entry] set at [size] in the column [width] px wide at ([x], [y]), with room for [lines] lines. */
 private fun LayoutBuilder.textLayerAt(
-    entry: Entry, stack: StackSpec, x: Double, y: Double, width: Double, height: Double, size: Double, lines: Int,
+    entry: Entry,
+    stack: StackSpec,
+    x: Double,
+    y: Double,
+    width: Double,
+    height: Double,
+    size: Double,
+    lines: Int,
 ): TextLayer {
     val slot = entry.item.slot
     val style = entry.item.style
@@ -294,7 +319,13 @@ private fun isCircle(entry: Entry): Boolean = entry.item.cta?.radius == "circle"
  * A button at [size]: the padding follows the label's size, so a button that shrinks keeps its shape.
  * Position and width are placeholders; [ctaHugSize] answers for the label.
  */
-private fun LayoutBuilder.ctaPrototype(entry: Entry, stack: StackSpec, size: Double, x: Double = 0.0, y: Double = 0.0): CtaLayer {
+private fun LayoutBuilder.ctaPrototype(
+    entry: Entry,
+    stack: StackSpec,
+    size: Double,
+    x: Double = 0.0,
+    y: Double = 0.0
+): CtaLayer {
     val spec = entry.item.cta ?: abort("cta", "the template gives the button no style")
     val style = entry.item.style
     val scale = size / entry.maxSize

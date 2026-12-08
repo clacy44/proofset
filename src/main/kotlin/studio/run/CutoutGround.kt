@@ -27,7 +27,12 @@ internal val stepX = intArrayOf(-1, 1, 0, 0)
 internal val stepY = intArrayOf(0, 0, -1, 1)
 
 /** A box of pixels: its top-left corner and its size. */
-internal class PixelBox(val x: Int, val y: Int, val width: Int, val height: Int)
+internal class PixelBox(
+    val x: Int,
+    val y: Int,
+    val width: Int,
+    val height: Int
+)
 
 /** The red, green and blue of [argb] laid over white, as 0xRRGGBB. */
 internal fun flatOnWhite(argb: Int): Int {
@@ -67,7 +72,14 @@ internal fun spreadOfBorder(rgb: IntArray, w: Int, h: Int, ground: Int): Int {
  * Breadth-first search from [queue]'s first [seeded] entries over the four neighbours; a pixel joins [member] from a pixel already in it when
  * [joins] (the pixel, the pixel it joins from) says so. Returns nothing: [member] is the answer.
  */
-internal inline fun flood(w: Int, h: Int, member: BooleanArray, queue: IntArray, seeded: Int, joins: (Int, Int) -> Boolean) {
+internal inline fun flood(
+    w: Int,
+    h: Int,
+    member: BooleanArray,
+    queue: IntArray,
+    seeded: Int,
+    joins: (Int, Int) -> Boolean
+) {
     var head = 0
     var tail = seeded
     while (head < tail) {
@@ -139,7 +151,14 @@ private class ShadeOf(private val ground: Int) {
  * far its colour is from the removed pixels around it. The mean of those pixels is kept in [under] for each soft pixel, to take it out of the colour.
  * A soft pixel that is brighter than the ground and no further from it than [limit] is the light ring of a sharpened photograph and gets 0.
  */
-internal fun softEdge(rgb: IntArray, w: Int, h: Int, removed: BooleanArray, under: MutableMap<Int, Int>, limit: Int): FloatArray {
+internal fun softEdge(
+    rgb: IntArray,
+    w: Int,
+    h: Int,
+    removed: BooleanArray,
+    under: MutableMap<Int, Int>,
+    limit: Int
+): FloatArray {
     val near = dilated(removed, w, h, EDGE_REACH)
     val alpha = FloatArray(rgb.size) { if (removed[it]) 0f else 1f }
     for (p in rgb.indices) {

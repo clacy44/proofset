@@ -23,7 +23,13 @@ data class Asset(
 
 /** The asset's file is a trimmed cut-out; [x], [y] are its top-left corner in the canvas it was cut from; [ground] is "#RRGGBB" of the colour removed, or null when the source was already transparent. */
 @Serializable
-data class CutoutFacts(val canvasWidth: Int, val canvasHeight: Int, val x: Int, val y: Int, val ground: String? = null)
+data class CutoutFacts(
+    val canvasWidth: Int,
+    val canvasHeight: Int,
+    val x: Int,
+    val y: Int,
+    val ground: String? = null
+)
 
 @Serializable
 data class AssetFile(

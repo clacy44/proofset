@@ -16,11 +16,20 @@ import javax.imageio.ImageIO
 
 /** The copy one example brand runs in one locale. */
 internal class ExampleCopy(
-    val headline: String, val eyebrow: String, val subheadline: String, val cta: String, val legal: String, val badge: List<String>,
+    val headline: String,
+    val eyebrow: String,
+    val subheadline: String,
+    val cta: String,
+    val legal: String,
+    val badge: List<String>,
 )
 
 /** A product of an example brand with the picture the contact sheets use as its hero. */
-internal class ExampleProduct(val id: String, val name: String, val picture: String)
+internal class ExampleProduct(
+    val id: String,
+    val name: String,
+    val picture: String
+)
 
 /**
  * An example brand as the templates are tested with it: the kit read from examples/<brand>/brand.json, which carries the brand-kit
@@ -28,7 +37,10 @@ internal class ExampleProduct(val id: String, val name: String, val picture: Str
  * copy per locale. The call to action and the legal line come from the kit's adCopy; the rest of the copy is the tests' own.
  */
 internal class ExampleBrand(
-    val id: String, val kit: BrandKit, val products: List<ExampleProduct>, val copy: Map<String, ExampleCopy>,
+    val id: String,
+    val kit: BrandKit,
+    val products: List<ExampleProduct>,
+    val copy: Map<String, ExampleCopy>,
 ) {
     val tokens: BrandTokens = brandTokens(kit)
 

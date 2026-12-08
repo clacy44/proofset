@@ -14,7 +14,11 @@ import io.github.clacy44.creative.pipeline.render.measureLayer
 import java.util.Locale
 
 /** A set of fonts a brand can end up with: the registry and the tokens that name it. */
-internal class FontCase(val name: String, val fonts: FontRegistry, val tokens: (ExampleBrand) -> BrandTokens)
+internal class FontCase(
+    val name: String,
+    val fonts: FontRegistry,
+    val tokens: (ExampleBrand) -> BrandTokens
+)
 
 private fun withFonts(base: BrandTokens, display: FontRef, text: FontRef) =
     BrandTokens(base.colors, display, text, base.logos, base.logoAspects, base.revision)
@@ -38,7 +42,11 @@ internal val guaranteeFontCases: List<FontCase> by lazy {
 }
 
 /** [guaranteed]: a failure fails the test; otherwise it is only listed, because the copy is wider than the smallest formats can hold. */
-internal class CopyCase(val name: String, val guaranteed: Boolean, val content: (ExampleBrand, ExampleProduct, String) -> CreativeContent)
+internal class CopyCase(
+    val name: String,
+    val guaranteed: Boolean,
+    val content: (ExampleBrand, ExampleProduct, String) -> CreativeContent
+)
 
 internal val guaranteeCopyCases = listOf(
     CopyCase("example copy", true) { brand, product, locale -> brand.content(product, locale) },
@@ -50,8 +58,13 @@ internal val guaranteeCopyCases = listOf(
 
 /** What one run of the guarantee found; every list holds sentences that begin with where the build was. */
 internal class GuaranteeRun(
-    val built: Int, val attempts: Int, val failures: List<String>, val notGuaranteed: List<String>, val problems: List<String>,
-    val squeezed: List<String>, val dropped: List<String>,
+    val built: Int,
+    val attempts: Int,
+    val failures: List<String>,
+    val notGuaranteed: List<String>,
+    val problems: List<String>,
+    val squeezed: List<String>,
+    val dropped: List<String>,
 )
 
 /**
@@ -59,7 +72,11 @@ internal class GuaranteeRun(
  * both locales, and measures what comes out. [overlapCases] names the copy cases whose documents must also keep their copy apart
  * (OverlapRules.kt); none, for the run the built-in templates have always had.
  */
-internal fun runGuarantee(templates: List<Template>, formats: List<Format>, overlapCases: Set<String> = emptySet()): GuaranteeRun {
+internal fun runGuarantee(
+    templates: List<Template>,
+    formats: List<Format>,
+    overlapCases: Set<String> = emptySet()
+): GuaranteeRun {
     val failures = mutableListOf<String>()
     val notGuaranteed = mutableListOf<String>()
     val problems = mutableListOf<String>()

@@ -23,7 +23,10 @@ import java.nio.file.Files
 const val LOOPBACK_HOST = "127.0.0.1"
 
 /** The server for [app], on [port] and not yet started (port 0 lets the system pick one). */
-fun studioServer(app: StudioApp, port: Int = app.config.port): EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration> =
+fun studioServer(
+    app: StudioApp,
+    port: Int = app.config.port
+): EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration> =
     embeddedServer(Netty, port = port, host = LOOPBACK_HOST) { studioModule(app) }
 
 /** The plugins, the /api routes, and the built front end (with a fallback to index.html for client-side routes). */

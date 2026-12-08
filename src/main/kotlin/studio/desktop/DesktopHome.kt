@@ -77,7 +77,10 @@ fun appFolderOf(location: Path): Path = if (Files.isDirectory(location)) locatio
 fun appFolder(): Path = appFolderOf(Path.of(DesktopHome::class.java.protectionDomain.codeSource.location.toURI()))
 
 /** The instance lock: held for as long as the application runs, so that a second start never reaches the workspace. */
-class InstanceLock internal constructor(private val channel: FileChannel, private val lock: FileLock) : AutoCloseable {
+class InstanceLock internal constructor(
+    private val channel: FileChannel,
+    private val lock: FileLock
+) : AutoCloseable {
     override fun close() {
         try {
             lock.release()

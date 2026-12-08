@@ -29,7 +29,10 @@ class PipelineEventMappingTest {
 
     @Test
     fun `the step that finds the heroes and each hero's step say picture, not image`() {
-        assertEquals("Finding or generating the hero pictures.", said(StageStarted(Stage.RESOLVE_HEROES)))
+        assertEquals(
+        "Finding or generating the hero pictures.",
+        said(StageStarted(Stage.RESOLVE_HEROES))
+    )
         assertEquals("The hero pictures are ready (12 ms).", said(StageFinished(Stage.RESOLVE_HEROES, 12)))
         assertEquals("Looking for the hero picture of Citrus Sparkling Water (1:1).", said(HeroStarted(product, "1:1", "placeholder", "a prompt", false)))
         assertEquals(

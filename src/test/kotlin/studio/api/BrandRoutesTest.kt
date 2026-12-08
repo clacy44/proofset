@@ -71,7 +71,11 @@ class BrandRoutesTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun input(name: String = "Newbrand", textColor: String = "#FFFFFF", extra: BrandInput.() -> BrandInput = { this }) =
+    private fun input(
+        name: String = "Newbrand",
+        textColor: String = "#FFFFFF",
+        extra: BrandInput.() -> BrandInput = { this }
+    ) =
         BrandInput(name = name, textColor = textColor, accentColor = "#FF7A1A", imageStyle = "bright light, clean background").extra()
 
     private fun meta(id: String, primary: String?, name: String = "Newbrand") = BrandKitMeta(
@@ -311,10 +315,22 @@ class BrandRoutesTest {
 
     private suspend fun HttpClient.brandView(id: String) = studioJson.decodeFromString<BrandView>(getText("/api/brands/$id"))
 
-    private suspend fun HttpClient.saveKit(id: String, view: BrandView, brand: BrandInput = view.brand, meta: BrandKitMeta = view.meta, base: Long = view.meta.revision) =
+    private suspend fun HttpClient.saveKit(
+        id: String,
+        view: BrandView,
+        brand: BrandInput = view.brand,
+        meta: BrandKitMeta = view.meta,
+        base: Long = view.meta.revision
+    ) =
         putJson("/api/brands/$id", studioJson.encodeToString(UpdateBrandRequest(base, brand, meta)))
 
-    private suspend fun HttpClient.checkKit(id: String, view: BrandView, brand: BrandInput = view.brand, meta: BrandKitMeta = view.meta, base: Long = view.meta.revision) =
+    private suspend fun HttpClient.checkKit(
+        id: String,
+        view: BrandView,
+        brand: BrandInput = view.brand,
+        meta: BrandKitMeta = view.meta,
+        base: Long = view.meta.revision
+    ) =
         postJson("/api/brands/$id/save-check", studioJson.encodeToString(UpdateBrandRequest(base, brand, meta)))
 
     /** Three creatives of the Larkwell campaign are built, two reviewed (one passing, one with a warning) and the first approved. */

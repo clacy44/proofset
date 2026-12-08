@@ -78,7 +78,14 @@ private fun LayoutBuilder.dropBadgeUnder(madeBanner: Boolean, at: Box) {
     }
 }
 
-private fun LayoutBuilder.clearBox(window: Box, backdrop: ImageLayer, artboard: Box, room: Box, cut: ProductCut, keepOffBadge: Boolean): Box? {
+private fun LayoutBuilder.clearBox(
+    window: Box,
+    backdrop: ImageLayer,
+    artboard: Box,
+    room: Box,
+    cut: ProductCut,
+    keepOffBadge: Boolean
+): Box? {
     val allowed = productRoom(window, backdrop.mask, room)?.let { wide ->
         val centre = wide.bounds2D
         wide.createTransformedArea(AffineTransform.getTranslateInstance(centre.centerX, centre.centerY).apply {

@@ -51,4 +51,9 @@ enum class KeyCheckOutcome {
 
 /** The answer of POST /api/settings/keys/{provider}/check: [version] is the version of the key that was asked about, [sentence] says what came of it. */
 @Serializable
-data class KeyCheckView(val provider: String, val version: Int, val outcome: KeyCheckOutcome, val sentence: String)
+data class KeyCheckView(
+    val provider: String,
+    val version: Int,
+    val outcome: KeyCheckOutcome,
+    val sentence: String
+)

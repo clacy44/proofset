@@ -119,7 +119,11 @@ class ReviewService(private val app: StudioApp) {
      * Reviews [keys] (a few at a time) and returns the results in the order given. A creative that cannot be reviewed throws its
      * error, unless [onFailure] is given: it is told and the others go on.
      */
-    suspend fun reviewKeys(campaignId: String, keys: List<DocKey>, onFailure: ((DocKey, ApiException) -> Unit)? = null): List<ReviewResult> {
+    suspend fun reviewKeys(
+        campaignId: String,
+        keys: List<DocKey>,
+        onFailure: ((DocKey, ApiException) -> Unit)? = null
+    ): List<ReviewResult> {
         val limit = Semaphore(REVIEW_PARALLELISM)
         return coroutineScope {
             keys.map { key ->

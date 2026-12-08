@@ -35,13 +35,23 @@ private class GalleryFile(val brands: List<GalleryEntry>)
 
 @Serializable
 private class GalleryEntry(
-    val id: String, val name: String, val colors: BrandColors, val textColor: String, val accentColor: String,
-    val display: List<JsonPrimitive>, val text: List<JsonPrimitive>, val imageStyle: String, val camp: GalleryCampaign,
+    val id: String,
+    val name: String,
+    val colors: BrandColors,
+    val textColor: String,
+    val accentColor: String,
+    val display: List<JsonPrimitive>,
+    val text: List<JsonPrimitive>,
+    val imageStyle: String,
+    val camp: GalleryCampaign,
 )
 
 @Serializable
 private class GalleryCampaign(
-    val message: String, val translations: Map<String, String>, val products: List<GalleryProduct>, val copy: Map<String, GalleryCopy>,
+    val message: String,
+    val translations: Map<String, String>,
+    val products: List<GalleryProduct>,
+    val copy: Map<String, GalleryCopy>,
 )
 
 @Serializable
@@ -49,12 +59,19 @@ private class GalleryProduct(val name: String)
 
 @Serializable
 private class GalleryCopy(
-    val eyebrow: String, val subheadline: String, val cta: String, val legal: String, val badge: List<String> = emptyList(),
+    val eyebrow: String,
+    val subheadline: String,
+    val cta: String,
+    val legal: String,
+    val badge: List<String> = emptyList(),
 )
 
 /** A gallery brand as the layout tests use it: its kit and tokens, its products, its locales and its copy, with a stand-in picture for every product. */
 internal class GalleryBrand(
-    val id: String, val kit: BrandKit, val productIds: List<String>, private val copy: Map<String, ExampleCopy>,
+    val id: String,
+    val kit: BrandKit,
+    val productIds: List<String>,
+    private val copy: Map<String, ExampleCopy>,
 ) {
     val tokens: BrandTokens = brandTokens(kit)
 

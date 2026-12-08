@@ -175,7 +175,10 @@ class PlanRulesTest {
 
     @Test
     fun `a layout with no picture has none of the picture's problems`() =
-        assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(picture = null) })
+        assertEquals(
+        emptyList(),
+        problems(AspectClass.SQUARE) { it.copy(picture = null) }
+    )
 
     @Test
     fun `the checks run in order, so no later check runs on a plan whose numbers are out of range`() {
