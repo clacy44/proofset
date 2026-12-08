@@ -11,7 +11,6 @@ import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.brandTokens
 import io.github.clacy44.creative.pipeline.template.plan.ProofCampaign
-import java.awt.Color
 import java.awt.GradientPaint
 import java.awt.image.BufferedImage
 import java.lang.ref.SoftReference

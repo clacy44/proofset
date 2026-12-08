@@ -7,6 +7,7 @@ import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.splitExamples
 import java.io.File
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -26,7 +27,10 @@ private val modelFixtures = listOf(
 
 /** The six plans the model wrote, then the four system plans of this lane. */
 private val smallPlans: List<Pair<String, LayoutPlan>> by lazy {
-    modelFixtures.map { it.substringAfterLast('/') to readPlan(it) } + systemSpecs.map { "system " + it.id to it.plan }
+    buildList {
+        modelFixtures.mapTo(this) { it.substringAfterLast('/') to readPlan(it) }
+        systemSpecs.mapTo(this) { "system " + it.id to it.plan }
+    }
 }
 
 private val smallExamples: List<SplitExample> by lazy { exampleBrands.map { brand -> splitExamples.first { it.brand === brand } } }
@@ -131,8 +135,8 @@ class PlanSmallHeadlineTest {
         val accepted = acceptedSmall(twoColumnPlan)
         val worst = checkNotNull(worstHeadline(accepted, AspectClass.SQUARE, meter))
         val sentence = smallHeadlineProblems(accepted, meter).first { it.startsWith("square:") }
-        val have = "%.1f".format(java.util.Locale.ROOT, 100 * worst.have / worst.shortSide)
-        val target = "%.1f".format(java.util.Locale.ROOT, 100 * worst.target / worst.shortSide)
+        val have = "%.1f".format(Locale.ROOT, 100 * worst.have / worst.shortSide)
+        val target = "%.1f".format(Locale.ROOT, 100 * worst.target / worst.shortSide)
         assertEquals(
             "square: the headline is set at $have% of the short side at the ${worst.key.substringBefore('/')} size, and this copy can be set at $target%; " +
                 "make the words area at least 7 columns wide and 6 rows high, by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column.",
@@ -241,7 +245,7 @@ class PlanSmallHeadlineTest {
                         val own = checkNotNull(accepted.plan.layouts[shape]).text.area
                         out.appendLine(
                             "${example.brand.id} | $name | $label | ${shape.word} | ${own.w}x${own.h} | ${worst.key} | %.1f | %.1f | %.1f | %.4f | %.4f | %.4f | %.3f | %s".format(
-                                java.util.Locale.ROOT,
+                                Locale.ROOT,
                                 worst.have,
                                 worst.can,
                                 worst.target,

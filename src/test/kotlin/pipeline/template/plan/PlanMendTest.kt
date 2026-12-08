@@ -46,14 +46,14 @@ private val recorded = listOf(
 /** The plan a recorded answer holds, read as the studio reads an answer. */
 private fun answerPlan(name: String): LayoutPlan {
     val text = Json
-        .parseToJsonElement(planText("src/test/resources/layout-mend/${name}.json"))
+        .parseToJsonElement(planText("src/test/resources/layout-mend/$name.json"))
         .jsonObject
         .getValue("answer")
         .jsonPrimitive.content
     return assertIs<PlanOk<LayoutPlan>>(decodePlan(text), name).value
 }
 
-/** The number of cells [this] and [other] have in common. */
+/** The number of cells [first] and [second] have in common. */
 private fun cellsShared(first: Area, second: Area): Int =
     maxOf(0, minOf(first.x + first.w, second.x + second.w) - maxOf(first.x, second.x)) * maxOf(0, minOf(first.y + first.h, second.y + second.h) - maxOf(first.y, second.y))
 
@@ -117,7 +117,11 @@ class PlanMendTest {
     fun `a panel that is trimmed or moved keeps off every word area and moves at most two cells`() {
         val tall = answerPlan("mend-crossing-trim-one-cell")
         fun withOval(area: Area) = tall.withShape(AspectClass.TALL) { layout -> layout.copy(panels = layout.panels.mapIndexed { i, panel -> if (i == 1) panel.copy(area = area) else panel }) }
-        val plans = recorded.map { it to answerPlan(it) } + listOf("oval 5 rows" to withOval(Area(4, 0, 8, 5)), "oval 6 rows" to withOval(Area(4, 0, 8, 6)))
+        val plans = buildList {
+            recorded.mapTo(this) { it to answerPlan(it) }
+            add("oval 5 rows" to withOval(Area(4, 0, 8, 5)))
+            add("oval 6 rows" to withOval(Area(4, 0, 8, 6)))
+        }
         var changed = 0
         for ((name, plan) in plans) {
             val mended = mendPlan(plan).first
@@ -159,13 +163,13 @@ class PlanMendTest {
                 assertEquals(
                     before.panels.map { it.kind() }.sortedBy { it.toString() },
                     after.panels.map { it.kind() }.sortedBy { it.toString() },
-                    "${name} ${shape.word} panels"
+                    "$name ${shape.word} panels"
                 )
-                assertEquals(before.picture, after.picture, "${name} ${shape.word} picture")
-                assertEquals(before.text, after.text, "${name} ${shape.word} text")
-                assertEquals(before.legal, after.legal, "${name} ${shape.word} legal")
-                assertEquals(before.badge, after.badge, "${name} ${shape.word} badge")
-                assertEquals(before.logo, after.logo, "${name} ${shape.word} logo")
+                assertEquals(before.picture, after.picture, "$name ${shape.word} picture")
+                assertEquals(before.text, after.text, "$name ${shape.word} text")
+                assertEquals(before.legal, after.legal, "$name ${shape.word} legal")
+                assertEquals(before.badge, after.badge, "$name ${shape.word} badge")
+                assertEquals(before.logo, after.logo, "$name ${shape.word} logo")
             }
         }
     }
@@ -185,11 +189,11 @@ class PlanMendTest {
         for (name in recorded) for (mend in mendPlan(answerPlan(name)).second) {
             assertTrue(
                 mend.sentence.isNotBlank() && "\n" !in mend.sentence && mend.sentence.endsWith("."),
-                "${name}: ${mend.sentence}"
+                "$name: ${mend.sentence}"
             )
             if (mend.kind != MendKind.NAME) assertTrue(
                 mend.sentence.startsWith(checkNotNull(mend.shape).word + ": "),
-                "${name}: ${mend.sentence}"
+                "$name: ${mend.sentence}"
             )
         }
     }
@@ -468,7 +472,7 @@ class PlanMendTest {
             assertEquals(
                 before.copy(panels = emptyList(), picture = null),
                 after.copy(panels = emptyList(), picture = null),
-                "${shape.word}"
+                shape.word
             )
         }
         val words = planShapes.associateWith { shape -> accepted.plan.layouts[shape]!!.let { listOf(it.text.area, it.legal.area) + listOfNotNull(it.button.area) } }
@@ -505,7 +509,7 @@ class PlanMendTest {
         val before = checkNotNull(accepted.plan.layouts[shape]?.picture).area
         val layout = checkNotNull(made.accepted.plan.layouts[shape])
         val after = checkNotNull(layout.picture).area
-        assertTrue(after.holds(before) && after != before, "the window grew: ${before} to ${after}")
+        assertTrue(after.holds(before) && after != before, "the window grew: $before to $after")
         for (room in listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)) assertEquals(cellsShared(before, room), cellsShared(after, room), "the window took no cell of the words or the badge")
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence })
         assertEquals(emptyList(), checkPlan(made.accepted.plan))

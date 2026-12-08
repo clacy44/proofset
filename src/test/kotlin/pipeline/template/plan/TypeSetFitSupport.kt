@@ -7,7 +7,7 @@ package io.github.clacy44.creative.pipeline.template.plan
  */
 internal fun groupedProblems(problems: List<String>, limit: Int = 40): String =
     problems.groupingBy { problem ->
-        val where = problem.substringBefore(": ").replace(Regex(" \\[[^\\]]*\\]"), "").replace(
+        val where = problem.substringBefore(": ").replace(Regex(" \\[[^]]*]"), "").replace(
             Regex(" (migasol|larkwell) (en|es-MX)"),
             ""
         )

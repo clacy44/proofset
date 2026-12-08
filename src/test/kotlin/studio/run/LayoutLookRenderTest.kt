@@ -8,9 +8,9 @@ import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.document.SolidFill
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.format.Format
+import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.render.ImageSource
-import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.buildDocument
@@ -22,7 +22,6 @@ import io.github.clacy44.creative.pipeline.template.plan.PlanProduct
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.pipeline.template.plan.planUserPrompt
 import io.github.clacy44.creative.studio.GOLDEN
-import io.github.clacy44.creative.studio.StudioApp
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
@@ -54,7 +53,6 @@ class LayoutLookRenderTest {
 
     /** The seeded Golden Mornings campaign, drawn as the studio would draw it. */
     private class World(
-        val app: StudioApp,
         val context: LayoutContext,
         val hero: DesignPicture,
         val brief: PlanBrief,
@@ -72,7 +70,6 @@ class LayoutLookRenderTest {
         val hero = app.designLook(context, send = true).pictures.first()
         val accepted = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(recordedText(plan), "made-test")).value
         World(
-            app,
             context,
             hero,
             context.brief(null, null),
@@ -86,8 +83,6 @@ class LayoutLookRenderTest {
         sent: SentWords = sentWordsOf(brief),
         images: ImageSource = this.images
     ): List<LookRender> = runBlocking { lookRendersOf(accepted.template, content, tokens, fonts, images, hero.assetId, sent) }
-
-    private fun List<LookRender>.bytes() = map { it.picture.bytes }
 
     private fun assertSameRenders(expected: List<LookRender>, actual: List<LookRender>, message: String) {
         assertEquals(expected.size, actual.size, message)
@@ -128,7 +123,7 @@ class LayoutLookRenderTest {
         assertTrue(renders.all { it.picture.bytes.size > 2000 }, "real pictures")
     }
 
-    private fun aspectClassOfFormat(format: io.github.clacy44.creative.pipeline.format.Format) = io.github.clacy44.creative.pipeline.format.aspectClassOf(format)
+    private fun aspectClassOfFormat(format: Format) = aspectClassOf(format)
 
     // ---- R1: what was not sent is not in a render ----
 
@@ -294,7 +289,6 @@ class LayoutLookRenderTest {
         ).document
         val badgeLayer = built.layers.filterIsInstance<BadgeLayer>().single()
         assertEquals(badge, badgeLayer.lines)
-        val ctx = RenderContext(w.tokens, w.fonts, ImageSource { null }, Locale.ENGLISH)
         fun layersWith(sent: SentWords) = standIns(built, sent, w.hero.assetId).layers.first { it.id == badgeLayer.id }
         assertIs<BadgeLayer>(layersWith(SentWords(emptySet(), setOf("new", "sale", "hot"))), "all three sent: drawn")
         val gray = assertIs<ShapeLayer>(

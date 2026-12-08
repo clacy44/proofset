@@ -307,7 +307,18 @@ class PlanRulesTest {
         // The square's words lie in the left half over its first panel, and its picture is the right half.
         val across = markWords.map { Panel(it, Area(0, 3, 12, 9), Role.SECONDARY, 100, false) }
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + across.take(MAX_PANELS - it.panels.size)) })
-        assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + across.drop(4).take(MAX_PANELS - it.panels.size).map { p -> p.copy(overPicture = true) }) })
+        assertEquals(
+            emptyList(),
+            problems(AspectClass.SQUARE) {
+                it.copy(
+                    panels = it.panels + across.asSequence()
+                        .drop(4)
+                        .take(MAX_PANELS - it.panels.size)
+                        .map { p -> p.copy(overPicture = true) }
+                        .toList()
+                )
+            }
+        )
         assertEquals(emptyList(), problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.HATCH, Area(4, 3, 4, 6), Role.SECONDARY, 100, false)) }, "a mark that crosses the edge of the words")
         val crossing = problems(AspectClass.SQUARE) { it.copy(panels = it.panels + Panel(PanelShape.RECT, Area(4, 3, 4, 6), Role.SECONDARY, 100, false)) }
         assertEquals(listOf("square text area: panel 3 crosses it; the panel must cover all of the area or none of it"), crossing, "the control: a rect across the same cells is refused")

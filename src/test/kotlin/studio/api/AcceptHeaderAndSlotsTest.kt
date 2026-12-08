@@ -31,6 +31,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.io.TempDir
@@ -60,7 +61,10 @@ class AcceptHeaderAndSlotsTest {
                 "Accept $accept: ${response.bodyAsText()}"
             )
             assertTrue(response.headers[HttpHeaders.ContentType]!!.startsWith("application/json"), "Accept $accept")
-            assertEquals("invalid", response.bodyAsText().obj().getValue("error").let { (it as kotlinx.serialization.json.JsonObject).str("code") })
+            assertEquals(
+                "invalid",
+                response.bodyAsText().obj().getValue("error").let { (it as JsonObject).str("code") }
+            )
         }
         // The other kinds of failure too: not found, bad request, and an unknown path.
         for (path in listOf("/api/campaigns/no-such/matrix", "/api/campaigns/NOT_A_SLUG/matrix", "/api/nothing-here", "$SQUARE_ES_PATH/nope/render.png")) {

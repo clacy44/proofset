@@ -42,6 +42,7 @@ import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.unsplit
 import io.ktor.client.request.delete
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import java.awt.Color
@@ -51,6 +52,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -298,7 +300,7 @@ class SplitMediaTest {
         val media = app.campaigns.require(GOLDEN).media.getValue(SYRUP)
         assertEquals(cutout.id, media.productAssetId)
         assertEquals(scene.id, media.backdropAssetId)
-        assertTrue(plain != media.backdropAssetId)
+        assertNotEquals(media.backdropAssetId, plain)
     }
 
     @Test
@@ -436,7 +438,11 @@ class SplitMediaTest {
         assertEquals(sizeId, customFormat(100, 600).id)
         assertTrue(before.sentences.any { "smallest window" in it }, "a product that windows can show whole has smallest-window sentences")
         fun smallest(picture: DesignPicture, shape: String) = picture.sentences.single { it.startsWith("$shape: the smallest window") }
-        assertTrue(smallest(after, "skyscraper") != smallest(before, "skyscraper"), "the narrow size changes the sentence of the skyscraper shape: ${smallest(after, "skyscraper")}")
+        assertNotEquals(
+            smallest(before, "skyscraper"),
+            smallest(after, "skyscraper"),
+            "the narrow size changes the sentence of the skyscraper shape: ${smallest(after, "skyscraper")}"
+        )
         for (shape in listOf("tall", "portrait", "square", "landscape")) assertEquals(smallest(before, shape), smallest(after, shape), shape)
         assertEquals(windowGuides(after.facts, builtInFormats() + customFormat(100, 600)), after.sentences.filter { "a window keeps" in it || "smallest window" in it })
     }
@@ -463,7 +469,7 @@ class SplitMediaTest {
         )
         app.campaigns.write(campaign.copy(media = campaign.media + (CITRUS to split)))
 
-        suspend fun produce(): io.ktor.client.statement.HttpResponse = client.postJson(
+        suspend fun produce(): HttpResponse = client.postJson(
             "/api/campaigns/$SUMMER/produce",
             """{"formatIds":["social-square"],"provider":"gemini"}"""
         )

@@ -140,7 +140,7 @@ class StackFitTest {
     }
 
     /**
-     * A button-like item: its width is [wide] px at [at] px and shrinks with the size, so it fits a column only below
+     * A button-like item: its width is `wide` px at `at` px and shrinks with the size, so it fits a column only below
      * some size.
      */
     private fun button(floor: Double) = FitItem("cta", 0.0, 10.0, 20.0, floor) { size ->

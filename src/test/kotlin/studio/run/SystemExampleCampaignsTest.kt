@@ -28,7 +28,7 @@ class SystemExampleCampaignsTest {
     lateinit var dir: Path
 
     /**
-     * The concepts of the first three requests of [campaignId], three candidates each, as "family" or "family [system]"
+     * The concepts of the first three requests of [campaignId], three candidates each, as `family` or `family [system]`
      * per candidate.
      */
     private fun table(campaignId: String, examples: Path = photographExamples): Pair<PictureKind?, List<String>> = runBlocking {

@@ -74,7 +74,9 @@ class RequiredLegalLineTest {
                 }
             }
         }
-        println("required legal line: ${results.size} builds, ${checked} builds of the other eight where all four build, refused: ${refusedWhereFourBuild.size}")
+        println(
+            "required legal line: ${results.size} builds, $checked builds of the other eight where all four build, refused: ${refusedWhereFourBuild.size}"
+        )
         assertEquals(emptyList<String>(), refusedWhereFourBuild, "refused where the first four build")
     }
 

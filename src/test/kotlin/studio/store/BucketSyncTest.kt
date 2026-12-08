@@ -15,6 +15,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -170,7 +171,7 @@ class BucketSyncTest {
             .map { localFolder.relativize(it).toString() }
             .sorted()
         val workspace = openWorkspace(localFolder, mapOf("S3_BUCKET" to "my-bucket"), openStore = { bucket })
-        assertTrue(workspace.root != localFolder.toAbsolutePath().normalize(), "the working copy is another folder")
+        assertNotEquals(localFolder.toAbsolutePath().normalize(), workspace.root, "the working copy is another folder")
         assertTrue(
             workspace.root.startsWith(dir.resolve("workspace-s3")),
             "beside the workspace folder, in the folder that only S3 mode uses: ${workspace.root}"

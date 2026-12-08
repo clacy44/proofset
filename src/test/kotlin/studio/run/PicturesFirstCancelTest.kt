@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.run
 
+import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.model.AssetStatus
@@ -14,7 +15,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Tag
@@ -23,8 +27,8 @@ import org.junit.jupiter.api.io.TempDir
 /** Waits (at most [seconds]) until [condition] holds, and fails with [what] when it does not. */
 private suspend fun waitUntil(what: String, seconds: Long = 60, condition: () -> Boolean) {
     try {
-        withTimeout(seconds * 1000) { while (!condition()) delay(10) }
-    } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+        withTimeout(seconds.seconds) { while (!condition()) delay(10.milliseconds) }
+    } catch (_: TimeoutCancellationException) {
         throw AssertionError("nothing happened in $seconds s: $what")
     }
 }
@@ -171,7 +175,7 @@ class PicturesFirstCancelTest {
     fun `the layouts route generates nothing and does not look at a picture an earlier production generated`() = testApplication {
         val scripted = conceptAnswers()
         val generator = recordedGenerator(PACK_SHOT_FILE)
-        val asked = CopyOnWriteArrayList<io.github.clacy44.creative.pipeline.generate.GeneratorName?>()
+        val asked = CopyOnWriteArrayList<GeneratorName?>()
         val app = picturesApp(dir, scripted, generator, asked = asked)
         app.withoutPhotographs(GOLDEN, PACK_SHOT_PRODUCT)
         application { studioModule(app) }

@@ -6,6 +6,8 @@ import io.github.clacy44.creative.studio.transparentPng
 import io.github.clacy44.creative.studio.api.ApiException
 import io.ktor.http.HttpStatusCode
 import java.awt.image.BufferedImage
+import java.io.ByteArrayInputStream
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -52,11 +54,11 @@ class ImageInspectTest {
     @Test
     fun `a thumbnail is at most 320 px on its longest side and never larger than the picture`() {
         fun size(image: BufferedImage) = image.width to image.height
-        val big = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(inspectImage(pngBytes(2000, 1000)).thumbnail))
+        val big = ImageIO.read(ByteArrayInputStream(inspectImage(pngBytes(2000, 1000)).thumbnail))
         assertEquals(320 to 160, size(big))
-        val tall = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(inspectImage(pngBytes(100, 900)).thumbnail))
+        val tall = ImageIO.read(ByteArrayInputStream(inspectImage(pngBytes(100, 900)).thumbnail))
         assertEquals(36 to 320, size(tall))
-        val tiny = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(inspectImage(pngBytes(16, 9)).thumbnail))
+        val tiny = ImageIO.read(ByteArrayInputStream(inspectImage(pngBytes(16, 9)).thumbnail))
         assertEquals(16 to 9, size(tiny))
     }
 

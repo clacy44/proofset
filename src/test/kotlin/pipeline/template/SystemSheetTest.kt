@@ -80,15 +80,12 @@ class SystemSheetTest {
             // single-photograph sheet is kept beside it.
             writeFlat(
                 out.resolve("$name-${brand.id}.png"),
-                withReference(contactSheet("$name on ${brand.id}", splits), reference)
+                withReference(contactSheet(splits), reference)
             )
             writeFlat(
                 out.resolve("$name-${brand.id}-photo.png"),
                 withReference(
-                    contactSheet(
-                        "$name on ${brand.id}, one photograph",
-                        listOf(SheetSection(brand.kit.brand.name, photo))
-                    ),
+                    contactSheet(listOf(SheetSection(brand.kit.brand.name, photo))),
                     reference
                 )
             )

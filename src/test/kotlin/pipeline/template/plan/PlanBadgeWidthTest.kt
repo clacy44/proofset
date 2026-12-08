@@ -58,7 +58,7 @@ class PlanBadgeWidthTest {
                     brand.tokens,
                     exampleFonts
                 )
-                assertIs<Built>(result, "${shape.name.lowercase()} ${columns} columns, ${format.id}: $result")
+                assertIs<Built>(result, "${shape.name.lowercase()} $columns columns, ${format.id}: $result")
             }
         }
     }

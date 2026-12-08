@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.document.AccentLine
-import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.generate.impl.geminiPlanSchema
 import io.github.clacy44.creative.pipeline.template.AccentSpec
 import io.github.clacy44.creative.pipeline.template.Template
@@ -15,7 +14,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.json.Json
@@ -99,7 +97,6 @@ class PlanAccentTest {
         assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, lastLine, not a number."), refusal("3"))
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
     private fun optionalPaths(descriptor: SerialDescriptor, path: String): List<String> = when (descriptor.kind) {
         StructureKind.CLASS -> (0 until descriptor.elementsCount).flatMap { i ->
             val at = path + "." + descriptor.getElementName(i)
@@ -141,19 +138,14 @@ class PlanAccentTest {
         assertFalse(sent.getValue("required").jsonArray.any { it.jsonPrimitive.content == "headlineAccent" })
     }
 
-    private val shapesOfPlan = listOf(
-        AspectClass.SKYSCRAPER,
-        AspectClass.TALL,
-        AspectClass.PORTRAIT,
-        AspectClass.SQUARE,
-        AspectClass.LANDSCAPE
-    )
-
     private fun compiled(plan: LayoutPlan): Template = (compilePlan(plan, "made-test") as PlanOk).value
 
     @Test
     fun `a plan that asks for an accent gives every headline of every shape an accent spec, with the ground its words sit on, and no other item one`() {
-        val plans = listOf("diagonal", "orbit", "arch", "fullbleed").map { builtInPlan(it)!! } + examplePlan
+        val plans = buildList {
+            listOf("diagonal", "orbit", "arch", "fullbleed").mapTo(this) { builtInPlan(it)!! }
+            add(examplePlan)
+        }
         for (base in plans) for ((word, line) in listOf(HeadlineAccent.LAST_LINE to AccentLine.LAST, HeadlineAccent.FIRST_LINE to AccentLine.FIRST)) {
             val asked = base.copy(headlineAccent = word)
             val template = compiled(asked)

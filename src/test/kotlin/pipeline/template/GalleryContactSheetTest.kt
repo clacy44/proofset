@@ -50,7 +50,7 @@ class GalleryContactSheetTest {
                     }
                 }
                 val path = out.resolve("$name.png")
-                writeFlat(path, contactSheet(name, listOf(SheetSection(brand.kit.brand.name, tiles))))
+                writeFlat(path, contactSheet(listOf(SheetSection(brand.kit.brand.name, tiles))))
                 written.add(path)
             }
         }

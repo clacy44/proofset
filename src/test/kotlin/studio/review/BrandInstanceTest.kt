@@ -31,6 +31,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
@@ -90,7 +91,7 @@ class BrandInstanceTest {
         assertEquals(!counts, review.getValue("stale").jsonPrimitive.boolean, "the review")
         assertEquals(
             counts,
-            review["approval"] != null && review["approval"] !is kotlinx.serialization.json.JsonNull,
+            review["approval"] != null && review["approval"] !is JsonNull,
             "the review carries the approval only while it counts"
         )
         if (!counts) assertEquals("brandKitChanged", review.str("staleReason"))

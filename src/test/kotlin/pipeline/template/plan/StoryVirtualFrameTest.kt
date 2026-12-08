@@ -4,14 +4,15 @@ import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.LinearFill
 import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.SolidFill
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
+import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.Template
@@ -78,7 +79,7 @@ class StoryVirtualFrameTest {
         assertEquals(AspectClass.SQUARE, layoutClassOf(story))
         assertEquals(AspectClass.TALL, layoutClassOf(builtInFormats().first { it.id == "half-page" }))
         for (format in builtInFormats().filter { it.safeArea == null }) assertEquals(
-            io.github.clacy44.creative.pipeline.format.aspectClassOf(format),
+            aspectClassOf(format),
             layoutClassOf(format),
             format.id
         )
@@ -91,8 +92,6 @@ class StoryVirtualFrameTest {
             builtInFormats().filter { layoutClassOf(it) == AspectClass.TALL }.map { it.id }
         )
     }
-
-    private fun Layer.box() = io.github.clacy44.creative.pipeline.render.Box(x, y, width, height)
 
     @Test
     fun `every word, button, badge and logo lies in the story's safe rectangle`() {
@@ -157,7 +156,6 @@ class StoryVirtualFrameTest {
         }
         assertTrue(moved > 500 && bled > 20, "positive control: $moved moved, $bled bled")
     }
-
 
     /**
      * Every plan, split example (a product cut out over its own backdrop) and language built at the story and at the
@@ -252,12 +250,24 @@ class StoryVirtualFrameTest {
             if (v.y <= 0.5) {
                 val stop = if (down) stops.first() else stops.last()
                 val tail = real.layers.firstOrNull { it.id == v.id + "-bleed-top" }
-                if (stop.opacity > 0.0) { val t = assertIs<ShapeLayer>(assertNotNull(tail, "$name ${v.id} has a tail at the top")); assertEquals(0.0, t.y, 1e-9); assertEquals(moved.y, t.y + t.height, 1e-9); assertEquals(io.github.clacy44.creative.pipeline.document.SolidFill(stop.color), t.fill); tails++ }
+                if (stop.opacity > 0.0) {
+                    val t = assertIs<ShapeLayer>(assertNotNull(tail, "$name ${v.id} has a tail at the top"))
+                    assertEquals(0.0, t.y, 1e-9)
+                    assertEquals(moved.y, t.y + t.height, 1e-9)
+                    assertEquals(SolidFill(stop.color), t.fill)
+                    tails++
+                }
             }
             if (v.y + v.height >= virtual.height - 0.5) {
                 val stop = if (down) stops.last() else stops.first()
                 val tail = real.layers.firstOrNull { it.id == v.id + "-bleed-bottom" }
-                if (stop.opacity > 0.0) { val t = assertIs<ShapeLayer>(assertNotNull(tail, "$name ${v.id} has a tail at the bottom")); assertEquals(moved.y + moved.height, t.y, 1e-9); assertEquals(1920.0, t.y + t.height, 1e-9); assertEquals(io.github.clacy44.creative.pipeline.document.SolidFill(stop.color), t.fill); tails++ }
+                if (stop.opacity > 0.0) {
+                    val t = assertIs<ShapeLayer>(assertNotNull(tail, "$name ${v.id} has a tail at the bottom"))
+                    assertEquals(moved.y + moved.height, t.y, 1e-9)
+                    assertEquals(1920.0, t.y + t.height, 1e-9)
+                    assertEquals(SolidFill(stop.color), t.fill)
+                    tails++
+                }
             }
         }
         assertTrue(

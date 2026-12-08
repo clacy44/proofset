@@ -1,7 +1,13 @@
 package io.github.clacy44.creative.studio
 
+import io.github.clacy44.creative.pipeline.check.CheckOutcome
+import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.studio.api.CatalogSources
+import io.github.clacy44.creative.studio.model.Approval
+import io.github.clacy44.creative.studio.model.ReviewResult
 import io.github.clacy44.creative.studio.model.TemplateInfo
+import io.github.clacy44.creative.studio.review.brandStampOf
+import io.github.clacy44.creative.studio.store.DocKey
 import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.pipeline.document.Artboard
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
@@ -215,8 +221,8 @@ fun campaignJson(id: String, brandId: String = "larkwell", name: String = "Test 
 """.trimIndent()
 
 /**
- * The test application of this studio: [client] is a page of the studio's own, so it sends [STUDIO_REQUEST_HEADER] on
- * every request; [bare] is a client that sends nothing the page does not (what a request from another origin looks
+ * The test application of this studio: `client` is a page of the studio's own, so it sends [STUDIO_REQUEST_HEADER] on
+ * every request; `bare` is a client that sends nothing the page does not (what a request from another origin looks
  * like).
  */
 /** Sends Host: localhost unless the request names its own Host (defaultRequest would add a second one beside it). */
@@ -249,14 +255,14 @@ private val TEST_LIMIT = 5.minutes
  */
 fun StudioApp.reviewOf(
     campaignId: String,
-    key: io.github.clacy44.creative.studio.store.DocKey,
-    worst: io.github.clacy44.creative.pipeline.check.Status,
-    outcomes: List<io.github.clacy44.creative.pipeline.check.CheckOutcome> = emptyList(),
+    key: DocKey,
+    worst: Status,
+    outcomes: List<CheckOutcome> = emptyList(),
     revision: Long? = null
-): io.github.clacy44.creative.studio.model.ReviewResult {
+): ReviewResult {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
-    val brandStamp = io.github.clacy44.creative.studio.review.brandStampOf(brands, campaigns.require(campaignId).brandId)!!
-    return io.github.clacy44.creative.studio.model.ReviewResult(
+    val brandStamp = brandStampOf(brands, campaigns.require(campaignId).brandId)!!
+    return ReviewResult(
         key.toString(),
         revision ?: stamp.revision,
         "2026-01-01T00:00:00Z",
@@ -274,13 +280,13 @@ fun StudioApp.reviewOf(
  */
 fun StudioApp.approvalOf(
     campaignId: String,
-    key: io.github.clacy44.creative.studio.store.DocKey,
+    key: DocKey,
     revision: Long? = null,
     note: String = ""
-): io.github.clacy44.creative.studio.model.Approval {
+): Approval {
     val stamp = documents.stamp(campaignId, key) ?: error("no document for $key")
-    val brandStamp = io.github.clacy44.creative.studio.review.brandStampOf(brands, campaigns.require(campaignId).brandId)!!
-    return io.github.clacy44.creative.studio.model.Approval(
+    val brandStamp = brandStampOf(brands, campaigns.require(campaignId).brandId)!!
+    return Approval(
         key.toString(),
         revision ?: stamp.revision,
         "2026-01-01T00:00:00Z",

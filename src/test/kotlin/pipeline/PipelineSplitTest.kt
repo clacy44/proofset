@@ -17,7 +17,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.io.TempDir
 
 private val larkwell = loadBrief(Path.of("examples/larkwell/brief.json"))
@@ -30,9 +32,11 @@ private class CountingGenerator : ImageGenerator {
 
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
         shapes += ratio
-        return ByteArrayOutputStream()
-            .also { ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB), "png", it) }
-            .toByteArray()
+        return withContext(Dispatchers.Default) {
+            ByteArrayOutputStream()
+                .also { ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB), "png", it) }
+                .toByteArray()
+        }
     }
 }
 

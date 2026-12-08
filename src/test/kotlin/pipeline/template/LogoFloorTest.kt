@@ -17,6 +17,7 @@ import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
@@ -107,7 +108,7 @@ class LogoFloorTest {
             if (old.height >= FLOOR) continue
             val result = build(template, format, tokensWithLogo(6.0))
             if (result is Failed) {
-                assertTrue(result.failure.slot != "logo", "${template.id} ${format.id}: ${result.failure.reason}")
+                assertNotEquals("logo", result.failure.slot, "${template.id} ${format.id}: ${result.failure.reason}")
                 continue
             }
             widened++

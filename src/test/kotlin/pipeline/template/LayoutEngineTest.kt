@@ -8,9 +8,13 @@ import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.legacyDropKind
 import io.github.clacy44.creative.pipeline.format.builtInFormats
+import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.renderDocument
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
@@ -48,19 +52,19 @@ class LayoutEngineTest {
     }
 
     private fun turned(
-        b: io.github.clacy44.creative.pipeline.render.Box,
+        b: Box,
         layer: Layer
-    ): io.github.clacy44.creative.pipeline.render.Box {
+    ): Box {
         if (layer.rotation == 0.0) return b
         val cx = layer.x + layer.width / 2
         val cy = layer.y + layer.height / 2
         val a = Math.toRadians(layer.rotation)
         val corners = listOf(b.x to b.y, b.x + b.width to b.y, b.x to b.y + b.height, b.x + b.width to b.y + b.height).map { (x, y) ->
-            (cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a)) to (cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a))
+            (cx + (x - cx) * cos(a) - (y - cy) * sin(a)) to (cy + (x - cx) * sin(a) + (y - cy) * cos(a))
         }
         val x0 = corners.minOf { it.first }
         val y0 = corners.minOf { it.second }
-        return io.github.clacy44.creative.pipeline.render.Box(
+        return Box(
             x0,
             y0,
             corners.maxOf { it.first } - x0,
@@ -112,7 +116,7 @@ class LayoutEngineTest {
             val content = brand.content(brand.products[0], "en").copy(headline = "word ".repeat(300))
             val result = build(template.id, "social-square", content, brand)
             assertTrue(result is Failed, "${template.id}: $result")
-            assertEquals("headline", (result as Failed).failure.slot)
+            assertEquals("headline", result.failure.slot)
         }
     }
 
@@ -124,10 +128,10 @@ class LayoutEngineTest {
         val brand = migasol
         for (template in templates) for (formatId in stripFormats) {
             val content = brand.content(brand.products[0], "en").copy(legalRequired = true)
-            assertTrue(content.legal != null, "the example copy has a legal line")
+            assertNotNull(content.legal, "the example copy has a legal line")
             val result = build(template.id, formatId, content, brand)
             assertTrue(result is Failed, "${template.id} $formatId: $result")
-            val failure = (result as Failed).failure
+            val failure = result.failure
             assertEquals("legal", failure.slot, "${template.id} $formatId")
             assertEquals(
                 "the layout has no place for the legal line, which the brief marks required",
@@ -178,18 +182,18 @@ class LayoutEngineTest {
         for (template in templates) for (formatId in listOf("billboard", "large-mobile-banner")) {
             val content = brand.content(brand.products[0], "en")
             val tooLong = (build(template.id, formatId, content.copy(badge = long), brand) as Built).document
-            assertTrue(tooLong.layers.none { it.slot == "badge" }, "${template.id} ${formatId}: the badge is not drawn")
+            assertTrue(tooLong.layers.none { it.slot == "badge" }, "${template.id} $formatId: the badge is not drawn")
             assertEquals(
                 "too small for its words",
                 tooLong.origin!!.dropped.single { it.slot == "badge" }.reason,
-                "${template.id} ${formatId}"
+                "${template.id} $formatId"
             )
             // The control: short words in the same place are drawn and nothing is recorded for the badge.
             val short = (build(template.id, formatId, content.copy(badge = listOf("NEW")), brand) as Built).document
-            assertTrue(short.layers.any { it.slot == "badge" }, "${template.id} ${formatId}: the short badge is drawn")
+            assertTrue(short.layers.any { it.slot == "badge" }, "${template.id} $formatId: the short badge is drawn")
             assertTrue(
                 short.origin!!.dropped.none { it.slot == "badge" },
-                "${template.id} ${formatId}: ${short.origin!!.dropped}"
+                "${template.id} $formatId: ${short.origin.dropped}"
             )
         }
     }
@@ -201,7 +205,7 @@ class LayoutEngineTest {
             .content(brand.products[0], "en")
             .copy(eyebrow = null, subheadline = null, legal = null, badge = emptyList())
         val strip = (build("arch", "leaderboard", bare, brand) as Built).document
-        assertTrue(strip.origin!!.dropped.isEmpty(), "nothing the content lacks is reported: ${strip.origin!!.dropped}")
+        assertTrue(strip.origin!!.dropped.isEmpty(), "nothing the content lacks is reported: ${strip.origin.dropped}")
         val story = (build("arch", "story", brand.content(brand.products[0], "en"), brand) as Built).document
         assertTrue(story.layers.any { it.slot == "legal" }, "arch has a place for the legal line on the story")
         assertTrue(story.origin!!.dropped.none { it.slot == "legal" })
@@ -231,7 +235,7 @@ class LayoutEngineTest {
                 val doc = (buildDocument(template, format, content, brand.tokens, exampleFonts) as? Built ?: continue).document
                 for (dropped in doc.origin!!.dropped) {
                     if (dropped.kind == null) missing += "${template.id} ${format.id} ${brand.id} ${dropped.slot}: ${dropped.reason}"
-                    else produced.putIfAbsent(dropped.reason, dropped.kind!!)
+                    else produced.putIfAbsent(dropped.reason, dropped.kind)
                 }
             }
         }

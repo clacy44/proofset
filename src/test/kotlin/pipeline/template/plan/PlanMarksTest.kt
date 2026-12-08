@@ -20,6 +20,8 @@ import io.github.clacy44.creative.pipeline.template.turned
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -133,15 +135,15 @@ class PlanMarksTest {
             dots.all { it.shape == ShapeKind.ELLIPSE && it.box.aspect == 1.0 && it.fill?.color == "brand:accent" }
         )
         assertEquals((1..15).map { markSlot(1, it) }, dots.map { it.slot })
-        val columns = dots.map { fraction(it.box.x) }.distinct().sorted()
+        val columns = dots.asSequence().map { fraction(it.box.x) }.distinct().sorted().toList()
         assertEquals(5, columns.size)
         val widths = columns.map { x -> dots
             .filter { fraction(it.box.x) == x }
             .map { fraction(it.box.w) }
             .distinct()
             .single() }
-        assertEquals(widths.sorted(), widths, "the dots grow along the long side: ${widths}")
-        assertTrue(widths.last() > 2 * widths.first(), "and the last is far larger than the first: ${widths}")
+        assertEquals(widths.sorted(), widths, "the dots grow along the long side: $widths")
+        assertTrue(widths.last() > 2 * widths.first(), "and the last is far larger than the first: $widths")
     }
 
     @Test
@@ -150,7 +152,7 @@ class PlanMarksTest {
         assertEquals(4, tall.size)
         assertEquals(
             1,
-            tall.map { Math.round((fraction(it.box.x) + fraction(it.box.w) / 2) * 1e5) }.distinct().size,
+            tall.map { ((fraction(it.box.x) + fraction(it.box.w) / 2) * 1e5).roundToLong() }.distinct().size,
             "one column"
         )
         assertEquals(tall.map { fraction(it.box.w) }.sorted(), tall.map { fraction(it.box.w) }, "growing downward")
@@ -165,7 +167,11 @@ class PlanMarksTest {
             bars.all { it.shape == ShapeKind.POLYGON && it.points.size == 4 && it.points == bars.first().points }
         )
         val points = bars.first().points
-        assertTrue(points[0].x > 0.0 && points[0].y == 0.0 && points[1].x == 1.0 && points[1].y == 0.0 && points[2].y == 1.0 && points[2].x < points[1].x && points[3].x == 0.0 && points[3].y == 1.0, "${points}")
+        assertTrue(
+            points[0].x > 0.0 && points[0].y == 0.0 && points[1].x == 1.0 && points[1].y == 0.0 &&
+                points[2].y == 1.0 && points[2].x < points[1].x && points[3].x == 0.0 && points[3].y == 1.0,
+            "$points"
+        )
         assertEquals(0.5, fraction(bars.first().box.x), 1e-9)
         val last = bars.last().box
         assertEquals(1.0, fraction(last.x) + fraction(last.w), 1e-4, "the last bar ends at the area's right edge")
@@ -179,7 +185,7 @@ class PlanMarksTest {
         assertEquals(1, wide.map { fraction(it.box.y) }.distinct().size, "one row")
         assertTrue(wide.all { it.shape == ShapeKind.ELLIPSE && it.box.aspect == 1.0 })
         val gaps = wide.map { fraction(it.box.x) }.zipWithNext { a, b -> b - a }
-        assertTrue(gaps.all { abs(it - gaps.first()) < 1e-4 }, "evenly spaced: ${gaps}")
+        assertTrue(gaps.all { abs(it - gaps.first()) < 1e-4 }, "evenly spaced: $gaps")
         val tall = marksOf(PanelShape.PERFORATION, Area(6, 0, 1, 12))
         assertEquals(14, tall.size, "at most 14")
         assertEquals(1, tall.map { fraction(it.box.x) }.distinct().size, "one column")
@@ -194,7 +200,7 @@ class PlanMarksTest {
         val unit = fraction(bars[1].box.w)
         assertEquals(
             listOf(2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2),
-            bars.map { Math.round(fraction(it.box.w) / unit).toInt() }
+            bars.map { (fraction(it.box.w) / unit).roundToInt() }
         )
         for ((a, b) in bars.zipWithNext()) assertEquals(
             unit,

@@ -32,7 +32,7 @@ class LayoutBriefTest {
             app.brands.readBrand(brandId)!!,
             app.brands.readMeta(brandId)!!.copy(voice = voice, tone = tone, guidelines = guidelines)
         )
-        app.campaigns.write(app.campaigns.require(GOLDEN).let { it.copy(objective = objective) })
+        app.campaigns.write(app.campaigns.require(GOLDEN).copy(objective = objective))
         val context = runBlocking { app.layoutContext(GOLDEN) }
         return planUserPrompt(context.brief(null, null))
     }

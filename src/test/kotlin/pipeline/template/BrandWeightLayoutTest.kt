@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.FontRef
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.document.trackOverrides
@@ -14,7 +15,10 @@ import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.REFERENCE_DISPLAY_WEIGHT
 import io.github.clacy44.creative.pipeline.render.REFERENCE_TEXT_WEIGHT
+import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.measureLayer
+import io.github.clacy44.creative.pipeline.render.measureText
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,7 +68,7 @@ class BrandWeightLayoutTest {
         return FontRef(font.family, nearest)
     }
 
-    private fun fontOf(layer: io.github.clacy44.creative.pipeline.document.Layer): FontRef? = when (layer) {
+    private fun fontOf(layer: Layer): FontRef? = when (layer) {
         is TextLayer -> layer.font
         is CtaLayer -> layer.font
         is BadgeLayer -> layer.font
@@ -188,14 +192,17 @@ class BrandWeightLayoutTest {
         // The same words at the same size in the two weights measure differently, and the engine fitted the one it
         // wrote.
         val widest = { doc: CreativeDocument, layer: TextLayer ->
-            val ctx = io.github.clacy44.creative.pipeline.render.RenderContext(
-                if (doc === heavy) brand.under(outfit(800)) else brand.under(outfit(700)), exampleFonts, brand.images, java.util.Locale.ENGLISH
+            val ctx = RenderContext(
+                if (doc === heavy) brand.under(outfit(800)) else brand.under(outfit(700)),
+                exampleFonts,
+                brand.images,
+                Locale.ENGLISH
             )
             measureLayer(layer, ctx).text!!.lineWidths.max()
         }
         assertNotEquals(widest(heavy, h800), widest(lighter, h700))
-        val at = { font: FontRef -> io.github.clacy44.creative.pipeline.render.measureText(h800.text, font, 40.0, 100_000.0,
-            io.github.clacy44.creative.pipeline.render.RenderContext(brand.under(outfit(800)), exampleFonts, brand.images, java.util.Locale.ENGLISH))!!.width }
+        val at = { font: FontRef -> measureText(h800.text, font, 40.0, 100_000.0,
+            RenderContext(brand.under(outfit(800)), exampleFonts, brand.images, Locale.ENGLISH))!!.width }
         assertTrue(at(FontRef("Outfit", 800)) > at(FontRef("Outfit", 700)))
     }
 
@@ -205,11 +212,11 @@ class BrandWeightLayoutTest {
         for (pairing in typographyPairings.filter { it.display.weight >= 700 || it.text.weight >= 700 }) for (template in templates) for (format in formats) {
             val brand = migasol
             val doc = build(template, format, brand, pairing, "es-MX")
-            val ctx = io.github.clacy44.creative.pipeline.render.RenderContext(
+            val ctx = RenderContext(
                 brand.under(pairing),
                 exampleFonts,
                 brand.images,
-                java.util.Locale.forLanguageTag("es-MX")
+                Locale.forLanguageTag("es-MX")
             )
             for (layer in doc.layers) if (layer is TextLayer || layer is CtaLayer) {
                 val m = measureLayer(layer, ctx).text!!

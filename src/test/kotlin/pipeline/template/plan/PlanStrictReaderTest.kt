@@ -1,12 +1,14 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
 
 /** The strict reader: a key given twice, and a number or a true/false given as a string, are refused as layout data. */
 class PlanStrictReaderTest {
-    private val compact = kotlinx.serialization.json.Json.parseToJsonElement(planText(goodPlanFiles.first())).toString()
+    private val compact = Json.parseToJsonElement(planText(goodPlanFiles.first())).toString()
 
     private fun refused(from: String, to: String) {
         check(from in compact) { "anchor missing: $from" }
@@ -32,11 +34,26 @@ class PlanStrictReaderTest {
     @Test
     fun `the words circle, ring, archOutlined and circleOutlined are read, and a word that only resembles one is refused`() {
         fun decoded(from: String, to: String) = assertIs<PlanOk<LayoutPlan>>(decodePlan(compact.replaceFirst(from, to))).value
-        assertTrue(decoded("\"shape\":\"rect\"", "\"shape\":\"circle\"").layouts.skyscraper.panels.first().shape == PanelShape.CIRCLE)
-        assertTrue(decoded("\"shape\":\"rect\"", "\"shape\":\"ring\"").layouts.skyscraper.panels.first().shape == PanelShape.RING)
-        assertTrue(decoded("\"mask\":\"none\"", "\"mask\":\"archOutlined\"").layouts.skyscraper.picture!!.mask == PictureMask.ARCH_OUTLINED)
-        assertTrue(decoded("\"mask\":\"none\"", "\"mask\":\"circle\"").layouts.skyscraper.picture!!.mask == PictureMask.CIRCLE)
-        assertTrue(decoded("\"mask\":\"none\"", "\"mask\":\"circleOutlined\"").layouts.skyscraper.picture!!.mask == PictureMask.CIRCLE_OUTLINED)
+        assertEquals(
+            PanelShape.CIRCLE,
+            decoded("\"shape\":\"rect\"", "\"shape\":\"circle\"").layouts.skyscraper.panels.first().shape
+        )
+        assertEquals(
+            PanelShape.RING,
+            decoded("\"shape\":\"rect\"", "\"shape\":\"ring\"").layouts.skyscraper.panels.first().shape
+        )
+        assertEquals(
+            PictureMask.ARCH_OUTLINED,
+            decoded("\"mask\":\"none\"", "\"mask\":\"archOutlined\"").layouts.skyscraper.picture!!.mask
+        )
+        assertEquals(
+            PictureMask.CIRCLE,
+            decoded("\"mask\":\"none\"", "\"mask\":\"circle\"").layouts.skyscraper.picture!!.mask
+        )
+        assertEquals(
+            PictureMask.CIRCLE_OUTLINED,
+            decoded("\"mask\":\"none\"", "\"mask\":\"circleOutlined\"").layouts.skyscraper.picture!!.mask
+        )
         for (word in listOf("Circle", "circle ", "arch_outlined", "archoutlined", "round", "circleOutline")) {
             val result = decodePlan(compact.replaceFirst("\"mask\":\"none\"", "\"mask\":\"$word\""))
             assertIs<PlanRefused>(result, word)

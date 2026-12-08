@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.ShapeKind
+import io.github.clacy44.creative.pipeline.document.Stroke
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
@@ -203,7 +204,7 @@ class PlanSliverRuleTest {
             0.0,
             100.0,
             100.0,
-            stroke = io.github.clacy44.creative.pipeline.document.Stroke("#FF0000", 4.0)
+            stroke = Stroke("#FF0000", 4.0)
         )
         assertEquals(
             emptyList(),
@@ -225,7 +226,7 @@ class PlanSliverRuleTest {
         fill = solid(color)
     ).copy(slot = "background")
 
-    private fun regions(vararg layers: io.github.clacy44.creative.pipeline.document.Layer): List<Region> = regionMap(
+    private fun regions(vararg layers: Layer): List<Region> = regionMap(
         doc(200, 200, *layers),
         null,
         tokens
@@ -340,7 +341,7 @@ class PlanSliverRuleTest {
         assertEquals(emptyList(), sliverSentences(compiled(high)))
     }
 
-    private fun strips(vararg layers: io.github.clacy44.creative.pipeline.document.Layer): List<String> =
+    private fun strips(vararg layers: Layer): List<String> =
         sliverFindings(sliverMeasures(doc(200, 200, *layers), null, tokens, AspectClass.SQUARE, "test")).map { it.sentence }
 
     @Test
@@ -561,7 +562,11 @@ class PlanSliverRuleTest {
             val layout = plan.layouts[size]!!
             assertEquals(
                 layout.picture!!.area.y,
-                layout.panels.filter { it.shape == PanelShape.SLANT_UP }.map { it.area.y }.distinct().single(),
+                layout.panels.asSequence()
+                    .filter { it.shape == PanelShape.SLANT_UP }
+                    .map { it.area.y }
+                    .distinct()
+                    .single(),
                 "${size.word}: both slants lie on the photograph's first row"
             )
             assertTrue(

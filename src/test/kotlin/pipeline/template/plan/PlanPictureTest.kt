@@ -2,13 +2,14 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.document.Crop
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
+import io.github.clacy44.creative.pipeline.template.Anchor
 import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.render.Box
-import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.coverSource
 import io.github.clacy44.creative.pipeline.render.doc
@@ -29,6 +30,8 @@ import java.nio.file.Path
 import java.util.Locale
 import javax.imageio.ImageIO
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,8 +51,6 @@ private val PROBLEM_FILES = listOf(
     "src/test/resources/layout-plans/owner-run-arch-window-three-rows-tall.json"
 )
 
-private val GROUND = Color(244, 229, 215)
-
 @Tag("slow")
 class PlanPictureTest {
     private fun read(file: String): BufferedImage = ImageIO.read(Path.of(file).toFile())
@@ -63,7 +64,7 @@ class PlanPictureTest {
     private fun problems(
         template: Template,
         pictures: List<LabeledFacts> = packPictures(),
-        formats: List<io.github.clacy44.creative.pipeline.format.Format> = builtInFormats()
+        formats: List<Format> = builtInFormats()
     ) =
         pictureProblems(template, formats, migasolCopy, migasol.tokens, exampleFonts, pictures)
 
@@ -222,7 +223,7 @@ class PlanPictureTest {
         g.color = Color.BLACK
         g.fillRect(294, 34, 12, 12) // center (300, 40)
         g.dispose()
-        val ctx = RenderContext(migasol.tokens, exampleFonts, ImageSource { if (it == "marker") marker else null }, Locale.ENGLISH)
+        val ctx = RenderContext(migasol.tokens, exampleFonts, { if (it == "marker") marker else null }, Locale.ENGLISH)
         // The second case's focus is at the picture's edge, so the source rectangle is moved back inside the picture
         // (the clamp).
         val cases = listOf(
@@ -270,7 +271,7 @@ class PlanPictureTest {
                     val bw = w * artboard
                     val bh = h.toDouble()
                     // Cover, zoom 100, focus center, on a photograph of iw by ih: the window shows sw by sh of it,
-                    // centered.
+                    // centerd.
                     val scale = max(bw / packShot.width, bh / packShot.height)
                     val sw = bw / scale
                     val sh = bh / scale
@@ -287,8 +288,8 @@ class PlanPictureTest {
                 if (keptInEvery) keeps += w.toDouble() / h
             }
             val range = assertNotNull(windowGuide(packShot, shape), shape.word)
-            assertEquals(kotlin.math.ceil(keeps.min() * 100) / 100, range.start, 1e-9, shape.word)
-            assertEquals(kotlin.math.floor(keeps.max() * 100) / 100, range.endInclusive, 1e-9, shape.word)
+            assertEquals(ceil(keeps.min() * 100) / 100, range.start, 1e-9, shape.word)
+            assertEquals(floor(keeps.max() * 100) / 100, range.endInclusive, 1e-9, shape.word)
         }
         assertNull(windowGuide(measurePicture(read(SCENE_FILE)), AspectClass.SQUARE))
         assertEquals(emptyList(), windowGuides(measurePicture(read(SCENE_FILE))))
@@ -329,8 +330,15 @@ class PlanPictureTest {
 
     @Test
     fun `firstOfEachShape picks the first item of each shape in turn, so that eight skyscraper sentences do not hide the landscape one, and returns them in their own order`() {
-        val items = (0..9).map { AspectClass.SKYSCRAPER to "s$it" } + (AspectClass.LANDSCAPE to "l0")
-        assertEquals((0..6).map { "s$it" } + "l0", firstOfEachShape(items, { it.first }, 8).map { it.second })
+        val items = buildList {
+            (0..9).mapTo(this) { AspectClass.SKYSCRAPER to "s$it" }
+            add(AspectClass.LANDSCAPE to "l0")
+        }
+        val firstEight = buildList {
+            (0..6).mapTo(this) { "s$it" }
+            add("l0")
+        }
+        assertEquals(firstEight, firstOfEachShape(items, { it.first }, 8).map { it.second })
         assertEquals(items, firstOfEachShape(items, { it.first }, 11))
         assertEquals(emptyList(), firstOfEachShape(emptyList<Pair<AspectClass, String>>(), { it.first }, 8))
     }
@@ -563,7 +571,7 @@ class PlanPictureTest {
                 "0.01h",
                 "0.4w",
                 "0.05h",
-                anchor = io.github.clacy44.creative.pipeline.template.Anchor.TOP_LEFT
+                anchor = Anchor.TOP_LEFT
             ),
             stacks = tall.stacks.map { it.copy(box = BoxSpec("0.05w", "0.22h", "0.9w", "0.38h")) }
         )))

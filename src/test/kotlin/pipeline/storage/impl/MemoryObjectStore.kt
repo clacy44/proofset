@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * A bucket held in memory, so that no test reaches AWS. It records every call ([calls]), can be made to refuse
  * ([refusing]: a function from the operation and key to the failure, or null to let it through) and measures how many
- * puts ran at the same moment ([mostPutsAtOnce]).
+ * puts ran at the same moment ([mostAtOnce]).
  */
 class MemoryObjectStore(override val location: String = "s3://test-bucket") : ObjectStore {
     private val objects = ConcurrentHashMap<String, ByteArray>()
@@ -77,7 +77,11 @@ class MemoryObjectStore(override val location: String = "s3://test-bucket") : Ob
 
     override fun list(prefix: String): List<StoredObject> {
         enter("list", prefix)
-        return objects.entries.filter { it.key.startsWith(prefix) }.sortedBy { it.key }.map { StoredObject(it.key, it.value.size.toLong(), if (plainEtags) md5(it.value) else md5(it.value) + "-2") }
+        return objects.entries.asSequence()
+            .filter { it.key.startsWith(prefix) }
+            .sortedBy { it.key }
+            .map { StoredObject(it.key, it.value.size.toLong(), if (plainEtags) md5(it.value) else md5(it.value) + "-2") }
+            .toList()
     }
 
     override fun exists(key: String): Boolean {

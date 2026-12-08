@@ -248,7 +248,7 @@ class PlanMarksFixtureTest {
             assertEquals(emptyList(), sections.flatMap { s -> s.tiles.filter { it.image == null }.map { "${s.title} ${it.format.id} ${it.note}" } })
             sections.forEachIndexed { i, section ->
                 val path = out.resolve("marks-${brand.id}-$locale-p${i + 1}.png")
-                writeFlat(path, contactSheet("marks, ${brand.id}, $locale: ${section.title}", listOf(section)))
+                writeFlat(path, contactSheet(listOf(section)))
                 assertTrue(Files.size(path) > 10_000, "the sheet has content: $path")
                 written++
             }

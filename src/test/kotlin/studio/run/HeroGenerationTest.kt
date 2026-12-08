@@ -14,6 +14,7 @@ import io.github.clacy44.creative.pipeline.hero.heroPromptFrom
 import io.github.clacy44.creative.pipeline.hero.productAlonePromptFrom
 import io.github.clacy44.creative.pipeline.hero.productCreative
 import io.github.clacy44.creative.pipeline.model.AspectRatio
+import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.StudioApp
@@ -34,7 +35,6 @@ import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
-import io.github.clacy44.creative.studio.run.NOT_PLAIN
 import io.github.clacy44.creative.studio.store.DocKey
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
@@ -60,6 +60,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -75,7 +77,7 @@ private class RecordingProvider(
     private val answer: (AspectRatio) -> ByteArray = { pngBytes(it.width / 4, it.height / 4) }
 ) : ImageGenerator {
     override val id = "gemini"
-    override val model: String? = "fake-model-1"
+    override val model = "fake-model-1"
     val prompts = CopyOnWriteArrayList<String>()
     val references = CopyOnWriteArrayList<ReferenceImage?>()
 
@@ -107,7 +109,9 @@ class HeroGenerationTest {
     private fun jobText(job: Job) = studioJson.encodeToString(Job.serializer(), job)
 
     private suspend fun StudioApp.savedCandidates(jobId: String, atLeast: Int) =
-        withTimeout(30_000) { while ((jobRunner.find(jobId)?.events?.count { it.type == "candidateSaved" } ?: 0) < atLeast) delay(10) }
+        withTimeout(30.seconds) {
+            while ((jobRunner.find(jobId)?.events?.count { it.type == "candidateSaved" } ?: 0) < atLeast) delay(10.milliseconds)
+        }
 
     @Test
     fun `every candidate is saved at once as a CANDIDATE hero with its whole provenance, and each call is reported with its real time`() = testApplication {
@@ -115,7 +119,7 @@ class HeroGenerationTest {
             id = "gemini",
             model = "fake-image-model",
             usesReference = true,
-            onCall = { delay(40) }
+            onCall = { delay(40.milliseconds) }
         )
         val app = providerApp(dir) { gemini }
         application { studioModule(app) }
@@ -163,7 +167,7 @@ class HeroGenerationTest {
             assertEquals("1:1", p.shape); assertEquals(job.id, p.jobId); assertEquals(listOf(reference), p.derivedFrom)
             assertEquals("A bright kitchen scene at sunrise.", p.creativePrompt)
             assertTrue(
-                p.prompt!!.contains("A bright kitchen scene at sunrise.") && p.prompt!!.contains("attached photograph"),
+                p.prompt!!.contains("A bright kitchen scene at sunrise.") && p.prompt.contains("attached photograph"),
                 "the full prompt, reference wording included"
             )
             assertTrue((p.durationMs ?: -1) >= 40)
@@ -183,8 +187,8 @@ class HeroGenerationTest {
 
     @Test
     fun `a generation against a slow provider is cancelled and ends CANCELLED, and the candidates that had finished are kept`() = testApplication {
-        // The first two calls answer at once; the others never do (until cancelled).
-        val slow = FakeGenerator(onCall = { n -> if (n > 2) delay(60_000) })
+        // The first two calls answer at once; the others never do (until canceled).
+        val slow = FakeGenerator(onCall = { n -> if (n > 2) delay(60.seconds) })
         val app = providerApp(dir) { slow }
         application { studioModule(app) }
         val id = client.start(request(count = 4)).bodyAsText().obj().str("jobId")
@@ -199,7 +203,11 @@ class HeroGenerationTest {
         assertTrue(kept.all { it.status == AssetStatus.CANDIDATE })
         assertEquals(
             kept.map { it.id }.sorted(),
-            job.events.filter { it.type == "candidateSaved" }.map { it.field("assetId")!! }.sorted()
+            job.events.asSequence()
+                .filter { it.type == "candidateSaved" }
+                .map { it.field("assetId")!! }
+                .sorted()
+                .toList()
         )
     }
 
@@ -625,7 +633,7 @@ class HeroGenerationTest {
         for (provider in listOf("openai", "placeholder")) {
             val error = assertError(
                 client.start(
-                    request(provider = provider, extra = "${withBackdrop},\"referenceAssetId\":\"$reference\"")
+                    request(provider = provider, extra = "$withBackdrop,\"referenceAssetId\":\"$reference\"")
                 ),
                 HttpStatusCode.BadRequest,
                 "bad_request"
@@ -639,7 +647,7 @@ class HeroGenerationTest {
         // A provider that takes a reference makes the backdrop from the photograph: the same setting with the product
         // taken away.
         val fromPhoto = client.start(
-            request(provider = "gemini", count = 1, extra = "${withBackdrop},\"referenceAssetId\":\"$reference\"")
+            request(provider = "gemini", count = 1, extra = "$withBackdrop,\"referenceAssetId\":\"$reference\"")
         )
         assertEquals(HttpStatusCode.Accepted, fromPhoto.status, fromPhoto.bodyAsText())
         val job = app.awaitJob(fromPhoto.bodyAsText().obj().str("jobId"))
@@ -764,7 +772,7 @@ class HeroGenerationTest {
     }
 
     /**
-     * The facts of [asset] describe the standard frame of aspect [aspect]: centered, [tallShare] of the canvas height
+     * The facts of [asset] describe the standard frame of aspect [aspect]: centerd, [tallShare] of the canvas height
      * (or 0.80 of its width when that is wider), base at 0.86.
      */
     private fun assertStandardFrame(
@@ -888,7 +896,7 @@ class HeroGenerationTest {
 
     @Test
     fun `the product creative part is the name and the description, each ended by one full stop, and the prompt for it keeps the framing and no-text sentences`() {
-        val product = io.github.clacy44.creative.pipeline.model.Product("p", "Fizz.", "A drink")
+        val product = Product("p", "Fizz.", "A drink")
         assertEquals("Fizz. A drink.", productCreative(product))
         assertEquals("Fizz. A drink!", productCreative(product.copy(description = "A drink!")))
         assertEquals("Fizz.", productCreative(product.copy(description = "")))

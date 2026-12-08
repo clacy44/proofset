@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.assertError
+import io.github.clacy44.creative.studio.campaignJson
 import io.github.clacy44.creative.studio.getText
 import io.github.clacy44.creative.studio.model.ProviderInfo
 import io.github.clacy44.creative.studio.model.TemplateInfo
@@ -151,7 +152,7 @@ class CatalogRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         client.postJson("/api/formats", """{"name":"A","width":600,"height":300}""")
-        val body = io.github.clacy44.creative.studio.campaignJson(
+        val body = campaignJson(
             "with-custom",
             extra = ",'formatIds':['social-square','custom-600x300']"
         )
@@ -159,7 +160,7 @@ class CatalogRoutesTest {
         assertError(
             client.postJson(
                 "/api/campaigns",
-                io.github.clacy44.creative.studio.campaignJson("without", extra = ",'formatIds':['custom-1x1']")
+                campaignJson("without", extra = ",'formatIds':['custom-1x1']")
             ),
             HttpStatusCode.BadRequest,
             "bad_request"

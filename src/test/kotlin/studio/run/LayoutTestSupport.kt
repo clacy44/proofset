@@ -14,7 +14,6 @@ import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
-import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobEvent
@@ -282,8 +281,8 @@ fun recordedFor(input: String, name: String): HttpReply = if (hasConcept(input))
 fun isRepair(input: String) = "Your previous answer" in input
 
 /**
- * A studio on a workspace seeded from the repository's examples (no seed production), whose Gemini key is [key] and
- * whose writer of layouts is the real [GeminiLayoutWriter] over [gemini], so that nothing can call out. Without [key]
+ * A studio on a workspace seeded from the repository's examples (no seed production), whose Gemini key is `key` and
+ * whose writer of layouts is the real [GeminiLayoutWriter] over `gemini`, so that nothing can call out. Without `key`
  * no provider has one.
  */
 /**

@@ -5,6 +5,7 @@ import io.github.clacy44.creative.pipeline.template.plan.PlanRefused
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.model.ImportLayoutRequest
 import io.github.clacy44.creative.studio.model.LayoutStatus
 import io.github.clacy44.creative.studio.model.MadeLayout
@@ -62,7 +63,7 @@ class LayoutReproofTest {
     }
 
     /**
-     * The file of [id] as an earlier version of the studio could have left it: the digest of the proof is [digest]
+     * The file of `id` as an earlier version of the studio could have left it: the digest of the proof is `digest`
      * (none for null), and its numbers are old.
      */
     /**
@@ -243,7 +244,7 @@ class LayoutReproofTest {
         assertTrue(found.problem.endsWith(". Make it again"), found.problem)
         assertEquals(0, proofs.get(), "a plan the rules refuse is not proved")
         assertEquals(broken, Files.readString(fileOf(app, id)), "nothing is written")
-        val refused = runCatching { app.templateFor(id, "migasol") }.exceptionOrNull() as io.github.clacy44.creative.studio.api.ApiException
+        val refused = runCatching { app.templateFor(id, "migasol") }.exceptionOrNull() as ApiException
         assertEquals("The made layout \"Split Window\" cannot be read: ${found.problem}.", refused.message)
     }
 

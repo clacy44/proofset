@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.studioModule
-import io.github.clacy44.creative.studio.api.STUDIO_REQUEST_HEADER
 import io.github.clacy44.creative.studio.testApp
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty

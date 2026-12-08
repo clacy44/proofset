@@ -21,8 +21,8 @@ import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.save
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
-import io.github.clacy44.creative.studio.with
 import io.github.clacy44.creative.studio.withText
+import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -32,6 +32,8 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -47,11 +49,11 @@ class ReviewServiceTest {
 
     private fun approval(revision: Long, note: String? = null) = "{\"revision\":$revision" + (note?.let { ",\"note\":\"$it\"" } ?: "") + "}"
 
-    private suspend fun io.ktor.client.HttpClient.cell(): JsonObject =
+    private suspend fun HttpClient.cell(): JsonObject =
         getJson("/api/campaigns/$GOLDEN/matrix").getValue("cells").jsonArray.map { it.jsonObject }.first { it.str("key") == SQUARE_ES }
 
     /** Saves the headline text of the square creative and returns the saved view. */
-    private suspend fun io.ktor.client.HttpClient.say(text: String): JsonObject {
+    private suspend fun HttpClient.say(text: String): JsonObject {
         val view = getJson(SQUARE_ES_PATH)
         val saved = save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withText("text", text) })
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
@@ -143,7 +145,7 @@ class ReviewServiceTest {
         val fixedRevision = fixed.document().long("revision")
         assertEquals(badRevision + 1, fixedRevision)
         val after = client.postJson(review, "").bodyAsText().obj()
-        assertTrue(after.str("worst") != "blocking", after.toString())
+        assertNotEquals("blocking", after.str("worst"), after.toString())
         assertTrue(after.getValue("outcomes").jsonArray.any { it.jsonObject.str("check") == "legal_prohibited_word" && it.jsonObject.str("status") == "pass" }, "a pass is shown, so a reviewer can see why")
         val ok = client.postJson(approvalPath, approval(fixedRevision, "Looks right"))
         assertEquals(HttpStatusCode.OK, ok.status, ok.bodyAsText())
@@ -167,7 +169,7 @@ class ReviewServiceTest {
         val revision = client.builtSquare().document().long("revision")
         client.postJson("$SQUARE_ES_PATH/review", "")
         assertFalse(client.getJson("$SQUARE_ES_PATH/review").getValue("stale").jsonPrimitive.content.toBoolean())
-        assertTrue(client.cell()["worst"] != null, "the matrix shows the status of the reviewed revision")
+        assertNotNull(client.cell()["worst"], "the matrix shows the status of the reviewed revision")
         assertEquals(HttpStatusCode.OK, client.postJson("$SQUARE_ES_PATH/approval", approval(revision)).status)
 
         // An edit: the old result is still there, says it is stale, and the matrix does not show it as the creative's
@@ -251,7 +253,7 @@ class ReviewServiceTest {
         )
         assertEquals("info", outcomes.single { it.str("check") == "layout_dropped" }.str("status"))
         assertEquals(0, outcomes.count { it.str("check") == "layout_squeezed" })
-        assertTrue(result.str("worst") != "blocking", result.toString())
+        assertNotEquals("blocking", result.str("worst"), result.toString())
         assertEquals(HttpStatusCode.OK, client.postJson("$SQUARE_ES_PATH/approval", approval(revision + 1)).status)
     }
 }

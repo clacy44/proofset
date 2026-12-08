@@ -5,7 +5,6 @@ import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.ToneMode
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.BrandTokens
-import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.Template
@@ -41,7 +40,7 @@ class PlanTintTest {
         )
     }
 
-    private fun context(tokens: BrandTokens) = RenderContext(tokens, exampleFonts, ImageSource { null }, Locale.ENGLISH)
+    private fun context(tokens: BrandTokens) = RenderContext(tokens, exampleFonts, { null }, Locale.ENGLISH)
 
     private fun documentOf(formatId: String, tokens: BrandTokens, template: Template = tintedField): CreativeDocument {
         val format = builtInFormats().single { it.id == formatId }

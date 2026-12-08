@@ -20,7 +20,6 @@ import io.github.clacy44.creative.pipeline.model.ProblemKind
 import io.github.clacy44.creative.pipeline.model.InputProblem
 import io.github.clacy44.creative.studio.campaignJson
 import io.github.clacy44.creative.studio.getText
-import io.github.clacy44.creative.studio.model.Approval
 import io.github.clacy44.creative.studio.model.Campaign
 import io.github.clacy44.creative.studio.model.CampaignStatus
 import io.github.clacy44.creative.studio.model.CampaignSummary
@@ -28,7 +27,6 @@ import io.github.clacy44.creative.studio.model.CampaignView
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobKind
 import io.github.clacy44.creative.studio.model.JobStatus
-import io.github.clacy44.creative.studio.model.ReviewResult
 import io.github.clacy44.creative.studio.model.seal
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.documentReferencing
@@ -43,6 +41,7 @@ import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.model.loadBrief
 import io.github.clacy44.creative.pipeline.model.parseBrief
 import io.github.clacy44.creative.studio.model.UpdateCampaignRequest
+import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -57,7 +56,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
@@ -621,7 +619,7 @@ class CampaignRoutesTest {
         app.documents.setFailure(
             c.id,
             keys[10],
-            io.github.clacy44.creative.pipeline.template.LayoutFailure(
+            LayoutFailure(
                 "diagonal",
                 keys[10].formatId,
                 keys[10].productId,
@@ -769,7 +767,7 @@ class CampaignRoutesTest {
 
     // ---- S4: what each product's hero is
 
-    private suspend fun heroesOf(client: io.ktor.client.HttpClient, id: String): Map<String, HeroState> = view(
+    private suspend fun heroesOf(client: HttpClient, id: String): Map<String, HeroState> = view(
         client.getText("/api/campaigns/$id")
     ).heroes
 
@@ -784,7 +782,11 @@ class CampaignRoutesTest {
         // The seeded campaign draws its photos.
         // (The seed records the second product's picture as pipeline output, the first one's as a photo.)
         assertEquals(mapOf(products[0] to HeroState.PHOTO, products[1] to HeroState.GENERATED), heroesOf(client, "summer-refresh").filterKeys { it in products })
-        suspend fun choose(assetId: String?) = app.campaigns.write(app.campaigns.require("summer-refresh").let { c -> c.copy(media = c.media + (first to ProductMedia(heroAssetId = assetId))) })
+        fun choose(assetId: String?) = app.campaigns.write(
+            app.campaigns.require("summer-refresh").let { c ->
+                c.copy(media = c.media + (first to ProductMedia(heroAssetId = assetId)))
+            }
+        )
         choose(null)
         assertEquals(HeroState.NONE, heroesOf(client, "summer-refresh").getValue(first))
         choose("ast_aaaaaaaaaaaa")

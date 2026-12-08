@@ -5,11 +5,10 @@ import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.assertError
-import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.pngBytes
+import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.seededApp
-import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.upload
@@ -17,12 +16,13 @@ import io.github.clacy44.creative.studio.uploadMeta
 import io.github.clacy44.creative.studio.model.JobKind
 import io.github.clacy44.creative.studio.model.isActive
 import io.github.clacy44.creative.studio.run.MAX_ACTIVE_JOBS
+import io.ktor.client.HttpClient
 import io.ktor.client.request.request
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.client.request.url
+import io.ktor.http.HttpMethod
 import io.ktor.http.encodedPath
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.readRawBytes
@@ -36,8 +36,13 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
@@ -105,8 +110,8 @@ class RequestGuardTest {
      * Sends [path] exactly as written (a query after "?" is kept), which the client's own url parsing would otherwise
      * reinterpret ("//api" as a host).
      */
-    private suspend fun io.ktor.client.HttpClient.spelled(path: String, site: String?): HttpResponse = request("") {
-        method = io.ktor.http.HttpMethod.Get
+    private suspend fun HttpClient.spelled(path: String, site: String?): HttpResponse = request("") {
+        method = HttpMethod.Get
         url {
             encodedPath = path.substringBefore('?')
             path.substringAfter('?', "").takeIf { it.isNotEmpty() }?.split('&')?.forEach { pair -> encodedParameters.append(pair.substringBefore('='), pair.substringAfter('=', "")) }
@@ -114,7 +119,7 @@ class RequestGuardTest {
         if (site != null) header("Sec-Fetch-Site", site)
     }
 
-    private suspend fun io.ktor.client.HttpClient.delete(url: String) = request(url) { method = io.ktor.http.HttpMethod.Delete }
+    private suspend fun HttpClient.delete(url: String) = request(url) { method = HttpMethod.Delete }
 
     @Test
     fun `the same requests with the header are let through`() = testApplication {
@@ -126,11 +131,11 @@ class RequestGuardTest {
         assertEquals(HttpStatusCode.Created, uploaded.status, uploaded.bodyAsText())
         // Past the guard the answer is the route's own: no review exists, so no approval.
         val approval = client.post("/api/campaigns/$GOLDEN/documents/hot-cake-mix/social-square/es-MX/approval") { contentType(ContentType.Application.Json); setBody("{\"revision\":1}") }
-        assertTrue(approval.status != HttpStatusCode.Forbidden, approval.bodyAsText())
+        assertNotEquals(HttpStatusCode.Forbidden, approval.status, approval.bodyAsText())
         // Asking what a brand-kit save would do is a POST: it needs the header, and with it the answer is the route's
         // own.
         val check = client.post("/api/brands/larkwell/save-check") { contentType(ContentType.Application.Json); setBody("{}") }
-        assertTrue(check.status != HttpStatusCode.Forbidden, check.bodyAsText())
+        assertNotEquals(HttpStatusCode.Forbidden, check.status, check.bodyAsText())
         // Reading needs no header.
         assertEquals(HttpStatusCode.OK, bare.get("/api/health").status)
         assertEquals(HttpStatusCode.OK, bare.get("/api/campaigns").status)
@@ -164,7 +169,7 @@ class RequestGuardTest {
             "/api/campaigns/$campaign/brief.json"
         )) {
             val answer = bare.get(url)
-            assertTrue(answer.status.value < 500, "${url}: ${answer.status}")
+            assertTrue(answer.status.value < 500, "$url: ${answer.status}")
         }
         assertEquals(before, snapshot(app))
     }
@@ -234,7 +239,9 @@ class RequestGuardTest {
         assertEquals(before, files(), "no job file was written for a refused job")
         // When one ends, there is room again.
         gates.first().complete(Unit)
-        kotlinx.coroutines.withTimeout(30_000) { while (app.jobRunner.find(started.first().id)?.status?.isActive != false) kotlinx.coroutines.delay(20) }
+        withTimeout(30.seconds) {
+            while (app.jobRunner.find(started.first().id)?.status?.isActive != false) delay(20.milliseconds)
+        }
         val accepted = client.post("/api/campaigns/$GOLDEN/generations") {
             contentType(ContentType.Application.Json)
             setBody("{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":1,\"provider\":\"placeholder\"}")
@@ -249,7 +256,7 @@ class RequestGuardTest {
         application { studioModule(app) }
         for (path in listOf("/a:b", "/C:/Windows/win.ini", "/index.html:stream", "/..%5C..%5Cx", "/a%5Cb", "/%00", "/x:/y")) {
             val answer = bare.get(path)
-            assertEquals(HttpStatusCode.NotFound, answer.status, "${path}: ${answer.bodyAsText().take(120)}")
+            assertEquals(HttpStatusCode.NotFound, answer.status, "$path: ${answer.bodyAsText().take(120)}")
         }
         assertEquals("<html>front end</html>", bare.get("/index.html").bodyAsText())
     }
@@ -278,7 +285,7 @@ class RequestGuardTest {
 
     @Test
     fun `a request under api that the browser marks as from another page is refused before any picture is drawn, and web files are still served`() = testApplication {
-        val app = io.github.clacy44.creative.studio.realApp(dir)
+        val app = realApp(dir)
         application { studioModule(app) }
         val built = client.postJson(
             "/api/campaigns/$GOLDEN/documents/build",
@@ -314,7 +321,7 @@ class RequestGuardTest {
 
     @Test
     fun `a path that can be spelled two ways is a 404 on every route, so the page-origin rule cannot be skipped by the spelling`() = testApplication {
-        val app = io.github.clacy44.creative.studio.realApp(dir)
+        val app = realApp(dir)
         application { studioModule(app) }
         val built = client.postJson(
             "/api/campaigns/$GOLDEN/documents/build",

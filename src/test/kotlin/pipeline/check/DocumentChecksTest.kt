@@ -4,11 +4,16 @@ import io.github.clacy44.creative.pipeline.document.BadgeShape
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
+import io.github.clacy44.creative.pipeline.document.GradientStop
+import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.LinearFill
+import io.github.clacy44.creative.pipeline.document.LinkField
 import io.github.clacy44.creative.pipeline.document.SqueezedSlot
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.Origin
 import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.render.seedImages
 import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.render.badgeLayer
@@ -68,7 +73,7 @@ private fun checks(d: CreativeDocument, facts: CreativeFacts = CreativeFacts()):
 
 private fun on(
     color: String,
-    vararg layers: io.github.clacy44.creative.pipeline.document.Layer,
+    vararg layers: Layer,
     safe: Insets = Insets(0.0, 0.0, 0.0, 0.0)
 ): CreativeDocument =
     doc(480, 320, backdrop(color), *layers).let { it.copy(artboard = it.artboard.copy(safeArea = safe)) }
@@ -143,11 +148,11 @@ class DocumentChecksTest {
 
     @Test
     fun `a gradient fill is judged by the mean of its stops`() {
-        val gradient = io.github.clacy44.creative.pipeline.document.LinearFill(
+        val gradient = LinearFill(
             0.0,
             listOf(
-                io.github.clacy44.creative.pipeline.document.GradientStop(0.0, "#000000"),
-                io.github.clacy44.creative.pipeline.document.GradientStop(1.0, "#202020")
+                GradientStop(0.0, "#000000"),
+                GradientStop(1.0, "#202020")
             )
         )
         val cta = ctaLayer("cta", "Shop now", 40.0, 140.0, 200.0, 50.0, 22.0, gradient, "#FFFFFF", 25.0)
@@ -306,10 +311,13 @@ class DocumentChecksTest {
     }
 
     private fun requiredContent(
-        vararg layers: io.github.clacy44.creative.pipeline.document.Layer,
+        vararg layers: Layer,
         legalRequired: Boolean = false
     ): List<CheckOutcome> =
-        checks(on("#000000", *layers).let { it.copy(origin = Origin("diagonal", "social-square", "p", "en", legalRequired = legalRequired)) }).of("required_content")
+        checks(
+            on("#000000", *layers).copy(origin = Origin("diagonal", "social-square", "p", "en", legalRequired = legalRequired))
+        )
+            .of("required_content")
 
     @Test
     fun `required_content warns, and does not block, when the creative shows no picture`() {
@@ -365,7 +373,7 @@ class DocumentChecksTest {
         // not required and deleted: says nothing about the legal line
         assertEquals(listOf(Status.PASS), requiredContent(*ok.toTypedArray(), legalRequired = false).map { it.status })
         // a layer is the legal line by its link when its slot is gone (an edited copy of the line)
-        val relinked = legal().copy(slot = null, link = io.github.clacy44.creative.pipeline.document.LinkField.LEGAL)
+        val relinked = legal().copy(slot = null, link = LinkField.LEGAL)
         assertEquals(
             listOf(Status.PASS),
             requiredContent(*ok.toTypedArray(), relinked, legalRequired = true).map { it.status }
@@ -392,7 +400,7 @@ class DocumentChecksTest {
     @Test
     fun `image_resolution warns above 1_5 times, informs from 1_0 to 1_5 and passes below`() {
         // The pack photograph's own size is read from the picture, so the enlargement is exactly the factor.
-        val pack = io.github.clacy44.creative.pipeline.render.seedImages.image("pack")!!
+        val pack = seedImages.image("pack")!!
         fun at(factor: Double) = checks(
             on(
                 "#000000",

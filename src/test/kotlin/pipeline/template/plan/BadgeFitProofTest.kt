@@ -16,7 +16,11 @@ import kotlinx.coroutines.runBlocking
 class BadgeFitProofTest {
     private val rule = Panel(PanelShape.RULE, Area(10, 0, 1, 12), Role.ACCENT, 100, false)
 
-    private val pill = compiled(checkNotNull(systemPlan("flash-script")).let { it.copy(banners = PlanBanners(wide = BannerDevices(listOf(rule), badge = BannerBadge.PILL))) }, "pill-badge")
+    private val pill = compiled(
+        checkNotNull(systemPlan("flash-script"))
+            .copy(banners = PlanBanners(wide = BannerDevices(listOf(rule), badge = BannerBadge.PILL))),
+        "pill-badge"
+    )
 
     private fun proof(words: List<String>) = runBlocking {
         val brand = exampleBrands.first()

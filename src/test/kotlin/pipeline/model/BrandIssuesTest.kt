@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.model
 import io.github.clacy44.creative.pipeline.document.FontRef
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -23,13 +24,13 @@ class BrandIssuesTest {
         Files.copy(
             Path.of("examples/larkwell/logo.png"),
             dir.resolve("logo.png"),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            StandardCopyOption.REPLACE_EXISTING
         )
         Files.createDirectories(dir.resolve("fonts"))
         Files.copy(
             Path.of("examples/fonts/Inter-SemiBold.ttf"),
             dir.resolve("fonts/Inter-SemiBold.ttf"),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            StandardCopyOption.REPLACE_EXISTING
         )
         return assertFailsWith<InvalidInputException> { loadBrandKit(Json.encodeToString(brand), dir) }
     }

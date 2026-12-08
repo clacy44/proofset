@@ -15,7 +15,6 @@ import io.github.clacy44.creative.pipeline.translate.TranslationUnusable
 import io.github.clacy44.creative.pipeline.translate.TranslationWritten
 import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.studio.DEFAULT_PORT
-import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.StudioTestApplication
@@ -36,7 +35,6 @@ import io.ktor.http.HttpStatusCode
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds

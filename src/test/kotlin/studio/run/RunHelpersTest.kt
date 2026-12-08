@@ -12,6 +12,7 @@ import java.awt.Color
 import java.awt.image.BufferedImage
 import java.nio.file.Path
 import javax.imageio.ImageIO
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -50,7 +51,7 @@ class RunHelpersTest {
             val fixed = normalize(built.document.copy(layers = built.document.layers.map { if (it.id == cta.id) wide else it }), ctx)
                 .layers.filterIsInstance<CtaLayer>().single()
             assertTrue(
-                Math.abs(fixed.width - cta.width) < 0.01,
+                abs(fixed.width - cta.width) < 0.01,
                 "$anchor: width ${fixed.width} should be the label's ${cta.width}"
             )
             val edge = when (anchor) {
@@ -58,7 +59,7 @@ class RunHelpersTest {
                 HAlign.RIGHT -> fixed.x + fixed.width to wide.x + wide.width
                 HAlign.CENTER -> fixed.x + fixed.width / 2 to wide.x + wide.width / 2
             }
-            assertTrue(Math.abs(edge.first - edge.second) < 0.01, "$anchor edge moved: $edge")
+            assertTrue(abs(edge.first - edge.second) < 0.01, "$anchor edge moved: $edge")
         }
         val once = normalize(built.document, ctx)
         assertEquals(once, normalize(once, ctx))

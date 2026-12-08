@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.studio.run
 
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.model.AssetOrigin
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
@@ -52,7 +53,7 @@ class HeroWordingTest {
         application { studioModule(app) }
         val brandId = app.campaigns.require(summer).brandId
         // The example's own pictures are the starting ones: choose one as the hero.
-        val seeded = app.assets.all().first { it.productId == product && it.provenance.origin == io.github.clacy44.creative.studio.model.AssetOrigin.SEEDED }
+        val seeded = app.assets.all().first { it.productId == product && it.provenance.origin == AssetOrigin.SEEDED }
         client.chooseHero(seeded.id)
         val starting = client.heroMessage(app)
         assertTrue("starting pictures" in starting, starting)
@@ -60,7 +61,7 @@ class HeroWordingTest {
         val uploaded = client.upload(
             pngBytes(600, 600, 0x884422),
             "mine.png",
-            "{\"brandId\":\"${brandId}\",\"kind\":\"hero\",\"productId\":\"$product\"}",
+            "{\"brandId\":\"$brandId\",\"kind\":\"hero\",\"productId\":\"$product\"}",
             "image/png"
         )
         assertEquals(HttpStatusCode.Created, uploaded.status, uploaded.bodyAsText())

@@ -79,7 +79,7 @@ class DecodedImageCacheTest {
         // A one-pixel checkerboard drawn at a quarter of its size must come out gray, not black and white.
         val checker = BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB)
         for (y in 0 until 512) for (x in 0 until 512) checker.setRGB(x, y, if ((x + y) % 2 == 0) 0xFFFFFF else 0x000000)
-        val ctx = migasolContext(ImageSource { checker })
+        val ctx = migasolContext({ checker })
         val out = renderDocument(doc(128, 128, imageLayer("c", "any", 0.0, 0.0, 128.0, 128.0)), ctx).image
         val gray = out.rgbAt(64, 64)
         assertTrue(gray.red in 100..155, "average of black and white, got ${gray.red}")

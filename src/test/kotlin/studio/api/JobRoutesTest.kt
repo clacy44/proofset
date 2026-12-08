@@ -3,13 +3,17 @@ package io.github.clacy44.creative.studio.api
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.model.Job
+import io.github.clacy44.creative.studio.model.JobEvent
 import io.github.clacy44.creative.studio.model.JobKind
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.model.isActive
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.run.JobFailure
 import io.github.clacy44.creative.studio.run.JobRunner
+import io.github.clacy44.creative.studio.run.MAX_ACTIVE_JOBS
 import io.github.clacy44.creative.studio.seededApp
+import io.github.clacy44.creative.studio.store.JobStore
+import io.github.clacy44.creative.studio.store.Workspace
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
@@ -22,30 +26,33 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.github.clacy44.creative.studio.testApplication
+import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
@@ -58,8 +65,8 @@ class JobRoutesTest {
     private val campaign = "summer-refresh"
     private val request: JsonObject = buildJsonObject { put("fake", true) }
 
-    private suspend fun StudioApp.until(jobId: String, status: JobStatus): Job = withTimeout(10_000) {
-        while (jobRunner.find(jobId)?.status != status) delay(10)
+    private suspend fun StudioApp.until(jobId: String, status: JobStatus): Job = withTimeout(10.seconds) {
+        while (jobRunner.find(jobId)?.status != status) delay(10.milliseconds)
         jobRunner.find(jobId)!!
     }
 
@@ -92,7 +99,7 @@ class JobRoutesTest {
         val jobs = gates.map { app.fake(it) }
         assertEquals(JobStatus.QUEUED, jobs[0].status, "submit answers with the queued job")
         app.until(jobs[0].id, JobStatus.RUNNING); app.until(jobs[1].id, JobStatus.RUNNING)
-        delay(200)
+        delay(200.milliseconds)
         assertEquals(JobStatus.QUEUED, app.jobRunner.find(jobs[2].id)!!.status, "the third waits while two run")
         assertEquals(listOf("queued"), app.jobRunner.find(jobs[2].id)!!.events.map { it.type })
         gates[0].complete(Unit)
@@ -111,7 +118,12 @@ class JobRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         var ran = 0
-        val slow = app.jobRunner.submit(JobKind.GENERATE_HERO, campaign, request) { job -> ran++; job.emit("providerCall", "Asking."); delay(60_000); null }
+        val slow = app.jobRunner.submit(JobKind.GENERATE_HERO, campaign, request) { job ->
+            ran++
+            job.emit("providerCall", "Asking.")
+            delay(60.seconds)
+            null
+        }
         app.until(slow.id, JobStatus.RUNNING)
         val cancelled = client.post("/api/jobs/${slow.id}/cancel")
         assertEquals(HttpStatusCode.OK, cancelled.status, cancelled.bodyAsText())
@@ -124,7 +136,7 @@ class JobRoutesTest {
         assertError(client.post("/api/jobs/job_aaaaaaaaaaaa/cancel"), HttpStatusCode.NotFound, "not_found")
         assertError(client.post("/api/jobs/not-a-job/cancel"), HttpStatusCode.BadRequest, "bad_request")
 
-        // A job that is still waiting for a place is cancelled without ever running.
+        // A job that is still waiting for a place is canceled without ever running.
         val gates = List(2) { CompletableDeferred<Unit>() }
         val busy = gates.map { app.fake(it) }
         busy.forEach { app.until(it.id, JobStatus.RUNNING) }
@@ -132,7 +144,7 @@ class JobRoutesTest {
         assertEquals("cancelled", client.post("/api/jobs/${waiting.id}/cancel").bodyAsText().obj().str("status"))
         assertEquals(JobStatus.CANCELLED, app.jobRunner.find(waiting.id)!!.status)
         gates.forEach { it.complete(Unit) }
-        delay(200)
+        delay(200.milliseconds)
         assertEquals(1, ran, "the cancelled waiting job never ran")
 
         // A block with no suspension points sees the cancellation through the context.
@@ -162,7 +174,9 @@ class JobRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val where = dir.resolve("workspace").toAbsolutePath().toString()
-        val job = app.jobRunner.submit(JobKind.PRODUCE, campaign, request) { throw java.nio.file.NoSuchFileException("$where/campaigns/x/secret.json") }
+        val job = app.jobRunner.submit(JobKind.PRODUCE, campaign, request) {
+            throw NoSuchFileException("$where/campaigns/x/secret.json")
+        }
         app.until(job.id, JobStatus.FAILED)
         val body = client.get("/api/jobs/${job.id}").bodyAsText()
         assertEquals(
@@ -173,7 +187,7 @@ class JobRoutesTest {
             !body.contains("secret.json") && !body.contains(dir.fileName.toString()),
             "no part of the path reaches the client"
         )
-        val file = java.nio.file.Files.readString(dir.resolve("workspace").resolve("jobs").resolve("${job.id}.json"))
+        val file = Files.readString(dir.resolve("workspace").resolve("jobs").resolve("${job.id}.json"))
         assertTrue(!file.contains("secret.json"), "nor the job file")
         // A message a job writes about itself is cleaned of this machine's folders as well.
         val said = app.jobRunner.submit(JobKind.PRODUCE, campaign, request) { it.emit("warning", "Could not write $where/campaigns/x"); null }
@@ -185,20 +199,27 @@ class JobRoutesTest {
     @Test
     fun `a job whose file cannot be written is refused and gives its place back`() = testApplication {
         // the workspace retries a move three times before it gives up
-        val failures = java.util.concurrent.atomic.AtomicInteger(4)
-        val ws = io.github.clacy44.creative.studio.store.Workspace(dir.resolve("failing")) { from, to ->
-            if (failures.getAndDecrement() > 0) throw java.io.IOException("the disk is full")
-            java.nio.file.Files.move(from, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        val failures = AtomicInteger(4)
+        val ws = Workspace(dir.resolve("failing")) { from, to ->
+            if (failures.getAndDecrement() > 0) throw IOException("the disk is full")
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
         }
-        val runner = JobRunner(io.github.clacy44.creative.studio.store.JobStore(ws))
+        val runner = JobRunner(JobStore(ws))
         val gate = CompletableDeferred<Unit>()
-        assertFailsWith<java.io.IOException> { runner.submit(JobKind.PRODUCE, campaign, request) { gate.await(); null } }
-        val admitted = List(io.github.clacy44.creative.studio.run.MAX_ACTIVE_JOBS) { runner.submit(JobKind.PRODUCE, campaign, request) { gate.await(); null } }
-        assertEquals(io.github.clacy44.creative.studio.run.MAX_ACTIVE_JOBS, admitted.size, "all eight places were free after the failed one")
-        assertEquals("busy", assertFailsWith<io.github.clacy44.creative.studio.api.ApiException> { runner.submit(JobKind.PRODUCE, campaign, request) { null } }.code)
+        assertFailsWith<IOException> { runner.submit(JobKind.PRODUCE, campaign, request) { gate.await(); null } }
+        val admitted = List(MAX_ACTIVE_JOBS) {
+            runner.submit(JobKind.PRODUCE, campaign, request) { gate.await(); null }
+        }
+        assertEquals(MAX_ACTIVE_JOBS, admitted.size, "all eight places were free after the failed one")
+        assertEquals(
+            "busy",
+            assertFailsWith<ApiException> { runner.submit(JobKind.PRODUCE, campaign, request) { null } }.code
+        )
         gate.complete(Unit)
         // The jobs write their files as they end; the test ends only when they have, so the folder can be removed.
-        withTimeout(30_000) { while (admitted.any { runner.find(it.id)?.status?.isActive != false }) delay(20) }
+        withTimeout(30.seconds) {
+            while (admitted.any { runner.find(it.id)?.status?.isActive != false }) delay(20.milliseconds)
+        }
     }
 
     @Test
@@ -224,7 +245,7 @@ class JobRoutesTest {
         assertEquals("succeeded", full.last().third.obj().str("status"))
         assertEquals(
             6,
-            studioJson.decodeFromString<io.github.clacy44.creative.studio.model.JobEvent>(full[5].third).seq
+            studioJson.decodeFromString<JobEvent>(full[5].third).seq
         )
 
         val resumed = frames(client.get("/api/jobs/${job.id}/events") { header("Last-Event-ID", "5") }.bodyAsText()).filter { it.second != "comment" && it.third.isNotEmpty() }
@@ -287,7 +308,7 @@ class JobRoutesTest {
         val gate = CompletableDeferred<Unit>()
         val job = app.fake(gate, steps = 45)
         app.until(job.id, JobStatus.RUNNING)
-        withTimeout(10_000) { while (app.jobRunner.find(job.id)!!.events.size < 47) delay(10) }
+        withTimeout(10.seconds) { while (app.jobRunner.find(job.id)!!.events.size < 47) delay(10.milliseconds) }
         assertEquals(40, app.jobs.get(job.id)!!.events.size, "saved at the status change and again at 20 and 40 events")
         gate.complete(Unit)
         app.until(job.id, JobStatus.SUCCEEDED)

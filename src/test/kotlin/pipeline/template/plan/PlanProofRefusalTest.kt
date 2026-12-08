@@ -41,7 +41,7 @@ class PlanProofRefusalTest {
 
     /** Colors that cannot be read: the engine stops with an exception that no layout is to blame for. */
     private class UnreadableColors : Map<String, Color> by emptyMap() {
-        override fun get(key: String): Color? = throw UnsupportedOperationException("secret detail of the engine")
+        override fun get(key: String): Color = throw UnsupportedOperationException("secret detail of the engine")
     }
 
     @Test

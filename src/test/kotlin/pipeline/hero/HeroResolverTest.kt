@@ -24,6 +24,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.io.TempDir
 
 private class CountingGenerator(
@@ -387,7 +388,7 @@ class HeroResolverTest {
 
     @Test
     fun `hero sources are written in lower camel case`() {
-        val json = kotlinx.serialization.json.Json
+        val json = Json
         assertEquals(
             listOf("supplied", "generatedEarlier", "generatedNow", "placeholder"),
             HeroSource.entries.map { json.encodeToString(HeroSource.serializer(), it).trim('"') }

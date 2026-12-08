@@ -17,6 +17,8 @@ import io.github.clacy44.creative.studio.store.seedIfNeeded
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -84,8 +86,8 @@ fun providerApp(
 }
 
 /** Waits (at most [seconds]) until the job has ended and returns it as the runner holds it. */
-suspend fun StudioApp.awaitJob(jobId: String, seconds: Long = 300): Job = withTimeout(seconds * 1000) {
-    while (jobRunner.find(jobId)?.status?.isActive != false) delay(25)
+suspend fun StudioApp.awaitJob(jobId: String, seconds: Long = 300): Job = withTimeout(seconds.seconds) {
+    while (jobRunner.find(jobId)?.status?.isActive != false) delay(25.milliseconds)
     jobRunner.find(jobId)!!
 }
 
@@ -96,7 +98,7 @@ suspend fun StudioApp.awaitEvent(jobId: String, type: String, seconds: Long = 60
     var found: JobEvent? = null
     while (found == null) {
         found = jobRunner.find(jobId)?.events?.firstOrNull { it.type == type }
-        if (found == null) delay(10)
+        if (found == null) delay(10.milliseconds)
     }
     found
 }

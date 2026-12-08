@@ -11,11 +11,11 @@ import io.github.clacy44.creative.studio.model.AssetStatus
 import io.github.clacy44.creative.studio.model.Campaign
 import io.github.clacy44.creative.studio.model.Dependent
 import io.github.clacy44.creative.studio.model.UsageRole
-import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.putJson
 import io.github.clacy44.creative.studio.seededApp
+import io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.documentReferencing
@@ -24,6 +24,7 @@ import io.github.clacy44.creative.studio.testApp
 import io.github.clacy44.creative.studio.transparentPng
 import io.github.clacy44.creative.studio.upload
 import io.github.clacy44.creative.studio.uploadMeta
+import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.patch
@@ -36,6 +37,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.github.clacy44.creative.studio.testApplication
+import io.ktor.utils.io.ByteReadChannel
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.nio.file.Files
@@ -43,9 +45,12 @@ import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -58,7 +63,7 @@ class AssetRoutesTest {
     @TempDir
     lateinit var dir: Path
 
-    private suspend fun io.ktor.client.HttpClient.uploadOk(
+    private suspend fun HttpClient.uploadOk(
         bytes: ByteArray,
         name: String,
         meta: String = uploadMeta()
@@ -122,15 +127,15 @@ class AssetRoutesTest {
     }
 
     @Test
-    fun `a file that declares no length is stopped by the reader once it passes 25 MB`() = kotlinx.coroutines.test.runTest {
+    fun `a file that declares no length is stopped by the reader once it passes 25 MB`() = runTest {
         val thirtyMb = ByteArray(30 * 1024 * 1024)
-        val e = kotlin.test.assertFailsWith<ApiException> { readLimited(io.ktor.utils.io.ByteReadChannel(thirtyMb), io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES) }
+        val e = assertFailsWith<ApiException> { readLimited(ByteReadChannel(thirtyMb), MAX_UPLOAD_BYTES) }
         assertEquals(HttpStatusCode.PayloadTooLarge, e.status)
         assertEquals(
             25 * 1024 * 1024,
             readLimited(
-                io.ktor.utils.io.ByteReadChannel(ByteArray(25 * 1024 * 1024)),
-                io.github.clacy44.creative.studio.store.MAX_UPLOAD_BYTES
+                ByteReadChannel(ByteArray(25 * 1024 * 1024)),
+                MAX_UPLOAD_BYTES
             ).size
         )
     }
@@ -360,7 +365,7 @@ class AssetRoutesTest {
         assertError(client.get("/api/assets?brandId=larkwell&status=maybe"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets?brandId=larkwell&sort=size"), HttpStatusCode.BadRequest, "bad_request")
         assertError(client.get("/api/assets?brandId=larkwell&cursor=!!!"), HttpStatusCode.BadRequest, "bad_request")
-        assertTrue(a.id != b.id)
+        assertNotEquals(b.id, a.id)
     }
 
     @Test
@@ -427,7 +432,7 @@ class AssetRoutesTest {
         val response = client.post("/api/assets/${asset.id}/duplicate")
         assertEquals(HttpStatusCode.Created, response.status)
         val copy = studioJson.decodeFromString<Asset>(response.bodyAsText())
-        assertTrue(copy.id != asset.id)
+        assertNotEquals(asset.id, copy.id)
         assertEquals(AssetOrigin.DERIVED, copy.provenance.origin)
         assertEquals(listOf(asset.id), copy.provenance.derivedFrom)
         assertEquals("pack copy", copy.name)

@@ -5,6 +5,7 @@ import io.github.clacy44.creative.pipeline.document.LogoVariant
 import java.awt.Color
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -25,13 +26,13 @@ class BrandTest {
         Files.copy(
             Path.of("examples/larkwell/logo.png"),
             dir.resolve("logo.png"),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            StandardCopyOption.REPLACE_EXISTING
         )
         Files.createDirectories(dir.resolve("fonts"))
         Files.copy(
             Path.of("examples/fonts/Inter-SemiBold.ttf"),
             dir.resolve("fonts/Inter-SemiBold.ttf"),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            StandardCopyOption.REPLACE_EXISTING
         )
         return dir.resolve("brand.json").also { Files.writeString(it, Json.encodeToString(brand)) }
     }

@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.store
 
+import io.github.clacy44.creative.studio.api.brandView
 import io.github.clacy44.creative.studio.model.seal
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
@@ -37,7 +38,7 @@ class SavePause {
         }
         try {
             Files.move(from, to, StandardCopyOption.ATOMIC_MOVE)
-        } catch (e: AtomicMoveNotSupportedException) {
+        } catch (_: AtomicMoveNotSupportedException) {
             Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
         }
     }
@@ -53,7 +54,7 @@ fun pausableApp(dir: Path, pause: SavePause): StudioApp =
         emptyMap(),
         workspace = Workspace(dir.resolve("workspace"), pause::move)
     )
-        .also { runBlocking { io.github.clacy44.creative.studio.store.seedIfNeeded(it) } }
+        .also { runBlocking { seedIfNeeded(it) } }
 
 /**
  * The brand as a second save would write it: another name and another accent color (which is drawn, so the seal moves
@@ -84,7 +85,7 @@ class BrandPairTest {
             val loading = pool.submit<Pair<String, Long>> { app.renderContexts.forBrand("migasol").let { it.kit.brand.name to it.revision } }
             try {
                 loading.get(500, TimeUnit.MILLISECONDS)
-            } catch (e: TimeoutException) {
+            } catch (_: TimeoutException) {
                 // waiting for the save to finish is the expected way to stay consistent
             }
             pause.release.countDown()
@@ -113,10 +114,12 @@ class BrandPairTest {
         try {
             val saving = pool.submit { app.brands.write("migasol", brand, meta) }
             assertTrue(pause.entered.await(30, TimeUnit.SECONDS))
-            val viewing = pool.submit<Pair<String, Long>> { kotlinx.coroutines.runBlocking { io.github.clacy44.creative.studio.api.brandView(app, "migasol") }.let { it.brand.name to it.meta.revision } }
+            val viewing = pool.submit<Pair<String, Long>> {
+                runBlocking { brandView(app, "migasol") }.let { it.brand.name to it.meta.revision }
+            }
             try {
                 viewing.get(500, TimeUnit.MILLISECONDS)
-            } catch (e: TimeoutException) {
+            } catch (_: TimeoutException) {
                 // see above
             }
             pause.release.countDown()
@@ -143,7 +146,7 @@ class BrandPairTest {
             // Every decode permit is taken, as it is while pictures are being decoded for other requests.
             repeat(ImageGate.LIMIT) { pool.submit { ImageGate.decoding { inGate.countDown(); letGo.await(60, TimeUnit.SECONDS) } } }
             assertTrue(inGate.await(30, TimeUnit.SECONDS))
-            val viewing = pool.submit<Any> { kotlinx.coroutines.runBlocking { io.github.clacy44.creative.studio.api.brandView(app, "migasol") } }
+            val viewing = pool.submit<Any> { runBlocking { brandView(app, "migasol") } }
             Thread.sleep(300)
             assertTrue(!viewing.isDone, "the kit view is waiting for a decode permit")
             val others = pool.submit<Long> {

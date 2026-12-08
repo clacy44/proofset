@@ -62,7 +62,7 @@ class LayoutVarietyTest {
     // The worked arch plan's tall window at 3 by 2 cells: the tall shape is the half-page alone since the story is laid
     // out as a square size (StoryFrame.kt), which draws the worked window with one cell in above the floor; this one is
     // under it, and it is still a plan the written rules let through.
-    private fun LayoutPlan.shrinkTall() = tall { it.copy(picture = checkNotNull(it.picture).let { p -> p.copy(area = Area(5, 9, 3, 2)) }) }
+    private fun LayoutPlan.shrinkTall() = tall { it.copy(picture = checkNotNull(it.picture).copy(area = Area(5, 9, 3, 2))) }
 
     /**
      * The studio's worked arch plan, which candidate 1 of the first request (arch, windowed) may answer, with its tall
@@ -109,7 +109,7 @@ class LayoutVarietyTest {
         assertEquals(1, enlarged.number("index"))
         assertEquals(1, enlarged.number("attempt"))
         assertEquals(listOf(sentence), enlarged.data!!.getValue("sentences").jsonArray.map { it.jsonPrimitive.content })
-        val mend = enlarged.data!!.getValue("mends").jsonArray.single().jsonObject
+        val mend = enlarged.data.getValue("mends").jsonArray.single().jsonObject
         assertEquals("tall", mend.getValue("shape").jsonPrimitive.content)
         assertEquals("windowSize", mend.getValue("kind").jsonPrimitive.content)
         assertEquals(sentence, mend.getValue("sentence").jsonPrimitive.content)
@@ -121,11 +121,11 @@ class LayoutVarietyTest {
         )
         assertEquals(
             saved.data!!.getValue("layoutId").jsonPrimitive.content,
-            enlarged.data!!.getValue("layoutId").jsonPrimitive.content
+            enlarged.data.getValue("layoutId").jsonPrimitive.content
         )
         // What is stored is the larger window, with zoom and focus fitted to it; the answer file says it was accepted
         // at its first call.
-        val found = app.layouts.lookup(saved.data!!.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found
+        val found = app.layouts.lookup(saved.data.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found
         assertEquals(Area(4, 8, 5, 4), checkNotNull(found.accepted.plan.layouts.tall.picture).area)
         assertEquals("accepted", answerFile(app, job, 1, 1).getValue("outcome").jsonPrimitive.content)
         assertEquals(1, job.events("layoutSaved").size)
@@ -240,7 +240,7 @@ class LayoutVarietyTest {
         val sentence = "ground: this candidate's ground is windowed; the photograph needs a window with a mask of arch, archOutlined, circle, circleOutlined, ellipse, framed"
         assertEquals(
             listOf("portrait", "square", "landscape").sorted(),
-            refusal.problems().filter { sentence in it }.map { it.substringBefore(" ") }.sorted(),
+            refusal.problems().asSequence().filter { sentence in it }.map { it.substringBefore(" ") }.sorted().toList(),
             refusal.problems().toString()
         )
         assertEquals("refusedByConcept", answerFile(app, job, 1, 1).getValue("outcome").jsonPrimitive.content)

@@ -23,6 +23,8 @@ import java.util.zip.ZipInputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonPrimitive
@@ -172,7 +174,9 @@ class ThreeLanguagesTest {
         val started = client.postJson("/api/campaigns/$summer/exports", """{"selection":"approved","format":"png"}""")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val jobId = started.bodyAsText().obj().str("jobId")
-        withTimeout(120_000) { while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false) delay(20) }
+        withTimeout(120.seconds) {
+            while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false) delay(20.milliseconds)
+        }
         val job = client.getJson("/api/jobs/$jobId")
         assertEquals("succeeded", job.str("status"), job.toString())
         val exportId = job.getValue("result").jsonObject.str("exportId")

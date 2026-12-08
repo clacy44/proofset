@@ -1,12 +1,18 @@
 package io.github.clacy44.creative.pipeline.render
 
+import io.github.clacy44.creative.pipeline.document.BadgeShape
 import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.document.CtaLayer
+import io.github.clacy44.creative.pipeline.document.HAlign
+import io.github.clacy44.creative.pipeline.document.LogoVariant
 import io.github.clacy44.creative.pipeline.document.Shadow
 import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.TextFit
 import io.github.clacy44.creative.pipeline.document.TextTransform
+import io.github.clacy44.creative.pipeline.model.BrandKit
+import io.github.clacy44.creative.pipeline.model.loadBrandKit
 import java.awt.Color
+import java.nio.file.Path
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,7 +52,7 @@ class RendererTextTest {
         assertEquals(headline.lines * headline.fontSize * 0.98, headline.contentHeight, 0.01)
         assertTrue(!headline.overflow && !headline.missingGlyphs && !headline.fontFallback)
         assertEquals(11, m.size)
-        assertEquals(m.getValue("badge").text!!.lines, 1)
+        assertEquals(1, m.getValue("badge").text!!.lines)
         val cta = m.getValue("cta")
         assertEquals(301.5, cta.bounds.width, 0.1) // the box as saved
     }
@@ -111,7 +117,7 @@ class RendererTextTest {
                 800.0,
                 100.0,
                 40.0,
-                align = io.github.clacy44.creative.pipeline.document.HAlign.RIGHT
+                align = HAlign.RIGHT
             ),
             ctx()
         )
@@ -125,7 +131,7 @@ class RendererTextTest {
                 800.0,
                 100.0,
                 40.0,
-                align = io.github.clacy44.creative.pipeline.document.HAlign.CENTER
+                align = HAlign.CENTER
             ),
             ctx()
         )
@@ -186,10 +192,10 @@ class RendererTextTest {
 
     @Test
     fun `a derived palette follows D2 when brand_json gives no colors`() {
-        val kit = io.github.clacy44.creative.pipeline.model.loadBrandKit(
-            java.nio.file.Path.of("examples/larkwell/brand.json")
+        val kit = loadBrandKit(
+            Path.of("examples/larkwell/brand.json")
         )
-        val plain = io.github.clacy44.creative.pipeline.model.BrandKit(
+        val plain = BrandKit(
             kit.brand.copy(colors = null, typography = null),
             kit.logo,
             kit.font,
@@ -201,8 +207,8 @@ class RendererTextTest {
         assertEquals(plain.textColor, tokens.colors.getValue("onPrimary"))
         assertEquals(tokens.colors.getValue("primary"), tokens.colors.getValue("ink"))
         assertEquals("brand", tokens.display.family)
-        assertEquals(setOf(io.github.clacy44.creative.pipeline.document.LogoVariant.PRIMARY), tokens.logos.keys)
-        assertTrue(tokens.logoAspects.getValue(io.github.clacy44.creative.pipeline.document.LogoVariant.PRIMARY) > 0.0)
+        assertEquals(setOf(LogoVariant.PRIMARY), tokens.logos.keys)
+        assertTrue(tokens.logoAspects.getValue(LogoVariant.PRIMARY) > 0.0)
         val primary = tokens.colors.getValue("primary")
         assertTrue(primary.red + primary.green + primary.blue < 3 * 90, "a dark primary")
     }
@@ -256,7 +262,7 @@ class RendererTextTest {
 
     @Test
     fun `badge label shrinks to fit and the shapes draw`() {
-        for (shape in io.github.clacy44.creative.pipeline.document.BadgeShape.entries) {
+        for (shape in BadgeShape.entries) {
             val badge = badgeLayer(
                 "b",
                 shape,

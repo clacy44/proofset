@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.studio.run
 
-import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.PictureKind
 import io.github.clacy44.creative.pipeline.template.plan.PlanType

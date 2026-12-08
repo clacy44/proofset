@@ -29,9 +29,13 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Tag
@@ -62,13 +66,21 @@ class KitReadTest {
         val kitFolder = app.workspace.resolve("brands", "migasol")
         val watch = kitFolder.fileSystem.newWatchService()
         kitFolder.register(watch, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE)
-        for (path in listOf("/api/brands/migasol", "/api/brands", "$SQUARE_ES_PATH/render.png", "$SQUARE_ES_PATH", "/api/campaigns/$GOLDEN/matrix", "/api/campaigns/$GOLDEN")) {
+        val paths = listOf(
+            "/api/brands/migasol",
+            "/api/brands",
+            "$SQUARE_ES_PATH/render.png",
+            SQUARE_ES_PATH,
+            "/api/campaigns/$GOLDEN/matrix",
+            "/api/campaigns/$GOLDEN"
+        )
+        for (path in paths) {
             assertEquals(HttpStatusCode.OK, client.get(path).status, path)
             app.renderContexts.invalidate("migasol")
         }
         val seen = mutableListOf<String>()
         while (true) {
-            val key = withContext(kotlinx.coroutines.Dispatchers.IO) { watch.poll(300, TimeUnit.MILLISECONDS) } ?: break
+            val key = withContext(Dispatchers.IO) { watch.poll(300, TimeUnit.MILLISECONDS) } ?: break
             key.pollEvents().forEach { seen += "${it.kind()} ${it.context()}" }
             key.reset()
         }
@@ -88,13 +100,13 @@ class KitReadTest {
         val letGo = CountDownLatch(1)
         try {
             repeat(ImageGate.LIMIT) { pool.submit { ImageGate.decoding { taken.countDown(); letGo.await(120, TimeUnit.SECONDS) } } }
-            assertTrue(withContext(kotlinx.coroutines.Dispatchers.IO) { taken.await(30, TimeUnit.SECONDS) })
+            assertTrue(withContext(Dispatchers.IO) { taken.await(30, TimeUnit.SECONDS) })
             coroutineScope {
                 // More kit views than there are threads of any pool, all waiting for a permit.
                 val views = (1..48).map { async { client.get("/api/brands/migasol").status } }
-                kotlinx.coroutines.delay(500)
+                delay(500.milliseconds)
                 val started = System.nanoTime()
-                withTimeout(5_000) {
+                withTimeout(5.seconds) {
                     assertEquals(HttpStatusCode.OK, client.get("/api/health").status)
                     assertEquals(HttpStatusCode.OK, client.getBytes("$SQUARE_ES_PATH/render.png").first.status)
                     assertEquals(HttpStatusCode.OK, client.get("/api/campaigns/$GOLDEN/matrix").status)
@@ -126,11 +138,11 @@ class KitReadTest {
         val letGo = CountDownLatch(1)
         try {
             repeat(ImageGate.LIMIT) { pool.submit { ImageGate.decoding { taken.countDown(); letGo.await(120, TimeUnit.SECONDS) } } }
-            assertTrue(withContext(kotlinx.coroutines.Dispatchers.IO) { taken.await(30, TimeUnit.SECONDS) })
+            assertTrue(withContext(Dispatchers.IO) { taken.await(30, TimeUnit.SECONDS) })
             coroutineScope {
                 // The view has read its two files and is waiting for a permit when the kit is deleted.
                 val view = async { client.get("/api/brands/larkwell") }
-                kotlinx.coroutines.delay(500)
+                delay(500.milliseconds)
                 app.brands.delete("larkwell")
                 letGo.countDown()
                 val answer = view.await()
@@ -162,7 +174,7 @@ class KitReadTest {
         Files.writeString(
             file,
             Files.readString(file).lines().filterNot { it.contains("sealRevision") }.joinToString("\n").replace(
-                Regex(",\\s*\\}\\s*$"),
+                Regex(",\\s*}\\s*$"),
                 "\n}"
             )
         )

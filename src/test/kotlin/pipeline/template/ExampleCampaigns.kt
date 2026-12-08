@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.CreativeFacts
+import io.github.clacy44.creative.pipeline.check.reviewCreative
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
@@ -115,7 +116,7 @@ internal fun reviewedCreative(
     return ReviewedCreative(
         doc,
         ctx,
-        io.github.clacy44.creative.pipeline.check.reviewCreative(
+        reviewCreative(
             doc,
             rendered,
             background,

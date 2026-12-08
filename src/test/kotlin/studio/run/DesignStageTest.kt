@@ -41,7 +41,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -73,8 +72,6 @@ class DesignStageTest {
 
     private val archName = builtInTemplate("arch")!!.name
 
-    private fun Job.types(vararg stages: String) = events.filter { it.stage in stages }.map { it.type to it.stage }
-
     private fun layoutOf(app: StudioApp, id: String) = (app.layouts.lookup(id) as LayoutLookup.Found).layout
 
     private fun templatesOfCreatives(app: StudioApp, campaignId: String = GOLDEN): Map<DocKey, String> =
@@ -85,8 +82,8 @@ class DesignStageTest {
         return if (Files.isDirectory(folder)) Files.list(folder).use { it.toList() } else emptyList()
     }
 
-    private suspend fun waitFor(condition: () -> Boolean) = withTimeout(120_000) {
-        while (!condition()) delay(25)
+    private suspend fun waitFor(condition: () -> Boolean) = withTimeout(120.seconds) {
+        while (!condition()) delay(25.milliseconds)
     }
 
     // A campaign that uses a standard design is produced as it always was.
@@ -331,7 +328,9 @@ class DesignStageTest {
         application { studioModule(app) }
         app.asAi(GOLDEN)
         val tokens = app.layoutContext(GOLDEN).proof.tokens
-        fun asked(job: Job) = job.events("candidateStarted").sortedBy { it.number("index") }.map { it.data!!.str("family") to it.data!!.str("concept") }
+        fun asked(job: Job) = job.events("candidateStarted")
+            .sortedBy { it.number("index") }
+            .map { it.data!!.str("family") to it.data.str("concept") }
         fun expected(round: Int) = conceptsFor(3, PictureKind.PACK_SHOT, tokens, round).map { planTypeWord(it.family) to it.id }
         val first = app.awaitJob(client.startedProduction(GOLDEN))
         assertEquals(expected(0), asked(first), "the first production asks for the concepts of round 0")
@@ -403,7 +402,7 @@ class DesignStageTest {
 
     // When no design can be made, the production goes on with the campaign's own and says so.
 
-    private suspend fun fellBack(app: StudioApp, job: Job, reason: String, used: String = "arch"): JsonObject {
+    private fun fellBack(app: StudioApp, job: Job, reason: String, used: String = "arch"): JsonObject {
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val block = job.designBlock()
         assertEquals("fallback", block.str("outcome"))
@@ -625,7 +624,7 @@ class DesignStageTest {
         for (event in stopped) {
             assertEquals("designReady", event.data!!.str("reason"))
             assertEquals(1, event.number("attempt"))
-            assertTrue(event.data!!.containsKey("ms"), "the time the abandoned call had run is told")
+            assertTrue(event.data.containsKey("ms"), "the time the abandoned call had run is told")
             assertEquals(
                 "Layout ${event.number("index")} was stopped: another design had passed the checks.",
                 event.message
@@ -677,7 +676,7 @@ class DesignStageTest {
         val scripted = conceptAnswers()
         // The seeded campaign's second product is a scene, so one locating call is made before any candidate is asked;
         // it answers after the whole budget has passed.
-        val locate = ScriptedGemini { _, _, _ -> delay(1_500); locateNotFound() }
+        val locate = ScriptedGemini { _, _, _ -> delay(1_500.milliseconds); locateNotFound() }
         val app = picturesApp(dir, scripted, FakeGenerator(), locate = locate)
         app.layoutDesign.designBudget = 1.seconds
         application { studioModule(app) }
@@ -811,7 +810,7 @@ class DesignStageTest {
             when (candidateOf(input)) {
                 3 -> {
                     if (rejectedAt.compareAndSet(false, true)) {
-                        withTimeout(60_000) { while (app.layouts.ids().size < 2) delay(10) }
+                        withTimeout(60.seconds) { while (app.layouts.ids().size < 2) delay(10.milliseconds) }
                         app.layouts.ids().forEach { id -> app.layoutLibrary.reject(id); rejected += id }
                     }
                     okRecorded("not-json")
@@ -898,7 +897,7 @@ class DesignStageTest {
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
     }
 
-    // Cancelling, and a person who changes the design meanwhile.
+    // Canceling, and a person who changes the design meanwhile.
 
     @Test
     fun `a production cancelled while the model is asked leaves the campaign as it was, keeps the designs that had passed as candidates and imports nothing`() = testApplication {

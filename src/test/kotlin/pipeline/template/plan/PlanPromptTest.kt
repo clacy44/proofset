@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.migasol
+import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -81,7 +82,7 @@ class PlanPromptTest {
     private fun recorded(name: String): String =
         (object {}.javaClass.getResourceAsStream("/layout-prompts/$name") ?: error("there is no recorded prompt $name")).use { String(it.readAllBytes(), Charsets.UTF_8) }
 
-    private fun sha256(text: String) = java.security.MessageDigest
+    private fun sha256(text: String) = MessageDigest
         .getInstance("SHA-256")
         .digest(text.toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it) }
@@ -678,7 +679,7 @@ class PlanPromptTest {
         assertTrue(line.startsWith("typeSet: optional, one of \"classic\", \"poster\", \"editorial\", \"kicker\", \"caps\", \"script\"; left out it is \"classic\"."), line)
         for (set in listOf("classic: ", "poster: ", "editorial: ", "kicker: ", "caps: ", "script: ")) assertEquals(1, Regex(Regex.escape(set)).findAll(line).count(), set)
         assertTrue("the banners included" in line && "hairline lines" in line && "give the text area room" in line, line)
-        assertEquals(wordsOf<TypeSet>(), listOf("classic", "poster", "editorial", "kicker", "caps", "script"))
+        assertEquals(listOf("classic", "poster", "editorial", "kicker", "caps", "script"), wordsOf<TypeSet>())
         // The key stands in THE PLAN, after the type and before the layouts.
         val lines = planSystemPrompt().lines()
         // The banners line, added by version 12, follows it and the layouts come after that.

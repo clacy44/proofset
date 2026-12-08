@@ -2,11 +2,13 @@ package io.github.clacy44.creative.pipeline.check
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.template.migasol
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 private val everyCheck = listOf(
@@ -133,12 +135,12 @@ class ReviewTest {
         assertEquals(Status.PASS, logo.status)
         assertEquals("The logo matches the brand kit.", logo.message)
         assertEquals("12.0", logo.limit)
-        assertTrue(logo.measured != null)
+        assertNotNull(logo.measured)
         val accent = outcomes.of("brand_color_used").single()
         assertEquals(Status.PASS, accent.status)
         assertEquals("The brand's accent color is used.", accent.message)
         assertEquals("0.02", accent.limit)
-        assertTrue(accent.measured != null)
+        assertNotNull(accent.measured)
     }
 
     @Test
@@ -154,7 +156,7 @@ class ReviewTest {
         assertEquals(Status.BLOCKING, failed.status)
         assertTrue(Regex("""Logo differs by \d+\.\d per color channel \(allows 12\.0\): something covers or alters the logo: move the copy away from it or restore it\.""").matches(failed.message), failed.message)
         assertEquals("12.0", failed.limit)
-        assertTrue(failed.measured != null)
+        assertNotNull(failed.measured)
     }
 
     @Test
@@ -183,9 +185,13 @@ class ReviewTest {
             }
         )
         assertEquals(Status.BLOCKING, review(onLogo, built.ctx, migasol.kit).of("logo_present").single().status)
-        val turned = built.doc.copy(layers = built.doc.layers.map { if (it.id == "logo") (it as io.github.clacy44.creative.pipeline.document.LogoLayer).copy(rotation = 10.0) else it })
+        val turned = built.doc.copy(
+            layers = built.doc.layers.map { if (it.id == "logo") (it as LogoLayer).copy(rotation = 10.0) else it }
+        )
         assertEquals(Status.NOT_CHECKED, review(turned, built.ctx, migasol.kit).of("logo_present").single().status)
-        val faded = built.doc.copy(layers = built.doc.layers.map { if (it.id == "logo") (it as io.github.clacy44.creative.pipeline.document.LogoLayer).copy(opacity = 0.5) else it })
+        val faded = built.doc.copy(
+            layers = built.doc.layers.map { if (it.id == "logo") (it as LogoLayer).copy(opacity = 0.5) else it }
+        )
         assertEquals(Status.NOT_CHECKED, review(faded, built.ctx, migasol.kit).of("logo_present").single().status)
     }
 

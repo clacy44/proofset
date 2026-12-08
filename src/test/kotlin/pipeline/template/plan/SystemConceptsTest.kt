@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.template.migasol
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -136,10 +137,10 @@ class SystemConceptsTest {
             val example = checkNotNull(workedExampleFor(concept))
             if (concept.system == null) {
                 assertEquals(workedExampleFor(concept.copy(system = null))!!.kind, example.kind)
-                assertTrue(example.kind != ExampleKind.SYSTEM_DESIGN)
+                assertNotEquals(ExampleKind.SYSTEM_DESIGN, example.kind)
             } else {
                 assertEquals(ExampleKind.SYSTEM_DESIGN, example.kind)
-                assertEquals(systemPlan(concept.system!!), example.plan)
+                assertEquals(systemPlan(concept.system), example.plan)
                 assertEquals(example.plan, workedPlanFor(concept))
             }
         }

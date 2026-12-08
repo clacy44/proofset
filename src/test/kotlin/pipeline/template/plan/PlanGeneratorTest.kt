@@ -1,13 +1,9 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.encodeDocument
 import io.github.clacy44.creative.pipeline.document.validateDocument
-import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.format.FormatGroup
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
@@ -89,9 +85,10 @@ class PlanGeneratorTest {
         }
         while (panels.size < count) {
             val mode = r.nextInt(4)
-            val area = when {
-                mode == 0 && picture != null -> picture.area.copy(x = picture.area.x.coerceAtLeast(-6), y = picture.area.y.coerceAtLeast(-6))
-                else -> (1..40).map { looseArea() }.firstOrNull { p -> copy.none { p.touches(it) } } ?: looseArea()
+            val area = if (mode == 0 && picture != null) {
+                picture.area.copy(x = picture.area.x.coerceAtLeast(-6), y = picture.area.y.coerceAtLeast(-6))
+            } else {
+                (1..40).map { looseArea() }.firstOrNull { p -> copy.none { p.touches(it) } } ?: looseArea()
             }
             panels += Panel(pick(), area, role(), e(MIN_OPACITY, MAX_OPACITY), if (mode == 0) true else r.nextBoolean())
         }
@@ -105,7 +102,11 @@ class PlanGeneratorTest {
         )
     }
 
-    private val nameStart = ('A'..'Z') + ('a'..'z') + ('0'..'9')
+    private val nameStart = buildList {
+        addAll('A'..'Z')
+        addAll('a'..'z')
+        addAll('0'..'9')
+    }
     private val nameRest = nameStart + listOf(' ', '\'', '&', '-')
     private fun name(): String {
         val n = e(MIN_NAME_LENGTH, MAX_NAME_LENGTH)

@@ -7,7 +7,6 @@ import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.campaignJson
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.getText
-import io.github.clacy44.creative.studio.model.CampaignView
 import io.github.clacy44.creative.studio.model.DesignMode
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.obj
@@ -37,17 +36,13 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 

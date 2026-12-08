@@ -1,5 +1,8 @@
 package io.github.clacy44.creative.pipeline.render
 
+import io.github.clacy44.creative.pipeline.document.FontRef
+import io.github.clacy44.creative.pipeline.document.TextTransform
+import java.awt.font.TextAttribute
 import java.awt.font.TextLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,7 +12,7 @@ import kotlin.test.assertTrue
 
 // The seven cases of the old MessageLayoutTest, against layoutText and fitText.
 private val font = testFonts
-    .resolve(io.github.clacy44.creative.pipeline.document.FontRef("Inter", 600), migasolTokens)
+    .resolve(FontRef("Inter", 600), migasolTokens)
     .font
 private const val SHORT_MESSAGE = "Hi"
 private val longMessage = "word ".repeat(30).trim()
@@ -70,17 +73,17 @@ class TextLayoutTest {
         val ctx = migasolContext()
         val extent = assertNotNull(measureText(
             "hola mundo",
-            io.github.clacy44.creative.pipeline.document.FontRef("Inter", 700),
+            FontRef("Inter", 700),
             40.0,
             2000.0,
             ctx,
             lineHeight = 1.0,
-            transform = io.github.clacy44.creative.pipeline.document.TextTransform.UPPERCASE
+            transform = TextTransform.UPPERCASE
         ))
         val lower = assertNotNull(
             measureText(
                 "hola mundo",
-                io.github.clacy44.creative.pipeline.document.FontRef("Inter", 700),
+                FontRef("Inter", 700),
                 40.0,
                 2000.0,
                 ctx,
@@ -110,7 +113,7 @@ class TextLayoutTest {
             val with = TextLayout(pair, styled, textRenderContext).advance
             assertTrue(with < without - 1f, "$pair: kerned $with against unkerned $without")
         }
-        assertEquals(java.awt.font.TextAttribute.KERNING_ON, styled.attributes[java.awt.font.TextAttribute.KERNING])
-        assertEquals(java.awt.font.TextAttribute.LIGATURES_ON, styled.attributes[java.awt.font.TextAttribute.LIGATURES])
+        assertEquals(TextAttribute.KERNING_ON, styled.attributes[TextAttribute.KERNING])
+        assertEquals(TextAttribute.LIGATURES_ON, styled.attributes[TextAttribute.LIGATURES])
     }
 }

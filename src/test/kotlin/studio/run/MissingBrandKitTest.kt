@@ -10,6 +10,9 @@ import io.github.clacy44.creative.studio.campaignJson
 import io.github.clacy44.creative.studio.api.withBrandLock
 import io.github.clacy44.creative.studio.builtSquare
 import io.github.clacy44.creative.studio.getJson
+import io.github.clacy44.creative.studio.model.Job
+import io.github.clacy44.creative.studio.model.JobKind
+import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.putJson
@@ -28,10 +31,14 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.put
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -107,7 +114,7 @@ class MissingBrandKitTest {
         assertTrue(stored >= 2, "the control: several creatives are stored ($stored)")
         app.reviews.writeReview(GOLDEN, key, app.reviewOf(GOLDEN, key, Status.PASS))
         app.reviews.approve(GOLDEN, app.approvalOf(GOLDEN, key))
-        fun documents(view: kotlinx.serialization.json.JsonObject) = view
+        fun documents(view: JsonObject) = view
             .getValue("counts")
             .jsonObject
             .getValue("documents")
@@ -149,11 +156,13 @@ class MissingBrandKitTest {
     fun `a campaign is not made on a kit while the kit is being deleted, the creating waits for the kit's lock and then finds the kit gone`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
-        val created = kotlinx.coroutines.CompletableDeferred<HttpResponse>()
+        val created = CompletableDeferred<HttpResponse>()
         app.withBrandLock("larkwell") {
             // The deletion is under way (it holds the kit's lock); a campaign is asked for on that kit.
-            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { created.complete(client.postJson("/api/campaigns", campaignJson("on-a-dying-kit", "larkwell"))) }
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Thread.sleep(400) } // real time
+            CoroutineScope(Dispatchers.Default).launch {
+                created.complete(client.postJson("/api/campaigns", campaignJson("on-a-dying-kit", "larkwell")))
+            }
+            withContext(Dispatchers.IO) { Thread.sleep(400) } // real time
             assertTrue(!created.isCompleted, "the creating waits while the kit's lock is held")
             assertTrue(!app.campaigns.exists("on-a-dying-kit"))
             app.brands.delete("larkwell")
@@ -172,12 +181,12 @@ class MissingBrandKitTest {
             client.postJson("/api/campaigns", campaignJson("short-lived", "larkwell")).status
         )
         app.jobs.put(
-            io.github.clacy44.creative.studio.model.Job(
+            Job(
                 id = "job_aaaaaaaaaaaa",
-                kind = io.github.clacy44.creative.studio.model.JobKind.EXPORT,
+                kind = JobKind.EXPORT,
                 campaignId = "short-lived",
-                status = io.github.clacy44.creative.studio.model.JobStatus.SUCCEEDED,
-                request = kotlinx.serialization.json.JsonObject(emptyMap()),
+                status = JobStatus.SUCCEEDED,
+                request = JsonObject(emptyMap()),
                 createdAt = "2026-01-01T00:00:00Z"
             )
         )

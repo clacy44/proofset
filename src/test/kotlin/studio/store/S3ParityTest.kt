@@ -56,6 +56,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -408,7 +410,7 @@ class S3ParityTest {
         bucket.refusing = { _, _ -> null }
         // A read of the job starts the save again, and does not wait for it.
         assertEquals(JobStatus.FAILED, app.jobRunner.find(first.id)!!.status)
-        withTimeout(20_000) { while (app.jobs.get(first.id)!!.status != JobStatus.FAILED) delay(10) }
+        withTimeout(20.seconds) { while (app.jobs.get(first.id)!!.status != JobStatus.FAILED) delay(10.milliseconds) }
         assertEquals(sentence, app.jobs.get(first.id)!!.error)
         assertContains(String(bucket.bytes("$PREFIX/jobs/${first.id}.json")!!), "\"failed\"")
         assertEquals(JobStatus.FAILED, app.jobRunner.find(first.id)!!.status, "and a later read gives the same")
@@ -446,7 +448,7 @@ class S3ParityTest {
             emptyMap(),
             workspace = workspace
         )
-        runBlocking { seedIfNeeded(app) }
+        seedIfNeeded(app)
         assertNull(app.workspace.mirror)
         assertNull(app.storageLocation)
         application { studioModule(app) }

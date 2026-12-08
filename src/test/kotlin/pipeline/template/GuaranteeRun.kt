@@ -35,14 +35,21 @@ internal val guaranteeFontCases: List<FontCase> by lazy {
     // Every family at its lightest and at its heaviest weight for both faces, with all of its weights registered, so
     // that the weight a brand names is shifted onto the template's weights and snapped to what the family has (the
     // engine fits what it writes).
-    val pairings = typographyPairings.map { pairing -> FontCase("typography ${pairing.name}", exampleFonts) { brand -> brand.under(pairing) } }
-    listOf(derived) + pairings + heaviest.map { (family, weight) ->
-        val face = bundled.resolve(FontRef(family, weight), migasol.tokens)
-        check(!face.fallback) { "bundled font $family $weight is missing" }
-        // Only the heaviest face is registered, so every slot of every template is set in it whatever weight it asks
-        // for.
-        val registry = FontRegistry().also { it.register(family, weight, false, face.font, "bundled") }
-        FontCase("$family $weight", registry) { brand -> withFonts(brand.tokens, FontRef(family, weight), FontRef(family, weight)) }
+    buildList {
+        add(derived)
+        typographyPairings.mapTo(this) { pairing ->
+            FontCase("typography ${pairing.name}", exampleFonts) { brand -> brand.under(pairing) }
+        }
+        heaviest.mapTo(this) { (family, weight) ->
+            val face = bundled.resolve(FontRef(family, weight), migasol.tokens)
+            check(!face.fallback) { "bundled font $family $weight is missing" }
+            // Only the heaviest face is registered, so every slot of every template is set in it whatever weight it
+            // asks for.
+            val registry = FontRegistry().also { it.register(family, weight, false, face.font, "bundled") }
+            FontCase("$family $weight", registry) { brand ->
+                withFonts(brand.tokens, FontRef(family, weight), FontRef(family, weight))
+            }
+        }
     }
 }
 

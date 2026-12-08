@@ -7,7 +7,6 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.Anchor
 import io.github.clacy44.creative.pipeline.template.BoxSpec
 import io.github.clacy44.creative.pipeline.template.ClassLayout
-import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.decodeTemplate
 import io.github.clacy44.creative.pipeline.template.LengthUnit
@@ -17,6 +16,7 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -40,7 +40,7 @@ class PlanCompilerTest {
         for ((file, plan) in plans) {
             val first = encodeTemplate(compiled(plan, "made-abcd1234"))
             repeat(3) { assertEquals(first, encodeTemplate(compiled(readPlan(file), "made-abcd1234")), file) }
-            assertTrue(first != encodeTemplate(compiled(plan, "made-abcd1235")))
+            assertNotEquals(encodeTemplate(compiled(plan, "made-abcd1235")), first)
         }
     }
 
@@ -183,14 +183,22 @@ class PlanCompilerTest {
         val onPrimary = compiled(basePlan).layouts.getValue(AspectClass.SQUARE)
         assertEquals(
             setOf("brand:onPrimary"),
-            onPrimary.stacks.flatMap { it.items }.filter { it.slot != "cta" }.map { it.style.color }.toSet()
+            onPrimary.stacks.asSequence()
+                .flatMap { it.items }
+                .filter { it.slot != "cta" }
+                .map { it.style.color }
+                .toSet()
         )
         assertEquals("brand:accent", onPrimary.stacks.flatMap { it.items }.first { it.slot == "cta" }.cta!!.fill)
         assertEquals("brand:onAccent", onPrimary.stacks.flatMap { it.items }.first { it.slot == "cta" }.cta!!.textColor)
         val onSurface = compiled(readPlan(goodPlanFiles[1])).layouts.getValue(AspectClass.SQUARE)
         assertEquals(
             setOf("brand:ink"),
-            onSurface.stacks.flatMap { it.items }.filter { it.slot != "cta" }.map { it.style.color }.toSet()
+            onSurface.stacks.asSequence()
+                .flatMap { it.items }
+                .filter { it.slot != "cta" }
+                .map { it.style.color }
+                .toSet()
         )
         assertEquals("brand:primary", onSurface.stacks.flatMap { it.items }.first { it.slot == "cta" }.cta!!.fill)
         assertEquals(
@@ -202,7 +210,7 @@ class PlanCompilerTest {
         ).layouts.getValue(AspectClass.SQUARE)
         assertEquals(
             setOf("brand:surface"),
-            onInk.stacks.flatMap { it.items }.filter { it.slot != "cta" }.map { it.style.color }.toSet()
+            onInk.stacks.asSequence().flatMap { it.items }.filter { it.slot != "cta" }.map { it.style.color }.toSet()
         )
     }
 

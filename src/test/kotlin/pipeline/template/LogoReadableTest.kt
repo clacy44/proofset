@@ -58,7 +58,7 @@ private fun wordmark(color: Color): BufferedImage {
     return image
 }
 
-/** [base] with a second logo, [variant], in [color]. */
+/** The receiver with a second logo, [variant], in [color]. */
 private fun BrandTokens.withVariant(variant: LogoVariant, color: Color): BrandTokens {
     val image = wordmark(color)
     val ink: LogoInk = assertNotNull(logoInkOf(image))

@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.studio.run
 
 import io.github.clacy44.creative.pipeline.check.Status
+import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.changingLayer
 import io.github.clacy44.creative.studio.document
@@ -17,7 +18,8 @@ import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.store.DocKey
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
-import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
+import io.ktor.client.HttpClient
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.github.clacy44.creative.studio.testApplication
@@ -28,6 +30,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -42,10 +46,10 @@ class PipelineRunnerTest {
     private val summer = "summer-refresh"
     private val twoFormats = """"formatIds":["social-square","leaderboard"]"""
 
-    private suspend fun io.ktor.client.HttpClient.produce(
+    private suspend fun HttpClient.produce(
         campaign: String,
         body: String
-    ): io.ktor.client.statement.HttpResponse =
+    ): HttpResponse =
         postJson("/api/campaigns/$campaign/produce", body)
 
     @Test
@@ -124,7 +128,7 @@ class PipelineRunnerTest {
         val real = app.awaitJob(client.produce(summer, "{\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, real.status, real.error)
         assertEquals(4, real.result!!.getValue("built").toString().toInt())
-        assertEquals(0, real.result!!.getValue("blocked").toString().toInt())
+        assertEquals(0, real.result.getValue("blocked").toString().toInt())
         assertEquals(
             "Reviewed 4 creatives: 0 to fix.",
             real.events.single { it.type == "stageFinished" && it.stage == "review" }.message
@@ -136,7 +140,7 @@ class PipelineRunnerTest {
         val job = app.awaitJob(client.produce(summer, "{\"formatIds\":[\"social-square\"],\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val built = job.result!!.getValue("built").toString().toInt()
-        val blocked = job.result!!.getValue("blocked").toString().toInt()
+        val blocked = job.result.getValue("blocked").toString().toInt()
         assertEquals(4, built)
         assertEquals(2, blocked)
         val reviewedBlocked = app.documents.keys(summer).count { key ->
@@ -219,7 +223,7 @@ class PipelineRunnerTest {
         val hero = app.documents
             .read(summer, DocKey.parse("citrus-sparkling-water/social-square/en")!!)!!
             .layers
-            .filterIsInstance<io.github.clacy44.creative.pipeline.document.ImageLayer>()
+            .filterIsInstance<ImageLayer>()
             .single { it.slot == "hero" }
         assertEquals(made.id, hero.asset, "the document shows the asset, not a path inside the run")
         assertTrue(app.reviews.readReview(summer, DocKey.parse("citrus-sparkling-water/social-square/en")!!)!!.outcomes.any { it.check == "generated_lettering" }, "a generated picture is flagged for a person to look at")
@@ -229,7 +233,9 @@ class PipelineRunnerTest {
         assertEquals(JobStatus.SUCCEEDED, again.status, again.error)
         assertEquals(1, gemini.calls.get())
         assertEquals("supplied", again.events.single { it.type == "heroResolved" }.field("source"))
-        assertFalse(listOf(job, again).any { j -> j.events.any { it.message.contains(FAKE_KEY) } || app.jobs.get(j.id)!!.let { stored -> stored.toString().contains(FAKE_KEY) } })
+        assertFalse(
+            listOf(job, again).any { j -> j.events.any { it.message.contains(FAKE_KEY) } || app.jobs.get(j.id)!!.toString().contains(FAKE_KEY) }
+        )
     }
 
     @Test
@@ -263,7 +269,7 @@ class PipelineRunnerTest {
             client.produce(summer, "{$twoFormats,\"provider\":\"placeholder\"}").bodyAsText().obj().str("jobId")
         )
         assertEquals(JobStatus.FAILED, job.status)
-        assertTrue(job.error!!.contains("free", ignoreCase = true) && job.error!!.contains("stopped"), job.error)
+        assertTrue(job.error!!.contains("free", ignoreCase = true) && job.error.contains("stopped"), job.error)
         assertTrue(job.events.any { it.type == "legalFlag" })
         assertTrue(job.events.none { it.type == "creativeDone" || it.type == "heroStarted" })
         assertTrue(app.documents.keys(summer).isEmpty(), "nothing was saved")
@@ -271,7 +277,7 @@ class PipelineRunnerTest {
 
     @Test
     fun `a run can be cancelled while a provider call is slow, and nothing half-made is saved`() = testApplication {
-        val slow = FakeGenerator(onCall = { delay(60_000) })
+        val slow = FakeGenerator(onCall = { delay(60.seconds) })
         val app = providerApp(dir) { slow }
         application { studioModule(app) }
         val c = app.campaigns.require(summer)
@@ -282,7 +288,7 @@ class PipelineRunnerTest {
             .obj()
             .str("jobId")
         app.awaitEvent(id, "heroStarted")
-        delay(200)
+        delay(200.milliseconds)
         val cancelled = app.jobRunner.cancel(id)
         assertEquals(JobStatus.CANCELLED, cancelled.status)
         assertTrue(app.documents.keys(summer).isEmpty())

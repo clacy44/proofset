@@ -148,7 +148,7 @@ internal fun galleryDocument(): CreativeDocument {
     listOf(-0.04, 0.0, 0.2).forEachIndexed { i, ls ->
         layers += textLayer(
             id("track"),
-            "Tracking ${ls}",
+            "Tracking $ls",
             1220.0,
             y + 100 + i * 56.0,
             540.0,

@@ -73,7 +73,9 @@ class PlanAccentPromptTest {
     @Test
     fun `a request to revise a plan with an accent sends the key, and the request for a plan without one does not`() {
         val asked = examplePlan.copy(headlineAccent = HeadlineAccent.LAST_LINE)
-        assertTrue("\"headlineAccent\":\"lastLine\"" in planUserPrompt(brief(revises = encodePlan(asked)).let { it }).replace(": ", ":"))
+        assertTrue(
+            "\"headlineAccent\":\"lastLine\"" in planUserPrompt(brief(revises = encodePlan(asked))).replace(": ", ":")
+        )
         assertFalse("headlineAccent" in planUserPrompt(brief(revises = encodePlan(examplePlan))))
     }
 }

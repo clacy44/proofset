@@ -2,6 +2,7 @@ package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.campaignJson
+import kotlin.test.assertNotNull
 import kotlinx.serialization.builtins.ListSerializer
 import io.github.clacy44.creative.studio.store.DocKey
 import io.github.clacy44.creative.studio.reviewOf
@@ -61,7 +62,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -90,7 +90,7 @@ class BrandRoutesTest {
         createdAt = "2026-01-01T00:00:00Z", updatedAt = "2026-01-01T00:00:00Z"
     )
 
-    private suspend fun io.ktor.client.HttpClient.uploadLogo(brandId: String): Asset {
+    private suspend fun HttpClient.uploadLogo(brandId: String): Asset {
         val response = upload(pngBytes(120, 60, 0x112233), "logo.png", uploadMeta(brandId = brandId, kind = "logo"))
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         return studioJson.decodeFromString(response.bodyAsText())
@@ -378,7 +378,7 @@ class BrandRoutesTest {
         client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", logo.id)))
         assertEquals(HttpStatusCode.NoContent, client.delete("/api/brands/newbrand").status)
         assertFalse(Files.exists(app.brands.dir("newbrand")))
-        assertTrue(app.assets.get(logo.id) != null, "the library keeps the assets")
+        assertNotNull(app.assets.get(logo.id), "the library keeps the assets")
         assertError(client.delete("/api/brands/newbrand"), HttpStatusCode.NotFound, "not_found")
     }
 

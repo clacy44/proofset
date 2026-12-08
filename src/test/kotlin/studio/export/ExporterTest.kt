@@ -16,16 +16,14 @@ import io.github.clacy44.creative.studio.getBytes
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.layer
 import io.github.clacy44.creative.studio.long
-import io.github.clacy44.creative.studio.model.Approval
 import io.github.clacy44.creative.studio.model.JobStatus
-import io.github.clacy44.creative.studio.model.ReviewResult
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.save
 import io.github.clacy44.creative.studio.store.DocKey
-import io.github.clacy44.creative.studio.store.nowIso
 import io.github.clacy44.creative.studio.str
+import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.with
 import io.ktor.client.HttpClient
@@ -42,6 +40,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonArray
@@ -76,7 +76,9 @@ class ExporterTest {
         val started = postJson("/api/campaigns/$campaign/exports", body)
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val jobId = started.bodyAsText().obj().str("jobId")
-        withTimeout(120_000) { while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false) delay(20) }
+        withTimeout(120.seconds) {
+            while (app.jobRunner.find(jobId)?.status?.let { it == JobStatus.QUEUED || it == JobStatus.RUNNING } != false) delay(20.milliseconds)
+        }
         return getJson("/api/jobs/$jobId")
     }
 
@@ -161,7 +163,7 @@ class ExporterTest {
             "export ${files.getValue(square.str("file")).size} bytes against sprite setting ${fast.size}"
         )
 
-        val list = client.get(exports).bodyAsText().let { io.github.clacy44.creative.studio.studioJson
+        val list = client.get(exports).bodyAsText().let { studioJson
             .parseToJsonElement(it)
             .jsonArray }
         assertEquals(listOf(exportId), list.map { it.jsonObject.str("id") })
@@ -204,7 +206,7 @@ class ExporterTest {
             client
                 .get(exports)
                 .bodyAsText()
-                .let { io.github.clacy44.creative.studio.studioJson.parseToJsonElement(it).jsonArray }
+                .let { studioJson.parseToJsonElement(it).jsonArray }
                 .map { it.jsonObject.str("id") }
         )
     }
@@ -379,7 +381,9 @@ class ExporterTest {
         val started = client.postJson("/api/campaigns/summer-refresh/exports", body("all"))
         assertEquals(HttpStatusCode.Accepted, started.status)
         val jobId = started.bodyAsText().obj().str("jobId")
-        withTimeout(60_000) { while (app.jobRunner.find(jobId)!!.events.none { it.type == "creativeDone" }) delay(5) }
+        withTimeout(60.seconds) {
+            while (app.jobRunner.find(jobId)!!.events.none { it.type == "creativeDone" }) delay(5.milliseconds)
+        }
         val cancelled = client.postJson("/api/jobs/$jobId/cancel", "")
         assertEquals(HttpStatusCode.OK, cancelled.status, cancelled.bodyAsText())
         val job = client.getJson("/api/jobs/$jobId")

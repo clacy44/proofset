@@ -8,7 +8,6 @@ import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.changingLayer
 import io.github.clacy44.creative.studio.document
 import io.github.clacy44.creative.studio.getJson
-import io.github.clacy44.creative.studio.model.Campaign
 import io.github.clacy44.creative.studio.model.CampaignCopy
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson

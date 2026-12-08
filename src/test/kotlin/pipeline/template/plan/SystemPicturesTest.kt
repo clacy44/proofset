@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
+import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.ExampleProduct
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
@@ -77,7 +78,7 @@ class SystemPicturesTest {
      * seeded campaigns show it (DesignPicture.kt): the canvas the cut-out was cut from, kind PRODUCT, the subject the
      * place of the cut-out in it, and no ground.
      */
-    private fun splitFacts(content: io.github.clacy44.creative.pipeline.template.CreativeContent): PictureFacts {
+    private fun splitFacts(content: CreativeContent): PictureFacts {
         val cut = checkNotNull(content.product)
         return PictureFacts(
             cut.canvasWidth,

@@ -6,8 +6,6 @@ import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
 import io.github.clacy44.creative.pipeline.generate.impl.GeminiSubjectLocator
 import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
-import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.Picture
 import io.github.clacy44.creative.pipeline.template.plan.PictureFocus
 import io.github.clacy44.creative.pipeline.template.plan.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.decodePlan
@@ -48,7 +46,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -611,8 +608,19 @@ class SceneLocationTest {
             if (Files.isDirectory(root)) Files.walk(root).use { walk -> walk.filter { Files.isRegularFile(it) }.toList() } else emptyList()
         }
         assertTrue(keptFiles.size >= 5, keptFiles.toString())
-        val kept = keptFiles.map { it.toString() to Files.readString(it) } + ("the job" to studioJson.encodeToString(Job.serializer(), job))
-        val forbidden = encoded.map { it.take(200) } + assets + listOf("hero.jpg", "generated-1x1", app.workspace.root.toString().replace('\\', '/'), examplesFolder.toString().replace('\\', '/'), "iVBORw0KGgo")
+        val kept = buildList {
+            keptFiles.mapTo(this) { it.toString() to Files.readString(it) }
+            add("the job" to studioJson.encodeToString(Job.serializer(), job))
+        }
+        val forbidden = buildList {
+            encoded.mapTo(this) { it.take(200) }
+            addAll(assets)
+            add("hero.jpg")
+            add("generated-1x1")
+            add(app.workspace.root.toString().replace('\\', '/'))
+            add(examplesFolder.toString().replace('\\', '/'))
+            add("iVBORw0KGgo")
+        }
         for ((name, text) in kept) for (piece in forbidden) assertFalse(piece in text.replace('\\', '/'), "$name holds ${piece.take(40)}")
         // The call is told by the same fields as a layout's call, and by the product's number.
         val call = job.locateCalls().last().data!!

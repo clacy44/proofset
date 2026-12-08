@@ -43,6 +43,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -410,7 +411,7 @@ class LayoutRoomTest {
             val watching = launch(Dispatchers.Default) {
                 while (isActive) {
                     most = maxOf(most, app.layouts.ids().size)
-                    delay(1)
+                    delay(1.milliseconds)
                 }
             }
             val saved = (1..16).map { async(Dispatchers.Default) { app.layoutLibrary.saveCandidate(app.layouts.newId(), accepted, proof, LayoutSource.MODEL, provenance()) } }.awaitAll()
@@ -449,7 +450,7 @@ class LayoutRoomTest {
         assertEquals(7, results.count { it == null })
         assertEquals(
             setOf("Free 0", "Free 1", "Free 2"),
-            results.filterNotNull().flatMap { it.removed }.map { it.name }.toSet()
+            results.asSequence().filterNotNull().flatMap { it.removed }.map { it.name }.toSet()
         )
         assertEquals(MAX_MADE_LAYOUTS, app.layouts.ids().size)
         assertTrue(used.all { it in app.layouts.ids() })
@@ -464,8 +465,10 @@ class LayoutRoomTest {
         lateinit var saving: Deferred<SavedCandidate?>
         coroutineScope {
             app.workspace.withCampaignLock(LAYOUTS_LOCK) {
-                saving = async(Dispatchers.Default) { app.layoutLibrary.saveCandidate(app.layouts.newId(), accepted, proof, LayoutSource.MODEL, provenance()) }
-                delay(300)
+                saving = this@coroutineScope.async(Dispatchers.Default) {
+                    app.layoutLibrary.saveCandidate(app.layouts.newId(), accepted, proof, LayoutSource.MODEL, provenance())
+                }
+                delay(300.milliseconds)
                 // What an adoption writes, under the lock: the campaign now names the design.
                 app.useDesign(adopted)
             }

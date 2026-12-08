@@ -8,8 +8,11 @@ import io.github.clacy44.creative.pipeline.template.SplitExample
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.splitExamples
+import java.nio.file.Path
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
@@ -27,7 +30,10 @@ private val measuredFixtures = listOf(
 
 /** The plans the measured fill is held to: the six the model wrote and the four system plans. */
 private val measuredPlans: List<Pair<String, LayoutPlan>> by lazy {
-    measuredFixtures.map { it to readPlan(it) } + systemSpecs.map { "system " + it.id to it.plan }
+    buildList {
+        measuredFixtures.mapTo(this) { it to readPlan(it) }
+        systemSpecs.mapTo(this) { "system " + it.id to it.plan }
+    }
 }
 
 private val examplesOfBrands: List<SplitExample> by lazy { exampleBrands.map { brand -> splitExamples.first { it.brand === brand } } }
@@ -113,11 +119,11 @@ class PlanFillMeasuredTest {
             if (after.text.area.h < before.text.area.h) {
                 trimmed++
                 assertTrue(
-                    after.picture!!.area.visibleCells() > before.picture!!.area.visibleCells(),
+                    after.picture.area.visibleCells() > before.picture.area.visibleCells(),
                     "$name ${shape.word}: the rows the words gave back went to the picture"
                 )
                 assertTrue(
-                    after.text.area.y - (after.picture!!.area.y + after.picture!!.area.h) <= 1,
+                    after.text.area.y - (after.picture.area.y + after.picture.area.h) <= 1,
                     "$name ${shape.word}: the picture and the words meet"
                 )
                 assertEquals(emptyList(), checkPlan(filled.accepted.plan), name)
@@ -182,7 +188,9 @@ class PlanFillMeasuredTest {
         var widenedWithoutFacts = 0
         var checked = 0
         for (brand in exampleBrands) for (product in brand.products) {
-            val facts = measurePicture(javax.imageio.ImageIO.read(java.nio.file.Path.of(product.picture).toFile())).let { if (product.id == "citrus-sparkling-water") it.locatedAt(Frac(0.415, 0.32, 0.17, 0.435)) else it }
+            val facts = measurePicture(ImageIO.read(Path.of(product.picture).toFile())).let {
+                if (product.id == "citrus-sparkling-water") it.locatedAt(Frac(0.415, 0.32, 0.17, 0.435)) else it
+            }
             if (facts.subject == null) continue
             val meter = uncutMeter(brand, product, facts)
             val filled = fillPlan(plan, meter)
@@ -226,7 +234,7 @@ class PlanFillMeasuredTest {
         val centered = PictureFacts(1200, 1200, PictureKind.PACK_SHOT, Frac(0.35, 0.6, 0.3, 0.3), null)
         val filled = fillPlan(plan, uncutMeter(brand, product, centered))
         val bare = fillPlan(plan, uncutMeter(brand, product, null))
-        assertTrue(portraitPicture(bare) != written, "positive control: the picture of the portrait can grow")
+        assertNotEquals(written, portraitPicture(bare), "positive control: the picture of the portrait can grow")
         assertEquals(
             portraitPicture(bare),
             portraitPicture(filled),

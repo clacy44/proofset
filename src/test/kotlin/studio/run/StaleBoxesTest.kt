@@ -32,6 +32,9 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
@@ -67,7 +70,10 @@ class StaleBoxesTest {
 
     /** Imports the plan [name] into the campaign, accepts it, and returns the id. */
     private suspend fun HttpClient.acceptedPlan(name: String): String {
-        val plan = checkNotNull(StaleBoxesTest::class.java.getResource("/layout-made-by-model/$name.json")) { "no plan $name" }.readText()
+        val url = checkNotNull(
+            StaleBoxesTest::class.java.getResource("/layout-made-by-model/$name.json")
+        ) { "no plan $name" }
+        val plan = withContext(Dispatchers.IO) { url.readText() }
         val imported = postJson("/api/campaigns/$summer/layouts", "{\"plan\":$plan}")
         assertEquals(HttpStatusCode.Created, imported.status, imported.bodyAsText())
         val id = imported.bodyAsText().obj().str("id")
@@ -110,7 +116,7 @@ class StaleBoxesTest {
     private suspend fun HttpClient.typeHeadline(
         key: DocKey,
         words: String,
-        also: (kotlinx.serialization.json.JsonObject) -> kotlinx.serialization.json.JsonObject = { it }
+        also: (JsonObject) -> JsonObject = { it }
     ) {
         val view = getJson(path(key))
         val edited = view.document().changingLayer("headline") { also(it.withText("text", words)) }

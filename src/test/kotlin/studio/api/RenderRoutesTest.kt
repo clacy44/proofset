@@ -1,10 +1,8 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.GOLDEN
-import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.assertError
-import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.builtSquare
 import io.github.clacy44.creative.studio.changingLayer
 import io.github.clacy44.creative.studio.decodePng
@@ -16,8 +14,9 @@ import io.github.clacy44.creative.studio.isPng
 import io.github.clacy44.creative.studio.layer
 import io.github.clacy44.creative.studio.long
 import io.github.clacy44.creative.studio.num
+import kotlin.math.roundToInt
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonObject
-import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.save
@@ -27,7 +26,6 @@ import io.github.clacy44.creative.studio.withNumber
 import io.github.clacy44.creative.studio.withText
 import io.github.clacy44.creative.pipeline.render.LayerMetrics
 import io.ktor.client.request.get
-import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
@@ -174,15 +172,15 @@ class RenderRoutesTest {
         val half = client.postJson("/api/campaigns/$GOLDEN/render/layer", layerRequest(view, edited, scale = 0.5))
         assertEquals(HttpStatusCode.OK, half.status)
         val halfMetrics = metricsOf(half.headers["X-Layer-Metrics"]!!)
-        assertNotEquals(metrics.text!!.lineWidths, halfMetrics.text!!.lineWidths)
-        assertEquals(Math.round(halfMetrics.sprite.width * 0.5).toInt(), decodePng(half.bodyAsBytes()).width)
+        assertNotEquals(metrics.text.lineWidths, halfMetrics.text!!.lineWidths)
+        assertEquals((halfMetrics.sprite.width * 0.5).roundToInt(), decodePng(half.bodyAsBytes()).width)
     }
 
     @Test
     fun `render layer draws every kind of layer of a built creative and answers 204 for a group`() = testApplication {
         application { studioModule(realApp(dir)) }
         val view = client.builtSquare()
-        for (layer in view.document().getValue("layers").let { (it as kotlinx.serialization.json.JsonArray).map { l -> l.jsonObject } }) {
+        for (layer in view.document().getValue("layers").let { (it as JsonArray).map { l -> l.jsonObject } }) {
             val response = client.postJson("/api/campaigns/$GOLDEN/render/layer", layerRequest(view, layer))
             assertEquals(
                 HttpStatusCode.OK,

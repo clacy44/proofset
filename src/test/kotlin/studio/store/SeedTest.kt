@@ -220,7 +220,7 @@ class SeedTest {
      * An example product's folder, the campaign it is seeded into and the facts its staged cut-out must be stored with.
      */
     private class ExampleProduct(
-        val brandId: String,
+        brandId: String,
         val campaignId: String,
         val productId: String,
         val facts: CutoutFacts

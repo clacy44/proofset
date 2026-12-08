@@ -49,7 +49,7 @@ class KeyChangeDuringJobTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun key(provider: String, value: String) = """{"key":"$value"}"""
+    private fun key(value: String) = """{"key":"$value"}"""
 
     /**
      * A studio over the real renderer and the examples, whose Gemini key is saved to its own settings file, whose
@@ -75,7 +75,7 @@ class KeyChangeDuringJobTest {
         seedIfNeeded(app)
         application { studioModule(app) }
         app.asAi(GOLDEN)
-        val body = "{${DESIGN_FORMATS},\"provider\":\"gemini\"}"
+        val body = "{$DESIGN_FORMATS,\"provider\":\"gemini\"}"
         val first = client.startedProduction(GOLDEN, body)
         val recorder = studio.recorder
         // All four were built when the job was accepted, with the key of that moment (the job is still waiting for its
@@ -88,7 +88,7 @@ class KeyChangeDuringJobTest {
         )
         assertEquals(listOf(KEY_ONE), recorder.lookers, "so is the looker")
         assertEquals(listOf<String?>(KEY_ONE), recorder.generators)
-        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key("gemini", KEY_TWO)).status)
+        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key(KEY_TWO)).status)
         gate.complete(Unit)
         val job = app.awaitJob(first)
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -98,7 +98,7 @@ class KeyChangeDuringJobTest {
         assertEquals(listOf<String?>(KEY_ONE), recorder.generators)
         // "auto" would keep the design the first production made; "new" asks the model again.
         val second = app.awaitJob(
-            client.startedProduction(GOLDEN, "{${DESIGN_FORMATS},\"provider\":\"gemini\",\"design\":\"new\"}")
+            client.startedProduction(GOLDEN, "{$DESIGN_FORMATS,\"provider\":\"gemini\",\"design\":\"new\"}")
         )
         assertEquals(JobStatus.SUCCEEDED, second.status, second.error)
         assertEquals(listOf(KEY_ONE, KEY_TWO), recorder.writers)
@@ -123,7 +123,7 @@ class KeyChangeDuringJobTest {
         val first = client.postJson("/api/campaigns/$GOLDEN/generations", request)
         assertEquals(HttpStatusCode.Accepted, first.status, first.bodyAsText())
         assertEquals(listOf<String?>(KEY_ONE), studio.recorder.generators)
-        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key("gemini", KEY_TWO)).status)
+        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key(KEY_TWO)).status)
         gate.complete(Unit)
         val job = app.awaitJob(first.bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)

@@ -17,9 +17,11 @@ import java.nio.file.Path
 import javax.imageio.ImageIO
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -131,7 +133,17 @@ class PlanFitTest {
             }
             if (sizes.any { it == null }) null else Triple(focus, zoom, sizes.filterNotNull().min())
         }
-        return trials.sortedWith(compareBy({ -Math.round(it.third * 1e9) }, { if (it.first to it.second == own) 0 else 1 }, { it.second }, { it.first.ordinal })).firstOrNull()?.let { it.first to it.second }
+        return trials
+            .sortedWith(
+                compareBy(
+                    { -(it.third * 1e9).roundToLong() },
+                    { if (it.first to it.second == own) 0 else 1 },
+                    { it.second },
+                    { it.first.ordinal }
+                )
+            )
+            .firstOrNull()
+            ?.let { it.first to it.second }
     }
 
     @Test
@@ -249,7 +261,17 @@ class PlanFitTest {
             }
             if (whole && clear) Triple(focus, zoom, heroes.minOf { it.size }) else null
         }
-        return trials.sortedWith(compareBy({ -Math.round(it.third * 1e9) }, { if (it.first to it.second == own) 0 else 1 }, { it.second }, { it.first.ordinal })).firstOrNull()?.let { (it.first to it.second) to it.third }
+        return trials
+            .sortedWith(
+                compareBy(
+                    { -(it.third * 1e9).roundToLong() },
+                    { if (it.first to it.second == own) 0 else 1 },
+                    { it.second },
+                    { it.first.ordinal }
+                )
+            )
+            .firstOrNull()
+            ?.let { (it.first to it.second) to it.third }
     }
 
     /**
@@ -397,7 +419,14 @@ class PlanFitTest {
      */
     private fun choiceOf(pairs: List<Measured>, accepts: (Measured) -> Boolean): Measured? {
         fun largest(margin: Double) = pairs.filter { it.whole && it.margin >= margin - 1e-9 && accepts(it) }
-            .sortedWith(compareBy({ -Math.round(it.size * 1e9) }, { if (it.own) 0 else 1 }, { it.pair.second }, { it.pair.first.ordinal })).firstOrNull()
+            .sortedWith(
+                compareBy(
+                    { -(it.size * 1e9).roundToLong() },
+                    { if (it.own) 0 else 1 },
+                    { it.pair.second },
+                    { it.pair.first.ordinal }
+                )
+            ).firstOrNull()
         val clear = largest(PICTURE_FIT_MARGIN)
         return if (clear != null && clear.size >= PICTURE_MIN_SIZE - 1e-9) clear else largest(PICTURE_MIN_MARGIN) ?: clear
     }
@@ -419,7 +448,7 @@ class PlanFitTest {
             expected.size >= PICTURE_MIN_SIZE - 1e-9,
             "a clear pair at the floor exists: ${expected.pair} at ${expected.size}"
         )
-        assertTrue(expected.pair != today.pair)
+        assertNotEquals(today.pair, expected.pair)
         val fitted = fit(plan)
         assertTrue(AspectClass.SQUARE in fitted.shapes)
         assertEquals(expected.pair, pictureOf(fitted.accepted).let { it.focus to it.zoom })
@@ -500,8 +529,8 @@ class PlanFitTest {
         val picture = pictureOf(fitted.accepted)
         assertEquals(expected.pair, picture.focus to picture.zoom)
         assertTrue(AspectClass.SQUARE in fitted.shapes)
-        assertTrue(picture.focus to picture.zoom != alone.focus to alone.zoom)
-        assertTrue(picture.focus to picture.zoom != (PictureFocus.BOTTOM to 130))
+        assertNotEquals(alone.focus to alone.zoom, picture.focus to picture.zoom)
+        assertNotEquals((PictureFocus.BOTTOM to 130), picture.focus to picture.zoom)
         assertEquals(
             emptyList(),
             refused(fitted.accepted).map { it.where + " " + it.label },
@@ -709,10 +738,10 @@ class PlanFitTest {
                 ).heroes.filter { it.shape == shape }
                 assertTrue(heroes.size >= 1, "${shape.word} $word")
                 for (hero in heroes) {
-                    assertTrue(hero.cut <= 1e-9, "${shape.word} $word ${cols} by ${rows}: cut in ${hero.where}")
+                    assertTrue(hero.cut <= 1e-9, "${shape.word} $word $cols by $rows: cut in ${hero.where}")
                     assertTrue(
                         hero.size >= sizeFloor(shape) - 1e-9,
-                        "${shape.word} $word ${cols} by ${rows}: drawn at ${hero.size} in ${hero.where}"
+                        "${shape.word} $word $cols by $rows: drawn at ${hero.size} in ${hero.where}"
                     )
                 }
             }
@@ -782,7 +811,7 @@ class PlanFitTest {
         assertNotNull(built)
         // A skyscraper of 80 by 600 shows a window of the same cells narrower still, so the sentence changes (a window
         // that no cells make large enough is none).
-        assertTrue(smallestWindowSentence(photo, AspectClass.SKYSCRAPER, builtInFormats() + narrow) != built)
+        assertNotEquals(built, smallestWindowSentence(photo, AspectClass.SKYSCRAPER, builtInFormats() + narrow))
         assertEquals(
             smallestWindowSentence(photo, AspectClass.TALL),
             smallestWindowSentence(photo, AspectClass.TALL, builtInFormats() + narrow)

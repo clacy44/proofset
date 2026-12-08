@@ -10,9 +10,12 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.readRawBytes
 import io.ktor.http.HttpStatusCode
+import java.io.ByteArrayInputStream
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -68,7 +71,7 @@ class ImageGateTest {
         application { studioModule(app) }
         val asset = app.assets.all().first()
         val path = app.assets.thumbnailPath(asset)
-        java.nio.file.Files.delete(path)
+        Files.delete(path)
         ImageGate.resetPeak()
         val answers = coroutineScope { (1..4)
             .map { async { client.get("/api/assets/${asset.id}/thumbnail") } }
@@ -78,15 +81,15 @@ class ImageGateTest {
             val bytes = answer.readRawBytes()
             assertEquals(listOf(0xFF.toByte(), 0xD8.toByte()), bytes.take(2))
             assertTrue(
-                javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes)) != null,
+                ImageIO.read(ByteArrayInputStream(bytes)) != null,
                 "a JPEG that can be read"
             )
             bytes.size
         }
         assertEquals(1, sizes.toSet().size, "the same picture every time")
         assertTrue(ImageGate.peak in 1..ImageGate.LIMIT)
-        assertTrue(java.nio.file.Files.isRegularFile(path))
-        val left = java.nio.file.Files.list(path.parent).use { s -> s
+        assertTrue(Files.isRegularFile(path))
+        val left = Files.list(path.parent).use { s -> s
             .map { it.fileName.toString() }
             .filter { it.endsWith(".part") }
             .toList() }

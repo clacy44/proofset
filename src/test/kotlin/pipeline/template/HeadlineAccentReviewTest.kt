@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 
 private val accentCandidates = listOf("brand:accent", "brand:secondary")
 
-/** [template] with its headline asking for [line]: the brand's accent, then its secondary color, on [ground]. */
+/** The receiver with its headline asking for [line]: the brand's accent, then its secondary color, on [ground]. */
 private fun Template.withAccentOn(line: AccentLine, ground: String): Template = copy(
     layouts = layouts.mapValues { (_, layout) ->
         layout.copy(stacks = layout.stacks.map { stack ->

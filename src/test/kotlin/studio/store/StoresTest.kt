@@ -23,8 +23,11 @@ import io.github.clacy44.creative.pipeline.template.LayoutFailure
 import io.ktor.http.HttpStatusCode
 import java.awt.Color
 import java.awt.image.BufferedImage
+import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -32,6 +35,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.jupiter.api.io.TempDir
@@ -44,7 +48,7 @@ class StoresTest {
 
     @Test
     fun `every enum is written in lower camel case`() {
-        fun <T> wire(value: T, serializer: kotlinx.serialization.KSerializer<T>) = studioJson
+        fun <T> wire(value: T, serializer: KSerializer<T>) = studioJson
             .encodeToString(serializer, value)
             .trim('"')
         assertEquals("inProduction", wire(CampaignStatus.IN_PRODUCTION, CampaignStatus.serializer()))
@@ -204,10 +208,10 @@ class StoresTest {
     @Test
     fun `a failed create leaves no half-written asset folder and no index entry`() {
         // The move that publishes asset.json fails, after the original and the thumbnail were written.
-        val workspace = Workspace(dir.resolve("workspace")) { _, _ -> throw java.io.IOException("the file is locked") }
+        val workspace = Workspace(dir.resolve("workspace")) { _, _ -> throw IOException("the file is locked") }
         val store = AssetStore(workspace)
         val image = inspectImage(pngBytes(50, 40))
-        assertFailsWith<java.io.IOException> {
+        assertFailsWith<IOException> {
             store.create(
                 AssetDraft("x", AssetKind.HERO, "b", fileName = "x.png"),
                 image,
@@ -267,7 +271,7 @@ class StoresTest {
         assertEquals(colors, suggestPalette(image))
         assertEquals(
             listOf("#336699"),
-            suggestPalette(javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(pngBytes(20, 20, 0x336699))))
+            suggestPalette(ImageIO.read(ByteArrayInputStream(pngBytes(20, 20, 0x336699))))
         )
         assertEquals(emptyList(), suggestPalette(BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB)))
         assertNotNull(suggestPalette(image, k = 2).firstOrNull())

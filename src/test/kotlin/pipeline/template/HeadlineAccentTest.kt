@@ -41,8 +41,8 @@ private fun groundOf(words: String): String = when (words) {
 }
 
 /**
- * [template] with its headline asking for [line]: the brand's accent, then its secondary color, on [ground] or on what
- * the words sit on.
+ * The receiver with its headline asking for [line]: the brand's accent, then its secondary color, on [ground] or on
+ * what the words sit on.
  */
 private fun Template.withAccent(line: AccentLine, ground: String? = null): Template = copy(
     layouts = layouts.mapValues { (_, layout) ->

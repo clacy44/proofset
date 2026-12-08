@@ -3,6 +3,7 @@ package io.github.clacy44.creative.studio.run
 import io.github.clacy44.creative.pipeline.HeroFailed
 import io.github.clacy44.creative.pipeline.HeroResolved
 import io.github.clacy44.creative.pipeline.HeroStarted
+import io.github.clacy44.creative.pipeline.PipelineEvent
 import io.github.clacy44.creative.pipeline.Stage
 import io.github.clacy44.creative.pipeline.StageFinished
 import io.github.clacy44.creative.pipeline.StageStarted
@@ -25,7 +26,7 @@ class PipelineEventMappingTest {
 
     private val product = "citrus-sparkling-water"
 
-    private fun said(event: io.github.clacy44.creative.pipeline.PipelineEvent, origin: AssetOrigin? = null): String {
+    private fun said(event: PipelineEvent, origin: AssetOrigin? = null): String {
         val c = realApp(dir).campaigns.require("summer-refresh")
         return forwardPipelineEvent(event, c, { origin }) { it }.message
     }

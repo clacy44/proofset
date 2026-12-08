@@ -3,7 +3,6 @@ package io.github.clacy44.creative.studio.export
 import io.github.clacy44.creative.studio.model.seal
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.approvalOf
 import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.getJson
@@ -22,13 +21,19 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Tag
@@ -75,11 +80,13 @@ class ExportHardeningTest {
 
         val held = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()
-        val holder = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { app.workspace.withCampaignLock(GOLDEN) { held.complete(Unit); release.await() } }
+        val holder = CoroutineScope(Dispatchers.Default).launch {
+            app.workspace.withCampaignLock(GOLDEN) { held.complete(Unit); release.await() }
+        }
         held.await()
         val started = client.postJson(exports, "{\"selection\":\"approved\"}")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
-        delay(300)
+        delay(300.milliseconds)
         // withdrawn after the request was accepted, while the export waits for the lock
         app.reviews.removeApproval(GOLDEN, en.toString())
         release.complete(Unit)
@@ -162,17 +169,19 @@ class ExportHardeningTest {
         app.reviews.approve(GOLDEN, app.approvalOf(GOLDEN, es))
         val before = app.brands.readMeta("migasol")!!.revision
 
-        suspend fun exportAll(): Pair<kotlinx.serialization.json.JsonObject, ByteArray> {
+        suspend fun exportAll(): Pair<JsonObject, ByteArray> {
             val job = app.awaitJob(client.postJson(exports, "{\"selection\":\"all\"}").bodyAsText().obj().str("jobId"))
             val folder = app.workspace.exportDir(GOLDEN, job.result!!.str("exportId"))
-            val item = Files
-                .readString(folder.resolve("manifest.json"))
-                .obj()
-                .getValue("items")
-                .jsonArray
-                .single()
-                .jsonObject
-            return item to Files.readAllBytes(folder.resolve(item.str("file")))
+            return withContext(Dispatchers.IO) {
+                val item = Files
+                    .readString(folder.resolve("manifest.json"))
+                    .obj()
+                    .getValue("items")
+                    .jsonArray
+                    .single()
+                    .jsonObject
+                item to Files.readAllBytes(folder.resolve(item.str("file")))
+            }
         }
 
         val (baselineItem, baseline) = exportAll()
@@ -181,11 +190,11 @@ class ExportHardeningTest {
         val (brand, meta) = changedKit(app.brands.readBrand("migasol")!!, app.brands.readMeta("migasol")!!)
 
         pause.armed = true
-        val saving = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { app.brands.write("migasol", brand, meta) }
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { assertTrue(pause.entered.await(30, java.util.concurrent.TimeUnit.SECONDS)) }
+        val saving = CoroutineScope(Dispatchers.IO).launch { app.brands.write("migasol", brand, meta) }
+        withContext(Dispatchers.IO) { assertTrue(pause.entered.await(30, TimeUnit.SECONDS)) }
         val started = client.postJson(exports, "{\"selection\":\"all\"}")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
-        delay(500) // the export reaches the brand kit while the save is half done
+        delay(500.milliseconds) // the export reaches the brand kit while the save is half done
         pause.release.countDown()
         saving.join()
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))

@@ -1,9 +1,12 @@
 package io.github.clacy44.creative.studio.run
 
+import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.model.ProductMedia
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
+import io.github.clacy44.creative.studio.realApp
+import io.github.clacy44.creative.studio.store.DocKey
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
@@ -52,7 +55,10 @@ class ProductionWarningsTest {
         assertTrue(warnings.any { it.startsWith("1 placeholder picture was used: the placeholder was chosen for this run, or no provider key is set") }, warnings.toString())
         assertTrue(warnings.any { it.startsWith("The reference photo of ") && it.endsWith(" was not used, because the placeholder generator cannot take one.") }, warnings.toString())
         assertTrue(warnings.any { it.startsWith("There is no call to action or legal line for en: add them for that language in the brand kit's ad copy.") }, warnings.toString())
-        val spoken = job.events.map { it.message } + job.events.mapNotNull { it.data?.toString() }
+        val spoken = buildList {
+            job.events.mapTo(this) { it.message }
+            job.events.mapNotNullTo(this) { it.data?.toString() }
+        }
         assertTrue(
             spoken.none { it.contains("--generator") || it.contains("brand.json") || it.contains("adCopy[") },
             "the command line's wording: " + spoken.filter { it.contains("--generator") || it.contains("brand.json") }
@@ -72,8 +78,8 @@ class ProductionWarningsTest {
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         val warnings = job.events.filter { it.type == "warning" }.map { it.message }
         assertTrue(warnings.none { it.startsWith("There is no call to action or legal line") }, warnings.toString())
-        val doc = app.documents.read(summer, io.github.clacy44.creative.studio.store.DocKey(product, "social-square", "en"))!!
-        val cta = doc.layers.filterIsInstance<io.github.clacy44.creative.pipeline.document.CtaLayer>().single()
+        val doc = app.documents.read(summer, DocKey(product, "social-square", "en"))!!
+        val cta = doc.layers.filterIsInstance<CtaLayer>().single()
         assertEquals(brandCopy.getValue("en").cta, cta.text)
         // And the campaign itself was not given the brand's words.
         assertEquals(emptyMap(), app.campaigns.require(summer).copy)
@@ -81,7 +87,7 @@ class ProductionWarningsTest {
 
     @Test
     fun `the three recognized wordings are said in the studio's terms and any other warning is passed on as it is`() {
-        val c = io.github.clacy44.creative.studio.realApp(dir).campaigns.require(summer)
+        val c = realApp(dir).campaigns.require(summer)
         assertEquals("3 placeholder pictures were used: the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it.",
             studioWarning("3 placeholder image(s) used: the placeholder generator ran (chosen with --generator, or because no image API key is set)", c))
         assertEquals("Some other warning", studioWarning("Some other warning", c))

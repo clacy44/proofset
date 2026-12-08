@@ -115,11 +115,11 @@ class SystemPromptTest {
         for (kind in PictureKind.entries + null) {
             val plain = conceptsFor(3, kind, migasol.tokens, 0, offered)
             val laid = conceptsFor(3, kind, migasol.tokens, 0, offered, systemSpecs)
-            assertEquals(plain, laid, "${kind}")
+            assertEquals(plain, laid, "$kind")
             for ((p, l) in plain.zip(laid)) assertEquals(
                 planUserPrompt(brief(p, plain)),
                 planUserPrompt(brief(l, laid)),
-                "${kind} ${p.id}"
+                "$kind ${p.id}"
             )
         }
         // The standing instructions are not touched either.

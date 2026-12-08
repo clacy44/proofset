@@ -74,13 +74,30 @@ class SystemBannersTest {
             val product = layers.indexOfFirst { it.slot == "product" }
             if (product < 0) continue
             val box = Rectangle2D.Double(layers[product].x, layers[product].y, layers[product].width, layers[product].height)
-            layers.drop(product + 1).filterIsInstance<ShapeLayer>().filter { it.visible && (it.slot?.startsWith("panel-") == true || it.slot?.startsWith("banner-") == true) }.forEach { layer ->
-                // A line is what an outline draws: the area its stroke covers; any other shape covers its whole
-                // outline.
-                val outline: Shape = shapePath(layer.shape, Box(layer.x, layer.y, layer.width, layer.height), layer.cornerRadius, layer.points)
-                val drawn = if (layer.fill == null) layer.stroke?.let { BasicStroke(it.width.toFloat()).createStrokedShape(outline) } ?: outline else outline
-                if (OutlineArea(drawn).apply { intersect(OutlineArea(box)) }.isEmpty.not()) covered += "${example.brand.id}/${example.product.id} ${format.id}: ${layer.slot}"
-            }
+            layers.asSequence()
+                .drop(product + 1)
+                .filterIsInstance<ShapeLayer>()
+                .filter {
+                    it.visible && (it.slot?.startsWith("panel-") == true || it.slot?.startsWith("banner-") == true)
+                }
+                .forEach { layer ->
+                    // A line is what an outline draws: the area its stroke covers; any other shape covers its whole
+                    // outline.
+                    val outline: Shape = shapePath(
+                        layer.shape,
+                        Box(layer.x, layer.y, layer.width, layer.height),
+                        layer.cornerRadius,
+                        layer.points
+                    )
+                    val drawn = if (layer.fill == null) {
+                        layer.stroke?.let { BasicStroke(it.width.toFloat()).createStrokedShape(outline) } ?: outline
+                    } else {
+                        outline
+                    }
+                    if (OutlineArea(drawn).apply { intersect(OutlineArea(box)) }.isEmpty.not()) {
+                        covered += "${example.brand.id}/${example.product.id} ${format.id}: ${layer.slot}"
+                    }
+                }
         }
         return covered
     }

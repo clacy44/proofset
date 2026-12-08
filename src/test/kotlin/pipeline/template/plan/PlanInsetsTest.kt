@@ -338,7 +338,7 @@ class PlanInsetsTest {
 
     private fun answerPlan(name: String): LayoutPlan {
         val text = Json
-            .parseToJsonElement(planText("src/test/resources/layout-mend/${name}.json"))
+            .parseToJsonElement(planText("src/test/resources/layout-mend/$name.json"))
             .jsonObject
             .getValue("answer")
             .jsonPrimitive.content

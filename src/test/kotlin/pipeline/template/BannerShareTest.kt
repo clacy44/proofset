@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
+import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.shapePath
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
@@ -21,6 +22,7 @@ import java.awt.geom.Area as OutlineArea
 import java.awt.geom.Rectangle2D
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.math.roundToLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -128,16 +130,16 @@ class BannerShareTest {
     fun `the shares tried run from the largest down, below the smallest only to the family's own picture, and never to or under it`() {
         assertEquals(
             listOf(0.45, 0.40, 0.35, 0.30, 0.25, 0.20, 0.15),
-            bannerShares(BannerPicture(0.25), 0.14).map { Math.round(it * 100) / 100.0 }
+            bannerShares(BannerPicture(0.25), 0.14).map { (it * 100).roundToLong() / 100.0 }
         )
         assertEquals(
             listOf(0.45, 0.40, 0.35),
-            bannerShares(BannerPicture(0.30), 0.30).map { Math.round(it * 100) / 100.0 }
+            bannerShares(BannerPicture(0.30), 0.30).map { (it * 100).roundToLong() / 100.0 }
         )
         assertEquals(emptyList(), bannerShares(BannerPicture(0.30), 0.45))
         assertEquals(
             listOf(0.40, 0.35),
-            bannerShares(BannerPicture(0.25, 0.40), 0.30).map { Math.round(it * 100) / 100.0 }
+            bannerShares(BannerPicture(0.25, 0.40), 0.30).map { (it * 100).roundToLong() / 100.0 }
         )
     }
 
@@ -171,7 +173,7 @@ class BannerShareTest {
     /** The devices of [built] that meet the product or a piece of copy (its ink), as sentences. */
     private fun devicesMeeting(
         built: Built,
-        ctx: io.github.clacy44.creative.pipeline.render.RenderContext
+        ctx: RenderContext
     ): List<String> {
         val doc = built.document
         val product = built.product().let { Rectangle2D.Double(it.x, it.y, it.width, it.height) }

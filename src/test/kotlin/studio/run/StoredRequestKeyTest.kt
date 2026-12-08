@@ -21,6 +21,7 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,7 +83,7 @@ class StoredRequestKeyTest {
         val queued = runner.submit(JobKind.GENERATE_HERO, GOLDEN, request) { null }
         // The job runs on after submit: it is over before its file is read, so no save races the read or the removal of
         // the temporary folder.
-        runBlocking { withTimeout(10_000) { jobs.children.forEach { it.join() } } }
+        runBlocking { withTimeout(10.seconds) { jobs.children.forEach { it.join() } } }
         val shown = listOf(
             queued.request.toString(),
             runner.find(queued.id)!!.request.toString(),

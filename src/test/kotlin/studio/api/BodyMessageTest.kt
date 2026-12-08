@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.studio.api
 
-import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.campaignJson
@@ -12,7 +11,7 @@ import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.upload
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.builtSquare
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
 import java.nio.file.Path
 import kotlin.test.Test
@@ -36,7 +35,7 @@ class BodyMessageTest {
         mentions.forEach { assertTrue(message.contains(it), "$message should mention $it") }
     }
 
-    private suspend fun io.ktor.client.statement.HttpResponse.message(): String =
+    private suspend fun HttpResponse.message(): String =
         assertError(this, HttpStatusCode.BadRequest, "bad_request").getValue("message").jsonPrimitive.content
 
     @Test

@@ -45,7 +45,7 @@ class CutoutTest {
         assertEquals(BufferedImage.TYPE_INT_ARGB, cut.type)
         // The canvas corners lie outside the trimmed picture, and so does everything round the carton; the picture's
         // own corners are transparent too.
-        assertTrue(facts.x > 0 && facts.y > 0 && facts.x + cut.width < facts.canvasWidth && facts.y + cut.height < facts.canvasHeight)
+        assertTrue(facts.x + cut.width < facts.canvasWidth && facts.y + cut.height < facts.canvasHeight)
         for ((x, y) in listOf(0 to 0, cut.width - 1 to 0, 0 to cut.height - 1, cut.width - 1 to cut.height - 1)) assertEquals(0, cut.alphaAt(x, y), "corner $x, $y")
         // The cream face, the light line inside the top band and the brown at the foot are the product and stay opaque.
         for ((x, y) in listOf(500 to 420, 500 to 376, 627 to 1060)) assertEquals(

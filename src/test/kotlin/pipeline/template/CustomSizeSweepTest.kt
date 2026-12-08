@@ -61,7 +61,11 @@ private val edgeSizes: List<Pair<Int, Int>> = classEdgeRatios.flatMap { ratio ->
  */
 internal val sweepSizes: List<Format> =
     (gridSides.flatMap { w -> gridSides.map { h -> w to h } } + namedSizes + edgeSizes)
-        .filter { (w, h) -> w in customSides && h in customSides }.distinct().map { (w, h) -> customFormat(w, h) }
+        .asSequence()
+        .filter { (w, h) -> w in customSides && h in customSides }
+        .distinct()
+        .map { (w, h) -> customFormat(w, h) }
+        .toList()
 
 /**
  * True when a refusal says that something the template lays out has no room: a decoration, the picture or a slot with

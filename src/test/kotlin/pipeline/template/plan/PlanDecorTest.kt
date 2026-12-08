@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
@@ -16,9 +17,10 @@ import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.templateProblems
 import java.nio.file.Path
 import javax.imageio.ImageIO
-import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil
+import kotlin.math.roundToLong
+import kotlin.math.tan
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -175,8 +177,8 @@ class PlanDecorTest {
     fun `every point is written to four decimals`() {
         for (shape in planShapes) for (word in listOf(PanelShape.BAND_UP, PanelShape.BAND_DOWN, PanelShape.CORNER_TOP_LEFT, PanelShape.CORNER_BOTTOM_LEFT)) {
             for (point in decorOf(1, panel(word, Area(0, 0, 7, 9)), shape).single().points) {
-                assertEquals(Math.round(point.x * 10_000) / 10_000.0, point.x, 0.0, "${shape.word} ${word.word}")
-                assertEquals(Math.round(point.y * 10_000) / 10_000.0, point.y, 0.0, "${shape.word} ${word.word}")
+                assertEquals((point.x * 10_000).roundToLong() / 10_000.0, point.x, 0.0, "${shape.word} ${word.word}")
+                assertEquals((point.y * 10_000).roundToLong() / 10_000.0, point.y, 0.0, "${shape.word} ${word.word}")
             }
         }
     }
@@ -256,7 +258,7 @@ class PlanDecorTest {
             val plan = basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.CORNER_TOP_LEFT, Area(6, 0, 3, rows), Role.ACCENT, 100, true))) }
             val first = builtInFormats().first { aspectClassOf(it) == shape }
             val nominal = customFormat(first.width, first.height)
-            val r = 3 * nominalAspect(shape) * Math.tan(Math.toRadians(18.0)) / rows
+            val r = 3 * nominalAspect(shape) * tan(Math.toRadians(18.0)) / rows
             // The long edge runs from the point on the top edge to the point on the left edge; every area here is wide
             // enough for the angle (r is at most 1).
             assertTrue(r <= 1.0, "${shape.word}: r=$r")
@@ -331,7 +333,7 @@ class PlanDecorTest {
             .points
             .let { (it[3].y - it[0].y) * rows }
         assertEquals(1.0, thickness(4) - thickness(3), 0.01)
-        assertEquals(3 - 6 * Math.tan(Math.toRadians(18.0)), thickness(3), 0.01)
+        assertEquals(3 - 6 * tan(Math.toRadians(18.0)), thickness(3), 0.01)
     }
 
     @Test
@@ -404,10 +406,10 @@ class PlanDecorTest {
     fun `a fade is a rectangle with a linear fill that is solid at the named edge and to the middle and fades to nothing, at the angle the renderer runs from that edge`() {
         for ((word, angle) in fades) {
             val spec = decorOf(2, panel(word, Area(0, 0, 12, 12), Role.PRIMARY, 100, true), AspectClass.SQUARE).single()
-            assertEquals(io.github.clacy44.creative.pipeline.document.ShapeKind.RECT, spec.shape, word.word)
+            assertEquals(ShapeKind.RECT, spec.shape, word.word)
             assertEquals(emptyList(), spec.points, word.word)
             assertEquals(null, spec.fill!!.color, word.word)
-            val gradient = spec.fill!!.gradient!!
+            val gradient = spec.fill.gradient!!
             assertEquals(angle, gradient.angle, word.word)
             assertEquals(
                 listOf(0.0 to 1.0, 0.5 to 1.0, 1.0 to 0.0),
@@ -435,7 +437,7 @@ class PlanDecorTest {
         val square = compiled(plan).layouts.getValue(AspectClass.SQUARE)
         assertEquals(
             setOf("brand:onPrimary"),
-            square.stacks.flatMap { it.items }.filter { it.slot != "cta" }.map { it.style.color }.toSet()
+            square.stacks.asSequence().flatMap { it.items }.filter { it.slot != "cta" }.map { it.style.color }.toSet()
         )
         val onInk = withFade(PanelShape.FADE_FROM_LEFT, Area(0, 0, 12, 12), Role.INK)
         assertEquals(emptyList(), checkPlan(onInk))
@@ -639,8 +641,8 @@ class PlanDecorTest {
             assertEquals(solid.box, line.box, outline.word)
             assertEquals(null, line.fill, outline.word)
             assertEquals("brand:accent", line.stroke!!.color, outline.word)
-            assertEquals(RING_WIDTH, line.stroke!!.width, outline.word)
-            assertEquals("0.012u", line.stroke!!.width, outline.word)
+            assertEquals(RING_WIDTH, line.stroke.width, outline.word)
+            assertEquals("0.012u", line.stroke.width, outline.word)
             assertEquals(1.0, line.opacity, outline.word)
             assertEquals(true, line.aboveHero, outline.word)
         }
@@ -721,11 +723,11 @@ class PlanDecorTest {
         assertEquals(listOf("panel-3", "panel-3-arc2", "panel-3-arc3"), specs.map { it.slot })
         assertEquals(listOf("Panel 3", "Panel 3 arc 2", "Panel 3 arc 3"), specs.map { it.name })
         assertEquals(
-            setOf(io.github.clacy44.creative.pipeline.document.ShapeKind.ELLIPSE),
+            setOf(ShapeKind.ELLIPSE),
             specs.map { it.shape }.toSet()
         )
         assertEquals(listOf(null, null, null), specs.map { it.fill })
-        assertEquals(setOf("brand:secondary" to "0.012u"), specs.map { it.stroke!!.color to it.stroke!!.width }.toSet())
+        assertEquals(setOf("brand:secondary" to "0.012u"), specs.map { it.stroke!!.color to it.stroke.width }.toSet())
         assertEquals(listOf(1.0, 1.0, 1.0), specs.map { it.box.aspect })
         assertEquals(listOf(true, true, true), specs.map { it.aboveHero })
         // x = 6 + 6 * (1 - s) / 2 twelfths of the width and y = 2 + 8 * (1 - s) / 2 twelfths of the height, w = 6 s, h
@@ -790,13 +792,13 @@ class PlanDecorTest {
             assertEquals(null, hero.mask, "$background mask")
             assertEquals(null, hero.box.aspect, "$background box")
             assertEquals("brand:surface", hero.stroke!!.color, background.name)
-            assertEquals("0.016u + 2px", hero.stroke!!.width, background.name)
+            assertEquals("0.016u + 2px", hero.stroke.width, background.name)
         }
         val onSurface = framedHero(Role.SURFACE)
         assertEquals(null, onSurface.mask)
         assertEquals("brand:ink", onSurface.stroke!!.color)
-        assertEquals("0.016u + 2px", onSurface.stroke!!.width)
-        assertEquals(FRAME_WIDTH, onSurface.stroke!!.width)
+        assertEquals("0.016u + 2px", onSurface.stroke.width)
+        assertEquals(FRAME_WIDTH, onSurface.stroke.width)
     }
 
     @Test

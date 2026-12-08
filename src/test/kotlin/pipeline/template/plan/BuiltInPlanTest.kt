@@ -13,6 +13,7 @@ import io.github.clacy44.creative.pipeline.template.frameOf
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -185,8 +186,8 @@ class BuiltInPlanTest {
             assertEquals(null, madeRing.fill, "planned orbit ${shape.word} ring has no fill")
             assertEquals(1.0, madeRing.box.aspect, "planned orbit ${shape.word} ring is a true circle")
             assertEquals(1.0, made.hero!!.box.aspect, "planned orbit ${shape.word} keeps its picture window square")
-            assertEquals(own.hero!!.mask, made.hero!!.mask, "planned orbit ${shape.word} window")
-            val window = edges(frame.box(made.hero!!.box), frame.width, frame.height)
+            assertEquals(own.hero!!.mask, made.hero.mask, "planned orbit ${shape.word} window")
+            val window = edges(frame.box(made.hero.box), frame.width, frame.height)
             val ring = edges(frame.box(madeRing.box), frame.width, frame.height)
             assertEquals((window[0] + window[2]) / 2, (ring[0] + ring[2]) / 2, 1e-3, "planned orbit ${shape.word} ring center, across")
             assertEquals((window[1] + window[3]) / 2, (ring[1] + ring[3]) / 2, 1e-3, "planned orbit ${shape.word} ring center, down")
@@ -241,7 +242,7 @@ class BuiltInPlanTest {
         for (id in planFamilyIds) for (shape in planShapes) {
             val own = slot(shapeOf(shape, family(id)), "eyebrow").style.color
             val made = slot(shapeOf(shape, made(id)), "eyebrow").style.color
-            assertTrue(own != made, "$id ${shape.word} eyebrow is $made, as in the built-in")
+            assertNotEquals(made, own, "$id ${shape.word} eyebrow is $made, as in the built-in")
         }
     }
 

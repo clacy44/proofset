@@ -43,7 +43,7 @@ internal fun writeFlat(path: Path, image: BufferedImage) {
 /** Big formats are scaled down to fit a tile; the small banners keep their size so their text can be judged. */
 private fun scaleFor(format: Format): Double = if (max(format.width, format.height) > 1000) min(460.0 / format.width, 460.0 / format.height) else 1.0
 
-internal fun contactSheet(title: String, sections: List<SheetSection>): BufferedImage {
+internal fun contactSheet(sections: List<SheetSection>): BufferedImage {
     // Shelf packing: tiles go left to right, a new row starts when the next one does not fit.
     class Placed(
         val tile: SheetTile,

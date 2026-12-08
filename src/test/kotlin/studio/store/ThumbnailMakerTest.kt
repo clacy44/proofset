@@ -6,8 +6,10 @@ import io.github.clacy44.creative.studio.testApplication
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
 import io.ktor.http.HttpStatusCode
+import java.io.ByteArrayInputStream
 import java.nio.file.Files
 import java.nio.file.Path
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -39,7 +41,11 @@ class ThumbnailMakerTest {
             if (bad.isNotEmpty()) failures += "round $round: $bad"
             answers.filter { it.status == HttpStatusCode.OK }.forEach {
                 val bytes = it.readRawBytes()
-                if (bytes.take(2) != listOf(0xFF.toByte(), 0xD8.toByte()) || javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes)) == null) failures += "round $round: not a JPEG"
+                if (bytes.take(2) != listOf(0xFF.toByte(), 0xD8.toByte()) ||
+                    ImageIO.read(ByteArrayInputStream(bytes)) == null
+                ) {
+                    failures += "round $round: not a JPEG"
+                }
             }
             // One request decodes the original; the others wait for its file.
             made += if (ImageGate.peak == 1) 1 else 0

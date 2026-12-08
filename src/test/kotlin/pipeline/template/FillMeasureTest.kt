@@ -360,9 +360,10 @@ class FillMeasureTest {
         val wordBoxes = layers.filter { it is TextLayer || it is CtaLayer }.mapNotNull { obstacle(it, ctx, w, h, devices = false) }
         val wordsX0 = wordBoxes.minOfOrNull { it.x }?.div(w)
         val wordsX1 = wordBoxes.maxOfOrNull { it.x + it.width }?.div(w)
-        val badge = when {
-            layers.any { it is BadgeLayer } -> "shown"
-            else -> doc.origin?.dropped?.firstOrNull { it.slot == "badge" }?.reason ?: "none in content"
+        val badge = if (layers.any { it is BadgeLayer }) {
+            "shown"
+        } else {
+            doc.origin?.dropped?.firstOrNull { it.slot == "badge" }?.reason ?: "none in content"
         }
         val stripSlots = if (shape.name == "STRIP" || shape.name == "WIDE") layers.mapNotNull { it.slot }.filter { it != "background" && !isBannerSlot(it) }.joinToString("+") else ""
         return lead + listOf(

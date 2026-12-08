@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.pipeline
 
+import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
@@ -18,7 +19,6 @@ import io.github.clacy44.creative.pipeline.model.AspectRatio
 import io.github.clacy44.creative.pipeline.model.Brief
 import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.model.loadBrief
-import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.report.RunReport
 import io.github.clacy44.creative.pipeline.storage.impl.LocalStorage
 import io.github.clacy44.creative.pipeline.template.ContentSource
@@ -30,6 +30,7 @@ import io.github.clacy44.creative.pipeline.template.heroShapesNeeded
 import io.github.clacy44.creative.pipeline.template.heroShapeFor
 import io.github.clacy44.creative.pipeline.template.heroWindowAspect
 import java.awt.image.BufferedImage
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -493,9 +494,9 @@ class PipelineTest {
             val doc = decodeDocument(Files.readString(dir.resolve("output/summer-refresh/${c.document}")))
             assertEquals(emptyList(), validateDocument(doc))
             assertEquals(c.format, doc.origin!!.formatId)
-            assertEquals(c.product, doc.origin!!.productId)
-            assertEquals(c.locale, doc.origin!!.locale)
-            assertEquals(c.template, doc.origin!!.templateId)
+            assertEquals(c.product, doc.origin.productId)
+            assertEquals(c.locale, doc.origin.locale)
+            assertEquals(c.template, doc.origin.templateId)
             assertEquals(c.size, "${doc.artboard.width}x${doc.artboard.height}")
             val image = ImageIO.read(dir.resolve("output/summer-refresh/${c.file}").toFile())
             assertEquals(doc.artboard.width to doc.artboard.height, image.width to image.height)
@@ -598,7 +599,12 @@ class PipelineTest {
         assertEquals(emptyList(), report.layoutFailures)
         assertEquals(8, report.creatives.size)
         assertEquals(8, events.filterIsInstance<CreativeDone>().size)
-        val squeezed = events.filterIsInstance<CreativeDone>().mapNotNull { it.document?.origin }.filter { it.squeezed.isNotEmpty() }
+        val squeezed = events
+            .asSequence()
+            .filterIsInstance<CreativeDone>()
+            .mapNotNull { it.document?.origin }
+            .filter { it.squeezed.isNotEmpty() }
+            .toList()
         assertTrue(squeezed.isNotEmpty(), "the long headline is squeezed in at least one format")
         assertTrue(squeezed.all { origin -> origin.squeezed.all { it.slot == "headline" && it.size < it.minimum } })
         // The review says so, once per squeezed creative.
@@ -732,11 +738,11 @@ class PipelineTest {
 
     @Test
     fun `a caller's own picture source answers the hero references it chose`() {
-        val own = png(2048).let { ImageIO.read(java.io.ByteArrayInputStream(it)) }
+        val own = png(2048).let { ImageIO.read(ByteArrayInputStream(it)) }
         val config = PipelineConfig(
             exampleBrandKit, assets, output, FakeGenerator(), HeroMode.SINGLE, formats = threeFormats,
             heroRef = { productId, _, _ -> "asset-$productId" },
-            images = ImageSource { ref -> if (ref.startsWith("asset-")) own else null }
+            images = { ref -> if (ref.startsWith("asset-")) own else null }
         )
         val report = runBlocking { runPipeline(exampleBrief, config) }
         assertEquals(12, report.creatives.size)
@@ -748,7 +754,7 @@ class PipelineTest {
         )
         assertEquals(
             "asset-${report.creatives.first().product}",
-            (doc.layers.single { it.id == "hero" } as io.github.clacy44.creative.pipeline.document.ImageLayer).asset
+            (doc.layers.single { it.id == "hero" } as ImageLayer).asset
         )
     }
 

@@ -31,10 +31,9 @@ import io.github.clacy44.creative.studio.with
 import io.github.clacy44.creative.studio.withLayers
 import io.github.clacy44.creative.studio.withNumber
 import io.github.clacy44.creative.studio.withText
-import io.github.clacy44.creative.studio.model.Approval
-import io.github.clacy44.creative.studio.model.ReviewResult
 import io.github.clacy44.creative.studio.store.DocKey
 import io.github.clacy44.creative.pipeline.check.Status
+import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -456,7 +455,7 @@ class DocumentRoutesTest {
     /**
      * The square with its headline moved and reworded by hand, saved: x and text are overrides. Returns the saved view.
      */
-    private suspend fun io.ktor.client.HttpClient.editedSquare(): JsonObject {
+    private suspend fun HttpClient.editedSquare(): JsonObject {
         val view = builtSquare()
         val moved = view.document().layer("headline").num("x") + 37.0
         val response = save(SQUARE_ES_PATH, view, view.document().changingLayer("headline") { it.withNumber("x", moved).withText("text", "Mi propio titular") })
@@ -464,7 +463,7 @@ class DocumentRoutesTest {
         return getJson(SQUARE_ES_PATH)
     }
 
-    private suspend fun io.ktor.client.HttpClient.rebuilt(body: String): JsonObject {
+    private suspend fun HttpClient.rebuilt(body: String): JsonObject {
         val response = postJson("$SQUARE_ES_PATH/rebuild", body)
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         return response.bodyAsText().obj()

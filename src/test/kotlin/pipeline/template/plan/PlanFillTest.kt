@@ -27,7 +27,11 @@ private fun LayoutPlan.shape(shape: AspectClass): ShapeLayout = checkNotNull(lay
 
 /** The plans a fill must leave valid: the fixtures, the four system plans and the hand-written good plans. */
 private val allPlans: List<Pair<String, LayoutPlan>> by lazy {
-    fillFixtures.map { it to readPlan(it) } + systemSpecs.map { "system " + it.id to it.plan } + goodPlanFiles.map { it to readPlan(it) }
+    buildList {
+        fillFixtures.mapTo(this) { it to readPlan(it) }
+        systemSpecs.mapTo(this) { "system " + it.id to it.plan }
+        goodPlanFiles.mapTo(this) { it to readPlan(it) }
+    }
 }
 
 @Tag("slow")

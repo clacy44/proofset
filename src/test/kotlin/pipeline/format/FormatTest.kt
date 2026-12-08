@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.pipeline.format
 
-import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.InvalidInputException
 import java.nio.file.Files

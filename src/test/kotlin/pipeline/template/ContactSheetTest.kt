@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
@@ -53,7 +52,7 @@ class ContactSheetTest {
         for (template in builtInTemplates().filter { onlyTemplates == null || it.id in onlyTemplates }) {
             for (brand in exampleBrands.filter { onlyBrands == null || it.id in onlyBrands }) {
                 for (locale in exampleLocales.filter { onlyLocales == null || it in onlyLocales }) {
-                    val name = "${template.id}-${brand.id}-${locale}$suffix"
+                    val name = "${template.id}-${brand.id}-$locale$suffix"
                     val font = if (derived) DerivedFont(brand) else null
                     val tokens = font?.tokens ?: pairing?.let { brand.under(it) } ?: brand.tokens
                     val fonts = font?.fonts ?: exampleFonts
@@ -87,15 +86,14 @@ class ContactSheetTest {
                         }
                         SheetSection(product.name, tiles)
                     }
-                    val title = "$name"
                     sections.forEachIndexed { i, section ->
                         writeFlat(
                             out.resolve("view/$name-p${i + 1}.png"),
-                            contactSheet("$title: ${section.title}", listOf(section))
+                            contactSheet(listOf(section))
                         )
                     }
                     val path = out.resolve("$name.png")
-                    writeFlat(path, contactSheet(title, sections))
+                    writeFlat(path, contactSheet(sections))
                     written.add(path)
                 }
             }

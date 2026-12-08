@@ -6,6 +6,7 @@ import io.github.clacy44.creative.studio.model.Asset
 import io.github.clacy44.creative.studio.model.AssetKind
 import io.github.clacy44.creative.studio.model.AssetOrigin
 import io.github.clacy44.creative.studio.model.JobStatus
+import io.github.clacy44.creative.studio.model.ProductMedia
 import io.github.clacy44.creative.studio.model.Provenance
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
@@ -77,7 +78,11 @@ class StandInMemoryTest {
         )
         assertFalse(app.assets.get(other.id)!!.provenance.placeholder)
 
-        app.campaigns.write(app.campaigns.require(summer).let { it.copy(media = it.media + (product to (it.media[product] ?: io.github.clacy44.creative.studio.model.ProductMedia()).copy(heroAssetId = again.id))) })
+        app.campaigns.write(
+            app.campaigns.require(summer).let {
+                it.copy(media = it.media + (product to (it.media[product] ?: ProductMedia()).copy(heroAssetId = again.id)))
+            }
+        )
         assertEquals(HttpStatusCode.OK, client.build(summer, listOf("$product/social-square/en"), mode = "rebuild").status)
         val path = "/api/campaigns/$summer/documents/$product/social-square/en"
         val outcomes = client.postJson("$path/review", "{}").bodyAsText().obj().getValue("outcomes").jsonArray.map { it.jsonObject }

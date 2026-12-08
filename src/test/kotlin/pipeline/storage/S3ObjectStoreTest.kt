@@ -96,7 +96,11 @@ private class FakeBucketClient(
         val page = matching.take(pageSize)
         val more = matching.size > page.size
         return ListObjectsV2Response.builder()
-            .contents(page.map { S3Object.builder().key(it).size(bytesByKey.getValue(it).size.toLong()).eTag("\"etag-${it}\"").build() })
+            .contents(
+                page.map {
+                    S3Object.builder().key(it).size(bytesByKey.getValue(it).size.toLong()).eTag("\"etag-$it\"").build()
+                }
+            )
             .isTruncated(more).nextContinuationToken(if (more) page.last() else null).build()
     }
 }

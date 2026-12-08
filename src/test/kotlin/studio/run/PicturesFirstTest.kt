@@ -5,12 +5,15 @@ import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.template.plan.PictureFocus
 import io.github.clacy44.creative.studio.GOLDEN
+import io.github.clacy44.creative.studio.model.Asset
+import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.store.LayoutLookup
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.unsplit
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.math.roundToLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -111,7 +114,7 @@ class PicturesFirstTest {
         val crop = expected.crops.values.first()
         assertEquals(
             listOf(0.5, 0.7, 1.35),
-            listOf(crop.focusX, crop.focusY, crop.zoom).map { Math.round(it * 1000) / 1000.0 }
+            listOf(crop.focusX, crop.focusY, crop.zoom).map { (it * 1000).roundToLong() / 1000.0 }
         )
         assertEquals(
             5,
@@ -178,7 +181,7 @@ class PicturesFirstTest {
 
     @Test
     fun `a photograph is generated once, with the prompt the hero stage told, and a later production reuses it`() {
-        lateinit var second: io.github.clacy44.creative.studio.model.Job
+        lateinit var second: Job
         val generator = recordedGenerator(PACK_SHOT_FILE)
         val run = produced(
             dir, liveBatchAnswers(), generator, removed = listOf(PACK_SHOT_PRODUCT),
@@ -204,7 +207,7 @@ class PicturesFirstTest {
 
     @Test
     fun `every asset that existed before a production keeps its record and its files, and the generated picture is the only new one`() {
-        lateinit var before: Map<String, Pair<io.github.clacy44.creative.studio.model.Asset, Map<String, String>>>
+        lateinit var before: Map<String, Pair<Asset, Map<String, String>>>
         val run = produced(
             dir,
             liveBatchAnswers(),

@@ -23,7 +23,6 @@ import java.nio.file.Path
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
@@ -131,10 +130,7 @@ class FlashScriptPlanTest {
             val path = out.resolve("flash-script-${brand.id}$suffix.png")
             writeFlat(
                 path,
-                contactSheet(
-                    "Flash Script, ${brand.id}, $locale",
-                    listOf(SheetSection(brand.products.first().name, tiles))
-                )
+                contactSheet(listOf(SheetSection(brand.products.first().name, tiles)))
             )
             assertTrue(Files.size(path) > 10_000, "the sheet has content: $path")
         }

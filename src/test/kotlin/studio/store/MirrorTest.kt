@@ -15,6 +15,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -132,7 +133,11 @@ class MirrorTest {
     fun `a folder delete that is refused part way has already removed the record file, so the next start does not show it, and the folder here is unchanged`() {
         val ws = workspace()
         ws.writeBytes(ws.workspaceFile, "{}".toByteArray())
-        val files = listOf("campaigns/ab/campaign.json") + (1..4).map { "campaigns/ab/documents/p/f/l$it.json" } + "campaigns/abc/campaign.json"
+        val files = buildList {
+            add("campaigns/ab/campaign.json")
+            (1..4).mapTo(this) { "campaigns/ab/documents/p/f/l$it.json" }
+            add("campaigns/abc/campaign.json")
+        }
         files.forEach { ws.writeBytes(ws.root.resolve(it), it.toByteArray()) }
         val deletes = AtomicInteger()
         bucket.refusing = { operation, _ -> if (operation == "delete" && deletes.incrementAndGet() == 3) refusal else null }
@@ -343,7 +348,7 @@ class MirrorTest {
         assertContains(e.message.orEmpty(), "The bucket my-bucket was not found")
         assertContains(e.message.orEmpty(), "does not fall back")
         assertFalse(Files.exists(dir.resolve("a")), "nothing was made on disk")
-        assertTrue(e is SeedException, "the entry points that catch a SeedException word it for the person")
+        assertIs<SeedException>(e, "the entry points that catch a SeedException word it for the person")
         listOf("../x", "a//b", "..").forEach { prefix ->
             assertFailsWith<StorageStartException>(prefix) { openWorkspace(dir.resolve("c"), mapOf("S3_BUCKET" to "b", "S3_PREFIX" to prefix), openStore = { bucket }) }
         }

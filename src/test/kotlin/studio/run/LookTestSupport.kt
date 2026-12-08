@@ -17,6 +17,7 @@ import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -46,10 +47,7 @@ class LookScript(
     }
 
     /** The bodies that were looks, in the order they were sent. */
-    val lookBodies: List<String> get() = gemini.bodies.filter { isLookBody(kotlinx.serialization.json.Json.parseToJsonElement(it) as JsonObject) }
-
-    /** The requests that were layout calls, in the order they were sent. */
-    val layoutBodies: List<String> get() = gemini.bodies.filter { !isLookBody(kotlinx.serialization.json.Json.parseToJsonElement(it) as JsonObject) }
+    val lookBodies: List<String> get() = gemini.bodies.filter { isLookBody(Json.parseToJsonElement(it) as JsonObject) }
 }
 
 /**

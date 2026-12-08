@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.model.AspectRatio
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -45,7 +46,7 @@ class HeroShapeTest {
     fun `a tie goes to the square`() {
         // The window whose logarithm is half way between the square's and the landscape's, with the portrait out of the
         // way.
-        val middle = Math.sqrt(16.0 / 9.0)
+        val middle = sqrt(16.0 / 9.0)
         assertEquals(AspectRatio.SQUARE, heroShapeFor(middle, setOf(AspectRatio.LANDSCAPE, AspectRatio.SQUARE)))
     }
 

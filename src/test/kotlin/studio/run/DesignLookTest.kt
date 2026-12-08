@@ -20,6 +20,7 @@ import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.model.Campaign
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobStatus
@@ -49,6 +50,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -559,7 +561,7 @@ class DesignLookTest {
         )
     }
 
-    private fun examplesFolderText() = io.github.clacy44.creative.studio.examplesFolder.toString().replace('\\', '/')
+    private fun examplesFolderText() = examplesFolder.toString().replace('\\', '/')
 
     // ---- a 429 ----
 
@@ -593,7 +595,10 @@ class DesignLookTest {
         val firstLook = CompletableDeferred<Unit>()
         val script = LookScript(
             looks = { _, _ -> firstLook.complete(Unit); HttpReply(429, "{}") },
-            layout = { _, input, _ -> if (candidateOf(input) == 3) withTimeout(30_000) { firstLook.await() }; goodAnswerFor(input) }
+            layout = { _, input, _ ->
+                if (candidateOf(input) == 3) withTimeout(30.seconds) { firstLook.await() }
+                goodAnswerFor(input)
+            }
         )
         val r = run(script, count = 3)
         assertEquals(JobStatus.SUCCEEDED, r.job.status, r.job.error)
@@ -1059,7 +1064,7 @@ class DesignLookTest {
         testApplication {
             application { studioModule(app) }
             val id = client.startLayouts(GOLDEN, "{\"count\":1}")
-            withTimeout(240_000) { started.await() }
+            withTimeout(240.seconds) { started.await() }
             app.jobRunner.cancel(id)
             job = app.awaitJob(id)
         }
@@ -1120,8 +1125,8 @@ class DesignLookTest {
                 val id = client.startLayouts(GOLDEN, "{\"count\":1}")
                 // The cancel is sent when the second proof of layout 1 has been announced: no sooner, and the job
                 // cannot go past it.
-                withTimeout(240_000) {
-                    while ((app.jobRunner.find(id)?.events("stageStarted")?.count { it.stage == "prove" && it.number("index") == 1 } ?: 0) < 2) delay(10)
+                withTimeout(240.seconds) {
+                    while ((app.jobRunner.find(id)?.events("stageStarted")?.count { it.stage == "prove" && it.number("index") == 1 } ?: 0) < 2) delay(10.milliseconds)
                 }
                 app.jobRunner.cancel(id)
                 job = app.awaitJob(id)

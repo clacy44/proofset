@@ -2,7 +2,6 @@ package io.github.clacy44.creative.studio.run
 
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
-import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.approvalOf
 import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.changingLayer
@@ -33,6 +32,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.unsplit
+import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,7 +46,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
@@ -59,7 +58,7 @@ class PropagationTest {
     private val leaderboard = "hot-cake-mix/leaderboard/es-MX"
     private fun path(key: String) = "/api/campaigns/$GOLDEN/documents/$key"
 
-    /** [json] with the value at [path] replaced, objects copied on the way down. */
+    /** This object with the value at [path] replaced, objects copied on the way down. */
     private fun JsonObject.set(path: List<String>, value: JsonElement): JsonObject =
         if (path.size == 1) with(path[0] to value)
         else with(path[0] to (this[path[0]] as? JsonObject ?: JsonObject(emptyMap())).set(path.drop(1), value))
@@ -134,7 +133,7 @@ class PropagationTest {
         )
         assertEquals("Mi propio botón", client.doc(SQUARE_ES).document().layer("cta").str("text"))
         val campaignFile = app.workspace.root.resolve("campaigns/$GOLDEN/campaign.json")
-        val campaignBefore = java.nio.file.Files.readAllBytes(campaignFile)
+        val campaignBefore = Files.readAllBytes(campaignFile)
         val spanishRevision = client.doc(SQUARE_ES).document().long("revision")
 
         val brand = client.getJson("/api/brands/migasol")
@@ -169,7 +168,7 @@ class PropagationTest {
             "and comes out the same, so it is not saved again"
         )
         assertTrue(
-            campaignBefore.contentEquals(java.nio.file.Files.readAllBytes(campaignFile)),
+            campaignBefore.contentEquals(Files.readAllBytes(campaignFile)),
             "campaign.json is byte for byte what it was"
         )
         // A save that changes no default text rebuilds nothing.
@@ -304,7 +303,7 @@ class PropagationTest {
         assertEquals(HttpStatusCode.OK, client.build(GOLDEN, listOf(key.toString())).status)
         val built = app.documents.read(GOLDEN, key)!!
         assertTrue(built.origin!!.dropped.isNotEmpty(), "this size drops slots, so there are kinds to lose")
-        assertTrue(built.origin!!.dropped.all { it.kind != null }, "a build writes the kind of every drop")
+        assertTrue(built.origin.dropped.all { it.kind != null }, "a build writes the kind of every drop")
         // Control: a rebuild of a document written with kinds changes nothing.
         app.documentService.rebuildKeys(app.campaigns.require(GOLDEN), listOf(key))
         assertEquals(
@@ -317,7 +316,7 @@ class PropagationTest {
         app.documents.write(
             GOLDEN,
             key,
-            built.copy(origin = built.origin!!.copy(dropped = built.origin!!.dropped.map { it.copy(kind = null) })),
+            built.copy(origin = built.origin.copy(dropped = built.origin.dropped.map { it.copy(kind = null) })),
             built.revision
         )
         val legacy = app.documents.read(GOLDEN, key)!!

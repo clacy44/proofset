@@ -27,11 +27,13 @@ class StudioDocTest {
 
     private fun textOf(document: String): String = Files.readString(root.resolve(document))
 
-    private val pathPattern = Regex("""`((?:(?:src|studio-web|docs|examples|\.github)/[A-Za-z0-9_./-]+)|build\.gradle\.kts|settings\.gradle\.kts)`""")
+    private val pathPattern = Regex(
+        """`((?:src|studio-web|docs|examples|\.github)/[A-Za-z0-9_./-]+|build\.gradle\.kts|settings\.gradle\.kts)`"""
+    )
     private val oldFolderPattern = Regex("""`(?:pipeline|studio)/[A-Za-z0-9_./-]*`""")
     private val pairPattern = Regex("""`([^`]+)` : ((?:`[^`]+`(?:, |, and |$|\.|\)| and )?)+)""")
     private val namePattern = Regex("""`([^`]+)`""")
-    private val linkPattern = Regex("""!?\[[^\]]*]\(([^)\s]+)\)""")
+    private val linkPattern = Regex("""!?\[[^]]*]\(([^)\s]+)\)""")
 
     /**
      * True when [source] (the text of [path]) defines [name]. A word that only appears in a comment, a call or a string

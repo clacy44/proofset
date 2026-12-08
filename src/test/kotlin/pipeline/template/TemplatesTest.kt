@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.pipeline.template
 
+import io.github.clacy44.creative.pipeline.check.turnedBounds
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.CtaLayer
@@ -139,12 +140,12 @@ class TemplatesTest {
                 // A badge carries words, so it belongs inside the safe area like any text: its drawn bounds, turned as
                 // it is, and its box.
                 is BadgeLayer -> {
-                    val drawn = io.github.clacy44.creative.pipeline.check.turnedBounds(
+                    val drawn = turnedBounds(
                         measureLayer(layer, ctx).bounds,
                         layer
                     )
                     if (!inside(drawn, safe, 1.0)) add("$where: badge ink $drawn leaves the safe area $safe")
-                    if (!inside(io.github.clacy44.creative.pipeline.check.turnedBounds(box, layer), safe, 1.0)) add(
+                    if (!inside(turnedBounds(box, layer), safe, 1.0)) add(
                         "$where: badge box $box leaves the safe area $safe"
                     )
                 }
@@ -186,7 +187,9 @@ class TemplatesTest {
             val tokens = tokensOf(brand)
             val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as Built).document
             val ctx = RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
-            offenders += overlapProblems(doc, ctx, format).map { "${label}${template.id} ${format.id} ${brand.id} ${locale} ${product.id}: $it" }
+            offenders += overlapProblems(doc, ctx, format).map {
+                "$label${template.id} ${format.id} ${brand.id} $locale ${product.id}: $it"
+            }
         }
         return offenders
     }

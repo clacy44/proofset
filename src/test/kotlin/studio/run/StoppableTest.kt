@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.run
 
+import java.io.IOException
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.Test
@@ -8,6 +9,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -36,7 +38,7 @@ class StoppableTest {
     fun `a block still running when the signal arrives is stopped`() {
         val signal = CompletableDeferred<Unit>()
         val got = runBlocking {
-            launch { delay(50); signal.complete(Unit) }
+            launch { delay(50.milliseconds); signal.complete(Unit) }
             design().stoppable<String>(signal) { awaitCancellation() }
         }
         assertNull(got)
@@ -64,6 +66,8 @@ class StoppableTest {
     @Test
     fun `a failure of the block is passed on as it is`() {
         val signal = CompletableDeferred<Unit>()
-        assertFailsWith<java.io.IOException> { runBlocking { design().stoppable<String>(signal) { throw java.io.IOException("refused") } } }
+        assertFailsWith<IOException> {
+            runBlocking { design().stoppable<String>(signal) { throw IOException("refused") } }
+        }
     }
 }

@@ -3,6 +3,7 @@ package io.github.clacy44.creative.studio.store
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -11,6 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import org.junit.jupiter.api.io.TempDir
 
 @Serializable
@@ -140,7 +142,7 @@ class WorkspaceTest {
         val bad = w.resolve("bad.json")
         Files.createDirectories(bad.parent)
         Files.writeString(bad, "{ not json")
-        assertFailsWith<kotlinx.serialization.SerializationException> { w.readJson<Sample>(bad) }
+        assertFailsWith<SerializationException> { w.readJson<Sample>(bad) }
     }
 
     @Test
@@ -158,7 +160,7 @@ class WorkspaceTest {
         var calls = 0
         val w = Workspace(dir.resolve("workspace")) { from, to ->
             if (++calls <= 3) throw IOException("the file is in use")
-            Files.move(from, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
         }
         val started = System.nanoTime()
         w.writeJsonAtomic(w.resolve("a.json"), Sample("a"))

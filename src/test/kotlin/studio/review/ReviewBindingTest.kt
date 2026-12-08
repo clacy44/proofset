@@ -4,6 +4,8 @@ import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
+import io.github.clacy44.creative.studio.model.Approval
+import io.github.clacy44.creative.studio.model.ReviewResult
 import io.github.clacy44.creative.studio.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.build
@@ -180,7 +182,7 @@ class ReviewBindingTest {
         app.reviews.writeReview(
             GOLDEN,
             key,
-            io.github.clacy44.creative.studio.model.ReviewResult(
+            ReviewResult(
                 SQUARE_ES,
                 doc.revision,
                 "2026-01-01T00:00:00Z",
@@ -190,7 +192,7 @@ class ReviewBindingTest {
         )
         app.reviews.approve(
             GOLDEN,
-            io.github.clacy44.creative.studio.model.Approval(SQUARE_ES, doc.revision, "2026-01-01T00:00:00Z")
+            Approval(SQUARE_ES, doc.revision, "2026-01-01T00:00:00Z")
         )
         val cell = client.cell()
         assertFalse(cell.getValue("approved").jsonPrimitive.content.toBoolean())
@@ -218,7 +220,7 @@ class ReviewBindingTest {
         }
         // Without a note the field is absent, and a withdrawn approval is absent altogether.
         client.delete("$SQUARE_ES_PATH/approval")
-        assertTrue(client.getJson("$SQUARE_ES_PATH/review")["approval"] == null)
+        assertNull(client.getJson("$SQUARE_ES_PATH/review")["approval"])
         client.approveCurrent()
         assertEquals(
             setOf("revision", "approvedAt"),
@@ -254,7 +256,7 @@ class ReviewBindingTest {
         assertEquals(before, results.getValue(SQUARE_ES).str("reviewedAt"))
         assertFalse(results.getValue(SQUARE_ES).getValue("stale").jsonPrimitive.content.toBoolean())
         assertEquals("fine", results.getValue(SQUARE_ES).getValue("approval").jsonObject.str("note"))
-        assertTrue(results.getValue(en.toString())["approval"] == null)
+        assertNull(results.getValue(en.toString())["approval"])
         // A change is shown at read time.
         client.prohibit("zzzz")
         val stale = client.getJson("/api/campaigns/$GOLDEN/reviews").getValue("results").jsonArray.map { it.jsonObject }

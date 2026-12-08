@@ -13,6 +13,7 @@ import io.github.clacy44.creative.pipeline.template.splitExamples
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -51,8 +52,12 @@ private fun filesOf(folder: String): List<String> = runCatching { Files.list(Pat
  */
 private val plansOnFile: List<Pair<String, LayoutPlan>> by lazy {
     val folders = listOf("src/main/resources/layouts/worked", "src/test/resources/layout-fill-plans", "src/test/resources/layout-plans", "src/test/resources/layout-made-by-model", "src/test/resources/layout-mend")
-    val read = folders.flatMap { filesOf(it) }.mapNotNull { file -> runCatching { readPlan(file) }.getOrNull()?.let { file.substringAfter("resources/") to it } }
-    (read + systemSpecs.map { "system " + it.id to it.plan }).filter { (_, plan) -> compilePlan(plan, "headroom") is PlanOk }
+    buildList {
+        folders.flatMap { filesOf(it) }.mapNotNullTo(this) { file ->
+            runCatching { readPlan(file) }.getOrNull()?.let { file.substringAfter("resources/") to it }
+        }
+        systemSpecs.mapTo(this) { "system " + it.id to it.plan }
+    }.filter { (_, plan) -> compilePlan(plan, "headroom") is PlanOk }
 }
 
 private val modelFixtureNames = setOf(
@@ -129,7 +134,9 @@ class PlanHeadlineCeilingTest {
         fun median(values: List<Double>) = values.sorted().let { if (it.isEmpty()) 0.0 else if (it.size % 2 == 1) it[it.size / 2] else (it[it.size / 2 - 1] + it[it.size / 2]) / 2 }
         val out = StringBuilder("plans=${plansOnFile.size} (${plansOnFile.joinToString { it.first.substringAfterLast('/') }})\nbuilds compared=$builds, built before=${results.size}, problems=${problems.size}\n")
         val grown = results.filter { it.now > it.old + 0.01 }
-        out.appendLine("grew=${grown.size} same=${results.count { Math.abs(it.now - it.old) <= 0.01 }} smaller=${results.count { it.now < it.old - 0.01 }}")
+        out.appendLine(
+            "grew=${grown.size} same=${results.count { abs(it.now - it.old) <= 0.01 }} smaller=${results.count { it.now < it.old - 0.01 }}"
+        )
         for (shape in planShapes) {
             val all = results.filter { it.shape == shape }
             val g = all.filter { it.now > it.old + 0.01 }

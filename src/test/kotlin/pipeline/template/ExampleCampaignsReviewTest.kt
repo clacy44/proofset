@@ -43,8 +43,8 @@ class ExampleCampaignsReviewTest {
     ): List<String> {
         val problems = mutableListOf<String>()
         val brief = briefOf(brand)
-        for (variant in CopyVariant.values()) for (locale in localesOf(brand)) for (product in brief.products) for (format in formats) {
-            val where = "${template.id} ${brand.id} ${variant} ${format.id} $locale ${product.id}"
+        for (variant in CopyVariant.entries) for (locale in localesOf(brand)) for (product in brief.products) for (format in formats) {
+            val where = "${template.id} ${brand.id} $variant ${format.id} $locale ${product.id}"
             val content = campaignContent(brand, variant, product, locale)
             val review = reviewedCreative(template, format, brand, content)
             if (review == null) { problems += "$where: the format could not be built"; continue }
@@ -63,7 +63,7 @@ class ExampleCampaignsReviewTest {
             val creatives = mutableListOf<String>()
             problems += problemsOf(template, brand, creatives)
             // 15 default formats x 2 products x 2 locales, for each of the two sets of words.
-            assertEquals(60 * CopyVariant.values().size, creatives.size, "creatives reviewed for ${brand.id}")
+            assertEquals(60 * CopyVariant.entries.size, creatives.size, "creatives reviewed for ${brand.id}")
         }
         assertTrue(
             problems.isEmpty(),
@@ -117,7 +117,10 @@ class ExampleCampaignsReviewTest {
         locale: String
     ): List<Pair<String, CreativeContent>> {
         val brief = briefOf(brand).products.first { it.id == product.id }
-        return listOf("sheet" to brand.content(product, locale)) + CopyVariant.values().map { it.name.lowercase() to campaignContent(brand, it, brief, locale) }
+        return buildList {
+            add("sheet" to brand.content(product, locale))
+            CopyVariant.entries.mapTo(this) { it.name.lowercase() to campaignContent(brand, it, brief, locale) }
+        }
     }
 
     /**

@@ -1,10 +1,15 @@
 package io.github.clacy44.creative.pipeline.render
 
 import io.github.clacy44.creative.pipeline.document.FontRef
+import io.github.clacy44.creative.pipeline.model.BrandKit
+import io.github.clacy44.creative.pipeline.model.loadBrandKit
 import java.awt.Font
+import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -25,7 +30,10 @@ class FontsTest {
         for (entry in manifest) {
             val file = entry["file"]!!.jsonPrimitive.content
             FontsTest::class.java.getResourceAsStream("/fonts/$file")!!.use { Font.createFont(Font.TRUETYPE_FONT, it) }
-            assertTrue(FontsTest::class.java.getResource("/fonts/" + entry["license"]!!.jsonPrimitive.content) != null, "license for $file")
+            assertNotNull(
+                FontsTest::class.java.getResource("/fonts/" + entry["license"]!!.jsonPrimitive.content),
+                "license for $file"
+            )
             assertTrue(entry["weight"]!!.jsonPrimitive.content.toInt() in families.getValue(entry["family"]!!.jsonPrimitive.content))
         }
     }
@@ -59,7 +67,7 @@ class FontsTest {
         assertEquals(weightOf(500), weightOf(400))
         assertEquals(weightOf(700), weightOf(600))
         assertEquals(weightOf(800), weightOf(900))
-        assertTrue(weightOf(500) != weightOf(700))
+        assertNotEquals(weightOf(700), weightOf(500))
     }
 
     @Test
@@ -78,8 +86,8 @@ class FontsTest {
 
     @Test
     fun `a brand without typography registers its own font as the family brand`() {
-        val kit = io.github.clacy44.creative.pipeline.model.loadBrandKit(
-            java.nio.file.Path.of("examples/larkwell/brand.json")
+        val kit = loadBrandKit(
+            Path.of("examples/larkwell/brand.json")
         )
         val plain = BrandKit(kit.brand.copy(typography = null), kit.logo, kit.font, kit.textColor, kit.accentColor)
         val tokens = brandTokens(plain)
@@ -92,5 +100,3 @@ class FontsTest {
         assertEquals("brand", registry.families().first { it.family == "brand" }.source)
     }
 }
-
-private typealias BrandKit = io.github.clacy44.creative.pipeline.model.BrandKit

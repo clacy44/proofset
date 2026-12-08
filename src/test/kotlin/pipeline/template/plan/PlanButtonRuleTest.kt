@@ -94,7 +94,8 @@ class PlanButtonRuleTest {
         )
     }
 
-    // ---- the measure, on documents drawn by hand: the button's box is 400 to 600 across and 500 to 580 down, its center (500, 540) ----
+    // ---- the measure, on documents drawn by hand: the button's box is 400 to 600 across and 500 to 580 down, its
+    // center (500, 540) ----
 
     private val ink = "#49271A"
 

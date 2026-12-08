@@ -87,7 +87,7 @@ class BannerYieldTest {
         fun with(extra: List<Panel>) = compiled(
             system.copy(banners = PlanBanners(
                 BannerDevices(checkNotNull(system.banners?.wide).panels.take(3) + extra),
-                BannerDevices(checkNotNull(system.banners?.strip).panels.take(3) + extra)
+                BannerDevices(checkNotNull(system.banners.strip).panels.take(3) + extra)
             )),
             "system-red-geometric"
         )
@@ -148,7 +148,11 @@ class BannerYieldTest {
                 exampleFonts
             )
         )
-            .document.layers.filterIsInstance<ShapeLayer>().filter { it.slot?.startsWith("panel-") == true }.map { it.slot }
+            .document.layers.asSequence()
+            .filterIsInstance<ShapeLayer>()
+            .filter { it.slot?.startsWith("panel-") == true }
+            .map { it.slot }
+            .toList()
         val plan = checkNotNull(systemPlan("red-geometric"))
         val without = panels(plan)
         assertTrue(without.isNotEmpty(), "positive control: the plan has panels in the square")

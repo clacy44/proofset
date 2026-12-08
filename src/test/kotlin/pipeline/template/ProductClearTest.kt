@@ -7,6 +7,7 @@ import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.Mask
 import io.github.clacy44.creative.pipeline.document.Point
 import io.github.clacy44.creative.pipeline.document.ShapeKind
+import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -70,7 +71,7 @@ class ProductClearTest {
 
     private inline fun <reified T> assertIs(value: Any?, message: String): T {
         assertTrue(value is T, message + ": " + value)
-        return value as T
+        return value
     }
 
     private fun Built.layer(slot: String): ImageLayer = document.layers.filterIsInstance<ImageLayer>().first { it.slot == slot }
@@ -78,7 +79,7 @@ class ProductClearTest {
     private fun Box.area(): Area = Area(Rectangle2D.Double(x, y, width, height))
 
     private fun Built.cutArea(): Area = document.layers
-        .filterIsInstance<io.github.clacy44.creative.pipeline.document.ShapeLayer>()
+        .filterIsInstance<ShapeLayer>()
         .first { it.slot == "cut" }
         .let {
             Area(shapePath(it.shape, Box(it.x, it.y, it.width, it.height), it.cornerRadius, it.points))

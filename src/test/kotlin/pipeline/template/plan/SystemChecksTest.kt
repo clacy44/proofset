@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.SplitExample
 import io.github.clacy44.creative.pipeline.template.exampleBrands
@@ -60,7 +59,7 @@ class SystemChecksTest {
         ).value
 
     /** The concepts that carry the system [id], one for every kind of picture the system is offered for. */
-    private fun conceptsOf(id: String): List<PlanConcept> = (io.github.clacy44.creative.pipeline.template.plan.PictureKind.entries + null).flatMap { kind ->
+    private fun conceptsOf(id: String): List<PlanConcept> = (PictureKind.entries + null).flatMap { kind ->
         conceptsFor(3, kind, exampleBrands.first().tokens, 0, TypeSet.entries, systemSpecs, cutOut = true).filter { it.system == id }
     }
 
@@ -101,9 +100,12 @@ class SystemChecksTest {
                     val after = filled.accepted.plan.layouts[shape] ?: continue
                     for ((what, a) in areasOf(before)) {
                         val b = areasOf(after).first { it.first == what }.second
-                        if (a == null || b == null) { if (a != b) big += "${spec.id} ${example.brand.id} ${shape.word} $what: ${a} -> ${b}"; continue }
+                        if (a == null || b == null) {
+                            if (a != b) big += "${spec.id} ${example.brand.id} ${shape.word} $what: $a -> $b"
+                            continue
+                        }
                         val move = maxOf(abs(a.x - b.x), abs(a.y - b.y), abs(a.w - b.w), abs(a.h - b.h))
-                        if (move > 1) big += "${spec.id} ${example.brand.id} ${shape.word} $what: ${a} -> ${b}"
+                        if (move > 1) big += "${spec.id} ${example.brand.id} ${shape.word} $what: $a -> $b"
                     }
                 }
             }

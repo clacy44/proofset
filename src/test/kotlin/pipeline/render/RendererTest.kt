@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.document.Mask
 import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.Built
+import io.github.clacy44.creative.pipeline.template.ExampleBrand
 import io.github.clacy44.creative.pipeline.template.buildDocument
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
@@ -27,7 +28,10 @@ import kotlin.test.assertTrue
 class RendererTest {
     @Test
     fun `the image has the exact size for every preset and a custom size`() {
-        val sizes = builtInFormats().map { it.width to it.height } + (601 to 301)
+        val sizes = buildList {
+            builtInFormats().mapTo(this) { it.width to it.height }
+            add(601 to 301)
+        }
         assertEquals(18, sizes.size)
         for ((w, h) in sizes) {
             val rendered = renderDocument(
@@ -211,7 +215,7 @@ class RendererTest {
     // The three invariants of the old ComposerTest that were about drawing, held on documents the layout engine built
     // (E.5).
     private fun built(
-        brand: io.github.clacy44.creative.pipeline.template.ExampleBrand,
+        brand: ExampleBrand,
         template: String,
         formatId: String,
         hero: BufferedImage? = null
@@ -220,7 +224,9 @@ class RendererTest {
             builtInTemplate(template)!!, builtInFormats().single { it.id == formatId },
             brand.content(brand.products[0], "en"), brand.tokens, exampleFonts
         ) as Built).document to RenderContext(
-            brand.tokens, exampleFonts, ImageSource { ref -> if (ref == "hero/${brand.products[0].id}" && hero != null) hero else brand.images.image(ref) },
+            brand.tokens,
+            exampleFonts,
+            { ref -> if (ref == "hero/${brand.products[0].id}" && hero != null) hero else brand.images.image(ref) },
             Locale.forLanguageTag("en")
         )
 

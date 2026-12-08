@@ -10,7 +10,6 @@ import io.github.clacy44.creative.studio.getBytes
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.layer
 import io.github.clacy44.creative.studio.long
-import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.putJson
 import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.save

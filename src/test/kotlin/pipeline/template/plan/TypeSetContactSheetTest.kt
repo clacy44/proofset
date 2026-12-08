@@ -79,7 +79,7 @@ class TypeSetContactSheetTest {
                 SheetSection(product.name, tiles)
             }
             val path = out.resolve("$name.png")
-            writeFlat(path, contactSheet(name, sections))
+            writeFlat(path, contactSheet(sections))
             written.add(path)
         }
         Files.writeString(out.resolve("failures.txt"), failed.joinToString("\n") + "\n")

@@ -3,7 +3,6 @@ package io.github.clacy44.creative.studio.run
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.assertError
-import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.model.LayoutStatus
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
@@ -20,7 +19,9 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -76,7 +77,7 @@ class LayoutReuseTest {
         val app = app()
         application { studioModule(app) }
         val older = client.acceptedDesign(GOLDEN)
-        delay(20)
+        delay(20.milliseconds)
         val newer = client.acceptedDesign(GOLDEN, "good-arch-and-sun")
         app.wroteBy(older, "gemini", "gemini-test-model")
         // Not listed: a candidate and a rejected design of the other brand, and the design of the campaign's own brand.
@@ -134,7 +135,7 @@ class LayoutReuseTest {
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val view = response.bodyAsText().obj()
         val taken = view.str("id")
-        assertTrue(taken != source)
+        assertNotEquals(source, taken)
         assertEquals("accepted", view.str("status"))
         assertEquals("file", view.str("source"))
         assertEquals(summer, view.str("campaignId"))

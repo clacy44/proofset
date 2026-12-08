@@ -35,6 +35,7 @@ import io.github.clacy44.creative.studio.testApplication
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import java.nio.file.Files
@@ -43,7 +44,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -84,7 +88,7 @@ class LayoutRoutesTest {
         .decodeFromString<CampaignView>(getText("/api/campaigns/$GOLDEN"))
         .campaign
 
-    private suspend fun HttpClient.useTemplate(templateId: String): io.ktor.client.statement.HttpResponse {
+    private suspend fun HttpClient.useTemplate(templateId: String): HttpResponse {
         val current = campaign()
         return putJson(
             "/api/campaigns/$GOLDEN",
@@ -525,7 +529,7 @@ class LayoutRoutesTest {
         assertTrue(original.contains("\"templateDigest\""), "an imported layout keeps the digest of what was proved")
         val edge = Regex("\"color\"\\s*:\\s*\"accent\"\\s*,\\s*\"opacity\"\\s*:\\s*(100)").find(original) ?: error("no accent panel at opacity 100")
         val changed = original.replaceRange(edge.groups[1]!!.range, "90")
-        assertTrue(changed != original, "one panel's opacity was changed from 100 to 90")
+        assertNotEquals(original, changed, "one panel's opacity was changed from 100 to 90")
         val plan = studioJson.parseToJsonElement(changed).jsonObject.getValue("plan").toString()
         assertTrue(acceptPlan(plan, id) is PlanOk, "the rules still accept the changed plan")
         Files.writeString(file, changed)
@@ -573,7 +577,7 @@ class LayoutRoutesTest {
     private suspend fun HttpClient.saveWithTemplate(
         campaignId: String,
         templateId: String
-    ): io.ktor.client.statement.HttpResponse {
+    ): HttpResponse {
         val current = studioJson.decodeFromString<CampaignView>(getText("/api/campaigns/$campaignId")).campaign
         return putJson(
             "/api/campaigns/$campaignId",
@@ -995,7 +999,7 @@ class LayoutRoutesTest {
         try {
             coroutineScope {
                 val copied = async(Dispatchers.Default) { client.postJson(duplicate, copyBody) }
-                withContext(Dispatchers.Default) { delay(700) }
+                withContext(Dispatchers.Default) { delay(700.milliseconds) }
                 assertFalse(copied.isCompleted, "the duplicate waits for the brand's lock")
                 app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = "orbit"))
                 brand.unlock()
@@ -1021,7 +1025,7 @@ class LayoutRoutesTest {
         try {
             coroutineScope {
                 val copied = async(Dispatchers.Default) { client.postJson(duplicate, copyBody) }
-                withContext(Dispatchers.Default) { delay(700) }
+                withContext(Dispatchers.Default) { delay(700.milliseconds) }
                 assertFalse(copied.isCompleted, "the duplicate waits for the brand's lock")
                 app.campaigns.delete(GOLDEN)
                 app.campaigns.write(source.copy(brandId = "larkwell"))
@@ -1047,7 +1051,7 @@ class LayoutRoutesTest {
             app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = id))
             coroutineScope {
                 val copied = async(Dispatchers.Default) { client.postJson(duplicate, copyBody) }
-                withContext(Dispatchers.Default) { delay(700) }
+                withContext(Dispatchers.Default) { delay(700.milliseconds) }
                 assertFalse(copied.isCompleted, "the duplicate names a made layout and waits for the layouts lock")
                 layouts.unlock()
                 assertEquals(HttpStatusCode.Created, copied.await().status)
@@ -1081,7 +1085,7 @@ class LayoutRoutesTest {
             )
             coroutineScope {
                 val put = async(Dispatchers.Default) { client.useTemplate(id) }
-                withContext(Dispatchers.Default) { delay(700) }
+                withContext(Dispatchers.Default) { delay(700.milliseconds) }
                 assertFalse(put.isCompleted, "the save names a made layout and waits for the layouts lock")
                 layouts.unlock()
                 assertEquals(HttpStatusCode.OK, put.await().status)
@@ -1106,7 +1110,7 @@ class LayoutRoutesTest {
         try {
             coroutineScope {
                 val rebuild = async(Dispatchers.Default) { client.postJson("$SQUARE_ES_PATH/rebuild", "{\"templateId\":\"$id\"}") }
-                withContext(Dispatchers.Default) { delay(700) }
+                withContext(Dispatchers.Default) { delay(700.milliseconds) }
                 assertFalse(rebuild.isCompleted, "the rebuild names a made layout and waits for the layouts lock")
                 layouts.unlock()
                 assertEquals(HttpStatusCode.OK, rebuild.await().status)
@@ -1130,7 +1134,17 @@ class LayoutRoutesTest {
             val results = withContext(Dispatchers.Default) {
                 listOf(
                     async { client.useTemplate(id).status == HttpStatusCode.OK },
-                    async { delay((round % 4).toLong()); runCatching { app.layoutLibrary.reject(id) }.isSuccess }
+                    async {
+                        delay((round % 4).milliseconds)
+                        try {
+                            app.layoutLibrary.reject(id)
+                            true
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Throwable) {
+                            false
+                        }
+                    }
                 ).awaitAll()
             }
             val (put, reject) = results

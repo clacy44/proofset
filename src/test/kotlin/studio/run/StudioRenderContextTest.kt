@@ -10,6 +10,7 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
 import kotlin.test.assertNull
@@ -90,7 +91,7 @@ class StudioRenderContextTest {
             meta.copy(revision = meta.revision + 2, sealRevision = meta.seal + 1)
         )
         val third = app.renderContexts.forBrand("larkwell")
-        assertTrue(second.stamp != third.stamp)
+        assertNotEquals(third.stamp, second.stamp)
         assertEquals(meta.seal + 1, third.tokens.revision)
     }
 

@@ -40,7 +40,7 @@ class PipelineBoundaryTest {
         )
         assertTrue(
             studio.any(::namesStudio),
-            "no studio file names ${STUDIO_PACKAGE}, so the text this test looks for is wrong"
+            "no studio file names $STUDIO_PACKAGE, so the text this test looks for is wrong"
         )
         assertTrue(
             studio.all { "package $STUDIO_PACKAGE" in Files.readString(it) },

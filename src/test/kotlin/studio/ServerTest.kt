@@ -4,7 +4,6 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import io.github.clacy44.creative.studio.testApplication
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test

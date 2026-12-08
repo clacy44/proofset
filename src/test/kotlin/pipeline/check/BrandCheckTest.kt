@@ -6,6 +6,7 @@ import java.awt.Color
 import java.awt.Rectangle
 import java.awt.geom.Rectangle2D
 import java.awt.image.BufferedImage
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -88,7 +89,7 @@ class BrandCheckTest {
         for (y in 0 until s.image.height) for (x in 0 until s.image.width) {
             val c = Color(s.image.getRGB(x, y))
             val a = s.kit.accentColor
-            if (Math.abs(c.red - a.red) <= 24 && Math.abs(c.green - a.green) <= 24 && Math.abs(c.blue - a.blue) <= 24) matching++
+            if (abs(c.red - a.red) <= 24 && abs(c.green - a.green) <= 24 && abs(c.blue - a.blue) <= 24) matching++
         }
         val expected = matching * 100.0 / (s.image.width.toLong() * s.image.height)
         assertEquals(expected, result("brand_color_used", s).measured!!.toDouble(), 0.006)

@@ -76,7 +76,7 @@ class TextAccentRoutesTest {
             LayerMetrics.serializer(),
             String(Base64.getUrlDecoder().decode(withAccent.headers["X-Layer-Metrics"]!!))
         )
-        assertTrue(assertNotNull(metrics.text).lines >= 2, "lines: " + metrics.text!!.lines)
+        assertTrue(assertNotNull(metrics.text).lines >= 2, "lines: " + metrics.text.lines)
         val sprite = decodePng(withAccent.bodyAsBytes())
         assertEquals(0, redPixels(decodePng(without.bodyAsBytes())), "the layer without an accent has no red")
         val red = redPixels(sprite)
@@ -90,7 +90,7 @@ class TextAccentRoutesTest {
             if (isRed(argb)) firstRed = minOf(firstRed, y) else firstInk = minOf(firstInk, y)
         }
         assertTrue(
-            firstRed > firstInk + metrics.text!!.fontSize / 2,
+            firstRed > firstInk + metrics.text.fontSize / 2,
             "red starts at row " + firstRed + ", other ink at " + firstInk
         )
     }

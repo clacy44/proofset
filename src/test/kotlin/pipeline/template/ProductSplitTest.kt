@@ -16,7 +16,6 @@ import io.github.clacy44.creative.pipeline.document.encodeDocument
 import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.document.trackOverrides
 import io.github.clacy44.creative.pipeline.document.validateDocument
-import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
@@ -312,9 +311,11 @@ class ProductSplitTest {
                 else -> null
             }
         }
-        val onlyPictures = (mergeRebuild(build("arch", "social-square", splitContent(other)), saved)).let { doc ->
-            doc.layers.map { it.id }.filter { it != "background" && it != "backdrop" && it != "product" }.toSet()
-        }
+        val onlyPictures = mergeRebuild(build("arch", "social-square", splitContent(other)), saved)
+            .layers
+            .map { it.id }
+            .filter { it != "background" && it != "backdrop" && it != "product" }
+            .toSet()
         val rendered = renderDocument(
             mergeRebuild(build("arch", "social-square", splitContent(other)), saved),
             RenderContext(migasol.tokens, exampleFonts, images, Locale.ENGLISH),

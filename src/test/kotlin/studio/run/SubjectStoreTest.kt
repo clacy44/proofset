@@ -15,7 +15,7 @@ import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
@@ -39,7 +39,7 @@ class SubjectStoreTest {
     fun `the digest is the lower-case SHA-256 of the bytes`() {
         assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", photographDigest(ByteArray(0)))
         assertEquals(64, photographDigest(photograph).length)
-        assertTrue(photographDigest(photograph) != photographDigest(other))
+        assertNotEquals(photographDigest(other), photographDigest(photograph))
     }
 
     @Test
@@ -179,6 +179,6 @@ class SubjectStoreTest {
     fun `the layouts folder lists no made layout for the answers`() {
         val ws = Workspace(dir.resolve("workspace"))
         SubjectStore(ws).write(photograph, SubjectNotFound(), "gemini", "m")
-        assertEquals(emptyList(), io.github.clacy44.creative.studio.store.LayoutStore(ws).ids())
+        assertEquals(emptyList(), LayoutStore(ws).ids())
     }
 }
