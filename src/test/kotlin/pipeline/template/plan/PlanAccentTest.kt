@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.document.AccentLine
-import io.github.clacy44.creative.pipeline.generate.impl.geminiPlanSchema
+import io.github.clacy44.creative.pipeline.generate.gemini.geminiPlanSchema
 import io.github.clacy44.creative.pipeline.template.AccentSpec
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.decodeTemplate

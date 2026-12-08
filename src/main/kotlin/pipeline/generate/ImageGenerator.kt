@@ -4,7 +4,10 @@ import io.github.clacy44.creative.pipeline.model.AspectRatio
 
 /**
  * Raised when a provider cannot produce an image, or a layout plan (a [LayoutWriter] throws it too). Its message is
- * what the report shows for that product, so it says what the provider said and never contains the API key.
+ * what the report shows for that product, so it says what the provider said and never contains the API key. The message
+ * can hold the provider's own words, uncleaned (its error text, or the start of a reply that had none): it is never
+ * shown or logged as it is, and only providerFailureMessage (studio/run/RecordingGenerator.kt) turns it into what a
+ * person reads, with links, secrets and length taken out.
  */
 open class ImageGenerationException(message: String) : Exception(message)
 

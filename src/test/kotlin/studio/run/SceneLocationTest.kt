@@ -1,18 +1,19 @@
 package io.github.clacy44.creative.studio.run
 
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiSubjectLocator
-import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
-import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
+import io.github.clacy44.creative.pipeline.generate.HttpReply
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiSubjectLocator
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
 import io.github.clacy44.creative.pipeline.template.plan.PictureFocus
 import io.github.clacy44.creative.pipeline.template.plan.PlanOk
 import io.github.clacy44.creative.pipeline.template.plan.decodePlan
-import io.github.clacy44.creative.pipeline.template.plan.located
 import io.github.clacy44.creative.pipeline.template.plan.encodePlan
+import io.github.clacy44.creative.pipeline.template.plan.located
 import io.github.clacy44.creative.pipeline.template.plan.withShape
-import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
@@ -468,7 +469,7 @@ class SceneLocationTest {
         var given: ((String) -> Boolean)? = null
         val app = StudioApp(
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), mapOf("GEMINI_API_KEY" to FAKE_KEY),
-            subjectLocatorFactory = { _, model, holdsKey -> given = holdsKey; GeminiSubjectLocator(model, holdsKey) { HttpReply(500, "{}") } }
+            subjectLocatorFactory = { _, model, holdsKey -> given = holdsKey; GeminiSubjectLocator(model, holdsKey, client = FakeProvider.of { HttpReply(500, "{}") }.textClient()) }
         )
         assertNotNull(app.subjectLocatorFor())
         val holds = checkNotNull(given)
@@ -492,11 +493,11 @@ class SceneLocationTest {
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a production test builds the placeholder only") },
             layoutWriterFactory = { _, model, thinking ->
                 builtWriters.incrementAndGet()
-                GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> scripted.send(body) }
+                GeminiLayoutWriter(model, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking, client = FakeProvider.of { body -> scripted.send(body) }.textClient())
             },
             subjectLocatorFactory = { _, model, holdsKey ->
                 builtLocators.incrementAndGet()
-                GeminiSubjectLocator(model, holdsKey, retryWait = Duration.ZERO) { body -> locate.send(body) }
+                GeminiSubjectLocator(model, holdsKey, client = FakeProvider.of { body -> locate.send(body) }.textClient())
             }
         )
         // These productions are about the writer and the locator: the recorded good answers are narrow-column designs

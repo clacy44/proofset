@@ -1,13 +1,14 @@
 package io.github.clacy44.creative.studio.run
 
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiDesignLooker
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
-import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
-import io.github.clacy44.creative.pipeline.generate.impl.LOOK_CALL_TIMEOUT
-import io.github.clacy44.creative.pipeline.generate.impl.LOOK_SYSTEM
-import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
+import io.github.clacy44.creative.pipeline.generate.HttpReply
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiDesignLooker
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_SYSTEM
+import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
@@ -77,11 +78,11 @@ fun lookApp(
         generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a look test builds the placeholder only, not ${name?.flag}") },
         layoutWriterFactory = { _, model, thinking ->
             writers.incrementAndGet()
-            GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = timeout, thinking = thinking) { body -> gemini.send(body) }
+            GeminiLayoutWriter(model, timeout = timeout, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient())
         },
         designLookerFactory = { _, model ->
             lookers.incrementAndGet()
-            GeminiDesignLooker(model, retryWait = Duration.ZERO, timeout = lookTimeout) { body -> gemini.send(body) }
+            GeminiDesignLooker(model, timeout = lookTimeout, client = FakeProvider.of { body -> gemini.send(body) }.textClient())
         }
     )
     app.layoutDesign.corrections = Corrections().withoutFill()

@@ -1,19 +1,20 @@
 package io.github.clacy44.creative.studio.run
 
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiSubjectLocator
-import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
-import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiSubjectLocator
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
-import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.model.Asset
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobEvent
+import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
@@ -86,13 +87,9 @@ internal fun picturesApp(
         },
         layoutWriterFactory = { _, model, thinking ->
             built.incrementAndGet()
-            GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> scripted.send(body) }
+            GeminiLayoutWriter(model, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking, client = FakeProvider.of { body -> scripted.send(body) }.textClient())
         },
-        subjectLocatorFactory = locate?.let { located -> { _, model, holdsKey -> GeminiSubjectLocator(
-            model,
-            holdsKey,
-            retryWait = Duration.ZERO
-        ) { body -> located.send(body) } } }
+        subjectLocatorFactory = locate?.let { located -> { _, model, holdsKey -> GeminiSubjectLocator(model, holdsKey, client = FakeProvider.of { body -> located.send(body) }.textClient()) } }
     )
     app.layoutDesign.corrections = Corrections().withoutFill()
     runBlocking { seedIfNeeded(app) }

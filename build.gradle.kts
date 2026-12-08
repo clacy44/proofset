@@ -19,6 +19,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     // S3ObjectStore: the synchronous S3 client fits the blocking ObjectStore interface.
     implementation("software.amazon.awssdk:s3:2.59.16")
+    // The providers' official SDKs: Gemini (Interactions and model listing) and OpenAI (images and model listing).
+    implementation("com.google.genai:google-genai:2.8.0")
+    implementation("com.openai:openai-java:5.0.0")
     // Lets the SDK use the session that "aws login" creates, so no access keys are copied into the environment.
     runtimeOnly("software.amazon.awssdk:signin:2.59.16")
     implementation("io.ktor:ktor-server-core:$ktorVersion")

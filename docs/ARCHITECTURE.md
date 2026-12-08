@@ -8,7 +8,7 @@ flowchart TD
     Studio["src/main/kotlin/studio<br/>server, jobs, stores, window"]
     Pipe["src/main/kotlin/pipeline<br/>the engine: briefs, designs, checks, drawing"]
     Face["Interfaces in pipeline<br/>ImageGenerator, LayoutWriter, Translator, ObjectStore"]
-    Impl["impl packages<br/>Gemini, OpenAI, placeholder, S3"]
+    Impl["provider packages<br/>Gemini, OpenAI, placeholder, S3 (storage/impl)"]
     Ext["Gemini, OpenAI, Amazon S3"]
     Web -->|"HTTP and server-sent events"| Studio
     Studio -->|"function calls"| Pipe
@@ -32,9 +32,9 @@ Where to start reading for each stage.
 |---|---|
 | Where campaign briefs enter the pipeline | `src/main/kotlin/studio/run/BriefMapping.kt` : `toBrief`; `src/main/kotlin/pipeline/model/Brief.kt` : `parseBrief` |
 | Where generation prompts are constructed | Pictures: `src/main/kotlin/pipeline/hero/HeroPrompt.kt` : `heroPrompt`. Designs: `src/main/kotlin/pipeline/template/plan/PlanPrompt.kt` : `planSystemPrompt` |
-| Where Gemini API calls are made | `src/main/kotlin/pipeline/generate/impl/GeminiImageGenerator.kt` : `GeminiImageGenerator.generate`; `src/main/kotlin/pipeline/generate/impl/GeminiLayoutWriter.kt` : `GeminiLayoutWriter` |
-| Where OpenAI API calls are made | `src/main/kotlin/pipeline/generate/impl/OpenAiImageGenerator.kt` : `OpenAiImageGenerator.generate` |
-| Where provider responses are processed | `src/main/kotlin/pipeline/generate/impl/Http.kt` : `requestImage`; `src/main/kotlin/pipeline/generate/impl/GeminiReplies.kt` : `readGeminiReply` |
+| Where Gemini API calls are made | `src/main/kotlin/pipeline/generate/gemini/GeminiImageGenerator.kt` : `GeminiImageGenerator.generate`; `src/main/kotlin/pipeline/generate/gemini/GeminiLayoutWriter.kt` : `GeminiLayoutWriter` |
+| Where OpenAI API calls are made | `src/main/kotlin/pipeline/generate/openai/OpenAiImageGenerator.kt` : `OpenAiImageGenerator.generate` |
+| Where provider responses are processed | `src/main/kotlin/pipeline/generate/gemini/GeminiClient.kt` : `askText`; `src/main/kotlin/pipeline/generate/gemini/GeminiOutcome.kt` : `GeminiOutcome`; `src/main/kotlin/pipeline/generate/ProviderFailure.kt` : `statusFailure` |
 | Where images and assets are persisted | `src/main/kotlin/studio/store/AssetStore.kt` : `create` |
 | Where compliance and quality checks occur | `src/main/kotlin/pipeline/check/Review.kt` : `reviewCreative`; the rules are in `src/main/kotlin/pipeline/check/LegalCheck.kt` and `src/main/kotlin/pipeline/check/BrandCheck.kt` |
 | Where creative documents are composed | `src/main/kotlin/pipeline/template/LayoutEngine.kt` : `buildDocument` |
@@ -85,5 +85,5 @@ The code: `src/main/kotlin/studio/store/Workspace.kt` : `writeBytes`, `src/main/
 | A standard design | A file in `src/main/resources/templates` and its id in `src/main/kotlin/pipeline/template/Templates.kt` : `builtInTemplateIds` | `src/test/kotlin/pipeline/template/LayoutGuaranteeTest.kt`: it builds at every size, in both example brands and both languages |
 | A plan family (a design the model can build on) | A value in `src/main/kotlin/pipeline/template/plan/LayoutPlan.kt` : `PlanType` and its plan in `src/main/resources/layouts/built-in` | `src/test/kotlin/pipeline/template/plan/BuiltInPlanTest.kt` |
 | A plan word (a panel shape, a type set, a mark) | The schema, rules, compiler and prompt in `src/main/kotlin/pipeline/template/plan`: up to nine files | `src/test/kotlin/pipeline/template/plan/PlanContractTest.kt` |
-| An image provider | A class in `src/main/kotlin/pipeline/generate/impl` that implements `src/main/kotlin/pipeline/generate/ImageGenerator.kt` : `ImageGenerator`, a branch in `src/main/kotlin/pipeline/generate/Generators.kt` : `chooseGenerator` and an entry in `src/main/kotlin/studio/run/Providers.kt` : `providers` | A test against a fake HTTP server in `src/test/kotlin/pipeline/generate/impl` |
+| An image provider | A class in its own folder of `src/main/kotlin/pipeline/generate` that implements `src/main/kotlin/pipeline/generate/ImageGenerator.kt` : `ImageGenerator`, a branch in `src/main/kotlin/pipeline/generate/Generators.kt` : `chooseGenerator` and an entry in `src/main/kotlin/studio/run/Providers.kt` : `providers` | A test against a fake HTTP server (`src/test/kotlin/pipeline/generate/FakeProvider.kt` : `FakeProvider`) in the test folder of its own |
 | A storage backend | A class in `src/main/kotlin/pipeline/storage/impl` that implements `src/main/kotlin/pipeline/storage/ObjectStore.kt` : `ObjectStore` | Only S3 is built |

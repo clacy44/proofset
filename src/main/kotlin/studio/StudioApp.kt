@@ -56,7 +56,7 @@ import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.generate.chooseGenerator
 import io.github.clacy44.creative.pipeline.translate.Translator
-import io.github.clacy44.creative.pipeline.generate.impl.geminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.gemini.geminiLayoutWriter
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.brandTokens

@@ -21,8 +21,8 @@ import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.generate.SubjectNotFound
 import io.github.clacy44.creative.pipeline.generate.SubjectRateLimited
 import io.github.clacy44.creative.pipeline.generate.SubjectUnusable
-import io.github.clacy44.creative.pipeline.generate.impl.RateLimitedFailure
-import io.github.clacy44.creative.pipeline.generate.impl.lowerLayoutThinking
+import io.github.clacy44.creative.pipeline.generate.gemini.RateLimitedFailure
+import io.github.clacy44.creative.pipeline.generate.gemini.lowerLayoutThinking
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
@@ -79,8 +79,8 @@ import io.github.clacy44.creative.pipeline.generate.LookFound
 import io.github.clacy44.creative.pipeline.generate.LookRateLimited
 import io.github.clacy44.creative.pipeline.generate.LookResult
 import io.github.clacy44.creative.pipeline.generate.LookUnusable
-import io.github.clacy44.creative.pipeline.generate.impl.LOOK_PROMPT_VERSION
-import io.github.clacy44.creative.pipeline.generate.impl.lookPrompt
+import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_PROMPT_VERSION
+import io.github.clacy44.creative.pipeline.generate.gemini.lookPrompt
 import io.github.clacy44.creative.pipeline.template.plan.encodeShape
 import io.github.clacy44.creative.pipeline.template.plan.planShapes
 import io.github.clacy44.creative.studio.model.LookFaultRecord

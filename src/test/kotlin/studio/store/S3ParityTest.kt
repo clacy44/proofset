@@ -1,7 +1,8 @@
 package io.github.clacy44.creative.studio.store
 
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
+import io.github.clacy44.creative.pipeline.generate.HttpReply
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
 import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.pipeline.storage.StoreProblem
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
@@ -11,7 +12,6 @@ import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
-import io.github.clacy44.creative.studio.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.builtSquare
 import io.github.clacy44.creative.studio.changingLayer
@@ -22,6 +22,7 @@ import io.github.clacy44.creative.studio.model.BrandView
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobKind
 import io.github.clacy44.creative.studio.model.JobStatus
+import io.github.clacy44.creative.studio.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.model.isActive
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
@@ -119,11 +120,7 @@ class S3ParityTest {
             StudioConfig(root, DEFAULT_PORT, null, examplesFolder),
             mapOf("GEMINI_API_KEY" to FAKE_KEY),
             workspace = ws,
-            layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(
-                model,
-                retryWait = Duration.ZERO,
-                thinking = thinking
-            ) { body -> gemini.send(body) } }
+            layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient()) }
         )
     }
 

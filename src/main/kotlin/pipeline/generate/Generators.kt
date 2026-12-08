@@ -1,10 +1,10 @@
 package io.github.clacy44.creative.pipeline.generate
 
-import io.github.clacy44.creative.pipeline.generate.impl.DEFAULT_GEMINI_IMAGE_MODEL
-import io.github.clacy44.creative.pipeline.generate.impl.DEFAULT_OPENAI_IMAGE_MODEL
-import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
-import io.github.clacy44.creative.pipeline.generate.impl.geminiImageGenerator
-import io.github.clacy44.creative.pipeline.generate.impl.openAiImageGenerator
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_IMAGE_MODEL
+import io.github.clacy44.creative.pipeline.generate.gemini.geminiImageGenerator
+import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_IMAGE_MODEL
+import io.github.clacy44.creative.pipeline.generate.openai.openAiImageGenerator
+import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
 
 /** The setting that holds the Gemini API key. */
 const val GEMINI_KEY_SETTING = "GEMINI_API_KEY"

@@ -1,16 +1,17 @@
 package io.github.clacy44.creative.studio.run
 
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
-import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
-import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
-import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.model.DesignMode
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.obj
+import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
@@ -55,7 +56,7 @@ fun designApp(
         generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a design test builds the placeholder only, not ${name?.flag}") },
         layoutWriterFactory = { _, model, thinking ->
             built.incrementAndGet()
-            GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> gemini.send(body) }
+            GeminiLayoutWriter(model, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient())
         }
     )
     app.layoutDesign.corrections = Corrections().withoutFill()

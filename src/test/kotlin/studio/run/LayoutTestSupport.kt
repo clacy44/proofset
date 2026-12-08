@@ -1,10 +1,11 @@
 package io.github.clacy44.creative.studio.run
 
 import io.github.clacy44.creative.pipeline.format.customFormat
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiSubjectLocator
-import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
+import io.github.clacy44.creative.pipeline.generate.HttpReply
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiSubjectLocator
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.FilledPlan
 import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
@@ -22,10 +23,11 @@ import io.github.clacy44.creative.studio.model.LayoutProvenance
 import io.github.clacy44.creative.studio.model.LayoutSource
 import io.github.clacy44.creative.studio.model.LayoutStatus
 import io.github.clacy44.creative.studio.model.MadeLayout
+import io.github.clacy44.creative.studio.obj
+import io.github.clacy44.creative.studio.photographExamples
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
-import io.github.clacy44.creative.studio.obj
 import io.ktor.client.HttpClient
 import io.ktor.client.statement.bodyAsText
 import java.nio.file.Path
@@ -37,6 +39,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -47,7 +50,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.Json
 
 /**
  * The text of a recorded answer of src/test/resources/layout-answers/, with the placeholder {{key}} replaced by [key].
@@ -329,12 +331,7 @@ fun layoutApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, examples), settings,
         // recorded before systems (prompt 12 and earlier)
         designSystems = designSystems,
-        layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(
-            model,
-            retryWait = Duration.ZERO,
-            timeout = timeout,
-            thinking = thinking
-        ) { body -> gemini.send(body) } }
+        layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, timeout = timeout, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient()) }
     )
     app.layoutDesign.corrections = Corrections().withoutFill()
     runBlocking { seedIfNeeded(app) }
@@ -434,15 +431,10 @@ fun locateApp(
         StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples), settings,
         // recorded before systems (prompt 12 and earlier)
         designSystems = emptyList(),
-        layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(
-            model,
-            retryWait = Duration.ZERO,
-            timeout = timeout,
-            thinking = thinking
-        ) { body -> gemini.send(body) } },
+        layoutWriterFactory = { _, model, thinking -> GeminiLayoutWriter(model, timeout = timeout, thinking = thinking, client = FakeProvider.of { body -> gemini.send(body) }.textClient()) },
         subjectLocatorFactory = { _, model, holdsKey ->
             built.incrementAndGet()
-            GeminiSubjectLocator(model, holdsKey, retryWait = Duration.ZERO) { body -> locate.send(body) }
+            GeminiSubjectLocator(model, holdsKey, client = FakeProvider.of { body -> locate.send(body) }.textClient())
         }
     )
     app.layoutDesign.corrections = Corrections().withoutFill()

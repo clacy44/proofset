@@ -1,11 +1,12 @@
 package io.github.clacy44.creative.studio.keys
 
+import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.model.KeyCheckOutcome
 import io.github.clacy44.creative.studio.model.KeyCheckView
-import java.net.http.HttpTimeoutException
+import java.net.SocketTimeoutException
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,20 +28,20 @@ class KeyCheckTest {
     private fun storeAnswering(
         key: ProviderKey = ProviderKey.GEMINI,
         value: String = KEY_ONE,
-        answer: suspend (ProviderKey, String) -> HttpReply
+        answer: suspend (ProviderKey, String) -> KeyReply
     ): KeyStore =
         KeyStore(KeyFile(settingsFileWith(dir.resolve("settings/.env"), "${key.setting}=$value\n")), emptyMap(), answer)
 
     private fun check(
         key: ProviderKey = ProviderKey.GEMINI,
         held: Collection<String> = listOf(KEY_ONE),
-        answer: suspend (ProviderKey, String) -> HttpReply
+        answer: suspend (ProviderKey, String) -> KeyReply
     ): KeyCheckView =
         runBlocking { checkKey(storeAnswering(key, answer = answer), key, held) }
 
-    private fun gemini(status: Int, body: String) = check { _, _ -> HttpReply(status, body) }
+    private fun gemini(status: Int, body: String) = check { key, _ -> probeOf(key, HttpReply(status, body)) }
 
-    private fun openai(status: Int, body: String) = check(ProviderKey.OPENAI) { _, _ -> HttpReply(status, body) }
+    private fun openai(status: Int, body: String) = check(ProviderKey.OPENAI) { key, _ -> probeOf(key, HttpReply(status, body)) }
 
     @Test
     fun `a model list is an accepted key, for each provider, with its sentence`() {
@@ -78,7 +79,7 @@ class KeyCheckTest {
         gemini(400, invalid).let {
             assertEquals(KeyCheckOutcome.REFUSED, it.outcome)
             assertEquals(
-                "Gemini refused this key (API_KEY_INVALID). It is saved: replace it or remove it.",
+                "Gemini refused this key (INVALID_ARGUMENT). It is saved: replace it or remove it.",
                 it.sentence
             )
         }
@@ -88,7 +89,10 @@ class KeyCheckTest {
         )
         assertEquals(KeyCheckOutcome.REFUSED, gemini(401, "{}").outcome)
         assertEquals("Gemini refused this key. It is saved: replace it or remove it.", gemini(401, "not json").sentence)
-        assertEquals(KeyCheckOutcome.UNANSWERED, gemini(400, """{"error": {"status": "INVALID_ARGUMENT"}}""").outcome, "a 400 that is not an invalid key tells nothing")
+        // A 400 that names INVALID_ARGUMENT is a refusal (the SDK's error holds the status word and not the reason of its
+        // details, which "API_KEY_INVALID" was); a 400 of any other status tells nothing.
+        assertEquals(KeyCheckOutcome.REFUSED, gemini(400, """{"error": {"status": "INVALID_ARGUMENT"}}""").outcome)
+        assertEquals(KeyCheckOutcome.UNANSWERED, gemini(400, """{"error": {"status": "FAILED_PRECONDITION"}}""").outcome, "a 400 that is not an invalid key tells nothing")
         openai(401, """{"error": {"message": "Incorrect API key provided", "type": "invalid_request_error", "code": "invalid_api_key"}}""").let {
             assertEquals(KeyCheckOutcome.REFUSED, it.outcome)
             assertEquals(
@@ -131,12 +135,12 @@ class KeyCheckTest {
     fun `no reply, a timeout and a reply that is too large each have their own sentence and none counts as a refusal`() {
         assertEquals(
             "Gemini could not be reached, so the key was not checked. It is saved. Check the internet connection.",
-            check { _, _ -> HttpReply(0, "connection refused") }.sentence
+            check { _, _ -> KeyReply(0) }.sentence
         )
-        assertEquals(KeyCheckOutcome.UNANSWERED, check { _, _ -> HttpReply(0, "x") }.outcome)
+        assertEquals(KeyCheckOutcome.UNANSWERED, check { _, _ -> KeyReply(0) }.outcome)
         assertEquals(
             "OpenAI did not answer in 10 s, so the key was not checked. It is saved.",
-            check(ProviderKey.OPENAI) { _, _ -> throw HttpTimeoutException("request timed out") }.sentence
+            check(ProviderKey.OPENAI) { _, _ -> throw SocketTimeoutException("request timed out") }.sentence
         )
         assertEquals(
             "Gemini answered in a form Proofset does not read, so the key was not checked. It is saved.",
@@ -167,7 +171,7 @@ class KeyCheckTest {
         )
         for (body in echoes) {
             for (key in ProviderKey.entries) {
-                val view = check(key, listOf(KEY_ONE)) { _, _ -> HttpReply(401, body) }
+                val view = check(key, listOf(KEY_ONE)) { _, _ -> probeOf(key, HttpReply(401, body)) }
                 assertNoPiece(view.sentence, "the check sentence", KEY_ONE)
                 assertFalse(
                     view.sentence.contains("http") || view.sentence.contains("example.invalid"),
@@ -197,7 +201,7 @@ class KeyCheckTest {
     @Test
     fun `the answer names the version of the key that was asked about, and only the saved key is sent`() = runBlocking {
         val sent = mutableListOf<String>()
-        val store = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, value -> sent += value; HttpReply(200, """{"models": []}""") }
+        val store = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, value -> sent += value; KeyReply(200, listed = true) }
         store.save(ProviderKey.GEMINI, KEY_ONE)
         assertEquals(1, checkKey(store, ProviderKey.GEMINI, store.held()).version)
         store.save(ProviderKey.GEMINI, KEY_TWO)
@@ -207,7 +211,7 @@ class KeyCheckTest {
 
     @Test
     fun `there is nothing to check without a key, without a usable key or without a probe`() = runBlocking {
-        val none = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, _ -> HttpReply(200, "{}") }
+        val none = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, _ -> KeyReply(200, listed = true) }
         assertEquals(
             "no_key",
             assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.let { it.code }
@@ -219,7 +223,7 @@ class KeyCheckTest {
         val unusable = KeyStore(
             null,
             mapOf(ProviderKey.GEMINI.setting to "has a space in it, copied wrongly"),
-            { _, _ -> HttpReply(200, "{}") }
+            { _, _ -> KeyReply(200, listed = true) }
         )
         val e = assertFailsWith<ApiException> { checkKey(unusable, ProviderKey.GEMINI, emptyList()) }
         assertEquals("key_unusable", e.code)

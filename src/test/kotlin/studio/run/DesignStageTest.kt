@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.run
 
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.template.plan.PlanProof

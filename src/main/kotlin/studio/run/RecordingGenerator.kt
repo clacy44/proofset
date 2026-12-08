@@ -7,7 +7,6 @@ import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.generate.providerFailure
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 import java.io.IOException
-import java.net.http.HttpTimeoutException
 import java.net.SocketTimeoutException
 import java.util.Locale
 import kotlin.time.TimeSource
@@ -98,7 +97,7 @@ fun providerFailureMessage(
                 e.message?.lineSequence()?.first()?.take(MAX_MESSAGE) ?: "$providerId could not make $what."
             }
         }
-        is HttpTimeoutException, is SocketTimeoutException -> "$providerId did not answer in time."
+        is SocketTimeoutException -> "$providerId did not answer in time."
         is IOException -> "$providerId could not be reached."
         else -> "$providerId could not make $what (" + e.javaClass.simpleName + ")."
     }

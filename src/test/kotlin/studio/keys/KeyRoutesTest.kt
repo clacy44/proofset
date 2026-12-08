@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.keys
 
 import io.github.clacy44.creative.studio.DEFAULT_PORT
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
@@ -439,7 +439,7 @@ class KeyRoutesTest {
 
     @Test
     fun `a check asks about the saved key, answers with the version it asked about, and holds no part of a key`() = testApplication {
-        val studio = keyedStudio(dir, probe = { _, value -> HttpReply(401, "{\"error\": {\"message\": \"Incorrect API key provided: $value\", \"code\": \"invalid_api_key\"}}") })
+        val studio = keyedStudio(dir, probe = { key, value -> probeOf(key, HttpReply(401, "{\"error\": {\"message\": \"Incorrect API key provided: $value\", \"code\": \"invalid_api_key\"}}")) })
         application { studioModule(studio.app) }
         assertError(client.post("/api/settings/keys/gemini/check"), HttpStatusCode.Conflict, "no_key").also { assertEquals("There is no Gemini key to check. Save one first.", it.str("message")) }
         client.putJson("/api/settings/keys/gemini", body(KEY_ONE)).ok()

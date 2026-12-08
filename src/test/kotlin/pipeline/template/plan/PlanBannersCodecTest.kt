@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import io.github.clacy44.creative.pipeline.generate.impl.geminiPlanSchema
+import io.github.clacy44.creative.pipeline.generate.gemini.geminiPlanSchema
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.studio.run
 
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
-import io.github.clacy44.creative.pipeline.generate.impl.DEFAULT_GEMINI_LAYOUT_MODEL
-import io.github.clacy44.creative.pipeline.generate.impl.MAX_LAYOUT_REPLY_BYTES
+import io.github.clacy44.creative.pipeline.generate.HttpReply
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_LAYOUT_MODEL
+import io.github.clacy44.creative.pipeline.generate.gemini.MAX_LAYOUT_REPLY_BYTES
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.plan.HeadlineAccent
 import io.github.clacy44.creative.pipeline.template.plan.LayoutPlan
@@ -725,32 +725,27 @@ class LayoutDesignTest {
         return ok(JsonObject(studioJson.parseToJsonElement(recordedAnswer(named)).jsonObject - "status").toString())
     }
 
+    // The SDK refuses a reply that has no status, so a reply with no status is no longer read as completed and judged by
+    // the gate: it is a reply that could not be read. A change of behavior forced by the SDK.
     @Test
-    fun `a reply with no status is read as completed and judged by the gate, so a plan in it that holds an unexpected key is refused as not readable and nothing is stored`() = testApplication {
-        // Kept as it is until the provider's real replies have been seen: the reading changes nothing about what is
-        // checked.
-        val scripted = ScriptedGemini { call, input, _ -> withoutStatus(if (call <= 4) "unexpected-key" else "good-split-window", input) }
+    fun `a reply with no status is a reply that could not be read, and nothing is stored or asked again`() = testApplication {
+        val scripted = ScriptedGemini { _, input, _ -> withoutStatus("good-split-window", input) }
         val app = layoutApp(dir, scripted)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)
-        assertEquals("No layout passed the checks.", job.error)
-        assertEquals(4, scripted.calls.get(), "one call and three repairs, and no fifth")
-        assertEquals(
-            listOf("answer", "answer", "answer", "answer"),
-            job.refusals().map { it.data!!.getValue("stage").jsonPrimitive.content }
-        )
-        assertTrue(
-            job.refusals().first().problems().first().contains("the top level has the key \"mood\""),
-            job.refusals().first().problems().toString()
-        )
-        assertEquals("refusedAsAnswer", answerFile(app, job, 1, 1).str("outcome"))
+        assertEquals("Gemini sent a reply that could not be read", job.error)
+        assertEquals(1, scripted.calls.get(), "a reply that cannot be read is not asked again")
         assertEquals(emptyList(), layoutFiles(app))
         assertTrue(job.events("layoutSaved").isEmpty())
+    }
 
-        // The control: a good plan in a reply with no status is read, proved and saved as a candidate.
-        val good = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
-        assertEquals(JobStatus.SUCCEEDED, good.status, good.error)
+    @Test
+    fun `the same plan in a reply with its status is read, proved and saved, the control of a reply with no status`() = testApplication {
+        val app = layoutApp(dir, gemini("good-split-window"))
+        application { studioModule(app) }
+        val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
+        assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
         assertEquals(1, layoutFiles(app).size)
     }
 
@@ -1104,22 +1099,25 @@ class LayoutDesignTest {
         "requires_continuation"
     )
 
-    private fun usageIsIgnored(name: String) = testApplication {
-        val app = layoutApp(dir, gemini(name))
+    // The SDK reads the whole reply as its own types, so a usage that is not of the form makes a reply that could not be
+    // read, and no plan is saved from it. Before, the numbers were left out and the plan was saved. A change of behavior
+    // forced by the SDK.
+    private fun usageIsRefused(name: String) = testApplication {
+        val scripted = gemini(name)
+        val app = layoutApp(dir, scripted)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
-        assertEquals(JobStatus.SUCCEEDED, job.status, "$name: ${job.error}")
-        assertEquals(1, job.events("layoutSaved").size, name)
-        val call = firstCall(job)
-        assertEquals("completed", call.str("replyStatus"), name)
-        assertTrue(tokenKeys.none { call.containsKey(it) }, "$name: $call")
+        assertEquals(JobStatus.FAILED, job.status, name)
+        assertEquals("Gemini sent a reply that could not be read", job.error, name)
+        assertEquals(1, scripted.calls.get(), "$name: a reply that cannot be read is not asked again")
+        assertTrue(job.events("layoutSaved").isEmpty(), name)
     }
 
     @Test
-    fun `a usage whose numbers are not whole numbers, are negative, are text or are an object leaves the plan saved and tells no number`() = usageIsIgnored("usage-with-wrong-types")
+    fun `a usage whose numbers are not whole numbers, are text or are an object is a reply that could not be read`() = usageIsRefused("usage-with-wrong-types")
 
     @Test
-    fun `a usage that is not an object leaves the plan saved and tells no number`() = usageIsIgnored(
+    fun `a usage that is not an object is a reply that could not be read`() = usageIsRefused(
         "usage-not-an-object"
     )
 

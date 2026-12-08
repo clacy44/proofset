@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.studio.desktop
 
+import io.github.clacy44.creative.pipeline.generate.silenceSdkLogs
 import io.github.clacy44.creative.pipeline.settingsFrom
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
@@ -134,6 +135,7 @@ private fun refuse(message: String, exitCode: Int): Nothing {
 }
 
 fun main(args: Array<String>) {
+    silenceSdkLogs()
     val parsed = try {
         parseDesktopArgs(args)
     } catch (e: DesktopUsageException) {

@@ -5,8 +5,11 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.classic.spi.IThrowableProxy
 import ch.qos.logback.core.read.ListAppender
 import io.github.clacy44.creative.pipeline.generate.DesignLooker
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
+import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
+import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.pipeline.generate.LayoutNone
 import io.github.clacy44.creative.pipeline.generate.LayoutReply
 import io.github.clacy44.creative.pipeline.generate.LayoutWriter
@@ -16,7 +19,9 @@ import io.github.clacy44.creative.pipeline.generate.PromptPicture
 import io.github.clacy44.creative.pipeline.generate.SubjectLocation
 import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.generate.SubjectNotFound
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.TEST_KEY
+import io.github.clacy44.creative.pipeline.generate.gemini.probeGeminiKey
+import io.github.clacy44.creative.pipeline.generate.openai.probeOpenAiKey
 import io.github.clacy44.creative.pipeline.translate.TranslationRequest
 import io.github.clacy44.creative.pipeline.translate.TranslationResult
 import io.github.clacy44.creative.pipeline.translate.Translator
@@ -33,6 +38,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertFalse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 
 /** Two fake keys with no shape of any provider's: only knowing the value can remove one from a text. */
@@ -122,7 +129,17 @@ private class FakeTranslator(override val model: String) : Translator {
 }
 
 /** The reply of a model listing that accepts the key. */
-fun listingFor(key: ProviderKey): HttpReply = HttpReply(200, if (key == ProviderKey.GEMINI) "{\"models\": []}" else "{\"object\": \"list\", \"data\": []}")
+fun listingFor(key: ProviderKey): KeyReply = KeyReply(200, listed = true)
+
+/** What the real probe of [key] makes of [reply], told by a server of this machine. */
+fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatchers.IO) {
+    // Its own scope, so that a test that runs on virtual time still waits for the server of this machine.
+    val provider = FakeProvider.replying(reply)
+    when (key) {
+        ProviderKey.GEMINI -> probeGeminiKey(TEST_KEY, provider.baseUrl)
+        ProviderKey.OPENAI -> probeOpenAiKey(TEST_KEY, provider.baseUrl + "/v1")
+    }
+}
 
 /**
  * A studio over a key store on its own settings file, whose provider factories never build a real client: each records
@@ -155,7 +172,7 @@ fun keyedStudio(
     dir: Path,
     environment: Map<String, String> = emptyMap(),
     settingsFile: Path = dir.resolve("settings").resolve(".env"),
-    probe: (suspend (ProviderKey, String) -> HttpReply)? = { key, _ -> listingFor(key) },
+    probe: (suspend (ProviderKey, String) -> KeyReply)? = { key, _ -> listingFor(key) },
     renderer: Boolean = false,
     examples: Path = examplesFolder,
     workspace: Workspace? = null,

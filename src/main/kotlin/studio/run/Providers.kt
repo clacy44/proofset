@@ -5,8 +5,8 @@ import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.OPENAI_IMAGE_MODEL_SETTING
 import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
-import io.github.clacy44.creative.pipeline.generate.impl.DEFAULT_GEMINI_IMAGE_MODEL
-import io.github.clacy44.creative.pipeline.generate.impl.DEFAULT_OPENAI_IMAGE_MODEL
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_IMAGE_MODEL
+import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_IMAGE_MODEL
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.keys.ProviderKey
 import io.github.clacy44.creative.studio.keys.notSetNote

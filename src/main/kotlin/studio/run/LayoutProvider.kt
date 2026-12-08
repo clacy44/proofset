@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.studio.run
 
-import io.github.clacy44.creative.pipeline.generate.impl.DEFAULT_GEMINI_LAYOUT_MODEL
-import io.github.clacy44.creative.pipeline.generate.impl.DEFAULT_LAYOUT_THINKING
-import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_THINKING_LEVELS
-import io.github.clacy44.creative.pipeline.generate.impl.isModelId
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_LAYOUT_MODEL
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_LAYOUT_THINKING
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_THINKING_LEVELS
+import io.github.clacy44.creative.pipeline.generate.gemini.isModelId
 import io.github.clacy44.creative.studio.StudioApp
 
 /** The setting that names the model that writes layouts; absent or blank means [DEFAULT_GEMINI_LAYOUT_MODEL]. */

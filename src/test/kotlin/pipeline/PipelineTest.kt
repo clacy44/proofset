@@ -10,7 +10,7 @@ import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
-import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
+import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
 import io.github.clacy44.creative.pipeline.hero.HeroMode
 import io.github.clacy44.creative.pipeline.hero.HeroSource
 import io.github.clacy44.creative.pipeline.hero.logoReference

@@ -1,37 +1,47 @@
 package io.github.clacy44.creative.studio.run
 
-import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
-import io.github.clacy44.creative.pipeline.template.plan.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.PlanRefused
-import io.github.clacy44.creative.pipeline.template.plan.decodePlan
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.classic.spi.IThrowableProxy
 import ch.qos.logback.core.read.ListAppender
+import io.github.clacy44.creative.pipeline.generate.HttpReply
+import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
+import io.github.clacy44.creative.pipeline.template.plan.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.decodePlan
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.assertError
-import io.github.clacy44.creative.studio.putJson
 import io.github.clacy44.creative.studio.getText
+import io.github.clacy44.creative.studio.keys.KEY_ONE
+import io.github.clacy44.creative.studio.keys.KEY_TWO
+import io.github.clacy44.creative.studio.keys.assertNoPiece
+import io.github.clacy44.creative.studio.keys.keyedStudio
+import io.github.clacy44.creative.studio.keys.probeOf
 import io.github.clacy44.creative.studio.model.DesignMode
+import io.github.clacy44.creative.studio.model.ImportLayoutRequest
 import io.github.clacy44.creative.studio.model.Job
 import io.github.clacy44.creative.studio.model.JobKind
-import io.github.clacy44.creative.studio.model.ImportLayoutRequest
 import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
+import io.github.clacy44.creative.studio.putJson
+import io.github.clacy44.creative.studio.seededApp
+import io.github.clacy44.creative.studio.store.LayoutLookup
+import io.github.clacy44.creative.studio.store.seedIfNeeded
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
-import io.github.clacy44.creative.studio.store.LayoutLookup
 import io.github.clacy44.creative.studio.studioModule
-import io.github.clacy44.creative.studio.seededApp
 import io.github.clacy44.creative.studio.testApplication
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.routing.routing
 import io.ktor.server.routing.get as routeGet
+import io.ktor.server.routing.routing
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicInteger
@@ -41,25 +51,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Tag
-import org.junit.jupiter.api.io.TempDir
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.io.TempDir
 import org.slf4j.LoggerFactory
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
-import io.github.clacy44.creative.studio.keys.KEY_ONE
-import io.github.clacy44.creative.studio.keys.KEY_TWO
-import io.github.clacy44.creative.studio.keys.assertNoPiece
-import io.github.clacy44.creative.studio.keys.keyedStudio
-import io.github.clacy44.creative.studio.store.seedIfNeeded
-import io.ktor.client.request.delete
-import io.ktor.client.statement.HttpResponse
-import java.io.IOException
 
 /** S3: no key, URL or header from a provider reaches a job, an answer or a file of the workspace. */
 @Tag("slow")
@@ -328,12 +329,13 @@ class KeyLeakTest {
     }
 
     @Test
-    fun `an unexpected exception that carries the key in its message is told by its kind only, and its message is logged nowhere`() =
+    fun `a failure of the provider's server that carries the key in its message is told by its status line only, and its message is logged nowhere`() =
+        // The server of this test answers 500 where the transport used to throw: a failure that is not a failed reply
+        // cannot be made from outside the client, so what it is told as is tested in GeminiCallTest.
         transportFails(
             IllegalStateException("x-goog-api-key: $secret sent to $link"),
-            "Gemini could not make a layout.",
-            "workspace-c",
-            "A layout call failed with an unexpected java.lang.IllegalStateException."
+            "Gemini returned HTTP 500",
+            "workspace-c"
         )
 
     @Test
@@ -494,10 +496,10 @@ class KeyLeakTest {
     }
 
     @Test
-    fun `a network error that carries the key and a link in its message is told as unreachable`() =
+    fun `a network error that carries the key and a link in its message is told as no reply`() =
         transportFails(
             IOException("connection to $link with $shaped failed"),
-            "Gemini could not be reached.",
+            "Gemini did not reply",
             "workspace-d"
         )
 
@@ -841,7 +843,7 @@ class KeyLeakTest {
         val echo = "https://example.invalid/key?key="
         val studio = keyedStudio(
             dir, renderer = true,
-            probe = { _, value -> HttpReply(401, """{"error": {"message": "Incorrect API key provided: $value. See $echo$value", "code": "invalid_api_key"}}""") },
+            probe = { key, value -> probeOf(key, HttpReply(401, """{"error": {"message": "Incorrect API key provided: $value. See $echo$value", "code": "invalid_api_key"}}""")) },
             generator = { name, key -> FakeGenerator(id = name.flag, failure = { ImageGenerationException("Gemini returned HTTP 400: the key $key was refused, see $echo$key, and the first was $KEY_ONE") }) }
         )
         val app = studio.app

@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.keys
 
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.pipeline.settingsFrom
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
  * Asks a provider, with the key `value` of `key`, whether it accepts the key: one real request that makes nothing.
  * Tests pass a scripted one.
  */
-typealias KeyProbe = suspend (key: ProviderKey, value: String) -> HttpReply
+typealias KeyProbe = suspend (key: ProviderKey, value: String) -> KeyReply
 
 /**
  * What the studio knows of one provider's key at one moment: the [value] (null when none is set) and the [version] of

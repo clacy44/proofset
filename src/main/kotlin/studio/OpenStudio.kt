@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.studio
 
-import io.github.clacy44.creative.pipeline.generate.impl.geminiDesignLooker
-import io.github.clacy44.creative.pipeline.generate.impl.geminiSubjectLocator
-import io.github.clacy44.creative.pipeline.translate.impl.geminiTranslator
+import io.github.clacy44.creative.pipeline.generate.gemini.geminiDesignLooker
+import io.github.clacy44.creative.pipeline.generate.gemini.geminiSubjectLocator
+import io.github.clacy44.creative.pipeline.generate.gemini.geminiTranslator
 import io.github.clacy44.creative.studio.keys.KeyFile
 import io.github.clacy44.creative.studio.keys.KeyStore
 import io.github.clacy44.creative.studio.keys.probeProviderKey

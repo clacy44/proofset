@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.run
 
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.HttpReply
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

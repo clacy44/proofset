@@ -5,16 +5,17 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.classic.spi.IThrowableProxy
 import ch.qos.logback.core.read.ListAppender
 import io.github.clacy44.creative.pipeline.generate.DesignLooker
+import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
-import io.github.clacy44.creative.pipeline.generate.impl.HttpReply
+import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.LookResult
 import io.github.clacy44.creative.pipeline.generate.PromptPicture
-import io.github.clacy44.creative.pipeline.generate.impl.GeminiLayoutWriter
-import io.github.clacy44.creative.pipeline.generate.impl.LAYOUT_CALL_TIMEOUT
-import io.github.clacy44.creative.pipeline.generate.impl.LOOK_SYSTEM
-import io.github.clacy44.creative.pipeline.generate.impl.LOOK_THINKING
-import io.github.clacy44.creative.pipeline.generate.impl.PlaceholderImageGenerator
-import io.github.clacy44.creative.pipeline.generate.impl.lookPrompt
+import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
+import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_SYSTEM
+import io.github.clacy44.creative.pipeline.generate.gemini.LOOK_THINKING
+import io.github.clacy44.creative.pipeline.generate.gemini.lookPrompt
+import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
 import io.github.clacy44.creative.pipeline.template.plan.PROMPT_VERSION
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.GOLDEN
@@ -27,11 +28,11 @@ import io.github.clacy44.creative.studio.model.JobStatus
 import io.github.clacy44.creative.studio.model.LayoutAnswerFile
 import io.github.clacy44.creative.studio.model.LayoutLookRecord
 import io.github.clacy44.creative.studio.model.MadeLayout
-import io.github.clacy44.creative.studio.postJson
+import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.photographExamples
+import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.serverLog
 import io.github.clacy44.creative.studio.store.seedIfNeeded
-import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.studioModule
@@ -240,7 +241,7 @@ class DesignLookTest {
             designSystems = emptyList(),
             generatorFactory = { name, _ -> if (name == GeneratorName.PLACEHOLDER) PlaceholderImageGenerator() else error("a look test builds the placeholder only, not ${name?.flag}") },
             layoutWriterFactory = { _, model, thinking ->
-                GeminiLayoutWriter(model, retryWait = Duration.ZERO, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking) { body -> script.gemini.send(body) }
+                GeminiLayoutWriter(model, timeout = LAYOUT_CALL_TIMEOUT, thinking = thinking, client = FakeProvider.of { body -> script.gemini.send(body) }.textClient())
             },
             designLookerFactory = { _, _ -> looker }
         )
@@ -516,7 +517,7 @@ class DesignLookTest {
         )
         assertEquals("jsonOnly", file.schemaMode)
         assertEquals(LOOK_THINKING, file.thinkingLevel)
-        assertEquals(1, file.promptVersion)
+        assertEquals(2, file.promptVersion)
         assertEquals(
             lookPrompt(listOf("Half-page 300x600", "Portrait social 1080x1350", "Square social 1080x1080")),
             file.userPrompt
