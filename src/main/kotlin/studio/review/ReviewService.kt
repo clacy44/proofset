@@ -34,6 +34,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.buildJsonObject
 
@@ -58,26 +59,31 @@ class ReviewService(private val app: StudioApp) {
      * does not exist.
      */
     suspend fun review(campaignId: String, key: DocKey): ReviewResult = app.computing(campaignId) {
-        val c = app.campaigns.require(campaignId)
-        // One read gives the document and the hash of its bytes, so the result is sealed to exactly what was drawn.
-        val (doc, stamp) = documents.readStamped(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
+        val (c, read) = withContext(Dispatchers.IO) {
+            // One read gives the document and the hash of its bytes, so the result is sealed to exactly what was drawn.
+            app.campaigns.require(campaignId) to documents.readStamped(campaignId, key)
+        }
+        val (doc, stamp) = read ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
         val result = reviewOf(c, key, doc, stamp.sha256)
         beforeStoring(key)
         app.workspace.withCampaignLock(campaignId) {
-            // The creative and its brand kit are read again: the drawing took time, and either may have moved while it
-            // did.
-            val now = creativeState(app.documents, campaignId, key, brandStampOf(app.brands, c.brandId))
-                ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
-            val existing = app.reviews.readReview(campaignId, key)
-            // This result replaces the stored one when it counts for the creative as it is now, or when the stored one
-            // does not and this one is not older (a slower review of an older revision, or of an older brand kit, must
-            // not replace a newer one).
-            val replaces = result.countsFor(now) || existing == null ||
-                (!existing.countsFor(now) && existing.revision <= result.revision &&
-                    (existing.brandInstance != result.brandInstance || (existing.brandRevision ?: -1) <= (result.brandRevision ?: -1)))
-            if (replaces) app.reviews.writeReview(campaignId, key, result)
-            // The answer is the review the caller asked for, said as it stands now, written or not.
-            present(result, now, app.reviews.approvals(campaignId)[key.toString()])
+            withContext(Dispatchers.IO) {
+                // The creative and its brand kit are read again: the drawing took time, and either may have moved while
+                // it did.
+                val now = creativeState(app.documents, campaignId, key, brandStampOf(app.brands, c.brandId))
+                    ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
+                val existing = app.reviews.readReview(campaignId, key)
+                // This result replaces the stored one when it counts for the creative as it is now, or when the stored
+                // one does not and this one is not older (a slower review of an older revision, or of an older brand
+                // kit, must not replace a newer one).
+                val replaces = result.countsFor(now) || existing == null ||
+                    (!existing.countsFor(now) && existing.revision <= result.revision &&
+                        (existing.brandInstance != result.brandInstance ||
+                        (existing.brandRevision ?: -1) <= (result.brandRevision ?: -1)))
+                if (replaces) app.reviews.writeReview(campaignId, key, result)
+                // The answer is the review the caller asked for, said as it stands now, written or not.
+                present(result, now, app.reviews.approvals(campaignId)[key.toString()])
+            }
         }
     }
 
@@ -165,48 +171,66 @@ class ReviewService(private val app: StudioApp) {
      * approval is stored.
      */
     suspend fun approve(campaignId: String, key: DocKey, request: ApprovalRequest): Approval = app.computing(campaignId) {
-        app.campaigns.require(campaignId)
+        withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         app.workspace.withCampaignLock(campaignId) {
-            val c = app.campaigns.require(campaignId)
-            val (doc, stamp) = documents.readStamped(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
-            if (request.revision != doc.revision) throw revisionConflict(doc.revision)
-            val now = CreativeState(
-                doc.revision,
-                stamp.sha256,
-                brandStampOf(app.brands, c.brandId) ?: throw missingBrandKit(c.brandId)
-            )
-            val stored = app.reviews.readReview(campaignId, key)
-            val review = stored?.takeIf { it.countsFor(now) }
-                ?: throw conflict(
-                    "not_reviewed",
-                    if (stored?.staleReason(now) == StaleReason.BRAND_KIT_CHANGED) "This creative was reviewed before its brand kit changed. Review it again, then approve it."
-                    else "This creative has not been reviewed at revision ${doc.revision}. Review it, then approve it."
+            withContext(Dispatchers.IO) {
+                val c = app.campaigns.require(campaignId)
+                val (doc, stamp) = documents.readStamped(campaignId, key)
+                    ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
+                if (request.revision != doc.revision) throw revisionConflict(doc.revision)
+                val now = CreativeState(
+                    doc.revision,
+                    stamp.sha256,
+                    brandStampOf(app.brands, c.brandId) ?: throw missingBrandKit(c.brandId)
                 )
-            val blocking = review.outcomes.filter { it.status == Status.BLOCKING }
-            if (blocking.isNotEmpty()) {
-                throw conflict(
-                    "blocking_issues",
-                    "This creative has ${blocking.size} " + (if (blocking.size == 1) "thing" else "things") + " to fix and cannot be approved yet: ${blocking.first().message}",
-                    buildJsonObject { put("outcomes", studioJson.encodeToJsonElement(ListSerializer(CheckOutcome.serializer()), blocking)) }
-                )
+                val stored = app.reviews.readReview(campaignId, key)
+                val review = stored?.takeIf { it.countsFor(now) }
+                    ?: throw conflict(
+                        "not_reviewed",
+                        if (stored?.staleReason(now) == StaleReason.BRAND_KIT_CHANGED) {
+                            "This creative was reviewed before its brand kit changed. " +
+                                "Review it again, then approve it."
+                        } else {
+                            "This creative has not been reviewed at revision ${doc.revision}. " +
+                                "Review it, then approve it."
+                        }
+                    )
+                val blocking = review.outcomes.filter { it.status == Status.BLOCKING }
+                if (blocking.isNotEmpty()) {
+                    throw conflict(
+                        "blocking_issues",
+                        "This creative has ${blocking.size} " + (if (blocking.size == 1) "thing" else "things") +
+                            " to fix and cannot be approved yet: ${blocking.first().message}",
+                        buildJsonObject {
+                            put(
+                                "outcomes",
+                                studioJson.encodeToJsonElement(ListSerializer(CheckOutcome.serializer()), blocking)
+                            )
+                        }
+                    )
+                }
+                Approval(
+                    key.toString(),
+                    doc.revision,
+                    nowIso(),
+                    request.note?.trim().orEmpty(),
+                    now.documentHash,
+                    now.brand.revision,
+                    now.brand.instance
+                ).also { app.reviews.approve(campaignId, it) }
             }
-            Approval(
-                key.toString(),
-                doc.revision,
-                nowIso(),
-                request.note?.trim().orEmpty(),
-                now.documentHash,
-                now.brand.revision,
-                now.brand.instance
-            ).also { app.reviews.approve(campaignId, it) }
         }
     }
 
     /** DELETE D/approval: the approval, if there is one, is removed. */
     suspend fun revoke(campaignId: String, key: DocKey) {
-        app.campaigns.require(campaignId)
+        withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         app.workspace.withCampaignLock(campaignId) {
-            app.reviews.approvals(campaignId).keys.filter { it.equals(key.toString(), ignoreCase = true) }.forEach { app.reviews.removeApproval(campaignId, it) }
+            withContext(Dispatchers.IO) {
+                app.reviews.approvals(campaignId).keys
+                    .filter { it.equals(key.toString(), ignoreCase = true) }
+                    .forEach { app.reviews.removeApproval(campaignId, it) }
+            }
         }
     }
 

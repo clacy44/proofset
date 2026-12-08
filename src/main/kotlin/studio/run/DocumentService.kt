@@ -32,6 +32,7 @@ import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.Failed
 import io.github.clacy44.creative.pipeline.template.LayoutFailure
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 
@@ -74,8 +75,10 @@ class DocumentService(private val app: StudioApp) {
 
     /** The document, with the renderer's metrics for every layer. */
     suspend fun view(campaignId: String, key: DocKey): DocumentView = app.computing(campaignId) {
-        val c = app.campaigns.require(campaignId)
-        viewOf(c, key, requireDocument(campaignId, key))
+        val (c, doc) = withContext(Dispatchers.IO) {
+            app.campaigns.require(campaignId) to requireDocument(campaignId, key)
+        }
+        viewOf(c, key, doc)
     }
 
     private fun viewOf(
@@ -116,7 +119,10 @@ class DocumentService(private val app: StudioApp) {
 
     // ---- matrix
 
-    suspend fun matrix(campaignId: String): Matrix = withContext(Dispatchers.Default) { app.matrixOf(app.campaigns.require(campaignId)) }
+    suspend fun matrix(campaignId: String): Matrix {
+        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
+        return withContext(Dispatchers.Default) { app.matrixOf(c) }
+    }
 
     // ---- build
 
@@ -126,7 +132,7 @@ class DocumentService(private val app: StudioApp) {
      * returned; a key that fails keeps its old document.
      */
     suspend fun build(campaignId: String, requested: List<String>?, mode: BuildMode): BuildDocumentsResponse {
-        val c = app.campaigns.require(campaignId)
+        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         val issues = briefIssues(c)
         if (issues.isNotEmpty()) throw invalid(
             "The creative brief is not complete, so nothing can be built yet.",
@@ -143,24 +149,36 @@ class DocumentService(private val app: StudioApp) {
         }
     }
 
-    /** Builds [keys] under the caller's lock: new ones always; existing ones only when [rebuild] is set. */
-    fun buildKeys(c: Campaign, keys: List<DocKey>, rebuild: Boolean): BuildDocumentsResponse {
+    /**
+     * Builds [keys] under the caller's lock: new ones always; existing ones only when [rebuild] is set. The layout
+     * runs on the compute pool and the reads and writes on the IO pool.
+     */
+    suspend fun buildKeys(c: Campaign, keys: List<DocKey>, rebuild: Boolean): BuildDocumentsResponse {
         val built = mutableListOf<String>()
         val failed = mutableListOf<LayoutFailure>()
-        val known = documents.failures(c.id).keys
-        for (key in keys) {
-            val current = readDocument(c.id, key)
-            val result: BuildResult = when {
-                current == null -> app.newDocument(c, key)
-                !rebuild || current.origin == null -> continue
-                else -> app.rebuiltDocument(c, key, current)
-            }
-            when (result) {
-                is Failed -> { failed += result.failure; documents.setFailure(c.id, key, result.failure) }
-                is Built -> {
-                    store(c.id, key, current, result.document)
-                    if (key.toString() in known) documents.setFailure(c.id, key, null)
-                    built += key.toString()
+        val known = withContext(Dispatchers.IO) { documents.failures(c.id).keys }
+        // Once started, every key is rebuilt even if the caller is cancelled: a stop between two keys would leave some
+        // creatives on the new design and others on the old one, and nothing repairs that later.
+        withContext(NonCancellable) {
+            for (key in keys) {
+                val current = withContext(Dispatchers.IO) { readDocument(c.id, key) }
+                val result: BuildResult = when {
+                    current == null -> withContext(Dispatchers.Default) { app.newDocument(c, key) }
+                    !rebuild || current.origin == null -> continue
+                    else -> withContext(Dispatchers.Default) { app.rebuiltDocument(c, key, current) }
+                }
+                when (result) {
+                    is Failed -> {
+                        failed += result.failure
+                        withContext(Dispatchers.IO) { documents.setFailure(c.id, key, result.failure) }
+                    }
+                    is Built -> {
+                        withContext(Dispatchers.IO) {
+                            store(c.id, key, current, result.document)
+                            if (key.toString() in known) documents.setFailure(c.id, key, null)
+                        }
+                        built += key.toString()
+                    }
                 }
             }
         }
@@ -171,7 +189,8 @@ class DocumentService(private val app: StudioApp) {
      * Rebuilds the keys that already have a document (a campaign change reached them); used by Propagation and by the
      * import of a finished run.
      */
-    fun rebuildKeys(c: Campaign, keys: List<DocKey>): BuildDocumentsResponse = buildKeys(c, keys, rebuild = true)
+    suspend fun rebuildKeys(c: Campaign, keys: List<DocKey>): BuildDocumentsResponse =
+        buildKeys(c, keys, rebuild = true)
 
     /**
      * Saves [next] unless it equals what is stored (a rebuild that changed nothing must not stale an approval). A
@@ -201,8 +220,9 @@ class DocumentService(private val app: StudioApp) {
         campaignId
     ) {
         app.workspace.withCampaignLock(campaignId) {
-            val c = app.campaigns.require(campaignId)
-            val current = requireDocument(campaignId, key)
+            val (c, current) = withContext(Dispatchers.IO) {
+                app.campaigns.require(campaignId) to requireDocument(campaignId, key)
+            }
             if (request.baseRevision != current.revision) throw revisionConflict(current.revision)
             val problems = validateDocument(request.document) + slotProblems(request.document)
             if (problems.isNotEmpty()) throw invalid(
@@ -227,7 +247,7 @@ class DocumentService(private val app: StudioApp) {
             // in it stay theirs.
             if (next.origin != null && wordsOf(next) != wordsOf(current)) next = app.restackedDocument(c, key, next)
             next = normalize(next, brand.context(key.locale))
-            val saved = documents.write(campaignId, key, next, request.baseRevision)
+            val saved = withContext(Dispatchers.IO) { documents.write(campaignId, key, next, request.baseRevision) }
             viewOf(c, key, saved)
         }
     }
@@ -240,8 +260,9 @@ class DocumentService(private val app: StudioApp) {
         campaignId
     ) {
         app.workspace.withCampaignLock(campaignId) {
-            val c = app.campaigns.require(campaignId)
-            val current = requireDocument(campaignId, key)
+            val (c, current) = withContext(Dispatchers.IO) {
+                app.campaigns.require(campaignId) to requireDocument(campaignId, key)
+            }
             if (current.origin == null) throw badRequest(
                 "This creative was not built from a template, so it cannot be laid out again."
             )
@@ -250,10 +271,13 @@ class DocumentService(private val app: StudioApp) {
             val saved = app.withLayoutChoice(request.templateId) {
                 // A made layout that is no choice of this campaign (another brand's, not accepted, or not for a legal
                 // line marked required) is refused before anything is built.
-                request.templateId?.let { app.templateChosenFor(c, it) }
-                when (val result = app.rebuiltDocument(c, key, current, request.templateId, request.restoreSlots.toSet(), request.keep)) {
+                request.templateId?.let { withContext(Dispatchers.IO) { app.templateChosenFor(c, it) } }
+                val result = withContext(Dispatchers.Default) {
+                    app.rebuiltDocument(c, key, current, request.templateId, request.restoreSlots.toSet(), request.keep)
+                }
+                when (result) {
                     is Failed -> throw layoutFailure(result.failure)
-                    is Built -> {
+                    is Built -> withContext(Dispatchers.IO) {
                         if (key.toString() in documents.failures(campaignId)) documents.setFailure(
                             campaignId,
                             key,
@@ -278,12 +302,16 @@ class DocumentService(private val app: StudioApp) {
      * other content.
      */
     suspend fun delete(campaignId: String, key: DocKey) {
-        app.campaigns.require(campaignId)
+        withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         app.workspace.withCampaignLock(campaignId) {
-            documents.delete(campaignId, key)
-            app.reviews.deleteReview(campaignId, key)
-            // Whatever spelling an approval was stored under, it goes with the creative.
-            app.reviews.approvals(campaignId).keys.filter { it.equals(key.toString(), ignoreCase = true) }.forEach { app.reviews.removeApproval(campaignId, it) }
+            withContext(Dispatchers.IO) {
+                documents.delete(campaignId, key)
+                app.reviews.deleteReview(campaignId, key)
+                // Whatever spelling an approval was stored under, it goes with the creative.
+                app.reviews.approvals(campaignId).keys
+                    .filter { it.equals(key.toString(), ignoreCase = true) }
+                    .forEach { app.reviews.removeApproval(campaignId, it) }
+            }
         }
     }
 

@@ -80,7 +80,7 @@ class CallThreadTest {
             )
             val answer = try {
                 health.get(1, TimeUnit.SECONDS)
-            } catch (e: TimeoutException) {
+            } catch (_: TimeoutException) {
                 fail("GET /api/health was not answered within 1 second while a write waited on the bucket")
             }
             assertEquals(200, answer.statusCode())

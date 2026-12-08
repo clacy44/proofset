@@ -27,6 +27,8 @@ import io.github.clacy44.creative.pipeline.model.loadBrief
 import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -297,13 +299,30 @@ suspend fun seedIfNeeded(app: StudioApp, production: suspend (List<Campaign>) ->
  */
 private suspend fun seedWorkspace(app: StudioApp, production: suspend (List<Campaign>) -> Unit): Boolean {
     val ws = app.workspace
+    // Everything but the production step is blocking file and bucket work, so each stretch of it runs on the IO pool.
+    val campaigns = withContext(Dispatchers.IO) { seedFolders(app) } ?: return false
+
+    // 5. Production (the run lane), then 6. the marker that says the seed is finished.
+    production(withContext(Dispatchers.IO) { campaigns.map { app.campaigns.require(it.id) } })
+    withContext(Dispatchers.IO) {
+        ws.writeJsonAtomic(ws.workspaceFile, WorkspaceInfo(WORKSPACE_SCHEMA, nowIso(), SEED_VERSION))
+    }
+    return true
+}
+
+/**
+ * Steps 1 to 4 of the first start: the brands, their assets and the demonstration campaigns. Returns the campaigns it
+ * wrote, or null when the workspace was already seeded.
+ */
+private fun seedFolders(app: StudioApp): List<Campaign>? {
+    val ws = app.workspace
     val root = ws.root
     if (!willSeed(ws)) {
         val info = ws.readJson<WorkspaceInfo>(ws.workspaceFile)
         if (info == null || info.schema != WORKSPACE_SCHEMA) throw SeedException(
             "The workspace folder $root has a workspace.json this version cannot read."
         )
-        return false
+        return null
     }
     if (Files.exists(root) && (!Files.isDirectory(root) || Files.list(root).use { it.findAny().isPresent })) {
         ws.mirror?.let { mirror ->
@@ -401,10 +420,7 @@ private suspend fun seedWorkspace(app: StudioApp, production: suspend (List<Camp
         writeBriefFile(seeded, ws)
     }
 
-    // 5. Production (the run lane), then 6. the marker that says the seed is finished.
-    production(campaigns.map { app.campaigns.require(it.id) })
-    ws.writeJsonAtomic(ws.workspaceFile, WorkspaceInfo(WORKSPACE_SCHEMA, nowIso(), SEED_VERSION))
-    return true
+    return campaigns
 }
 
 /**

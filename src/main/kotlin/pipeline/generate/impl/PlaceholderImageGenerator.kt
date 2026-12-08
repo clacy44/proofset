@@ -24,8 +24,9 @@ class PlaceholderImageGenerator : ImageGenerator {
     override val isPlaceholder = true
 
     /**
-     * Draws the same picture for the same [prompt] and [ratio], at exactly the ratio's pixel size. The drawing and the
-     * encoding are CPU work, so they run on the compute pool whatever thread the caller is on.
+     * Draws the same picture for the same [prompt] and [ratio], at exactly the ratio's pixel size. The drawing is CPU
+     * work, so it runs on the compute pool whatever thread the caller is on; the PNG encode runs on the IO pool,
+     * because ImageIO may write through a temporary file.
      */
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray =
         withContext(Dispatchers.Default) {
@@ -52,8 +53,10 @@ class PlaceholderImageGenerator : ImageGenerator {
 
             // The encoder cannot be interrupted, so this is the last point where a cancelled caller stops the work.
             ensureActive()
-            val png = ByteArrayOutputStream()
-            ImageIO.write(image, "png", png)
-            png.toByteArray()
+            withContext(Dispatchers.IO) {
+                val png = ByteArrayOutputStream()
+                ImageIO.write(image, "png", png)
+                png.toByteArray()
+            }
         }
 }

@@ -39,6 +39,7 @@ import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -121,7 +122,7 @@ class Exporter(private val app: StudioApp) {
         .trim('"')
 
     private suspend fun run(ctx: JobContext, campaignId: String, request: ExportRequest, plan: Plan): JsonObject {
-        val c = app.campaigns.require(campaignId)
+        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         app.warmKit(campaignId)
         val jpeg = request.format == ExportFormat.JPEG
         val id = newId("exp")
@@ -130,16 +131,18 @@ class Exporter(private val app: StudioApp) {
         val items = ArrayList<ManifestItem>()
         val uploads = app.workspace.uploads()
         try {
-            Files.createDirectories(dir)
+            withContext(Dispatchers.IO) { Files.createDirectories(dir) }
             plan.skipped.forEach { ctx.emit("warning", "${it.key}: ${it.reason}", "export", buildJsonObject { put("key", it.key) }) }
             ctx.emit("stageStarted", "Exporting ${plan.keys.size} creative" + (if (plan.keys.size == 1) "" else "s") + ".", "export")
             for ((index, key) in plan.keys.withIndex()) {
                 ctx.ensureActive()
                 // The document, its review and its approval are read together, under the campaign lock; the drawing is
                 // not.
-                val snapshot = app.workspace.withCampaignLock(campaignId) { snapshotOf(c, key) }
+                val snapshot = app.workspace.withCampaignLock(campaignId) {
+                    withContext(Dispatchers.IO) { snapshotOf(c, key) }
+                }
                 beforeDrawing(key)
-                val outcome = withContext(Dispatchers.Default) { exportOne(c, key, jpeg, request.selection, snapshot, dir, uploads) }
+                val outcome = exportOne(c, key, jpeg, request.selection, snapshot, dir, uploads)
                 when (outcome) {
                     is Written -> {
                         items += outcome.item
@@ -187,15 +190,23 @@ class Exporter(private val app: StudioApp) {
                 zip(dir, zipName, items.map { it.file }, ctx)
             }
             ctx.ensureActive()
-            app.exports.put(record)
+            // The record is what makes the export exist, so a cancel that arrives during its write must not undo it:
+            // the job still ends cancelled, with the export kept, as before.
+            withContext(NonCancellable) { withContext(Dispatchers.IO) { app.exports.put(record) } }
             ctx.emit("stageFinished", "Exported ${items.size} creative" + (if (items.size == 1) "" else "s") + ".", "package")
             return buildJsonObject { put("exportId", id) }
         } catch (e: Throwable) {
-            uploads.abandon()
-            try {
-                app.workspace.deleteTree(dir)
-            } catch (cleanup: Exception) {
-                e.addSuppressed(cleanup)
+            // Also when the job was cancelled: the half-written export is always removed. The IO hop is inside
+            // NonCancellable so that a cancelled caller cannot replace [e] when the hop returns.
+            withContext(NonCancellable) {
+                withContext(Dispatchers.IO) {
+                    uploads.abandon()
+                    try {
+                        app.workspace.deleteTree(dir)
+                    } catch (cleanup: Exception) {
+                        e.addSuppressed(cleanup)
+                    }
+                }
             }
             throw e
         }
@@ -240,8 +251,11 @@ class Exporter(private val app: StudioApp) {
      */
     internal var beforeDrawing: (DocKey) -> Unit = {}
 
-    /** Draws the snapshot's document and writes the file; the reason in plain words when it cannot be done. */
-    private fun exportOne(
+    /**
+     * Draws the snapshot's document (on the compute pool) and writes the file (on the IO pool); the reason in plain
+     * words when it cannot be done.
+     */
+    private suspend fun exportOne(
         c: Campaign,
         key: DocKey,
         jpeg: Boolean,
@@ -259,19 +273,23 @@ class Exporter(private val app: StudioApp) {
             )
         }
         val (name, bytes) = try {
-            app.renderService.exportCreative(c, key, doc, jpeg, brand)
+            withContext(Dispatchers.Default) { app.renderService.exportCreative(c, key, doc, jpeg, brand) }
         } catch (e: ApiException) {
             return NotWritten(app.scrubPaths(e.message ?: "It could not be drawn."))
         }
         val path = exportRelativePath(key, doc.artboard.width, doc.artboard.height, name)
-        uploads.write(dir.resolve(path), bytes)
+        // The write waits for room in the upload queue, and with no bucket it is the file write itself.
+        val hero = withContext(Dispatchers.IO) {
+            uploads.write(dir.resolve(path), bytes)
+            heroOf(doc)
+        }
         val review = snapshot.review?.takeIf { it.countsFor(snapshot.state) }
         return Written(
             ManifestItem(
                 key = key.toString(), file = path, revision = doc.revision, worst = review?.worst ?: Status.NOT_CHECKED,
                 approved = approved, bytes = bytes.size.toLong(),
                 review = if (review != null) "reviewed" else "not reviewed", reviewedAt = review?.reviewedAt, outcomes = review?.outcomes,
-                hero = heroOf(doc), brandRevision = brand.seal, brandInstance = brand.meta.instance
+                hero = hero, brandRevision = brand.seal, brandInstance = brand.meta.instance
             )
         )
     }

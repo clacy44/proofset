@@ -106,9 +106,11 @@ class Propagation(private val app: StudioApp) {
     private suspend fun rebuildCampaign(campaignId: String, pick: (Campaign, Set<DocKey>) -> List<DocKey>) {
         withContext(Dispatchers.Default) {
             app.workspace.withCampaignLock(campaignId) {
-                val c = app.campaigns.read(campaignId) ?: return@withCampaignLock
-                if (briefProblems(c).isNotEmpty()) return@withCampaignLock
-                val have = app.documents.keys(campaignId).toSet()
+                val (c, have) = withContext(Dispatchers.IO) {
+                    val c = app.campaigns.read(campaignId) ?: return@withContext null
+                    if (briefProblems(c).isNotEmpty()) return@withContext null
+                    c to app.documents.keys(campaignId).toSet()
+                } ?: return@withCampaignLock
                 if (have.isEmpty()) return@withCampaignLock
                 val keys = pick(c, have)
                 if (keys.isNotEmpty()) app.documentService.rebuildKeys(c, keys)
