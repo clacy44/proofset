@@ -205,8 +205,8 @@ class SeedTest {
 
     /** x and y are where the stored file begins: two pixels (the trim margin) before the first visible pixel of the staged cutout.png. */
     private val exampleProducts = listOf(
-        ExampleProduct("larkwell", "summer-refresh", "citrus-sparkling-water", CutoutFacts(1791, 1791, 664, 360)),
-        ExampleProduct("larkwell", "summer-refresh", "sea-salt-dark-chocolate", CutoutFacts(1533, 1533, 402, 308)),
+        ExampleProduct("larkwell", "summer-refresh", "citrus-sparkling-water", CutoutFacts(1941, 1941, 716, 388)),
+        ExampleProduct("larkwell", "summer-refresh", "sea-salt-dark-chocolate", CutoutFacts(1583, 1583, 537, 316)),
         ExampleProduct("migasol", "migasol-golden-mornings", "hot-cake-mix", CutoutFacts(1254, 1254, 426, 361)),
         ExampleProduct("migasol", "migasol-golden-mornings", "maple-style-syrup", CutoutFacts(2339, 2339, 784, 468)),
     )
