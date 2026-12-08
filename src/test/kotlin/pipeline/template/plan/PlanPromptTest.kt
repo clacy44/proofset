@@ -21,6 +21,7 @@ class PlanPromptTest {
         ExampleKind.FINISHED_DESIGN -> "A finished ${planTypeWord(family)} design of the studio, as a plan: this is the level of finish expected (layers that overlap, a motif repeated at several sizes, a badge on the picture's shoulder). Learn what this family can do; make a new composition. An answer that is this design is refused."
         ExampleKind.BUILT_IN_DESIGN -> "The studio's own ${planTypeWord(family)} design, as a plan. Learn what this family can do; make a new composition. An answer that is this design is refused."
         ExampleKind.FORMAT_ONLY -> "It shows the format only. Do not reuse its composition."
+        ExampleKind.SYSTEM_DESIGN -> error("the header of a system's example names the system; SystemPromptTest has it")
     }
 
     private fun brief(
@@ -41,7 +42,10 @@ class PlanPromptTest {
         serializer<T>().descriptor.let { d: SerialDescriptor -> (0 until d.elementsCount).map { d.getElementName(it) } }
 
     @Test
-    fun `the version is 10 until a wording or a limit changes`() = assertEquals(10, PROMPT_VERSION, "version 10: type sets, texture marks, studio corrections, repair by shape")
+    fun `the version is 17 until a wording or a limit changes`() = assertEquals(17, PROMPT_VERSION, "version 17: the request gives the words area that lets the headline be large, and the studio measures a small headline")
+
+    /** The most characters the standing instructions take: the limit of version 10 (20 000) and the room for the three sentences of version 11 (script, brush, a level pill); version 12 (the banners) stays inside it. */
+    private val PROMPT_LIMIT = 20_500
 
     private fun recorded(name: String): String =
         (object {}.javaClass.getResourceAsStream("/layout-prompts/$name") ?: error("there is no recorded prompt $name")).use { String(it.readAllBytes(), Charsets.UTF_8) }
@@ -105,7 +109,7 @@ class PlanPromptTest {
         for (fact in listOf(
             "$MIN_NAME_LENGTH to $MAX_NAME_LENGTH characters", "0 to $ASKED_IDEA_LENGTH characters", "0 to $MAX_PANELS coloured shapes", "from $MIN_OPACITY to $MAX_OPACITY",
             "from $MIN_ZOOM to $MAX_ZOOM", "from -$MAX_TILT to $MAX_TILT", "at most $MAX_PICTURE_COVER percent", "in twelfths",
-            "skyscraper 12 by 4", "tall 10 by 5", "portrait 10 by 4", "square 5 by 6", "landscape 5 by 6",
+            "skyscraper 12 by 4", "tall 10 by 4", "portrait 10 by 4", "square 5 by 6", "landscape 5 by 6",
             "skyscraper 12 by 1", "square 4 by 1", "skyscraper 8 by 1", "landscape 3 by 1",
         )) assertTrue(fact in text, fact)
         assertTrue("\"skyscraper\", \"tall\", \"portrait\", \"square\", \"landscape\"" in text)
@@ -188,7 +192,7 @@ class PlanPromptTest {
     }
 
     @Test
-    fun `the standing instructions are not so long that they crowd out the answer`() = assertTrue(planSystemPrompt().length < 20_000, planSystemPrompt().length.toString())
+    fun `the standing instructions are not so long that they crowd out the answer`() = assertTrue(planSystemPrompt().length < PROMPT_LIMIT, planSystemPrompt().length.toString())
 
     @Test
     fun `the campaign text gives the brand colours with their hex and whether each is light or dark`() {
@@ -260,9 +264,9 @@ class PlanPromptTest {
     fun `formats are grouped by shape and the banner shapes are marked as not the model's to compose`() {
         val text = planUserPrompt(brief())
         assertTrue("skyscraper: 160x600, 120x600" in text.lines(), text)
-        assertTrue("tall: 1080x1920, 300x600" in text.lines())
+        assertTrue("tall: 300x600" in text.lines(), "the half-page is the tall shape alone: the story is laid out as a square-class size (StoryFrame.kt)")
         assertTrue("portrait: 1080x1350" in text.lines())
-        assertTrue("square: 1080x1080, 300x250, 336x280" in text.lines())
+        assertTrue("square: 1080x1080, 1080x1920, 300x250, 336x280" in text.lines(), "the story is listed with the square sizes")
         assertTrue("landscape: 1200x628, 1920x1080" in text.lines())
         assertTrue(text.lines().any { it.startsWith("wide (not yours to compose; the family sets it): 970x250") })
         assertTrue(text.lines().any { it.startsWith("strip (not yours to compose; the family sets it): 728x90") })
@@ -341,12 +345,12 @@ class PlanPromptTest {
     @Test
     fun `a brief in each of the three states of its example prints its own header, and the family states say that it was not made for this campaign`() {
         val notMade = "It was not made for this campaign: where it differs from YOUR CONCEPT (where the picture and the words go, the colour under the words, the button, the type set, the motif, the ground), from the badge words, or from rule 9, PICTURES and COMPOSITION, follow those, not the example."
-        for (concept in concepts) for (kind in ExampleKind.entries) {
+        for (concept in concepts) for (kind in ExampleKind.entries - ExampleKind.SYSTEM_DESIGN) {
             val example = compactPlanText(if (kind == ExampleKind.FORMAT_ONLY) examplePlan else workedPlanFor(concept)!!)
             val lines = planUserPrompt(brief(concept = concept, example = example, exampleKind = kind)).lines()
             val at = lines.indexOf("WORKED EXAMPLE")
             assertEquals(exampleHeader(concept.family, kind), lines[at + 1], "${concept.id} $kind")
-            for (other in ExampleKind.entries.filter { it != kind }) assertFalse(exampleHeader(concept.family, other) in lines, "${concept.id} $kind must not print the header of $other")
+            for (other in ExampleKind.entries.filter { it != kind && it != ExampleKind.SYSTEM_DESIGN }) assertFalse(exampleHeader(concept.family, other) in lines, "${concept.id} $kind must not print the header of $other")
             assertEquals(kind != ExampleKind.FORMAT_ONLY, notMade in lines, "${concept.id} $kind")
             assertEquals(example.lines().first(), lines[at + if (kind == ExampleKind.FORMAT_ONLY) 2 else 3], "${concept.id} $kind: the plan follows its header")
         }
@@ -451,12 +455,12 @@ class PlanPromptTest {
         val text = planSystemPrompt()
         assertTrue("Name the design for what it looks like. Neither the name nor the idea may use the word \"layout\" or the word \"template\"." in text.lines())
         assertTrue("The type also draws the wide and strip banners as its family does, in the colours your landscape shape gives the words and the button; your plan cannot change their composition." in text)
-        assertTrue("Its words are the campaign's badge words. When the campaign lists badge words, give every shape except the skyscraper a badge about square on the artboard and at least two cells across the artboard's shorter side (2 by 2 in square and portrait, 2 columns by 1 row in tall, 1 column by 2 rows in landscape); when it says \"badge words: none\", write null for every badge." in text)
+        assertTrue("Its words are the campaign's badge words. When the campaign lists badge words, give every shape except the skyscraper a badge about square on the artboard and at least two cells across the artboard's shorter side (2 by 2 in square and portrait, 2 columns by 1 row in tall, 1 column by 2 rows in landscape), or, for an offer such as \"up to 40% off\", a level pill (tilt 0) at least three times as wide as it is high; when it says \"badge words: none\", write null for every badge." in text)
         assertTrue("accent for one or two small bright things (a shape of your motif, the button, the badge), or for the ground of the words when YOUR CONCEPT puts them on accent; secondary for decoration only." in text)
         assertFalse("GOOD PRACTICE" in text)
         assertFalse(Regex("(?i)choose the type|pick the type|choose its type").containsMatchIn(text), "the concept assigns the type; the instructions do not ask the model to choose")
         val composition = text.substringAfter("\nCOMPOSITION\n").lines()
-        assertEquals(18, composition.size)
+        assertEquals(17, composition.size)
         assertTrue(composition.all { it.startsWith("- ") })
         assertTrue(composition.any { it.startsWith("- The product is the hero") }, composition.toString())
         assertTrue(composition.any { it.startsWith("- Leave no leftovers.") }, composition.toString())
@@ -498,7 +502,7 @@ class PlanPromptTest {
 
     @Test
     fun `the standing instructions are the same for every candidate and every campaign, and are well under the limit`() {
-        assertTrue(planSystemPrompt().length < 20_000, planSystemPrompt().length.toString())
+        assertTrue(planSystemPrompt().length < PROMPT_LIMIT, planSystemPrompt().length.toString())
         assertEquals(planSystemPrompt(), planSystemPrompt())
     }
 
@@ -510,15 +514,16 @@ class PlanPromptTest {
     }
 
     @Test
-    fun `the standing instructions name the five type sets once, say what each does and that capitals need room, and the plan may leave the key out`() {
+    fun `the standing instructions name the six type sets once, say what each does and that capitals need room, and the plan may leave the key out`() {
         val line = planSystemPrompt().lines().single { it.startsWith("typeSet: ") }
-        assertTrue(line.startsWith("typeSet: optional, one of \"classic\", \"poster\", \"editorial\", \"kicker\", \"caps\"; left out it is \"classic\"."), line)
-        for (set in listOf("classic: ", "poster: ", "editorial: ", "kicker: ", "caps: ")) assertEquals(1, Regex(Regex.escape(set)).findAll(line).count(), set)
+        assertTrue(line.startsWith("typeSet: optional, one of \"classic\", \"poster\", \"editorial\", \"kicker\", \"caps\", \"script\"; left out it is \"classic\"."), line)
+        for (set in listOf("classic: ", "poster: ", "editorial: ", "kicker: ", "caps: ", "script: ")) assertEquals(1, Regex(Regex.escape(set)).findAll(line).count(), set)
         assertTrue("the banners included" in line && "hairline lines" in line && "give the text area room" in line, line)
-        assertEquals(wordsOf<TypeSet>(), listOf("classic", "poster", "editorial", "kicker", "caps"))
+        assertEquals(wordsOf<TypeSet>(), listOf("classic", "poster", "editorial", "kicker", "caps", "script"))
         // The key stands in THE PLAN, after the type and before the layouts.
         val lines = planSystemPrompt().lines()
-        assertTrue(lines.indexOf(line) == lines.indexOfFirst { it.startsWith("type: ") } + 1 && lines[lines.indexOf(line) + 1].startsWith("layouts: "))
+        // The banners line, added by version 12, follows it and the layouts come after that.
+        assertTrue(lines.indexOf(line) == lines.indexOfFirst { it.startsWith("type: ") } + 1 && lines[lines.indexOf(line) + 1].startsWith("banners: ") && lines[lines.indexOf(line) + 2].startsWith("layouts: "))
     }
 
     @Test

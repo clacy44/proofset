@@ -58,6 +58,9 @@ tasks.test {
     // Tests read examples/... relative to the repository root.
     workingDir = rootProject.projectDir
     systemProperty("java.awt.headless", "true")
+    // The side-by-side sheets of the system plans (SystemSheetTest) are asked for on the command line: -Dproofset.sheets=1, and -Dproofset.reference=<file> to set a reference picture beside them;
+    // -Dproofset.reference.<system id>=<file> sets the picture for one system plan alone. -Dproofset.plans=<folder> (and -Dproofset.plans.brand=<brand id>) draws every plan file of a folder the same way.
+    System.getProperties().stringPropertyNames().filter { it == "proofset.sheets" || it.startsWith("proofset.reference") || it.startsWith("proofset.plans") }.forEach { name -> systemProperty(name, System.getProperty(name)) }
     // A test JVM keeps what the classes it was given share (the example and gallery brands with their pictures and the halved copies drawn from them, the fonts,
     // the report text) and, while a studio test runs, a studio's decoded pictures, which the product lets reach 96 million pixels (DecodedImageCache: 384 MB at four
     // bytes each). Measured at 512 MB, the Gradle default, with the gallery stand-ins held softly and the scripted provider keeping each picture once: no JVM ran

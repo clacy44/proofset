@@ -29,28 +29,39 @@ class PlanDigestGoldenTest {
     // (or beside the button or the legal line), and the two now move the sides they share in by a fifth of a cell each, so the proof's spacing rule (copy too close: cta and legal) never finds
     // them a few pixels apart. The legal line keeps its own top and bottom: only the area above it (or the button) moves its side in. A stored design is read again against its digest, so each
     // stored plan of these shapes is proved again when it is next read.
+    // Pinned again when the compiler began to set `virtualFrame` on the template it writes (the story is laid out at its virtual frame, StoryFrame.kt). The flag is written only when true, so a
+    // built-in family template keeps its bytes (BuiltInPlanTest, LayoutGoldenAnswersTest) and only a compiled plan gained it: every plan here has `"virtualFrame":true` once, after its layouts. A stored design is read again against its digest, so each is proved again, at the story, the next time it is read (LayoutStore.kt).
+    // decor-framed-print-with-offset-shadow-and-bands: the triangle outline of its tall layout is drawn 2 by 2 cells, not 3 by 3, so that its line does not cross the product in the half-page, the tall shape alone since the story
+    // is a square size (PlanLineRuleTest); its pin is of that plan.
+    // Pinned again when the size word's headline ceiling went one step higher (PlanCompiler.kt, headlineItem): every plan's compiled headline style gained its headroom and a larger maximum,
+    // so each template's bytes and digest changed and nothing else did (PlanHeadlineCeilingTest holds that no build is worse). A stored design is proved again when it is next read.
+    // Every plan here was pinned again when the wide and strip shapes compiled from a plan began to carry bannerPicture (Template.kt, BannerShare.kt): wide and strip shapes compiled from a plan carry
+    // bannerPicture, the least share of the width the engine asks the picture to take, so only those two shapes of each plan changed and every stored design is proved again when it is next read.
+    // Pinned again when a pill badge came to hug its words (LayoutEngine.kt, hugBox): a plan's pill badge compiles with "hug": true.
+    // Pinned again on the merge of the two changes above with the banner picture share and the hugging pill: each plan carries all of them at once, so each pin is of the merged compiler.
+    // Pinned again on the merge of lane-w1 (the small-headline check, the size word's higher headline ceiling) with the lane that recomposed the tall shapes, the story frame and the product-clear rail: every compiled plan carries the headline headroom, the banner picture share, the hugging pill and the virtual frame at once, so each pin is of the merged compiler. Nothing else about a plan changed: the plan files are untouched.
     private val pinned = mapOf(
-        "src/main/resources/layouts/example-plan.json" to ("60cc791cb8ce6a14c8ae4e7a89fc331ca896209d1aef74123a02e9534d2eade3" to "621b06c601891a2ceabce984f71beb78571cb15ccae59e599dfc619c6cea77ff"),
-        "src/test/resources/layout-plans/good-arch-and-sun.json" to ("46fa3471212f23dd8c59fed6fc0fee63f83ce847e60661482319c63bdb5faf6c" to "2d27c01f22df1e988ed047c1804b5bb122ef2802b8069739cdcbc1e6b2d1eb9e"),
-        "src/test/resources/layout-plans/good-edge-to-edge.json" to ("06d56b6020ed3f84efa47d403a2836e53029798452f915390750ff992258e70a" to "c7c97faf5384dfd83f9f8a6e0d5ecbf9586bd1e32d9a02ae859026d58677a1e9"),
-        "src/test/resources/layout-plans/owner-run-arch-window-three-rows-tall.json" to ("b74e8bb7fa7c51e484745b4a9fdfab8e06d22ccc93482501ad94c97c55344bb8" to "9471446b64852310c513cf0969ca82606ce20caca39edf58142daf486c249068"),
-        "src/test/resources/layout-plans/owner-run-opaque-panel-over-half-the-product.json" to ("a953b80c6ccddad5d6752679a19a8d6096bd78ea0c91cb6eac25065b61819572" to "4ed920783669ff11ef2b887aad6bfdded882db8dfc30d734b382d4e77a7e9fff"),
-        "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json" to ("36d645f10314a414f8e0f08b8af5b3b68482c93e9cd03992b9a53958045c531f" to "774c6bad1373d04c4ca4ef1699d3dbee669955d57454b8787a023cae5bf1f4a6"),
+        "src/main/resources/layouts/example-plan.json" to ("cb6175b42434cadca41eb3ec123dd1ef0b4aae9a54140a90590c8a70310695b2" to "c815880dbc0ef1951b59d9d7cbc99c056758e9bdef7258134640b21fb3cbd312"),
+        "src/test/resources/layout-plans/good-arch-and-sun.json" to ("7273a382b5e51387f792c3cb3953a67b5870d77c20783db74befe24dfd4019dc" to "f9a23a3ffd5d5d80853663a14ed98ecd686c0c3e1a9ee321965f75eb3e88ac0c"),
+        "src/test/resources/layout-plans/good-edge-to-edge.json" to ("89f6a54be814191170e7e615cf92dd322965dd9e9be2ae52e7938f12afbe6a2b" to "011bbed2ae84bcb3016a1bcf02f4069b017257d004846a0db8eed31f9d159395"),
+        "src/test/resources/layout-plans/owner-run-arch-window-three-rows-tall.json" to ("10b3fddd724260e35a4b8546b04341ce3961b5dfc8fcb7b242b4d5b96800687d" to "29055491b98a51fdb98e2e88d0301f817be57ae8bcec8b7fb3eea2fa0f955d86"),
+        "src/test/resources/layout-plans/owner-run-opaque-panel-over-half-the-product.json" to ("198abe08fdc67a73748275547d114b1cd31feb6f1108914268ca78d11b5cf935" to "7a0df6b0555b3d1d52ac17807d8c96f5f80a8f7c029fc6dcf79d8f4d05467caa"),
+        "src/test/resources/layout-plans/owner-run-product-cut-to-a-strip.json" to ("1ff1afdb19562ecd24ab21b3dd7590e2ceda5e66ae545a46d015890040a2e85a" to "b3b8ce4610c7f9261237331125efd885dbc09f6191b5e4b548a5e630c3221807"),
         // The two built-in plans as they were before they were changed to use the new words; pinned after the new words were added, with the compiler paths of the old words untouched.
-        "src/test/resources/layout-plans/built-in-arch-before-the-new-words.json" to ("c14e65e99c873b394db9a69015a7d146d05305c7e33a8e8054ce395f83d174d4" to "7d92feecc210bfa3a641f269111cf79b4b09ff0f9853934486e47eba0bed2bf7"),
-        "src/test/resources/layout-plans/built-in-orbit-before-the-new-words.json" to ("a297af78548c2e3c56ed6a2413121c04ed911ec2feea58e000a66120a34a9e79" to "5d4d12340c4e0b1375fefe124f87c50ff47e044d9a4dd6dfc703e788d03f465b"),
-        "src/test/resources/layout-answers/real-2026-12-06-colour-frame.json" to ("1480f67dd8a6dedd1a64db99d78a41ca05f60648bc78da662cd799e0c416e924" to "7d6452bc308ebcb3cba4a3c493e582896a00dce4bd1684ba3fff9a1d55705c60"),
-        "src/test/resources/layout-answers/real-2026-12-06-picture-lead.json" to ("c1dfcb7fd91b5f8ea843f6e824b9cf4291ef5d982e9aad6df960f247cf3f22db" to "b2716adf9d3433a2479c3861e001edaf0c27df0ef665cdb63e863339ba0397cb"),
+        "src/test/resources/layout-plans/built-in-arch-before-the-new-words.json" to ("2b20fa32ff405fff080238b7e7d45016652a2ff9444d0d6671a67bc8a784cd87" to "966ce4d134f531fd67bce0b184c39b68b67e8fc950d0123687a087bcc0b0cfac"),
+        "src/test/resources/layout-plans/built-in-orbit-before-the-new-words.json" to ("6905453e43b4af3b651e51f01137cfc85ab0df735647c8fc03cedfca9ff4ba75" to "542c9983a74a6e98c84c3e6f675f01239c32b1dea75736c53678964391b6e7b5"),
+        "src/test/resources/layout-answers/real-2026-12-06-colour-frame.json" to ("d73949accadc9380db81092d5436ffe7b7d48d002077d9eddd61459b2e0ff490" to "fa6aa0d6a7dcf42cb266db4a3ca48a8eab8db970462f9e1394dff602e3d41544"),
+        "src/test/resources/layout-answers/real-2026-12-06-picture-lead.json" to ("a85375bd0132d8a948f5e7609d126560631d9a625e702fa3a4cfe83db7d5d872" to "f828dacb179d307a8f24a980bc503e5b10a526185dfb3cfe918817d9d94ff4c6"),
         // The plans written by hand for the decoration words (PlanDecorTest): pinned when they were written. The outlines plan and the framed print were pinned again when a panel of each
         // that drew its line across the product (the line rule, PlanLineRuleTest) was moved or made smaller in the shapes that the rule refused; no other panel or shape changed.
-        "src/test/resources/layout-plans/decor-diagonal-bands-corners-and-triangle.json" to ("eaf1ebe3167ccd4ccb8a394928f6f4424f62567e59f0500b50ee525d1380053b" to "43420ae7da9ef1671f70619bdf72e54a7dfe70ad38045162c790fd44588f152b"),
-        "src/test/resources/layout-plans/decor-fade-under-words-over-a-tinted-photograph.json" to ("6c44b142f517cda664f911c702dccdc8fe0859127195a67728ad2cc7d3a7f581" to "6ffca7208ba84e6f6fb9b5b92135f03773a433db0273767fca56bfaede49aae0"),
-        "src/test/resources/layout-plans/decor-outlines-and-concentric-arcs-on-a-cream-page.json" to ("96f43f7acab825d03972a78b4b1048b99da94aa928b231bbd634b3ce0b9bd848" to "c906397a24d0bf84b0a3612908ffe15a8316c3c3265224eed39e18768d186b9d"),
-        "src/test/resources/layout-plans/decor-framed-print-with-offset-shadow-and-bands.json" to ("f4f1cee22020f83addbf8c077afdf90eaf84f4e8c5696226f186ee41e987e43b" to "cd794cdcde601e6b21bbdd3491631ce6ec62c0a1ea2487cf57dcb7e69c4ee41e"),
+        "src/test/resources/layout-plans/decor-diagonal-bands-corners-and-triangle.json" to ("7f42df487fb0608ee942cfcce35938dfa5a2285b5a8f9a695e0c9ec9d982fab7" to "f7a57c258539c2c8cd0abcbef463be49bb22266f010350ad16b810af49219ef9"),
+        "src/test/resources/layout-plans/decor-fade-under-words-over-a-tinted-photograph.json" to ("b963eef12d2ea80b619e261f3667216bcd0a73f160bf84b53ff751b960879529" to "f6877bebff58d76aba182f46491ad8a39fc1318cfa27763c95ba307d9033f9c8"),
+        "src/test/resources/layout-plans/decor-outlines-and-concentric-arcs-on-a-cream-page.json" to ("f5154de2d8bb99276967e401fa097ca2206a4644c648798612d12ad38d85d69b" to "5c6474cb8263900fec73dcbe499efa19ab7f07cf0402a331fc9aeadc0f84cb62"),
+        "src/test/resources/layout-plans/decor-framed-print-with-offset-shadow-and-bands.json" to ("aff4610e335b0f2485b1629eb0b6096773f46eb7bfc5ae60b1a85145b699d349" to "82e94c15027848ed6c268511c3fccf8562624e116b850f4708e14f8a03494b04"),
         // The plan that uses every texture mark word (leanRight, dots, hatch, ... chevrons; PlanMarksFixtureTest): pinned when it was merged with the padding of words, so that the marks it draws
         // compile to the same bytes from now on.
-        "src/test/resources/layout-plans/marks-every-word.json" to ("618ef5b766b61290fc11239beeb825a9b4e95a3935828e8f5cfa9bd8dfef6203" to "574e603f7cd000edb92bdbeb39d3996b0916ba1aced3fc30b5a206ab4531052f"),
-        "src/test/resources/layout-answers/real-2026-12-06-word-lead.json" to ("f9273c5a5c2f1840325408bcbcfe39b266a6a3d5279f3a5c1b2cf78860da0426" to "b8dbe69cd9109f2f54b9b611d1174b6d3ffffe33ec8f6071715a7d4851c98f24"),
+        "src/test/resources/layout-plans/marks-every-word.json" to ("0228d77933d5db716355f1a7137cf9a9bc833194c9e8e449da8ad1ebd0ab7009" to "ef5e4a7621367437169504c46347ec5e5572206ff39dcaf2d51b51f7b30ed249"),
+        "src/test/resources/layout-answers/real-2026-12-06-word-lead.json" to ("9be0c1e63386bfaa3fcdfba8f3012e2d7785e4f000afb426cafe83ec645afd12" to "e946ef8ca3d44b076260e393f7f8b66e921d8424fc89ac9874577c31ec710447"),
     )
 
     private fun sha256(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

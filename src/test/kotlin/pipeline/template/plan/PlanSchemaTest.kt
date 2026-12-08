@@ -82,8 +82,16 @@ class PlanSchemaTest {
     @Test
     fun `every object lists all of its properties as required`() {
         for (node in nodes(planSchema).filter { it["type"]?.jsonPrimitive?.content == "object" }) {
-            // headlineAccent and typeSet, the plan's two keys that may be left out, are properties of the top object and not among its required keys
-            assertEquals(node.getValue("properties").jsonObject.keys.toList().filter { it != "headlineAccent" && it != "typeSet" }, node.getValue("required").jsonArray.map { it.jsonPrimitive.content })
+            // The keys that may be left out are properties and not among the required keys: at the top headlineAccent, typeSet and banners; in banners its two shapes; in a banner shape
+            // its familyDecor, button and badge; the tone of a picture; and the straddle of a button. Each set is named by the object it belongs to, so a missing key anywhere else is still found.
+            val keys = node.getValue("properties").jsonObject.keys.toList()
+            val optional = when {
+                "layouts" in keys -> setOf("headlineAccent", "typeSet", "banners")
+                "wide" in keys && "strip" in keys -> setOf("wide", "strip")
+                "familyDecor" in keys -> setOf("familyDecor", "button", "badge")
+                else -> setOf("tone", "straddle")
+            }
+            assertEquals(keys.filter { it !in optional }, node.getValue("required").jsonArray.map { it.jsonPrimitive.content })
         }
     }
 
@@ -92,7 +100,7 @@ class PlanSchemaTest {
         val shape = planSchema.path("layouts", "square")
         fun words(vararg keys: String) = shape.path(*keys).getValue("enum").jsonArray.map { it.jsonPrimitive.content }
         assertEquals(listOf("primary", "secondary", "accent", "surface", "ink"), words("background"))
-        assertEquals(listOf("rect", "rounded", "ellipse", "arch", "slantUp", "slantDown", "circle", "ring", "bandUp", "bandDown", "cornerTopLeft", "cornerTopRight", "cornerBottomLeft", "cornerBottomRight", "triangle", "fadeFromTop", "fadeFromBottom", "fadeFromLeft", "fadeFromRight", "rectOutline", "roundedOutline", "triangleOutline", "bandUpOutline", "bandDownOutline", "arcs", "leanRight", "leanLeft", "dots", "hatch", "perforation", "barcode", "rays", "rule", "cornerMarks", "chevrons"), shape.path("panels").getValue("items").jsonObject.path("shape").getValue("enum").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(listOf("rect", "rounded", "ellipse", "arch", "slantUp", "slantDown", "circle", "ring", "bandUp", "bandDown", "cornerTopLeft", "cornerTopRight", "cornerBottomLeft", "cornerBottomRight", "triangle", "fadeFromTop", "fadeFromBottom", "fadeFromLeft", "fadeFromRight", "rectOutline", "roundedOutline", "triangleOutline", "bandUpOutline", "bandDownOutline", "arcs", "leanRight", "leanLeft", "dots", "hatch", "perforation", "barcode", "rays", "rule", "cornerMarks", "chevrons", "brush"), shape.path("panels").getValue("items").jsonObject.path("shape").getValue("enum").jsonArray.map { it.jsonPrimitive.content })
         assertEquals(listOf("none", "ellipse", "arch", "archOutlined", "circle", "circleOutlined", "framed"), words("picture", "mask"))
         assertEquals(listOf("center", "top", "bottom", "left", "right"), words("picture", "focus"))
         assertEquals(listOf("left", "center", "right"), words("text", "align"))
@@ -100,7 +108,7 @@ class PlanSchemaTest {
         assertEquals(listOf("small", "regular", "large"), words("text", "size"))
         assertEquals(listOf("upper", "asWritten"), words("text", "eyebrow"))
         assertEquals(listOf("primary", "accent"), words("button", "color"))
-        assertEquals(listOf("pill", "rounded", "square"), words("button", "shape"))
+        assertEquals(listOf("pill", "rounded", "square", "circle"), words("button", "shape"))
         assertEquals(listOf("arrow", "chevron", "none"), words("button", "icon"))
         assertEquals(listOf("topLeft", "top", "topRight", "bottomLeft", "bottom", "bottomRight"), words("logo", "place"))
         assertEquals(listOf("small", "regular", "large"), words("logo", "size"))
@@ -114,7 +122,7 @@ class PlanSchemaTest {
         assertEquals(true, shape.path("picture")["nullable"]?.jsonPrimitive?.booleanOrNull)
         assertEquals(true, shape.path("badge")["nullable"]?.jsonPrimitive?.booleanOrNull)
         assertEquals(true, shape.path("button", "area")["nullable"]?.jsonPrimitive?.booleanOrNull)
-        assertEquals(15, nodes(planSchema).count { it["nullable"] != null })
+        assertEquals(18, nodes(planSchema).count { it["nullable"] != null }, "fifteen before; the three more are the plan's banners and its two shapes, wide and strip")
         assertEquals(6, shape.path("panels")["maxItems"]?.jsonPrimitive?.intOrNull)
         assertEquals(0, shape.path("panels")["minItems"]?.jsonPrimitive?.intOrNull)
     }

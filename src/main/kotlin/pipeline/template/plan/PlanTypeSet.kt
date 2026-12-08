@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.document.TextTransform
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.render.SCRIPT_FAMILY
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.ItemSpec
 import io.github.clacy44.creative.pipeline.template.LengthTerm
@@ -16,8 +17,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 
-// The type sets of the plan language (LayoutPlan.kt, TypeSet): five looks for the type of a whole plan. classic is the family's own type; the other four restyle the
-// eyebrow, the headline and the button in every size, and the weight of every line.
+// The type sets of the plan language (LayoutPlan.kt, TypeSet): six looks for the type of a whole plan. classic is the family's own type; the others restyle the
+// eyebrow, the headline and the button in every size, and the weight of every line. script sets only the headline, in a face of its own.
 
 /** The width of a hairline: used for every line of the sets that draw hairlines. */
 internal const val HAIRLINE_WIDTH = "0.0025u + 1px"
@@ -27,6 +28,7 @@ internal const val HAIRLINE_WIDTH = "0.0025u + 1px"
  * before the slot (the accents of a capital reach above the line, so the ink of a capital headline sits closer to the eyebrow above it than the family's mixed case does; the
  * gaps of the table are the smallest that kept the eyebrow clear of the headline in the words of the ten example and gallery brands, with a margin). The gap is for a headline of
  * 0.2u, the largest of the wide banner, and scales down with a smaller headline, because the accent of a capital grows with the size of the headline.
+ * [font] is a registered family name that replaces the family's own face for the slot; null keeps it.
  */
 internal data class SlotType(
     val weight: Int? = null,
@@ -35,6 +37,7 @@ internal data class SlotType(
     val lineHeight: Double? = null,
     val scale: Double = 1.0,
     val gap: Double = 0.0,
+    val font: String? = null,
 )
 
 /** What a type set changes: the type of three slots, and whether every line it draws is a hairline. */
@@ -44,7 +47,7 @@ internal data class TypeSetStyle(val eyebrow: SlotType, val headline: SlotType, 
 internal const val CAPITAL_LINE_HEIGHT = 1.05
 
 /**
- * The styles of the four sets beside classic (study A, section 2); classic has none, because it changes nothing. Every capital headline has the line height [CAPITAL_LINE_HEIGHT],
+ * The styles of the sets beside classic (study A, section 2, for the first four); classic has none, because it changes nothing. Every capital headline has the line height [CAPITAL_LINE_HEIGHT],
  * where the study has 0.92 for poster, 1.05 for editorial and the family's 0.98 for the others: at less than that the accent of a capital (the I of DÍA) meets the line above in
  * Spanish, French and Swedish words (seen on the contact sheets).
  */
@@ -73,17 +76,28 @@ internal val typeSetStyles: Map<TypeSet, TypeSetStyle> = mapOf(
         button = SlotType(),
         hairlines = true,
     ),
+    // The script face has no capitals worth setting and a small x-height: the headline stays in the case the copy has and is larger than the family's, and it keeps the
+    // family's line height, so that the descenders of one line clear the ascenders of the next.
+    TypeSet.SCRIPT to TypeSetStyle(
+        eyebrow = SlotType(),
+        headline = SlotType(font = SCRIPT_FAMILY, weight = 400, transform = TextTransform.NONE, tracking = 0.0, scale = SCRIPT_HEADLINE_SCALE),
+        button = SlotType(),
+        hairlines = false,
+    ),
 )
+
+/** How much larger than the family's headline a script headline is set, at most: it still shrinks to the family's own minimum when the column is tight. */
+private const val SCRIPT_HEADLINE_SCALE = 1.2
 
 /** How much larger than the family's eyebrow a kicker sets it, at most: it still shrinks to the family's own minimum when the column is tight. */
 private const val KICKER_EYEBROW_SCALE = 1.6
 
 /**
- * A slot type with this one's weight alone, which leaves the family's case, spacing, line height and space before the slot as they are: the strip is one or two lines high, where capitals and tracking would not keep
+ * A slot type with this one's weight and face alone, which leaves the family's case, spacing, line height and space before the slot as they are: the strip is one or two lines high, where capitals and tracking would not keep
  * 40 characters on the page, so its headline takes only the weight of the set. (The skyscraper's eyebrow is not cut down this far: it keeps the set's weight and case but no tracking, because tracked capitals of a
  * 15-letter eyebrow do not fit the 106 px column at the 9 px floor; see [withType].)
  */
-private fun SlotType.weightOnly() = SlotType(weight = weight)
+private fun SlotType.weightOnly() = SlotType(weight = weight, font = font)
 
 /** The factors a type set multiplies the family's sizes by in one shape: both the largest and the smallest size of the headline, and of the eyebrow. */
 internal data class SizeFactor(val headline: Double = 1.0, val eyebrow: Double = 1.0)
@@ -100,14 +114,15 @@ internal val typeSetFactors: Map<TypeSet, Map<AspectClass, SizeFactor>> = mapOf(
     TypeSet.EDITORIAL to mapOf(AspectClass.SKYSCRAPER to SizeFactor(0.9, 0.9), AspectClass.SQUARE to SizeFactor(0.95, 0.95)),
     TypeSet.KICKER to emptyMap(),
     TypeSet.CAPS to emptyMap(),
+    TypeSet.SCRIPT to emptyMap(),
 )
 
 /**
  * How large this headline's largest size is against the wide banner's 0.2u, at most 1: the gaps of the table were measured on the wide banner, and the accent of a capital grows with
  * the headline. A size with no unit term in u counts as the whole gap.
  */
-private fun headlineShare(maxSize: String): Double =
-    (parseLength(maxSize).terms.filter { it.unit == LengthUnit.U }.sumOf { it.value } / WIDE_HEADLINE_U).coerceIn(0.0, 1.0).takeIf { it > 0.0 } ?: 1.0
+private fun headlineShare(maxSize: String, headroom: Double): Double =
+    (parseLength(maxSize).terms.filter { it.unit == LengthUnit.U }.sumOf { it.value } / headroom / WIDE_HEADLINE_U).coerceIn(0.0, 1.0).takeIf { it > 0.0 } ?: 1.0
 
 /** The largest headline of the families' wide banner, in u: the size the headline gaps of the table were measured at. */
 private const val WIDE_HEADLINE_U = 0.2
@@ -151,14 +166,15 @@ private fun StrokeSpec.withWidth(from: String, to: String) = if (width == from) 
 private fun ItemSpec.withType(style: TypeSetStyle, factor: SizeFactor, shape: AspectClass?): ItemSpec = when (slot) {
     "eyebrow" -> copy(style = this.style.restyled(if (shape == AspectClass.SKYSCRAPER) style.eyebrow.copy(tracking = 0.0) else style.eyebrow, factor.eyebrow))
     "headline" -> (if (shape == AspectClass.STRIP) style.headline.weightOnly() else style.headline).let { type ->
-        copy(gapBefore = widened(gapBefore, type.gap * headlineShare(this.style.maxSize)), style = this.style.restyled(type, factor.headline))
+        copy(gapBefore = widened(gapBefore, type.gap * headlineShare(this.style.maxSize, this.style.headroom)), style = this.style.restyled(type, factor.headline))
     }
     "cta" -> copy(style = this.style.restyled(style.button, 1.0))
     else -> this
 }
 
-/** This text style with the weight, case, tracking and line height of [type] where it sets them, and both of its sizes scaled by [factor] (the largest also by the scale of [type]). */
+/** This text style with the face, weight, case, tracking and line height of [type] where it sets them, and both of its sizes scaled by [factor] (the largest also by the scale of [type]). */
 private fun TextStyleSpec.restyled(type: SlotType, factor: Double) = copy(
+    font = type.font ?: font,
     weight = type.weight ?: weight,
     transform = type.transform ?: transform,
     letterSpacing = type.tracking ?: letterSpacing,
@@ -178,7 +194,7 @@ private fun faultOf(problem: String): String = problem.replace(Regex("-?[0-9]+(\
  * The type sets whose type fits the campaign's own words on the family's standard design [base]: the design is proved in each set (every size, every language, the campaign's
  * words and copy at the limits) and a set is kept when its proof finds no fault that the proof of [base] in the family's own type does not already find: a fault the family has
  * in every set (a wide logo at the smallest size, say) is not the set's doing. Classic is always kept, as it is the
- * family's own type. This blocks the calling thread while the proofs run (one to two seconds with the five proofs side by side, measured on the gallery brands; a caller that is a coroutine uses provedTypeSets instead), so call it from a worker thread, before the model is asked.
+ * family's own type. This blocks the calling thread while the proofs run (one to two seconds with the proofs side by side, measured on the gallery brands; a caller that is a coroutine uses provedTypeSets instead), so call it from a worker thread, before the model is asked.
  */
 fun fittingTypeSets(base: Template, campaign: ProofCampaign): List<TypeSet> = runBlocking { provedTypeSets(base, campaign) }
 

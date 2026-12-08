@@ -197,7 +197,7 @@ class BuiltInPlanTest {
     @Test
     fun `the wide and strip layouts of each plan are the family's own`() {
         for (id in planFamilyIds) for (shape in listOf(AspectClass.WIDE, AspectClass.STRIP)) {
-            assertEquals(family(id).layouts.getValue(shape), made(id).layouts.getValue(shape), "$id ${shape.word}")
+            assertOwnWithPicture(family(id).layouts.getValue(shape), made(id).layouts.getValue(shape), "$id ${shape.word}")
         }
     }
 }

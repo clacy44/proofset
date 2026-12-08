@@ -8,20 +8,25 @@ import java.awt.Color
  * shapes, the colour of the [button], and a [brief] of two sentences, the family's and the position's. Three candidates of one request are given
  * three concepts, so that they differ by construction and not by chance. The [id] is the family and the position, for example "arch-1". The [motif]
  * and the [ground] are two more axes on which the three differ (PlanAxes.kt); null asks for neither. The [typeSet] is the look of the type that the candidate is asked for (PlanTypeSet.kt).
+ * A candidate that carries a studio design system has its id in [system] (PlanSystem.kt): its [wordsOn], [motif], [ground] and [typeSet] are the system's, and its worked example is the system's plan.
  */
 data class PlanConcept(
     val id: String, val family: PlanType, val wordsOn: Role, val button: FillRole, val brief: String,
     val motif: PlanMotif? = null, val ground: PlanGround? = null, val typeSet: TypeSet = TypeSet.CLASSIC,
+    val system: String? = null,
 )
 
 /** The families in the order that candidates take them, by what the campaign's photograph is: a pack shot, a scene, or none yet. */
 private val familyOrder = mapOf(
     PictureKind.PACK_SHOT to listOf(PlanType.ARCH, PlanType.DIAGONAL, PlanType.ORBIT, PlanType.FULLBLEED),
     PictureKind.SCENE to listOf(PlanType.FULLBLEED, PlanType.DIAGONAL, PlanType.ARCH, PlanType.ORBIT),
-    PictureKind.PRODUCT to listOf(PlanType.ARCH, PlanType.DIAGONAL, PlanType.ORBIT),
+    PictureKind.PRODUCT to listOf(PlanType.ARCH, PlanType.DIAGONAL, PlanType.ORBIT, PlanType.FULLBLEED),
 )
 
 private val familyWithoutPicture = listOf(PlanType.ARCH, PlanType.DIAGONAL, PlanType.FULLBLEED, PlanType.ORBIT)
+
+/** The families in the order that candidates take them for a campaign whose photograph is [kind] (null: none chosen yet). */
+internal fun familyOrderOf(kind: PictureKind?): List<PlanType> = kind?.let { familyOrder.getValue(it) } ?: familyWithoutPicture
 
 /** The colours the words of a family may sit on, best first: a light page for arch and orbit, a block of colour for diagonal and fullbleed. */
 internal val wordsOnPreference = mapOf(
@@ -112,7 +117,8 @@ internal fun planTypeWord(type: PlanType): String = type.name.lowercase()
 fun PlanConcept.startedSentence(index: Int): String {
     val family = planTypeWord(this.family)
     val article = if (family.first() in "aeiou") "an" else "a"
-    return "Layout $index is $article $family design with the words on ${wordsOn.name.lowercase()}."
+    val system = this.system?.let { "the $it system on " } ?: ""
+    return "Layout $index is $system$article $family design with the words on ${wordsOn.name.lowercase()}."
 }
 
 /** [this] with its first [places] items moved to the end (a list that has gone round once is as it was). */
@@ -129,14 +135,14 @@ private fun canColourAll(later: List<List<Role>>, tokens: BrandTokens, taken: Li
 /**
  * The grounds a candidate of [family] that has gone round [turns] times may take, best first: the family's preference list rotated left by [turns] places, and for a
  * pack shot without the tinted ground, because a dark tint laid at low opacity over a product photographed on a plain light ground turns that ground a muddy grey;
- * a product on its own backdrop takes only the windowed and flat grounds: faded and split ask for a photograph too large to keep the product whole beside the words,
- * and tinted lays a panel over the product. A family takes only the grounds that do not contradict it ([groundsOfFamily]).
+ * a product on its own backdrop takes only the windowed, flat and tinted grounds: faded and split ask for a photograph too large to keep the product whole beside the words.
+ * Its tinted ground is the photograph toned in the background colour (a tone, not a panel), which leaves the product's own cut-out in its colours. A family takes only the grounds that do not contradict it ([groundsOfFamily]).
  */
 private fun groundsOf(family: PlanType, turns: Int, kind: PictureKind): List<PlanGround> =
     groundPreference.getValue(family).rotatedLeft(turns).filter { it in groundsOfFamily.getValue(family) }.filter { ground ->
         when (kind) {
             PictureKind.PACK_SHOT -> ground != PlanGround.TINTED
-            PictureKind.PRODUCT -> ground == PlanGround.WINDOWED || ground == PlanGround.FLAT
+            PictureKind.PRODUCT -> ground == PlanGround.WINDOWED || ground == PlanGround.FLAT || ground == PlanGround.TINTED
             PictureKind.SCENE -> true
         }
     }
@@ -194,11 +200,15 @@ private fun positionTurn(round: Int, cycle: Int): Int = if (cycle % positionSent
  * other ground can be shown, except a full-bleed one, which has none: its photograph covers most of the page, which a flat ground forbids. The motifs of a round of three or more
  * offer at least one motif of texture marks ([motifsOfRound]). The type set of a candidate comes from its motif: [typeSets] are the sets that may be given, and the
  * candidate takes the first of its motif's preference ([typeSetPreference]) that no earlier candidate of the round has and that the candidate with its number did not have in the round before
- * ([typeSetsOfRound]), classic last; with one set offered, every candidate has it. There is no randomness: the same arguments give the same concepts.
+ * ([typeSetsOfRound]), classic last; with one set offered, every candidate has it. The [systems] that are offered for the campaign ([systemsOffered]) are laid over the candidates of their
+ * families ([withSystems]; [cutOut], whether the product is shown as a cut-out over a backdrop, decides which of them are offered); with none, the concepts are those above. There is no randomness: the same arguments give the same concepts.
  */
-fun conceptsFor(count: Int, kind: PictureKind?, tokens: BrandTokens, round: Int = 0, typeSets: List<TypeSet> = TypeSet.entries): List<PlanConcept> {
+fun conceptsFor(
+    count: Int, kind: PictureKind?, tokens: BrandTokens, round: Int = 0, typeSets: List<TypeSet> = TypeSet.entries, systems: List<SystemSpec> = emptyList(),
+    cutOut: Boolean = kind == PictureKind.PRODUCT,
+): List<PlanConcept> {
     require(round >= 0) { "the round is not negative, but is $round" }
-    val order = kind?.let { familyOrder.getValue(it) } ?: familyWithoutPicture
+    val order = familyOrderOf(kind)
     val taken = mutableListOf<Color>()
     val motifs = motifsOfRound(order, count, round)
     val sets = typeSetsOfRounds(order, count, round, typeSets)
@@ -206,7 +216,7 @@ fun conceptsFor(count: Int, kind: PictureKind?, tokens: BrandTokens, round: Int 
     val grounds = kind?.let { found ->
         groundsOfRound((1..count).map { number -> (round * stride + number - 1).let { groundsOf(order[it % order.size], it / order.size, found) } })
     }
-    return (1..count).map { number ->
+    val concepts = (1..count).map { number ->
         val running = round * stride + (number - 1)
         val family = order[running % order.size]
         val later = (number until count).map { wordsOnPreferenceOf(round * stride + it, order) }
@@ -219,6 +229,32 @@ fun conceptsFor(count: Int, kind: PictureKind?, tokens: BrandTokens, round: Int 
             button = if (wordsOn == Role.ACCENT) FillRole.PRIMARY else FillRole.ACCENT,
             brief = familySentence.getValue(family) + " " + positionSentence[position],
             motif = motifs[number - 1], ground = ground, typeSet = sets[number - 1],
+        )
+    }
+    return withSystems(concepts, order, count, round, systemsOffered(kind, typeSets, systems, cutOut))
+}
+
+/**
+ * [concepts], the candidates of [round], with the systems of [offered] laid over them. A candidate whose family has an offered system takes the one that its family's
+ * candidates have taken the fewest turns of: the system at the place of the family's occurrences so far, counted over every earlier round of the same size and this request,
+ * so that the repeated requests of a campaign alternate between the systems of a family. A system is carried by one candidate of a request: where it is taken already, the
+ * next of the family's systems is tried, and a candidate with none left is as the plain concept has it. The candidate keeps its family and its position; what the system sets is its
+ * own: the colour under the words and the button that goes with it, the motif, the ground, the type set and the id.
+ */
+private fun withSystems(concepts: List<PlanConcept>, order: List<PlanType>, count: Int, round: Int, offered: List<SystemSpec>): List<PlanConcept> {
+    if (offered.none { system -> order.any { it == system.family } }) return concepts
+    val stride = roundStride(count, order.size)
+    val seen = mutableMapOf<PlanType, Int>()
+    for (earlier in 0 until round * stride) if (earlier % stride < count) seen.merge(order[earlier % order.size], 1, Int::plus)
+    val carried = mutableListOf<String>()
+    return concepts.map { concept ->
+        val turn = seen.merge(concept.family, 1, Int::plus)!! - 1
+        val own = offered.filter { it.family == concept.family }
+        val system = own.rotatedLeft(turn).firstOrNull { it.id !in carried } ?: return@map concept
+        carried += system.id
+        concept.copy(
+            id = system.id + "-" + concept.id.substringAfterLast('-'), wordsOn = system.wordsOn, button = if (system.wordsOn == Role.ACCENT) FillRole.PRIMARY else FillRole.ACCENT,
+            motif = system.motif, ground = system.ground, typeSet = system.typeSet, system = system.id,
         )
     }
 }
@@ -242,11 +278,11 @@ fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buil
     }
 }
 
-/** The design that a concept shows as its worked example, and what it is: [kind] is [ExampleKind.FINISHED_DESIGN] for a worked plan and [ExampleKind.BUILT_IN_DESIGN] for a built-in one. */
+/** The design that a concept shows as its worked example, and what it is: [kind] is [ExampleKind.SYSTEM_DESIGN] for the plan of a system, [ExampleKind.FINISHED_DESIGN] for a worked plan and [ExampleKind.BUILT_IN_DESIGN] for a built-in one. */
 class WorkedExample(val plan: LayoutPlan, val kind: ExampleKind)
 
 /**
- * The design that a concept shows as its worked example: the family's worked plan (a resource under /layouts/worked, a finished design that shows what the
+ * The design that a concept shows as its worked example: the plan of its system where it carries one, else the family's worked plan (a resource under /layouts/worked, a finished design that shows what the
  * family can do) where it has one, and otherwise the family's built-in plan, or null when there is none.
  */
 fun workedPlanFor(concept: PlanConcept): LayoutPlan? = workedExampleFor(concept)?.plan
@@ -259,5 +295,6 @@ fun workedExampleFor(concept: PlanConcept): WorkedExample? = workedExampleFor(co
 
 /** [workedExampleFor] with the worked plans given by [worked]. */
 internal fun workedExampleFor(concept: PlanConcept, worked: (PlanType) -> LayoutPlan?): WorkedExample? =
-    worked(concept.family)?.let { WorkedExample(it, ExampleKind.FINISHED_DESIGN) }
+    concept.system?.let { id -> systemPlan(id)?.let { WorkedExample(it, ExampleKind.SYSTEM_DESIGN) } }
+        ?: worked(concept.family)?.let { WorkedExample(it, ExampleKind.FINISHED_DESIGN) }
         ?: builtInPlan(planTypeWord(concept.family))?.let { WorkedExample(it, ExampleKind.BUILT_IN_DESIGN) }

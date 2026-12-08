@@ -3,6 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
+import io.github.clacy44.creative.pipeline.template.layoutClassOf
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import java.awt.Color
 import kotlinx.serialization.json.Json
@@ -23,8 +24,17 @@ import kotlinx.serialization.serializer
  * worked plan has it, the ground; position and motif are told and not checked; no family or motif wording names a sun or a disc; the worked arch is named for its
  * window; the studio enlarges a picture window that is under the size floor and nothing else.
  * 10: type sets, texture marks, studio corrections, repair by shape
+ * 11: the picture's tone (none, mono, tinted): a black-and-white or tinted photograph;
+ *     the script type set (a brush-script headline), the brush mark, and a level pill for an offer.
+ * 12: banners: decoration panels, the button's look and the badge for the wide and strip shapes, left out by the studio where they meet the words.
+ * 13: systems: a candidate may carry a system, its worked plan and its devices.
+ * 14: the round straddling button (shape circle, straddle true) and words on a photograph tinted by its tone.
+ * 15: the studio fills the free room of a plan (PlanFill.kt); the legal line is no longer asked to leave an empty row, and the headline room and window room sentences are gone.
+ * 16: the story's safe area is no longer a rule (rule 8 is gone): the studio lays the story out as a 1080 by 1138 square-class size and sets it below the covered top band (StoryFrame.kt), so the request lists the story
+ *     with the square sizes, and the tall shape is the half-page alone, whose smallest text area is 10 by 4.
+ * 17: the small-headline check (PlanFillMeasure.kt): the request gives the words area that lets the headline be large in each shape, and says that a square split into two narrow columns sets a small one.
  */
-const val PROMPT_VERSION = 10
+const val PROMPT_VERSION = 17
 
 /**
  * The length of "idea" the instructions ask for. The rule ([MAX_IDEA_LENGTH], 120) is unchanged, so an answer that runs a little over
@@ -68,6 +78,9 @@ enum class ExampleKind {
 
     /** The family's finished worked plan (a file under /layouts/worked). */
     FINISHED_DESIGN,
+
+    /** The plan of a studio design system (a file under /layouts/systems): the candidate's target look. */
+    SYSTEM_DESIGN,
 }
 
 /**
@@ -148,18 +161,19 @@ fun planSystemPrompt(): String = buildString {
     appendLine("idea: 0 to $ASKED_IDEA_LENGTH characters on one line, saying what the composition does.")
     appendLine("Name the design for what it looks like. Neither the name nor the idea may use the word \"layout\" or the word \"template\".")
     appendLine("type: one of ${words<PlanType>()}. It supplies the type sizes, the logo and badge sizes and the layouts of the two banner shapes. diagonal: a slanted colour panel over the photograph. orbit: the photograph in a circle window on a calm ground, light or dark. arch: the photograph in an arch window. fullbleed: the photograph fills the creative with a colour panel carrying the words. The type also draws the wide and strip banners as its family does, in the colours your landscape shape gives the words and the button; your plan cannot change their composition.")
-    appendLine("typeSet: optional, one of ${words<TypeSet>()}; left out it is \"classic\". It sets the type of every size, the banners included (case, weight, spacing), and how thick the lines are. classic: the family's own type. poster: a black headline in capitals, set tight. editorial: a light headline in widely spaced capitals, hairline lines. kicker: the eyebrow as written, larger and light, over a black headline in capitals, hairline lines. caps: a heavy headline in capitals under a widely spaced eyebrow, hairline lines. Capitals and spacing widen words: give the text area room.")
+    appendLine("typeSet: optional, one of ${words<TypeSet>()}; left out it is \"classic\". It sets the type of every size, the banners included (case, weight, spacing), and how thick the lines are. classic: the family's own type. poster: a black headline in capitals, set tight. editorial: a light headline in widely spaced capitals, hairline lines. kicker: the eyebrow as written, larger and light, over a black headline in capitals, hairline lines. caps: a heavy headline in capitals under a widely spaced eyebrow, hairline lines. script: the headline in a brush-script face, large, in the case it is written, the other lines in the family's type; a headline the face cannot draw is refused. Capitals and spacing widen words: give the text area room.")
+    appendLine("banners: optional; wide, strip take panels (0 to $MAX_BANNER_PANELS), familyDecor, button, badge. Devices yield to the words.")
     appendLine("layouts: exactly five keys, one for each shape of artboard: ${planShapes.joinToString { "\"" + it.word + "\"" }} (skyscraper is narrower than 1:3, tall is about 9:16, portrait about 4:5, square about 1:1, landscape about 16:9 or 3:2). Each holds the following. Do not write any other shape.")
     appendLine("  background: a colour role, one of ${words<Role>()}.")
     appendLine("  panels: 0 to $MAX_PANELS coloured shapes, drawn in the order given. Each is {\"shape\":..,\"area\":..,\"color\":..,\"opacity\":..,\"overPicture\":..}. shape is one of ${shapeWords()}. color is a colour role. opacity is a whole number from $MIN_OPACITY to $MAX_OPACITY. overPicture is true to draw the panel after the picture, false to draw it before. A panel may start up to ${-panelAreaLimits.x.min} twelfths left of or above the artboard and run ${panelAreaLimits.w.max} twelfths wide, but at least one cell of it must be on the artboard.")
     appendLine("  What the newer words mean:")
     for (line in decorPromptLines + markPromptLines) appendLine("    $line")
-    appendLine("  picture: the photograph's window {\"area\":..,\"mask\":..,\"focus\":..,\"zoom\":..}, or null for none. mask is one of ${words<PictureMask>()}. focus is the part of the photograph kept in view, one of ${words<PictureFocus>()}. zoom is a whole number from $MIN_ZOOM to $MAX_ZOOM. For a photograph the request calls a pack shot or a product on its own backdrop the studio sets zoom and focus itself (rule 9): write focus \"center\" and zoom $MIN_ZOOM there. The window may start up to ${-pictureAreaLimits.x.min} twelfths left of or above the artboard and be up to ${pictureAreaLimits.w.max} wide, but at least 2 by 2 cells of it must be on the artboard.")
+    appendLine("  picture: the photograph's window {\"area\":..,\"mask\":..,\"focus\":..,\"zoom\":..,\"tone\":..}, or null for none. mask is one of ${words<PictureMask>()}. focus is the part of the photograph kept in view, one of ${words<PictureFocus>()}. zoom is a whole number from $MIN_ZOOM to $MAX_ZOOM. tone is optional, one of ${words<PictureTone>()}: mono is black and white, tinted black and white under the background colour (words may lie on it); left out it is \"none\". For a photograph the request calls a pack shot or a product on its own backdrop the studio sets zoom and focus itself (rule 9): write focus \"center\" and zoom $MIN_ZOOM there. The window may start up to ${-pictureAreaLimits.x.min} twelfths left of or above the artboard and be up to ${pictureAreaLimits.w.max} wide, but at least 2 by 2 cells of it must be on the artboard.")
     appendLine("  text: the column of words {\"area\":..,\"align\":..,\"valign\":..,\"size\":..,\"eyebrow\":..}. It holds the eyebrow, the headline and the subheadline, and the button too when the button has no area of its own. align is one of ${words<TextAlign>()}; valign is one of ${words<TextValign>()}; size is the headline's size, one of ${words<HeadlineSize>()}; eyebrow is one of ${words<EyebrowCase>()}.")
-    appendLine("  button: {\"area\":..,\"color\":..,\"shape\":..,\"icon\":..}. area is null to put the button at the end of the text column, or an area of its own. color is one of ${words<FillRole>()}. shape is one of ${words<ButtonShape>()}. icon is one of ${words<ButtonIcon>()}.")
+    appendLine("  button: {\"area\":..,\"color\":..,\"shape\":..,\"icon\":..}. area is null to put the button at the end of the text column, or an area of its own. color is one of ${words<FillRole>()}. shape is one of ${words<ButtonShape>()}. icon is one of ${words<ButtonIcon>()}. Add \"straddle\": true: half on the picture; its area shares cells with it, not wholly.")
     appendLine("  legal: {\"area\":..}, the small print. Always present.")
     appendLine("  logo: {\"place\":..,\"size\":..}. place is one of ${words<LogoCorner>()}; size is one of ${words<LogoSize>()}.")
-    appendLine("  badge: {\"area\":..,\"shape\":..,\"color\":..,\"tilt\":..} for a short promotional word, or null. shape is one of ${words<BadgeStyle>()}; color is one of ${words<FillRole>()}; tilt is a whole number of degrees from ${-MAX_TILT} to $MAX_TILT. The skyscraper badge is always null. Its words are the campaign's badge words. When the campaign lists badge words, give every shape except the skyscraper a badge about square on the artboard and at least two cells across the artboard's shorter side (2 by 2 in square and portrait, 2 columns by 1 row in tall, 1 column by 2 rows in landscape); when it says \"badge words: none\", write null for every badge.")
+    appendLine("  badge: {\"area\":..,\"shape\":..,\"color\":..,\"tilt\":..} for a short promotional word, or null. shape is one of ${words<BadgeStyle>()}; color is one of ${words<FillRole>()}; tilt is a whole number of degrees from ${-MAX_TILT} to $MAX_TILT. The skyscraper badge is always null. Its words are the campaign's badge words. When the campaign lists badge words, give every shape except the skyscraper a badge about square on the artboard and at least two cells across the artboard's shorter side (2 by 2 in square and portrait, 2 columns by 1 row in tall, 1 column by 2 rows in landscape), or, for an offer such as \"up to 40% off\", a level pill (tilt 0) at least three times as wide as it is high; when it says \"badge words: none\", write null for every badge.")
     appendLine("headlineAccent: one of ${words<HeadlineAccent>()}. It sets one line of the headline in the brand's accent colour, or in its secondary colour where the accent does not stand out, and the rest in the colour of the words, in every size: \"firstLine\" the first line, \"lastLine\" the last. The studio breaks the headline into lines for each size and language, so you choose the line and never the words. The headline is drawn in one colour where it fits on one line, and where neither colour stands out against what the words sit on. Write \"none\" for a headline in one colour.")
     appendLine()
     appendLine("THE RULES. A plan that breaks one is refused with a sentence saying which.")
@@ -170,9 +184,6 @@ fun planSystemPrompt(): String = buildString {
     appendLine("5. The button's colour must differ from the colour it sits on.")
     appendLine("6. Panels drawn over the picture with opacity $MIN_COVER_OPACITY or more may cover at most $MAX_PICTURE_COVER percent of its cells that are on the artboard; a panel below $MIN_COVER_OPACITY lets the picture show through and is not counted.")
     appendLine("7. The logo sits against the corner or edge that its place names, and takes cells there. Where the text area, or a button area of its own, shares cells with it, the area must reach below the logo's last row, or the words have no room. At most, in columns by rows, small: ${logoSizes(LogoSize.SMALL)}; regular: ${logoSizes(LogoSize.REGULAR)}; large: ${logoSizes(LogoSize.LARGE)}.")
-    for (shape in planShapes) unsafeBand(shape)?.let { band ->
-        appendLine("8. The ${shape.word} shape includes the ${band.formatName}, whose top ${band.coveredAtTop} rows and bottom ${band.coveredAtBottom} rows the apps cover. The legal area, and a button with an area of its own, may not lie wholly in those rows: keep them in rows ${band.firstFree} to ${band.lastFree}.")
-    }
     appendLine(
         "9. A photograph that the request calls a pack shot, or a product on its own backdrop, shows one product, and the window of every shape must show it whole: at most ${pct(PICTURE_MAX_CUT)} percent of its width or height may be out of view; " +
             "the window's mask may hide at most ${pct(PICTURE_MAX_MASKED)} percent of it; panels and gradients drawn over the picture may cover at most ${pct(PICTURE_MAX_COVERED)} percent of it; " +
@@ -189,18 +200,17 @@ fun planSystemPrompt(): String = buildString {
     appendLine("- Compose in layers, as a designer would: the background; two to five decorative shapes in the brand's colours behind the picture, at the edges and in the corners, built from the words of your motif; the picture in its window; the words on one calm colour; and a badge, which may overlap the edge of the picture.")
     appendLine("- Give every shape except the skyscraper at least one panel that carries no words and is there only to decorate.")
     appendLine("- Decorate like a finished campaign, not a wireframe: repeat your motif two or three times at different sizes and in two colours, let round shapes (circles, rings, arcs) run off the edges of the artboard and bands or triangles off a corner, and let one pass behind the picture's window so that the layers overlap.")
-    appendLine("- The product is the hero: in every shape it is the largest thing after the headline. Give its window room, and keep panels, the badge and the logo off it.")
+    appendLine("- The product is the hero: in every shape it is the largest thing after the headline. Keep panels, the badge and the logo off it.")
     appendLine("- Leave no leftovers. A band, a slant, a corner or a triangle that runs off one edge of the artboard keeps at least three quarters of itself on it; off a corner of the artboard it may show less. Leave no strip of the photograph or of the background that is thinner than a cell and two cells long or more, wherever it lies: close the gap or make it a full cell wide.")
     appendLine("- A line (an outline, a ring, arcs) never runs across the panel the words sit on: keep its area off that panel, or give it that panel's overPicture and list it before the panel, so that it passes behind it. It never crosses the product. An angular outline (triangleOutline, bandUpOutline, bandDownOutline, rectOutline, roundedOutline) is never cut in two by the picture's window or by the badge, showing on both sides of it: stand it clear of both, run it off the artboard, or let it show on one side only, as a frame offset behind the picture does.")
     appendLine("- Give the picture a shape: an arch or ellipse window when it stands on a plain background, standing on an edge or running off one; a rectangle when it runs to two or more edges of the artboard.")
     appendLine("- Use the brand's colours by role: surface or primary for the large calm areas, accent for one or two small bright things (a shape of your motif, the button, the badge), or for the ground of the words when YOUR CONCEPT puts them on accent; secondary for decoration only. An ellipse of the same colour at opacity 25 to 40 around a solid one reads as a glow.")
     appendLine("- A panel that is not a rect, rounded or fade may share no cell with the text, legal or button areas (rule 4).")
-    appendLine("- Fill the whole artboard, more strictly than rule 9 asks: leave no band of three or more rows, or in the square and landscape shapes of three or more columns, that holds nothing but the background. In the tall and skyscraper shapes let the picture, a rect or a round decorative shape run off the bottom edge, so that the last rows never hold nothing but the background; in the tall shape that also fills the rows the apps cover (rule 8), while the words stay in the free rows.")
-    appendLine("- Give the headline room: a wider, taller text area lets it be set larger.")
+    appendLine("- Fill the whole artboard, more strictly than rule 9 asks: leave no band of three or more rows, or in the square and landscape shapes of three or more columns, that holds nothing but the background. In the tall and skyscraper shapes let the picture, a rect or a round decorative shape run off the bottom edge, so that the last rows never hold nothing but the background.")
     appendLine("- Give the words padding: where they sit on a panel that ends inside the artboard, the panel runs at least one cell past the text area on that side, so that the words have air inside it.")
-    appendLine("- The legal line is read last: put it below the button with an empty row between the two, or along the bottom edge of the colour that holds the words; never above the headline and never beside the logo.")
-    appendLine("- Keep the words off the product. Words lie over the photograph only on an opaque panel or on the solid half of a fade (rule 4).")
-    appendLine("- Use the same idea in all five shapes, adapting it: stack the picture and the words in tall shapes, put them side by side in square and landscape ones.")
+    appendLine("- The legal line is read last: put it below the button, or along the bottom edge of the colour that holds the words; never above the headline and never beside the logo.")
+    appendLine("- Keep the words off the product. Words lie over the photograph only on an opaque panel, on the solid half of a fade (rule 4).")
+    appendLine("- Use the same idea in all five shapes, adapting it: stack the picture and the words in tall shapes, put them side by side in square and landscape ones. Give the words room for a large headline, at least, in columns by rows: ${planShapes.joinToString("; ") { it.word + " " + cells(it, referenceWords) }}. A square split into two narrow columns sets a small headline: stack the picture above or below the words, or overlap it behind them on a panel.")
     appendLine("- The logo is the brand's signature: give it size regular or large, and small only in a shape where the words would otherwise have no room. Put it wholly on one colour or wholly on the photograph, never across the photograph's edge, and leave its corner free of the text; the engine moves it into the safe area.")
     appendLine("- Set one line of the headline in a second brand colour (headlineAccent \"lastLine\" or \"firstLine\"); it is the strongest device of type. The accent colour shows on words that sit on a dark colour, such as a dark primary or ink, and the secondary colour where the words sit on a light surface and the accent is light too. On words that sit on accent, write \"none\".")
     append("- Use three to six panels, one or two of them marks for texture; each one must earn its place.")
@@ -219,6 +229,7 @@ private fun logoSizes(size: LogoSize) = planShapes.joinToString(", ") { it.word 
 internal val markPromptLines: List<String> = listOf(
     "leanRight, leanLeft: A parallelogram with level top and bottom whose sides lean right or left; the band rules above apply to it as to bandUp.",
     "Texture marks (dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons) go with any motif and count as one panel each. The studio draws many small shapes in the area, only those that keep off the text, legal, button and badge areas, the logo's corner and, with overPicture true, the photograph unless an opaque rect or rounded panel lies over it there; a mark never makes a plan refused, so lay it behind the picture or on free ground.",
+    "brush: two or three ragged paint strokes side by side at the design's one angle, a texture mark like the others; lay it in a corner of the ground, behind the picture.",
     "dots: round dots in a grid, small at one end of the area and large at the other. hatch: slanted parallel stripes. perforation: a row of small round holes along the middle of the area's long side, like a ticket's tear line. barcode: upright bars of different widths.",
     "rays: eight narrow wedges fanning up from the middle of the area's bottom edge. rule: one thin line across the middle of the area. cornerMarks: short thin lines at the four corners of the area, like crop marks. chevrons: three arrow heads in a row.",
 )
@@ -273,7 +284,7 @@ fun planUserPrompt(brief: PlanBrief): String = buildString {
     }
     appendLine("FORMATS, by shape")
     for (shape in AspectClass.entries) {
-        val sized = brief.formats.filter { aspectClassOf(it) == shape }
+        val sized = brief.formats.filter { layoutClassOf(it) == shape }
         if (sized.isEmpty()) continue
         val note = if (shape == AspectClass.WIDE || shape == AspectClass.STRIP) " (not yours to compose; the family sets it)" else ""
         appendLine("${shape.word}$note: ${sized.joinToString(", ") { "${it.width}x${it.height}" }}")
@@ -320,7 +331,7 @@ private fun StringBuilder.appendPicture(note: PlanPictureNote) {
 }
 
 /** The word of a type set as the plan writes it, from the serial names of the enum, so that the instructions cannot name a word the decoder does not take. */
-private fun TypeSet.promptWord(): String = TypeSet.serializer().descriptor.getElementName(ordinal)
+internal fun TypeSet.promptWord(): String = TypeSet.serializer().descriptor.getElementName(ordinal)
 
 /** "a diagonal" or "an orbit": the article by the first letter of the word. */
 private fun article(word: String) = (if (word.first() in "aeiou") "an " else "a ") + "\"" + word + "\""
@@ -331,11 +342,15 @@ private fun StringBuilder.appendConcept(concept: PlanConcept, brief: PlanBrief) 
     appendLine("YOUR CONCEPT")
     appendLine("family: \"$family\": write \"type\": \"$family\"")
     appendLine("typeSet: write \"typeSet\": \"${concept.typeSet.promptWord()}\"")
+    appendSystem(concept)
     appendLine("the words sit on: ${concept.wordsOn.name.lowercase()}$ground in every shape")
     appendLine("button: ${concept.button.name.lowercase()}")
     appendLine(concept.brief)
     if (brief.others.isNotEmpty()) {
-        val others = brief.others.map { article(planTypeWord(it.family)) + " layout with the words on " + it.wordsOn.name.lowercase() + " in the \"" + it.typeSet.promptWord() + "\" type set" }
+        val others = brief.others.map {
+            article(planTypeWord(it.family)) + " layout with the words on " + it.wordsOn.name.lowercase() + " in the \"" + it.typeSet.promptWord() + "\" type set" +
+                (it.system?.let { id -> " in the \"$id\" system" } ?: "")
+        }
         val list = if (others.size == 1) others.single() else others.dropLast(1).joinToString(", ") + " and " + others.last()
         appendLine("The other candidates of this request are $list; yours must not look like them.")
     }
@@ -343,6 +358,20 @@ private fun StringBuilder.appendConcept(concept: PlanConcept, brief: PlanBrief) 
     concept.ground?.let { appendLine("ground: ${groundSentence(it)}") }
     if (groundIsChecked(concept)) appendLine(DIRECTION_IS_CHECKED)
     appendLine()
+}
+
+/**
+ * What a candidate that carries a system is told of it, after its type set: the system and its idea, the devices, type set and tone to keep, and that the studio refuses an answer
+ * without them ([systemProblems]). Nothing for a candidate with no system, or whose system is no longer on file.
+ */
+private fun StringBuilder.appendSystem(concept: PlanConcept) {
+    val spec = concept.system?.let { id -> systemSpecs.firstOrNull { it.id == id } } ?: return
+    val tone = if (spec.tone == PictureTone.NONE) "" else ", the photograph tone \"${spec.tone.promptWord()}\""
+    appendLine("system: \"${spec.id}\" (${spec.plan.name}): ${spec.plan.idea}")
+    appendLine(
+        "This candidate is a system: the worked example below is its target. Keep its devices: ${spec.devices.joinToString(", ") { it.word }}, the type set \"${spec.typeSet.promptWord()}\"$tone. " +
+            "The studio refuses an answer that has none of those shapes or leaves out that type set or tone. Where COMPOSITION in the standing instructions differs from the system, follow the system.",
+    )
 }
 
 /** What a candidate is told of a ground the studio checks: it refuses an answer that does not have it. */
@@ -355,6 +384,11 @@ private fun StringBuilder.appendExample(example: String, brief: PlanBrief) {
         ExampleKind.FORMAT_ONLY -> appendLine("It shows the format only. Do not reuse its composition.")
         ExampleKind.BUILT_IN_DESIGN -> {
             appendLine("The studio's own $family design, as a plan. Learn what this family can do; make a new composition. An answer that is this design is refused.")
+            appendLine(NOT_MADE_FOR_THIS_CAMPAIGN)
+        }
+        ExampleKind.SYSTEM_DESIGN -> {
+            val id = brief.concept?.system ?: "system"
+            appendLine("The studio's \"$id\" system, as a plan: the target look for this candidate. Keep its devices, proportions and type; move the boxes only as far as this campaign's words, pictures and rule 9 need. An answer that is this plan unchanged is refused.")
             appendLine(NOT_MADE_FOR_THIS_CAMPAIGN)
         }
         ExampleKind.FINISHED_DESIGN -> {
@@ -380,7 +414,8 @@ fun compactPlanText(plan: LayoutPlan): String = buildString {
     }
 }
 
-/** The plan-level keys after the layouts, as the plan writes them: the headline accent and the type set, each only when it is not its default. */
+/** The plan-level keys after the layouts, as the plan writes them: the headline accent, the type set and the banners, each only when it is not its default. */
 private fun planTail(plan: LayoutPlan): String =
     (if (plan.headlineAccent == HeadlineAccent.NONE) "" else ",\"headlineAccent\":" + json.encodeToString(HeadlineAccent.serializer(), plan.headlineAccent)) +
-        (if (plan.typeSet == TypeSet.CLASSIC) "" else ",\"typeSet\":" + json.encodeToString(TypeSet.serializer(), plan.typeSet))
+        (if (plan.typeSet == TypeSet.CLASSIC) "" else ",\"typeSet\":" + json.encodeToString(TypeSet.serializer(), plan.typeSet)) +
+        (plan.banners?.let { ",\"banners\":" + json.encodeToString(PlanBanners.serializer(), it) } ?: "")

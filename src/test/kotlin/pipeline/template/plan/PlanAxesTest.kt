@@ -355,7 +355,7 @@ class PlanAxesTest {
 
     @Test
     fun `the four texture motifs have their own words and the bands motif has the leans and the chevrons`() {
-        assertEquals(listOf("dots", "hatch"), wordsOfMotif(PlanMotif.SCREEN))
+        assertEquals(listOf("dots", "hatch", "brush"), wordsOfMotif(PlanMotif.SCREEN))
         assertEquals(listOf("perforation", "barcode"), wordsOfMotif(PlanMotif.TICKET))
         assertEquals(setOf("rays", "rule"), wordsOfMotif(PlanMotif.RAYS).toSet())
         assertEquals(setOf("rule", "cornerMarks"), wordsOfMotif(PlanMotif.PRINT).toSet())

@@ -27,9 +27,9 @@ picture 2, attached as image 2: product 2's photograph, 2048x2048.
 
 FORMATS, by shape
 skyscraper: 160x600, 120x600
-tall: 1080x1920, 300x600
+tall: 300x600
 portrait: 1080x1350
-square: 1080x1080, 300x250, 336x280
+square: 1080x1080, 1080x1920, 300x250, 336x280
 landscape: 1200x628, 1920x1080
 wide (not yours to compose; the family sets it): 970x250, 320x100
 strip (not yours to compose; the family sets it): 728x90, 970x90, 320x50

@@ -15,6 +15,7 @@ import kotlin.test.assertIs
 import kotlin.time.Duration
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 /**
@@ -101,11 +102,28 @@ class ProviderWireTest {
     // The schema grew by two things on 2026-12-07 and nothing else: the plan's optional "typeSet" key (classic, poster, editorial, kicker, caps), and ten more panel shape words
     // (leanRight, leanLeft, dots, hatch, perforation, barcode, rays, rule, cornerMarks, chevrons). The previous pin, 9b6c63fc..., is the digest of this very body with exactly those
     // two additions taken out again (checked by removing them from the text of the merged body and hashing it), so every other byte is as it was.
+    // The schema then grew by one thing and nothing else: the optional "tone" key of a picture (none, mono, tinted), which is written once for each of the five shapes. The digest
+    // of the body with those five properties taken out again is the one pinned before, so every other byte is as it was.
     @Test
-    fun `a layout request with the plan's schema is the bytes it has always been, with the type set and the new panel words`() {
+    fun `a layout request with the plan's schema is the bytes it has always been, with the type set, the new panel words, the picture's tone and the button's straddle and circle`() {
         val body = geminiLayoutRequestBody("m", "S", "P", geminiPlanSchema())
-        val digest = MessageDigest.getInstance("SHA-256").digest(body.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-        assertEquals("5226a0da7e9bfe6e92801531376f4fedb876ba5de98cc481030749b4b6d10b08", digest)
+        fun digestOf(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        val tone = ",\"tone\":{\"type\":\"string\",\"enum\":[\"none\",\"mono\",\"tinted\",\"deep\"]}"
+        assertEquals(5, body.split(tone).size - 1, "the tone is a property of each of the five pictures")
+        // The schema then grew by three things and nothing else: the plan's optional "banners" key (the devices of the wide and strip shapes) together with the picture tone's fourth word, "deep";
+        // the optional "straddle" key of a button (true or false), written once for each of the five shapes; and the button shape word circle, at the end of that list, five times.
+        // Taken out again with the tone, the body is the one pinned before, so every other byte is as it was.
+        val banners = ",\"banners\":" + geminiPlanSchema().getValue("properties").jsonObject.getValue("banners").toString()
+        val straddle = ",\"straddle\":{\"type\":\"boolean\"}"
+        val circle = "[\"pill\",\"rounded\",\"square\",\"circle\"]"
+        assertEquals(1, body.split(banners).size - 1, "banners is one property of the plan")
+        assertEquals(5, body.split(straddle).size - 1, "the straddle is a property of each of the five buttons")
+        assertEquals(5, body.split(circle).size - 1, "the circle is a word of the shape of each of the five buttons")
+        assertEquals(
+            "11a7426deba857016b6beb73f6315f88f4c8717e63e43bd7ca03a9187ff1eb2a",
+            digestOf(body.replace(banners, "").replace(tone, "").replace(straddle, "").replace(circle, "[\"pill\",\"rounded\",\"square\"]")),
+        )
+        assertEquals("0466d5be5a867eed42fd98fbf0901276be8d6d6f029e5ba6eef5098c78c0f0af", digestOf(body))
     }
 
     @Test

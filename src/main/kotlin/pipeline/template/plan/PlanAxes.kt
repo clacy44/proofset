@@ -43,7 +43,7 @@ private val motifWords: Map<PlanMotif, Set<PanelShape>> = mapOf(
     PlanMotif.ROUNDS to setOf(PanelShape.ELLIPSE, PanelShape.CIRCLE, PanelShape.RING, PanelShape.ARCS, PanelShape.ARCH),
     PlanMotif.FRAMES to setOf(PanelShape.RECT_OUTLINE, PanelShape.ROUNDED_OUTLINE),
     PlanMotif.QUIET to emptySet(),
-    PlanMotif.SCREEN to setOf(PanelShape.DOTS, PanelShape.HATCH),
+    PlanMotif.SCREEN to setOf(PanelShape.DOTS, PanelShape.HATCH, PanelShape.BRUSH),
     PlanMotif.TICKET to setOf(PanelShape.PERFORATION, PanelShape.BARCODE),
     PlanMotif.RAYS to setOf(PanelShape.RAYS, PanelShape.RULE),
     PlanMotif.PRINT to setOf(PanelShape.CORNER_MARKS, PanelShape.RULE),
@@ -172,7 +172,7 @@ private const val PRINT_EXAMPLE = "{\"shape\":\"cornerMarks\",\"area\":{\"x\":6,
 /** What the model is told of a ground, in plain words. */
 internal fun groundSentence(ground: PlanGround): String = when (ground) {
     PlanGround.FLAT -> "flat: the photograph covers at most half of the artboard, in square, portrait and landscape."
-    PlanGround.TINTED -> "tinted: the photograph covers $LARGE_PICTURE_CELLS or more of the $ARTBOARD_CELLS cells, and a rect panel over it at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1} lies on at least half of it, in square, portrait and landscape."
+    PlanGround.TINTED -> "tinted: the photograph covers $LARGE_PICTURE_CELLS or more of the $ARTBOARD_CELLS cells, and a rect panel over it at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1} lies on at least half of it, or its tone is \"tinted\", in square, portrait and landscape."
     PlanGround.FADED -> "faded: the photograph covers $LARGE_PICTURE_CELLS or more of the $ARTBOARD_CELLS cells, and a fade over it holds the text area, in square, portrait and landscape."
     PlanGround.SPLIT -> "split: the photograph spans the full height or the full width of the artboard and covers 40 to 70 percent of it, and the words sit on the background or on an opaque panel, in square, portrait and landscape."
     PlanGround.WINDOWED -> "windowed: the photograph is in a window with a mask of ${windowMasks.joinToString(", ") { it.maskWord() }}, and the words sit on the background, in square, portrait and landscape."
@@ -223,6 +223,7 @@ private fun groundDirection(shape: AspectClass, layout: ShapeLayout, ground: Pla
     when (ground) {
         PlanGround.FLAT -> if (cells > DIRECTION_FLAT_MAX_CELLS) add("$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells; this ground asks for at most $FLAT_MAX_CELLS, and the studio refuses above $DIRECTION_FLAT_MAX_CELLS")
         PlanGround.TINTED, PlanGround.FADED -> if (cells < DIRECTION_LARGE_MIN_CELLS) add("$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells; this ground asks for $LARGE_PICTURE_CELLS or more, and the studio refuses below $DIRECTION_LARGE_MIN_CELLS")
+        else if (ground == PlanGround.FADED && layout.picture?.tone == PictureTone.TINTED) add("$where: $own; the photograph is toned \"tinted\", which is the tinted ground, and a faded one asks for a fade")
         PlanGround.SPLIT, PlanGround.WINDOWED -> addAll(groundBasics(shape, layout, ground))
     }
 }
@@ -286,7 +287,9 @@ private fun groundExtras(shape: AspectClass, layout: ShapeLayout, ground: PlanGr
     when (ground) {
         PlanGround.FLAT -> {}
         PlanGround.TINTED -> {
-            val tint = picture != null && layout.panels.any { it.shape == PanelShape.RECT && it.overPicture && it.opacity in MIN_OPACITY until MIN_COVER_OPACITY && it.area.sharedCells(picture.area) * 2 >= cells }
+            // The photograph itself may be toned in the background colour ("tone": "tinted"): no panel then lies over it, so none can cover the product.
+            val tint = picture != null && (picture.tone == PictureTone.TINTED ||
+                layout.panels.any { it.shape == PanelShape.RECT && it.overPicture && it.opacity in MIN_OPACITY until MIN_COVER_OPACITY && it.area.sharedCells(picture.area) * 2 >= cells })
             if (!tint) add("$where: $own; no rect panel over the picture at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1} lies on at least half of it")
         }
         PlanGround.FADED -> {

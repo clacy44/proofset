@@ -88,7 +88,7 @@ class PlanDecodeSentencesTest {
 
     @Test
     fun `an unknown key and a missing key name the object and the keys it has`() {
-        assertEquals(notLayout("the top level has the key \"nome\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet"), sentence("\"name\":\"Split Window\"", "\"nome\":\"Split Window\""))
+        assertEquals(notLayout("the top level has the key \"nome\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners"), sentence("\"name\":\"Split Window\"", "\"nome\":\"Split Window\""))
         assertEquals(notLayout("the top level is missing the key \"name\""), sentence("\"name\":\"Split Window\",", ""))
         assertEquals(
             notLayout("$.layouts.skyscraper has the key \"notes\", which is not one of: background, panels, picture, text, button, legal, logo, badge"),
@@ -129,7 +129,7 @@ class PlanDecodeSentencesTest {
         val long = sentence("\"type\":\"diagonal\"", "\"type\":\"" + "x".repeat(200) + "\"")
         assertEquals(notLayout("$.type is \"" + "x".repeat(21) + "...\", which is not one of: diagonal, orbit, arch, fullbleed"), long)
         val control = sentence("\"name\":\"Split Window\"", "\"na\\nme\":\"Split Window\"")
-        assertEquals(notLayout("the top level has the key \"name\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet"), control)
+        assertEquals(notLayout("the top level has the key \"name\", which is not one of: name, idea, type, layouts, headlineAccent, typeSet, banners"), control)
     }
 
     @Test

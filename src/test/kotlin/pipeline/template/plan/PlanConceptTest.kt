@@ -51,13 +51,16 @@ class PlanConceptTest {
     }
 
     @Test
-    fun `a product on its own backdrop is given no fullbleed design, only the windowed and flat grounds, and arch, diagonal and orbit in the first round`() {
+    fun `a product on its own backdrop is given a fullbleed design only on the tinted ground, the other families keep the windowed and flat grounds, and round 0 is arch, diagonal and orbit`() {
         for (brand in listOf(migasol, larkwell)) for (round in 0..3) {
             val concepts = conceptsFor(3, PictureKind.PRODUCT, brand.tokens, round)
             val where = "${brand.tokens.colors} round $round: ${concepts.map { line(it) }}"
-            assertTrue(concepts.none { it.family == PlanType.FULLBLEED }, where)
-            assertTrue(concepts.all { it.ground == PlanGround.WINDOWED || it.ground == PlanGround.FLAT }, where)
+            for (concept in concepts) {
+                if (concept.family == PlanType.FULLBLEED) assertEquals(PlanGround.TINTED, concept.ground, where)
+                else assertTrue(concept.ground == PlanGround.WINDOWED || concept.ground == PlanGround.FLAT, where)
+            }
             if (round == 0) assertEquals(listOf(PlanType.ARCH, PlanType.DIAGONAL, PlanType.ORBIT), concepts.map { it.family }, where)
+            if (round == 1) assertEquals(PlanType.FULLBLEED, concepts.first().family, where)
         }
     }
 
@@ -237,13 +240,15 @@ class PlanConceptTest {
     }
 
     @Test
-    fun `a product on its own backdrop has two grounds to give, so three candidates differ in family, position and motif and take both of them`() {
+    fun `a product on its own backdrop has the windowed and flat grounds to give, and the tinted one to a fullbleed candidate, so three candidates differ in family and motif and a round with no fullbleed takes both of the first two`() {
         for (round in 0..11) {
             val concepts = conceptsFor(3, PictureKind.PRODUCT, migasol.tokens, round)
             val where = "round $round: " + concepts.map { it.id + "/" + it.motif?.word + "/" + it.ground?.word }
             assertEquals(3, concepts.map { it.family }.toSet().size, where)
             assertEquals(3, concepts.map { it.motif }.toSet().size, where)
-            assertEquals(setOf(PlanGround.WINDOWED, PlanGround.FLAT), concepts.map { it.ground }.toSet(), where)
+            val grounds = concepts.map { it.ground }.toSet()
+            if (concepts.any { it.family == PlanType.FULLBLEED }) assertTrue(PlanGround.TINTED in grounds, where)
+            else assertEquals(setOf(PlanGround.WINDOWED, PlanGround.FLAT), grounds, where)
         }
     }
 
@@ -344,7 +349,8 @@ class PlanConceptTest {
             val preference = typeSetPreference(motif, 0)
             assertEquals(typeSetOfMotif.getValue(motif), preference.first(), motif.name)
             assertEquals(TypeSet.CLASSIC, preference.last(), "classic comes last: ${motif.name}")
-            assertEquals(TypeSet.entries.toSet(), preference.toSet(), motif.name)
+            // A concept is never given script: only the model, or a request that offers it alone, chooses it.
+            assertEquals(TypeSet.entries.toSet() - TypeSet.SCRIPT, preference.toSet(), motif.name)
         }
         // Round 0 of a pack shot: the arch's rounds ask for caps, the diagonal's bands for poster, the orbit's rays for kicker.
         assertEquals(listOf(TypeSet.CAPS, TypeSet.POSTER, TypeSet.KICKER), setsOf(conceptsFor(3, PictureKind.PACK_SHOT, migasol.tokens)))

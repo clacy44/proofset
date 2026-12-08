@@ -28,7 +28,7 @@ private val intText = Regex("-?(0|[1-9][0-9]*)")
  * nesting deeper than [MAX_NESTING], and then, walking the parsed text against the plan's own type, an unknown or missing key, a word
  * outside its list, a value of the wrong kind (a string where a number or true or false goes, a non-string where text or a word goes)
  * and a whole number not written as `-?(0|[1-9][0-9]*)` or too large for an Int. Every sentence names the JSON path and no type.
- * The scan is iterative, so no answer can exhaust the stack. A key whose property has a default in the plan's types may be left out; today that is headlineAccent and typeSet, and a test holds it so.
+ * The scan is iterative, so no answer can exhaust the stack. A key whose property has a default in the plan's types may be left out; today that is headlineAccent, typeSet and banners (and, inside banners, the look of a shape's devices), and a test holds it so.
  */
 internal fun strictProblem(text: String): String? {
     scanProblem(text)?.let { return it }
