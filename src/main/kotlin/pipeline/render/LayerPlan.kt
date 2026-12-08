@@ -26,7 +26,7 @@ internal class ShadowSpec(
 
 /**
  * One layer ready to draw: what it measured, and how to paint it unrotated at opacity 1. [paint] draws in artboard
- * pixels: the Graphics2D already maps them to device pixels, [scale] says how many device pixels one artboard pixel is.
+ * pixels: the Graphics2D already maps them to device pixels, `scale` says how many device pixels one artboard pixel is.
  */
 internal class LayerPlan(
     val metrics: LayerMetrics,

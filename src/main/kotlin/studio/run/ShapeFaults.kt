@@ -53,7 +53,13 @@ internal fun rulesFaults(plan: LayoutPlan): List<Fault> {
         val layout = plan.layouts[shape] ?: return@flatMap emptyList()
         checkPlan(own.copy(name = base.name, idea = base.idea, layouts = base.layouts.replacing(shape, layout))).filter { shapeOfSentence(it) == shape }
     }
-    return faultsOf((named + byShape + whole).distinct())
+    return faultsOf(
+        buildList {
+            addAll(named)
+            addAll(byShape)
+            addAll(whole)
+        }.distinct()
+    )
 }
 
 private fun PlanLayouts.replacing(shape: AspectClass, layout: ShapeLayout): PlanLayouts = when (shape) {
