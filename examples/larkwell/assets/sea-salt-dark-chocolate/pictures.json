@@ -1,0 +1,16 @@
+{
+  "cutout": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "The attached photograph shows the product. Keep the product exactly as it is in that photograph: the same shape, packaging, colours and lettering. Sea Salt Dark Chocolate. A 70 percent dark chocolate bar with sea salt flakes. Composition: the product alone, whole and upright, seen from the front, centred and filling about two thirds of the frame's height, on a flat background of one pure colour, blue (#0047BB), lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props and no other object. Use that colour nowhere on the product. Add no text, lettering, logos or watermarks beyond what is already on the product.",
+    "creativePrompt": "Sea Salt Dark Chocolate. A 70 percent dark chocolate bar with sea salt flakes.",
+    "shape": "1:1"
+  },
+  "backdrop": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "Bright natural light, clean background, premium product photography. A backdrop for an advertisement of Sea Salt Dark Chocolate for Active adults aged 25 to 40 who buy on-the-go drinks and snacks. Composition: an empty backdrop with no product, no people and no single focal object; even detail so words can sit on any part of it. No text, lettering, logos or watermarks anywhere in the image.",
+    "creativePrompt": "Bright natural light, clean background, premium product photography. A backdrop for an advertisement of Sea Salt Dark Chocolate for Active adults aged 25 to 40 who buy on-the-go drinks and snacks.",
+    "shape": "1:1"
+  }
+}

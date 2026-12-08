@@ -1,0 +1,36 @@
+{
+  "name": "Larkwell",
+  "logo": "logo.png",
+  "font": "../fonts/Inter-SemiBold.ttf",
+  "textColor": "#FFFFFF",
+  "accentColor": "#FF7A1A",
+  "imageStyle": "bright natural light, clean background, premium product photography",
+  "promptTemplate": "A product photograph of {product}: {description}. Style: {style}. For {audience} in {region}.",
+  "prohibitedWords": [
+    "guaranteed",
+    "cure",
+    "free"
+  ],
+  "prohibitedWordsByLocale": {
+    "es-MX": [
+      "garantizado",
+      "gratis"
+    ]
+  },
+  "colors": {
+    "primary": "#0C3B49",
+    "secondary": "#1F6F78",
+    "surface": "#F3EFE7",
+    "ink": "#0C3B49",
+    "onAccent": "#0C3B49"
+  },
+  "typography": {
+    "display": { "family": "Outfit", "weight": 800 },
+    "text": { "family": "Outfit", "weight": 500 }
+  },
+  "template": "diagonal",
+  "adCopy": {
+    "en": { "cta": "Shop now", "legal": "Larkwell is a fictional brand." },
+    "es-MX": { "cta": "Compra ahora", "legal": "Larkwell es una marca ficticia." }
+  }
+}

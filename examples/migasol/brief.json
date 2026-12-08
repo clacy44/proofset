@@ -1,0 +1,11 @@
+{
+  "campaignId": "buenas-mananas",
+  "market": { "region": "Mexico", "locale": "es-MX" },
+  "audience": "Families who cook breakfast together at the weekend",
+  "message": "Good mornings start here",
+  "translations": { "es-MX": "Aquí empiezan las buenas mañanas" },
+  "products": [
+    { "id": "hot-cake-mix", "name": "Hot Cake Mix", "description": "A box of classic pancake mix" },
+    { "id": "maple-style-syrup", "name": "Maple Style Syrup", "description": "A glass bottle of amber maple-style syrup with a plain cream label and a brown cap, beside a small stack of pancakes" }
+  ]
+}

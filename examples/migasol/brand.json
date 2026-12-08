@@ -1,0 +1,36 @@
+{
+  "name": "MigaSol",
+  "logo": "logo.png",
+  "font": "../fonts/Inter-SemiBold.ttf",
+  "textColor": "#FFFFFF",
+  "accentColor": "#EEA32E",
+  "imageStyle": "warm morning light, cream and amber tones, a homely breakfast table, natural product photography",
+  "promptTemplate": "A product photograph of {product}: {description}. Style: {style}. For {audience} in {region}.",
+  "prohibitedWords": [
+    "guaranteed",
+    "cure",
+    "free"
+  ],
+  "prohibitedWordsByLocale": {
+    "es-MX": [
+      "garantizado",
+      "gratis"
+    ]
+  },
+  "colors": {
+    "primary": "#49271A",
+    "secondary": "#B15219",
+    "surface": "#FDF2E2",
+    "ink": "#49271A",
+    "onAccent": "#49271A"
+  },
+  "typography": {
+    "display": { "family": "Outfit", "weight": 800 },
+    "text": { "family": "Outfit", "weight": 500 }
+  },
+  "template": "arch",
+  "adCopy": {
+    "en": { "cta": "Find a store", "legal": "MigaSol is a fictional brand created for this demonstration." },
+    "es-MX": { "cta": "Encuentra tu tienda", "legal": "MigaSol es una marca ficticia creada para esta demostración." }
+  }
+}

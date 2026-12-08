@@ -1,0 +1,9 @@
+{
+  "backdrop": {
+    "provider": "gemini",
+    "model": "gemini-nano-banana-2.1",
+    "prompt": "Warm morning light, cream and amber tones, a homely breakfast table, natural product photography. A backdrop for an advertisement of MigaSol Classic Pancake Mix for Adults aged 25 to 45 who enjoy convenient and comforting breakfast products. Composition: an empty backdrop with no product, no people and no single focal object; even detail so words can sit on any part of it. No text, lettering, logos or watermarks anywhere in the image.",
+    "creativePrompt": "Warm morning light, cream and amber tones, a homely breakfast table, natural product photography. A backdrop for an advertisement of MigaSol Classic Pancake Mix for Adults aged 25 to 45 who enjoy convenient and comforting breakfast products.",
+    "shape": "1:1"
+  }
+}
