@@ -1,0 +1,914 @@
+{
+  "about": "Job events of kind designLayout as the studio sends them (recorded wire shapes); __LAYOUT__ stands for the id of a layout the drive imported. No provider is called: the drive answers its own page with these. Within one job the sequence numbers rise from 1 and a later scenario continues an earlier one (succeeded and cancelled begin with the events of working, revised begins with those of revising), as the stream of one job does. \"revising\" and \"revised\" are the job of a revision: one layout asked for from one layout.",
+  "scenarios": {
+    "working": [
+      {
+        "seq": 1,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "queued",
+        "message": "The job is waiting for its turn."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "started",
+        "message": "The job started."
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "ask",
+        "message": "Asking Gemini for 3 layouts.",
+        "data": {
+          "count": 3,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": 2
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 1 on 17 sizes.",
+        "data": {
+          "index": 1,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 2,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 2 on 17 sizes.",
+        "data": {
+          "index": 2,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 2 was refused: square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+        "data": {
+          "index": 2,
+          "attempt": 1,
+          "final": false,
+          "stage": "rules",
+          "problems": [
+            "square: the text sits on the picture; move it, or put an opaque panel over the picture behind it."
+          ]
+        }
+      },
+      {
+        "seq": 9,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "warning",
+        "stage": "ask",
+        "message": "Layout 2: asking again with the reasons.",
+        "data": {
+          "index": 2
+        }
+      }
+    ],
+    "succeeded": [
+      {
+        "seq": 1,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "queued",
+        "message": "The job is waiting for its turn."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "started",
+        "message": "The job started."
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "ask",
+        "message": "Asking Gemini for 3 layouts.",
+        "data": {
+          "count": 3,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": 2
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 1 on 17 sizes.",
+        "data": {
+          "index": 1,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 2,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 2 on 17 sizes.",
+        "data": {
+          "index": 2,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 2 was refused: square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+        "data": {
+          "index": 2,
+          "attempt": 1,
+          "final": false,
+          "stage": "rules",
+          "problems": [
+            "square: the text sits on the picture; move it, or put an opaque panel over the picture behind it."
+          ]
+        }
+      },
+      {
+        "seq": 9,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "warning",
+        "stage": "ask",
+        "message": "Layout 2: asking again with the reasons.",
+        "data": {
+          "index": 2
+        }
+      },
+      {
+        "seq": 10,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini did not return a layout after 0.0 s: Gemini returned HTTP 429: Resource has been exhausted.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 3,
+          "attempt": 1,
+          "ms": 213,
+          "ok": false,
+          "error": "Gemini returned HTTP 429: Resource has been exhausted."
+        }
+      },
+      {
+        "seq": 11,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "warning",
+        "stage": "ask",
+        "message": "Layout 3 was not made: Gemini returned HTTP 429: Resource has been exhausted.",
+        "data": {
+          "index": 3
+        }
+      },
+      {
+        "seq": 12,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutSaved",
+        "stage": "ask",
+        "message": "Layout 1 is ready: Split Window.",
+        "data": {
+          "layoutId": "__LAYOUT__",
+          "index": 1,
+          "name": "Split Window",
+          "attempts": 1
+        }
+      },
+      {
+        "seq": 13,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 2,
+          "attempt": 2,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 14,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 2 on 17 sizes.",
+        "data": {
+          "index": 2,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 15,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 2 was refused: square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+        "data": {
+          "index": 2,
+          "attempt": 2,
+          "final": true,
+          "stage": "rules",
+          "problems": [
+            "square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+            "square: panel 2 crosses the text area; it must cover all of it or none.",
+            "tall: the picture is smaller than 2 by 2 cells on the artboard."
+          ]
+        }
+      },
+      {
+        "seq": 16,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageFinished",
+        "stage": "ask",
+        "message": "Made 1 of 3 layouts in 1 s."
+      },
+      {
+        "seq": 17,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "finished",
+        "message": "The job finished."
+      }
+    ],
+    "failedStatus": [
+      {
+        "seq": 1,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "queued",
+        "message": "The job is waiting for its turn."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "started",
+        "message": "The job started."
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "ask",
+        "message": "Asking Gemini for 1 layout.",
+        "data": {
+          "count": 1,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": 2
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini did not return a layout after 0.0 s: Gemini returned status failed",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ms": 213,
+          "ok": false,
+          "error": "Gemini returned status failed"
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "warning",
+        "stage": "ask",
+        "message": "Layout 1 was not made: Gemini returned status failed",
+        "data": {
+          "index": 1
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "failed",
+        "message": "Gemini returned status failed"
+      }
+    ],
+    "nonePassed": [
+      {
+        "seq": 1,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "queued",
+        "message": "The job is waiting for its turn."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "started",
+        "message": "The job started."
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "ask",
+        "message": "Asking Gemini for 3 layouts.",
+        "data": {
+          "count": 3,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": 2
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 1 on 17 sizes.",
+        "data": {
+          "index": 1,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 2,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 2 on 17 sizes.",
+        "data": {
+          "index": 2,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 3,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 9,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 3 on 17 sizes.",
+        "data": {
+          "index": 3,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 10,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 1 was refused: square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+        "data": {
+          "index": 1,
+          "attempt": 1,
+          "final": false,
+          "stage": "rules",
+          "problems": [
+            "square: the text sits on the picture; move it, or put an opaque panel over the picture behind it."
+          ]
+        }
+      },
+      {
+        "seq": 11,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 2 was refused: square: panel 2 crosses the text area; it must cover all of it or none.",
+        "data": {
+          "index": 2,
+          "attempt": 1,
+          "final": false,
+          "stage": "rules",
+          "problems": [
+            "square: panel 2 crosses the text area; it must cover all of it or none."
+          ]
+        }
+      },
+      {
+        "seq": 12,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 3 was refused: tall: the picture is smaller than 2 by 2 cells on the artboard.",
+        "data": {
+          "index": 3,
+          "attempt": 1,
+          "final": false,
+          "stage": "rules",
+          "problems": [
+            "tall: the picture is smaller than 2 by 2 cells on the artboard."
+          ]
+        }
+      },
+      {
+        "seq": 13,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 2,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 14,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 1 on 17 sizes.",
+        "data": {
+          "index": 1,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 15,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 2,
+          "attempt": 2,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 16,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 2 on 17 sizes.",
+        "data": {
+          "index": 2,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 17,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 3,
+          "attempt": 2,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 18,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 3 on 17 sizes.",
+        "data": {
+          "index": 3,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 19,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 1 was refused: square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+        "data": {
+          "index": 1,
+          "attempt": 2,
+          "final": true,
+          "stage": "rules",
+          "problems": [
+            "square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+            "square: panel 2 crosses the text area; it must cover all of it or none."
+          ]
+        }
+      },
+      {
+        "seq": 20,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 2 was refused: square: panel 2 crosses the text area; it must cover all of it or none.",
+        "data": {
+          "index": 2,
+          "attempt": 2,
+          "final": true,
+          "stage": "rules",
+          "problems": [
+            "square: panel 2 crosses the text area; it must cover all of it or none."
+          ]
+        }
+      },
+      {
+        "seq": 21,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 3 was refused: tall: the picture is smaller than 2 by 2 cells on the artboard.",
+        "data": {
+          "index": 3,
+          "attempt": 2,
+          "final": true,
+          "stage": "rules",
+          "problems": [
+            "tall: the picture is smaller than 2 by 2 cells on the artboard.",
+            "square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+            "square: panel 2 crosses the text area; it must cover all of it or none."
+          ]
+        }
+      },
+      {
+        "seq": 22,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "failed",
+        "message": "No layout passed the checks."
+      }
+    ],
+    "cancelled": [
+      {
+        "seq": 1,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "queued",
+        "message": "The job is waiting for its turn."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "started",
+        "message": "The job started."
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "ask",
+        "message": "Asking Gemini for 3 layouts.",
+        "data": {
+          "count": 3,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": 2
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 1 on 17 sizes.",
+        "data": {
+          "index": 1,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 2,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 2 on 17 sizes.",
+        "data": {
+          "index": 2,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutRefused",
+        "stage": "ask",
+        "message": "Layout 2 was refused: square: the text sits on the picture; move it, or put an opaque panel over the picture behind it.",
+        "data": {
+          "index": 2,
+          "attempt": 1,
+          "final": false,
+          "stage": "rules",
+          "problems": [
+            "square: the text sits on the picture; move it, or put an opaque panel over the picture behind it."
+          ]
+        }
+      },
+      {
+        "seq": 9,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "warning",
+        "stage": "ask",
+        "message": "Layout 2: asking again with the reasons.",
+        "data": {
+          "index": 2
+        }
+      },
+      {
+        "seq": 10,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutSaved",
+        "stage": "ask",
+        "message": "Layout 1 is ready: Split Window.",
+        "data": {
+          "layoutId": "__LAYOUT__",
+          "index": 1,
+          "name": "Split Window",
+          "attempts": 1
+        }
+      },
+      {
+        "seq": 11,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "cancelled",
+        "message": "The job was cancelled."
+      }
+    ],
+    "revising": [
+      {
+        "seq": 1,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "queued",
+        "message": "The job is waiting for its turn."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "started",
+        "message": "The job started."
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "ask",
+        "message": "Asking Gemini for 1 layout.",
+        "data": {
+          "count": 1,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": 2
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 1 on 17 sizes.",
+        "data": {
+          "index": 1,
+          "sizes": 17
+        }
+      }
+    ],
+    "revised": [
+      {
+        "seq": 1,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "queued",
+        "message": "The job is waiting for its turn."
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "started",
+        "message": "The job started."
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "ask",
+        "message": "Asking Gemini for 1 layout.",
+        "data": {
+          "count": 1,
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "promptVersion": 2
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "providerCall",
+        "message": "Gemini returned a layout in 0.2 s.",
+        "data": {
+          "provider": "gemini",
+          "model": "gemini-3.8-flash",
+          "purpose": "layout",
+          "index": 1,
+          "attempt": 1,
+          "ms": 213,
+          "ok": true
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageStarted",
+        "stage": "prove",
+        "message": "Checking layout 1 on 17 sizes.",
+        "data": {
+          "index": 1,
+          "sizes": 17
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "layoutSaved",
+        "stage": "ask",
+        "message": "Layout 1 is ready: Harbour Revised.",
+        "data": {
+          "layoutId": "__LAYOUT__",
+          "index": 1,
+          "name": "Harbour Revised",
+          "attempts": 1
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "stageFinished",
+        "stage": "ask",
+        "message": "Made 1 of 1 layouts in 1 s."
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-05T22:01:21.257Z",
+        "type": "finished",
+        "message": "The job finished."
+      }
+    ]
+  }
+}
