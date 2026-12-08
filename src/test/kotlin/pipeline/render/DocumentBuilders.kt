@@ -13,6 +13,7 @@ import io.github.clacy44.creative.pipeline.document.GroupLayer
 import io.github.clacy44.creative.pipeline.document.HAlign
 import io.github.clacy44.creative.pipeline.document.ImageFit
 import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.ImageTone
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.Mask
@@ -59,9 +60,10 @@ internal fun shapeLayer(
 internal fun imageLayer(
     id: String, asset: String, x: Double, y: Double, width: Double, height: Double, mask: Mask? = null, crop: Crop = Crop(),
     fit: ImageFit = ImageFit.COVER, stroke: Stroke? = null, rotation: Double = 0.0, opacity: Double = 1.0, shadow: Shadow? = null,
+    tone: ImageTone = ImageTone(),
 ) = ImageLayer(
     id = id, name = id, x = x, y = y, width = width, height = height, asset = asset, fit = fit, crop = crop, mask = mask,
-    stroke = stroke, rotation = rotation, opacity = opacity, shadow = shadow,
+    stroke = stroke, rotation = rotation, opacity = opacity, shadow = shadow, tone = tone,
 )
 
 internal fun ctaLayer(

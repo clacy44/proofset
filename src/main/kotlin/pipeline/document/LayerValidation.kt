@@ -26,6 +26,12 @@ private fun MutableList<String>.checkStroke(where: String, stroke: Stroke?) {
     nonNegative(where, "stroke width", stroke.width)
 }
 
+private fun MutableList<String>.checkTone(where: String, tone: ImageTone) {
+    if (tone.amount !in 0..100) add("$where: tone amount must be 0 to 100, but is ${tone.amount}")
+    if (tone.mode == ToneMode.TINTED && tone.tint == null) add("$where: a tinted tone needs a tint colour")
+    tone.tint?.let { checkColor("$where tone tint", it) }
+}
+
 private fun MutableList<String>.checkShadow(where: String, shadow: Shadow?) {
     shadow ?: return
     checkColor("$where shadow", shadow.color)
@@ -113,6 +119,7 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             }
             checkStroke(w, layer.stroke)
             checkShadow(w, layer.shadow)
+            checkTone(w, layer.tone)
         }
         is LogoLayer -> if (layer.asset != null && layer.asset.isBlank()) add("$w: asset must not be blank when set")
         is CtaLayer -> {

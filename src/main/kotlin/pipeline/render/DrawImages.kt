@@ -91,10 +91,11 @@ internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
     // transparency, or the mask or the box where the picture fills them.
     val shadow = shadowSpec(layer.shadow, ctx)
     val metrics = metricsFor(layer, box.grow(strokeReach(layer.stroke)), shadow)
+    val tone = resolveTone(layer.tone, ctx.tokens)
     return LayerPlan(metrics, shadow) { g, scale ->
         val image = ctx.images.image(layer.asset)
         val content: (Graphics2D) -> Unit = { target ->
-            if (image == null) drawHatch(target, box) else drawFitted(target, image, layer, box, scale)
+            if (image == null) drawHatch(target, box) else drawFitted(target, image, layer, box, scale, tone)
         }
         // A cover image on whole device pixels needs no mask; anything else goes through one so its edge is antialiased.
         if (mask == null && layer.fit == ImageFit.COVER && layer.rotation == 0.0 && isIntegral(box, scale)) {
@@ -109,13 +110,15 @@ internal fun planImage(layer: ImageLayer, ctx: RenderContext): LayerPlan {
     }
 }
 
-private fun drawFitted(g: Graphics2D, image: BufferedImage, layer: ImageLayer, box: Box, scale: Double) {
+/** Draws [source] in [box] as the layer's fit says, after [tone] is laid on its pixels. */
+private fun drawFitted(g: Graphics2D, source: BufferedImage, layer: ImageLayer, box: Box, scale: Double, tone: ResolvedTone?) {
+    val image = toned(source, tone)
     val iw = image.width.toDouble()
     val ih = image.height.toDouble()
     when (layer.fit) {
         ImageFit.COVER -> {
-            val source = coverSource(iw, ih, box, layer.crop)
-            drawPicture(g, image, source.x, source.y, source.width, source.height, box, scale)
+            val part = coverSource(iw, ih, box, layer.crop)
+            drawPicture(g, image, part.x, part.y, part.width, part.height, box, scale)
         }
         ImageFit.CONTAIN -> drawPicture(g, image, 0.0, 0.0, iw, ih, contained(iw / ih, box, HAlign.CENTER), scale)
     }
