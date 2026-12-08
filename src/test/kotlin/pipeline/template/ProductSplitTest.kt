@@ -116,19 +116,19 @@ class ProductSplitTest {
         assertTrue(doc.layers.none { it.id == "hero" || it.slot == "hero" || it.link == LinkField.HERO })
         assertEquals(whole.ids().filter { it != "hero" }, doc.ids().filter { it != "backdrop" && it != "product" })
 
-        // The product is where it stood in the picture the window shows, worked out here from the window's cover crop. This cut (the carton of the seeded
-        // photograph): its bottom edge is 10.6 px below the room (the arch shrunk to 0.94) and its top-left corner 2.1 px outside it; the bottom limits the scale,
-        // so the engine scales it down about its own centre; it is never moved.
-        val crop = Crop(spec.focusX, spec.focusY, spec.zoom)
-        val expected = standingPlace(window, crop, squareCut)
+        // The product is placed last, in the clear part of its window (ProductClear.kt), at the shape of the cut-out whatever it stood at in its photograph: the same box for two cut-outs
+        // of one shape, inside the room (the arch on the artboard, shrunk to 0.94), and no more than a tenth short of the largest the room holds at that shape.
+        val room = productRoom(window, spec.mask, Box(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))!!
         val product = doc.layer("product") as ImageLayer
-        val scale = product.width / expected.width
-        assertEquals(0.9676067, scale, 1e-6, "the carton is scaled by $scale")
-        assertBox(Box(expected.centerX - expected.width * scale / 2, expected.centerY - expected.height * scale / 2, expected.width * scale, expected.height * scale), product.box(), what = "the carton, shrunk about its centre")
-
-        // A cut-out whose standing place is inside the room is drawn exactly there.
-        val inside = ProductCut("cutout/inside", 1254, 1254, 500, 500, 200, 380)
-        assertBox(standingPlace(window, crop, inside), build("arch", "social-square", splitContent(inside)).layer("product").box(), what = "a product inside the arch")
+        assertTrue(room.contains(product.x, product.y, product.width, product.height), "the carton is inside the room: ${product.box()}")
+        assertEquals(squareCut.width.toDouble() / squareCut.height, product.width / product.height, 1e-3, "the carton keeps its shape")
+        val grown = Box(product.box().centerX - product.width * 0.55, product.box().centerY - product.height * 0.55, product.width * 1.1, product.height * 1.1)
+        assertFalse(room.contains(grown.x, grown.y, grown.width, grown.height), "a tenth larger would not fit the room")
+        // The same shape (the same width to height) cut from another place in its photograph, so that the one height is exact, not rounded two ways.
+        val inside = ProductCut("cutout/inside", 1254, 1254, 500, 300, 392, 707)
+        val other = build("arch", "social-square", splitContent(inside)).layer("product")
+        assertEquals(product.height, other.height, 1e-6, "another cut-out of the same shape is the same height")
+        assertEquals(product.width, other.width, 1.0, "and within a pixel of the same width")
         assertEquals(ImageFit.CONTAIN, product.fit)
         assertEquals(squareCut.asset, product.asset)
         assertEquals(null, product.mask)

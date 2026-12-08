@@ -44,7 +44,9 @@ fun defaultContentSource(brand: Brand): ContentSource = ContentSource { product,
 
 /** The hero window's width / height for this template and format, or null when the class has no hero. Pure geometry. */
 fun heroWindowAspect(template: Template, format: Format): Double? {
-    val spec = template.layouts[aspectClassOf(format.width, format.height)]?.hero ?: return null
-    val box = frameOf(format).box(spec.box)
+    // A plan's template draws a format with a safe area of its own at its virtual frame (StoryFrame.kt).
+    val built = if (template.virtualFrame) layoutFormatOf(format) else format
+    val spec = template.layouts[aspectClassOf(built.width, built.height)]?.hero ?: return null
+    val box = frameOf(built).box(spec.box)
     return if (box.width > 0.0 && box.height > 0.0) box.width / box.height else null
 }

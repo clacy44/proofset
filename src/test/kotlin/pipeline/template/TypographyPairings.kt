@@ -2,6 +2,7 @@ package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.FontRef
 import io.github.clacy44.creative.pipeline.render.BrandTokens
+import io.github.clacy44.creative.pipeline.render.brandFamilies
 
 /** A typography a brand kit can name: a family and a weight for each face. */
 internal class Pairing(val name: String, val display: FontRef, val text: FontRef)
@@ -14,7 +15,7 @@ internal fun ExampleBrand.under(pairing: Pairing) = BrandTokens(tokens.colors, p
  * two ends set against each other, and the two pairings the contact sheets show (Playfair Display 900 with Inter 400, Oswald 500 with Inter 400).
  */
 internal val typographyPairings: List<Pairing> by lazy {
-    val families = exampleFonts.families().filter { it.source == "bundled" }
+    val families = exampleFonts.brandFamilies().filter { it.source == "bundled" }
     val ends = families.flatMap { f ->
         listOf(f.weights.min(), f.weights.max()).map { w -> Pairing("${f.family} $w", FontRef(f.family, w), FontRef(f.family, w)) }
     }

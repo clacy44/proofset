@@ -5,7 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * The guarantee of the layout engine: a user may pick any bundled font, or none (the studio then registers the brand's own
+ * The guarantee of the layout engine: a user may pick any bundled font a brand's typography may name (every family but the script
+ * face, which only the headline of the script type set is set in and the proof of each made layout covers), or none (the studio then registers the brand's own
  * file as family "brand", weight 600), and may write copy up to the limits of the interface, and every template still builds
  * every format. Optional slots may be left out and required ones squeezed (both are listed in the report), but no format fails, and
  * the copy keeps its distance (OverlapRules.kt) with the example copy and at the limits.

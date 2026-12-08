@@ -91,6 +91,31 @@ internal fun contactSheet(title: String, sections: List<SheetSection>): Buffered
     return image
 }
 
+private const val REFERENCE_WIDTH = 620
+
+/**
+ * [sheet] with the reference picture [reference] beside it, on the left at the top, scaled to [REFERENCE_WIDTH] px wide, so that the one image shows a system's reference and the
+ * system's own creatives at every size. The reference is only drawn: it is a third party's picture and is never copied into the project.
+ */
+internal fun withReference(sheet: BufferedImage, reference: BufferedImage?, label: String = "reference"): BufferedImage {
+    if (reference == null) return sheet
+    val height = (reference.height * REFERENCE_WIDTH.toDouble() / reference.width).toInt()
+    val image = BufferedImage(GAP + REFERENCE_WIDTH + sheet.width, max(sheet.height, GAP + HEADING + height + GAP), BufferedImage.TYPE_INT_RGB)
+    val g = image.createGraphics()
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+    g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+    g.color = paper
+    g.fillRect(0, 0, image.width, image.height)
+    g.color = Color(0x22, 0x22, 0x22)
+    g.font = Font(Font.SANS_SERIF, Font.BOLD, 22)
+    g.drawString(label, GAP, GAP + 28)
+    g.drawImage(downscale(reference, REFERENCE_WIDTH, height), GAP / 2, GAP + HEADING, null)
+    g.drawImage(sheet, GAP + REFERENCE_WIDTH, 0, null)
+    g.dispose()
+    return image
+}
+
 /** Area-averaging in halving steps, then a final bicubic step: the sheets are previews, so they should not alias. */
 private fun downscale(source: BufferedImage, w: Int, h: Int): BufferedImage {
     if (source.width == w && source.height == h) return source

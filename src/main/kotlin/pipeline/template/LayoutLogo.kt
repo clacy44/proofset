@@ -217,7 +217,7 @@ private fun LayoutBuilder.plateRadius(layout: ClassLayout, width: Double, height
     val roundest = min(width, height) / 2
     return when {
         button == null -> PLATE_FALLBACK_RADIUS * height
-        button.radius == "pill" -> roundest
+        button.radius == "pill" || button.radius == "circle" -> roundest
         else -> min(frame.length(button.radius), roundest)
     }
 }

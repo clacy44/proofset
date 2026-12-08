@@ -8,6 +8,7 @@ import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.RenderContext
+import io.github.clacy44.creative.pipeline.render.brandFamilies
 import io.github.clacy44.creative.pipeline.render.bundledFonts
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import java.util.Locale
@@ -21,7 +22,7 @@ private fun withFonts(base: BrandTokens, display: FontRef, text: FontRef) =
 /** The derived default (Inter SemiBold as family "brand", exactly as FontRegistry.registerBrandFont does) and each bundled family at its heaviest weight, alone. */
 internal val guaranteeFontCases: List<FontCase> by lazy {
     val bundled = bundledFonts()
-    val heaviest = bundled.families().filter { it.source == "bundled" }.map { it.family to it.weights.max() }
+    val heaviest = bundled.brandFamilies().filter { it.source == "bundled" }.map { it.family to it.weights.max() }
     check(heaviest.size >= 4) { "expected the four bundled families, found $heaviest" }
     val derived = FontCase("derived default (Inter 600)", DerivedFont(migasol).fonts) { brand -> DerivedFont(brand).tokens }
     // Every family at its lightest and at its heaviest weight for both faces, with all of its weights registered, so that the

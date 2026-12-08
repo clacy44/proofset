@@ -17,6 +17,23 @@ internal const val CLEARANCE = 0.008
 /** Pieces that sit side by side (they share a stretch of height) need more air, so they never read as touching. */
 internal const val SIDE_CLEARANCE = 0.03
 
+/** How far apart two pieces are ([gap], negative by the shallower intrusion when they overlap) and how far apart the rules keep them ([needed]). */
+internal class Spacing(val gap: Double, val needed: Double)
+
+/**
+ * The spacing of two pieces on an artboard whose shorter side is [u] px: the pieces of a side-by-side pair need [SIDE_CLEARANCE], the rest [CLEARANCE], and a
+ * piece that is a badge ([badge]) only must not overlap by more than the tolerance.
+ */
+internal fun spacingOf(a: Box, b: Box, u: Double, badge: Boolean = false): Spacing {
+    val sideBySide = a.verticalOverlap(b) > 0.0
+    val needed = when {
+        badge -> -OVERLAP_TOLERANCE
+        sideBySide -> SIDE_CLEARANCE * u
+        else -> CLEARANCE * u
+    }
+    return Spacing(separation(a, b), needed)
+}
+
 /** What the creative draws for one piece of copy: the ink of a text, the button of a CTA, the box of the logo or badge. */
 private class Piece(val id: String, val bounds: Box, val isBadge: Boolean)
 
@@ -32,15 +49,8 @@ internal fun overlapProblems(doc: CreativeDocument, ctx: RenderContext, format: 
     }
     val found = mutableListOf<String>()
     for (i in pieces.indices) for (j in i + 1 until pieces.size) {
-        val gap = separation(pieces[i].bounds, pieces[j].bounds)
-        val u = minOf(format.width, format.height)
-        val sideBySide = pieces[i].bounds.verticalOverlap(pieces[j].bounds) > 0.0
-        val needed = when {
-            pieces[i].isBadge || pieces[j].isBadge -> -OVERLAP_TOLERANCE
-            sideBySide -> SIDE_CLEARANCE * u
-            else -> CLEARANCE * u
-        }
-        if (gap < needed) found += "${pieces[i].id} and ${pieces[j].id} are ${"%.1f".format(Locale.ROOT, gap)} px apart"
+        val spacing = spacingOf(pieces[i].bounds, pieces[j].bounds, minOf(format.width, format.height).toDouble(), pieces[i].isBadge || pieces[j].isBadge)
+        if (spacing.gap < spacing.needed) found += "${pieces[i].id} and ${pieces[j].id} are ${"%.1f".format(Locale.ROOT, spacing.gap)} px apart"
     }
     return found
 }

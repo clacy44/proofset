@@ -1,0 +1,476 @@
+{
+  "name": "Calm Round Curve",
+  "idea": "A light ground, a photograph across the top whose lower edge an oval cuts into a curve, a round button on it.",
+  "type": "orbit",
+  "layouts": {
+    "skyscraper": {
+      "background": "surface",
+      "panels": [
+        {
+          "shape": "circle",
+          "area": {
+            "x": -2,
+            "y": 0,
+            "w": 16,
+            "h": 6
+          },
+          "color": "secondary",
+          "opacity": 22,
+          "overPicture": false
+        },
+        {
+          "shape": "arcs",
+          "area": {
+            "x": -2,
+            "y": 0,
+            "w": 16,
+            "h": 6
+          },
+          "color": "secondary",
+          "opacity": 70,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": -1,
+          "y": 0,
+          "w": 14,
+          "h": 5
+        },
+        "mask": "circle",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 0,
+          "y": 7,
+          "w": 12,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "top",
+        "size": "regular",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": {
+          "x": 1,
+          "y": 4,
+          "w": 11,
+          "h": 3
+        },
+        "color": "accent",
+        "shape": "circle",
+        "icon": "none",
+        "straddle": true
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 11,
+          "w": 12,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "small"
+      },
+      "badge": null
+    },
+    "tall": {
+      "background": "surface",
+      "panels": [
+        {
+          "shape": "ellipse",
+          "area": {
+            "x": -1,
+            "y": 3,
+            "w": 14,
+            "h": 3
+          },
+          "color": "surface",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6
+        },
+        "mask": "none",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 7,
+          "w": 10,
+          "h": 5
+        },
+        "align": "left",
+        "valign": "top",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": {
+          "x": 4,
+          "y": 0,
+          "w": 4,
+          "h": 7
+        },
+        "color": "accent",
+        "shape": "circle",
+        "icon": "none",
+        "straddle": true
+      },
+      "legal": {
+        "area": {
+          "x": 0,
+          "y": 6,
+          "w": 4,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topLeft",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "portrait": {
+      "background": "surface",
+      "panels": [
+        {
+          "shape": "circle",
+          "area": {
+            "x": -3,
+            "y": 6,
+            "w": 10,
+            "h": 6
+          },
+          "color": "secondary",
+          "opacity": 22,
+          "overPicture": false
+        },
+        {
+          "shape": "arcs",
+          "area": {
+            "x": -3,
+            "y": 6,
+            "w": 10,
+            "h": 6
+          },
+          "color": "secondary",
+          "opacity": 70,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": -2,
+          "y": 6,
+          "w": 10,
+          "h": 6
+        },
+        "mask": "circle",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 1,
+          "y": 1,
+          "w": 10,
+          "h": 4
+        },
+        "align": "left",
+        "valign": "top",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": {
+          "x": 3,
+          "y": 5,
+          "w": 5,
+          "h": 2
+        },
+        "color": "accent",
+        "shape": "circle",
+        "icon": "none",
+        "straddle": true
+      },
+      "legal": {
+        "area": {
+          "x": 8,
+          "y": 6,
+          "w": 4,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "square": {
+      "background": "surface",
+      "panels": [
+        {
+          "shape": "circle",
+          "area": {
+            "x": -4,
+            "y": 0,
+            "w": 11,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 22,
+          "overPicture": false
+        },
+        {
+          "shape": "arcs",
+          "area": {
+            "x": -4,
+            "y": 0,
+            "w": 11,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 70,
+          "overPicture": false
+        },
+        {
+          "shape": "ring",
+          "area": {
+            "x": 9,
+            "y": 8,
+            "w": 5,
+            "h": 3
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": -3,
+          "y": 1,
+          "w": 10,
+          "h": 10
+        },
+        "mask": "circle",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 7,
+          "y": 0,
+          "w": 5,
+          "h": 6
+        },
+        "align": "left",
+        "valign": "top",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": {
+          "x": 5,
+          "y": 6,
+          "w": 4,
+          "h": 5
+        },
+        "color": "accent",
+        "shape": "circle",
+        "icon": "none",
+        "straddle": true
+      },
+      "legal": {
+        "area": {
+          "x": 7,
+          "y": 11,
+          "w": 5,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "regular"
+      },
+      "badge": null
+    },
+    "landscape": {
+      "background": "surface",
+      "panels": [
+        {
+          "shape": "circle",
+          "area": {
+            "x": -3,
+            "y": 0,
+            "w": 9,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 22,
+          "overPicture": false
+        },
+        {
+          "shape": "arcs",
+          "area": {
+            "x": -3,
+            "y": 0,
+            "w": 9,
+            "h": 12
+          },
+          "color": "secondary",
+          "opacity": 70,
+          "overPicture": false
+        },
+        {
+          "shape": "ring",
+          "area": {
+            "x": 9,
+            "y": 8,
+            "w": 5,
+            "h": 3
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": false
+        }
+      ],
+      "picture": {
+        "area": {
+          "x": -2,
+          "y": 0,
+          "w": 8,
+          "h": 12
+        },
+        "mask": "circle",
+        "focus": "center",
+        "zoom": 100
+      },
+      "text": {
+        "area": {
+          "x": 6,
+          "y": 1,
+          "w": 6,
+          "h": 6
+        },
+        "align": "left",
+        "valign": "top",
+        "size": "large",
+        "eyebrow": "upper"
+      },
+      "button": {
+        "area": {
+          "x": 4,
+          "y": 7,
+          "w": 4,
+          "h": 4
+        },
+        "color": "accent",
+        "shape": "circle",
+        "icon": "none",
+        "straddle": true
+      },
+      "legal": {
+        "area": {
+          "x": 8,
+          "y": 11,
+          "w": 4,
+          "h": 1
+        }
+      },
+      "logo": {
+        "place": "topRight",
+        "size": "regular"
+      },
+      "badge": null
+    }
+  },
+  "headlineAccent": "none",
+  "typeSet": "caps",
+  "banners": {
+    "wide": {
+      "panels": [
+        {
+          "shape": "arcs",
+          "area": {
+            "x": 8,
+            "y": -3,
+            "w": 8,
+            "h": 10
+          },
+          "color": "secondary",
+          "opacity": 70,
+          "overPicture": false
+        },
+        {
+          "shape": "ellipse",
+          "area": {
+            "x": 9,
+            "y": -2,
+            "w": 1,
+            "h": 16
+          },
+          "color": "surface",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "rule",
+          "area": {
+            "x": 9,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ]
+    },
+    "strip": {
+      "panels": [
+        {
+          "shape": "ellipse",
+          "area": {
+            "x": 10,
+            "y": -3,
+            "w": 1,
+            "h": 18
+          },
+          "color": "surface",
+          "opacity": 100,
+          "overPicture": true
+        },
+        {
+          "shape": "rule",
+          "area": {
+            "x": 10,
+            "y": 0,
+            "w": 1,
+            "h": 12
+          },
+          "color": "accent",
+          "opacity": 100,
+          "overPicture": true
+        }
+      ]
+    }
+  }
+}

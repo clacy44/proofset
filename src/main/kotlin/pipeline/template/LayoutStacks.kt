@@ -109,6 +109,17 @@ internal fun LayoutBuilder.accountForSlotsWithoutPlace(layout: ClassLayout) {
     }
 }
 
+/**
+ * The width the button of [stack] takes at its largest size, when its column is as wide as it can be: what a strip's headline must leave of the button's column, which holds
+ * the button against its right edge. Null when the stack holds no button or the content has no label.
+ */
+internal fun LayoutBuilder.buttonWidthOf(stack: StackSpec): Double? {
+    val item = stack.items.firstOrNull { it.slot == "cta" } ?: return null
+    val text = contentFor("cta") ?: return null
+    val entry = entryFor(item, text)
+    return ctaHugSize(ctaFor(entry, stack, entry.maxSize, frame.width), ctx).first
+}
+
 /** The layers of one text column: fitted together, placed by the stack's alignment, and recorded for the badge check. */
 internal fun LayoutBuilder.stackLayers(stack: StackSpec, layout: ClassLayout): List<Layer> {
     val entries = stack.items.mapNotNull { item -> contentFor(item.slot)?.let { entryFor(item, it) } }
@@ -167,17 +178,22 @@ private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): Fit
     val gap = frame.length(entry.item.gapBefore)
     val squeezeFloor = squeezeFloorOf(entry)
     if (slot == "cta") {
+        val circle = isCircle(entry)
+        // A circle is as wide as it is high, so what it needs is one diameter and what the column allows is its shorter side.
+        val room = if (circle) min(box.width, box.height) else box.width
         return FitItem(slot, gap, entry.minSize, entry.maxSize, squeezeFloor, entry.item.yields) { size ->
-            val (w, h) = ctaHugSize(ctaFor(entry, stack, size, box.width), ctx)
-            if (w <= box.width + 0.01) {
+            val (hugW, hugH) = ctaHugSize(ctaFor(entry, stack, size, room), ctx)
+            val w = if (circle) max(hugW, hugH) else hugW
+            val h = if (circle) w else hugH
+            if (w <= room + 0.01) {
                 ItemFits(w, h)
             } else {
-                ItemMisfit { Misfit("the button label needs ${w.roundToInt()} px at ${size.roundToInt()} px; this column allows ${box.width.roundToInt()} px", w, box.width) }
+                ItemMisfit { Misfit("the button label needs ${w.roundToInt()} px at ${size.roundToInt()} px; this column allows ${room.roundToInt()} px", w, room) }
             }
         }
     }
     val style = entry.item.style
-    return FitItem(slot, gap, entry.minSize, entry.maxSize, squeezeFloor, entry.item.yields) { size ->
+    return FitItem(slot, gap, entry.minSize, entry.maxSize, squeezeFloor, entry.item.yields, style.headroom) { size ->
         // A squeezed headline that is already at its floor may take more lines than the template allows: the height decides then.
         val lines = if (squeezeFloor < entry.minSize && size <= squeezeFloor + 0.01) null else style.maxLines
         val extent = measureText(entry.text, entry.font, size, box.width, ctx, style.lineHeight, style.letterSpacing, lines, style.transform)
@@ -259,14 +275,20 @@ private fun LayoutBuilder.textLayerAt(
  * squeezed to its floor gets its padding cut to 30 percent as the very last step, so that the longest copy still gets a button.
  */
 private fun LayoutBuilder.ctaFor(entry: Entry, stack: StackSpec, size: Double, width: Double): CtaLayer {
+    val circle = isCircle(entry)
+    // What a button needs of the room [width] is its width, and for a circle its diameter: the larger of the two sides it hugs.
+    fun needed(layer: CtaLayer) = ctaHugSize(layer, ctx).let { (w, h) -> if (circle) max(w, h) else w }
     val full = ctaPrototype(entry, stack, size)
-    if (ctaHugSize(full, ctx).first <= width + 0.01) return full
+    if (needed(full) <= width + 0.01) return full
     val bare = full.copy(icon = CtaIcon.NONE)
-    if (ctaHugSize(bare, ctx).first <= width + 0.01) return bare
+    if (needed(bare) <= width + 0.01) return bare
     val tight = bare.copy(paddingX = max(bare.paddingX * 0.6, min(bare.paddingX, MIN_CTA_PADDING * size)))
-    if (ctaHugSize(tight, ctx).first <= width + 0.01) return tight
+    if (needed(tight) <= width + 0.01) return tight
     return if (size <= squeezeFloorOf(entry) + 0.01) bare.copy(paddingX = bare.paddingX * 0.3) else tight
 }
+
+/** Whether the button of [entry] is a circle: as wide as it is high (the plan's circle button, PlanCompiler.kt). */
+private fun isCircle(entry: Entry): Boolean = entry.item.cta?.radius == "circle"
 
 /**
  * A button at [size]: the padding follows the label's size, so a button that shrinks keeps its shape.
@@ -276,21 +298,25 @@ private fun LayoutBuilder.ctaPrototype(entry: Entry, stack: StackSpec, size: Dou
     val spec = entry.item.cta ?: abort("cta", "the template gives the button no style")
     val style = entry.item.style
     val scale = size / entry.maxSize
-    val padX = frame.length(spec.padX) * scale
+    val circle = spec.radius == "circle"
+    // A circle has the same air on every side of its label, so that it is not wider than it needs to be.
     val padY = frame.length(spec.padY) * scale
+    val padX = if (circle) padY else frame.length(spec.padX) * scale
     return CtaLayer(
         id = "cta", name = layerNames.getValue("cta"), slot = "cta", link = LinkField.CTA, x = x, y = y, width = 1.0, height = 1.0,
         text = entry.text, font = entry.font, fontSize = size, textColor = spec.textColor, fill = SolidFill(spec.fill),
         stroke = spec.stroke?.let { Stroke(it.color, frame.length(it.width)) },
-        cornerRadius = if (spec.radius == "pill") 0.0 else frame.length(spec.radius), paddingX = padX, paddingY = padY,
+        cornerRadius = if (spec.radius == "pill" || circle) 0.0 else frame.length(spec.radius), paddingX = padX, paddingY = padY,
         icon = spec.icon, letterSpacing = style.letterSpacing, transform = style.transform, hug = true, anchor = stack.align,
     )
 }
 
 private fun LayoutBuilder.ctaLayer(entry: Entry, stack: StackSpec, box: Box, y: Double, placed: PlacedItem): CtaLayer {
     val x = extentX(stack.align, box, placed.width)
-    val proto = ctaFor(entry, stack, placed.size, box.width).copy(x = x, y = y)
-    val radius = if (entry.item.cta?.radius == "pill") placed.height / 2 else proto.cornerRadius
+    val circle = isCircle(entry)
+    val proto = ctaFor(entry, stack, placed.size, if (circle) min(box.width, box.height) else box.width).copy(x = x, y = y)
+    val radius = if (entry.item.cta?.radius == "pill" || circle) placed.height / 2 else proto.cornerRadius
     copyBoxes += Box(x, y, placed.width, placed.height)
-    return proto.copy(width = placed.width, height = placed.height, cornerRadius = radius)
+    // A circle does not hug its label: it keeps the diameter it was fitted to, and the label sits in its middle.
+    return proto.copy(width = placed.width, height = placed.height, cornerRadius = radius, hug = proto.hug && !circle)
 }

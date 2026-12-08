@@ -39,14 +39,7 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
         max(1, cut.width) * ratio, max(1, cut.height) * ratio,
     )
 
-    val outline = mask?.let { shapePath(it.shape, window, it.cornerRadius, it.points) } ?: Rectangle2D.Double(window.x, window.y, window.width, window.height)
-    val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(artboard.x, artboard.y, artboard.width, artboard.height))) }
-    val frame = room.bounds2D
-    if (room.isEmpty || frame.width <= 0.0 || frame.height <= 0.0) return wanted // no room at all: nothing to keep the product inside of
-    val allowed = room.createTransformedArea(AffineTransform.getTranslateInstance(frame.centerX, frame.centerY).apply {
-        scale(ROOM_SHARE, ROOM_SHARE)
-        translate(-frame.centerX, -frame.centerY)
-    })
+    val allowed = productRoom(window, mask, artboard) ?: return wanted // no room at all: nothing to keep the product inside of
     if (allowed.holds(wanted)) return wanted
 
     val bounds = allowed.bounds2D
@@ -57,6 +50,21 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
     return fitAbout(allowed, wanted, centre)
         ?: fitAbout(allowed, wanted, Point2D.Double(bounds.centerX, bounds.centerY))
         ?: contained(wanted.width / wanted.height, Box(bounds.x, bounds.y, bounds.width, bounds.height), HAlign.CENTER)
+}
+
+/**
+ * Where the product may be drawn: the part of [window] inside its [mask] (the window's own box for none) that lies on [artboard], shrunk to [ROOM_SHARE] about its centre. Null when
+ * there is none.
+ */
+internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
+    val outline = mask?.let { shapePath(it.shape, window, it.cornerRadius, it.points) } ?: Rectangle2D.Double(window.x, window.y, window.width, window.height)
+    val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(artboard.x, artboard.y, artboard.width, artboard.height))) }
+    val frame = room.bounds2D
+    if (room.isEmpty || frame.width <= 0.0 || frame.height <= 0.0) return null
+    return room.createTransformedArea(AffineTransform.getTranslateInstance(frame.centerX, frame.centerY).apply {
+        scale(ROOM_SHARE, ROOM_SHARE)
+        translate(-frame.centerX, -frame.centerY)
+    })
 }
 
 private fun Area.holds(box: Box): Boolean = contains(box.x, box.y, box.width, box.height)

@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.ShapeKind
+import io.github.clacy44.creative.pipeline.document.ToneMode
 import io.github.clacy44.creative.pipeline.document.checkColor
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import kotlinx.serialization.SerializationException
@@ -67,6 +68,8 @@ private const val MAX_SHAPES = 32 // the built-ins have 2 to 3
 private const val MAX_STACKS = 8 // the built-ins have 1 to 3
 private const val MAX_LINES = 20 // the built-ins have 1 to 5
 private const val MAX_ASPECT = 100.0 // the built-ins use 1
+private const val MIN_BANNER_SHARE = 0.1 // of the banner's width: the smallest and largest share a bannerPicture may name
+private const val MAX_BANNER_SHARE = 0.6
 
 private fun MutableList<String>.box(where: String, box: BoxSpec) {
     length("$where x", box.x)
@@ -119,8 +122,18 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
             }
         }
         hero.stroke?.let { checkColor("$where hero", it.color); length("$where hero stroke", it.width) }
+        if (hero.tone.amount !in 0..100) add("$where hero: the tone's amount must be 0 to 100")
+        if (hero.tone.mode == ToneMode.TINTED && hero.tone.tint == null) add("$where hero: a tinted tone needs a tint colour")
+        hero.tone.tint?.let { checkColor("$where hero tone", it) }
     }
     box("$where logo", layout.logo)
+    layout.bannerPicture?.let { picture ->
+        if (!picture.minShare.isFinite() || !picture.maxShare.isFinite() || picture.minShare !in MIN_BANNER_SHARE..MAX_BANNER_SHARE || picture.maxShare !in MIN_BANNER_SHARE..MAX_BANNER_SHARE) {
+            add("$where bannerPicture: the shares must be $MIN_BANNER_SHARE to $MAX_BANNER_SHARE")
+        } else if (picture.minShare > picture.maxShare) {
+            add("$where bannerPicture: the smallest share must not be more than the largest")
+        }
+    }
     layout.badge?.let { badge ->
         box("$where badge", badge.box)
         length("$where badge maxSize", badge.maxSize)
@@ -155,7 +168,7 @@ private fun classProblems(where: String, layout: ClassLayout): List<String> = bu
             cta?.let {
                 checkColor(at, it.fill)
                 checkColor(at, it.textColor)
-                if (it.radius != "pill") length("$at radius", it.radius)
+                if (it.radius != "pill" && it.radius != "circle") length("$at radius", it.radius)
                 length("$at padX", it.padX)
                 length("$at padY", it.padY)
             }

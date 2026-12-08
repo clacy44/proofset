@@ -4,6 +4,7 @@ import io.github.clacy44.creative.pipeline.document.AccentLine
 import io.github.clacy44.creative.pipeline.document.ColorRef
 import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.document.HAlign
+import io.github.clacy44.creative.pipeline.document.ImageTone
 import io.github.clacy44.creative.pipeline.document.LinearFill
 import io.github.clacy44.creative.pipeline.document.Mask
 import io.github.clacy44.creative.pipeline.document.Point
@@ -24,6 +25,13 @@ data class Template(
     val description: String,
     val categories: List<String>, // the owner's template categories it covers
     val layouts: Map<AspectClass, ClassLayout>, // all seven classes required
+    /**
+     * True for a plan's template: a format with a safe area of its own (the story) is laid out as the square-class frame that remains once its covered top and bottom bands are cut off, and
+     * the result is placed in the real frame (StoryFrame.kt). NEVER keeps the bytes of every template without it.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val virtualFrame: Boolean = false,
 )
 
 @Serializable
@@ -35,7 +43,18 @@ data class ClassLayout(
     val stacks: List<StackSpec>, // text columns; a slot appears in at most one stack
     val badge: BadgeSpec? = null,
     val dropOrder: List<String>, // optional slots, dropped first to last when space runs out
+    // A wide or strip layout of a made design that asks the engine for a larger picture on the right (BannerShare.kt); NEVER keeps the bytes of every family template, which never set it.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val bannerPicture: BannerPicture? = null,
 )
+
+/**
+ * How much of a banner the picture may take: the engine looks for the widest share of the width from [maxShare] down to [minShare] (in steps of 0.05) at which the
+ * copy still fits as large as it does without the picture window, and falls back to smaller shares when none does. Shares are fractions of the artboard's width.
+ */
+@Serializable
+data class BannerPicture(val minShare: Double, val maxShare: Double = 0.45)
 
 @Serializable
 data class BoxSpec(
@@ -88,6 +107,10 @@ data class HeroSpec(
     val zoom: Double = 1.0,
     // Not in the contract's C.2: the Arch window carries a primary outline (addendum section 2), and the image layer has a stroke.
     val stroke: StrokeSpec? = null,
+    // The tone of the photograph (the backdrop, when the content has one); the cut-out product keeps its colours. NEVER keeps the bytes of every template without one (PlanDigestGoldenTest).
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val tone: ImageTone = ImageTone(),
 )
 
 @Serializable
@@ -129,12 +152,16 @@ data class TextStyleSpec(
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val accent: AccentSpec? = null, // headline only; NEVER keeps the bytes of every template without one (PlanDigestGoldenTest)
+    /** How far above [maxSize] / [headroom] the item may be set: 1.0 for every built-in family; the plan compiler gives the headline the step its size word adds (StackFit.kt, FitItem.headroom). */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val headroom: Double = 1.0,
 )
 
 @Serializable
 data class CtaStyleSpec(
     val fill: ColorRef, val textColor: ColorRef, val stroke: StrokeSpec? = null,
-    val radius: String, // length expression, or "pill"
+    val radius: String, // length expression, "pill", or "circle" (as wide as high)
     val padX: String, val padY: String,
     val icon: CtaIcon = CtaIcon.ARROW,
 )
@@ -143,4 +170,9 @@ data class CtaStyleSpec(
 data class BadgeSpec(
     val box: BoxSpec, val shape: BadgeShape, val fill: ColorRef, val textColor: ColorRef,
     val font: String, val weight: Int, val maxSize: String, val rotation: Double = 0.0,
+    // A pill that is no larger than its words need, set against the side of its box that is nearest the picture (LayoutEngine.kt, [hugBox]); never written when false, so a template
+    // that does not ask for it, as every family template, keeps its bytes.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val hug: Boolean = false,
 )

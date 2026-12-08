@@ -4,7 +4,9 @@ import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
 import io.github.clacy44.creative.pipeline.document.SqueezedSlot
 import io.github.clacy44.creative.pipeline.document.VAlign
+import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Absolute floors in pixels, applied after a template's own minimum is evaluated (C.5). */
@@ -47,12 +49,21 @@ class FitItem(
     val squeezeFloor: Double = minSize,
     /** True: the item is kept only while it costs the others little (see [YIELD_TOLERANCE]); a required legal line never yields. */
     val yields: Boolean = false,
+    /**
+     * How far above its usual maximum this item may be set: [maxSize] is [walkBase] times [headroom], and 1.0 (every item of a built-in family) means none. The walk of [shrinkTogether] starts at
+     * the headroom and steps down by [SCALE_STEP] to 1.0, where it is the walk of an item with none, so that every size such an item could be set at without the headroom is still tried, in the
+     * same order after the larger ones: what fitted before fits now at a size at least as large.
+     */
+    val headroom: Double = 1.0,
     val measure: (size: Double) -> ItemFit,
 ) {
+    /** The maximum the scale of 1.0 stands for: the size of the walk's step 1.0, below which the item is set as it always was. */
+    internal val walkBase: Double get() = maxSize / headroom
+
     internal fun isFinite() = gapBefore.isFinite() && minSize.isFinite() && maxSize.isFinite() && squeezeFloor.isFinite()
 
     /** The same item with a lower minimum: what a squeeze changes. */
-    internal fun withMinimum(size: Double) = FitItem(slot, gapBefore, size, max(maxSize, size), squeezeFloor, yields, measure)
+    internal fun withMinimum(size: Double) = FitItem(slot, gapBefore, size, max(maxSize, size), squeezeFloor, yields, headroom, measure)
 }
 
 /** An item as placed: its [size], extent, and [y] from the top of the stack box. */
@@ -91,14 +102,18 @@ fun fitStack(
     val without = fitAll(width, height, core, dropOrder, valign, legalRequired, clearance)
     if (without !is StackFitted) return fitAll(width, height, items, dropOrder, valign, legalRequired, clearance)
     val with = fitAll(width, height, items, dropOrder, valign, legalRequired, clearance)
-    if (with is StackFitted && keepsTheOthers(with, without, soft)) return with
+    if (with is StackFitted && keepsTheOthers(with, without, soft, core)) return with
     val left = soft.map { DroppedSlot(it.slot, "not enough room at ${width.roundToInt()} x ${height.roundToInt()} px", DropKind.NO_ROOM) }
     return StackFitted(without.items, without.dropped + left, without.squeezed)
 }
 
-private fun keepsTheOthers(with: StackFitted, without: StackFitted, soft: List<FitItem>): Boolean {
+private fun keepsTheOthers(with: StackFitted, without: StackFitted, soft: List<FitItem>, core: List<FitItem>): Boolean {
     if (with.items.size != without.items.size + soft.size || with.dropped.map { it.slot } != without.dropped.map { it.slot }) return false
-    return without.items.all { base -> with.items.firstOrNull { it.slot == base.slot }?.let { it.size >= base.size * (1 - YIELD_TOLERANCE) - 0.01 } == true }
+    // An item's headroom is no loss to measure the soft item's cost against: the size it would have had without any is what the others lose at most [YIELD_TOLERANCE] of.
+    return without.items.all { base ->
+        val usual = min(base.size, core.firstOrNull { it.slot == base.slot }?.walkBase ?: base.size)
+        with.items.firstOrNull { it.slot == base.slot }?.let { it.size >= usual * (1 - YIELD_TOLERANCE) - 0.01 } == true
+    }
 }
 
 /**
@@ -203,10 +218,13 @@ private fun gapBetween(gap: Double, upper: ItemFits, lower: ItemFits, clearance:
     if (clearance <= 0.0) gap else max(gap, clearance + upper.inkBelow + lower.inkAbove + INK_MARGIN)
 
 private fun shrinkTogether(items: List<FitItem>, height: Double, clearance: Double): Attempt {
+    // The steps above 1.0, for items with headroom: from the largest headroom down by SCALE_STEP while above 1.0, then the walk every item has had, 1.00 down to 0.00.
+    val top = items.maxOf { it.headroom }
+    val above = if (top <= 1.0 + 1e-9) 0 else ceil((top - 1.0) / SCALE_STEP - 1e-9).toInt()
     var step = 0
     while (true) {
-        val scale = max(0.0, 1.0 - SCALE_STEP * step)
-        val sizes = items.map { max(it.minSize, it.maxSize * scale) }
+        val scale = if (step < above) top - SCALE_STEP * step else max(0.0, 1.0 - SCALE_STEP * (step - above))
+        val sizes = items.map { max(it.minSize, min(it.maxSize, it.walkBase * scale)) }
         val fits = items.mapIndexed { i, item -> item.measure(sizes[i]) }
         val allFit = fits.all { it is ItemFits }
         val gaps = items.mapIndexed { i, item ->
@@ -218,7 +236,7 @@ private fun shrinkTogether(items: List<FitItem>, height: Double, clearance: Doub
             Double.MAX_VALUE
         }
         if (total <= height + HEIGHT_TOLERANCE) return Attempt(true, sizes, fits, total, gaps)
-        if (step >= MAX_SCALE_STEPS || items.all { it.maxSize * scale <= it.minSize }) return Attempt(false, sizes, fits, total, gaps)
+        if (step >= above && (step - above >= MAX_SCALE_STEPS || items.all { it.walkBase * scale <= it.minSize })) return Attempt(false, sizes, fits, total, gaps)
         step++
     }
 }
