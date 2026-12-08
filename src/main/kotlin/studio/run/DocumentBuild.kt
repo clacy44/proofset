@@ -31,7 +31,7 @@ import io.github.clacy44.creative.studio.store.UnsafePathException
  * The words a person wrote into [words] (the text of a layer that is one of its overrides) are the words the columns
  * are laid out for, as they are the words drawn.
  */
-fun StudioApp.freshDocument(
+suspend fun StudioApp.freshDocument(
     c: Campaign,
     key: DocKey,
     templateId: String,
@@ -90,7 +90,7 @@ private fun CreativeContent.withWordsOf(doc: CreativeDocument): CreativeContent 
  * the one the creative was built with. A creative that no template built, a design that is gone or a layout that fails
  * for the words is returned as it is: the review then says what is wrong.
  */
-fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument {
+suspend fun StudioApp.restackedDocument(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument {
     val origin = doc.origin ?: return doc
     val fresh = try {
         freshDocument(c, key, origin.templateId, allowCandidate = true, words = doc)
@@ -137,7 +137,7 @@ fun StudioApp.canonicalLocale(c: Campaign, asked: String): String {
 }
 
 /** A first build: the template's output, normalized. */
-fun StudioApp.newDocument(c: Campaign, key: DocKey): BuildResult =
+suspend fun StudioApp.newDocument(c: Campaign, key: DocKey): BuildResult =
     when (val fresh = freshDocument(c, key, c.templateId)) {
         is Failed -> fresh
         is Built -> Built(normalize(fresh.document, renderContexts.forBrand(c.brandId).context(key.locale)))
@@ -163,7 +163,7 @@ private fun withContentOverridesOnly(doc: CreativeDocument): CreativeDocument = 
  * on a switch (the order is the fresh one all the same). The result has [current]'s revision; the store adds one when
  * it is saved.
  */
-fun StudioApp.rebuiltDocument(
+suspend fun StudioApp.rebuiltDocument(
     c: Campaign,
     key: DocKey,
     current: CreativeDocument,

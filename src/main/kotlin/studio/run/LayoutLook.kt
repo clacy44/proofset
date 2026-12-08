@@ -147,7 +147,7 @@ internal suspend fun StudioApp.lookRenders(
     hero: DesignPicture,
     sent: SentWords
 ): List<LookRender> {
-    val brand = renderContexts.forBrandSuspending(context.brandId)
+    val brand = renderContexts.forBrand(context.brandId)
     // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one
     // photograph.
     val shown = context.marketContent.copy(product = null, backdrop = null)

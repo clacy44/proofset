@@ -82,7 +82,9 @@ class BrandPairTest {
         try {
             val saving = pool.submit { app.brands.write("migasol", brand, meta) }
             assertTrue(pause.entered.await(30, TimeUnit.SECONDS), "the save reached its second write")
-            val loading = pool.submit<Pair<String, Long>> { app.renderContexts.forBrand("migasol").let { it.kit.brand.name to it.revision } }
+            val loading = pool.submit<Pair<String, Long>> {
+                runBlocking { app.renderContexts.forBrand("migasol") }.let { it.kit.brand.name to it.revision }
+            }
             try {
                 loading.get(500, TimeUnit.MILLISECONDS)
             } catch (_: TimeoutException) {
@@ -98,7 +100,7 @@ class BrandPairTest {
             pool.shutdownNow()
         }
         // And the same asked again afterwards.
-        val after = app.renderContexts.forBrand("migasol")
+        val after = runBlocking { app.renderContexts.forBrand("migasol") }
         assertEquals(brand.name to meta.revision, after.kit.brand.name to after.revision)
     }
 

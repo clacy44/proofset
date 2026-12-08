@@ -184,8 +184,8 @@ class Exporter(private val app: StudioApp) {
                 skipped
             )
             val manifest = ExportManifest(id, campaignId, record.createdAt, request.format, items, zipName, skipped)
+            uploads.finish()
             withContext(Dispatchers.IO) {
-                uploads.finish()
                 app.workspace.writeJsonAtomic(dir.resolve("manifest.json"), manifest, ExportManifest.serializer())
                 zip(dir, zipName, items.map { it.file }, ctx)
             }
@@ -199,8 +199,8 @@ class Exporter(private val app: StudioApp) {
             // Also when the job was cancelled: the half-written export is always removed. The IO hop is inside
             // NonCancellable so that a cancelled caller cannot replace [e] when the hop returns.
             withContext(NonCancellable) {
+                uploads.abandon()
                 withContext(Dispatchers.IO) {
-                    uploads.abandon()
                     try {
                         app.workspace.deleteTree(dir)
                     } catch (cleanup: Exception) {
@@ -229,7 +229,7 @@ class Exporter(private val app: StudioApp) {
         val brand: BrandRender?
     )
 
-    private fun snapshotOf(c: Campaign, key: DocKey): Snapshot {
+    private suspend fun snapshotOf(c: Campaign, key: DocKey): Snapshot {
         val stamped = app.documentService.readStamped(c.id, key) ?: return Snapshot(null, null, null, null, null)
         // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
         // uses this same
@@ -278,11 +278,9 @@ class Exporter(private val app: StudioApp) {
             return NotWritten(app.scrubPaths(e.message ?: "It could not be drawn."))
         }
         val path = exportRelativePath(key, doc.artboard.width, doc.artboard.height, name)
-        // The write waits for room in the upload queue, and with no bucket it is the file write itself.
-        val hero = withContext(Dispatchers.IO) {
-            uploads.write(dir.resolve(path), bytes)
-            heroOf(doc)
-        }
+        // The write suspends for room in the upload queue, and with no bucket it is the file write itself.
+        uploads.write(dir.resolve(path), bytes)
+        val hero = withContext(Dispatchers.IO) { heroOf(doc) }
         val review = snapshot.review?.takeIf { it.countsFor(snapshot.state) }
         return Written(
             ManifestItem(

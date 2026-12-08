@@ -6,11 +6,39 @@ import io.github.clacy44.creative.studio.store.Workspace
 import io.github.clacy44.creative.studio.store.WorkspaceMirror
 import io.github.clacy44.creative.studio.store.seedIfNeeded
 import java.nio.file.Path
+import java.util.concurrent.BrokenBarrierException
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 private const val RELEASE_LIMIT_SECONDS = 60L
+
+// It only bounds a failure: a loaded machine with several test JVMs must not fail a correct run.
+private const val BARRIER_LIMIT_SECONDS = 30L
+
+/** True when as many tasks as the pool has threads can all run on Dispatchers.Default at the same moment. */
+suspend fun defaultPoolIsFree(): Boolean {
+    val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
+    val barrier = CyclicBarrier(threads)
+    return try {
+        coroutineScope {
+            (1..threads)
+                .map { async(Dispatchers.Default) { barrier.await(BARRIER_LIMIT_SECONDS, TimeUnit.SECONDS) } }
+                .awaitAll()
+        }
+        true
+    } catch (_: TimeoutException) {
+        false
+    } catch (_: BrokenBarrierException) {
+        false
+    }
+}
 
 /**
  * A bucket whose first put of a key that [holds] accepts waits on [release] once [armed], so that a test can hold one

@@ -77,7 +77,7 @@ class RenderService(private val app: StudioApp) {
         if (ifNoneMatch != null && matches(ifNoneMatch, etag)) return@computing DocumentPng(etag, null)
         val cacheKey = "$campaignId/$key|$etag"
         pages.get(cacheKey)?.let { return@computing DocumentPng(etag, it) }
-        val png = encodePng(drawn(doc, c, key, scale, brand), fast = true)
+        val png = encodePng(drawn(doc, key, scale, brand), fast = true)
         pages.put(cacheKey, png)
         DocumentPng(etag, png)
     }
@@ -95,14 +95,14 @@ class RenderService(private val app: StudioApp) {
      * white as a JPEG at 0.92; the file name and the bytes. A transparent PNG stays transparent only where the document
      * draws no background.
      */
-    fun exportCreative(
+    suspend fun exportCreative(
         c: Campaign,
         key: DocKey,
         doc: CreativeDocument,
         jpeg: Boolean,
-        brand: BrandRender = app.renderContexts.forBrand(c.brandId)
+        brand: BrandRender? = null
     ): Pair<String, ByteArray> {
-        val image = drawn(doc, c, key, 1.0, brand)
+        val image = drawn(doc, key, 1.0, brand ?: app.renderContexts.forBrand(c.brandId))
         val bytes = if (jpeg) encodeJpeg(image) else encodePng(image)
         return exportFileName(c.id, key, doc.artboard.width, doc.artboard.height, jpeg) to bytes
     }
@@ -129,16 +129,18 @@ class RenderService(private val app: StudioApp) {
         }
         when (result) {
             is Failed -> throw layoutFailure(result.failure)
-            is Built -> encodePng(drawn(result.document, c, key, scale), fast = true)
+            is Built -> {
+                val brand = app.renderContexts.forBrand(c.brandId)
+                encodePng(drawn(result.document, key, scale, brand), fast = true)
+            }
         }
     }
 
     private fun drawn(
         doc: CreativeDocument,
-        c: Campaign,
         key: DocKey,
         scale: Double,
-        brand: BrandRender = app.renderContexts.forBrand(c.brandId)
+        brand: BrandRender
     ) = run {
         val problems = validateDocument(doc)
         if (problems.isNotEmpty()) throw invalid("The creative $key has problems and cannot be drawn.", problems)

@@ -117,7 +117,7 @@ suspend fun StudioApp.layoutContext(campaignId: String, photographs: Map<String,
         "The creative brief is not complete, so no layout can be made yet.",
         problems
     )
-    val brand = renderContexts.forBrandSuspending(c.brandId)
+    val brand = renderContexts.forBrand(c.brandId)
     val locales = campaignViews.locales(c)
     val messages = localizedMessages(toBrief(c))
     val product = c.brief.products.first()

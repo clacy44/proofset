@@ -91,7 +91,7 @@ private val backdropKinds = setOf(AssetKind.BACKGROUND, AssetKind.HERO, AssetKin
  * a person chooses a backdrop.
  */
 private suspend fun plainBackdrop(app: StudioApp, campaign: Campaign, product: Product, cutout: Asset): Asset {
-    val color = resolveColor("brand:surface", app.renderContexts.forBrandSuspending(campaign.brandId).tokens)
+    val color = resolveColor("brand:surface", app.renderContexts.forBrand(campaign.brandId).tokens)
     val image = BufferedImage(PLAIN_BACKDROP_SIDE, PLAIN_BACKDROP_SIDE, BufferedImage.TYPE_INT_RGB)
     val g = image.createGraphics()
     g.color = Color(color.red, color.green, color.blue)

@@ -1,0 +1,80 @@
+package io.github.clacy44.creative.studio.store
+
+import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
+import io.github.clacy44.creative.studio.HoldingStore
+import java.nio.file.Path
+import java.util.concurrent.TimeUnit
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import org.junit.jupiter.api.io.TempDir
+
+private const val WAIT_LIMIT_MS = 10_000L
+
+/** What a batch of uploads does to the coroutine that feeds it. */
+class UploadBatchTest {
+    @TempDir
+    lateinit var dir: Path
+
+    private fun file(workspace: Workspace, number: Int): Path =
+        workspace.root.resolve("campaigns/a/exports/e1/f$number.png")
+
+    @Test
+    fun `a write that waits for room holds no thread, and cancelling the caller ends the wait`() = runBlocking {
+        val store = HoldingStore(MemoryObjectStore()) { true }
+        val workspace = Workspace(dir.resolve("workspace"), WorkspaceMirror(store, "batch"))
+        val batch = workspace.uploads(parallelism = 1)
+        // One thread for the caller and for the probe below: if the caller blocked it, the probe could never run.
+        val single = Dispatchers.Default.limitedParallelism(1)
+        store.armed = true
+        val caller = launch(single) { repeat(3) { batch.write(file(workspace, it), byteArrayOf(it.toByte())) } }
+        try {
+            assertTrue(withContext(Dispatchers.IO) { store.entered.await(60, TimeUnit.SECONDS) }, "no write began")
+            // Room is for two queued writes, and the first is held, so the caller waits in its third write.
+            assertEquals(42, withTimeout(WAIT_LIMIT_MS) { async(single) { 42 }.await() })
+            caller.cancel()
+            withTimeout(WAIT_LIMIT_MS) { caller.join() }
+            assertTrue(caller.isCancelled)
+        } finally {
+            store.release.countDown()
+            caller.cancel()
+        }
+        batch.abandon()
+    }
+
+    @Test
+    fun `abandon called by a cancelled caller still waits for the write that began`() = runBlocking {
+        val store = HoldingStore(MemoryObjectStore()) { true }
+        val workspace = Workspace(dir.resolve("workspace"), WorkspaceMirror(store, "batch"))
+        val batch = workspace.uploads(parallelism = 1)
+        store.armed = true
+        batch.write(file(workspace, 0), byteArrayOf(0))
+        val outcome = CompletableDeferred<Boolean>()
+        try {
+            assertTrue(withContext(Dispatchers.IO) { store.entered.await(60, TimeUnit.SECONDS) }, "no write began")
+            val owner = launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    awaitCancellation()
+                } finally {
+                    // True only when abandon came back normally and after the held write was let go.
+                    val returned = runCatching { batch.abandon() }.isSuccess
+                    outcome.complete(returned && store.release.count == 0L)
+                }
+            }
+            owner.cancel()
+            store.release.countDown()
+            assertTrue(withTimeout(WAIT_LIMIT_MS) { outcome.await() }, "abandon came back before the write ended")
+        } finally {
+            store.release.countDown()
+        }
+    }
+}

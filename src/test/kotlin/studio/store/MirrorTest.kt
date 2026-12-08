@@ -19,6 +19,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.serializer
 import org.junit.jupiter.api.io.TempDir
 
@@ -267,7 +268,7 @@ class MirrorTest {
     }
 
     @Test
-    fun `a file that is queued with no bucket is written on the caller's thread, so the file is there and a failure comes from that call`() {
+    fun `a file that is queued with no bucket is written before write returns, so the file is there and a failure comes from that call`() = runBlocking {
         val ws = Workspace(dir.resolve("plain"))
         val batch = ws.uploads()
         val file = ws.root.resolve("campaigns/a/exports/e1/f.png")
@@ -292,7 +293,7 @@ class MirrorTest {
     }
 
     @Test
-    fun `queued writes run a few at a time and finish reports a failure`() {
+    fun `queued writes run a few at a time and finish reports a failure`() = runBlocking {
         val ws = workspace()
         bucket.delayMs = 20
         val batch = ws.uploads()

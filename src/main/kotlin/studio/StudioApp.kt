@@ -322,7 +322,7 @@ class StudioApp(
      * than on a thread.
      */
     suspend fun warmKit(campaignId: String) {
-        renderContexts.warm(campaigns.read(campaignId)?.brandId)
+        renderContexts.warm(withContext(Dispatchers.IO) { campaigns.read(campaignId)?.brandId })
     }
 
     /** True when at least one provider that makes real pictures has its key set. */

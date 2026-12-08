@@ -74,7 +74,7 @@ class LayoutLookRenderTest {
             hero,
             context.brief(null, null),
             accepted,
-            app.renderContexts.forBrandSuspending(context.brandId).images
+            app.renderContexts.forBrand(context.brandId).images
         )
     }
 

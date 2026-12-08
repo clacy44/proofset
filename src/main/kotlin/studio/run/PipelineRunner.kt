@@ -105,7 +105,7 @@ class PipelineRunner(private val app: StudioApp) {
      * uses a standard design, 409 conflict when a run of this campaign is still going or when layouts are being made
      * and this run would ask for a design. [note] is said first in the job.
      */
-    fun start(campaignId: String, request: ProduceRequest, note: String? = null): Job {
+    suspend fun start(campaignId: String, request: ProduceRequest, note: String? = null): Job {
         val plan = plan(campaignId, request, note)
         val asJson = studioJson.encodeToJsonElement(ProduceRequest.serializer(), request) as JsonObject
         synchronized(lock) {
@@ -125,8 +125,8 @@ class PipelineRunner(private val app: StudioApp) {
         }
     }
 
-    private fun plan(campaignId: String, request: ProduceRequest, note: String?): ProductionPlan {
-        val c = app.campaigns.require(campaignId)
+    private suspend fun plan(campaignId: String, request: ProduceRequest, note: String?): ProductionPlan {
+        val c = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
         val issues = briefIssues(c)
         if (issues.isNotEmpty()) throw invalid(
             "The creative brief is not complete, so nothing can be produced yet.",
@@ -194,7 +194,7 @@ class PipelineRunner(private val app: StudioApp) {
 
     private suspend fun produce(ctx: JobContext, plan: ProductionPlan): JsonObject {
         val runId = newId("run")
-        val brand = app.renderContexts.forBrandSuspending(plan.campaign.brandId)
+        val brand = app.renderContexts.forBrand(plan.campaign.brandId)
         plan.note?.let { ctx.emit("stageStarted", it, "seed") }
         // A production that asks the model for its design makes its pictures first, so that the designer looks at every
         // photograph the creatives will use; any other production settles its design first, as before. The campaign
@@ -203,6 +203,9 @@ class PipelineRunner(private val app: StudioApp) {
         val prompts = ConcurrentHashMap<String, String>()
         val documents = ConcurrentHashMap<DocKey, CreativeDocument>()
         val heroAssets = ConcurrentHashMap<String, String>()
+        // The asset of each hero, found or made before the layout starts: the layout loop runs on the compute pool and
+        // must not read or write the library.
+        val heroIds = ConcurrentHashMap<Pair<String, AspectRatio>, String>()
         val storage = AssetLibraryStorage(app.assets, c, ctx.jobId, plan.generator) { productId, shape -> prompts["$productId|$shape"] }
         val config = PipelineConfig(
             brand = brand.kit, assets = storage, output = DiscardingStorage,
@@ -214,16 +217,23 @@ class PipelineRunner(private val app: StudioApp) {
                 )
             },
             fonts = brand.fonts, tokens = brand.tokens, images = brand.images,
-            heroRef = { productId, shape, hero ->
-                val id = hero.key?.let(storage::assetIdFor) ?: storage.placeholderAssetId(productId, shape, hero)
-                heroAssets.putIfAbsent(productId, id)
-                id
+            heroRef = { productId, shape, _ ->
+                heroIds.getValue(productId to shape).also { heroAssets.putIfAbsent(productId, it) }
             },
             events = { e -> onEvent(ctx, c, e, prompts, documents) }
         )
         val early = if (plan.step is DesignStep.Ask) withContext(Dispatchers.Default) { prepareRun(plan.brief, config) } else null
-        val design = designed(ctx, plan, early?.let { generatedPhotographs(it, storage) }.orEmpty())
+        val photographs = early?.let { withContext(Dispatchers.IO) { generatedPhotographs(it, storage) } }.orEmpty()
+        val design = designed(ctx, plan, photographs)
         val prepared = early ?: withContext(Dispatchers.Default) { prepareRun(plan.brief, config) }
+        if (plan.formats.isNotEmpty()) {
+            withContext(Dispatchers.IO) {
+                prepared.heroes.forEach { (key, hero) ->
+                    heroIds[key] = hero.key?.let(storage::assetIdFor)
+                        ?: storage.placeholderAssetId(key.first, key.second, hero)
+                }
+            }
+        }
         val report = withContext(Dispatchers.Default) { finishRun(prepared, design.template) }
         if (report.legalFlags.isNotEmpty()) throw ProductionStopped(legalMessage(report))
         if (documents.isEmpty() && report.failures.isNotEmpty()) throw ProductionStopped(report.failures.first())

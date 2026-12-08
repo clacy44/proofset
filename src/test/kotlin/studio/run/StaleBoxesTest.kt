@@ -93,7 +93,7 @@ class StaleBoxesTest {
     }
 
     /** The pieces of copy of [doc] that are too close together, by the rules a design is proved with. */
-    private fun StudioApp.problems(doc: CreativeDocument, key: DocKey): List<String> {
+    private suspend fun StudioApp.problems(doc: CreativeDocument, key: DocKey): List<String> {
         val c = campaigns.require(summer)
         return overlapProblems(
             doc,

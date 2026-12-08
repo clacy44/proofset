@@ -18,6 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 
 class RunHelpersTest {
@@ -40,7 +41,7 @@ class RunHelpersTest {
     }
 
     @Test
-    fun `a hugging button keeps the edge its anchor names, and normalizing twice changes nothing more`() {
+    fun `a hugging button keeps the edge its anchor names, and normalizing twice changes nothing more`() = runBlocking {
         val app = realApp(dir)
         val campaign = app.campaigns.require("migasol-golden-mornings")
         val built = app.newDocument(campaign, DocKey("hot-cake-mix", "social-square", "en")) as Built
@@ -72,7 +73,7 @@ class RunHelpersTest {
     }
 
     @Test
-    fun `a group's box is the union of its members, and a group without members keeps its box`() {
+    fun `a group's box is the union of its members, and a group without members keeps its box`() = runBlocking {
         val app = realApp(dir)
         val ctx = app.renderContexts.forBrand("migasol").context("en")
         val base = (app.newDocument(app.campaigns.require("migasol-golden-mornings"), DocKey("hot-cake-mix", "social-square", "en")) as Built).document

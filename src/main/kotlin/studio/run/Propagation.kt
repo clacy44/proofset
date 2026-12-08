@@ -56,7 +56,7 @@ class Propagation(private val app: StudioApp) {
         app.renderContexts.invalidate(after.id)
         if (before == null || before.logoAssets == after.logoAssets) return
         guarded("brand ${after.id}") {
-            app.campaigns.all().filter { it.brandId == after.id }.forEach { c ->
+            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == after.id }.forEach { c ->
                 rebuildCampaign(c.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
             }
         }
@@ -79,7 +79,7 @@ class Propagation(private val app: StudioApp) {
 
     private suspend fun rebuildBrand(brandId: String) {
         guarded("brand $brandId") {
-            app.campaigns.all().filter { it.brandId == brandId }.forEach { c ->
+            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == brandId }.forEach { c ->
                 rebuildCampaign(c.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
             }
         }

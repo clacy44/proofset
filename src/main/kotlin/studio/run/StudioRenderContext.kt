@@ -20,9 +20,10 @@ import io.github.clacy44.creative.studio.api.ApiException
 import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Everything the renderer needs for one brand kit at one revision: its tokens (logo references are asset ids), the
@@ -80,17 +81,6 @@ class StudioRenderContexts(
     private val cache = ConcurrentHashMap<String, BrandRender>()
     private val loading = ConcurrentHashMap<String, Mutex>()
 
-    /**
-     * The context for [brandId]; 409 brand_kit_missing when there is no such kit, 422 with the pipeline's own problems
-     * when the kit does not load. A cached context is returned at once; a kit that has to be loaded blocks the calling
-     * thread while it waits for the decode gate, so a caller that is on a request thread or a compute thread calls
-     * [forBrandSuspending] (or [warm]) first.
-     */
-    fun forBrand(brandId: String): BrandRender {
-        cached(brandId)?.let { return it }
-        return runBlocking { forBrandSuspending(brandId) }
-    }
-
     private fun cached(brandId: String): BrandRender? {
         val seen = brands.readMeta(brandId) ?: throw missingBrandKit(brandId)
         // A cached context was built from one saved pair (below), so it is as consistent as a fresh one. It is the same
@@ -101,31 +91,32 @@ class StudioRenderContexts(
     }
 
     /**
-     * [forBrand] that waits for the decode gate as a suspended coroutine, holding no thread, and decodes on the IO
-     * dispatcher.
+     * The context for [brandId]; 409 brand_kit_missing when there is no such kit, 422 with the pipeline's own problems
+     * when the kit does not load. A cached context is returned at once; a kit that has to be loaded waits for the
+     * decode gate as a suspended coroutine, holding no thread, and decodes on the IO dispatcher.
      */
-    suspend fun forBrandSuspending(brandId: String): BrandRender {
-        cached(brandId)?.let { return it }
+    suspend fun forBrand(brandId: String): BrandRender {
+        withContext(Dispatchers.IO) { cached(brandId) }?.let { return it }
         // One load of a brand at a time. Lock order: this brand's mutex, then (briefly, holding no suspension) the
         // store's leaf lock, then the decode gate; nothing holding the leaf lock or the gate asks for the mutex.
         return loading.computeIfAbsent(brandId) { Mutex() }.withLock {
             // The two files are read again, together, with no save half done: the revision above may belong to a save
             // that has written brand.json and not yet kit.json. Only their bytes are read under the pair lock; the kit
             // is parsed and its logo decoded after it is released, from the text that was read.
-            val stored = brands.readPair(brandId) ?: throw missingBrandKit(brandId)
+            val stored = withContext(Dispatchers.IO) { brands.readPair(brandId) } ?: throw missingBrandKit(brandId)
             cache[brandId]?.takeIf { it.isOf(stored.meta.instance, stored.meta.revision) }?.let { return@withLock it }
             load(brandId, stored).also { cache[brandId] = it }
         }
     }
 
     /**
-     * Makes the brand's context ready (see [forBrandSuspending]) without a thread waiting; a kit that is missing or
+     * Makes the brand's context ready (see [forBrand]) without a thread waiting; a kit that is missing or
      * does not load is left for the caller's own call to report.
      */
     suspend fun warm(brandId: String?) {
         if (brandId == null) return
         try {
-            forBrandSuspending(brandId)
+            forBrand(brandId)
         } catch (_: ApiException) {
             // reported by the call that needs the kit
         }

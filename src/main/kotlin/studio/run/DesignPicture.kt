@@ -143,7 +143,7 @@ class LoadedOnce<T : Any> {
  */
 suspend fun StudioApp.designLook(context: LayoutContext, send: Boolean, locating: PictureLocating? = null): DesignLook {
     val campaign = context.campaign
-    val brand = renderContexts.forBrandSuspending(campaign.brandId)
+    val brand = renderContexts.forBrand(campaign.brandId)
     val pictures = mutableListOf<DesignPicture>()
     val notes = mutableListOf<PlanPictureNote>()
     val located = mutableMapOf<String, Frac?>()

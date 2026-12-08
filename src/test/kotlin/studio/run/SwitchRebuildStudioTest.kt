@@ -39,6 +39,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -121,10 +122,11 @@ class SwitchRebuildStudioTest {
     private fun stored(app: StudioApp, key: DocKey): CreativeDocument = app.documentService.readDocument(GOLDEN, key)!!
 
     /** What the design makes for the creative from nothing, as the order of its layers. */
-    private fun freshIds(app: StudioApp, key: DocKey, templateId: String): List<String> =
+    private fun freshIds(app: StudioApp, key: DocKey, templateId: String): List<String> = runBlocking {
         ((app.freshDocument(app.campaigns.require(GOLDEN), key, templateId, allowCandidate = true)) as Built)
             .document.layers
             .mapNotNull { it.slot }
+    }
 
     private fun CreativeDocument.slots() = layers.mapNotNull { it.slot }
 

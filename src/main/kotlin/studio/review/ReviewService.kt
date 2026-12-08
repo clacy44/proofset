@@ -234,7 +234,7 @@ class ReviewService(private val app: StudioApp) {
         }
     }
 
-    private fun reviewOf(c: Campaign, key: DocKey, doc: CreativeDocument, documentHash: String): ReviewResult {
+    private suspend fun reviewOf(c: Campaign, key: DocKey, doc: CreativeDocument, documentHash: String): ReviewResult {
         val problems = validateDocument(doc)
         if (problems.isNotEmpty()) throw invalid(
             "The saved creative $key has problems and cannot be reviewed.",

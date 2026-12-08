@@ -16,6 +16,7 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.io.TempDir
 
 class StudioRenderContextTest {
@@ -23,7 +24,7 @@ class StudioRenderContextTest {
     lateinit var dir: Path
 
     @Test
-    fun `a brand draws with its own logo asset, the bundled fonts and its own font as family brand`() {
+    fun `a brand draws with its own logo asset, the bundled fonts and its own font as family brand`() = runBlocking {
         val app = realApp(dir)
         val brand = app.renderContexts.forBrand("migasol")
         val logoAsset = app.brands.readMeta("migasol")!!.logoAssets.getValue(LogoVariant.PRIMARY)
@@ -48,7 +49,7 @@ class StudioRenderContextTest {
     }
 
     @Test
-    fun `a brand's context is kept until its kit changes revision`() {
+    fun `a brand's context is kept until its kit changes revision`() = runBlocking {
         val app = realApp(dir)
         val first = app.renderContexts.forBrand("larkwell")
         assertSame(first, app.renderContexts.forBrand("larkwell"))
@@ -67,7 +68,7 @@ class StudioRenderContextTest {
     }
 
     @Test
-    fun `a save that changes only what nothing draws gives a new context with an equal stamp, and a drawn change gives a new stamp`() {
+    fun `a save that changes only what nothing draws gives a new context with an equal stamp, and a drawn change gives a new stamp`() = runBlocking {
         val app = realApp(dir)
         val first = app.renderContexts.forBrand("larkwell")
         val meta = app.brands.readMeta("larkwell")!!
@@ -96,7 +97,7 @@ class StudioRenderContextTest {
     }
 
     @Test
-    fun `a brand kit that is gone is 409 brand_kit_missing and a kit that does not load is 422 with the pipeline's problems`() {
+    fun `a brand kit that is gone is 409 brand_kit_missing and a kit that does not load is 422 with the pipeline's problems`() = runBlocking {
         val app = realApp(dir)
         val gone = assertFailsWith<ApiException> { app.renderContexts.forBrand("nobody") }
         assertEquals(HttpStatusCode.Conflict to "brand_kit_missing", gone.status to gone.code)

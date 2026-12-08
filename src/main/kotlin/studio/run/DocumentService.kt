@@ -81,7 +81,7 @@ class DocumentService(private val app: StudioApp) {
         viewOf(c, key, doc)
     }
 
-    private fun viewOf(
+    private suspend fun viewOf(
         c: Campaign,
         key: DocKey,
         doc: CreativeDocument,
@@ -321,7 +321,7 @@ class DocumentService(private val app: StudioApp) {
      * Hands the named properties back to the template: the overrides go, then a merge with the template's output fills
      * them in.
      */
-    private fun returnToTemplate(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument =
+    private suspend fun returnToTemplate(c: Campaign, key: DocKey, doc: CreativeDocument): CreativeDocument =
         when (val fresh = app.freshDocument(c, key, doc.origin?.takeIf { it.templateOverridden }?.templateId ?: c.templateId, words = doc)) {
             is Failed -> throw layoutFailure(fresh.failure)
             is Built -> mergeRebuild(fresh.document, doc, keepAll = true).let { it.copy(origin = it.origin?.copy(templateOverridden = doc.origin?.templateOverridden == true)) }

@@ -16,20 +16,21 @@ import java.nio.file.StandardOpenOption
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
@@ -374,9 +375,10 @@ fun replaceFile(from: Path, to: Path, patienceMs: Long = REPLACE_PATIENCE_MS) {
 
 /**
  * Writes that run a few at a time on their own threads while the caller goes on, for one production or one export:
- * [write] queues one (it waits
- * when too many are queued, so memory stays bounded) and [finish] waits for all of them. Each write is a [Workspace.writeBytes]: the mirror
- * first, then the folder. After the first failure no more start, and [finish] throws it.
+ * [write] queues one (it suspends while too many are queued, so memory stays bounded) and [finish] waits for all of
+ * them. Each write is a [Workspace.writeBytes]: the mirror first, then the folder. After the first failure no more
+ * start, and [finish] throws it. A cancelled caller stops waiting at once and holds no thread; the writes that were
+ * queued go on until [abandon], which the owner of the batch calls when it gives up.
  */
 class UploadBatch internal constructor(
     private val ws: Workspace,
@@ -389,13 +391,13 @@ class UploadBatch internal constructor(
 
     /**
      * Queues the write of [bytes] to [path]. Throws the failure of an earlier write of this batch, if there was one.
-     * With no mirror there is nothing to wait for, so the file is written here on the caller's thread, in order, and a
-     * failure is thrown from this call, as it was before there was a bucket.
+     * With no mirror there is nothing to wait for, so the file is written before this returns, in order, and a failure
+     * is thrown from this call, as it was before there was a bucket.
      */
-    fun write(path: Path, bytes: ByteArray) {
+    suspend fun write(path: Path, bytes: ByteArray) {
         failure.get()?.let { throw it }
         if (ws.mirror == null) {
-            ws.writeBytes(path, bytes)
+            withContext(Dispatchers.IO) { ws.writeBytes(path, bytes) }
             return
         }
         room.acquire()
@@ -411,17 +413,18 @@ class UploadBatch internal constructor(
     }
 
     /** Waits for every queued write; throws the first failure. */
-    fun finish() {
-        runBlocking { pending.toList().awaitAll() }
+    suspend fun finish() {
+        pending.toList().awaitAll()
         failure.get()?.let { throw it }
     }
 
     /**
-     * Stops what has not started and waits for what has, so that nothing is written after this returns. Never throws.
+     * Stops what has not started and waits for what has, so that nothing is written after this returns, even when the
+     * caller is cancelled: a half-finished upload would otherwise outlive the export that wanted it. Never throws.
      */
-    fun abandon() {
+    suspend fun abandon() {
         failure.compareAndSet(null, CancelledWrites())
-        runBlocking { pending.toList().joinAll() }
+        withContext(NonCancellable) { pending.toList().joinAll() }
         scope.cancel()
     }
 
