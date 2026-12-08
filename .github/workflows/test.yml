@@ -1,8 +1,13 @@
 name: tests
 
+# A push runs the quick Kotlin tests and the page's checks. The slow Kotlin tests, which build whole campaigns and sweep every design at
+# every size, run each night and on demand, in twelve parts.
 on:
   push:
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * *"
 
 jobs:
   test:
@@ -17,10 +22,11 @@ jobs:
       - run: ./gradlew test devServerInstall
 
   slow:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +35,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew slowTest -PslowPart=${{ matrix.part }}/6
+      - run: ./gradlew slowTest -PslowPart=${{ matrix.part }}/12
 
   web:
     runs-on: ubuntu-latest
