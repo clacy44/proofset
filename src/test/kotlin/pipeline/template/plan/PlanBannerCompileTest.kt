@@ -5,6 +5,11 @@ import io.github.clacy44.creative.pipeline.document.CtaIcon
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.compiler.bannerLayout
+import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
+import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
 import io.github.clacy44.creative.pipeline.template.templateProblems
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -11,6 +11,9 @@ import io.github.clacy44.creative.pipeline.document.TextFit
 import io.github.clacy44.creative.pipeline.document.TextTransform
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
+import io.github.clacy44.creative.pipeline.render.color.brandTokens
+import io.github.clacy44.creative.pipeline.render.color.resolveColor
+import io.github.clacy44.creative.pipeline.render.draw.ctaHugSize
 import java.awt.Color
 import java.nio.file.Path
 import kotlin.math.abs

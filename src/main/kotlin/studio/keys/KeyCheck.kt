@@ -6,10 +6,8 @@ import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.pipeline.generate.gemini.probeGeminiKey
 import io.github.clacy44.creative.pipeline.generate.openai.probeOpenAiKey
 import io.github.clacy44.creative.studio.api.conflict
-import io.github.clacy44.creative.studio.model.KeyCheckOutcome
-import io.github.clacy44.creative.studio.model.KeyCheckView
-import io.github.clacy44.creative.studio.run.redactSecrets
-import io.github.clacy44.creative.studio.run.usableKey
+import io.github.clacy44.creative.studio.keys.model.KeyCheckOutcome
+import io.github.clacy44.creative.studio.keys.model.KeyCheckView
 import io.github.clacy44.creative.studio.serverLog
 import java.net.SocketTimeoutException
 import kotlinx.coroutines.CancellationException

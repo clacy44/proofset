@@ -13,8 +13,8 @@ import io.github.clacy44.creative.pipeline.generate.SubjectRateLimited
 import io.github.clacy44.creative.pipeline.generate.SubjectUnusable
 import io.github.clacy44.creative.pipeline.generate.subjectBoxOf
 import io.github.clacy44.creative.pipeline.generate.wholeNumber
-import io.github.clacy44.creative.pipeline.onOneLine
 import io.github.clacy44.creative.pipeline.template.plan.cutPromptValue
+import io.github.clacy44.creative.pipeline.utils.onOneLine
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.json.JsonArray

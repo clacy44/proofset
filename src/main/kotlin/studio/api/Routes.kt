@@ -1,6 +1,22 @@
 package io.github.clacy44.creative.studio.api
 
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.asset.routes.assetRoutes
+import io.github.clacy44.creative.studio.brand.routes.brandRoutes
+import io.github.clacy44.creative.studio.campaign.routes.campaignRoutes
+import io.github.clacy44.creative.studio.catalog.routes.catalogRoutes
+import io.github.clacy44.creative.studio.design.routes.designRoutes
+import io.github.clacy44.creative.studio.design.routes.layoutRoutes
+import io.github.clacy44.creative.studio.document.routes.documentRoutes
+import io.github.clacy44.creative.studio.export.routes.exportRoutes
+import io.github.clacy44.creative.studio.job.routes.jobRoutes
+import io.github.clacy44.creative.studio.keys.routes.keyRoutes
+import io.github.clacy44.creative.studio.picture.routes.generationRoutes
+import io.github.clacy44.creative.studio.picture.routes.pictureRoutes
+import io.github.clacy44.creative.studio.render.routes.renderRoutes
+import io.github.clacy44.creative.studio.review.routes.reviewRoutes
+import io.github.clacy44.creative.studio.translate.routes.translateRoutes
+import io.github.clacy44.creative.studio.workspace.routes.storageRoutes
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get

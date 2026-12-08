@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.pipeline.hero
 
-import io.github.clacy44.creative.pipeline.HeroFailed
-import io.github.clacy44.creative.pipeline.HeroResolved
-import io.github.clacy44.creative.pipeline.HeroStarted
-import io.github.clacy44.creative.pipeline.PipelineEvent
+import io.github.clacy44.creative.pipeline.events.HeroFailed
+import io.github.clacy44.creative.pipeline.events.HeroResolved
+import io.github.clacy44.creative.pipeline.events.HeroStarted
+import io.github.clacy44.creative.pipeline.events.PipelineEvent
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.model.AspectRatio
@@ -11,6 +11,7 @@ import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.Brief
 import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.storage.Storage
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -18,7 +19,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlin.time.TimeSource
 
 // Generation is the slow, rate-limited step, so only a few heroes are resolved at once.
 private const val MAX_CONCURRENT_HEROES = 3

@@ -2,9 +2,10 @@ package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.studio.model.CutoutFacts
-import io.github.clacy44.creative.studio.run.CutOut
-import io.github.clacy44.creative.studio.run.cutOutOriginal
+import io.github.clacy44.creative.pipeline.template.product.ProductCut
+import io.github.clacy44.creative.studio.asset.model.CutoutFacts
+import io.github.clacy44.creative.studio.picture.cutout.CutOut
+import io.github.clacy44.creative.studio.picture.cutout.cutOutOriginal
 import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.nio.file.Path

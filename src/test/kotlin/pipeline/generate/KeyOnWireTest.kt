@@ -14,7 +14,7 @@ import io.github.clacy44.creative.pipeline.generate.openai.probeOpenAiKey
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 import io.github.clacy44.creative.pipeline.translate.CopyField
 import io.github.clacy44.creative.pipeline.translate.TranslationRequest
-import io.github.clacy44.creative.studio.run.providerFailureMessage
+import io.github.clacy44.creative.studio.picture.providerFailureMessage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

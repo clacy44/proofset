@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.studio.review
 
-import io.github.clacy44.creative.studio.model.seal
-import io.github.clacy44.creative.studio.store.BrandStore
-import io.github.clacy44.creative.studio.store.DocKey
-import io.github.clacy44.creative.studio.store.DocumentStore
+import io.github.clacy44.creative.studio.brand.model.seal
+import io.github.clacy44.creative.studio.brand.store.BrandStore
+import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.document.store.DocumentStore
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

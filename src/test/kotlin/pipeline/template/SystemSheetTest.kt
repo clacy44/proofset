@@ -6,9 +6,9 @@ import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.PlanRefused
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import java.awt.image.BufferedImage
 import java.nio.file.Files

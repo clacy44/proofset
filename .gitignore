@@ -9,6 +9,6 @@ output/
 .env.*.tmp
 local.properties
 .DS_Store
-workspace*/
+/workspace*/
 studio-web/node_modules/
 studio-web/dist/

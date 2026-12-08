@@ -1,6 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.template.plan.fit.Side
+import io.github.clacy44.creative.pipeline.template.plan.fit.acceptedOrNull
+import io.github.clacy44.creative.pipeline.template.plan.fit.grownInto
+import io.github.clacy44.creative.pipeline.template.plan.rules.logoCells
 import kotlin.math.roundToInt
 
 // The fill rail. A plan the model wrote leaves cells of the grid in no area at all, and the engine compiles the

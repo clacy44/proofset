@@ -1,0 +1,250 @@
+package io.github.clacy44.creative.studio.render
+
+import io.github.clacy44.creative.pipeline.document.Artboard
+import io.github.clacy44.creative.pipeline.document.CreativeDocument
+import io.github.clacy44.creative.pipeline.document.GroupLayer
+import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.documentJson
+import io.github.clacy44.creative.pipeline.document.validateDocument
+import io.github.clacy44.creative.pipeline.render.Box
+import io.github.clacy44.creative.pipeline.render.LayerMetrics
+import io.github.clacy44.creative.pipeline.render.TextMetrics
+import io.github.clacy44.creative.pipeline.render.measureLayer
+import io.github.clacy44.creative.pipeline.render.renderDocument
+import io.github.clacy44.creative.pipeline.render.renderLayer
+import io.github.clacy44.creative.pipeline.template.Built
+import io.github.clacy44.creative.pipeline.template.Failed
+import io.github.clacy44.creative.pipeline.utils.sha256Hex
+import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.api.invalid
+import io.github.clacy44.creative.studio.api.layoutFailure
+import io.github.clacy44.creative.studio.api.notFound
+import io.github.clacy44.creative.studio.api.tooLarge
+import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.document.freshDocument
+import io.github.clacy44.creative.studio.document.model.RenderLayerRequest
+import io.github.clacy44.creative.studio.document.normalize
+import io.github.clacy44.creative.studio.document.rebuiltDocument
+import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.production.briefIssues
+import io.github.clacy44.creative.studio.review.BrandStamp
+import io.github.clacy44.creative.studio.run.templateChosenFor
+import io.github.clacy44.creative.studio.studioJson
+import java.util.Base64
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToLong
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** G.3: output of at most 16 megapixels (16 x 2^20 pixels, so a 4096 x 4096 artboard is just allowed at scale 1). */
+const val MAX_OUTPUT_PIXELS = 16L * 1024 * 1024
+
+private const val SPRITE_CACHE_BYTES = 200L * 1024 * 1024
+private const val PNG_CACHE_BYTES = 96L * 1024 * 1024
+
+/** One sprite as answered: the PNG, the metrics for X-Layer-Metrics (base64url of the JSON) and the time spent. */
+class SpriteAnswer(
+    val png: ByteArray,
+    val metricsHeader: String,
+    val renderMs: Long
+)
+
+/** A rendered creative; [png] is null when the caller already has this [etag]. */
+class DocumentPng(
+    val etag: String,
+    val png: ByteArray?
+)
+
+private class CachedSprite(
+    val png: ByteArray,
+    val metricsHeader: String
+)
+
+/** Pictures of documents and layers: render.png, the download, the editor's sprites (D.4) and the layout preview. */
+class RenderService(private val app: StudioApp) {
+    private val sprites = ByteLru<CachedSprite>(SPRITE_CACHE_BYTES) { it.png.size.toLong() }
+    private val pages = ByteLru<ByteArray>(PNG_CACHE_BYTES) { it.size.toLong() }
+
+    /** How many sprites were drawn and how many came from the cache, for the tests. */
+    val spriteRenders = AtomicInteger()
+    val spriteHits = AtomicInteger()
+
+    /** The saved creative at [scale], or 304-style "no body" when [ifNoneMatch] already names this revision. */
+    suspend fun documentPng(campaignId: String, key: DocKey, scale: Double, ifNoneMatch: String?): DocumentPng = app.computing(campaignId) {
+        val c = app.campaigns.require(campaignId)
+        // The document and the hash of its bytes come from one read, and the kit is taken once: the picture is drawn
+        // from these and the validator says exactly these. A creative deleted and built again with other words is at
+        // revision 1 once more, and a kit made again under the same id is at revision 0 once more, so the revision
+        // numbers alone would name two different pictures.
+        val (doc, stamp) = app.documentService.readStamped(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
+        val brand = app.renderContexts.forBrand(c.brandId)
+        val etag = pictureEtag(doc.revision, stamp.sha256, brand.stamp, scale)
+        if (ifNoneMatch != null && matches(ifNoneMatch, etag)) return@computing DocumentPng(etag, null)
+        val cacheKey = "$campaignId/$key|$etag"
+        pages.get(cacheKey)?.let { return@computing DocumentPng(etag, it) }
+        val png = encodePng(drawn(doc, key, scale, brand), fast = true)
+        pages.put(cacheKey, png)
+        DocumentPng(etag, png)
+    }
+
+    /** G.4: the creative at export size from the saved revision; the file name and the bytes. */
+    suspend fun download(campaignId: String, key: DocKey, jpeg: Boolean): Pair<String, ByteArray> = app.computing(
+        campaignId
+    ) {
+        val c = app.campaigns.require(campaignId)
+        exportCreative(c, key, app.documentService.requireDocument(campaignId, key), jpeg)
+    }
+
+    /**
+     * G.4: [doc] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened on
+     * white as a JPEG at 0.92; the file name and the bytes. A transparent PNG stays transparent only where the document
+     * draws no background.
+     */
+    suspend fun exportCreative(
+        c: Campaign,
+        key: DocKey,
+        doc: CreativeDocument,
+        jpeg: Boolean,
+        brand: BrandRender? = null
+    ): Pair<String, ByteArray> {
+        val image = drawn(doc, key, 1.0, brand ?: app.renderContexts.forBrand(c.brandId))
+        val bytes = if (jpeg) encodeJpeg(image) else encodePng(image)
+        return exportFileName(c.id, key, doc.artboard.width, doc.artboard.height, jpeg) to bytes
+    }
+
+    /**
+     * "Compare layouts": what the creative would look like built now (and with [templateId] when given), saved or not.
+     */
+    suspend fun preview(campaignId: String, key: DocKey, templateId: String?, scale: Double): ByteArray = app.computing(
+        campaignId
+    ) {
+        // The reads run on IO: this block is on Default, where a blocked thread would stall other work.
+        val (c, current) = withContext(Dispatchers.IO) {
+            val c = app.campaigns.require(campaignId)
+            val issues = briefIssues(c)
+            if (issues.isNotEmpty()) throw invalid(
+                "The creative brief is not complete, so nothing can be laid out yet.",
+                issues
+            )
+            templateId?.let { app.templateChosenFor(c, it, allowCandidate = true) }
+            c to app.documentService.readDocument(campaignId, key)
+        }
+        val result = when {
+            current?.origin != null -> app.rebuiltDocument(c, key, current, templateId, allowCandidate = true)
+            else -> app.freshDocument(c, key, templateId ?: c.templateId, allowCandidate = true).let { fresh ->
+                if (fresh is Built) Built(normalize(fresh.document, app.renderContexts.forBrand(c.brandId).context(key.locale))) else fresh
+            }
+        }
+        when (result) {
+            is Failed -> throw layoutFailure(result.failure)
+            is Built -> {
+                val brand = app.renderContexts.forBrand(c.brandId)
+                encodePng(drawn(result.document, key, scale, brand), fast = true)
+            }
+        }
+    }
+
+    private fun drawn(
+        doc: CreativeDocument,
+        key: DocKey,
+        scale: Double,
+        brand: BrandRender
+    ) = run {
+        val problems = validateDocument(doc)
+        if (problems.isNotEmpty()) throw invalid("The creative $key has problems and cannot be drawn.", problems)
+        requireSize(doc.artboard.width * scale, doc.artboard.height * scale)
+        renderDocument(doc, brand.context(key.locale), scale).image
+    }
+
+    /**
+     * D.4: one layer, as the client has it, drawn alone on transparent. A group has no picture (null). The layer is
+     * checked as it would be inside a document, so a bad color is a 422 and never an exception from the renderer.
+     */
+    suspend fun sprite(campaignId: String, request: RenderLayerRequest): SpriteAnswer? = app.computing(campaignId) {
+        val started = System.nanoTime()
+        val c = app.campaigns.require(campaignId)
+        checkLayerAlone(request.layer, request)
+        if (request.layer is GroupLayer) return@computing null
+        val brand = app.renderContexts.forBrand(c.brandId)
+        val cacheKey = spriteKey(request, c.brandId, brand.stamp)
+        sprites.get(cacheKey)?.let {
+            spriteHits.incrementAndGet()
+            return@computing SpriteAnswer(it.png, it.metricsHeader, elapsedMs(started))
+        }
+        val ctx = brand.context(request.locale)
+        val box = measureLayer(request.layer, ctx).sprite
+        requireSize(box.width * request.scale, box.height * request.scale)
+        val sprite = renderLayer(request.layer, ctx, request.scale) ?: return@computing null
+        spriteRenders.incrementAndGet()
+        val entry = CachedSprite(encodePng(sprite.image, fast = true), metricsHeader(sprite.metrics))
+        sprites.put(cacheKey, entry)
+        SpriteAnswer(entry.png, entry.metricsHeader, elapsedMs(started))
+    }
+
+    private fun checkLayerAlone(layer: Layer, request: RenderLayerRequest) {
+        // A member of a group is checked beside a stand-in for the group, because a groupId must name a group of the
+        // document.
+        val stand = layer.groupId?.let { GroupLayer(id = it, name = it, x = 0.0, y = 0.0, width = 1.0, height = 1.0) }
+        val problems = validateDocument(
+            CreativeDocument(artboard = request.artboard, layers = listOfNotNull(stand, layer))
+        )
+        if (problems.isNotEmpty()) throw invalid("This layer cannot be drawn.", problems)
+    }
+
+    private fun requireSize(width: Double, height: Double) {
+        if (ceil(width).toLong() * ceil(height).toLong() > MAX_OUTPUT_PIXELS) throw tooLarge(
+            "That picture would be more than 16 megapixels."
+        )
+    }
+
+    private fun spriteKey(r: RenderLayerRequest, brandId: String, brand: BrandStamp): String {
+        val text = listOf(
+            documentJson.encodeToString(Layer.serializer(), r.layer),
+            documentJson.encodeToString(Artboard.serializer(), r.artboard),
+            scaleText(r.scale),
+            r.locale,
+            brandId,
+            brand.instance,
+            brand.revision.toString()
+        ).joinToString("\u0000")
+        return sha256Hex(text.toByteArray())
+    }
+}
+
+private fun elapsedMs(startedNanos: Long) = (System.nanoTime() - startedNanos) / 1_000_000
+
+/**
+ * The ETag (and the cache key) of a saved creative's picture: the document's revision and the hash of its saved bytes,
+ * the brand kit's instance and revision, and the scale. Each of the first four can come back to a value it had before,
+ * and then means other content.
+ */
+internal fun pictureEtag(revision: Long, documentHash: String, brand: BrandStamp, scale: Double): String =
+    "\"$revision-${documentHash.take(12)}-${brand.instance.replace("-", "").take(12)}-${brand.revision}-${scaleText(scale)}\""
+
+/** 1, 0.5, 0.25 and 2, without a trailing ".0". */
+fun scaleText(scale: Double): String = if (scale == floor(scale)) scale.toLong().toString() else scale.toString()
+
+/** True when an If-None-Match header (a list, weak or strong validators, or *) names [etag]. */
+internal fun matches(header: String, etag: String): Boolean =
+    header.trim() == "*" || header.split(",").map { it.trim().removePrefix("W/") }.any { it == etag }
+
+private fun round(v: Double) = (v * 1000.0).roundToLong() / 1000.0
+private fun round(b: Box) = Box(round(b.x), round(b.y), round(b.width), round(b.height))
+
+/**
+ * The metrics for the header: base64url (no padding) of their JSON, numbers to three decimals to keep the header short
+ * (a long text has many baselines).
+ */
+fun metricsHeader(m: LayerMetrics): String {
+    val t = m.text
+    val rounded = m.copy(
+        bounds = round(m.bounds), sprite = m.sprite,
+        text = t?.let { TextMetrics(round(it.fontSize), it.lines, round(it.contentHeight), it.baselines.map(::round), it.lineWidths.map(::round), it.overflow, it.missingGlyphs, it.fontFallback) }
+    )
+    return Base64
+        .getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(studioJson.encodeToString(LayerMetrics.serializer(), rounded).toByteArray())
+}

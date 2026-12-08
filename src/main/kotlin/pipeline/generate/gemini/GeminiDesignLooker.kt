@@ -15,7 +15,7 @@ import io.github.clacy44.creative.pipeline.generate.ShortAnswer
 import io.github.clacy44.creative.pipeline.generate.lookFaultOf
 import io.github.clacy44.creative.pipeline.generate.stringOrNull
 import io.github.clacy44.creative.pipeline.generate.wholeNumber
-import io.github.clacy44.creative.pipeline.onOneLine
+import io.github.clacy44.creative.pipeline.utils.onOneLine
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.json.JsonArray

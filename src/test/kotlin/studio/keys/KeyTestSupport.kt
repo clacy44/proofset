@@ -29,11 +29,11 @@ import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.examplesFolder
-import io.github.clacy44.creative.studio.run.FakeGenerator
+import io.github.clacy44.creative.studio.production.FakeGenerator
 import io.github.clacy44.creative.studio.store.Workspace
-import io.github.clacy44.creative.studio.store.openWorkspace
 import io.github.clacy44.creative.studio.stubTokens
 import io.github.clacy44.creative.studio.testCatalog
+import io.github.clacy44.creative.studio.workspace.openWorkspace
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList

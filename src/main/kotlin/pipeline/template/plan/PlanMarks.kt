@@ -9,11 +9,13 @@ import io.github.clacy44.creative.pipeline.template.FillSpec
 import io.github.clacy44.creative.pipeline.template.LengthTerm
 import io.github.clacy44.creative.pipeline.template.LengthUnit
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
-import io.github.clacy44.creative.pipeline.template.frameOf
-import io.github.clacy44.creative.pipeline.template.layoutFormatOf
-import io.github.clacy44.creative.pipeline.template.moveInside
+import io.github.clacy44.creative.pipeline.template.layout.frameOf
+import io.github.clacy44.creative.pipeline.template.layout.layoutFormatOf
+import io.github.clacy44.creative.pipeline.template.layout.moveInside
+import io.github.clacy44.creative.pipeline.template.layout.turned
 import io.github.clacy44.creative.pipeline.template.parseLength
-import io.github.clacy44.creative.pipeline.template.turned
+import io.github.clacy44.creative.pipeline.template.plan.rules.logoCells
+import io.github.clacy44.creative.pipeline.template.plan.rules.sizesOf
 import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos

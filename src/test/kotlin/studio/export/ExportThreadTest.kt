@@ -2,16 +2,16 @@ package io.github.clacy44.creative.studio.export
 
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
 import io.github.clacy44.creative.studio.GOLDEN
-import io.github.clacy44.creative.studio.HoldingStore
 import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.build
-import io.github.clacy44.creative.studio.defaultPoolIsFree
-import io.github.clacy44.creative.studio.mirroredApp
-import io.github.clacy44.creative.studio.model.ExportRequest
-import io.github.clacy44.creative.studio.model.ExportSelection
-import io.github.clacy44.creative.studio.model.JobStatus
+import io.github.clacy44.creative.studio.export.model.ExportRequest
+import io.github.clacy44.creative.studio.export.model.ExportSelection
+import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.studioModule
 import io.github.clacy44.creative.studio.testApplication
+import io.github.clacy44.creative.studio.workspace.HoldingStore
+import io.github.clacy44.creative.studio.workspace.defaultPoolIsFree
+import io.github.clacy44.creative.studio.workspace.mirroredApp
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test

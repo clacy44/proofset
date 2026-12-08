@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.generate.gemini.geminiTranslator
 import io.github.clacy44.creative.studio.keys.KeyFile
 import io.github.clacy44.creative.studio.keys.KeyStore
 import io.github.clacy44.creative.studio.keys.probeProviderKey
-import io.github.clacy44.creative.studio.run.seedProduction
+import io.github.clacy44.creative.studio.production.seedProduction
 import io.github.clacy44.creative.studio.store.SeedException
 import io.github.clacy44.creative.studio.store.seedIfNeeded
 import java.nio.file.Path

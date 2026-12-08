@@ -2,7 +2,7 @@ package io.github.clacy44.creative.studio.review
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.contentOverrides
-import io.github.clacy44.creative.studio.model.Campaign
+import io.github.clacy44.creative.studio.campaign.model.Campaign
 
 /**
  * The ids of the layers of [doc] whose words a model wrote and no person has confirmed or edited: the layers of the

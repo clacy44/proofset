@@ -4,8 +4,7 @@ import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.conflict
-import io.github.clacy44.creative.studio.model.KeySource
-import io.github.clacy44.creative.studio.run.usableKey
+import io.github.clacy44.creative.studio.keys.model.KeySource
 import java.nio.file.Files
 import java.nio.file.Path
 

@@ -1,9 +1,8 @@
 package io.github.clacy44.creative.studio.review
 
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
-import io.github.clacy44.creative.pipeline.model.AdCopy
 import io.github.clacy44.creative.pipeline.document.SqueezedSlot
-import io.github.clacy44.creative.studio.store.DocKey
+import io.github.clacy44.creative.pipeline.model.AdCopy
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
@@ -12,6 +11,7 @@ import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.builtSquare
 import io.github.clacy44.creative.studio.changingLayer
 import io.github.clacy44.creative.studio.document
+import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.layers
 import io.github.clacy44.creative.studio.long
@@ -21,13 +21,13 @@ import io.github.clacy44.creative.studio.realApp
 import io.github.clacy44.creative.studio.save
 import io.github.clacy44.creative.studio.str
 import io.github.clacy44.creative.studio.studioModule
+import io.github.clacy44.creative.studio.testApplication
 import io.github.clacy44.creative.studio.withText
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import io.github.clacy44.creative.studio.testApplication
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals

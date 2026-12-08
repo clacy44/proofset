@@ -6,11 +6,11 @@ import io.github.clacy44.creative.pipeline.model.BrandColors
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.Typography
 import io.github.clacy44.creative.pipeline.model.parseHexColor
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.pipeline.render.brandTokens
-import io.github.clacy44.creative.pipeline.template.plan.ProofCampaign
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.render.color.brandTokens
+import io.github.clacy44.creative.pipeline.template.plan.proof.ProofCampaign
 import java.awt.GradientPaint
 import java.awt.image.BufferedImage
 import java.lang.ref.SoftReference

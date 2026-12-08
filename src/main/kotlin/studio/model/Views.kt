@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.studio.model
 
+import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.model.AdCopy
 import io.github.clacy44.creative.pipeline.model.BrandColors
 import io.github.clacy44.creative.pipeline.model.DEFAULT_PROMPT_TEMPLATE
@@ -11,6 +11,10 @@ import io.github.clacy44.creative.pipeline.model.InputProblem
 import io.github.clacy44.creative.pipeline.model.Typography
 import io.github.clacy44.creative.pipeline.render.LayerMetrics
 import io.github.clacy44.creative.pipeline.template.LayoutFailure
+import io.github.clacy44.creative.studio.asset.model.Asset
+import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
+import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.model.CampaignStatus
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

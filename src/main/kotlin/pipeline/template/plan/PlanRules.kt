@@ -1,6 +1,9 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
+import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
+import io.github.clacy44.creative.pipeline.template.plan.rules.bannerProblems
+import io.github.clacy44.creative.pipeline.template.plan.rules.logoProblems
 
 // The limits of the language. The checks below, the schema and the prompt all read these, so that what the model is
 // told is what is checked.

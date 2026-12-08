@@ -14,9 +14,10 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.RenderContext
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.measureLayer
+import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale

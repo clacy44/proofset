@@ -2,9 +2,14 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.template.CreativeContent
+import io.github.clacy44.creative.pipeline.template.plan.fit.PictureJob
+import io.github.clacy44.creative.pipeline.template.plan.fit.Side
+import io.github.clacy44.creative.pipeline.template.plan.fit.acceptedOrNull
+import io.github.clacy44.creative.pipeline.template.plan.fit.enlargeToSizeFloor
+import io.github.clacy44.creative.pipeline.template.plan.fit.enlargedWindow
 
 // The studio's corrections of near misses. A correction is made only when the plan would otherwise be refused for that
 // fault; it moves at most two cells or one layering flag, adds nothing and removes nothing, and the corrected plan is

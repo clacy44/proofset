@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.check
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.createGraphics
-import io.github.clacy44.creative.pipeline.render.drawPicture
+import io.github.clacy44.creative.pipeline.render.draw.drawPicture
 import java.awt.geom.Rectangle2D
 import java.awt.image.BufferedImage
 import kotlin.math.abs

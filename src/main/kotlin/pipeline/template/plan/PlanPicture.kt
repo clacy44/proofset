@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import io.github.clacy44.creative.pipeline.render.contrastRatio
 import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.BadgeShape
 import io.github.clacy44.creative.pipeline.document.ColorRef
@@ -20,31 +19,35 @@ import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
-import io.github.clacy44.creative.pipeline.template.layoutClassOf
-import io.github.clacy44.creative.pipeline.template.layoutArtboardOf
-import io.github.clacy44.creative.pipeline.template.layoutFormatOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
-import io.github.clacy44.creative.pipeline.render.coverSource
-import io.github.clacy44.creative.pipeline.render.reduceTo
-import io.github.clacy44.creative.pipeline.render.resolveColor
-import io.github.clacy44.creative.pipeline.render.shapePath
-import io.github.clacy44.creative.pipeline.render.strokeOf
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.render.color.contrastRatio
+import io.github.clacy44.creative.pipeline.render.color.resolveColor
+import io.github.clacy44.creative.pipeline.render.draw.coverSource
+import io.github.clacy44.creative.pipeline.render.draw.reduceTo
+import io.github.clacy44.creative.pipeline.render.draw.shapePath
+import io.github.clacy44.creative.pipeline.render.draw.strokeOf
 import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.buildDocument
+import io.github.clacy44.creative.pipeline.template.layout.layoutArtboardOf
+import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
+import io.github.clacy44.creative.pipeline.template.layout.layoutFormatOf
+import io.github.clacy44.creative.pipeline.template.plan.fit.enlargeToSizeFloor
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
+import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Shape
 import java.awt.geom.AffineTransform
+import java.awt.geom.Area as ShapeArea
 import java.awt.geom.Ellipse2D
 import java.awt.geom.PathIterator
 import java.awt.geom.Point2D
 import java.awt.geom.Rectangle2D
-import java.awt.geom.Area as ShapeArea
 import java.awt.image.BufferedImage
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException

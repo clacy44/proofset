@@ -7,8 +7,8 @@ import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.LinearFill
 import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.ShapeKind
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.RenderContext
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.doc
 import io.github.clacy44.creative.pipeline.render.imageLayer
 import io.github.clacy44.creative.pipeline.render.migasolContext

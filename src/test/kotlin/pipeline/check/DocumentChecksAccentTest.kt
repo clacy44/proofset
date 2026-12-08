@@ -6,12 +6,12 @@ import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.TextAccent
-import io.github.clacy44.creative.pipeline.render.contrastRatio
+import io.github.clacy44.creative.pipeline.render.color.contrastRatio
+import io.github.clacy44.creative.pipeline.render.color.neededContrast
+import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.doc
 import io.github.clacy44.creative.pipeline.render.migasolContext
 import io.github.clacy44.creative.pipeline.render.migasolKit
-import io.github.clacy44.creative.pipeline.render.neededContrast
-import io.github.clacy44.creative.pipeline.render.resolveColor
 import io.github.clacy44.creative.pipeline.render.shapeLayer
 import io.github.clacy44.creative.pipeline.render.solid
 import io.github.clacy44.creative.pipeline.render.textLayer

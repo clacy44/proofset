@@ -1,11 +1,11 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.render.contrastRatio
-import io.github.clacy44.creative.pipeline.render.neededContrast
 import io.github.clacy44.creative.pipeline.document.ColorRef
 import io.github.clacy44.creative.pipeline.document.TextAccent
-import io.github.clacy44.creative.pipeline.render.BrandTokens
-import io.github.clacy44.creative.pipeline.render.resolveColor
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.render.color.contrastRatio
+import io.github.clacy44.creative.pipeline.render.color.neededContrast
+import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import java.awt.Color
 
 /**

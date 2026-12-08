@@ -792,7 +792,7 @@ export type ApiErrorCode =
   | 'busy'
   | 'length_required'
   | 'internal'
-  /** The key routes (studio/api/KeyRoutes.kt): see api/keys.ts. */
+  /** The key routes (studio/keys/routes/KeyRoutes.kt): see api/keys.ts. */
   | 'keys_fixed'
   | 'settings_file_unsafe'
   | 'settings_file_unreadable'

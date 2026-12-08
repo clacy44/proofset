@@ -1,10 +1,10 @@
 package io.github.clacy44.creative.studio.desktop
 
 import io.github.clacy44.creative.pipeline.generate.silenceSdkLogs
-import io.github.clacy44.creative.pipeline.settingsFrom
+import io.github.clacy44.creative.pipeline.utils.settingsFrom
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.StudioConfig
-import io.github.clacy44.creative.studio.model.isActive
+import io.github.clacy44.creative.studio.job.model.isActive
 import io.github.clacy44.creative.studio.openStudio
 import io.github.clacy44.creative.studio.store.SeedException
 import io.github.clacy44.creative.studio.store.Workspace

@@ -3,7 +3,7 @@ package io.github.clacy44.creative.studio
 import io.github.clacy44.creative.studio.api.RequestGuard
 import io.github.clacy44.creative.studio.api.installErrorMapping
 import io.github.clacy44.creative.studio.api.installRoutes
-import io.github.clacy44.creative.studio.run.redactConfigured
+import io.github.clacy44.creative.studio.keys.redactConfigured
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCallPipeline

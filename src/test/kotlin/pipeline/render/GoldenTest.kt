@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.render
 
 import io.github.clacy44.creative.pipeline.document.validateDocument
+import io.github.clacy44.creative.pipeline.render.draw.galleryDocument
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO

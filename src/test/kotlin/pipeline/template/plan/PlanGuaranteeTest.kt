@@ -2,6 +2,9 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.TemplateReport
+import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
+import io.github.clacy44.creative.pipeline.template.plan.compiler.goodPlanFiles
+import io.github.clacy44.creative.pipeline.template.plan.compiler.readPlan
 import io.github.clacy44.creative.pipeline.template.runGuarantee
 import kotlin.test.Test
 import kotlin.test.assertTrue

@@ -15,7 +15,7 @@ import io.github.clacy44.creative.pipeline.generate.SchemaDroppedFailure
 import io.github.clacy44.creative.pipeline.generate.TEST_KEY
 import io.github.clacy44.creative.pipeline.generate.geminiLayoutRequestBody
 import io.github.clacy44.creative.pipeline.generate.providerFailure
-import io.github.clacy44.creative.pipeline.template.plan.planSchema
+import io.github.clacy44.creative.pipeline.template.plan.codec.planSchema
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test

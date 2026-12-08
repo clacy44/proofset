@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.generate.gemini.imageRetry
 import io.github.clacy44.creative.pipeline.generate.openai.OpenAiImageGenerator
 import io.github.clacy44.creative.pipeline.generate.openai.openAiClient
 import io.github.clacy44.creative.pipeline.model.AspectRatio
-import io.github.clacy44.creative.studio.run.providerFailureMessage
+import io.github.clacy44.creative.studio.picture.providerFailureMessage
 import java.net.SocketTimeoutException
 import kotlin.test.Test
 import kotlin.test.assertEquals

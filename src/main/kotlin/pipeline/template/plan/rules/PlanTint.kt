@@ -1,0 +1,55 @@
+package io.github.clacy44.creative.pipeline.template.plan.rules
+
+import io.github.clacy44.creative.pipeline.document.CreativeDocument
+import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.ToneMode
+import io.github.clacy44.creative.pipeline.render.RenderContext
+import io.github.clacy44.creative.pipeline.render.color.contrastRatio
+import io.github.clacy44.creative.pipeline.render.color.neededContrast
+import io.github.clacy44.creative.pipeline.render.color.resolveColor
+import java.awt.Color
+import java.util.Locale
+
+/**
+ * The two colors a tinted photograph can be at its extremes: its tint color over a black photograph and over a white
+ * one. A tinted picture is drawn in grays moved towards the tint by [amount] percent (render/ImageTone.kt), so every
+ * point of it lies between these two, and words that read against both read against the whole photograph.
+ */
+internal fun tintExtremes(tint: Color, amount: Int): Pair<Color, Color> {
+    fun at(gray: Int, channel: Int) = (gray * (100 - amount) + channel * amount + 50) / 100
+    fun over(gray: Int) = Color(at(gray, tint.red), at(gray, tint.green), at(gray, tint.blue))
+    return over(0) to over(255)
+}
+
+/**
+ * Why words laid on a tinted photograph of [doc] cannot be read on it: for every visible text that meets the box of a
+ * tinted picture, the words must reach the contrast their size and weight need ([neededContrast]) against the tint over
+ * black and against the tint over white, the worst cases of any photograph. A tint that is too light under light words,
+ * or too dark under dark ones, or a mid tint under either, is told with the two ratios it has. One sentence for each
+ * text and tinted picture.
+ */
+internal fun tintGroundProblems(doc: CreativeDocument, ctx: RenderContext): List<String> {
+    val pictures = doc.layers.filterIsInstance<ImageLayer>().filter { it.visible && it.tone.mode == ToneMode.TINTED && it.tone.tint != null }
+    if (pictures.isEmpty()) return emptyList()
+    return doc.layers.filterIsInstance<TextLayer>().filter { it.visible }.flatMap { text ->
+        pictures.filter { it.meets(text) }.mapNotNull { picture ->
+            val (overBlack, overWhite) = tintExtremes(
+                resolveColor(checkNotNull(picture.tone.tint), ctx.tokens),
+                picture.tone.amount.coerceIn(0, 100)
+            )
+            val words = resolveColor(text.color, ctx.tokens)
+            val needed = neededContrast(text.fontSize, text.font.weight)
+            val black = contrastRatio(words, overBlack)
+            val white = contrastRatio(words, overWhite)
+            if (black >= needed && white >= needed) null
+            else "${text.id}: its words lie on a tinted photograph whose tint is too near their color: they have contrast ${ratio(black)} to 1 against the tint over black and ${ratio(white)} to 1 over white and need ${ratio(needed)} to 1; use a darker or a lighter background color in this shape, so that its tint sets the words apart"
+        }
+    }
+}
+
+private fun ratio(value: Double): String = String.format(Locale.ROOT, "%.1f", value)
+
+/** Whether the box of this picture and the box of [text] share any area. */
+private fun ImageLayer.meets(text: TextLayer): Boolean =
+    x < text.x + text.width && text.x < x + width && y < text.y + text.height && text.y < y + height

@@ -4,8 +4,8 @@ import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.generate.KeyReply
 import io.github.clacy44.creative.studio.api.ApiException
-import io.github.clacy44.creative.studio.model.KeyCheckOutcome
-import io.github.clacy44.creative.studio.model.KeyCheckView
+import io.github.clacy44.creative.studio.keys.model.KeyCheckOutcome
+import io.github.clacy44.creative.studio.keys.model.KeyCheckView
 import java.net.SocketTimeoutException
 import java.nio.file.Path
 import kotlin.test.Test

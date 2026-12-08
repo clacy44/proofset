@@ -1,5 +1,6 @@
 package io.github.clacy44.creative.pipeline
 
+import io.github.clacy44.creative.pipeline.events.PipelineEvent
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage

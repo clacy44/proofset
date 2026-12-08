@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.FontRef
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.brandFamilies
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 
 /** A typography a brand kit can name: a family and a weight for each face. */
 internal class Pairing(

@@ -3,36 +3,36 @@ package io.github.clacy44.creative.studio.run
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.studio.api.ApiException
-import io.github.clacy44.creative.studio.mapStrings
-import io.github.clacy44.creative.studio.serverLog
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.notFound
-import io.github.clacy44.creative.studio.model.Job
-import io.github.clacy44.creative.studio.model.JobEvent
-import io.github.clacy44.creative.studio.model.JobKind
-import io.github.clacy44.creative.studio.model.JobStatus
-import io.github.clacy44.creative.studio.model.isActive
-import io.github.clacy44.creative.studio.store.JobStore
-import io.github.clacy44.creative.studio.store.newId
-import io.github.clacy44.creative.studio.store.nowIso
+import io.github.clacy44.creative.studio.job.model.Job
+import io.github.clacy44.creative.studio.job.model.JobEvent
+import io.github.clacy44.creative.studio.job.model.JobKind
+import io.github.clacy44.creative.studio.job.model.JobStatus
+import io.github.clacy44.creative.studio.job.model.isActive
+import io.github.clacy44.creative.studio.job.store.JobStore
+import io.github.clacy44.creative.studio.mapStrings
+import io.github.clacy44.creative.studio.serverLog
+import io.github.clacy44.creative.studio.workspace.newId
+import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.HttpStatusCode
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job as CoroutineJob
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.Job as CoroutineJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A job failure whose message was written for the person reading it: it is shown as it is. Any other exception ends a

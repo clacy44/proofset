@@ -2,14 +2,22 @@ package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.template.layoutClassOf
-import io.github.clacy44.creative.pipeline.render.BrandTokens
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
+import io.github.clacy44.creative.pipeline.template.plan.codec.encodeShape
+import io.github.clacy44.creative.pipeline.template.plan.concept.promptWord
+import io.github.clacy44.creative.pipeline.template.plan.concept.systemProblems
+import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
+import io.github.clacy44.creative.pipeline.template.plan.rules.largestLogoCells
 import java.awt.Color
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.serializer
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 /**
  * The version of the instructions below; a made layout records the one it was asked with. A change to any wording or

@@ -3,7 +3,6 @@ package io.github.clacy44.creative.pipeline.generate.gemini
 import com.google.genai.gaos.models.interactions.CreateModelInteraction
 import io.github.clacy44.creative.pipeline.generate.LayoutCallFacts
 import io.github.clacy44.creative.pipeline.generate.asQuotedLine
-import io.github.clacy44.creative.pipeline.onOneLine
 import io.github.clacy44.creative.pipeline.translate.AnswerReading
 import io.github.clacy44.creative.pipeline.translate.CopyField
 import io.github.clacy44.creative.pipeline.translate.TranslationDeclined
@@ -16,6 +15,7 @@ import io.github.clacy44.creative.pipeline.translate.TranslationUnusable
 import io.github.clacy44.creative.pipeline.translate.TranslationWritten
 import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.pipeline.translate.readTranslation
+import io.github.clacy44.creative.pipeline.utils.onOneLine
 import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

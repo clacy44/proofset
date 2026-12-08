@@ -1,6 +1,11 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.template.exampleBrands
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
+import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
+import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
+import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test

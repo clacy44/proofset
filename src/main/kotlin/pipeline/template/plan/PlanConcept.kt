@@ -1,6 +1,9 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import io.github.clacy44.creative.pipeline.render.BrandTokens
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.template.plan.concept.SystemSpec
+import io.github.clacy44.creative.pipeline.template.plan.concept.systemsOffered
+import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import java.awt.Color
 
 /**

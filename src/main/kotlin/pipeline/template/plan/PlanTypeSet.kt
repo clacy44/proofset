@@ -12,6 +12,8 @@ import io.github.clacy44.creative.pipeline.template.StrokeSpec
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.TextStyleSpec
 import io.github.clacy44.creative.pipeline.template.parseLength
+import io.github.clacy44.creative.pipeline.template.plan.proof.ProofCampaign
+import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope

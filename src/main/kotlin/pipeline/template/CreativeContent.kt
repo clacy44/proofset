@@ -5,6 +5,9 @@ import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.localize.LocalizedMessage
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.Product
+import io.github.clacy44.creative.pipeline.template.layout.frameOf
+import io.github.clacy44.creative.pipeline.template.layout.layoutFormatOf
+import io.github.clacy44.creative.pipeline.template.product.ProductCut
 import kotlinx.serialization.Serializable
 
 /** The words and the hero reference one creative is built from. */

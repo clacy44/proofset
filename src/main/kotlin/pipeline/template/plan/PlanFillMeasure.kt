@@ -5,14 +5,16 @@ import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.template.layoutClassOf
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.template.Built
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.buildDocument
-import io.github.clacy44.creative.pipeline.template.layoutArtboardOf
+import io.github.clacy44.creative.pipeline.template.layout.layoutArtboardOf
+import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.rules.logoCells
 
 // What the measured fill reads from the engine: the shape built at every size it has, with the campaign's words in
 // every language, and from each build the headline's size, the height the words' stack reaches and the lines left out

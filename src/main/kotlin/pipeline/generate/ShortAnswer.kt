@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.generate
 
-import io.github.clacy44.creative.pipeline.template.plan.jsonNestingExceeds
-import io.github.clacy44.creative.pipeline.template.plan.scanProblem
+import io.github.clacy44.creative.pipeline.template.plan.codec.jsonNestingExceeds
+import io.github.clacy44.creative.pipeline.template.plan.codec.scanProblem
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 

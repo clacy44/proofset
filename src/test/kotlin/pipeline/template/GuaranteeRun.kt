@@ -5,12 +5,13 @@ import io.github.clacy44.creative.pipeline.document.FontRef
 import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.Format
-import io.github.clacy44.creative.pipeline.render.BrandTokens
 import io.github.clacy44.creative.pipeline.render.FontRegistry
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.brandFamilies
 import io.github.clacy44.creative.pipeline.render.bundledFonts
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.measureLayer
+import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import java.util.Locale
 
 /** A set of fonts a brand can end up with: the registry and the tokens that name it. */

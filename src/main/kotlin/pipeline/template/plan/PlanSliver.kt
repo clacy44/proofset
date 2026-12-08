@@ -8,13 +8,13 @@ import io.github.clacy44.creative.pipeline.document.ShapeKind
 import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.render.Box
-import io.github.clacy44.creative.pipeline.render.BrandTokens
-import io.github.clacy44.creative.pipeline.render.resolveColor
+import io.github.clacy44.creative.pipeline.render.color.BrandTokens
+import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import java.awt.Shape
+import java.awt.geom.Area as ShapeArea
 import java.awt.geom.PathIterator
 import java.awt.geom.Point2D
 import java.awt.geom.Rectangle2D
-import java.awt.geom.Area as ShapeArea
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max

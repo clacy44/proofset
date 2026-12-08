@@ -5,10 +5,10 @@ import io.github.clacy44.creative.studio.SQUARE_ES
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.build
+import io.github.clacy44.creative.studio.campaign.model.CampaignCopy
 import io.github.clacy44.creative.studio.changingLayer
 import io.github.clacy44.creative.studio.document
 import io.github.clacy44.creative.studio.getJson
-import io.github.clacy44.creative.studio.model.CampaignCopy
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.putJson

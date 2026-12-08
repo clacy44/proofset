@@ -20,7 +20,7 @@ import io.github.clacy44.creative.pipeline.template.plan.MAX_PROMPT_VALUE
 import io.github.clacy44.creative.pipeline.template.plan.PlanBrief
 import io.github.clacy44.creative.pipeline.template.plan.PlanProduct
 import io.github.clacy44.creative.pipeline.template.plan.planUserPrompt
-import io.github.clacy44.creative.studio.run.holdsKey
+import io.github.clacy44.creative.studio.keys.holdsKey
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

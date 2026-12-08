@@ -1,7 +1,5 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.render.contrastRatio
-import io.github.clacy44.creative.pipeline.render.neededContrast
 import io.github.clacy44.creative.pipeline.document.AccentLine
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.TextAccent
@@ -12,10 +10,12 @@ import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.argb
+import io.github.clacy44.creative.pipeline.render.color.contrastRatio
+import io.github.clacy44.creative.pipeline.render.color.neededContrast
+import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.renderDocument
-import io.github.clacy44.creative.pipeline.render.resolveColor
-import io.github.clacy44.creative.pipeline.template.plan.proofCampaignOf
-import io.github.clacy44.creative.pipeline.template.plan.proveTemplate
+import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
+import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import java.awt.Color
 import java.util.Locale
 import kotlin.math.abs

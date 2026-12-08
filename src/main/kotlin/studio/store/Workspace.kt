@@ -2,6 +2,8 @@ package io.github.clacy44.creative.studio.store
 
 import io.github.clacy44.creative.pipeline.model.isWindowsDeviceName
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.UPLOAD_PARALLELISM
+import io.github.clacy44.creative.studio.workspace.WorkspaceMirror
 import java.io.IOException
 import java.nio.CharBuffer
 import java.nio.charset.CharacterCodingException

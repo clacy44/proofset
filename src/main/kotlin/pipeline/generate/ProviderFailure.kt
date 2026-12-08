@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.generate
 
-import io.github.clacy44.creative.pipeline.onOneLine
+import io.github.clacy44.creative.pipeline.utils.onOneLine
 import java.util.Base64
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

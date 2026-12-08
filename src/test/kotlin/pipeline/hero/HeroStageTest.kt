@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.hero
 
-import io.github.clacy44.creative.pipeline.HeroStarted
-import io.github.clacy44.creative.pipeline.PipelineEvent
+import io.github.clacy44.creative.pipeline.events.HeroStarted
+import io.github.clacy44.creative.pipeline.events.PipelineEvent
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
 import io.github.clacy44.creative.pipeline.model.AspectRatio

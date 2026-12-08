@@ -6,34 +6,34 @@ import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
-import io.github.clacy44.creative.studio.model.Approval
-import io.github.clacy44.creative.studio.model.Campaign
-import io.github.clacy44.creative.studio.model.ReviewResult
+import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.document.askedKey
+import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.export.model.ExportFormat
+import io.github.clacy44.creative.studio.export.model.ExportItem
+import io.github.clacy44.creative.studio.export.model.ExportManifest
+import io.github.clacy44.creative.studio.export.model.ExportRecord
+import io.github.clacy44.creative.studio.export.model.ExportRequest
+import io.github.clacy44.creative.studio.export.model.ExportSelection
+import io.github.clacy44.creative.studio.export.model.ExportSkipped
+import io.github.clacy44.creative.studio.export.model.ManifestHero
+import io.github.clacy44.creative.studio.export.model.ManifestItem
+import io.github.clacy44.creative.studio.job.model.Job
+import io.github.clacy44.creative.studio.job.model.JobKind
+import io.github.clacy44.creative.studio.render.BrandRender
+import io.github.clacy44.creative.studio.render.exportRelativePath
 import io.github.clacy44.creative.studio.review.CreativeState
 import io.github.clacy44.creative.studio.review.brandStampOf
 import io.github.clacy44.creative.studio.review.countsFor
 import io.github.clacy44.creative.studio.review.creativeState
-import io.github.clacy44.creative.studio.model.ExportFormat
-import io.github.clacy44.creative.studio.model.ExportItem
-import io.github.clacy44.creative.studio.model.ExportManifest
-import io.github.clacy44.creative.studio.model.ExportRecord
-import io.github.clacy44.creative.studio.model.ExportRequest
-import io.github.clacy44.creative.studio.model.ExportSelection
-import io.github.clacy44.creative.studio.model.ExportSkipped
-import io.github.clacy44.creative.studio.model.Job
-import io.github.clacy44.creative.studio.model.JobKind
-import io.github.clacy44.creative.studio.model.ManifestHero
-import io.github.clacy44.creative.studio.model.ManifestItem
-import io.github.clacy44.creative.studio.run.BrandRender
+import io.github.clacy44.creative.studio.review.model.Approval
+import io.github.clacy44.creative.studio.review.model.ReviewResult
 import io.github.clacy44.creative.studio.run.JobContext
 import io.github.clacy44.creative.studio.run.JobFailure
-import io.github.clacy44.creative.studio.run.askedKey
-import io.github.clacy44.creative.studio.run.exportRelativePath
 import io.github.clacy44.creative.studio.store.UploadBatch
-import io.github.clacy44.creative.studio.store.DocKey
-import io.github.clacy44.creative.studio.store.newId
-import io.github.clacy44.creative.studio.store.nowIso
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.newId
+import io.github.clacy44.creative.studio.workspace.nowIso
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.ZipEntry
@@ -57,12 +57,12 @@ private class Plan(
 /**
  * G.4: writes the creatives of a campaign as image files and a ZIP. Each is drawn from its saved revision at scale 1
  * (no layer is added, and nothing is drawn onto the ad besides its layers), named as in
- * [io.github.clacy44.creative.studio.run.exportFileName], and recorded with the review of exactly that revision (or
+ * [io.github.clacy44.creative.studio.render.exportFileName], and recorded with the review of exactly that revision (or
  * "not reviewed"), its approval and its hero's provenance. The work is a job (kind EXPORT) on the runner: [start]
  * checks the request and answers at once; the job emits one event per creative and ends with the exportId.
  *
  * Files go into exports/<exportId>/<productId>/<ratio folder>/ (see
- * [io.github.clacy44.creative.studio.run.exportRelativePath]), then the ZIP (written under a temporary name and
+ * [exportRelativePath]), then the ZIP (written under a temporary name and
  * renamed), then manifest.json, and export.json last, so the record that lists an export exists only when the export is
  * whole. A cancelled or failed export removes its folder.
  */
