@@ -233,7 +233,7 @@ private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): Fit
             if (w <= room + 0.01) {
                 ItemFit.Fits(w, h)
             } else {
-                ItemFit.Misfit { Misfit("the button label needs ${w.roundToInt()} px at ${size.roundToInt()} px; this column allows ${room.roundToInt()} px", w, room) }
+                ItemFit.Misfit { MisfitDetail("the button label needs ${w.roundToInt()} px at ${size.roundToInt()} px; this column allows ${room.roundToInt()} px", w, room) }
             }
         }
     }
@@ -279,7 +279,7 @@ private fun LayoutBuilder.inkFits(
     return ItemFit.Fits(extentWidth, extentHeight, -ink.y, ink.y + ink.height - extentHeight)
 }
 
-private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double): Misfit {
+private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double): MisfitDetail {
     val style = entry.item.style
     val name = slotSentenceName(entry.item.slot)
     val loose = measureText(
@@ -294,7 +294,7 @@ private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double):
         style.transform
     )
     if (loose != null) {
-        return Misfit(
+        return MisfitDetail(
             "$name needs ${loose.lines} lines at the ${size.roundToInt()} px minimum; this column allows ${style.maxLines}",
             loose.lines * size * style.lineHeight, style.maxLines * size * style.lineHeight
         )
@@ -312,7 +312,7 @@ private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double):
             style.transform
         )?.width ?: 0.0
     }
-    return Misfit("a word of $name is ${widest.roundToInt()} px wide at ${size.roundToInt()} px; this column is ${width.roundToInt()} px wide", widest, width)
+    return MisfitDetail("a word of $name is ${widest.roundToInt()} px wide at ${size.roundToInt()} px; this column is ${width.roundToInt()} px wide", widest, width)
 }
 
 private fun extentX(align: HAlign, box: Box, width: Double): Double = when (align) {

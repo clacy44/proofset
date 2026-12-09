@@ -4,7 +4,6 @@ import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
 import io.github.clacy44.creative.pipeline.document.SqueezedSlot
 import io.github.clacy44.creative.pipeline.document.style.VAlign
-import io.github.clacy44.creative.pipeline.template.layout.Misfit as MisfitDetail
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -54,7 +53,7 @@ sealed interface ItemFit {
     }
 }
 
-class Misfit(
+class MisfitDetail(
     val reason: String,
     val needed: Double? = null,
     val available: Double? = null

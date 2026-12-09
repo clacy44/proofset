@@ -88,7 +88,7 @@ class StackFitTest {
 
     @Test
     fun `an item that cannot be set at all fails with its own reason when it cannot be dropped`() {
-        val wide = FitItem("headline", 0.0, 10.0, 40.0) { ItemFit.Misfit { Misfit("a word of the headline is 400 px wide; this column is 300 px wide", 400.0, 300.0) } }
+        val wide = FitItem("headline", 0.0, 10.0, 40.0) { ItemFit.Misfit { MisfitDetail("a word of the headline is 400 px wide; this column is 300 px wide", 400.0, 300.0) } }
         val result = assertIs<StackFit.Failed>(fitStack(300.0, 500.0, listOf(wide, item("cta", 10.0, 20.0)), listOf("subheadline"), VAlign.TOP))
         assertEquals("headline", result.slot)
         assertEquals("a word of the headline is 400 px wide; this column is 300 px wide", result.reason)
@@ -97,7 +97,7 @@ class StackFitTest {
 
     @Test
     fun `an optional item that cannot be set is dropped rather than failing the stack`() {
-        val wide = FitItem("eyebrow", 0.0, 10.0, 20.0) { ItemFit.Misfit { Misfit("too wide", 400.0, 300.0) } }
+        val wide = FitItem("eyebrow", 0.0, 10.0, 20.0) { ItemFit.Misfit { MisfitDetail("too wide", 400.0, 300.0) } }
         val result = fitted(
             fitStack(300.0, 200.0, listOf(wide, item("headline", 20.0, 40.0)), listOf("eyebrow"), VAlign.TOP)
         )
@@ -145,7 +145,7 @@ class StackFitTest {
      */
     private fun button(floor: Double) = FitItem("cta", 0.0, 10.0, 20.0, floor) { size ->
         val width = size * 12
-        if (width <= 100.0) ItemFit.Fits(width, size) else ItemFit.Misfit { Misfit("the button label needs ${width.toInt()} px", width, 100.0) }
+        if (width <= 100.0) ItemFit.Fits(width, size) else ItemFit.Misfit { MisfitDetail("the button label needs ${width.toInt()} px", width, 100.0) }
     }
 
     @Test
@@ -327,7 +327,7 @@ class StackFitTest {
         }
         // A required item that cannot be set at any size above 100 px but has a minimum of 1e300: half a pixel off
         // 1e300 is 1e300 again.
-        val misfit: (Double) -> ItemFit = { size -> if (size > 100.0) ItemFit.Misfit { Misfit("too wide") } else ItemFit.Fits(size, size) }
+        val misfit: (Double) -> ItemFit = { size -> if (size > 100.0) ItemFit.Misfit { MisfitDetail("too wide") } else ItemFit.Fits(size, size) }
         val huge = FitItem("cta", 0.0, 1e300, 1e300, 8.0, measure = misfit)
         assertIs<StackFit.Failed>(endsWithin { fitStack(300.0, 200.0, listOf(huge), emptyList(), VAlign.TOP) })
         val tall = FitItem("headline", 0.0, 1e300, 1e300, 8.0, measure = measure)
