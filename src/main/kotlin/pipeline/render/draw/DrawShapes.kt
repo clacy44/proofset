@@ -133,7 +133,8 @@ internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, renderContex
     g.draw(path)
 }
 
-internal fun strokeReach(stroke: Stroke?): Double = if (stroke == null || stroke.width <= 0.0) 0.0 else stroke.width / 2 * MITER_REACH
+internal fun strokeReach(stroke: Stroke?): Double =
+    if (stroke == null || stroke.width <= 0.0) 0.0 else stroke.width / 2 * MITER_REACH
 
 internal fun planShape(layer: Layer.Shape, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)

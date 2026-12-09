@@ -26,7 +26,12 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
     val limit = max(MIN_LOGO_SIDE_FRACTION * min(a.width, a.height), MIN_LOGO_HEIGHT_PX)
     val logos = input.shown.filterIsInstance<Layer.Logo>()
     if (logos.none { input.metrics(it) != null }) {
-        return listOf(notChecked("logo_min_size", "The creative has no visible logo to measure, so its size was not checked; see required_content."))
+        return listOf(
+            notChecked(
+                "logo_min_size",
+                "The creative has no visible logo to measure, so its size was not checked; see required_content."
+            )
+        )
     }
 
     return logos.mapNotNull { layer ->
@@ -46,10 +51,11 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
 }
 
 /**
- * Warns when most of a logo cannot be seen on the flat color under it (a panel or the page): the share of the logo's own opaque pixels that
- * stand out from that color by at least the contrast ratio the logo ink check names (MIN_INK_CONTRAST in render/LogoReadability.kt) is at most half.
- * A logo with a background of its own is always readable. A logo over a picture or a gradient, one drawn from a file the kit does not describe,
- * and a kit whose logo colors are not known are not measured, and give no outcome: there is no flat ground, or no ink, to measure against.
+ * Warns when most of a logo cannot be seen on the flat color under it (a panel or the page): the share of the logo's
+ * own opaque pixels that stand out from that color by at least the contrast ratio the logo ink check names
+ * (MIN_INK_CONTRAST in render/LogoReadability.kt) is at most half. A logo with a background of its own is always
+ * readable. A logo over a picture or a gradient, one drawn from a file the kit does not describe, and a kit whose logo
+ * colors are not known are not measured, and give no outcome: there is no flat ground, or no ink, to measure against.
  */
 internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
     val tokens = input.renderContext.tokens
@@ -76,12 +82,18 @@ internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
         )
     }
 
-    return if (measured.isEmpty()) emptyList() else unreadable.orPass("logo_readable", "The logo can be read on what it sits on.")
+    return if (measured.isEmpty()) {
+        emptyList()
+    } else {
+        unreadable.orPass("logo_readable", "The logo can be read on what it sits on.")
+    }
 }
 
 // ---- contrast
 
-/** The mean color of the opaque pixels of [image] inside [box], or null when none of its pixels are inside the image. */
+/**
+ * The mean color of the opaque pixels of [image] inside [box], or null when none of its pixels are inside the image.
+ */
 internal fun meanColor(image: BufferedImage, box: Box): Color? {
     val x0 = max(0, floor(box.x).toInt())
     val y0 = max(0, floor(box.y).toInt())
@@ -107,8 +119,8 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
     return Color((red / count).toInt(), (green / count).toInt(), (blue / count).toInt())
 }
 
-// The color a button or badge's own fill gives the text to sit on, or null when it has no fill that shows: none at all, or one that
-// is fully transparent. The caller then measures against the picture behind it.
+// The color a button or badge's own fill gives the text to sit on, or null when it has no fill that shows: none at all,
+// or one that is fully transparent. The caller then measures against the picture behind it.
 internal fun fillColor(fill: Fill?, input: CheckInput): Color? = when (fill) {
     null -> null
     is Fill.Solid -> resolveColor(fill.color, input.renderContext.tokens).takeIf { it.alpha > 0 }

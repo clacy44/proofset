@@ -14,9 +14,15 @@ private const val UPSCALE_WARNING = 1.5
 
 internal fun imageResolution(input: CheckInput): List<CheckOutcome> {
     val pictures = input.shown.filterIsInstance<Layer.Image>()
-    if (pictures.isEmpty()) return listOf(notChecked("image_resolution", "The creative has no picture to measure, so resolution was not checked."))
+    if (pictures.isEmpty()) {
+        return listOf(
+            notChecked("image_resolution", "The creative has no picture to measure, so resolution was not checked.")
+        )
+    }
 
-    return pictures.flatMap { imageResolutionOf(input, it) }.orPass("image_resolution", "Every picture has enough pixels.")
+    return pictures
+        .flatMap { imageResolutionOf(input, it) }
+        .orPass("image_resolution", "Every picture has enough pixels.")
 }
 
 private fun imageResolutionOf(input: CheckInput, layer: Layer.Image): List<CheckOutcome> = listOfNotNull(run {

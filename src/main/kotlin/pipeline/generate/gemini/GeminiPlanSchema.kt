@@ -58,7 +58,9 @@ private fun convertObject(schema: JsonObject): JsonObject {
                 // "properties" maps field names to schemas, so a field that is itself called "type" or "nullable" is
                 // converted, not mistaken for a keyword.
                 "properties" if value is JsonObject -> put(key, JsonObject(value.mapValues { convert(it.value) }))
-                "type" if nullable && value is JsonPrimitive -> put(key, JsonArray(listOf(value, JsonPrimitive("null"))))
+                "type" if nullable && value is JsonPrimitive -> {
+                    put(key, JsonArray(listOf(value, JsonPrimitive("null"))))
+                }
                 else -> put(key, convert(value))
             }
         }

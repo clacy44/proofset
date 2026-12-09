@@ -117,15 +117,19 @@ sealed class Layer {
         override val link: LinkField? = null,
         override val overrides: Set<String> = emptySet(),
         // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
-        // Resolved by ImageSource (studio: asset id; a run of the pipeline on its own: "hero/<productId>/<ratio folder>").
+        // Resolved by ImageSource (studio: asset id; a run of the pipeline on its own:
+        // "hero/<productId>/<ratio folder>").
         val asset: String,
         val fit: ImageFit = ImageFit.COVER, // COVER fills the box and crops; CONTAIN shows the whole image (cutouts)
         val crop: Crop = Crop(), // COVER only
         val mask: Mask? = null, // clip shape inside the box
         val stroke: Stroke? = null, // drawn along the mask edge (or the box edge)
-        val shadow: Shadow? = null, // drawn under the picture, following what is drawn: the picture's own transparency for a CONTAIN picture with alpha, else the mask or the box
+        // drawn under the picture, following what is drawn: the picture's own transparency for a CONTAIN picture with
+        // alpha, else the mask or the box
+        val shadow: Shadow? = null,
+        // applied to the picture's pixels before they are drawn; NEVER keeps the bytes of every document without one
         @EncodeDefault(EncodeDefault.Mode.NEVER)
-        val tone: ImageTone = ImageTone(), // applied to the picture's pixels before they are drawn; NEVER keeps the bytes of every document without one
+        val tone: ImageTone = ImageTone(),
     ) : Layer()
 
     @Serializable
@@ -148,7 +152,8 @@ sealed class Layer {
         // ---- above: the fourteen COMMON properties, declared first and identically in every layer type ----
         val variant: LogoVariant = LogoVariant.PRIMARY, // resolved through the brand kit at render time
         val asset: String? = null, // an explicit asset wins over the variant
-        val align: HAlign = HAlign.LEFT, // horizontal position of the contained logo in its box; always centered vertically
+        // horizontal position of the contained logo in its box; always centered vertically
+        val align: HAlign = HAlign.LEFT,
     ) : Layer()
 
     @Serializable
@@ -181,7 +186,8 @@ sealed class Layer {
         val icon: CtaIcon = CtaIcon.NONE, // vector glyph after the label, 0.6 em wide, 0.4 em gap
         val letterSpacing: Double = 0.0,
         val transform: TextTransform = TextTransform.NONE,
-        // true: the server sets width from the label on every save; false: fixed box, label shrinks to fit (floor 0.6 x fontSize)
+        // true: the server sets width from the label on every save; false: fixed box, label shrinks to fit (floor 0.6 x
+        // fontSize)
         val hug: Boolean = true,
         val anchor: HAlign = HAlign.LEFT, // which edge stays put when hug changes the width
         val shadow: Shadow? = null,

@@ -191,7 +191,9 @@ internal fun breakLines(
             var used = 0.0
 
             // Whole segments (word and the space after it) accumulate; the last one counts without its trailing space.
-            while (end < segments.size && (end == first || used + segments[end].visibleAdvance - trailing <= maxWidth)) {
+            while (
+                end < segments.size && (end == first || used + segments[end].visibleAdvance - trailing <= maxWidth)
+            ) {
                 used += segments[end].advance
                 end++
             }

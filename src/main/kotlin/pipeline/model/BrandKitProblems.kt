@@ -37,9 +37,11 @@ internal fun typographyProblems(typography: Typography?): List<InputProblem> {
 
         val message = when {
             family == null ->
-                "typography.$role family \"${face.family}\" is not a bundled font; use one of ${families.joinToString(", ") { it.family }}"
+                "typography.$role family \"${face.family}\" is not a bundled font; " +
+                    "use one of ${families.joinToString(", ") { it.family }}"
             face.weight !in family.weights ->
-                "typography.$role weight ${face.weight} is not available in ${family.family}; use one of ${family.weights.joinToString(", ")}"
+                "typography.$role weight ${face.weight} is not available in ${family.family}; " +
+                    "use one of ${family.weights.joinToString(", ")}"
             else -> null
         }
 

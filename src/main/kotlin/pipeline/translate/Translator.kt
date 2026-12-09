@@ -24,9 +24,9 @@ enum class CopyField(
 /**
  * What a translator is asked. [source] holds the words to write from, in [sourceLocale], one entry for each field that
  * has words (a badge has one line
- * for each of its lines). [region] and [audience] say who the words are for, [tone] is the brand kit's voice and tone as written there (blank when
- * the kit says none), [namesToKeep] are brand and product names that must stay as they are, and [wordsToAvoid] are
- * words the brand kit prohibits in [targetLocale].
+ * for each of its lines). [region] and [audience] say who the words are for, [tone] is the brand kit's voice and tone
+ * as written there (blank when the kit says none), [namesToKeep] are brand and product names that must stay as they
+ * are, and [wordsToAvoid] are words the brand kit prohibits in [targetLocale].
  */
 data class TranslationRequest(
     val source: Map<CopyField, List<String>>,
@@ -40,8 +40,8 @@ data class TranslationRequest(
 )
 
 /**
- * What came of one field: the [lines] a model wrote that passed every check, or the [FieldOutcome.Failed.problem] that says why
- * they were left out.
+ * What came of one field: the [lines] a model wrote that passed every check, or the [FieldOutcome.Failed.problem] that
+ * says why they were left out.
  */
 sealed interface FieldOutcome {
     /** The words of one field that passed the checks: one line, or the lines of a badge. */
@@ -60,7 +60,8 @@ sealed interface TranslationResult {
     val facts: LayoutCallFacts
 
     /**
-     * The model wrote the words; [fields] has one outcome for each field that was asked for, in the order of [CopyField].
+     * The model wrote the words; [fields] has one outcome for each field that was asked for, in the order of
+     * [CopyField].
      */
     data class Written(
         val fields: Map<CopyField, FieldOutcome>,
@@ -99,8 +100,8 @@ sealed interface TranslationResult {
     ) : TranslationResult
 
     /**
-     * The call failed (no reply, a status that is not 200 or 429); [sentence] is the provider's status line, never its own
-     * text.
+     * The call failed (no reply, a status that is not 200 or 429); [sentence] is the provider's status line, never its
+     * own text.
      */
     data class Failed(
         val sentence: String,

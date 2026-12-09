@@ -11,7 +11,10 @@ import io.github.clacy44.creative.pipeline.render.RenderContext
 
 internal const val EDGE_TOLERANCE_PX = 1.0 // the same half-pixel ink padding, for the artboard and safe-area edges
 
-/** The slots and links of a picture a creative can lack: the hero of one photograph, or the backdrop and the product alone. */
+/**
+ * The slots and links of a picture a creative can lack: the hero of one photograph, or the backdrop and the product
+ * alone.
+ */
 private val emptyPictureSlots = setOf("hero", "backdrop", "product")
 private val emptyPictureLinks = setOf(LinkField.HERO, LinkField.BACKDROP, LinkField.PRODUCT)
 
@@ -23,15 +26,33 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
     }
     val hasLogo = input.shown.any { it is Layer.Logo }
 
-    // The brief's mark lives in the document's origin: the layout engine keeps the line, a person's editing can still hide or delete it.
-    // A layer is the legal line by its slot or its link, as the headline is, and has to have words.
+    // The brief's mark lives in the document's origin: the layout engine keeps the line, a person's editing can still
+    // hide or delete it. A layer is the legal line by its slot or its link, as the headline is, and has to have words.
     val legalMissing = input.document.origin?.legalRequired == true &&
-        input.shown.none { it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL) && it.text.isNotBlank() }
+        input.shown.none {
+            it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL) && it.text.isNotBlank()
+        }
     val hasPicture = input.shown.any { it is Layer.Image && it.asset.isNotBlank() }
 
     return buildList {
-        if (!hasHeadline) add(CheckOutcome("required_content", Status.BLOCKING, "The creative has no visible headline: add one or show the hidden layer."))
-        if (!hasLogo) add(CheckOutcome("required_content", Status.BLOCKING, "The creative has no visible logo: add the logo lockup or show the hidden layer."))
+        if (!hasHeadline) {
+            add(
+                CheckOutcome(
+                    check = "required_content",
+                    status = Status.BLOCKING,
+                    message = "The creative has no visible headline: add one or show the hidden layer."
+                )
+            )
+        }
+        if (!hasLogo) {
+            add(
+                CheckOutcome(
+                    check = "required_content",
+                    status = Status.BLOCKING,
+                    message = "The creative has no visible logo: add the logo lockup or show the hidden layer."
+                )
+            )
+        }
         if (legalMissing) {
             val legalLayer = input.document.layers.firstOrNull {
                 it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL)
@@ -47,7 +68,8 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
             )
         }
 
-        // A text-only creative can be intended, so this warns and does not block; a picture that could not be loaded is missing_image.
+        // A text-only creative can be intended, so this warns and does not block; a picture that could not be loaded is
+        // missing_image.
         if (!hasPicture) {
             val emptyHero = input.document.layers.firstOrNull {
                 it is Layer.Image && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) &&
@@ -109,7 +131,8 @@ internal fun fontFallback(input: CheckInput): List<CheckOutcome> = input.copyLay
 // ---- spacing between the pieces of copy
 
 internal val copySlots = setOf("eyebrow", "headline", "subheadline", "cta", "legal")
-internal val copyLinks = setOf(LinkField.EYEBROW, LinkField.HEADLINE, LinkField.SUBHEADLINE, LinkField.CTA, LinkField.LEGAL)
+internal val copyLinks =
+    setOf(LinkField.EYEBROW, LinkField.HEADLINE, LinkField.SUBHEADLINE, LinkField.CTA, LinkField.LEGAL)
 
 internal fun safeArea(input: CheckInput): List<CheckOutcome> {
     val artboard = input.document.artboard

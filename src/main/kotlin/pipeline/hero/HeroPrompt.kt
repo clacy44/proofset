@@ -7,17 +7,20 @@ import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.model.promptPlaceholderPattern
 
 private const val NO_TEXT = "No text, lettering, logos or watermarks anywhere in the image."
-private const val BACKDROP_COMPOSITION = "Composition: an empty backdrop with no product, no people and no single focal object; " +
-    "even detail so words can sit on any part of it."
+private const val BACKDROP_COMPOSITION = "Composition: an empty backdrop with no product, no people and no single " +
+    "focal object; even detail so words can sit on any part of it."
 private const val REFERENCE_INTRO = "The attached photograph shows the product. " +
     "Keep the product exactly as it is in that photograph: the same shape, packaging, colors and lettering."
 private const val BACKDROP_FROM_PHOTO = "The attached photograph shows a product in its setting. " +
-    "Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and framing, " +
-    "with nothing standing where the product stood."
-private const val BACKDROP_FROM_PHOTO_COMPOSITION = "Composition: the framing of the attached photograph, with no product, no people and no new object."
-private const val REFERENCE_NO_TEXT = "Add no text, lettering, logos or watermarks beyond what is already on the product."
+    "Make the same setting with the product taken away: the same place, surfaces, light, colors, camera angle and " +
+    "framing, with nothing standing where the product stood."
+private const val BACKDROP_FROM_PHOTO_COMPOSITION = "Composition: the framing of the attached photograph, with no " +
+    "product, no people and no new object."
+private const val REFERENCE_NO_TEXT = "Add no text, lettering, logos or watermarks beyond what is already on the " +
+    "product."
 private const val LOGO_INTRO = "The attached image is the brand's logo. " +
-    "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors and proportions."
+    "Print it exactly as drawn, once, upright and legible, on the front of the product's packaging; keep its colors " +
+    "and proportions."
 private const val LOGO_NO_TEXT = "Add no other text, lettering or watermarks."
 
 /**
@@ -27,13 +30,18 @@ private const val LOGO_NO_TEXT = "Add no other text, lettering or watermarks."
 enum class PromptReference { NONE, PHOTO, LOGO }
 
 /** The reference for a caller that knows only whether a photograph of the product is attached. */
-private fun photoReference(attached: Boolean): PromptReference = if (attached) PromptReference.PHOTO else PromptReference.NONE
+private fun photoReference(attached: Boolean): PromptReference =
+    if (attached) PromptReference.PHOTO else PromptReference.NONE
 
 /**
  * The opening, creative, composition and closing sentences of a prompt for the product, in order, for what [reference]
  * shows.
  */
-private fun sentences(reference: PromptReference, creative: String, composition: String): List<String> = when (reference) {
+private fun sentences(
+    reference: PromptReference,
+    creative: String,
+    composition: String
+): List<String> = when (reference) {
     PromptReference.NONE -> listOf(creative, composition, NO_TEXT)
     PromptReference.PHOTO -> listOf(REFERENCE_INTRO, creative, composition, REFERENCE_NO_TEXT)
     PromptReference.LOGO -> listOf(LOGO_INTRO, creative, composition, LOGO_NO_TEXT)
@@ -101,8 +109,10 @@ fun heroPromptFrom(creative: String, shape: AspectRatio, reference: PromptRefere
         // Only the square image is cropped to the other shapes, so only it carries the size rule.
         AspectRatio.SQUARE ->
             "The product is small in the frame, filling no more than a third of its height. " +
-                "Composition: product centered with clear space on every side, as this image may also be cropped tall or wide."
-        AspectRatio.PORTRAIT -> "Composition: tall vertical frame, product in the upper two thirds, lower third uncluttered."
+                "Composition: product centered with clear space on every side, as this image may also be cropped " +
+                "tall or wide."
+        AspectRatio.PORTRAIT ->
+            "Composition: tall vertical frame, product in the upper two thirds, lower third uncluttered."
         AspectRatio.LANDSCAPE -> "Composition: wide frame, product centered, lower third uncluttered."
     }
     return sentences(reference, creative, composition).joinToString(" ")
@@ -186,8 +196,9 @@ fun productAlonePromptFrom(
     colorHex: String,
     reference: PromptReference
 ): String {
-    val composition = "Composition: the product alone, whole and upright, seen from the front, centered and filling about two thirds of the frame's height, " +
-        "on a flat background of one pure color, $colorWord ($colorHex), lit evenly from edge to edge: no gradient, no texture, no floor line, " +
-        "no shadow, no reflection, no props and no other object. Use that color nowhere on the product."
+    val composition = "Composition: the product alone, whole and upright, seen from the front, centered and filling " +
+        "about two thirds of the frame's height, on a flat background of one pure color, $colorWord ($colorHex), " +
+        "lit evenly from edge to edge: no gradient, no texture, no floor line, no shadow, no reflection, no props " +
+        "and no other object. Use that color nowhere on the product."
     return sentences(reference, creative, composition).joinToString(" ")
 }

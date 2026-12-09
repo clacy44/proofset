@@ -35,10 +35,21 @@ internal const val S3_SCHEME = "s3://"
 private const val NOT_FOUND = 404
 private const val FORBIDDEN = 403
 private val signedOutCodes = setOf(
-    "ExpiredToken", "ExpiredTokenException", "InvalidToken", "InvalidAccessKeyId", "InvalidClientTokenId", "SignatureDoesNotMatch",
-    "TokenRefreshRequired", "RequestExpired", "MissingAuthenticationToken"
+    "ExpiredToken",
+    "ExpiredTokenException",
+    "InvalidToken",
+    "InvalidAccessKeyId",
+    "InvalidClientTokenId",
+    "SignatureDoesNotMatch",
+    "TokenRefreshRequired",
+    "RequestExpired",
+    "MissingAuthenticationToken"
 )
-private val wrongRegionCodes = setOf("PermanentRedirect", "AuthorizationHeaderMalformed", "IllegalLocationConstraintException")
+private val wrongRegionCodes = setOf(
+    "PermanentRedirect",
+    "AuthorizationHeaderMalformed",
+    "IllegalLocationConstraintException"
+)
 private val safeCode = Regex("[A-Za-z0-9._-]{1,60}")
 
 /**
@@ -181,7 +192,9 @@ internal fun problemOf(e: SdkException, bucketLevel: Boolean): StoreProblem {
         val code = e.awsErrorDetails()?.errorCode().orEmpty()
 
         return when {
-            e is NoSuchBucketException || code == "NoSuchBucket" || (bucketLevel && e.statusCode() == NOT_FOUND) -> StoreProblem.NO_BUCKET
+            e is NoSuchBucketException || code == "NoSuchBucket" || (bucketLevel && e.statusCode() == NOT_FOUND) -> {
+                StoreProblem.NO_BUCKET
+            }
             code in wrongRegionCodes || e.statusCode() in 301..308 -> StoreProblem.WRONG_REGION
             code in signedOutCodes -> StoreProblem.SIGNED_OUT
             e.statusCode() == FORBIDDEN || code == "AccessDenied" -> StoreProblem.DENIED
@@ -192,9 +205,13 @@ internal fun problemOf(e: SdkException, bucketLevel: Boolean): StoreProblem {
     val text = e.message.orEmpty()
 
     return when {
-        e is ApiCallTimeoutException || e is ApiCallAttemptTimeoutException || causedByNetwork(e) -> StoreProblem.OFFLINE
+        e is ApiCallTimeoutException || e is ApiCallAttemptTimeoutException || causedByNetwork(e) -> {
+            StoreProblem.OFFLINE
+        }
         text.contains("load region", ignoreCase = true) -> StoreProblem.NO_REGION
-        text.contains("load credentials", ignoreCase = true) || text.contains("expired", ignoreCase = true) -> StoreProblem.SIGNED_OUT
+        text.contains("load credentials", ignoreCase = true) || text.contains("expired", ignoreCase = true) -> {
+            StoreProblem.SIGNED_OUT
+        }
         else -> StoreProblem.OTHER
     }
 }
@@ -223,10 +240,22 @@ internal fun storeFailure(e: SdkException, bucket: String, bucketLevel: Boolean)
 
     val sentence = when (problem) {
         StoreProblem.NO_BUCKET -> "The bucket $bucket was not found. Check the bucket name (S3_BUCKET) and the region."
-        StoreProblem.WRONG_REGION -> "The bucket $bucket is in another region than the one in use. Set the AWS_REGION environment variable to the region of the bucket, or set that region in ~/.aws/config."
-        StoreProblem.SIGNED_OUT -> "There is no valid AWS sign-in: it is missing or it has expired. Sign in again (run aws login) and try again."
-        StoreProblem.NO_REGION -> "No AWS region is set. Set the AWS_REGION environment variable, or set a region in ~/.aws/config."
-        StoreProblem.DENIED -> "AWS did not allow this. The signed-in identity may not use the bucket $bucket: it needs to list the bucket and to read, write and delete objects under the prefix."
+        StoreProblem.WRONG_REGION -> {
+            "The bucket $bucket is in another region than the one in use. " +
+                "Set the AWS_REGION environment variable to the region of the bucket, or set that region in " +
+                "~/.aws/config."
+        }
+        StoreProblem.SIGNED_OUT -> {
+            "There is no valid AWS sign-in: it is missing or it has expired. Sign in again (run aws login) and " +
+                "try again."
+        }
+        StoreProblem.NO_REGION -> {
+            "No AWS region is set. Set the AWS_REGION environment variable, or set a region in ~/.aws/config."
+        }
+        StoreProblem.DENIED -> {
+            "AWS did not allow this. The signed-in identity may not use the bucket $bucket: it needs to list the " +
+                "bucket and to read, write and delete objects under the prefix."
+        }
         StoreProblem.OFFLINE -> "AWS cannot be reached. Check the network connection and try again."
         StoreProblem.OTHER -> otherSentence(e)
     }

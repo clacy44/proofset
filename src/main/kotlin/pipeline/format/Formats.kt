@@ -29,7 +29,9 @@ fun builtInFormats(): List<Format> = presets
 
 /** What is wrong with [format], as sentences: id shape, name, and a size outside 16..4096 px. */
 fun formatProblems(format: Format): List<String> = buildList {
-    if (!slugPattern.matches(format.id)) add("format id \"${format.id}\" must be lowercase letters and digits joined by single hyphens")
+    if (!slugPattern.matches(format.id)) {
+        add("format id \"${format.id}\" must be lowercase letters and digits joined by single hyphens")
+    }
     if (format.name.isBlank()) add("format \"${format.id}\" needs a name")
     if (format.width !in 16..4096 || format.height !in 16..4096) {
         add("format \"${format.id}\" must be 16 to 4096 px each way, but is ${format.width} x ${format.height}")
@@ -47,8 +49,8 @@ fun customFormat(width: Int, height: Int): Format = Format(
 )
 
 /**
- * Reads the user's own formats (the studio's workspace/formats.json: a JSON list of [Format]). A file that does not exist
- * gives none. Every format must be valid and in group CUSTOM, and ids must not repeat or reuse a preset's id.
+ * Reads the user's own formats (the studio's workspace/formats.json: a JSON list of [Format]). A file that does not
+ * exist gives none. Every format must be valid and in group CUSTOM, and ids must not repeat or reuse a preset's id.
  * Throws [InvalidInputException] listing every problem.
  */
 fun loadCustomFormats(path: Path): List<Format> {
@@ -61,7 +63,10 @@ fun loadCustomFormats(path: Path): List<Format> {
     val formats = try {
         formatJson.decodeFromString(ListSerializer(Format.serializer()), text)
     } catch (e: SerializationException) {
-        throw InvalidInputException("custom format list", listOf("not valid JSON: ${e.message?.lineSequence()?.first()}"))
+        throw InvalidInputException(
+            "custom format list",
+            listOf("not valid JSON: ${e.message?.lineSequence()?.first()}")
+        )
     }
 
     val taken = builtInFormats().map { it.id }.toMutableSet()
@@ -82,10 +87,10 @@ fun loadCustomFormats(path: Path): List<Format> {
 }
 
 /**
- * The formats to produce. [flag] is a list the caller was given (null when absent): comma-separated ids from [all], `<W>x<H>`
- * tokens, or `all` for every one of [all]. With no flag the brand's own `formats` list is used, and with neither,
- * every format of [all] whose inDefaultSet is true. An unknown id or a malformed token throws [InvalidInputException]
- * naming it. Order follows the request; a repeated token is produced once.
+ * The formats to produce. [flag] is a list the caller was given (null when absent): comma-separated ids from [all],
+ * `<W>x<H>` tokens, or `all` for every one of [all]. With no flag the brand's own `formats` list is used, and with
+ * neither, every format of [all] whose inDefaultSet is true. An unknown id or a malformed token throws
+ * [InvalidInputException] naming it. Order follows the request; a repeated token is produced once.
  */
 fun selectFormats(flag: String?, brand: Brand, all: List<Format> = builtInFormats()): List<Format> {
     val tokens = when {
@@ -95,7 +100,8 @@ fun selectFormats(flag: String?, brand: Brand, all: List<Format> = builtInFormat
     }
     if (tokens.distinct() == listOf("all")) return all // "all,all" is just all
 
-    // Each problem is made with its field ("formats") and kind here, so the studio never has to read a sentence to say what it is about.
+    // Each problem is made with its field ("formats") and kind here, so the studio never has to read a sentence to say
+    // what it is about.
     val problems = mutableListOf<InputProblem>()
     if ("all" in tokens) {
         val message = "all cannot be combined with other formats: use all alone, or list the formats you want"

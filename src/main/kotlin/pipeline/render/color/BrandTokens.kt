@@ -140,7 +140,9 @@ private val tokenNames = setOf("primary", "secondary", "accent", "surface", "ink
 fun resolveColor(ref: ColorRef, tokens: BrandTokens): Color {
     if (ref.startsWith("brand:")) {
         val name = ref.removePrefix("brand:")
-        require(name in tokenNames) { "unknown brand color \"$ref\"; use one of " + tokenNames.joinToString { "brand:$it" } }
+        require(name in tokenNames) {
+            "unknown brand color \"$ref\"; use one of " + tokenNames.joinToString { "brand:$it" }
+        }
 
         return tokens.colors[name] ?: throw IllegalArgumentException("the brand has no color \"$name\"")
     }

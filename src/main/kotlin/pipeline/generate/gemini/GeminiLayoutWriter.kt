@@ -33,9 +33,9 @@ const val DEFAULT_GEMINI_LAYOUT_MODEL = "gemini-4-hydrogen"
 val LAYOUT_CALL_TIMEOUT: Duration = 240.seconds
 
 /**
- * The answer's token budget, the model's thinking counted: its documented maximum output (https://aistudio.google.com/docs/thinking.md). A plan is
- * about 2,000 tokens; a call that thinks up to the cap ends with the status "incomplete", and the designer then asks
- * again one level lower ([lowerLayoutThinking]).
+ * The answer's token budget, the model's thinking counted: its documented maximum output
+ * (https://aistudio.google.com/docs/thinking.md). A plan is about 2,000 tokens; a call that thinks up to the cap ends
+ * with the status "incomplete", and the designer then asks again one level lower ([lowerLayoutThinking]).
  */
 internal const val MAX_OUTPUT_TOKENS = 65_536
 
@@ -45,8 +45,8 @@ val LAYOUT_THINKING_LEVELS: List<String> = listOf("low", "medium", "high", "xhig
 /**
  * How much the model thinks before it answers, unless the setting GEMINI_LAYOUT_THINKING names another level. Measured
  * on the first live batch of
- * layouts with pictures (2026-12-06): at "high" a request took 86 to 149 s and used 18,000 to 32,768 thinking tokens, and two answers were cut off;
- * at "medium" one request took 40 s, used 7,545 thinking tokens and came back complete.
+ * layouts with pictures (2026-12-06): at "high" a request took 86 to 149 s and used 18,000 to 32,768 thinking tokens,
+ * and two answers were cut off; at "medium" one request took 40 s, used 7,545 thinking tokens and came back complete.
  */
 const val DEFAULT_LAYOUT_THINKING = "medium"
 

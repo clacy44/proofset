@@ -15,7 +15,10 @@ private val colorPattern = Regex(
 
 internal fun MutableList<String>.checkColor(where: String, ref: ColorRef) {
     if (!colorPattern.matches(ref)) {
-        add("$where: color \"$ref\" must be #RRGGBB, #RRGGBBAA or brand:primary, secondary, accent, surface, ink, onPrimary or onAccent")
+        add(
+            "$where: color \"$ref\" must be #RRGGBB, #RRGGBBAA or " +
+                "brand:primary, secondary, accent, surface, ink, onPrimary or onAccent"
+        )
     }
 }
 

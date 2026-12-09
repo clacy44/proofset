@@ -18,7 +18,11 @@ private const val BOLD_WEIGHT = 700
  * review and of the compiler's choice of an accent.
  */
 internal fun neededContrast(sizePx: Double, weight: Int): Double =
-    if (sizePx >= LARGE_TEXT_PX || (sizePx >= LARGE_BOLD_TEXT_PX && weight >= BOLD_WEIGHT)) MIN_LARGE_CONTRAST else MIN_CONTRAST
+    if (sizePx >= LARGE_TEXT_PX || (sizePx >= LARGE_BOLD_TEXT_PX && weight >= BOLD_WEIGHT)) {
+        MIN_LARGE_CONTRAST
+    } else {
+        MIN_CONTRAST
+    }
 
 /** The WCAG contrast ratio of two colors, from 1 (identical) to 21 (black on white). */
 internal fun contrastRatio(a: Color, b: Color): Double {

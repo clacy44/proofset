@@ -86,7 +86,8 @@ fun bundledFontFile(family: String, weight: Int, italic: Boolean = false): ByteA
 }
 
 private fun resourceStream(name: String) =
-    FontRegistry::class.java.getResourceAsStream("/fonts/$name") ?: error("bundled font resource /fonts/$name is missing")
+    FontRegistry::class.java.getResourceAsStream("/fonts/$name")
+        ?: error("bundled font resource /fonts/$name is missing")
 
 /**
  * The families under resources/fonts/, read through its fonts.json manifest. A fresh registry each call, so callers may

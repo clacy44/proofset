@@ -108,7 +108,11 @@ internal const val MIN_SEEN_SHARE = 0.5
  * its own ground.
  */
 internal fun seenShare(ink: LogoInk, ground: Color): Double =
-    if (ink.carriesGround) 1.0 else ink.shares.filter { contrastRatio(it.color, ground) >= MIN_INK_CONTRAST }.sumOf { it.share }
+    if (ink.carriesGround) {
+        1.0
+    } else {
+        ink.shares.filter { contrastRatio(it.color, ground) >= MIN_INK_CONTRAST }.sumOf { it.share }
+    }
 
 /** The smallest [seenShare] of [ink] over the [grounds] it may sit on. */
 internal fun worstSeenShare(ink: LogoInk, grounds: List<Color>): Double = grounds.minOf { seenShare(ink, it) }

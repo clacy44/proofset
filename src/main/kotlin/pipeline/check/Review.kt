@@ -142,7 +142,11 @@ private fun logoBox(input: CheckInput): Rectangle2D? {
  * (the page, a panel or its plate), which logo_present expects its edges to blend with. Null when the document shows no
  * logo.
  */
-private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, renderContext: RenderContext): BufferedImage? {
+private fun groundUnderLogo(
+    input: CheckInput,
+    rendered: RenderedDocument,
+    renderContext: RenderContext
+): BufferedImage? {
     val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull() ?: return null
     val scale = rendered.image.width.toDouble() / input.document.artboard.width
     val withoutLogo = renderDocument(

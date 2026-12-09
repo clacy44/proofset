@@ -31,7 +31,8 @@ const val TRANSLATE_MAX_OUTPUT_TOKENS = 8_192
 
 /** What the model is told as standing instructions of every translating call, word for word. */
 const val TRANSLATE_SYSTEM =
-    "You are a copywriter who writes social ads in the language and the idiom of one market, for a brand's tone of voice. Answer only JSON."
+    "You are a copywriter who writes social ads in the language and the idiom of one market, for a brand's tone of " +
+        "voice. Answer only JSON."
 
 /** The most characters of any one text of the brief (the tone, the audience) that go into a request. */
 private const val MAX_BRIEF_TEXT = 600
@@ -76,25 +77,43 @@ fun translatePrompt(request: TranslationRequest): String {
     val source = languageNameOf(request.sourceLocale)
     val asked = request.source.keys.sortedBy { it.ordinal }
     return buildList {
-        add("Write the words of one social ad in $target (language tag ${request.targetLocale}) for the market ${quoted(oneLine(request.region))}.")
-        add("Audience: ${quoted(oneLine(request.audience))}.")
-        add(if (request.tone.isBlank()) "The brand has set no tone of voice." else "The brand's tone of voice: ${quoted(oneLine(request.tone))}.")
         add(
-            "Adapt the words so that they read as if they were first written for that market, in its own idiom. Keep what they mean and what they promise, " +
-                "but do not translate them word for word."
+            "Write the words of one social ad in $target (language tag ${request.targetLocale}) " +
+                "for the market ${quoted(oneLine(request.region))}."
+        )
+        add("Audience: ${quoted(oneLine(request.audience))}.")
+        add(
+            if (request.tone.isBlank()) {
+                "The brand has set no tone of voice."
+            } else {
+                "The brand's tone of voice: ${quoted(oneLine(request.tone))}."
+            }
+        )
+        add(
+            "Adapt the words so that they read as if they were first written for that market, in its own idiom. " +
+                "Keep what they mean and what they promise, but do not translate them word for word."
         )
         if (request.namesToKeep.isNotEmpty()) {
-            add("Keep these brand and product names exactly as they are written here: " + request.namesToKeep.joinToString(", ") { quoted(oneLine(it)) } + ".")
+            add(
+                "Keep these brand and product names exactly as they are written here: " +
+                    request.namesToKeep.joinToString(", ") { quoted(oneLine(it)) } + "."
+            )
         }
         if (request.wordsToAvoid.isNotEmpty()) {
-            add("Never use these words or phrases, in any form: " + request.wordsToAvoid.joinToString(", ") { quoted(oneLine(it)) } + ".")
+            add(
+                "Never use these words or phrases, in any form: " +
+                    request.wordsToAvoid.joinToString(", ") { quoted(oneLine(it)) } + "."
+            )
         }
         add("The words in $source (language tag ${request.sourceLocale}), by field:")
         asked.forEach { add("- ${shape(it)}: ${shown(it, request.source.getValue(it))}") }
         add(
-            "Answer with one JSON object whose keys are exactly these fields: ${asked.joinToString(", ") { it.key }}. " +
-                "Each value is a string with no line break, and the badge is a list of strings. Keep to each limit; a line that is too long is thrown away. " +
-                "If you will not write these words, answer {\"refusal\": \"one short sentence that says why\"} and nothing else."
+            "Answer with one JSON object whose keys are exactly these fields: " +
+                "${asked.joinToString(", ") { it.key }}. " +
+                "Each value is a string with no line break, and the badge is a list of strings. " +
+                "Keep to each limit; a line that is too long is thrown away. " +
+                "If you will not write these words, answer {\"refusal\": \"one short sentence that says why\"} " +
+                "and nothing else."
         )
     }.joinToString("\n")
 }

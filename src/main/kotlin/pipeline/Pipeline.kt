@@ -62,8 +62,9 @@ internal fun brandTemplate(brand: BrandKit): Template {
 }
 
 /**
- * Stages 2 to 4 for an already validated [brief]: the copy in every language, the legal check of every string the creatives will carry, and the hero
- * pictures, with the events the run sends for them. A legal flag means nothing is generated; a product whose hero fails does not stop the others.
+ * Stages 2 to 4 for an already validated [brief]: the copy in every language, the legal check of every string the
+ * creatives will carry, and the hero pictures, with the events the run sends for them. A legal flag means nothing is
+ * generated; a product whose hero fails does not stop the others.
  */
 suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
     val startedAt = Instant.now()
@@ -154,9 +155,10 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
 }
 
 /**
- * Stages 5 to 7 of a [prepared] run, in [template] (the prepared one by default), and the report, which is always written before it is returned. A creative
- * the layout cannot place does not stop the others. Another template is allowed only in [HeroMode.SINGLE], where every format uses the 1:1 hero (the shapes
- * a prepared run holds are those its own template needs); anything else is an IllegalArgumentException and nothing is made. The report's duration is
+ * Stages 5 to 7 of a [prepared] run, in [template] (the prepared one by default), and the report, which is always
+ * written before it is returned. A creative the layout cannot place does not stop the others. Another template is
+ * allowed only in [HeroMode.SINGLE], where every format uses the 1:1 hero (the shapes a prepared run holds are those
+ * its own template needs); anything else is an IllegalArgumentException and nothing is made. The report's duration is
  * the run's own work, [prepareRun] and this call, not the time between them.
  */
 suspend fun finishRun(prepared: PreparedRun, template: Template = prepared.config.template): RunReport {
@@ -238,7 +240,8 @@ private suspend fun <T> stage(events: (PipelineEvent) -> Unit, stage: Stage, blo
 private fun copyStrings(content: CreativeContent): List<String> =
     listOfNotNull(content.headline, content.eyebrow, content.subheadline, content.cta, content.legal) + content.badge
 
-// Said once per locale: a locale whose content has neither a call to action nor a legal line was probably left out of adCopy.
+// Said once per locale: a locale whose content has neither a call to action nor a legal line was probably left out of
+// adCopy.
 private fun missingCopyWarnings(contents: List<CreativeContent>): List<String> =
     contents
         .groupBy { it.locale }
@@ -246,7 +249,8 @@ private fun missingCopyWarnings(contents: List<CreativeContent>): List<String> =
         .keys
         .map { "no call to action or legal line for $it: add adCopy[\"$it\"] to brand.json" }
 
-// The run's own pictures first, so a studio config cannot shadow a hero it has just made; then the brand's logos; then the caller's.
+// The run's own pictures first, so a studio config cannot shadow a hero it has just made; then the brand's logos; then
+// the caller's.
 private fun runImages(config: PipelineConfig, heroes: Map<Pair<String, AspectRatio>, Hero>): ImageSource {
     val heroImages = heroes.entries.associate { (key, hero) ->
         val (productId, shape) = key
@@ -438,7 +442,8 @@ private fun makeCreative(job: CreativeJob): MadeCreative {
     return MadeCreative(report = report)
 }
 
-// A picture with no see-through pixel goes out as RGB: it is smaller and quicker to encode than the same pixels with an alpha channel.
+// A picture with no see-through pixel goes out as RGB: it is smaller and quicker to encode than the same pixels with an
+// alpha channel.
 private fun pngBytes(rendered: RenderedDocument): ByteArray {
     val image = rendered.image
     val pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)

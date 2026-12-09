@@ -46,16 +46,19 @@ data class Origin(
     val productId: String,
     val locale: String,
     val dropped: List<DroppedSlot> = emptyList(), // optional slots the layout left out, and why
-    // true: this document's template was chosen for it alone; a campaign template change rebuilds it with its own template
+    // true: this document's template was chosen for it alone; a campaign template change rebuilds it with its own
+    // template
     val templateOverridden: Boolean = false,
-    val squeezed: List<SqueezedSlot> = emptyList(), // required slots the layout set below the layout's own minimum size to make them fit
-    // true: the brief marks the legal line required. The layout engine keeps it then; the review blocks a creative that no longer shows it (a document stored before the field reads false)
+    // required slots the layout set below the layout's own minimum size to make them fit
+    val squeezed: List<SqueezedSlot> = emptyList(),
+    // true: the brief marks the legal line required. The layout engine keeps it then; the review blocks a creative that
+    // no longer shows it (a document stored before the field reads false)
     val legalRequired: Boolean = false,
 )
 
 /**
- * Why a slot is not shown in a creative. A layout writes every kind but [DELETED]; that one is the person's own choice (see
- * [CreativeDocument.removedSlots]) and is only ever said by the studio's view.
+ * Why a slot is not shown in a creative. A layout writes every kind but [DELETED]; that one is the person's own choice
+ * (see [CreativeDocument.removedSlots]) and is only ever said by the studio's view.
  */
 @Serializable
 enum class DropKind {
@@ -67,8 +70,9 @@ enum class DropKind {
 }
 
 /**
- * An optional slot the layout left out: [reason] is the sentence (the review and the report print it), [kind] is the same fact for a
- * program. Every layout writes [kind]; it is absent only in a document saved before it existed (see [legacyDropKind]).
+ * An optional slot the layout left out: [reason] is the sentence (the review and the report print it), [kind] is the
+ * same fact for a program. Every layout writes [kind]; it is absent only in a document saved before it existed (see
+ * [legacyDropKind]).
  */
 @Serializable
 data class DroppedSlot(
@@ -78,9 +82,9 @@ data class DroppedSlot(
 )
 
 /**
- * The kind of drop recorded without one, from the layout's own sentence. Only documents saved before [DroppedSlot.kind] existed need
- * this; every producer now writes its kind where it writes the sentence, and a test pins this mapping to what the producers write.
- * Anything it does not know is "noRoom".
+ * The kind of drop recorded without one, from the layout's own sentence. Only documents saved before [DroppedSlot.kind]
+ * existed need this; every producer now writes its kind where it writes the sentence, and a test pins this mapping to
+ * what the producers write. Anything it does not know is "noRoom".
  */
 fun legacyDropKind(reason: String): DropKind = when {
     reason == "no hero image yet" -> DropKind.NO_HERO
@@ -103,19 +107,23 @@ private val slotSentenceNames = mapOf(
 )
 
 /**
- * The one place that owns the plain words for a slot id, with its article ("the legal line"): the layout's own reasons, the
- * review's sentences and the report's lines use it, so a slot id is never printed as if it were a word. A slot without an entry
- * (a decoration of a template) is named as a layer.
+ * The one place that owns the plain words for a slot id, with its article ("the legal line"): the layout's own reasons,
+ * the review's sentences and the report's lines use it, so a slot id is never printed as if it were a word. A slot
+ * without an entry (a decoration of a template) is named as a layer.
  */
 fun slotSentenceName(slot: String): String = slotSentenceNames[slot] ?: "the $slot layer"
 
-/** The slots whose picture is the window a template cuts for the photograph: the hero of one photograph, or the backdrop when the product stands alone above it. */
+/**
+ * The slots whose picture is the window a template cuts for the photograph: the hero of one photograph, or the backdrop
+ * when the product stands alone above it.
+ */
 val PICTURE_WINDOW_SLOTS = setOf("hero", "backdrop")
 
 /**
- * The document with the kind that [legacyDropKind] gives filled in on every dropped slot that has none. A rebuild takes its origin from a
- * fresh build, which always writes kinds, so a document saved before kinds existed is compared with a rebuild of itself through this: the
- * two are the same creative, and a rebuild that changes nothing visible must not take an approval away.
+ * The document with the kind that [legacyDropKind] gives filled in on every dropped slot that has none. A rebuild takes
+ * its origin from a fresh build, which always writes kinds, so a document saved before kinds existed is compared with a
+ * rebuild of itself through this: the two are the same creative, and a rebuild that changes nothing visible must not
+ * take an approval away.
  */
 fun CreativeDocument.withLegacyDropKinds(): CreativeDocument {
     val dropped = origin?.dropped ?: return this
@@ -126,7 +134,10 @@ fun CreativeDocument.withLegacyDropKinds(): CreativeDocument {
     return copy(origin = origin.copy(dropped = withKinds))
 }
 
-/** A required slot (the headline, the call to action) that stays in the creative but at [size] px, where its layout asks for at least [minimum] px. */
+/**
+ * A required slot (the headline, the call to action) that stays in the creative but at [size] px, where its layout asks
+ * for at least [minimum] px.
+ */
 @Serializable
 data class SqueezedSlot(
     val slot: String,

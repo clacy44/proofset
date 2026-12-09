@@ -13,7 +13,10 @@ import io.github.clacy44.creative.pipeline.render.RenderedDocument
  */
 internal const val OVERFLOW_TOLERANCE_EM = 0.25
 
-/** What the checks of one creative look at: the document, its pixels, the same pixels without the copy, and the render context. */
+/**
+ * What the checks of one creative look at: the document, its pixels, the same pixels without the copy, and the render
+ * context.
+ */
 internal class CheckInput(
     val document: CreativeDocument,
     val rendered: RenderedDocument,
@@ -22,10 +25,14 @@ internal class CheckInput(
 ) {
     private val groups = document.layers.filterIsInstance<Layer.Group>().associateBy { it.id }
 
-    /** The layers that are drawn: visible themselves and in a visible group, and not fully transparent; groups are not layers to draw. */
+    /**
+     * The layers that are drawn: visible themselves and in a visible group, and not fully transparent; groups are not
+     * layers to draw.
+     */
     val shown: List<Layer> = document.layers.filter { layer ->
         val group = layer.groupId?.let { groups[it] }
-        layer !is Layer.Group && layer.visible && group?.visible != false && layer.opacity * (group?.opacity ?: 1.0) > 0.0
+        layer !is Layer.Group && layer.visible && group?.visible != false &&
+            layer.opacity * (group?.opacity ?: 1.0) > 0.0
     }
 
     val copyLayers: List<Layer> = shown.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }
@@ -35,7 +42,10 @@ internal class CheckInput(
     fun effectiveOpacity(layer: Layer): Double = layer.opacity * (layer.groupId?.let { groups[it]?.opacity } ?: 1.0)
 }
 
-/** The checks of D.5 that read the document and its pixels; Review.kt adds the legal, brand-pixel and generated-image ones. */
+/**
+ * The checks of D.5 that read the document and its pixels; Review.kt adds the legal, brand-pixel and generated-image
+ * ones.
+ */
 internal fun documentChecks(input: CheckInput): List<CheckOutcome> =
     buildList {
         addAll(requiredContent(input))

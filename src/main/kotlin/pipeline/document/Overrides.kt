@@ -14,7 +14,8 @@ private val keptFromCurrent = listOf("overrides", "groupId", "locked")
 /** The overrides that are the user's words and pictures; the rest (position, size, style) belongs to a layout. */
 val contentOverrides = setOf("text", "lines", "asset")
 
-private fun encodeLayer(layer: Layer): JsonObject = documentJson.encodeToJsonElement(Layer.serializer(), layer) as JsonObject
+private fun encodeLayer(layer: Layer): JsonObject =
+    documentJson.encodeToJsonElement(Layer.serializer(), layer) as JsonObject
 
 private fun decodeLayer(obj: JsonObject): Layer = documentJson.decodeFromJsonElement(Layer.serializer(), obj)
 
@@ -66,21 +67,22 @@ private fun withOverrides(layer: Layer, overrides: Set<String>): Layer {
 }
 
 /**
- * Rebuilds a document from the template's new output without losing hand edits (B.4). [fresh] is what the template makes
- * now for the same format, product and locale; [current] is what is saved. The result has every slot layer of [fresh] that
- * the user did not delete, each property named in the matching current layer's overrides copied from current; the
- * user-added layers unchanged; current's order, with a new slot layer placed directly above the nearest layer that
- * precedes it in [fresh]; no slot layer the template no longer has. artboard and origin come from [fresh], removedSlots
- * and revision from [current].
+ * Rebuilds a document from the template's new output without losing hand edits (B.4). [fresh] is what the template
+ * makes now for the same format, product and locale; [current] is what is saved. The result has every slot layer of
+ * [fresh] that the user did not delete, each property named in the matching current layer's overrides copied from
+ * current; the user-added layers unchanged; current's order, with a new slot layer placed directly above the nearest
+ * layer that precedes it in [fresh]; no slot layer the template no longer has. artboard and origin come from [fresh],
+ * removedSlots and revision from [current].
  *
- * A document holds its picture as one hero or as a backdrop with the product above it ([standInSlots]): a layer of one kind that the template no longer
- * has is replaced, at the place where it stood, by the fresh layers of the other kind (they take its group), and the person's removal of the whole picture
- * is not undone by the other kind.
+ * A document holds its picture as one hero or as a backdrop with the product above it ([standInSlots]): a layer of one
+ * kind that the template no longer has is replaced, at the place where it stood, by the fresh layers of the other kind
+ * (they take its group), and the person's removal of the whole picture is not undone by the other kind.
  *
- * That is for the same design. When [fresh] was made by another design than [current] was (their origin templateId differs:
- * a switch, however it came about) a position, a size or a stacking set for one design means nothing in another, so the
- * slot layers stand in [fresh]'s order and only the content overrides (text, lines, asset) carry over, or every override when
- * [keepAll] is set (see [switchRebuild]). [keepAll] has no meaning for the same design, which keeps all of them.
+ * That is for the same design. When [fresh] was made by another design than [current] was (their origin templateId
+ * differs: a switch, however it came about) a position, a size or a stacking set for one design means nothing in
+ * another, so the slot layers stand in [fresh]'s order and only the content overrides (text, lines, asset) carry over,
+ * or every override when [keepAll] is set (see [switchRebuild]). [keepAll] has no meaning for the same design, which
+ * keeps all of them.
  */
 fun mergeRebuild(fresh: CreativeDocument, current: CreativeDocument, keepAll: Boolean = false): CreativeDocument {
     val from = current.origin?.templateId
@@ -128,9 +130,10 @@ private const val HERO_SLOT = "hero"
 private val splitPictureSlots = listOf("backdrop", "product")
 
 /**
- * The slots of the other kind of picture that take the place of [slot] when a rebuild changes a creative between one photograph (slot "hero") and the product
- * alone over its backdrop (slots "backdrop" and "product"): the hero is replaced by both, the backdrop by the hero, and the product by nothing, because the
- * backdrop stood below it and has already been replaced.
+ * The slots of the other kind of picture that take the place of [slot] when a rebuild changes a creative between one
+ * photograph (slot "hero") and the product alone over its backdrop (slots "backdrop" and "product"): the hero is
+ * replaced by both, the backdrop by the hero, and the product by nothing, because the backdrop stood below it and has
+ * already been replaced.
  */
 private fun standInSlots(slot: String): List<String> = when (slot) {
     HERO_SLOT -> splitPictureSlots
@@ -138,7 +141,10 @@ private fun standInSlots(slot: String): List<String> = when (slot) {
     else -> emptyList()
 }
 
-/** Whether a fresh layer of [slot] is one the person deleted: its own slot, or the picture it stands in for when the person deleted the whole of it. */
+/**
+ * Whether a fresh layer of [slot] is one the person deleted: its own slot, or the picture it stands in for when the
+ * person deleted the whole of it.
+ */
 private fun isRemoved(slot: String?, removed: Set<String>): Boolean = slot in removed || when (slot) {
     HERO_SLOT -> removed.containsAll(splitPictureSlots)
     in splitPictureSlots -> HERO_SLOT in removed
@@ -156,8 +162,8 @@ private fun endOfGroup(layers: List<Layer>, index: Int): Int {
 }
 
 /**
- * The fresh layer with the properties the current one overrides, and its overrides, group and lock; with [only] given, just the
- * overrides named in it (and only those stay recorded as overrides).
+ * The fresh layer with the properties the current one overrides, and its overrides, group and lock; with [only] given,
+ * just the overrides named in it (and only those stay recorded as overrides).
  */
 private fun carryOver(fresh: Layer, current: Layer, only: Set<String>? = null): Layer {
     val from = encodeLayer(current)
@@ -183,14 +189,20 @@ private fun carryOver(fresh: Layer, current: Layer, only: Set<String>? = null): 
     return if (only == null || carried.overrides == names) carried else withOverrides(carried, names)
 }
 
-/** A group that stays whole after a switch: the group layer, its slot layers (in the new order, next to each other) and its layers of the person. */
+/**
+ * A group that stays whole after a switch: the group layer, its slot layers (in the new order, next to each other) and
+ * its layers of the person.
+ */
 private class KeptGroup(
     val group: Layer,
     val slots: List<String>,
     val own: Map<String?, List<Layer>>
 )
 
-/** Layers of the person that go together: where they are in the current document, the slot below them there, and the layers. */
+/**
+ * Layers of the person that go together: where they are in the current document, the slot below them there, and the
+ * layers.
+ */
 private class OwnBlock(
     val at: Int,
     val anchor: String?,
@@ -198,8 +210,8 @@ private class OwnBlock(
 )
 
 /**
- * The layers of the person in [group], from where the group layer stands in [layers] over its members, by the slot layer of [slots] that
- * lay below them (null: none, so directly after the group layer).
+ * The layers of the person in [group], from where the group layer stands in [layers] over its members, by the slot
+ * layer of [slots] that lay below them (null: none, so directly after the group layer).
  */
 private fun ownInGroup(layers: List<Layer>, group: Layer, slots: Set<String>): Map<String?, List<Layer>> {
     val own = mutableMapOf<String?, MutableList<Layer>>()
@@ -228,7 +240,10 @@ private fun withProperties(layer: Layer, vararg changes: Pair<String, JsonElemen
 
 private const val BACKGROUND_SLOT = "background"
 
-/** The slot of the fresh document that a layer of the person stays above when the slot layer it lay above is [slot]: that slot, or the layer that stands in for it ([standInSlots]), or null when there is none. */
+/**
+ * The slot of the fresh document that a layer of the person stays above when the slot layer it lay above is [slot]:
+ * that slot, or the layer that stands in for it ([standInSlots]), or null when there is none.
+ */
 private fun standInAnchor(slot: String, slots: Set<String>): String? = when (slot) {
     in slots -> slot
     HERO_SLOT -> splitPictureSlots.lastOrNull { it in slots }
@@ -238,16 +253,18 @@ private fun standInAnchor(slot: String, slots: Set<String>): String? = when (slo
 
 /**
  * [mergeRebuild] for a document that another design made than [current] was (a switch):
- * - the slot layers stand in [fresh]'s order, whatever the order of [current] was, and are [fresh]'s layers with the content
- *   overrides (text, lines, asset) of the matching current layer of the same type, or all of its overrides when [keepAll];
- * - a slot the person removed stays removed, except one whose fresh layer is a shape: decoration belongs to the design, so the
- *   new design's shape of that name comes back, and it leaves removedSlots;
- * - the person's own layers (no slot) are never lost and keep their order among themselves: each goes directly above the nearest
- *   slot layer that lay below it in [current] and is still in the result, or just above the background when there is none;
- * - a group stays whole when its slot layers are next to each other in the new order (its own layers stay directly above the slot
- *   layer of the group that lay below them in [current], or directly after the group layer when there is none), else its slot
- *   layers leave it; a group left with no member goes; a layer of the person whose id a slot layer of the new design takes is
- *   renamed. The result validates.
+ * - the slot layers stand in [fresh]'s order, whatever the order of [current] was, and are [fresh]'s layers with the
+ *   content overrides (text, lines, asset) of the matching current layer of the same type, or all of its overrides when
+ *   [keepAll];
+ * - a slot the person removed stays removed, except one whose fresh layer is a shape: decoration belongs to the design,
+ *   so the new design's shape of that name comes back, and it leaves removedSlots;
+ * - the person's own layers (no slot) are never lost and keep their order among themselves: each goes directly above
+ *   the nearest slot layer that lay below it in [current] and is still in the result, or just above the background when
+ *   there is none;
+ * - a group stays whole when its slot layers are next to each other in the new order (its own layers stay directly
+ *   above the slot layer of the group that lay below them in [current], or directly after the group layer when there is
+ *   none), else its slot layers leave it; a group left with no member goes; a layer of the person whose id a slot layer
+ *   of the new design takes is renamed. The result validates.
  */
 private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, keepAll: Boolean): CreativeDocument {
     val slotIds = fresh.layers
@@ -338,7 +355,10 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
     return fresh.copy(layers = layersOut, removedSlots = removedSlots, revision = current.revision)
 }
 
-/** [layers] where each layer of the person whose id is one of [taken] (the slot layers of the new design) has another id, and the groupId that named it follows. */
+/**
+ * [layers] where each layer of the person whose id is one of [taken] (the slot layers of the new design) has another
+ * id, and the groupId that named it follows.
+ */
 private fun renameOwn(layers: List<Layer>, taken: Set<String>): List<Layer> {
     val used = (layers.map { it.id } + taken).toMutableSet()
     val renamed = layers.filter { it.slot == null && it.id in taken }.associate { layer ->
@@ -365,8 +385,8 @@ private fun renameOwn(layers: List<Layer>, taken: Set<String>): List<Layer> {
 }
 
 /**
- * [layers] where a layer that names a group it is not directly after (or that is no group) leaves the group, and a group with no
- * member goes. A last guard: the placement above already keeps every group whole.
+ * [layers] where a layer that names a group it is not directly after (or that is no group) leaves the group, and a
+ * group with no member goes. A last guard: the placement above already keeps every group whole.
  */
 private fun withoutBrokenGroups(layers: List<Layer>): List<Layer> {
     val groups = layers

@@ -35,11 +35,15 @@ fun localizedMessages(brief: Brief): Map<String, LocalizedMessage> {
     val messages = linkedMapOf(BASE_LANGUAGE to LocalizedMessage(brief.message, MessageSource.SUPPLIED))
     val market = brief.market.locale
 
-    if (!isEnglish(market)) brief.translations[market]?.let { messages[market] = LocalizedMessage(it, MessageSource.SUPPLIED) }
+    if (!isEnglish(market)) {
+        brief.translations[market]?.let { messages[market] = LocalizedMessage(it, MessageSource.SUPPLIED) }
+    }
 
     for ((tag, text) in brief.translations) {
         val ownEnglish = isEnglish(market) && tag.equals(market, ignoreCase = true)
-        if (tag.isBlank() || text.isBlank() || ownEnglish || messages.keys.any { it.equals(tag, ignoreCase = true) }) continue
+        if (tag.isBlank() || text.isBlank() || ownEnglish || messages.keys.any { it.equals(tag, ignoreCase = true) }) {
+            continue
+        }
         messages[tag] = LocalizedMessage(text, MessageSource.SUPPLIED)
     }
 

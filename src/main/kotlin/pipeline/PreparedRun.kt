@@ -9,8 +9,9 @@ import io.github.clacy44.creative.pipeline.template.CreativeContent
 import java.time.Instant
 
 /**
- * Stages 2 to 4 of a run, done: what [finishRun] needs. Made only by [prepareRun] and held in memory for the length of one run. [heroes] is the hero of
- * each product and generation shape; it is empty when the copy is legally flagged, because nothing is generated then.
+ * Stages 2 to 4 of a run, done: what [finishRun] needs. Made only by [prepareRun] and held in memory for the length of
+ * one run. [heroes] is the hero of each product and generation shape; it is empty when the copy is legally flagged,
+ * because nothing is generated then.
  */
 class PreparedRun internal constructor(
     internal val brief: Brief,

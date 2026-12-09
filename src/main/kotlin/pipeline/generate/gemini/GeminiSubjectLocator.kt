@@ -48,9 +48,11 @@ fun locatePrompt(name: String, description: String): String {
         2 -> product[0] + ". " + product[1]
         else -> product.firstOrNull()?.let { "$it." }.orEmpty()
     }
-    return "The photograph may show this product: " + named + " Find the product itself (the pack, bottle, can, jar or object that is sold), " +
-        "not the props, hands, table or scenery around it, and not its shadow or reflection. If several units of it are shown together, " +
-        "box the group that reads as the subject. Answer {\"found\": true, \"box_2d\": [ymin, xmin, ymax, xmax]} with the tightest box around it, " +
+    return "The photograph may show this product: " + named +
+        " Find the product itself (the pack, bottle, can, jar or object that is sold), " +
+        "not the props, hands, table or scenery around it, and not its shadow or reflection. If several units of it " +
+        "are shown together, box the group that reads as the subject. " +
+        "Answer {\"found\": true, \"box_2d\": [ymin, xmin, ymax, xmax]} with the tightest box around it, " +
         "each number an integer from 0 to 1000, in thousandths of the photograph's height (y) and width (x). " +
         "Answer {\"found\": false} when the product is not clearly in the photograph."
 }

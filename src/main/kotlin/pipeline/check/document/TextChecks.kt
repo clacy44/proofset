@@ -85,9 +85,10 @@ internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
 }
 
 /**
- * Two pieces of the layout's copy (eyebrow, headline, sub-line, button, legal line), each drawn where its ink or button lies, must not overlap, which blocks,
- * and should be as far apart as the layout rules keep them (the clearance of pipeline/template/OverlapRules.kt), which warns. The outcome names the lower of the two.
- * Copy a person added, a badge and the logo are not pieces of the layout's copy.
+ * Two pieces of the layout's copy (eyebrow, headline, sub-line, button, legal line), each drawn where its ink or button
+ * lies, must not overlap, which blocks, and should be as far apart as the layout rules keep them (the clearance of
+ * pipeline/template/OverlapRules.kt), which warns. The outcome names the lower of the two. Copy a person added, a badge
+ * and the logo are not pieces of the layout's copy.
  */
 internal fun copySpacing(input: CheckInput): List<CheckOutcome> {
     val u = min(input.document.artboard.width, input.document.artboard.height).toDouble()
@@ -145,7 +146,8 @@ internal fun textContrast(input: CheckInput): List<CheckOutcome> {
 }
 
 private fun textContrastOf(input: CheckInput): List<CheckOutcome> =
-    input.copyLayers.flatMap { layer -> listOfNotNull(textContrastOutcome(input, layer), accentContrastOutcome(input, layer)) }
+    input.copyLayers
+        .flatMap { layer -> listOfNotNull(textContrastOutcome(input, layer), accentContrastOutcome(input, layer)) }
         .orPass("text_contrast", "All copy is readable against its background.")
 
 private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? {
@@ -153,9 +155,21 @@ private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? 
     val tokens = input.renderContext.tokens
     val (foreground: ColorRef, behind: Color?, weight: Int) = when (layer) {
         is Layer.Text -> Triple(layer.color, meanColor(input.background.image, m.bounds), layer.font.weight)
-        is Layer.Cta -> Triple(layer.textColor, fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds), layer.font.weight)
+        is Layer.Cta -> {
+            Triple(
+                layer.textColor,
+                fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds),
+                layer.font.weight
+            )
+        }
         // A badge or button with no fill of its own sits on what is behind it, so it is measured against that.
-        is Layer.Badge -> Triple(layer.textColor, fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds), layer.font.weight)
+        is Layer.Badge -> {
+            Triple(
+                layer.textColor,
+                fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds),
+                layer.font.weight
+            )
+        }
         else -> return null
     }
     val size = m.text?.fontSize ?: return null
@@ -184,7 +198,10 @@ private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? 
     )
 }
 
-/** The second outcome of a text whose accent line is drawn: the accent color against what the text sits on, by the rule the text itself is held to. */
+/**
+ * The second outcome of a text whose accent line is drawn: the accent color against what the text sits on, by the rule
+ * the text itself is held to.
+ */
 private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? {
     val accent = (layer as? Layer.Text)?.accent ?: return null
     val m = input.metrics(layer) ?: return null
@@ -213,7 +230,8 @@ internal fun String.capitalized() = replaceFirstChar { it.uppercase() }
 
 internal fun textSqueezed(input: CheckInput): List<CheckOutcome> =
     input.document.origin?.squeezed.orEmpty().map { squeezed ->
-        // Template layers carry their slot's name as id; a layer the user renamed or removed leaves the slot's name to point at.
+        // Template layers carry their slot's name as id; a layer the user renamed or removed leaves the slot's name to
+        // point at.
         val layerId = input.document.layers.firstOrNull { it.slot == squeezed.slot }?.id ?: squeezed.slot
         val message = "${slotSentenceName(squeezed.slot).capitalized()} was reduced to ${squeezed.size.format()} px " +
             "to fit this size (the layout's minimum is ${squeezed.minimum.format()} px). " +

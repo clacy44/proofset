@@ -222,5 +222,7 @@ private fun isNear(pixel: Int, color: Int): Boolean =
         abs((pixel and 0xFF) - (color and 0xFF)) <= COLOR_TOLERANCE
 
 private fun channelDifference(a: Int, b: Int): Int =
-    abs((a shr 16 and 0xFF) - (b shr 16 and 0xFF)) + abs((a shr 8 and 0xFF) - (b shr 8 and 0xFF)) + abs((a and 0xFF) - (b and 0xFF))
+    abs((a shr 16 and 0xFF) - (b shr 16 and 0xFF)) +
+        abs((a shr 8 and 0xFF) - (b shr 8 and 0xFF)) +
+        abs((a and 0xFF) - (b and 0xFF))
 

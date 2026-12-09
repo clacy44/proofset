@@ -61,7 +61,8 @@ private fun escape(text: String) = text
 private fun legalFlagText(flag: LegalFlag) = "${flag.locale}: \"${flag.word}\" in \"${flag.message}\""
 
 private fun layoutFailureText(failure: LayoutFailure) =
-    "${failure.productId} ${failure.formatId} ${failure.locale} (${failure.templateId}): ${slotSentenceName(failure.slot)}: ${failure.reason}"
+    "${failure.productId} ${failure.formatId} ${failure.locale} (${failure.templateId}): " +
+        "${slotSentenceName(failure.slot)}: ${failure.reason}"
 
 private fun header(report: RunReport): String {
     val blocking = report.count(Status.BLOCKING)
@@ -119,11 +120,16 @@ $outcomeList
 }
 
 private fun heroLabel(creative: CreativeReport) =
-    if (creative.heroFromReference) "${creative.heroSource} from the reference photo" else creative.heroSource.toString()
+    if (creative.heroFromReference) {
+        "${creative.heroSource} from the reference photo"
+    } else {
+        creative.heroSource.toString()
+    }
 
 private fun css(status: Status) = status.name.replace("_", "").lowercase()
 
 private fun label(status: Status) = status.name.replace("_", " ")
 
 private fun outcomeItem(outcome: CheckOutcome): String =
-    """<li><span class="status ${css(outcome.status)}">${label(outcome.status)}</span> ${escape(outcome.check)}: ${escape(outcome.message)}</li>"""
+    """<li><span class="status ${css(outcome.status)}">${label(outcome.status)}</span> """ +
+        """${escape(outcome.check)}: ${escape(outcome.message)}</li>"""
