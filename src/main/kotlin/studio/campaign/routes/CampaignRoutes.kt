@@ -13,7 +13,6 @@ import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.api.missingBrandKit
-import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.receiveLimitedText
 import io.github.clacy44.creative.studio.api.requireSlug
@@ -24,7 +23,6 @@ import io.github.clacy44.creative.studio.campaign.checkCampaign
 import io.github.clacy44.creative.studio.campaign.checkLegalLine
 import io.github.clacy44.creative.studio.campaign.model.BriefFields
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.campaign.model.CampaignView
 import io.github.clacy44.creative.studio.campaign.model.CreateCampaignRequest
 import io.github.clacy44.creative.studio.campaign.model.DesignMode
 import io.github.clacy44.creative.studio.campaign.model.DuplicateCampaignRequest
@@ -54,9 +52,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-fun StudioApp.requireBrand(brandId: String): Brand =
-    brands.readBrand(brandId) ?: throw notFound("There is no brand kit $brandId.")
-
 /** The deliverables of a new campaign: the brand's own list when it has one, else every preset in the default set. */
 private fun defaultFormatIds(app: StudioApp, brand: Brand): List<String> {
     val all = app.formats.all()
@@ -70,8 +65,6 @@ private fun defaultFormatIds(app: StudioApp, brand: Brand): List<String> {
 
 /** A direction as it is stored: trimmed, and none when blank. */
 private fun directionOf(text: String?): String? = text?.trim()?.takeIf { it.isNotEmpty() }
-
-private fun StudioApp.viewOf(campaign: Campaign): CampaignView = campaignViews.view(campaign)
 
 private fun humanize(id: String): String = id.replace('-', ' ').replaceFirstChar { it.uppercase() }
 
@@ -119,7 +112,7 @@ fun Route.campaignRoutes(app: StudioApp) {
             val request = call.receiveBody<CreateCampaignRequest>()
             val id = requireCampaignSlug("id", request.id)
             val brandId = requireCampaignSlug("brandId", request.brandId)
-            val brand = app.requireBrand(brandId)
+            val brand = app.brands.requireBrand(brandId)
             val now = nowIso()
             val campaign = Campaign(
                 id = id,
@@ -137,13 +130,13 @@ fun Route.campaignRoutes(app: StudioApp) {
                 designDirection = directionOf(request.designDirection)
             )
             // Under the kit's own lock (the one its delete takes): no campaign is made on a kit that is being deleted.
-            app.withBrandLock(campaign.brandId) {
+            app.workspace.withBrandLock(campaign.brandId) {
                 app.workspace.withCampaignLock(id) {
                     // A made layout is checked and the campaign written under the layouts lock too, so it cannot be
                     // rejected between the two.
-                    app.withLayoutChoice(campaign.templateId) {
+                    app.workspace.withLayoutChoice(campaign.templateId) {
                         checkCampaign(app, campaign)
-                        app.requireBrand(campaign.brandId)
+                        app.brands.requireBrand(campaign.brandId)
                         if (app.campaigns.exists(id)) throw conflict(
                             "conflict",
                             "A campaign with the id \"$id\" already exists."
@@ -154,12 +147,12 @@ fun Route.campaignRoutes(app: StudioApp) {
                 }
             }
             app.hooks.campaignSaved(null, campaign)
-            call.respond(HttpStatusCode.Created, app.viewOf(campaign))
+            call.respond(HttpStatusCode.Created, app.campaignViews.view(campaign))
         }
 
         post("/import") {
             val brandId = requireSlug("brandId", call.request.queryParameters["brandId"])
-            val brand = app.requireBrand(brandId)
+            val brand = app.brands.requireBrand(brandId)
             val text = call.receiveLimitedText()
             val brief = try {
                 parseBrief(text)
@@ -176,20 +169,20 @@ fun Route.campaignRoutes(app: StudioApp) {
                 templateId = brand.template, formatIds = defaultFormatIds(app, brand), createdAt = now, updatedAt = now
             )
             checkCampaign(app, campaign)
-            app.withBrandLock(campaign.brandId) {
+            app.workspace.withBrandLock(campaign.brandId) {
                 app.workspace.withCampaignLock(campaign.id) {
-                    app.requireBrand(campaign.brandId)
+                    app.brands.requireBrand(campaign.brandId)
                     if (app.campaigns.exists(campaign.id)) throw idTaken(app, campaign.id)
                     app.campaigns.write(campaign)
                     writeBriefFile(campaign, app.workspace)
                 }
             }
             app.hooks.campaignSaved(null, campaign)
-            call.respond(HttpStatusCode.Created, app.viewOf(campaign))
+            call.respond(HttpStatusCode.Created, app.campaignViews.view(campaign))
         }
 
         route("/{campaignId}") {
-            get { call.respond(app.viewOf(app.campaigns.require(call.slug("campaignId")))) }
+            get { call.respond(app.campaignViews.view(app.campaigns.require(call.slug("campaignId")))) }
 
             put {
                 val id = call.slug("campaignId")
@@ -222,7 +215,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                     )
                     // A made layout is checked and the campaign written under the layouts lock too, so it cannot be
                     // rejected between the two.
-                    app.withLayoutChoice(next.templateId) {
+                    app.workspace.withLayoutChoice(next.templateId) {
                         checkCampaign(app, next)
                         app.campaigns.write(next)
                         writeBriefFile(next, app.workspace)
@@ -230,7 +223,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                     next
                 }
                 app.hooks.campaignSaved(before, saved)
-                call.respond(app.viewOf(saved))
+                call.respond(app.campaignViews.view(saved))
             }
 
             delete {
@@ -259,7 +252,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                 // A campaign whose kit is gone cannot be made again: a copy would be one more campaign that can draw
                 // nothing. The check is under the kit's lock. The source is read again under the locks: a save of it
                 // may have moved it to another layout since, and it is that one that is copied.
-                val copy = app.withBrandLock(brandId) {
+                val copy = app.workspace.withBrandLock(brandId) {
                     app.workspace.withCampaignLock(newId) {
                         val source = app.campaigns.require(sourceId)
                         if (source.brandId != brandId) throw conflict(
@@ -279,7 +272,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                         if (!app.brands.exists(source.brandId)) throw missingBrandKit(source.brandId)
                         // A made layout is checked and the copy written under the layouts lock too, so it cannot be
                         // rejected between the two.
-                        app.withLayoutChoice(copy.templateId) {
+                        app.workspace.withLayoutChoice(copy.templateId) {
                             if (isMadeLayoutId(copy.templateId)) {
                                 if (copy.templateId !in app.layoutLibrary.acceptedTemplates(source.brandId).map { it.id }) refuseUnknownTemplate(copy.templateId)
                                 checkLegalLine(app, copy)
@@ -296,11 +289,15 @@ fun Route.campaignRoutes(app: StudioApp) {
                     }
                 }
                 app.hooks.campaignSaved(null, copy)
-                call.respond(HttpStatusCode.Created, app.viewOf(copy))
+                call.respond(HttpStatusCode.Created, app.campaignViews.view(copy))
             }
 
-            post("/archive") { call.respond(app.viewOf(setArchived(app, call.slug("campaignId"), true))) }
-            post("/unarchive") { call.respond(app.viewOf(setArchived(app, call.slug("campaignId"), false))) }
+            post("/archive") {
+                call.respond(app.campaignViews.view(setArchived(app, call.slug("campaignId"), true)))
+            }
+            post("/unarchive") {
+                call.respond(app.campaignViews.view(setArchived(app, call.slug("campaignId"), false)))
+            }
 
             get("/brief.json") {
                 val campaign = app.campaigns.require(call.slug("campaignId"))

@@ -20,7 +20,6 @@ import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.requireLocale
 import io.github.clacy44.creative.studio.api.requireSlug
-import io.github.clacy44.creative.studio.campaign.routes.requireBrand
 import io.github.clacy44.creative.studio.keys.holdsKey
 import io.github.clacy44.creative.studio.translate.model.TranslateRequest
 import io.github.clacy44.creative.studio.translate.model.TranslateResponse
@@ -54,7 +53,7 @@ fun Route.translateRoutes(app: StudioApp) {
         post {
             val request = call.receiveBody<TranslateRequest>()
             val brandId = requireSlug("brandId", request.brandId)
-            val brand = app.requireBrand(brandId)
+            val brand = app.brands.requireBrand(brandId)
             val locale = requireLocale(request.targetLocale, "targetLocale")
             if (isEnglish(locale)) throw badRequest(
                 "English is the base language of a campaign, so there is nothing to write it from."

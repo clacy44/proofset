@@ -201,7 +201,7 @@ class PipelineRunner(private val app: StudioApp) {
     private fun hasHeroSource(campaign: Campaign, productId: String): Boolean {
         val chosen = campaign.media[productId]?.heroAssetId?.let(app.assets::get)
         if (chosen != null && !chosen.provenance.placeholder) return true
-        if (app.splitPictures(campaign, productId) != null) return true
+        if (app.assets.splitPictures(campaign, productId) != null) return true
         return app.assets.all().any { it.brandId == campaign.brandId && it.provenance.pipelineKey?.startsWith("$productId/generated-") == true && it.status == AssetStatus.ACTIVE }
     }
 
@@ -226,7 +226,7 @@ class PipelineRunner(private val app: StudioApp) {
             template = plan.template, formats = plan.formats,
             content = { product, locale, message ->
                 campaignContent(campaign, product, locale, message, brand.kit.brand.adCopy).withSplit(
-                    app.splitPictures(campaign, product.id)
+                    app.assets.splitPictures(campaign, product.id)
                 )
             },
             fonts = brand.fonts, tokens = brand.tokens, images = brand.images,

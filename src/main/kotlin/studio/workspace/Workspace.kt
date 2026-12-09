@@ -44,7 +44,7 @@ class Workspace private constructor(
     root: Path,
     private val move: (from: Path, to: Path) -> Unit,
     val mirror: WorkspaceMirror?
-) {
+) : CampaignLocks {
     constructor(root: Path, move: (from: Path, to: Path) -> Unit = ::replaceFile) : this(root, move, null)
 
     constructor(root: Path, mirror: WorkspaceMirror?, move: (from: Path, to: Path) -> Unit = ::replaceFile) : this(
@@ -296,7 +296,8 @@ class Workspace private constructor(
     /** The lock that serializes changes to one campaign. Not reentrant: do not take it again while holding it. */
     fun campaignLock(campaignId: String): Mutex = locks.computeIfAbsent(campaignId) { Mutex() }
 
-    suspend fun <T> withCampaignLock(campaignId: String, block: suspend () -> T): T = campaignLock(campaignId).withLock { block() }
+    override suspend fun <T> withCampaignLock(campaignId: String, block: suspend () -> T): T =
+        campaignLock(campaignId).withLock { block() }
 }
 
 /**

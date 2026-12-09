@@ -3,6 +3,7 @@ package io.github.clacy44.creative.studio.brand.store
 import io.github.clacy44.creative.pipeline.model.Brand
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.model.loadBrandKit
+import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.asset.image.ImageGate
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
 import io.github.clacy44.creative.studio.brand.model.seal
@@ -54,6 +55,9 @@ class BrandStore(private val ws: Workspace) {
         if (!Files.isRegularFile(file)) return null
         return parseBrand(Files.readString(file))
     }
+
+    /** The brand of [id], or a 404 when there is no such kit. */
+    fun requireBrand(id: String): Brand = readBrand(id) ?: throw notFound("There is no brand kit $id.")
 
     /** The pipeline's Brand from the text of a brand.json, read as the pipeline reads it. */
     fun parseBrand(text: String): Brand = Json.decodeFromString(Brand.serializer(), text)

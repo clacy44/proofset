@@ -11,12 +11,10 @@ import io.github.clacy44.creative.studio.api.requireLocale
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slugProblem
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.campaign.routes.requireBrand
 import io.github.clacy44.creative.studio.design.layout.DirectionFault
 import io.github.clacy44.creative.studio.design.layout.MAX_DIRECTION_LENGTH
 import io.github.clacy44.creative.studio.design.layout.directionFault
 import io.github.clacy44.creative.studio.design.library.LAYOUT_LEGAL_REQUIRED_SENTENCE
-import io.github.clacy44.creative.studio.design.library.marksLegalRequired
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 
 private const val MAX_NAME_LENGTH = 120
@@ -73,7 +71,7 @@ internal fun refuseUnknownTemplate(templateId: String): Nothing = refuse(
  * refusal as an unknown template, on the field `templateId`.
  */
 internal fun checkLegalLine(app: StudioApp, campaign: Campaign) {
-    if (isMadeLayoutId(campaign.templateId) && app.marksLegalRequired(campaign)) refuse(
+    if (isMadeLayoutId(campaign.templateId) && app.campaignViews.marksLegalRequired(campaign)) refuse(
         "templateId",
         ProblemKind.INVALID,
         LAYOUT_LEGAL_REQUIRED_SENTENCE
@@ -88,7 +86,7 @@ internal fun checkCampaign(app: StudioApp, campaign: Campaign) {
     requireCampaignSlug("id", campaign.id)
     nameProblem(campaign.name)?.let { throw badRequest(it.message, it) }
     requireCampaignSlug("brandId", campaign.brandId)
-    app.requireBrand(campaign.brandId)
+    app.brands.requireBrand(campaign.brandId)
     if (campaign.formatIds.isEmpty()) refuse(
         "formatIds",
         ProblemKind.TOO_FEW,

@@ -21,7 +21,8 @@ suspend fun seedProduction(app: StudioApp, campaigns: List<Campaign>) {
     for (c in campaigns) {
         // A product shown as a product and a backdrop has its pictures, and the run asks the provider for none of them.
         val pictured = c.brief.products.map { p ->
-            app.splitPictures(c, p.id) != null || c.media[p.id]?.heroAssetId?.let(app.assets::get)?.let { !it.provenance.placeholder } == true
+            app.assets.splitPictures(c, p.id) != null ||
+                c.media[p.id]?.heroAssetId?.let(app.assets::get)?.let { !it.provenance.placeholder } == true
         }
         val note = if (pictured.all { it }) {
             "Seed production: no images generated."

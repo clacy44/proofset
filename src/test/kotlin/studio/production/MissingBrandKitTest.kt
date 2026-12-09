@@ -157,7 +157,7 @@ class MissingBrandKitTest {
         val app = realApp(dir)
         application { studioModule(app) }
         val created = CompletableDeferred<HttpResponse>()
-        app.withBrandLock("larkwell") {
+        app.workspace.withBrandLock("larkwell") {
             // The deletion is under way (it holds the kit's lock); a campaign is asked for on that kit.
             CoroutineScope(Dispatchers.Default).launch {
                 created.complete(client.postJson("/api/campaigns", campaignJson("on-a-dying-kit", "larkwell")))

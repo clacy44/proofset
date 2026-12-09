@@ -13,6 +13,7 @@ import io.github.clacy44.creative.studio.campaign.model.CampaignSummary
 import io.github.clacy44.creative.studio.campaign.model.CampaignView
 import io.github.clacy44.creative.studio.campaign.model.Counts
 import io.github.clacy44.creative.studio.campaign.model.HeroState
+import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.document.store.DocumentStore
 import io.github.clacy44.creative.studio.production.briefIssues
@@ -53,6 +54,13 @@ class CampaignViews(
         val locales = locales(campaign)
         return campaign.brief.products.flatMap { p -> campaign.formatIds.flatMap { f -> locales.map { l -> DocKey(p.id, f, l) } } }
     }
+
+    /**
+     * True when [campaign] marks the legal line required in any of its languages (the rule that refuses the making of a
+     * layout, [LayoutContext.legalRequired]).
+     */
+    fun marksLegalRequired(campaign: Campaign): Boolean =
+        locales(campaign).any { campaign.copy[it]?.legalRequired == true }
 
     fun view(campaign: Campaign): CampaignView {
         // The sentences and their fields are produced together, once: briefProblems is the messages of briefIssues.

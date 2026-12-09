@@ -128,7 +128,7 @@ suspend fun StudioApp.layoutContext(campaignId: String, photographs: Map<String,
     val product = campaign.brief.products.first()
     // A product shown as a product and a backdrop is judged as its creatives show it: the two pictures, not the
     // photograph it was cut from.
-    val split = splitPictures(campaign, product.id)
+    val split = assets.splitPictures(campaign, product.id)
     val copy = locales.associateWith { campaignContent(campaign, product, it, messages.getValue(it), brand.kit.brand.adCopy).withSplit(split) }
     val formats = campaign.formatIds.mapNotNull { this.formats.find(it) }
     val custom = formats.filter { it.group == FormatGroup.CUSTOM }

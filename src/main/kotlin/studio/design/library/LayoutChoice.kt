@@ -7,11 +7,11 @@ import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.design.model.LayoutStatus
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.design.store.MAX_MADE_LAYOUTS
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
+import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.ktor.http.HttpStatusCode
 
 /**
@@ -44,19 +44,13 @@ private fun legalRequiredLayout() = ApiException(
 )
 
 /**
- * True when [campaign] marks the legal line required in any of its languages (the rule that refuses the making of a layout,
- * [LayoutContext.legalRequired]).
- */
-fun StudioApp.marksLegalRequired(campaign: Campaign): Boolean = campaignViews.locales(campaign).any { campaign.copy[it]?.legalRequired == true }
-
-/**
  * Runs [block] holding [LAYOUTS_LOCK] when [templateId] is a made layout's, and as it is otherwise. The caller already
  * holds the campaign's lock: the order is the campaign's lock, then this one (a reject or a delete takes this one
  * only), so that a layout cannot be rejected or deleted between the check that it is accepted and the write of a
  * campaign or a creative that names it.
  */
-suspend fun <T> StudioApp.withLayoutChoice(templateId: String?, block: suspend () -> T): T =
-    if (templateId != null && isMadeLayoutId(templateId)) workspace.withCampaignLock(LAYOUTS_LOCK) { block() } else block()
+suspend fun <T> CampaignLocks.withLayoutChoice(templateId: String?, block: suspend () -> T): T =
+    if (templateId != null && isMadeLayoutId(templateId)) withCampaignLock(LAYOUTS_LOCK) { block() } else block()
 
 /**
  * The template for [id] for a campaign of [brandId]: one of the standard designs that ship, or a made layout of that
@@ -86,6 +80,6 @@ fun StudioApp.templateFor(id: String, brandId: String, allowCandidate: Boolean =
  */
 fun StudioApp.templateChosenFor(campaign: Campaign, id: String, allowCandidate: Boolean = false): Template {
     val template = templateFor(id, campaign.brandId, allowCandidate)
-    if (isMadeLayoutId(id) && marksLegalRequired(campaign)) throw legalRequiredLayout()
+    if (isMadeLayoutId(id) && campaignViews.marksLegalRequired(campaign)) throw legalRequiredLayout()
     return template
 }

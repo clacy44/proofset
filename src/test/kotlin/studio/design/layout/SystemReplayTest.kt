@@ -162,7 +162,7 @@ class SystemReplayTest {
     fun `the studio as it runs offers every system of the files`() {
         val app = layoutApp(dir, ScriptedGemini { _, input, _ -> goodAnswerFor(input) }, designSystems = systemPlanIds)
         assertEquals(systemPlanIds, app.designSystems)
-        assertEquals(systemPlanIds, app.designSystemSpecs().map { it.id })
+        assertEquals(systemPlanIds, app.designSystemSpecs.map { it.id })
         // The look of the seeded campaign is a pack shot: the script system is the one its second candidate carries.
         val context = runBlocking { app.layoutContext(GOLDEN) }
         val look = runBlocking { app.designLook(context, send = false) }

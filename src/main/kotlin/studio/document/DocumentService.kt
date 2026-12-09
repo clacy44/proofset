@@ -20,6 +20,7 @@ import io.github.clacy44.creative.studio.api.layoutFailure
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.revisionConflict
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.model.MatrixCell
 import io.github.clacy44.creative.studio.campaign.model.NotShownSlot
 import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.library.withLayoutChoice
@@ -33,6 +34,9 @@ import io.github.clacy44.creative.studio.document.model.SaveDocumentRequest
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.document.store.DocStamp
 import io.github.clacy44.creative.studio.production.briefIssues
+import io.github.clacy44.creative.studio.review.brandStampOf
+import io.github.clacy44.creative.studio.review.countsFor
+import io.github.clacy44.creative.studio.review.creativeState
 import io.github.clacy44.creative.studio.workspace.UnsafePathException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -124,7 +128,57 @@ class DocumentService(private val app: StudioApp) {
 
     suspend fun matrix(campaignId: String): Matrix {
         val campaign = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
-        return withContext(Dispatchers.Default) { app.matrixOf(campaign) }
+        return withContext(Dispatchers.Default) { matrixOf(campaign) }
+    }
+
+    /**
+     * The matrix of a campaign (G.2): the products and formats as rows and columns, the locales, and one cell for every
+     * expected creative (products x formats x locales) whether or not it has been built. A review counts only for the
+     * revision it was made on, and an approval of another revision is shown as stale.
+     */
+    fun matrixOf(campaign: Campaign): Matrix {
+        val failures = documents.failures(campaign.id)
+        val approvals = app.reviews.approvals(campaign.id)
+        val brandStamp = brandStampOf(app.brands, campaign.brandId)
+        val cells = app.campaignViews.expectedKeys(campaign).map { key ->
+            val text = key.toString()
+            // A draft brief can name a product or locale that cannot be a folder name; such a creative has no document.
+            val now = try {
+                creativeState(documents, campaign.id, key, brandStamp)
+            } catch (_: UnsafePathException) {
+                null
+            }
+            val revision = try {
+                documents.revision(campaign.id, key)
+            } catch (_: UnsafePathException) {
+                null
+            }
+            val review = if (revision == null) {
+                null
+            } else {
+                app.reviews.readReview(campaign.id, key)?.takeIf { it.countsFor(now) }
+            }
+            val approval = approvals[text]
+            MatrixCell(
+                key = text,
+                productId = key.productId,
+                formatId = key.formatId,
+                locale = key.locale,
+                exists = revision != null,
+                revision = revision,
+                worst = review?.worst,
+                approved = revision != null && approval.countsFor(now),
+                approvalStale = revision != null && approval != null && !approval.countsFor(now),
+                failure = failures[text]
+            )
+        }
+        val known = app.formats.all().associateBy { it.id }
+        return Matrix(
+            products = campaign.brief.products,
+            formats = campaign.formatIds.mapNotNull { known[it] },
+            locales = app.campaignViews.locales(campaign),
+            cells = cells
+        )
     }
 
     // ---- build
@@ -271,7 +325,7 @@ class DocumentService(private val app: StudioApp) {
             )
             // A made layout is looked up and the creative written under the layouts lock too, so it cannot be rejected
             // between the two.
-            val saved = app.withLayoutChoice(request.templateId) {
+            val saved = app.workspace.withLayoutChoice(request.templateId) {
                 // A made layout that is no choice of this campaign (another brand's, not accepted, or not for a legal
                 // line marked required) is refused before anything is built.
                 request.templateId?.let { withContext(Dispatchers.IO) { app.templateChosenFor(c, it) } }

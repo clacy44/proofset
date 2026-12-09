@@ -13,11 +13,9 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.provedTypeSets
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
-import io.github.clacy44.creative.pipeline.template.plan.concept.SystemSpec
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
 import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.concept.startedSentence
-import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
 import io.github.clacy44.creative.pipeline.template.plan.mend.Mend
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
@@ -184,12 +182,6 @@ internal fun StudioApp.designRound(campaignId: String, self: String? = null): In
     }
 
 /**
- * The design systems of the studio that [StudioApp.designSystems] names, in its order; an id with no system plan is
- * left out.
- */
-internal fun StudioApp.designSystemSpecs(): List<SystemSpec> = designSystems.mapNotNull { id -> systemSpecs.firstOrNull { it.id == id } }
-
-/**
  * Layouts made by a model: a DESIGN_LAYOUT job that asks the provider for one to three layout plans, all of a job's
  * candidates at once and at most four calls for each (the second to fourth, repairs, only after a refusal that could be
  * mended; a production stops asking [FIRST_DESIGN_GRACE] after its first saved design or [PRODUCTION_DESIGN_BUDGET]
@@ -275,7 +267,7 @@ class LayoutDesign(private val app: StudioApp) {
             app.designLookerFor(),
             layoutLookMode(app),
             round,
-            systems = app.designSystemSpecs()
+            systems = app.designSystemSpecs
         )
         // The job keeps the request as it was checked: the count filled in, the direction trimmed (and left out when
         // blank), not as it was sent.
@@ -394,7 +386,7 @@ class LayoutDesign(private val app: StudioApp) {
             lookMode = layoutLookMode(app),
             round = round,
             base = base,
-            systems = app.designSystemSpecs()
+            systems = app.designSystemSpecs
         )
         val outcomes = ask(jobContext, plan, timed = true)
         val saved = outcomes.filterIsInstance<Outcome.Saved>().map { SavedDesign(it.layoutId, it.index, it.name, it.dropped, it.squeezed) }

@@ -5,7 +5,6 @@ import io.github.clacy44.creative.pipeline.model.AdCopy
 import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.product.ProductCut
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
@@ -58,7 +57,7 @@ fun AssetStore.splitPictures(media: ProductMedia?): Pair<ProductCut, String>? {
 }
 
 /** [AssetStore.splitPictures] for the product [productId] of [campaign]. */
-fun StudioApp.splitPictures(campaign: Campaign, productId: String): Pair<ProductCut, String>? = assets.splitPictures(
+fun AssetStore.splitPictures(campaign: Campaign, productId: String): Pair<ProductCut, String>? = splitPictures(
     campaign.media[productId]
 )
 

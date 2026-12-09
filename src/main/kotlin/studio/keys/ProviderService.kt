@@ -1,0 +1,336 @@
+package io.github.clacy44.creative.studio.keys
+
+import io.github.clacy44.creative.pipeline.generate.DesignLooker
+import io.github.clacy44.creative.pipeline.generate.GEMINI_IMAGE_MODEL_SETTING
+import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
+import io.github.clacy44.creative.pipeline.generate.GeneratorName
+import io.github.clacy44.creative.pipeline.generate.ImageGenerator
+import io.github.clacy44.creative.pipeline.generate.LayoutWriter
+import io.github.clacy44.creative.pipeline.generate.OPENAI_IMAGE_MODEL_SETTING
+import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
+import io.github.clacy44.creative.pipeline.generate.SubjectLocator
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_IMAGE_MODEL
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_LAYOUT_MODEL
+import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_LAYOUT_THINKING
+import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_THINKING_LEVELS
+import io.github.clacy44.creative.pipeline.generate.gemini.isModelId
+import io.github.clacy44.creative.pipeline.generate.openai.DEFAULT_OPENAI_IMAGE_MODEL
+import io.github.clacy44.creative.pipeline.translate.Translator
+import io.github.clacy44.creative.studio.StudioConfig
+import io.github.clacy44.creative.studio.api.conflict
+import io.github.clacy44.creative.studio.design.layout.LAYOUT_LOOK_SETTING
+import io.github.clacy44.creative.studio.design.layout.LAYOUT_MODEL_SETTING
+import io.github.clacy44.creative.studio.design.layout.LAYOUT_PICTURE_SETTING
+import io.github.clacy44.creative.studio.design.layout.LAYOUT_THINKING_SETTING
+import io.github.clacy44.creative.studio.design.layout.LookMode
+import io.github.clacy44.creative.studio.design.layout.layoutThinkingNote
+import io.github.clacy44.creative.studio.keys.model.KeySource
+import io.github.clacy44.creative.studio.keys.model.ProviderInfo
+import java.nio.file.Files
+import java.nio.file.Path
+
+private const val UNUSABLE_CHARACTER = "has a character a key cannot have (a space, a curly quote or an invisible character, often from copying it)"
+
+/**
+ * The provider logic of the studio: which providers can be used and how each is made, from the settings as they are
+ * when it is asked. [settings] is what the studio was built with; [keyStore], when there is one, holds the current
+ * ones. The five factories are the seams that tests replace.
+ */
+class ProviderService(
+    private val settings: Map<String, String>,
+    private val keyStore: KeyStore?,
+    private val generatorFactory: (GeneratorName?, Map<String, String>) -> ImageGenerator,
+    private val layoutWriterFactory: (apiKey: String, model: String, thinking: String) -> LayoutWriter,
+    private val subjectLocatorFactory: (
+        (apiKey: String, model: String, holdsKey: (String) -> Boolean) -> SubjectLocator
+    )?,
+    private val designLookerFactory: ((apiKey: String, model: String) -> DesignLooker)?,
+    private val translatorFactory: ((apiKey: String, model: String) -> Translator)?
+) : SecretSource {
+    /**
+     * The image providers: whether each is usable (its key is set; the key itself is never reported), its model, and
+     * what it can do.
+     */
+    fun providers(): List<ProviderInfo> {
+        val geminiKey = setting(GEMINI_KEY_SETTING)
+        val openaiKey = setting(OPENAI_KEY_SETTING)
+        val gemini = usableKey(geminiKey)
+        val openai = usableKey(openaiKey)
+        return listOf(
+            ProviderInfo(
+                id = "gemini",
+                available = gemini,
+                usesReference = true,
+                model = setting(GEMINI_IMAGE_MODEL_SETTING)?.takeIf { it.isNotBlank() } ?: DEFAULT_GEMINI_IMAGE_MODEL,
+                isPlaceholder = false,
+                note = when {
+                    gemini -> "Ready. Can build a picture around a product reference photo."
+                    isSet(geminiKey) -> unusableNote(ProviderKey.GEMINI)
+                    else -> notSetNote(ProviderKey.GEMINI)
+                },
+                layoutModel = layoutModelFor(gemini)
+            ),
+            ProviderInfo(
+                id = "openai",
+                available = openai,
+                usesReference = false,
+                model = setting(OPENAI_IMAGE_MODEL_SETTING)?.takeIf { it.isNotBlank() } ?: DEFAULT_OPENAI_IMAGE_MODEL,
+                isPlaceholder = false,
+                note = when {
+                    openai -> "Ready. Does not use a reference photo."
+                    isSet(openaiKey) -> unusableNote(ProviderKey.OPENAI)
+                    else -> notSetNote(ProviderKey.OPENAI)
+                }
+            ),
+            ProviderInfo(
+                id = "placeholder",
+                available = true,
+                usesReference = false,
+                model = null,
+                isPlaceholder = true,
+                note = "Draws a flat stand-in picture. No provider is called. A creative that uses it is marked To fix in review until a real picture replaces it."
+            )
+        )
+    }
+
+    /**
+     * The image generator for [name], made by the pipeline's own chooseGenerator (null picks the first available:
+     * Gemini, then OpenAI, then the placeholder). A provider whose key is not set is a 409 provider_unavailable, worded
+     * as GET /api/providers words it.
+     */
+    fun generatorFor(name: GeneratorName?): ImageGenerator {
+        if (name == GeneratorName.GEMINI || name == GeneratorName.OPENAI) {
+            val info = providers().first { it.id == name.flag }
+            if (!info.available) throw conflict("provider_unavailable", info.note)
+        }
+        // No provider named: the first one /api/providers says is available (a key that can be sent in a header, not
+        // merely a non-blank one),
+        // else the placeholder; the same rule for the page that lists the providers and for the run.
+        val chosen = name ?: providers().firstOrNull { it.available && !it.isPlaceholder }
+            ?.let { info -> GeneratorName.entries.first { it.flag == info.id } } ?: GeneratorName.PLACEHOLDER
+        // One reading of the settings for the check and for the build: a key removed in between is a 409, never an
+        // exception from the build.
+        val snapshot = settingsNow()
+        ProviderKey.entries.firstOrNull { it.id == chosen.flag }?.let { keyIn(snapshot, it) }
+        return generatorFactory(chosen, snapshot)
+    }
+
+    /**
+     * The writer of layout plans, on the Gemini key and the model that GET /api/providers names. A key that is not set,
+     * or one that cannot be sent, or a model name that cannot go into a request, is a 409 provider_unavailable, worded
+     * as the providers' own note words it.
+     */
+    fun layoutWriterFor(): LayoutWriter {
+        val model = layoutModelId() ?: throw conflict("provider_unavailable", layoutUnavailableNote())
+        val thinking = layoutThinkingFor() ?: throw conflict("provider_unavailable", layoutThinkingNote())
+        return layoutWriterFactory(keyNow(ProviderKey.GEMINI), model, thinking)
+    }
+
+    /**
+     * The locator of a product in a photograph, on the key and the model of the layout writer ([layoutModelId]): it
+     * exists only where a layout writer does, so a server without a usable key, or a name for the model that cannot be
+     * sent, has none, and neither has a studio built with no factory. The key check it is given is the one a brief is
+     * held to ([holdsKey] with the configured keys). The designer asks for one when it makes layouts, and never for a
+     * standard design or a kept one.
+     */
+    fun subjectLocatorFor(): SubjectLocator? {
+        val factory = subjectLocatorFactory ?: return null
+        val model = layoutModelId() ?: return null
+        return factory(keyNow(ProviderKey.GEMINI), model) { holdsKey(it, secretValues()) }
+    }
+
+    /**
+     * The translator, on the key and the model of the layout writer ([layoutModelId]). A key that is not set, or one
+     * that cannot be sent, or a model name that cannot go into a request, is a 409 provider_unavailable, worded as the
+     * providers' own note words it (as for [layoutWriterFor]); so is a studio built with no factory.
+     */
+    fun translatorFor(): Translator {
+        val model = layoutModelId() ?: throw conflict("provider_unavailable", layoutUnavailableNote())
+        val factory = translatorFactory
+            ?: throw conflict("provider_unavailable", "This studio was not set up to write translations.")
+        return factory(keyNow(ProviderKey.GEMINI), model)
+    }
+
+    /**
+     * The looker at the finished pictures of a design, on the key and the model of the layout writer ([layoutModelId]):
+     * it exists only where a layout writer does, so a server without a usable key, or a name for the model that cannot
+     * be sent, has none, and neither has a studio built with no factory, nor one whose setting [LAYOUT_LOOK_SETTING]
+     * says "off" (or a word that is not a mode). The designer asks for one when it makes layouts, and never for a
+     * standard design or a kept one.
+     */
+    fun designLookerFor(): DesignLooker? {
+        val factory = designLookerFactory ?: return null
+        if (layoutLookMode() == LookMode.OFF) return null
+        val model = layoutModelId() ?: return null
+        return factory(keyNow(ProviderKey.GEMINI), model)
+    }
+
+    /** True when at least one provider that makes real pictures has its key set. */
+    fun hasRealProvider(): Boolean = providers().any { it.available && !it.isPlaceholder }
+
+    /**
+     * The values of every provider key this studio has held since it started (the ones set at start, and every one
+     * saved here since, replaced or removed ones included), so that a message can have them removed. Never log or send
+     * these.
+     */
+    override fun secretValues(): List<String> =
+        (listOf(GEMINI_KEY_SETTING, OPENAI_KEY_SETTING).mapNotNull { settings[it] } + keyStore?.held().orEmpty())
+            .filter { it.isNotBlank() }
+            .distinct()
+
+    /**
+     * The settings as they are now: the key store's current map when the studio has one, else the settings it was built
+     * with. One call is one moment.
+     */
+    internal fun settingsNow(): Map<String, String> = keyStore?.current() ?: settings
+
+    /** One setting by name (an API key, say), or null. Never log the value. */
+    fun setting(name: String): String? = settingsNow()[name]
+
+    /**
+     * The model that would write a layout now: the setting or the default, when Gemini has a key that can be sent and
+     * the name is one that can go into a request; null otherwise. This is what GET /api/providers reports as the layout
+     * model.
+     */
+    fun layoutModelId(): String? = layoutModelFor(providers().first { it.id == "gemini" }.available)
+
+    /**
+     * [layoutModelId] for a caller that already knows whether Gemini [available] (the provider list, which is what
+     * [layoutModelId] reads).
+     */
+    fun layoutModelFor(available: Boolean): String? = configuredModel().takeIf { available && isModelId(it) }
+
+    /**
+     * Why no layout can be made now, in a sentence: the provider's own note when Gemini has no usable key, else what is
+     * wrong with the model name.
+     */
+    fun layoutUnavailableNote(): String {
+        val gemini = providers().first { it.id == "gemini" }
+        if (!gemini.available) return gemini.note
+        return "The setting $LAYOUT_MODEL_SETTING is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
+    }
+
+    /**
+     * The thinking level that would be sent: the setting or the default; null when the setting is a word that is not a
+     * level (a level is written as it is listed).
+     */
+    fun layoutThinkingFor(): String? =
+        (setting(LAYOUT_THINKING_SETTING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_LAYOUT_THINKING)
+            .takeIf { it in LAYOUT_THINKING_LEVELS }
+
+    /**
+     * The look mode the setting says: the one place the default is decided. Absent or blank is on; the word is trimmed
+     * and any case; a word that is not a mode is off.
+     */
+    fun layoutLookMode(): LookMode {
+        val word = setting(LAYOUT_LOOK_SETTING).orEmpty().trim().lowercase()
+        return when (word) {
+            "", "on" -> LookMode.ON
+            "record" -> LookMode.RECORD
+            else -> LookMode.OFF
+        }
+    }
+
+    /**
+     * True unless the setting $LAYOUT_PICTURE_SETTING says "off": whether the photographs of a campaign's products go
+     * with the request.
+     */
+    fun layoutPicturesOn(): Boolean = !setting(LAYOUT_PICTURE_SETTING)
+        .orEmpty()
+        .trim()
+        .equals("off", ignoreCase = true)
+
+    /**
+     * The providers note of a provider with no key: it points at Settings when the studio has a key store, else at the
+     * .env file, as it always did.
+     */
+    fun notSetNote(key: ProviderKey): String =
+        if (keyStore != null) {
+            "Not available: add ${key.withArticle()} key in Settings."
+        } else {
+            "Not available: set ${key.setting} in the .env file and restart the studio."
+        }
+
+    /**
+     * The providers note of a provider whose key cannot be sent in a header; it says where the key is to be corrected.
+     */
+    fun unusableNote(key: ProviderKey): String {
+        val store = keyStore
+            ?: return "Not available: the key in ${key.setting} contains a character a key cannot have (a space, a curly quote or an invisible character, often from copying it). Paste it again in the .env file and restart the studio."
+        return if (store.source(key) == KeySource.ENVIRONMENT) {
+            "Not available: the ${key.label} key in the environment variable ${key.setting} $UNUSABLE_CHARACTER. Correct the variable and restart Proofset."
+        } else {
+            "Not available: the ${key.label} key $UNUSABLE_CHARACTER. Paste it again in Settings."
+        }
+    }
+
+    /**
+     * The end of the sentence that says no picture can be made: what to do about it, in Settings when the studio has a
+     * key store.
+     */
+    fun addKeyHint(): String =
+        if (keyStore != null) {
+            "Upload a photo, or add a provider key in Settings."
+        } else {
+            "Upload a photo, or add a provider key and restart the studio."
+        }
+
+    /**
+     * The usable key of [key] in [settings], or 409 provider_unavailable worded as the providers list words it; the one
+     * read a build makes of a key.
+     */
+    internal fun keyIn(settings: Map<String, String>, key: ProviderKey): String {
+        val value = settings[key.setting]
+        if (value == null || !usableKey(value)) {
+            throw conflict("provider_unavailable", if (value.isNullOrBlank()) notSetNote(key) else unusableNote(key))
+        }
+        return value
+    }
+
+    /**
+     * The key of [key] in the current settings, or 409 provider_unavailable worded as the providers list words it: a
+     * key removed after its check is a refusal, never a 500.
+     */
+    fun keyNow(key: ProviderKey): String = keyIn(settingsNow(), key)
+
+    /**
+     * The reason the settings file cannot be changed by this studio, or null when it can: no store, or a file inside a
+     * folder the studio stores, serves, levels, exports or starts from. [workspaceRoot] and [config] name those
+     * folders.
+     */
+    fun keyLockOf(workspaceRoot: Path, config: StudioConfig): KeyLock? {
+        val file = keyStore?.file ?: return KeyLock("keys_fixed", KEYS_FIXED_SENTENCE)
+        val folders = listOfNotNull(workspaceRoot, config.workspace, config.examples, config.web)
+        val unsafe = folders.any { folder -> isInside(file.path, folder) }
+        return if (unsafe) KeyLock("settings_file_unsafe", SETTINGS_FILE_UNSAFE_SENTENCE) else null
+    }
+
+    private fun configuredModel(): String =
+        setting(LAYOUT_MODEL_SETTING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_GEMINI_LAYOUT_MODEL
+}
+
+/** The label of this provider with the article that goes before it: "an OpenAI", "a Gemini". */
+private fun ProviderKey.withArticle() = (if (this == ProviderKey.OPENAI) "an " else "a ") + label
+
+/**
+ * True when [path] is [folder] or lies under it, by the written paths and by the real ones (so a link or a short name
+ * cannot hide it).
+ */
+private fun isInside(path: Path, folder: Path): Boolean =
+    path.toAbsolutePath().normalize().startsWith(folder.toAbsolutePath().normalize()) ||
+        realPathOf(path).startsWith(realPathOf(folder))
+
+/**
+ * [path] made real as far as it exists: the first folder above it that exists is resolved, and the names below are put
+ * back.
+ */
+private fun realPathOf(path: Path): Path {
+    var existing: Path? = path.toAbsolutePath().normalize()
+    val below = ArrayDeque<Path>()
+    while (existing != null && !Files.exists(existing)) {
+        existing.fileName?.let { below.addFirst(it) }
+        existing = existing.parent
+    }
+    val real = existing?.let { runCatching { it.toRealPath() }.getOrNull() } ?: return path.toAbsolutePath().normalize()
+    return below.fold(real) { resolved, name -> resolved.resolve(name) }
+}

@@ -1,20 +1,19 @@
 package io.github.clacy44.creative.studio
 
 import io.github.clacy44.creative.pipeline.generate.DesignLooker
-import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.LayoutWriter
-import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.generate.chooseGenerator
 import io.github.clacy44.creative.pipeline.generate.gemini.geminiLayoutWriter
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.brandTokens
+import io.github.clacy44.creative.pipeline.template.plan.concept.SystemSpec
+import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.pipeline.translate.Translator
-import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.asset.store.AssetUsage
 import io.github.clacy44.creative.studio.brand.store.BrandStore
@@ -23,14 +22,7 @@ import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.routes.CatalogSources
 import io.github.clacy44.creative.studio.catalog.routes.defaultCatalogSources
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
-import io.github.clacy44.creative.studio.design.layout.LAYOUT_LOOK_SETTING
 import io.github.clacy44.creative.studio.design.layout.LayoutDesign
-import io.github.clacy44.creative.studio.design.layout.LookMode
-import io.github.clacy44.creative.studio.design.layout.layoutLookMode
-import io.github.clacy44.creative.studio.design.layout.layoutModelId
-import io.github.clacy44.creative.studio.design.layout.layoutThinkingFor
-import io.github.clacy44.creative.studio.design.layout.layoutThinkingNote
-import io.github.clacy44.creative.studio.design.layout.layoutUnavailableNote
 import io.github.clacy44.creative.studio.design.library.LayoutLibrary
 import io.github.clacy44.creative.studio.design.picture.SubjectStore
 import io.github.clacy44.creative.studio.design.store.LayoutStore
@@ -42,14 +34,11 @@ import io.github.clacy44.creative.studio.export.store.ExportStore
 import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.store.JobStore
 import io.github.clacy44.creative.studio.keys.KeyStore
-import io.github.clacy44.creative.studio.keys.ProviderKey
-import io.github.clacy44.creative.studio.keys.holdsKey
-import io.github.clacy44.creative.studio.keys.keyIn
-import io.github.clacy44.creative.studio.keys.keyNow
-import io.github.clacy44.creative.studio.keys.providers
+import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.redactConfigured
 import io.github.clacy44.creative.studio.picture.HeroGeneration
 import io.github.clacy44.creative.studio.production.PipelineRunner
+import io.github.clacy44.creative.studio.render.ComputeGate
 import io.github.clacy44.creative.studio.render.RenderService
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.review.ReviewService
@@ -59,8 +48,6 @@ import io.github.clacy44.creative.studio.workspace.duringStart
 import io.github.clacy44.creative.studio.workspace.fillFromBucket
 import io.github.clacy44.creative.studio.workspace.openWorkspace
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * The wiring of the running studio: the workspace and its stores and, as later lanes add them, the job runner and
@@ -70,35 +57,35 @@ import kotlinx.coroutines.withContext
  */
 class StudioApp(
     val config: StudioConfig,
-    private val settings: Map<String, String>,
+    settings: Map<String, String>,
     val workspace: Workspace = openWorkspace(config.workspace, settings),
     val catalog: CatalogSources = defaultCatalogSources(),
     val tokensFor: (kit: BrandKit, revision: Long) -> BrandTokens = { kit, revision -> brandTokens(kit, revision = revision) },
-    private val generatorFactory: (GeneratorName?, Map<String, String>) -> ImageGenerator = ::chooseGenerator,
+    generatorFactory: (GeneratorName?, Map<String, String>) -> ImageGenerator = ::chooseGenerator,
     /**
      * Makes the writer of layout plans from the Gemini key, the model's name and the thinking level; tests replace it
      * with one over scripted replies.
      */
-    private val layoutWriterFactory: (apiKey: String, model: String, thinking: String) -> LayoutWriter = ::geminiLayoutWriter,
+    layoutWriterFactory: (apiKey: String, model: String, thinking: String) -> LayoutWriter = ::geminiLayoutWriter,
     /**
      * Makes the locator of a product in a photograph from the Gemini key, the model's name (the layout writer's) and
      * the studio's test for a text that looks like a secret key; tests replace it with one over scripted replies. None
      * by default: openStudio passes the real one, so that a studio built with no factory (a test that names none) can
      * never ask a provider where a product is.
      */
-    private val subjectLocatorFactory: ((apiKey: String, model: String, holdsKey: (String) -> Boolean) -> SubjectLocator)? = null,
+    subjectLocatorFactory: ((apiKey: String, model: String, holdsKey: (String) -> Boolean) -> SubjectLocator)? = null,
     /**
      * Makes the looker at the finished pictures of a design from the Gemini key and the model's name (the layout
      * writer's); tests replace it with one over scripted replies. None by default: openStudio passes the real one, so
      * that a studio built with no factory (a test that names none) can never send a look.
      */
-    private val designLookerFactory: ((apiKey: String, model: String) -> DesignLooker)? = null,
+    designLookerFactory: ((apiKey: String, model: String) -> DesignLooker)? = null,
     /**
      * Makes the translator that writes a campaign's words in another language from the Gemini key and the model's name
      * (the layout writer's); tests replace it with one over scripted replies. None by default: openStudio passes the
      * real one, so that a studio built with no factory (a test that names none) can never ask a provider to write.
      */
-    private val translatorFactory: ((apiKey: String, model: String) -> Translator)? = null,
+    translatorFactory: ((apiKey: String, model: String) -> Translator)? = null,
     /**
      * Where the provider keys can be saved and removed while the studio runs, and the one place that remembers every
      * key it has held; none for a studio whose keys are fixed ([settings] are then all there is, as in the tests).
@@ -115,7 +102,26 @@ class StudioApp(
     /** The studio's version: the jar manifest's, or "dev" when run from classes. */
     val version: String = StudioApp::class.java.`package`?.implementationVersion ?: "dev"
 
+    /**
+     * The design systems of the studio that [designSystems] names, in its order; an id with no system plan is left
+     * out.
+     */
+    internal val designSystemSpecs: List<SystemSpec> by lazy {
+        designSystems.mapNotNull { id -> systemSpecs.firstOrNull { it.id == id } }
+    }
+
     val hooks = StudioHooks()
+
+    /** The provider logic: which providers can be used, how each is made, and the keys the studio has held. */
+    val providerService = ProviderService(
+        settings,
+        keyStore,
+        generatorFactory,
+        layoutWriterFactory,
+        subjectLocatorFactory,
+        designLookerFactory,
+        translatorFactory
+    )
 
     /**
      * The one scrub for the folders of this machine (see [MachinePaths]): every answer, job event and kept reason
@@ -147,6 +153,10 @@ class StudioApp(
     // The run lane: what draws a brand's creatives, and what builds, saves and pictures them (B.4, D.4). They read the
     // stores above when called, never while the app is being constructed.
     val renderContexts = StudioRenderContexts(brands, assets, tokensFor)
+
+    /** The gate in front of the shared compute pool, which has the brand kit ready first. */
+    val computeGate = ComputeGate(renderContexts, campaigns)
+
     val documentService = DocumentService(this)
     val renderService = RenderService(this)
     init {
@@ -194,117 +204,40 @@ class StudioApp(
     /** D.5: reviews of the saved revision of a creative, and approvals. */
     val reviewService = ReviewService(this)
 
-    /**
-     * The image generator for [name], made by the pipeline's own chooseGenerator (null picks the first available:
-     * Gemini, then OpenAI, then the placeholder). A provider whose key is not set is a 409 provider_unavailable, worded
-     * as GET /api/providers words it.
-     */
-    fun generatorFor(name: GeneratorName?): ImageGenerator {
-        if (name == GeneratorName.GEMINI || name == GeneratorName.OPENAI) {
-            val info = providers(this).first { it.id == name.flag }
-            if (!info.available) throw conflict("provider_unavailable", info.note)
-        }
-        // No provider named: the first one /api/providers says is available (a key that can be sent in a header, not
-        // merely a non-blank one),
-        // else the placeholder; the same rule for the page that lists the providers and for the run.
-        val chosen = name ?: providers(this).firstOrNull { it.available && !it.isPlaceholder }
-            ?.let { info -> GeneratorName.entries.first { it.flag == info.id } } ?: GeneratorName.PLACEHOLDER
-        // One reading of the settings for the check and for the build: a key removed in between is a 409, never an
-        // exception from the build.
-        val snapshot = settingsNow()
-        ProviderKey.entries.firstOrNull { it.id == chosen.flag }?.let { keyIn(snapshot, it) }
-        return generatorFactory(chosen, snapshot)
-    }
+    /** Forwards to [ProviderService.generatorFor]. */
+    fun generatorFor(name: GeneratorName?): ImageGenerator = providerService.generatorFor(name)
 
-    /**
-     * The writer of layout plans, on the Gemini key and the model that GET /api/providers names. A key that is not set,
-     * or one that cannot be sent, or a model name that cannot go into a request, is a 409 provider_unavailable, worded
-     * as the providers' own note words it.
-     */
-    fun layoutWriterFor(): LayoutWriter {
-        val model = layoutModelId(this) ?: throw conflict("provider_unavailable", layoutUnavailableNote(this))
-        val thinking = layoutThinkingFor(this) ?: throw conflict("provider_unavailable", layoutThinkingNote())
-        return layoutWriterFactory(keyNow(ProviderKey.GEMINI), model, thinking)
-    }
+    /** Forwards to [ProviderService.layoutWriterFor]. */
+    fun layoutWriterFor(): LayoutWriter = providerService.layoutWriterFor()
 
-    /**
-     * The locator of a product in a photograph, on the key and the model of the layout writer ([layoutModelId]): it
-     * exists only where a layout writer does, so a server without a usable key, or a name for the model that cannot be
-     * sent, has none, and neither has a studio built with no factory. The key check it is given is the one a brief is
-     * held to ([holdsKey] with the configured keys). The designer asks for one when it makes layouts, and never for a
-     * standard design or a kept one.
-     */
-    fun subjectLocatorFor(): SubjectLocator? {
-        val factory = subjectLocatorFactory ?: return null
-        val model = layoutModelId(this) ?: return null
-        return factory(keyNow(ProviderKey.GEMINI), model) { holdsKey(it, secretValues()) }
-    }
+    /** Forwards to [ProviderService.subjectLocatorFor]. */
+    fun subjectLocatorFor(): SubjectLocator? = providerService.subjectLocatorFor()
 
-    /**
-     * The translator, on the key and the model of the layout writer ([layoutModelId]). A key that is not set, or one
-     * that cannot be sent, or a model name that cannot go into a request, is a 409 provider_unavailable, worded as the
-     * providers' own note words it (as for [layoutWriterFor]); so is a studio built with no factory.
-     */
-    fun translatorFor(): Translator {
-        val model = layoutModelId(this) ?: throw conflict("provider_unavailable", layoutUnavailableNote(this))
-        val factory = translatorFactory ?: throw conflict("provider_unavailable", "This studio was not set up to write translations.")
-        return factory(keyNow(ProviderKey.GEMINI), model)
-    }
+    /** Forwards to [ProviderService.translatorFor]. */
+    fun translatorFor(): Translator = providerService.translatorFor()
 
-    /**
-     * The looker at the finished pictures of a design, on the key and the model of the layout writer ([layoutModelId]):
-     * it exists only where a layout writer does, so a server without a usable key, or a name for the model that cannot
-     * be sent, has none, and neither has a studio built with no factory, nor one whose setting [LAYOUT_LOOK_SETTING]
-     * says "off" (or a word that is not a mode). The designer asks for one when it makes layouts, and never for a
-     * standard design or a kept one.
-     */
-    fun designLookerFor(): DesignLooker? {
-        val factory = designLookerFactory ?: return null
-        if (layoutLookMode(this) == LookMode.OFF) return null
-        val model = layoutModelId(this) ?: return null
-        return factory(keyNow(ProviderKey.GEMINI), model)
-    }
+    /** Forwards to [ProviderService.designLookerFor]. */
+    fun designLookerFor(): DesignLooker? = providerService.designLookerFor()
 
-    /**
-     * Runs [block] on the shared compute pool once the brand kit of [campaignId] is ready ([warmKit]): the kit is
-     * loaded (and the decode gate waited for) before a compute thread is taken, so requests that wait for the gate hold
-     * no thread, and a cached picture is answered at once.
-     */
-    suspend fun <T> computing(campaignId: String, block: suspend CoroutineScope.() -> T): T {
-        warmKit(campaignId)
-        return withContext(Dispatchers.Default, block)
-    }
+    /** Forwards to [ComputeGate.computing]. */
+    suspend fun <T> computing(campaignId: String, block: suspend CoroutineScope.() -> T): T =
+        computeGate.computing(campaignId, block)
 
-    /**
-     * Makes the brand kit of a campaign ready to draw with, waiting for the decode gate as a suspended coroutine rather
-     * than on a thread.
-     */
-    suspend fun warmKit(campaignId: String) {
-        renderContexts.warm(withContext(Dispatchers.IO) { campaigns.read(campaignId)?.brandId })
-    }
+    /** Forwards to [ComputeGate.warmKit]. */
+    suspend fun warmKit(campaignId: String) = computeGate.warmKit(campaignId)
 
-    /** True when at least one provider that makes real pictures has its key set. */
-    fun hasRealProvider(): Boolean = providers(this).any { it.available && !it.isPlaceholder }
+    /** Forwards to [ProviderService.hasRealProvider]. */
+    fun hasRealProvider(): Boolean = providerService.hasRealProvider()
 
     /** [text] without the folders of this machine. */
     fun scrubPaths(text: String): String = machinePaths.hide(text)
 
-    /**
-     * The values of every provider key this studio has held since it started (the ones set at start, and every one
-     * saved here since, replaced or removed ones included), so that a message can have them removed. Never log or send
-     * these.
-     */
-    fun secretValues(): List<String> =
-        (listOf(GEMINI_KEY_SETTING, OPENAI_KEY_SETTING).mapNotNull { settings[it] } + keyStore?.held().orEmpty())
-            .filter { it.isNotBlank() }
-            .distinct()
+    /** Forwards to [ProviderService.secretValues]. */
+    fun secretValues(): List<String> = providerService.secretValues()
 
-    /**
-     * The settings as they are now: the key store's current map when the studio has one, else the settings it was built
-     * with. One call is one moment.
-     */
-    internal fun settingsNow(): Map<String, String> = keyStore?.current() ?: settings
+    /** Forwards to [ProviderService.settingsNow]. */
+    internal fun settingsNow(): Map<String, String> = providerService.settingsNow()
 
-    /** One setting by name (an API key, say), or null. Never log the value. */
-    fun setting(name: String): String? = settingsNow()[name]
+    /** Forwards to [ProviderService.setting]. */
+    fun setting(name: String): String? = providerService.setting(name)
 }

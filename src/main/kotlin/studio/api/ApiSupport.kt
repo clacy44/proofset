@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.studio.api
 
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.asset.image.MAX_UPLOAD_BYTES
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -174,6 +174,5 @@ fun detailsOf(name: String, values: List<String>): JsonObject = buildJsonObject 
  */
 fun brandLockName(brandId: String) = "brand:$brandId"
 
-suspend fun <T> StudioApp.withBrandLock(brandId: String, block: suspend () -> T): T = workspace.withCampaignLock(
-    brandLockName(brandId)
-) { block() }
+suspend fun <T> CampaignLocks.withBrandLock(brandId: String, block: suspend () -> T): T =
+    withCampaignLock(brandLockName(brandId)) { block() }

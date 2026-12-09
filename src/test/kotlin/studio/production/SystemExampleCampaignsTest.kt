@@ -9,7 +9,6 @@ import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
-import io.github.clacy44.creative.studio.design.layout.designSystemSpecs
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
 import io.github.clacy44.creative.studio.design.layout.layoutApp
 import io.github.clacy44.creative.studio.design.layout.layoutContext
@@ -50,7 +49,7 @@ class SystemExampleCampaignsTest {
         val base = checkNotNull(builtInTemplate(app.campaigns.require(campaignId).templateId)) { "the campaign's design is a standard one" }
         val sets = provedTypeSets(base, context.proof)
         kind to (0..2).map { round ->
-            conceptsFor(3, kind, context.proof.tokens, round, sets, app.designSystemSpecs()).joinToString(", ") { planTypeWord(it.family) + (it.system?.let { s -> " [$s]" } ?: "") }
+            conceptsFor(3, kind, context.proof.tokens, round, sets, app.designSystemSpecs).joinToString(", ") { planTypeWord(it.family) + (it.system?.let { s -> " [$s]" } ?: "") }
         }
     }
 

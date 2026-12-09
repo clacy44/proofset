@@ -23,7 +23,6 @@ import io.github.clacy44.creative.studio.design.layout.LayoutRoom
 import io.github.clacy44.creative.studio.design.layout.RemovedDesign
 import io.github.clacy44.creative.studio.design.layout.gateLayout
 import io.github.clacy44.creative.studio.design.layout.layoutContext
-import io.github.clacy44.creative.studio.design.layout.overriddenDesigns
 import io.github.clacy44.creative.studio.design.layout.removedSentence
 import io.github.clacy44.creative.studio.design.model.ImportLayoutRequest
 import io.github.clacy44.creative.studio.design.model.LayoutProofRecord
@@ -360,7 +359,11 @@ class LayoutLibrary(private val app: StudioApp) {
         app.workspace.withCampaignLock(campaignId) {
             app.workspace.withCampaignLock(LAYOUTS_LOCK) {
                 val current = app.campaigns.require(campaignId)
-                if (current.templateId != expectedTemplateId || current.designMode != DesignMode.AI || app.marksLegalRequired(current)) {
+                if (
+                    current.templateId != expectedTemplateId ||
+                    current.designMode != DesignMode.AI ||
+                    app.campaignViews.marksLegalRequired(current)
+                ) {
                     return@withCampaignLock AdoptResult.CampaignChanged(current)
                 }
                 val found = withContext(Dispatchers.IO) { app.layouts.lookup(layoutId) } as? LayoutLookup.Found
@@ -411,7 +414,9 @@ class LayoutLibrary(private val app: StudioApp) {
 
     /** 409 in_use, naming the campaigns, when a campaign's layout is [id] or a creative of one was switched to it. */
     private fun requireUnused(id: String) {
-        val users = app.campaigns.all().filter { campaign -> campaign.templateId == id || id in app.overriddenDesigns(campaign) }
+        val users = app.campaigns.all().filter { campaign ->
+            campaign.templateId == id || id in room.overriddenDesigns(campaign)
+        }
         if (users.isEmpty()) return
         throw conflict(
             "in_use", "In use by ${users.joinToString { it.name }}. Choose another layout there first.",

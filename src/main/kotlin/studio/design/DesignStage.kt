@@ -15,7 +15,6 @@ import io.github.clacy44.creative.studio.design.layout.MAX_LAYOUT_COUNT
 import io.github.clacy44.creative.studio.design.layout.designRound
 import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.design.library.AdoptResult
-import io.github.clacy44.creative.studio.design.library.marksLegalRequired
 import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.model.DesignOutcome
 import io.github.clacy44.creative.studio.design.model.DesignSource
@@ -193,7 +192,9 @@ private suspend fun StudioApp.ask(
                 val current = adopted.current
                 // The legal line was marked required while the model was designing: the design is the same, and the
                 // reason is the line's.
-                val legal = current.templateId == campaign.templateId && current.designMode == DesignMode.AI && marksLegalRequired(current)
+                val legal = current.templateId == campaign.templateId &&
+                    current.designMode == DesignMode.AI &&
+                    campaignViews.marksLegalRequired(current)
                 return changed(jobContext, campaign, current, step.fallbackId, template, if (legal) FallbackReason.LEGAL_REQUIRED else FallbackReason.CHANGED, candidates)
             }
             AdoptResult.LayoutGone -> {}

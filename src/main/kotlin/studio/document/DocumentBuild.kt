@@ -53,7 +53,7 @@ suspend fun StudioApp.freshDocument(
     val brand = renderContexts.forBrand(campaign.brandId)
     // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as it
     // does in a production run.
-    val split = splitPictures(campaign, product.id)
+    val split = assets.splitPictures(campaign, product.id)
     val content = campaignContent(campaign, product, key.locale, message, brand.kit.brand.adCopy).copy(hero = campaign.media[product.id]?.heroAssetId ?: split?.second).withSplit(split)
     return buildDocument(template, format, if (words == null) content else content.withWordsOf(words), brand.tokens, brand.fonts)
 }

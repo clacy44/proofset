@@ -155,7 +155,7 @@ suspend fun StudioApp.designLook(context: LayoutContext, send: Boolean, locating
         val number = i + 1
         // A product shown as a product and a backdrop is judged as its creatives show it, whatever photograph may also
         // be chosen for it.
-        val split = splitPictures(campaign, product.id)
+        val split = assets.splitPictures(campaign, product.id)
         val chosen = campaign.media[product.id]?.heroAssetId?.let(assets::get)?.takeIf { !it.provenance.placeholder }
         val asset = chosen ?: context.photographs[product.id]?.let(assets::get)?.takeIf { !it.provenance.placeholder }
         val assetId = split?.first?.asset ?: asset?.id
@@ -228,7 +228,7 @@ internal fun splitCanvas(images: ImageSource, cut: ProductCut, backdropId: Strin
  */
 internal fun StudioApp.lookImages(campaign: Campaign, hero: DesignPicture, images: ImageSource): ImageSource {
     val productId = campaign.brief.products.getOrNull(hero.number - 1)?.id ?: return images
-    val split = splitPictures(campaign, productId)?.takeIf { it.first.asset == hero.assetId } ?: return images
+    val split = assets.splitPictures(campaign, productId)?.takeIf { it.first.asset == hero.assetId } ?: return images
     val composite = splitCanvas(images, split.first, split.second) ?: return images
     return ImageSource { ref -> if (ref == hero.assetId) composite else images.image(ref) }
 }

@@ -57,19 +57,6 @@ internal fun chooseForRemoval(
 }
 
 /**
- * The designs that the creatives of [campaign] were switched to by hand (a creative whose origin says its template was
- * overridden): a design one of them uses is used. A creative that cannot be read says nothing of its design.
- */
-internal fun StudioApp.overriddenDesigns(campaign: Campaign): Set<String> = documents.keys(campaign.id).mapNotNull { key ->
-    val origin = try {
-        documents.read(campaign.id, key)?.origin
-    } catch (_: Exception) {
-        null
-    }
-    origin?.takeIf { it.templateOverridden }?.templateId
-}.toSet()
-
-/**
  * Makes room for a new made design: when the folder holds [MAX_MADE_LAYOUTS], it removes the one [chooseForRemoval]
  * picks. [hasRoom] is the check that asks, and [makeRoom] is the act.
  *
@@ -111,6 +98,19 @@ internal class LayoutRoom(private val app: StudioApp) {
         return removed
     }
 
+    /**
+     * The designs that the creatives of [campaign] were switched to by hand (a creative whose origin says its template
+     * was overridden): a design one of them uses is used. A creative that cannot be read says nothing of its design.
+     */
+    fun overriddenDesigns(campaign: Campaign): Set<String> = app.documents.keys(campaign.id).mapNotNull { key ->
+        val origin = try {
+            app.documents.read(campaign.id, key)?.origin
+        } catch (_: Exception) {
+            null
+        }
+        origin?.takeIf { it.templateOverridden }?.templateId
+    }.toSet()
+
     private fun choose(ids: List<String>, keep: Set<String>): MadeLayout? {
         val layouts = ids.mapNotNull { app.layouts.peek(it) }
         if (layouts.isEmpty()) return null
@@ -118,7 +118,7 @@ internal class LayoutRoom(private val app: StudioApp) {
         val named by lazy { campaigns.map { it.templateId }.toSet() }
         // Only an accepted design can be chosen for a creative by hand (templateFor), so the creatives are read only
         // when the choice reaches the accepted ones.
-        val overridden by lazy { campaigns.flatMap { app.overriddenDesigns(it) }.toSet() }
+        val overridden by lazy { campaigns.flatMap { overriddenDesigns(it) }.toSet() }
         return chooseForRemoval(
             layouts,
             inUse = { it.id in named || (it.status == LayoutStatus.ACCEPTED && it.id in overridden) },

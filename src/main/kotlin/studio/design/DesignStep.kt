@@ -14,11 +14,9 @@ import io.github.clacy44.creative.studio.design.layout.DirectionFault
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.design.layout.MAX_DIRECTION_LENGTH
 import io.github.clacy44.creative.studio.design.layout.MAX_LAYOUT_COUNT
-import io.github.clacy44.creative.studio.design.layout.designSystemSpecs
 import io.github.clacy44.creative.studio.design.layout.directionFault
 import io.github.clacy44.creative.studio.design.layout.layoutModelId
 import io.github.clacy44.creative.studio.design.layout.layoutUnavailableNote
-import io.github.clacy44.creative.studio.design.library.marksLegalRequired
 import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.model.FallbackReason
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
@@ -135,7 +133,7 @@ internal fun StudioApp.briefHoldsKey(
     if (holds(planUserPrompt(context.brief(null, direction)))) return true
     return (PictureKind.entries + null).any { kind ->
         setOf(MAX_LAYOUT_COUNT, count).any { asked ->
-            val concepts = conceptsFor(asked, kind, context.proof.tokens, round, systems = designSystemSpecs())
+            val concepts = conceptsFor(asked, kind, context.proof.tokens, round, systems = designSystemSpecs)
             concepts.withIndex().any { (i, concept) ->
                 holds(
                     planUserPrompt(
@@ -185,7 +183,8 @@ internal fun StudioApp.designStepFor(campaign: Campaign, choice: DesignChoice): 
     val fallbackId = if (made && unusable != null) brandStandardId(campaign) else campaign.templateId
     return when {
         layoutModelId(this) == null -> DesignStep.Fallback(FallbackReason.UNAVAILABLE, fallbackId, unusable, layoutUnavailableNote(this))
-        marksLegalRequired(campaign) -> DesignStep.Fallback(FallbackReason.LEGAL_REQUIRED, fallbackId, unusable)
+        campaignViews.marksLegalRequired(campaign) ->
+            DesignStep.Fallback(FallbackReason.LEGAL_REQUIRED, fallbackId, unusable)
         !layoutLibrary.hasRoom() -> DesignStep.Fallback(FallbackReason.LIMIT, fallbackId, unusable)
         else -> DesignStep.Ask(campaign.designDirection, fallbackId, unusable)
     }

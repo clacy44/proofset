@@ -155,7 +155,7 @@ class SplitMediaTest {
         val saved = mutableListOf<Pair<Campaign?, Campaign>>()
         app.hooks.campaignSaved = { before, after -> saved += before to after }
         val cutout = app.addCutout("migasol", GOLDEN, HOT_CAKE_MIX)
-        assertNull(app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX))
+        assertNull(app.assets.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX))
 
         val response = client.postJson(
             "/api/assets/${cutout.id}/accept",
@@ -180,7 +180,7 @@ class SplitMediaTest {
         )
         assertEquals(
             ProductCut(cutout.id, CANVAS, CANVAS, CUT_X, CUT_Y, CUT_WIDTH, CUT_HEIGHT) to plain.id,
-            app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX)
+            app.assets.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX)
         )
         assertEquals(1, saved.size, "one save, so one rebuild of the creatives")
         assertEquals(media, saved.single().second.media.getValue(HOT_CAKE_MIX))
@@ -221,7 +221,7 @@ class SplitMediaTest {
             assertEquals(1, saved.size, "one save, so one rebuild of the creatives")
             assertEquals(media, saved.single().second.media.getValue(HOT_CAKE_MIX))
             assertNull(
-                app.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX),
+                app.assets.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX),
                 "the creatives are built from the photograph"
             )
             saved.clear()

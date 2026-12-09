@@ -7,7 +7,6 @@ import io.github.clacy44.creative.studio.design.layout.layoutModelId
 import io.github.clacy44.creative.studio.design.layout.layoutUnavailableNote
 import io.github.clacy44.creative.studio.design.library.MAX_SHOWN_IDEA
 import io.github.clacy44.creative.studio.design.library.MAX_SHOWN_WORD
-import io.github.clacy44.creative.studio.design.library.marksLegalRequired
 import io.github.clacy44.creative.studio.design.model.CampaignDesignView
 import io.github.clacy44.creative.studio.design.model.DesignInfo
 import io.github.clacy44.creative.studio.design.model.DesignSource
@@ -111,7 +110,8 @@ internal fun StudioApp.campaignDesign(campaign: Campaign): CampaignDesignView {
     }
     return CampaignDesignView(
         campaign.id, campaign.designMode, campaign.designDirection, writerAvailable = model != null, writerModel = model,
-        unavailableNote = if (model == null) layoutUnavailableNote(this) else null, legalRequired = marksLegalRequired(campaign),
+        unavailableNote = if (model == null) layoutUnavailableNote(this) else null,
+        legalRequired = campaignViews.marksLegalRequired(campaign),
         next = next, nextReason = (step as? DesignStep.Fallback)?.reason, current = labelOf(campaign.brandId, campaign.templateId), lastProduction = lastProductionDesign(campaign.id)
     )
 }
