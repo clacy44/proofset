@@ -102,7 +102,8 @@ internal fun DesignStep.templateIdFor(campaign: Campaign): String = when (this) 
 }
 
 /** The sentence for a brief that holds a configured key, which is never sent. */
-internal const val BRIEF_HOLDS_KEY_SENTENCE = "The brief holds the provider key, so nothing can be sent to the model. Remove it from the brief."
+internal const val BRIEF_HOLDS_KEY_SENTENCE =
+    "The brief holds the provider key, so nothing can be sent to the model. Remove it from the brief."
 
 /**
  * Decides what a production does about the design of its campaign, and the checks that come with it: the direction
@@ -123,20 +124,28 @@ internal class DesignSteps(
      */
     fun requireUsableDirection(direction: String) {
         when (directionFault(direction, providerService.secretValues())) {
-            DirectionFault.TOO_LONG -> throw badRequest("The design direction of this campaign is longer than $MAX_DIRECTION_LENGTH characters. Change it in the brief.")
-            DirectionFault.NOT_ONE_LINE -> throw badRequest("The design direction of this campaign is not one line of plain text. Change it in the brief.")
-            DirectionFault.HOLDS_KEY -> throw badRequest("The design direction of this campaign holds something that looks like a secret key. Change it in the brief.")
+            DirectionFault.TOO_LONG -> throw badRequest(
+                "The design direction of this campaign is longer than $MAX_DIRECTION_LENGTH characters. " +
+                    "Change it in the brief."
+            )
+            DirectionFault.NOT_ONE_LINE -> throw badRequest(
+                "The design direction of this campaign is not one line of plain text. Change it in the brief."
+            )
+            DirectionFault.HOLDS_KEY -> throw badRequest(
+                "The design direction of this campaign holds something that looks like a secret key. " +
+                    "Change it in the brief."
+            )
             null -> {}
         }
     }
 
     /**
-     * True when what the model would be told of [context] and [direction] holds one of the configured keys (or a piece of
-     * one): then nothing is sent. The request without a concept is checked, and so is the request of each candidate in the
-     * job's [round] (designRound), with its concept and worked example, for every kind of photograph the concepts depend
-     * on: those are the studio's own words, but they are sent, so a key that only one candidate's request holds stops the
-     * job as well. The candidates are those of a request for the most designs and those of one for [count], because the
-     * round and the number asked for together pick a concept.
+     * True when what the model would be told of [context] and [direction] holds one of the configured keys (or a piece
+     * of one): then nothing is sent. The request without a concept is checked, and so is the request of each candidate
+     * in the job's [round] (designRound), with its concept and worked example, for every kind of photograph the
+     * concepts depend on: those are the studio's own words, but they are sent, so a key that only one candidate's
+     * request holds stops the job as well. The candidates are those of a request for the most designs and those of one
+     * for [count], because the round and the number asked for together pick a concept.
      */
     fun briefHoldsKey(
         context: LayoutContext,
@@ -146,36 +155,60 @@ internal class DesignSteps(
     ): Boolean {
         val secrets = providerService.secretValues()
         fun holds(prompt: String) = redactConfigured(prompt, secrets) != prompt
-        if (holds(planUserPrompt(context.brief(null, direction)))) return true
+
+        if (holds(planUserPrompt(context.brief(concept = null, direction = direction)))) return true
+
         return (PictureKind.entries + null).any { kind ->
             setOf(MAX_LAYOUT_COUNT, count).any { asked ->
-                val concepts = conceptsFor(asked, kind, context.proof.tokens, round, systems = systemSpecs)
+                val concepts = conceptsFor(
+                    count = asked,
+                    kind = kind,
+                    tokens = context.proof.tokens,
+                    round = round,
+                    systems = systemSpecs
+                )
+
                 concepts.withIndex().any { (i, concept) ->
-                    holds(
-                        planUserPrompt(
-                            context.brief(concept, direction, null, concepts.filter { it !== concept }, i + 1, asked)
-                        )
+                    val brief = context.brief(
+                        concept = concept,
+                        direction = direction,
+                        revises = null,
+                        others = concepts.filter { it !== concept },
+                        number = i + 1,
+                        of = asked
                     )
+
+                    holds(planUserPrompt(brief))
                 }
             }
         }
     }
 
     /**
-     * What a production of [campaign] with [choice] does about its design. Pure: no writer is built and nothing is written. A
-     * campaign that uses a standard design is [DesignStep.Standard] (and 409 standard_design for [DesignChoice.NEW]); the
-     * picture provider of the request is never read here.
+     * What a production of [campaign] with [choice] does about its design. Pure: no writer is built and nothing is
+     * written. A campaign that uses a standard design is [DesignStep.Standard] (and 409 standard_design for
+     * [DesignChoice.NEW]); the picture provider of the request is never read here.
      */
     fun designStepFor(campaign: Campaign, choice: DesignChoice): DesignStep {
         if (campaign.designMode == DesignMode.STANDARD) {
-            if (choice == DesignChoice.NEW) throw conflict("standard_design", "This campaign uses a standard design, so the model does not design it. Switch it to the model's design first.")
+            if (choice == DesignChoice.NEW) {
+                throw conflict(
+                    "standard_design",
+                    "This campaign uses a standard design, so the model does not design it. " +
+                        "Switch it to the model's design first."
+                )
+            }
+
             return DesignStep.Standard
         }
         if (choice == DesignChoice.KEEP) return DesignStep.Keep
+
         val made = isMadeLayoutId(campaign.templateId)
         val unusable = if (made) unusableDesign(campaign) else null
         if (choice == DesignChoice.AUTO && made && unusable == null) return DesignStep.Keep
+
         val fallbackId = if (made && unusable != null) brandStandardId(campaign) else campaign.templateId
+
         return when {
             providerService.layoutModelId() == null -> DesignStep.Fallback(
                 reason = FallbackReason.UNAVAILABLE,
@@ -191,13 +224,15 @@ internal class DesignSteps(
     }
 
     /**
-     * The standard design a brand's campaigns fall back to: the kit's own template when it is one of the standard designs,
-     * else the first.
+     * The standard design a brand's campaigns fall back to: the kit's own template when it is one of the standard
+     * designs, else the first.
      */
     private fun brandStandardId(campaign: Campaign): String =
         brands.readBrand(campaign.brandId)?.template?.takeIf { builtInTemplate(it) != null } ?: DEFAULT_STANDARD_DESIGN
 
-    /** Why the made design of [campaign] cannot be used now, in a sentence, or null when it can be; nothing is written. */
+    /**
+     * Why the made design of [campaign] cannot be used now, in a sentence, or null when it can be; nothing is written.
+     */
     private fun unusableDesign(campaign: Campaign): String? {
         try {
             layoutChoice.templateChosenFor(campaign, campaign.templateId)
@@ -205,7 +240,10 @@ internal class DesignSteps(
         } catch (_: ApiException) {
             return when (val found = layouts.lookup(campaign.templateId)) {
                 LayoutLookup.Missing -> "The campaign's design is no longer there."
-                is LayoutLookup.Unreadable -> "The campaign's design" + (found.name?.let { " \"$it\"" } ?: "") + " cannot be read: ${found.problem}."
+                is LayoutLookup.Unreadable -> {
+                    val shown = found.name?.let { " \"$it\"" } ?: ""
+                    "The campaign's design$shown cannot be read: ${found.problem}."
+                }
                 is LayoutLookup.Found -> "The campaign's design \"${found.accepted.plan.name}\" cannot be used."
             }
         }

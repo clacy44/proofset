@@ -53,9 +53,9 @@ enum class NextDesign {
 }
 
 /**
- * One design as the API describes it. [family] is the standard design whose wide and strip sizes a made design uses ([familyName] is its name);
- * both are absent for a standard design. [problem] is present for a design that cannot be used (a file that cannot be
- * read, or none at all).
+ * One design as the API describes it. [family] is the standard design whose wide and strip sizes a made design uses
+ * ([familyName] is its name); both are absent for a standard design. [problem] is present for a design that cannot be
+ * used (a file that cannot be read, or none at all).
  */
 @Serializable
 data class DesignInfo(

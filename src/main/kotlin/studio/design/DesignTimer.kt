@@ -26,9 +26,9 @@ internal suspend fun dueByClock(
     clock: TimeSource = TimeSource.Monotonic
 ) {
     val started = clock.markNow()
-    if (withTimeoutOrNull(budget) { due.firstSaved.await() } != null) delay(
-        minOf(grace, budget - started.elapsedNow())
-    )
+    val firstSaved = withTimeoutOrNull(budget) { due.firstSaved.await() }
+    if (firstSaved != null) delay(minOf(grace, budget - started.elapsedNow()))
+
     due.stopAsking.complete(Unit)
     delay(budget - started.elapsedNow())
     due.outOfTime.complete(Unit)

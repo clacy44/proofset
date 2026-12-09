@@ -85,10 +85,10 @@ private const val MAX_SENTENCES = 30
 
 /** 422 "This layout was refused." with the sentences that say why under details.problems. */
 fun layoutRefused(problems: List<String>) = ApiException(
-    HttpStatusCode.UnprocessableEntity,
-    "layout_refused",
-    "This layout was refused.",
-    detailsOf("problems", problems.take(MAX_SENTENCES))
+    status = HttpStatusCode.UnprocessableEntity,
+    code = "layout_refused",
+    message = "This layout was refused.",
+    details = detailsOf("problems", problems.take(MAX_SENTENCES))
 )
 
 /** The sentence for a stored design that could not be proved again just now, for a reason that is not the design's. */
@@ -153,80 +153,17 @@ class LayoutLibrary internal constructor(
         layouts.reprover = ::reprove
     }
 
-    /**
-     * The record a layout keeps of [proof], the proof of [accepted]: the numbers, the notes cleaned of any key, and the
-     * digest of the template that was proved.
-     */
-    private fun proofRecord(proof: PlanProof, accepted: AcceptedPlan) = LayoutProofRecord(
-        proof.sizes,
-        proof.locales,
-        proof.builds,
-        proof.dropped,
-        proof.squeezed,
-        proof.notes.map(::clean).take(MAX_NOTES),
-        templateDigest(accepted.template)
-    )
-
-    /**
-     * Proves [layout], stored by an earlier version of the studio, again with the proof an imported plan gets
-     * ([prove]), against the campaign and brand of its own provenance. A lookup is not a coroutine, so this waits for
-     * the proof the way [StudioRenderContexts.forBrand] waits for a kit; the store lets one lookup of a design at a
-     * time get here. Its plan first passes the key check an imported plan passes ([holdsKey]), and nothing is proved or
-     * written for one that fails it. A campaign or brand that is gone, a proof that fails, and an engine that stops on
-     * the design's own template (the proof says so in a fixed sentence) are the design's own failure: they say so in
-     * the sentence of [staleLayoutProblem] and are kept while the file is as it is. A failure that is not the design's
-     * (an unexpected exception) is not kept, and is asked again.
-     */
-    // Runs only on a Dispatchers.IO thread: every LayoutStore.lookup caller is a request handler or switches to IO
-    // first; the proof itself runs on Default (prove).
-    private fun reprove(layout: MadeLayout, accepted: AcceptedPlan): Reproof = runBlocking {
-        val campaignId = layout.provenance.campaignId
-        val brandId = layout.provenance.brandId
-        try {
-            when {
-                !exists { campaigns.exists(campaignId) } -> return@runBlocking stale(
-                    "the campaign it was made for no longer exists"
-                )
-                !exists { brands.exists(brandId) } -> return@runBlocking stale(
-                    "the brand kit it was made for no longer exists"
-                )
-            }
-            if (holdsKey(layout.plan.toString(), secretSource.secretValues())) return@runBlocking stale(
-                "its text holds something that looks like a secret key"
-            )
-            val context = layoutContexts.layoutContext(campaignId)
-            if (context.brandId != brandId) return@runBlocking stale(
-                "the campaign it was made for now belongs to another brand"
-            )
-            val proof = prove(accepted, context)
-            if (proof.passed) Reproof.Passed(proofRecord(proof, accepted)) else stale(shortText(clean(proof.problems.first()), MAX_REPROOF_PROBLEM))
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: ApiException) {
-            stale(shortText(clean(e.message.orEmpty()), MAX_REPROOF_PROBLEM).ifBlank { "the campaign it was made for cannot be used" })
-        } catch (e: Exception) {
-            // Nothing of the exception's own message is told: it could name a file. The log has its class.
-            serverLog.warn("A stored design could not be proved again: {}", e.javaClass.name)
-            Reproof.Failed(UNPROVED_SENTENCE, transient = true)
-        }
-    }
-
-    private fun stale(problem: String) = Reproof.Failed(staleLayoutProblem(problem))
-
-    /** [check] for an id that a file named: an id that is no plain name names nothing. */
-    private fun exists(check: () -> Boolean): Boolean = try {
-        check()
-    } catch (_: UnsafePathException) {
-        false
-    }
-
     /** Runs the proof of [accepted] against [context], at most two at once across the studio. */
     suspend fun prove(accepted: AcceptedPlan, context: LayoutContext): PlanProof {
         val proof = proofs.withPermit {
             withContext(Dispatchers.Default) { proveTemplate(accepted.template, context.proof) }
         }
+
         // The engine's own errors are for this log and for nobody else: no sentence a person reads quotes them.
-        proof.engineErrors.forEach { serverLog.warn("The layout engine stopped while a layout was proved: {}", machinePaths.hide(clean(it))) }
+        proof.engineErrors.forEach {
+            serverLog.warn("The layout engine stopped while a layout was proved: {}", machinePaths.hide(clean(it)))
+        }
+
         return proof
     }
 
@@ -235,11 +172,8 @@ class LayoutLibrary internal constructor(
      * refusal is a 422 with the sentences. When a stored design was removed to make room, the reply's proof notes say
      * so ([removedSentence]).
      */
-    suspend fun import(campaignId: String, request: ImportLayoutRequest): MadeLayoutView = importPlan(
-        campaignId,
-        request.plan,
-        null
-    )
+    suspend fun import(campaignId: String, request: ImportLayoutRequest): MadeLayoutView =
+        importPlan(campaignId = campaignId, plan = request.plan, from = null)
 
     /**
      * The path an imported plan takes: the key check, the written rules, and the proof against [campaignId]'s own
@@ -251,13 +185,16 @@ class LayoutLibrary internal constructor(
     internal suspend fun importPlan(campaignId: String, plan: JsonObject, from: MadeLayout?): MadeLayoutView {
         val context = layoutContexts.layoutContext(campaignId)
         requireRoom()
+
         val id = layouts.newId()
         val accepted = when (val gated = gateLayout(plan.toString(), id, secretSource.secretValues())) {
             is PlanResult.Ok -> gated.value
             is PlanResult.Refused -> throw layoutRefused(gated.problems.map(::clean))
         }
+
         val proof = prove(accepted, context)
         if (!proof.passed) throw layoutRefused(proof.problems.map(::clean))
+
         val provenance = LayoutProvenance(
             provider = from?.provenance?.provider,
             model = from?.provenance?.model,
@@ -268,8 +205,23 @@ class LayoutLibrary internal constructor(
             attempts = 0,
             createdAt = nowIso()
         )
+
         val status = if (from == null) LayoutStatus.CANDIDATE else LayoutStatus.ACCEPTED
-        val saved = saveCandidate(id, accepted, proof, LayoutSource.FILE, provenance, status, setOfNotNull(from?.id)) ?: throw if (from != null && room.hasRoom()) conflict("layout_limit", ONLY_SOURCE_COULD_GO_SENTENCE) else limitReached()
+        val candidate = saveCandidate(
+            id = id,
+            accepted = accepted,
+            proof = proof,
+            source = LayoutSource.FILE,
+            provenance = provenance,
+            status = status,
+            keep = setOfNotNull(from?.id)
+        )
+        val saved = candidate ?: throw if (from != null && room.hasRoom()) {
+            conflict("layout_limit", ONLY_SOURCE_COULD_GO_SENTENCE)
+        } else {
+            limitReached()
+        }
+
         // The reply is built from the design in hand: a concurrent save may have removed it again (a candidate goes
         // before any accepted design), and a person must not be told 404 for a plan that was stored.
         val shown = viewOf(saved.layout, saved.layout.name, saved.layout.idea)
@@ -292,12 +244,20 @@ class LayoutLibrary internal constructor(
         keep: Set<String> = emptySet()
     ): SavedCandidate? = locks.withCampaignLock(LAYOUTS_LOCK) {
         val removed = room.makeRoom(keep) ?: return@withCampaignLock null
+
         val layout = MadeLayout(
-            id = id, name = accepted.plan.name, idea = accepted.plan.idea, status = status,
-            plan = studioJson.parseToJsonElement(encodePlan(accepted.plan)) as JsonObject, source = source, provenance = provenance,
-            proof = proofRecord(proof, accepted), decidedAt = if (status == LayoutStatus.CANDIDATE) null else nowIso()
+            id = id,
+            name = accepted.plan.name,
+            idea = accepted.plan.idea,
+            status = status,
+            plan = studioJson.parseToJsonElement(encodePlan(accepted.plan)) as JsonObject,
+            source = source,
+            provenance = provenance,
+            proof = proofRecord(proof, accepted),
+            decidedAt = if (status == LayoutStatus.CANDIDATE) null else nowIso()
         )
         layouts.write(layout)
+
         SavedCandidate(layout, removed)
     }
 
@@ -312,32 +272,33 @@ class LayoutLibrary internal constructor(
      */
     fun hasRoom(): Boolean = room.hasRoom()
 
-    private fun limitReached() = conflict("layout_limit", LAYOUT_LIMIT_SENTENCE)
-
-    private fun clean(text: String) = redactSecrets(text, secretSource.secretValues())
-
     /**
      * GET /api/layouts: the layouts made for [campaignId] when given, with [status] when given, newest first. A file
      * that cannot be read is listed with its problem.
      */
-    fun list(campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> = list(
-        layouts.ids(),
-        campaignId,
-        status
-    )
+    fun list(campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> =
+        list(layouts.ids(), campaignId, status)
 
     /** [list] over the given [ids]: one whose file has gone since the ids were read is left out. */
-    internal fun list(ids: List<String>, campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> =
-        ids.map { layouts.lookup(it) }.filter { found ->
+    internal fun list(ids: List<String>, campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> = ids
+        .map { layouts.lookup(it) }
+        .filter { found ->
             val layout = when (found) {
                 is LayoutLookup.Found -> found.layout
                 is LayoutLookup.Unreadable -> found.layout
                 LayoutLookup.Missing -> return@filter false
             }
+
             // A file that tells nothing of its campaign or status is shown only when nothing was asked for.
-            if (layout == null) campaignId == null && status == null
-            else (campaignId == null || layout.provenance.campaignId == campaignId) && (status == null || layout.status == status)
-        }.map(::view).sortedWith(compareByDescending<MadeLayoutView> { it.createdAt }.thenBy { it.id })
+            if (layout == null) {
+                campaignId == null && status == null
+            } else {
+                (campaignId == null || layout.provenance.campaignId == campaignId) &&
+                    (status == null || layout.status == status)
+            }
+        }
+        .map(::view)
+        .sortedWith(compareByDescending<MadeLayoutView> { it.createdAt }.thenBy { it.id })
 
     /**
      * The accepted layouts made for [brandId] as the catalog lists them beside the standard designs: a layout belongs
@@ -348,12 +309,13 @@ class LayoutLibrary internal constructor(
             ?.takeIf { it.layout.status == LayoutStatus.ACCEPTED && it.layout.provenance.brandId == brandId }
             ?.let {
                 val family = it.accepted.plan.type.name.lowercase()
+
                 TemplateInfo(
-                    it.layout.id,
-                    it.accepted.plan.name,
-                    it.accepted.plan.idea,
-                    emptyList(),
-                    TemplateSource.MADE,
+                    id = it.layout.id,
+                    name = it.accepted.plan.name,
+                    description = it.accepted.plan.idea,
+                    categories = emptyList(),
+                    source = TemplateSource.MADE,
                     provider = it.layout.provenance.provider,
                     model = it.layout.provenance.model,
                     family = family,
@@ -385,14 +347,20 @@ class LayoutLibrary internal constructor(
                 ) {
                     return@withCampaignLock AdoptResult.CampaignChanged(current)
                 }
-                val found = withContext(Dispatchers.IO) { layouts.lookup(layoutId) } as? LayoutLookup.Found
-                    ?: return@withCampaignLock AdoptResult.LayoutGone
-                if (found.layout.status == LayoutStatus.REJECTED || found.layout.provenance.brandId != current.brandId) return@withCampaignLock AdoptResult.LayoutGone
-                if (found.layout.status != LayoutStatus.ACCEPTED) layouts.write(
-                    found.layout.copy(status = LayoutStatus.ACCEPTED, decidedAt = nowIso())
-                )
+
+                val looked = withContext(Dispatchers.IO) { layouts.lookup(layoutId) }
+                val found = looked as? LayoutLookup.Found ?: return@withCampaignLock AdoptResult.LayoutGone
+                val layout = found.layout
+                val unusable = layout.status == LayoutStatus.REJECTED || layout.provenance.brandId != current.brandId
+                if (unusable) return@withCampaignLock AdoptResult.LayoutGone
+
+                if (layout.status != LayoutStatus.ACCEPTED) {
+                    layouts.write(layout.copy(status = LayoutStatus.ACCEPTED, decidedAt = nowIso()))
+                }
+
                 val next = current.copy(templateId = layoutId, revision = current.revision + 1, updatedAt = nowIso())
                 campaigns.write(next)
+
                 AdoptResult.Adopted(current, next)
             }
         }
@@ -420,16 +388,99 @@ class LayoutLibrary internal constructor(
         layouts.delete(id)
     }
 
-    private suspend fun decide(id: String, change: (MadeLayout) -> MadeLayout): MadeLayoutView = locks.withCampaignLock(LAYOUTS_LOCK) {
-        val found = when (val looked = layouts.lookup(id)) {
-            LayoutLookup.Missing -> throw notFound("There is no such layout.")
-            is LayoutLookup.Unreadable -> throw unreadable(looked)
-            is LayoutLookup.Found -> looked
+    /**
+     * The record a layout keeps of [proof], the proof of [accepted]: the numbers, the notes cleaned of any key, and the
+     * digest of the template that was proved.
+     */
+    private fun proofRecord(proof: PlanProof, accepted: AcceptedPlan) = LayoutProofRecord(
+        sizes = proof.sizes,
+        locales = proof.locales,
+        builds = proof.builds,
+        dropped = proof.dropped,
+        squeezed = proof.squeezed,
+        notes = proof.notes.map(::clean).take(MAX_NOTES),
+        templateDigest = templateDigest(accepted.template)
+    )
+
+    /**
+     * Proves [layout], stored by an earlier version of the studio, again with the proof an imported plan gets
+     * ([prove]), against the campaign and brand of its own provenance. A lookup is not a coroutine, so this waits for
+     * the proof the way [StudioRenderContexts.forBrand] waits for a kit; the store lets one lookup of a design at a
+     * time get here. Its plan first passes the key check an imported plan passes ([holdsKey]), and nothing is proved or
+     * written for one that fails it. A campaign or brand that is gone, a proof that fails, and an engine that stops on
+     * the design's own template (the proof says so in a fixed sentence) are the design's own failure: they say so in
+     * the sentence of [staleLayoutProblem] and are kept while the file is as it is. A failure that is not the design's
+     * (an unexpected exception) is not kept, and is asked again.
+     */
+    // Runs only on a Dispatchers.IO thread: every LayoutStore.lookup caller is a request handler or switches to IO
+    // first; the proof itself runs on Default (prove).
+    private fun reprove(layout: MadeLayout, accepted: AcceptedPlan): Reproof = runBlocking {
+        val campaignId = layout.provenance.campaignId
+        val brandId = layout.provenance.brandId
+
+        try {
+            when {
+                !exists { campaigns.exists(campaignId) } -> return@runBlocking stale(
+                    "the campaign it was made for no longer exists"
+                )
+                !exists { brands.exists(brandId) } -> return@runBlocking stale(
+                    "the brand kit it was made for no longer exists"
+                )
+            }
+
+            if (holdsKey(layout.plan.toString(), secretSource.secretValues())) {
+                return@runBlocking stale("its text holds something that looks like a secret key")
+            }
+
+            val context = layoutContexts.layoutContext(campaignId)
+            if (context.brandId != brandId) {
+                return@runBlocking stale("the campaign it was made for now belongs to another brand")
+            }
+
+            val proof = prove(accepted, context)
+            if (proof.passed) {
+                Reproof.Passed(proofRecord(proof, accepted))
+            } else {
+                stale(shortText(clean(proof.problems.first()), MAX_REPROOF_PROBLEM))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ApiException) {
+            val shown = shortText(clean(e.message.orEmpty()), MAX_REPROOF_PROBLEM)
+            stale(shown.ifBlank { "the campaign it was made for cannot be used" })
+        } catch (e: Exception) {
+            // Nothing of the exception's own message is told: it could name a file. The log has its class.
+            serverLog.warn("A stored design could not be proved again: {}", e.javaClass.name)
+            Reproof.Failed(problem = UNPROVED_SENTENCE, transient = true)
         }
-        val changed = change(found.layout)
-        if (changed != found.layout) layouts.write(changed)
-        view(layouts.lookup(id))
     }
+
+    private fun stale(problem: String) = Reproof.Failed(staleLayoutProblem(problem))
+
+    /** [check] for an id that a file named: an id that is no plain name names nothing. */
+    private fun exists(check: () -> Boolean): Boolean = try {
+        check()
+    } catch (_: UnsafePathException) {
+        false
+    }
+
+    private fun limitReached() = conflict("layout_limit", LAYOUT_LIMIT_SENTENCE)
+
+    private fun clean(text: String) = redactSecrets(text, secretSource.secretValues())
+
+    private suspend fun decide(id: String, change: (MadeLayout) -> MadeLayout): MadeLayoutView =
+        locks.withCampaignLock(LAYOUTS_LOCK) {
+            val found = when (val looked = layouts.lookup(id)) {
+                LayoutLookup.Missing -> throw notFound("There is no such layout.")
+                is LayoutLookup.Unreadable -> throw unreadable(looked)
+                is LayoutLookup.Found -> looked
+            }
+
+            val changed = change(found.layout)
+            if (changed != found.layout) layouts.write(changed)
+
+            view(layouts.lookup(id))
+        }
 
     /** 409 in_use, naming the campaigns, when a campaign's layout is [id] or a creative of one was switched to it. */
     private fun requireUnused(id: String) {
@@ -437,8 +488,10 @@ class LayoutLibrary internal constructor(
             campaign.templateId == id || id in room.overriddenDesigns(campaign)
         }
         if (users.isEmpty()) return
+
         throw conflict(
-            "in_use", "In use by ${users.joinToString { it.name }}. Choose another layout there first.",
+            "in_use",
+            "In use by ${users.joinToString { it.name }}. Choose another layout there first.",
             detailsOf("campaignIds", users.map { it.id })
         )
     }
@@ -449,37 +502,50 @@ class LayoutLibrary internal constructor(
         // from. Nothing is repeated whole from a file that cannot be used: its words are cut short, and its notes are
         // left out.
         is LayoutLookup.Unreadable -> found.layout?.let { unusable(it, found) }
-            ?: MadeLayoutView(found.id, found.name ?: "A layout", "", LayoutStatus.REJECTED, LayoutSource.FILE, null, null, "", "", 0, LayoutProofView(0, emptyList()), found.problem)
+            ?: MadeLayoutView(
+                id = found.id,
+                name = found.name ?: "A layout",
+                idea = "",
+                status = LayoutStatus.REJECTED,
+                source = LayoutSource.FILE,
+                provider = null,
+                model = null,
+                campaignId = "",
+                createdAt = "",
+                attempts = 0,
+                proof = LayoutProofView(sizes = 0, notes = emptyList()),
+                problem = found.problem
+            )
         LayoutLookup.Missing -> throw notFound("There is no such layout.")
     }
 
     private fun unusable(layout: MadeLayout, found: LayoutLookup.Unreadable) = MadeLayoutView(
-        found.id,
-        found.name ?: "A layout",
-        shortText(layout.idea, MAX_SHOWN_IDEA),
-        layout.status,
-        layout.source,
-        layout.provenance.provider?.let { shortText(it, MAX_SHOWN_WORD) },
-        layout.provenance.model?.let { shortText(it, MAX_SHOWN_WORD) },
-        shortText(layout.provenance.campaignId, MAX_SHOWN_WORD),
-        shortText(layout.provenance.createdAt, MAX_SHOWN_WORD),
-        layout.provenance.attempts,
-        LayoutProofView(layout.proof.sizes, emptyList()),
-        found.problem
+        id = found.id,
+        name = found.name ?: "A layout",
+        idea = shortText(layout.idea, MAX_SHOWN_IDEA),
+        status = layout.status,
+        source = layout.source,
+        provider = layout.provenance.provider?.let { shortText(it, MAX_SHOWN_WORD) },
+        model = layout.provenance.model?.let { shortText(it, MAX_SHOWN_WORD) },
+        campaignId = shortText(layout.provenance.campaignId, MAX_SHOWN_WORD),
+        createdAt = shortText(layout.provenance.createdAt, MAX_SHOWN_WORD),
+        attempts = layout.provenance.attempts,
+        proof = LayoutProofView(sizes = layout.proof.sizes, notes = emptyList()),
+        problem = found.problem
     )
 
     private fun viewOf(layout: MadeLayout, name: String, idea: String) = MadeLayoutView(
-        layout.id,
-        name,
-        idea,
-        layout.status,
-        layout.source,
-        layout.provenance.provider,
-        layout.provenance.model,
-        layout.provenance.campaignId,
-        layout.provenance.createdAt,
-        layout.provenance.attempts,
-        LayoutProofView(layout.proof.sizes, layout.proof.notes),
-        null
+        id = layout.id,
+        name = name,
+        idea = idea,
+        status = layout.status,
+        source = layout.source,
+        provider = layout.provenance.provider,
+        model = layout.provenance.model,
+        campaignId = layout.provenance.campaignId,
+        createdAt = layout.provenance.createdAt,
+        attempts = layout.provenance.attempts,
+        proof = LayoutProofView(layout.proof.sizes, layout.proof.notes),
+        problem = null
     )
 }

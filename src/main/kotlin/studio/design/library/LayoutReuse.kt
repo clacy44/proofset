@@ -37,20 +37,29 @@ class LayoutReuse(
     fun list(campaignId: String): List<ReusableLayoutView> {
         val brandId = campaigns.require(campaignId).brandId
         val brandNames = HashMap<String, String>()
-        return layouts.ids().mapNotNull { id ->
-            (layouts.lookup(id) as? LayoutLookup.Found)?.takeIf { it.layout.status == LayoutStatus.ACCEPTED && it.layout.provenance.brandId != brandId }
-        }.sortedWith(compareByDescending<LayoutLookup.Found> { createdInstant(it.layout.provenance.createdAt) }.thenBy { it.layout.id }).map { found ->
-            val madeFor = found.layout.provenance.brandId
-            ReusableLayoutView(
-                found.layout.id,
-                found.accepted.plan.name,
-                found.accepted.plan.idea,
-                brandNames.getOrPut(madeFor) { brands.readBrand(madeFor)?.name ?: madeFor },
-                found.layout.provenance.createdAt,
-                found.layout.provenance.provider,
-                found.layout.provenance.model
+
+        return layouts.ids()
+            .mapNotNull { id ->
+                (layouts.lookup(id) as? LayoutLookup.Found)
+                    ?.takeIf { it.layout.status == LayoutStatus.ACCEPTED && it.layout.provenance.brandId != brandId }
+            }
+            .sortedWith(
+                compareByDescending<LayoutLookup.Found> { createdInstant(it.layout.provenance.createdAt) }
+                    .thenBy { it.layout.id }
             )
-        }
+            .map { found ->
+                val madeFor = found.layout.provenance.brandId
+
+                ReusableLayoutView(
+                    id = found.layout.id,
+                    name = found.accepted.plan.name,
+                    idea = found.accepted.plan.idea,
+                    brandName = brandNames.getOrPut(madeFor) { brands.readBrand(madeFor)?.name ?: madeFor },
+                    createdAt = found.layout.provenance.createdAt,
+                    provider = found.layout.provenance.provider,
+                    model = found.layout.provenance.model
+                )
+            }
     }
 
     /**
@@ -62,9 +71,12 @@ class LayoutReuse(
      */
     suspend fun take(campaignId: String, layoutId: String): MadeLayoutView {
         val brandId = campaigns.require(campaignId).brandId
-        val found = (if (isMadeLayoutId(layoutId)) layouts.lookup(layoutId) as? LayoutLookup.Found else null)?.takeIf { it.layout.status == LayoutStatus.ACCEPTED }
+        val looked = if (isMadeLayoutId(layoutId)) layouts.lookup(layoutId) as? LayoutLookup.Found else null
+        val found = looked
+            ?.takeIf { it.layout.status == LayoutStatus.ACCEPTED }
             ?: throw notFound("There is no such design.")
         if (found.layout.provenance.brandId == brandId) throw conflict("conflict", ALREADY_AVAILABLE_SENTENCE)
+
         return library.importPlan(campaignId, found.layout.plan, found.layout)
     }
 }

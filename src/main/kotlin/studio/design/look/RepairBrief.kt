@@ -18,7 +18,8 @@ internal const val MAX_REASON_LENGTH = 300
 private const val PLAN_HEADING = "plan"
 
 /** [words] as a list in a sentence: "tall", "tall and square", "skyscraper, tall and square". */
-internal fun wordsOf(words: List<String>): String = if (words.size <= 1) words.joinToString() else words.dropLast(1).joinToString(", ") + " and " + words.last()
+internal fun wordsOf(words: List<String>): String =
+    if (words.size <= 1) words.joinToString() else words.dropLast(1).joinToString(", ") + " and " + words.last()
 
 /**
  * What the next request says about the answer the studio has judged: the plan as the studio corrected it ([plan],
@@ -57,11 +58,17 @@ internal class RepairBrief(
             appendLine("The studio made these corrections; keep them:")
             mends.forEach { appendLine("- ${mendLine(it)}") }
         }
+
         val keptWords = planShapes.filter { it in kept }.map { it.word }
         if (keptWords.isNotEmpty()) {
-            appendLine("These shapes passed every check and are kept exactly as they are; a change you make to them is ignored: ${wordsOf(keptWords)}. The type, the type set and the headline accent are kept as they are too.")
+            appendLine(
+                "These shapes passed every check and are kept exactly as they are; " +
+                    "a change you make to them is ignored: ${wordsOf(keptWords)}. " +
+                    "The type, the type set and the headline accent are kept as they are too."
+            )
         }
         appendLine(if (keptWords.isEmpty()) "Rewrite these shapes:" else "Rewrite only these shapes:")
+
         for ((heading, shapeFaults) in groupsOf(shown)) {
             appendLine(heading)
             shapeFaults.forEachIndexed { i, fault -> appendLine("${i + 1}. ${fault.sentence.take(MAX_REASON_LENGTH)}") }
@@ -71,9 +78,15 @@ internal class RepairBrief(
                 "Faults beyond these are left out of the list; the studio judges every check again on your answer."
             )
         }
+
         // The faults measure the plan the studio fitted, not the answer as it was written: say which shapes were
         // fitted, so that zoom and focus are not the model's to change.
-        if (fitted.isNotEmpty()) appendLine("The studio set zoom and focus of the photograph in ${wordsOf(fitted)}; change the windows, not zoom or focus.")
+        if (fitted.isNotEmpty()) {
+            appendLine(
+                "The studio set zoom and focus of the photograph in ${wordsOf(fitted)}; " +
+                    "change the windows, not zoom or focus."
+            )
+        }
         if (windows.isNotEmpty()) {
             appendLine()
             appendLine("The smallest window of each shape named above, which the studio fits the photograph to:")
@@ -81,11 +94,22 @@ internal class RepairBrief(
         }
         if (ranges.isNotEmpty()) {
             appendLine()
-            appendLine("Each shape named above keeps every product whole only when its window's width in cells divided by its height in cells is inside the range below for every product; where the window is already as wide as the artboard make it shorter, and where it is already as tall make it narrower:")
+            appendLine(
+                "Each shape named above keeps every product whole only when its window's width in cells divided by " +
+                    "its height in cells is inside the range below for every product; where the window is already " +
+                    "as wide as the artboard make it shorter, and where it is already as tall make it narrower:"
+            )
             ranges.forEach { appendLine(it) }
         }
+
         appendLine()
-        append(if (keptWords.isEmpty()) "Return the whole corrected plan as JSON only." else "Return the whole plan as JSON only, with the kept shapes copied unchanged.")
+        append(
+            if (keptWords.isEmpty()) {
+                "Return the whole corrected plan as JSON only."
+            } else {
+                "Return the whole plan as JSON only, with the kept shapes copied unchanged."
+            }
+        )
     }
 }
 
@@ -95,7 +119,9 @@ internal class RepairBrief(
  */
 private fun mendLine(mend: Mend): String {
     val shape = mend.shape?.word ?: return mend.sentence
-    return if (mend.sentence.startsWith("$shape ") || mend.sentence.startsWith("$shape:")) mend.sentence else "$shape: ${mend.sentence}"
+    val startsWithShape = mend.sentence.startsWith("$shape ") || mend.sentence.startsWith("$shape:")
+
+    return if (startsWithShape) mend.sentence else "$shape: ${mend.sentence}"
 }
 
 /**
@@ -104,18 +130,18 @@ private fun mendLine(mend: Mend): String {
  */
 private fun groupsOf(faults: List<Fault>): List<Pair<String, List<Fault>>> =
     (listOf<AspectClass?>(null) + planShapes).mapNotNull { shape ->
-        faults.filter { it.shape == shape }.takeIf { it.isNotEmpty() }?.let { (shape?.word ?: PLAN_HEADING) to it }
+        faults
+            .filter { it.shape == shape }
+            .takeIf { it.isNotEmpty() }
+            ?.let { (shape?.word ?: PLAN_HEADING) to it }
     }
 
 /**
  * The faults a request tells out of [faults]: [spreadFaults] with [MAX_FAULTS_PER_SHAPE] for a shape and
  * [MAX_FAULTS_IN_BRIEF] in all.
  */
-internal fun shownFaults(faults: List<Fault>): List<Fault> = spreadFaults(
-    faults,
-    MAX_FAULTS_PER_SHAPE,
-    MAX_FAULTS_IN_BRIEF
-)
+internal fun shownFaults(faults: List<Fault>): List<Fault> =
+    spreadFaults(faults, MAX_FAULTS_PER_SHAPE, MAX_FAULTS_IN_BRIEF)
 
 /**
  * At most [total] of [faults], and at most [perShape] under one shape, distinct sentences only, taken in rounds (the
@@ -133,6 +159,7 @@ internal fun spreadFaults(faults: List<Fault>, perShape: Int, total: Int): List<
         }
         round++
     }
+
     return distinct.filter { it in picked }
 }
 
@@ -148,7 +175,9 @@ internal fun answerRepairText(first: String, answer: String, reasons: List<Strin
     appendLine(answer)
     appendLine()
     appendLine("It was refused for these reasons:")
-    reasons.take(MAX_REPAIR_REASONS).forEachIndexed { i, reason -> appendLine("${i + 1}. ${reason.take(MAX_REASON_LENGTH)}") }
+    reasons.take(MAX_REPAIR_REASONS).forEachIndexed { i, reason ->
+        appendLine("${i + 1}. ${reason.take(MAX_REASON_LENGTH)}")
+    }
     appendLine()
     append("Return the whole corrected plan as JSON only.")
 }
@@ -174,8 +203,18 @@ internal fun lookRepairText(
     appendLine(answer)
     appendLine()
     appendLine("It passed every check, and was then looked at as finished pictures; these faults were seen:")
-    sentences.take(MAX_REPAIR_REASONS).forEachIndexed { i, sentence -> appendLine("${i + 1}. ${sentence.take(MAX_REASON_LENGTH)}") }
-    if (fitted.isNotEmpty()) appendLine("The studio set zoom and focus of the photograph in ${wordsOf(fitted)}; change the windows, not zoom or focus.")
-    appendLine("Mend only these faults, in the ${wordsOf(shapes)} ${if (shapes.size == 1) "shape" else "shapes"}; write every other shape exactly as it is in your previous answer.")
+    sentences.take(MAX_REPAIR_REASONS).forEachIndexed { i, sentence ->
+        appendLine("${i + 1}. ${sentence.take(MAX_REASON_LENGTH)}")
+    }
+    if (fitted.isNotEmpty()) {
+        appendLine(
+            "The studio set zoom and focus of the photograph in ${wordsOf(fitted)}; " +
+                "change the windows, not zoom or focus."
+        )
+    }
+    appendLine(
+        "Mend only these faults, in the ${wordsOf(shapes)} ${if (shapes.size == 1) "shape" else "shapes"}; " +
+            "write every other shape exactly as it is in your previous answer."
+    )
     append("Return the whole corrected plan as JSON only.")
 }

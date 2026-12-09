@@ -46,20 +46,24 @@ private fun String.isNameOrIdea() = startsWith("name:") || startsWith("idea:")
 internal fun rulesFaults(plan: LayoutPlan): List<Fault> {
     val whole = checkPlan(plan)
     if (whole.isEmpty()) return emptyList()
+
     val base = builtInPlan(planTypeWord(plan.type)) ?: return faultsOf(whole)
     val own = base.copy(name = plan.name, idea = plan.idea)
     val named = checkPlan(own).filter { shapeOfSentence(it) == null }
     val byShape = planShapes.flatMap { shape ->
         val layout = plan.layouts[shape] ?: return@flatMap emptyList()
-        checkPlan(own.copy(name = base.name, idea = base.idea, layouts = base.layouts.replacing(shape, layout))).filter { shapeOfSentence(it) == shape }
+        val mixed = own.copy(name = base.name, idea = base.idea, layouts = base.layouts.replacing(shape, layout))
+
+        checkPlan(mixed).filter { shapeOfSentence(it) == shape }
     }
-    return faultsOf(
-        buildList {
-            addAll(named)
-            addAll(byShape)
-            addAll(whole)
-        }.distinct()
-    )
+
+    val faults = buildList {
+        addAll(named)
+        addAll(byShape)
+        addAll(whole)
+    }.distinct()
+
+    return faultsOf(faults)
 }
 
 private fun PlanLayouts.replacing(shape: AspectClass, layout: ShapeLayout): PlanLayouts = when (shape) {
@@ -87,9 +91,15 @@ internal fun keptShapes(faults: List<Fault>, compiled: Boolean): Set<AspectClass
  * shapes that passed were judged under them. Name and idea are the answer's.
  */
 internal fun keepShapes(previous: LayoutPlan, answer: LayoutPlan, kept: Set<AspectClass>): LayoutPlan {
-    fun pick(shape: AspectClass): ShapeLayout = checkNotNull((if (shape in kept) previous else answer).layouts[shape]) { "a plan has the shape ${shape.word}" }
+    fun pick(shape: AspectClass): ShapeLayout {
+        val source = if (shape in kept) previous else answer
+        return checkNotNull(source.layouts[shape]) { "a plan has the shape ${shape.word}" }
+    }
+
     return answer.copy(
-        type = previous.type, typeSet = previous.typeSet, headlineAccent = previous.headlineAccent,
+        type = previous.type,
+        typeSet = previous.typeSet,
+        headlineAccent = previous.headlineAccent,
         layouts = PlanLayouts(
             skyscraper = pick(AspectClass.SKYSCRAPER),
             tall = pick(AspectClass.TALL),

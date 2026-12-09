@@ -76,8 +76,10 @@ fun Route.layoutRoutes(app: StudioApp) {
         post {
             val campaignId = call.slug("campaignId")
             val text = call.receiveLimitedText()
+
             // The decoder recurses, so a body nested past what any plan may be is refused before it is decoded.
             if (jsonNestingExceeds(text, MAX_IMPORT_NESTING)) throw layoutRefused(listOf(PLAN_NESTING_PROBLEM))
+
             val request = decodeBody<ImportLayoutRequest>(text)
             call.respond(HttpStatusCode.Created, app.layoutLibrary.import(campaignId, request))
         }

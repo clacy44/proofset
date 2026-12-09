@@ -90,29 +90,42 @@ private fun sentValues(values: List<String?>): Set<String> =
         .toSet()
 
 /** The words [brief] sent to the model, which the look may draw. */
-internal fun sentWordsOf(brief: PlanBrief): SentWords = SentWords(
-    sentValues(listOf(brief.message, brief.cta, brief.eyebrow, brief.brandName) + brief.products.flatMap { listOf(it.name, it.description) }),
-    sentValues(brief.badge.map { it.trim() }.filter { it.isNotEmpty() }.take(SENT_BADGE_WORDS))
-)
+internal fun sentWordsOf(brief: PlanBrief): SentWords {
+    val products = brief.products.flatMap { listOf(it.name, it.description) }
+    val badges = brief.badge
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .take(SENT_BADGE_WORDS)
+
+    return SentWords(
+        sentValues(listOf(brief.message, brief.cta, brief.eyebrow, brief.brandName) + products),
+        sentValues(badges)
+    )
+}
 
 /**
- * [document] with every layer that could show more than the layout request sent drawn as a flat gray box ([STAND_IN_COLOR])
- * of the same id, box, rotation, visibility and group, in the same place in the layer list: every logo, every picture
- * that is not the [heroAsset], a text whose words are not a sent word, a button whose label is not one, and a badge any
- * of whose lines is not a sent badge word. What is left to draw is the plan's shapes, the sent words and the hero
- * photograph.
+ * [document] with every layer that could show more than the layout request sent drawn as a flat gray box
+ * ([STAND_IN_COLOR]) of the same id, box, rotation, visibility and group, in the same place in the layer list: every
+ * logo, every picture that is not the [heroAsset], a text whose words are not a sent word, a button whose label is not
+ * one, and a badge any of whose lines is not a sent badge word. What is left to draw is the plan's shapes, the sent
+ * words and the hero photograph.
  */
-internal fun standIns(document: CreativeDocument, sent: SentWords, heroAsset: String): CreativeDocument = document.copy(layers = document.layers.map { layer ->
-    val hidden = when (layer) {
-        is Layer.Logo -> true
-        is Layer.Image -> layer.asset != heroAsset
-        is Layer.Text -> !sent.sent(layer.text)
-        is Layer.Cta -> !sent.sent(layer.text)
-        is Layer.Badge -> !layer.lines.all { sent.sentBadge(it) }
-        else -> false
+internal fun standIns(document: CreativeDocument, sent: SentWords, heroAsset: String): CreativeDocument {
+    val layers = document.layers.map { layer ->
+        val hidden = when (layer) {
+            is Layer.Logo -> true
+            is Layer.Image -> layer.asset != heroAsset
+            is Layer.Text -> !sent.sent(layer.text)
+            is Layer.Cta -> !sent.sent(layer.text)
+            is Layer.Badge -> !layer.lines.all { sent.sentBadge(it) }
+            else -> false
+        }
+
+        if (hidden) grayBox(layer) else layer
     }
-    if (hidden) grayBox(layer) else layer
-})
+
+    return document.copy(layers = layers)
+}
 
 private fun grayBox(layer: Layer) = Layer.Shape(
     id = layer.id,
@@ -130,8 +143,8 @@ private fun grayBox(layer: Layer) = Layer.Shape(
 )
 
 /**
- * [DesignPictures.lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no other picture is
- * ever asked for.
+ * [DesignPictures.lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no
+ * other picture is ever asked for.
  */
 internal suspend fun lookRendersOf(
     template: Template,
@@ -143,18 +156,36 @@ internal suspend fun lookRendersOf(
     sent: SentWords
 ): List<LookRender> = withContext(Dispatchers.Default) {
     val only = ImageSource { ref -> if (ref == heroAsset) images.image(ref) else null }
-    val renderContext = RenderContext(tokens, fonts, only, Locale.forLanguageTag(content.locale))
+    val renderContext = RenderContext(
+        tokens = tokens,
+        fonts = fonts,
+        images = only,
+        locale = Locale.forLanguageTag(content.locale)
+    )
+
     lookFormats().mapIndexed { i, format ->
-        val built = (buildDocument(template, format, content.copy(hero = heroAsset), tokens, fonts) as? BuildResult.Built)?.document
+        val result = buildDocument(
+            template = template,
+            format = format,
+            content = content.copy(hero = heroAsset),
+            tokens = tokens,
+            fonts = fonts
+        )
+        val built = (result as? BuildResult.Built)?.document
             ?: throw IllegalStateException("the design could not be built at ${format.id}")
         val drawn = standIns(normalize(built, renderContext), sent, heroAsset)
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / max(format.width, format.height)
         val size = "${format.name} ${format.width}x${format.height}"
+
         LookRender(
-            format,
-            layoutClassOf(format),
-            size,
-            PromptPicture(encodePng(renderDocument(drawn, renderContext, scale).image), "image/png", "look ${i + 1}: $size")
+            format = format,
+            shape = layoutClassOf(format),
+            size = size,
+            picture = PromptPicture(
+                encodePng(renderDocument(drawn, renderContext, scale).image),
+                "image/png",
+                "look ${i + 1}: $size"
+            )
         )
     }
 }

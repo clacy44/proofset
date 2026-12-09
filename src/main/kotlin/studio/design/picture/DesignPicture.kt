@@ -65,9 +65,9 @@ class DesignPicture(
 
     /**
      * What the request says of the measurement: one sentence for the kind (for a scene whose product was located, where
-     * it is and what to keep clear of it), and
-     * for a pack shot two for each shape in which a window can show the product whole (the window shapes that do, and the smallest window that draws it at the
-     * size floor), and one that says the studio fits zoom and focus itself.
+     * it is and what to keep clear of it), and for a pack shot two for each shape in which a window can show the
+     * product whole (the window shapes that do, and the smallest window that draws it at the size floor), and one that
+     * says the studio fits zoom and focus itself.
      */
     val sentences: List<String> get() = buildList {
         addAll(listOf(pictureFactSentence(this@DesignPicture.facts)))
@@ -134,10 +134,10 @@ class LoadedOnce<T : Any> {
 
 /** Where the cut-out [cut] stands in its canvas, as fractions of it. */
 private fun subjectOf(cut: ProductCut) = Frac(
-    cut.x.toDouble() / cut.canvasWidth,
-    cut.y.toDouble() / cut.canvasHeight,
-    cut.width.toDouble() / cut.canvasWidth,
-    cut.height.toDouble() / cut.canvasHeight
+    x = cut.x.toDouble() / cut.canvasWidth,
+    y = cut.y.toDouble() / cut.canvasHeight,
+    w = cut.width.toDouble() / cut.canvasWidth,
+    h = cut.height.toDouble() / cut.canvasHeight
 )
 
 /**
@@ -149,15 +149,18 @@ private fun subjectOf(cut: ProductCut) = Frac(
 internal fun splitCanvas(images: ImageSource, cut: ProductCut, backdropId: String): BufferedImage? {
     val backdrop = images.image(backdropId) ?: return null
     val cutout = images.image(cut.asset) ?: return null
+
     val canvas = BufferedImage(cut.canvasWidth, cut.canvasHeight, BufferedImage.TYPE_INT_RGB)
-    val g = canvas.createGraphics()
-    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+    val graphics = canvas.createGraphics()
+    graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+
     val scale = maxOf(cut.canvasWidth.toDouble() / backdrop.width, cut.canvasHeight.toDouble() / backdrop.height)
     val width = (backdrop.width * scale).roundToInt()
     val height = (backdrop.height * scale).roundToInt()
-    g.drawImage(backdrop, (cut.canvasWidth - width) / 2, (cut.canvasHeight - height) / 2, width, height, null)
-    g.drawImage(cutout, cut.x, cut.y, cut.width, cut.height, null)
-    g.dispose()
+    graphics.drawImage(backdrop, (cut.canvasWidth - width) / 2, (cut.canvasHeight - height) / 2, width, height, null)
+    graphics.drawImage(cutout, cut.x, cut.y, cut.width, cut.height, null)
+    graphics.dispose()
+
     return canvas
 }
 
@@ -171,21 +174,21 @@ class DesignPictures(
     private val subjects: SubjectStore
 ) {
     /**
-     * The photographs of [context]'s campaign for the designer: for each of the first [MAX_PROMPT_PICTURES] products that
-     * has a chosen photograph that is not a stand-in, or else the one the production generated or found for it
-     * ([LayoutContext.photographs]), or that is shown as a product and a backdrop (then the picture is the two together,
-     * labeled with the cut-out's asset, with the product's place known and never looked up), the decoded picture (the
-     * renderer's own cache, so the pixels are the ones a creative is drawn from), its measurement, and a PNG copy of at
-     * most [MAX_PROMPT_PICTURE_SIDE] pixels on the longest side; and, for every product, the note the request holds. With
-     * [send] false no copy is made and none goes with the request (the setting GEMINI_LAYOUT_PICTURE), but the facts are
-     * still stated.
+     * The photographs of [context]'s campaign for the designer: for each of the first [MAX_PROMPT_PICTURES] products
+     * that has a chosen photograph that is not a stand-in, or else the one the production generated or found for it
+     * ([LayoutContext.photographs]), or that is shown as a product and a backdrop (then the picture is the two
+     * together, labeled with the cut-out's asset, with the product's place known and never looked up), the decoded
+     * picture (the renderer's own cache, so the pixels are the ones a creative is drawn from), its measurement, and a
+     * PNG copy of at most [MAX_PROMPT_PICTURE_SIDE] pixels on the longest side; and, for every product, the note the
+     * request holds. With [send] false no copy is made and none goes with the request (the setting
+     * GEMINI_LAYOUT_PICTURE), but the facts are still stated.
      *
      * With [locating], a photograph that the pixel measurement calls a scene is looked up in [subjects] under the
-     * SHA-256 of the bytes that are sent to the model; on a miss the locator is asked once and a well-formed answer (found,
-     * or not found) is stored. A found box becomes the scene's subject; every other outcome leaves the photograph a scene
-     * with none, with no error. A pack shot is never asked about, a photograph past [MAX_PROMPT_PICTURES] is not sent and
-     * so is not located, and with [send] false nothing is sent and nothing is located. Once [PictureLocating.stopped] is
-     * true no request is sent.
+     * SHA-256 of the bytes that are sent to the model; on a miss the locator is asked once and a well-formed answer
+     * (found, or not found) is stored. A found box becomes the scene's subject; every other outcome leaves the
+     * photograph a scene with none, with no error. A pack shot is never asked about, a photograph past
+     * [MAX_PROMPT_PICTURES] is not sent and so is not located, and with [send] false nothing is sent and nothing is
+     * located. Once [PictureLocating.stopped] is true no request is sent.
      */
     suspend fun designLook(context: LayoutContext, send: Boolean, locating: PictureLocating? = null): DesignLook {
         val campaign = context.campaign
@@ -194,64 +197,109 @@ class DesignPictures(
         val notes = mutableListOf<PlanPictureNote>()
         val located = mutableMapOf<String, Frac?>()
         val formats = (builtInFormats() + context.proof.customFormats).distinctBy { it.id }
+
         campaign.brief.products.forEachIndexed { i, product ->
             val number = i + 1
-            // A product shown as a product and a backdrop is judged as its creatives show it, whatever photograph may also
-            // be chosen for it.
+
+            // A product shown as a product and a backdrop is judged as its creatives show it, whatever photograph may
+            // also be chosen for it.
             val split = assets.splitPictures(campaign, product.id)
-            val chosen = campaign.media[product.id]?.heroAssetId?.let(assets::get)?.takeIf { !it.provenance.placeholder }
-            val asset = chosen ?: context.photographs[product.id]?.let(assets::get)?.takeIf { !it.provenance.placeholder }
+            val chosen = campaign.media[product.id]
+                ?.heroAssetId
+                ?.let(assets::get)
+                ?.takeIf { !it.provenance.placeholder }
+            val asset = chosen ?: context.photographs[product.id]
+                ?.let(assets::get)
+                ?.takeIf { !it.provenance.placeholder }
             val assetId = split?.product?.asset ?: asset?.id
             val image = when {
                 assetId == null || pictures.size >= MAX_PROMPT_PICTURES -> null
                 split != null -> splitCanvas(brand.images, split.product, split.backdropId)
                 else -> brand.images.image(assetId)
             }
+
             if (assetId == null || image == null) {
                 // A photograph past the limit is told apart from a product that has none.
                 notes += PlanPictureNote(
-                    number,
-                    null,
-                    null,
-                    null,
+                    product = number,
+                    attached = null,
+                    width = null,
+                    height = null,
                     overLimit = assetId != null && pictures.size >= MAX_PROMPT_PICTURES
                 )
                 return@forEachIndexed
             }
+
             val attached = if (send) pictures.size + 1 else null
-            val prompt = if (send) PromptPicture(encodePng(scaledForPrompt(image)), PROMPT_PICTURE_TYPE, "picture ${pictures.size + 1}: product $number") else null
+            val prompt = if (send) {
+                PromptPicture(
+                    encodePng(scaledForPrompt(image)),
+                    PROMPT_PICTURE_TYPE,
+                    "picture ${pictures.size + 1}: product $number"
+                )
+            } else {
+                null
+            }
             val measured = measurePicture(image)
+
             // The product alone is known, so the model is never asked where it is.
-            val box = if (locating != null && prompt != null && split == null && measured.kind == PictureKind.SCENE) locatedBox(locating, number, product, prompt.bytes, located) else null
+            val box = if (locating != null && prompt != null && split == null && measured.kind == PictureKind.SCENE) {
+                locatedBox(
+                    locating = locating,
+                    number = number,
+                    product = product,
+                    bytes = prompt.bytes,
+                    asked = located
+                )
+            } else {
+                null
+            }
             val facts = when {
-                split != null && measured.kind == PictureKind.PACK_SHOT -> measured.copy(subject = subjectOf(split.product))
-                split != null -> PictureFacts(measured.width, measured.height, PictureKind.PRODUCT, subjectOf(split.product), null)
+                split != null && measured.kind == PictureKind.PACK_SHOT ->
+                    measured.copy(subject = subjectOf(split.product))
+                split != null -> PictureFacts(
+                    width = measured.width,
+                    height = measured.height,
+                    kind = PictureKind.PRODUCT,
+                    subject = subjectOf(split.product),
+                    ground = null
+                )
                 else -> box?.let { measured.locatedAt(it) } ?: measured
             }
+
             val picture = DesignPicture(number, assetId, facts, prompt, formats)
             pictures += picture
-            notes += PlanPictureNote(number, attached, image.width, image.height, picture.sentences)
+            notes += PlanPictureNote(
+                product = number,
+                attached = attached,
+                width = image.width,
+                height = image.height,
+                facts = picture.sentences
+            )
         }
+
         return DesignLook(pictures, notes)
     }
 
     /**
      * What a look at [hero] may draw: for a product shown as a product and a backdrop, [hero]'s asset answers with the
-     * picture the designer was shown (the backdrop with the cut-out where it stood, ruling R5), so the look sees what the
-     * window will show; any other picture answers as [images] does.
+     * picture the designer was shown (the backdrop with the cut-out where it stood, ruling R5), so the look sees what
+     * the window will show; any other picture answers as [images] does.
      */
     internal fun lookImages(campaign: Campaign, hero: DesignPicture, images: ImageSource): ImageSource {
         val productId = campaign.brief.products.getOrNull(hero.number - 1)?.id ?: return images
-        val split = assets.splitPictures(campaign, productId)?.takeIf { it.product.asset == hero.assetId } ?: return images
+        val split = assets.splitPictures(campaign, productId)
+            ?.takeIf { it.product.asset == hero.assetId }
+            ?: return images
         val composite = splitCanvas(images, split.product, split.backdropId) ?: return images
         return ImageSource { ref -> if (ref == hero.assetId) composite else images.image(ref) }
     }
 
     /**
-     * The three pictures a look is shown for the design [accepted] was judged as: each size of [lookFormats] built with the
-     * campaign's words in the language of its market and the first product's photograph, and drawn with only what the
-     * layout request sent ([standIns]) at a scale that makes its longest side [MAX_PROMPT_PICTURE_SIDE] pixels. A build
-     * that fails is a failure of the render, and the caller's.
+     * The three pictures a look is shown for the design [accepted] was judged as: each size of [lookFormats] built with
+     * the campaign's words in the language of its market and the first product's photograph, and drawn with only what
+     * the layout request sent ([standIns]) at a scale that makes its longest side [MAX_PROMPT_PICTURE_SIDE] pixels. A
+     * build that fails is a failure of the render, and the caller's.
      */
     internal suspend fun lookRenders(
         context: LayoutContext,
@@ -260,25 +308,27 @@ class DesignPictures(
         sent: SentWords
     ): List<LookRender> {
         val brand = renderContexts.forBrand(context.brandId)
-        // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one
-        // photograph.
+
+        // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as
+        // one photograph.
         val shown = context.marketContent.copy(product = null, backdrop = null)
+
         return lookRendersOf(
-            accepted.template,
-            shown,
-            context.proof.tokens,
-            context.proof.fonts,
-            lookImages(context.campaign, hero, brand.images),
-            hero.assetId,
-            sent
+            template = accepted.template,
+            content = shown,
+            tokens = context.proof.tokens,
+            fonts = context.proof.fonts,
+            images = lookImages(context.campaign, hero, brand.images),
+            heroAsset = hero.assetId,
+            sent = sent
         )
     }
 
     /**
-     * Where the product is in the photograph whose PNG copy is [bytes]: the stored answer for exactly these bytes, else the
-     * locator's, which is asked once and stored when it is well formed. Null when there is no box: not found, an unusable
-     * or failed answer, or a job that may send no more requests. A photograph of the same bytes in two products is asked
-     * about once per job ([asked]), and by two jobs at once once in all ([SubjectStore.locked]).
+     * Where the product is in the photograph whose PNG copy is [bytes]: the stored answer for exactly these bytes, else
+     * the locator's, which is asked once and stored when it is well formed. Null when there is no box: not found, an
+     * unusable or failed answer, or a job that may send no more requests. A photograph of the same bytes in two
+     * products is asked about once per job ([asked]), and by two jobs at once once in all ([SubjectStore.locked]).
      */
     private suspend fun locatedBox(
         locating: PictureLocating,
@@ -289,13 +339,18 @@ class DesignPictures(
     ): Frac? {
         val digest = photographDigest(bytes)
         if (digest in asked) return asked[digest]
-        // Two jobs that hold the same photograph take turns: the second finds the first one's answer in the store instead
-        // of asking again.
-        val location = subjects.read(bytes) ?: subjects.locked(digest) {
+
+        // Two jobs that hold the same photograph take turns: the second finds the first one's answer in the store
+        // instead of asking again.
+        val stored = subjects.read(bytes)
+        val answered = stored ?: subjects.locked(digest) {
             subjects.read(bytes) ?: if (locating.stopped()) null else askLocator(locating, number, product, bytes)
-        } ?: return null
+        }
+        val location = answered ?: return null
+
         val box = (location as? SubjectFound)?.box
         asked[digest] = box
+
         return box
     }
 
@@ -311,6 +366,7 @@ class DesignPictures(
     ): SubjectLocation {
         val locator = locating.locator
         val started = TimeSource.Monotonic.markNow()
+
         val answer = try {
             locator.locate(bytes, product.name, product.description)
         } catch (e: CancellationException) {
@@ -320,8 +376,10 @@ class DesignPictures(
             // same.
             SubjectFailed("${locator.id.replaceFirstChar { it.uppercase() }} could not be asked where the product is.")
         }
+
         locating.report(LocateCall(number, started.elapsedNow().inWholeMilliseconds, answer))
-        subjects.write(bytes, answer, locator.id, locator.model)
+        subjects.write(photograph = bytes, location = answer, provider = locator.id, model = locator.model)
+
         return answer
     }
 }
@@ -333,14 +391,17 @@ class DesignPictures(
 internal fun scaledForPrompt(image: BufferedImage): BufferedImage {
     val longest = maxOf(image.width, image.height)
     if (longest <= MAX_PROMPT_PICTURE_SIDE) return image
+
     val factor = MAX_PROMPT_PICTURE_SIDE.toDouble() / longest
     val width = maxOf(1, (image.width * factor).roundToInt())
     val height = maxOf(1, (image.height * factor).roundToInt())
-    val scaled = BufferedImage(width, height, if (image.colorModel.hasAlpha()) BufferedImage.TYPE_INT_ARGB else BufferedImage.TYPE_INT_RGB)
-    val g = scaled.createGraphics()
-    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
-    g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
-    g.drawImage(image, 0, 0, width, height, null)
-    g.dispose()
+    val type = if (image.colorModel.hasAlpha()) BufferedImage.TYPE_INT_ARGB else BufferedImage.TYPE_INT_RGB
+    val scaled = BufferedImage(width, height, type)
+    val graphics = scaled.createGraphics()
+    graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+    graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+    graphics.drawImage(image, 0, 0, width, height, null)
+    graphics.dispose()
+
     return scaled
 }

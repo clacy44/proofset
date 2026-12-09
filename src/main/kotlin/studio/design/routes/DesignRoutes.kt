@@ -16,13 +16,18 @@ import io.ktor.server.routing.route
  */
 fun Route.designRoutes(app: StudioApp) {
     route("/campaigns/{campaignId}") {
-        get("/design") { call.respond(app.designDescriptions.campaignDesign(app.campaigns.require(call.slug("campaignId")))) }
+        get("/design") {
+            val campaign = app.campaigns.require(call.slug("campaignId"))
+            call.respond(app.designDescriptions.campaignDesign(campaign))
+        }
 
         // 404 for a design that is not there and for another brand's: nothing says that it exists elsewhere.
         get("/designs/{templateId}") {
             val campaign = app.campaigns.require(call.slug("campaignId"))
             val id = requireSlug("templateId", call.parameters["templateId"])
-            call.respond(app.designDescriptions.describeDesign(campaign.brandId, id) ?: throw notFound("There is no such design."))
+            val design = app.designDescriptions.describeDesign(campaign.brandId, id)
+                ?: throw notFound("There is no such design.")
+            call.respond(design)
         }
     }
 }

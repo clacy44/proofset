@@ -66,8 +66,6 @@ class SubjectStore(private val ws: Workspace) {
         .computeIfAbsent(digest) { Mutex() }
         .withLock { block() }
 
-    private fun file(photograph: ByteArray) = ws.resolve("layouts", "subjects", photographDigest(photograph) + ".json")
-
     /**
      * The stored answer for exactly these bytes ([SubjectFound] or [SubjectNotFound], with no call record), or null on
      * a miss.
@@ -76,8 +74,10 @@ class SubjectStore(private val ws: Workspace) {
         val stored = try {
             val path = file(photograph)
             if (!Files.isRegularFile(path) || Files.size(path) > MAX_SUBJECT_FILE_BYTES) return null
+
             val bytes = Files.newInputStream(path).use { it.readNBytes(MAX_SUBJECT_FILE_BYTES + 1) }
             if (bytes.size > MAX_SUBJECT_FILE_BYTES) return null
+
             studioJson.decodeFromString(StoredSubject.serializer(), String(bytes, Charsets.UTF_8))
         } catch (_: SerializationException) {
             return null
@@ -86,6 +86,7 @@ class SubjectStore(private val ws: Workspace) {
         } catch (_: IOException) {
             return null
         }
+
         return when (stored.outcome) {
             NOT_FOUND -> if (stored.box == null) SubjectNotFound() else null
             FOUND -> stored.box
@@ -106,15 +107,22 @@ class SubjectStore(private val ws: Workspace) {
     fun write(photograph: ByteArray, location: SubjectLocation, provider: String, model: String): Boolean {
         val outcome = when (location) {
             is SubjectFound -> StoredSubject(
-                FOUND,
-                (location.box.thousandths() ?: return false).map { JsonPrimitive(it) },
-                provider,
-                model,
-                nowIso()
+                outcome = FOUND,
+                box = (location.box.thousandths() ?: return false).map { JsonPrimitive(it) },
+                provider = provider,
+                model = model,
+                date = nowIso()
             )
-            is SubjectNotFound -> StoredSubject(NOT_FOUND, null, provider, model, nowIso())
+            is SubjectNotFound -> StoredSubject(
+                outcome = NOT_FOUND,
+                box = null,
+                provider = provider,
+                model = model,
+                date = nowIso()
+            )
             else -> return false
         }
+
         return try {
             ws.writeJsonAtomic(file(photograph), outcome)
             true
@@ -122,6 +130,8 @@ class SubjectStore(private val ws: Workspace) {
             false
         }
     }
+
+    private fun file(photograph: ByteArray) = ws.resolve("layouts", "subjects", photographDigest(photograph) + ".json")
 }
 
 /**
@@ -130,7 +140,9 @@ class SubjectStore(private val ws: Workspace) {
  */
 private fun Frac.thousandths(): List<Int>? {
     if (!listOf(x, y, w, h).all { it.isFinite() }) return null
+
     fun at(fraction: Double) = (fraction * SUBJECT_BOX_SCALE).roundToInt()
     val (ymin, xmin, ymax, xmax) = listOf(at(y), at(x), at(y + h), at(x + w))
+
     return if (subjectBoxOf(ymin, xmin, ymax, xmax) == null) null else listOf(ymin, xmin, ymax, xmax)
 }
