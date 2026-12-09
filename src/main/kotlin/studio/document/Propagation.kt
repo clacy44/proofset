@@ -56,12 +56,14 @@ class Propagation(
 
     suspend fun campaignSaved(before: Campaign?, after: Campaign) {
         if (before == null) return
+
         val content = contentChanged(before, after)
         val added = after.formatIds.filter { it !in before.formatIds }.toSet()
         if (!content && added.isEmpty()) return
+
         guarded("campaign ${after.id}") {
-            rebuildCampaign(after.id) { c, have ->
-                val expected = campaignViews.expectedKeys(c)
+            rebuildCampaign(after.id) { campaign, have ->
+                val expected = campaignViews.expectedKeys(campaign)
                 expected.filter { (content && it in have) || it.formatId in added }
             }
         }
@@ -70,12 +72,15 @@ class Propagation(
     suspend fun brandSaved(before: BrandKitMeta?, after: BrandKitMeta) {
         renderContexts.invalidate(after.id)
         if (before == null || before.logoAssets == after.logoAssets) return
+
         guarded("brand ${after.id}") {
-            withContext(Dispatchers.IO) { campaigns.all() }.filter { it.brandId == after.id }.forEach { campaign ->
-                rebuildCampaign(campaign.id) { current, have ->
-                    campaignViews.expectedKeys(current).filter { it in have }
+            withContext(Dispatchers.IO) { campaigns.all() }
+                .filter { it.brandId == after.id }
+                .forEach { campaign ->
+                    rebuildCampaign(campaign.id) { current, have ->
+                        campaignViews.expectedKeys(current).filter { it in have }
+                    }
                 }
-            }
         }
     }
 
@@ -96,11 +101,13 @@ class Propagation(
 
     private suspend fun rebuildBrand(brandId: String) {
         guarded("brand $brandId") {
-            withContext(Dispatchers.IO) { campaigns.all() }.filter { it.brandId == brandId }.forEach { campaign ->
-                rebuildCampaign(campaign.id) { current, have ->
-                    campaignViews.expectedKeys(current).filter { it in have }
+            withContext(Dispatchers.IO) { campaigns.all() }
+                .filter { it.brandId == brandId }
+                .forEach { campaign ->
+                    rebuildCampaign(campaign.id) { current, have ->
+                        campaignViews.expectedKeys(current).filter { it in have }
+                    }
                 }
-            }
         }
     }
 
@@ -125,14 +132,16 @@ class Propagation(
     private suspend fun rebuildCampaign(campaignId: String, pick: (Campaign, Set<DocKey>) -> List<DocKey>) {
         withContext(Dispatchers.Default) {
             locks.withCampaignLock(campaignId) {
-                val (c, have) = withContext(Dispatchers.IO) {
-                    val campaign = campaigns.read(campaignId) ?: return@withContext null
-                    if (briefProblems(campaign).isNotEmpty()) return@withContext null
-                    campaign to documents.keys(campaignId).toSet()
+                val (campaign, have) = withContext(Dispatchers.IO) {
+                    val latest = campaigns.read(campaignId) ?: return@withContext null
+                    if (briefProblems(latest).isNotEmpty()) return@withContext null
+
+                    latest to documents.keys(campaignId).toSet()
                 } ?: return@withCampaignLock
                 if (have.isEmpty()) return@withCampaignLock
-                val keys = pick(c, have)
-                if (keys.isNotEmpty()) documentService.rebuildKeys(c, keys)
+
+                val keys = pick(campaign, have)
+                if (keys.isNotEmpty()) documentService.rebuildKeys(campaign, keys)
             }
         }
     }

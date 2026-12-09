@@ -23,8 +23,10 @@ private const val EPSILON = 1e-6
  */
 private fun withHugWidths(layers: List<Layer>, renderContext: RenderContext): List<Layer> = layers.map { layer ->
     if (layer !is Layer.Cta || !layer.hug) return@map layer
+
     val width = ctaHugSize(layer, renderContext).width
     if (abs(width - layer.width) < EPSILON) return@map layer
+
     val x = when (layer.anchor) {
         HAlign.LEFT -> layer.x
         HAlign.CENTER -> layer.x + (layer.width - width) / 2
@@ -38,15 +40,19 @@ private fun withHugWidths(layers: List<Layer>, renderContext: RenderContext): Li
  */
 private fun withGroupBoxes(layers: List<Layer>): List<Layer> {
     val members = layers.filter { it.groupId != null }.groupBy { it.groupId }
+
     return layers.map { layer ->
         if (layer !is Layer.Group) return@map layer
         val inside = members[layer.id] ?: return@map layer
+
         val left = inside.minOf { it.x }
         val top = inside.minOf { it.y }
         val right = inside.maxOf { it.x + it.width }
         val bottom = inside.maxOf { it.y + it.height }
-        if (same(layer.x, left) && same(layer.y, top) && same(layer.width, right - left) && same(layer.height, bottom - top)) layer
-        else layer.copy(x = left, y = top, width = right - left, height = bottom - top)
+
+        val unchanged = same(layer.x, left) && same(layer.y, top) &&
+            same(layer.width, right - left) && same(layer.height, bottom - top)
+        if (unchanged) layer else layer.copy(x = left, y = top, width = right - left, height = bottom - top)
     }
 }
 

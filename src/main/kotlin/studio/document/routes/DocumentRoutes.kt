@@ -56,12 +56,14 @@ private fun ApplicationCall.pictureHeaders(etag: String) {
 fun Route.documentRoutes(app: StudioApp) {
     val documents = app.documentService
     val renders = app.renderService
+
     route("/campaigns/{campaignId}") {
         get("/matrix") { call.respond(documents.matrix(call.slug("campaignId"))) }
 
         post("/documents/build") {
             val campaignId = call.slug("campaignId")
             val request = call.receiveBody<BuildDocumentsRequest>(documentJson)
+
             call.respond(documents.build(campaignId, request.keys, request.mode))
         }
 
@@ -72,6 +74,7 @@ fun Route.documentRoutes(app: StudioApp) {
                 val campaignId = call.slug("campaignId")
                 val key = call.docKey(app)
                 val request = call.receiveBody<SaveDocumentRequest>(documentJson)
+
                 call.respondDocument(documents.save(campaignId, key, request))
             }
 
@@ -86,18 +89,20 @@ fun Route.documentRoutes(app: StudioApp) {
                 val request = call.receiveBodyOr(documentJson) { RebuildDocumentRequest() }
                 request.templateId?.let { requireSlug("templateId", it) }
                 request.restoreSlots.forEach { requireLayerId(it, "restoreSlots") }
+
                 call.respondDocument(documents.rebuild(campaignId, key, request))
             }
 
             get("/render.png") {
                 val scale = requireScale(call.request.queryParameters["scale"])
                 val picture = renders.documentPng(
-                    call.slug("campaignId"),
-                    call.docKey(app),
-                    scale,
-                    call.request.headers[HttpHeaders.IfNoneMatch]
+                    campaignId = call.slug("campaignId"),
+                    key = call.docKey(app),
+                    scale = scale,
+                    ifNoneMatch = call.request.headers[HttpHeaders.IfNoneMatch]
                 )
                 call.pictureHeaders(picture.etag)
+
                 val png = picture.png
                 if (png == null) call.respond(HttpStatusCode.NotModified) else call.respondBytes(png, ContentType.Image.PNG)
             }
@@ -110,6 +115,7 @@ fun Route.documentRoutes(app: StudioApp) {
                         "The \"format\" parameter must be png or jpeg, but is \"${format.take(20)}\"."
                     )
                 }
+
                 val (name, bytes) = renders.download(call.slug("campaignId"), call.docKey(app), jpeg)
                 call.attachment(name)
                 call.respondBytes(bytes, if (jpeg) ContentType.Image.JPEG else ContentType.Image.PNG)

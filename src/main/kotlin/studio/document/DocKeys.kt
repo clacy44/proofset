@@ -34,7 +34,10 @@ class DocKeys(
      */
     fun askedKey(campaign: Campaign, text: String, notAKey: String): DocKey {
         val key = DocKey.parse(text) ?: throw badRequest(notAKey)
-        requireSlug("productId", key.productId); requireSlug("formatId", key.formatId); requireLocale(key.locale)
+        requireSlug("productId", key.productId)
+        requireSlug("formatId", key.formatId)
+        requireLocale(key.locale)
+
         return canonicalKey(campaign, key)
     }
 
@@ -44,6 +47,10 @@ class DocKeys(
      */
     fun canonicalLocale(campaign: Campaign, asked: String): String {
         if (isWindowsDeviceName(asked)) throw UnsafePathException("not a plain name: \"${asked.take(40)}\"")
-        return campaignViews.locales(campaign).firstOrNull { it.equals(asked, ignoreCase = true) } ?: throw notFound("This campaign has no \"$asked\" version.")
+
+        val locales = campaignViews.locales(campaign)
+
+        return locales.firstOrNull { it.equals(asked, ignoreCase = true) }
+            ?: throw notFound("This campaign has no \"$asked\" version.")
     }
 }

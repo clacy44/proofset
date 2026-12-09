@@ -28,12 +28,14 @@ fun Route.exportRoutes(app: StudioApp) {
         post {
             val campaignId = call.slug("campaignId")
             val request = call.receiveBody<ExportRequest>()
+
             call.respond(HttpStatusCode.Accepted, ExportStarted(app.exporter.start(campaignId, request).id))
         }
 
         get {
             val campaignId = call.slug("campaignId")
             app.campaigns.require(campaignId)
+
             call.respond(app.exports.list(campaignId))
         }
 
@@ -41,20 +43,26 @@ fun Route.exportRoutes(app: StudioApp) {
             get {
                 val campaignId = call.slug("campaignId")
                 app.campaigns.require(campaignId)
-                call.respond(app.exports.get(campaignId, requireExportId(call.parameters["exportId"])) ?: throw notFound("There is no such export."))
+
+                val exportId = requireExportId(call.parameters["exportId"])
+                val record = app.exports.get(campaignId, exportId) ?: throw notFound("There is no such export.")
+                call.respond(record)
             }
 
             get("/zip") {
                 val campaignId = call.slug("campaignId")
                 app.campaigns.require(campaignId)
+
                 val exportId = requireExportId(call.parameters["exportId"])
                 val record = app.exports.get(campaignId, exportId) ?: throw notFound("There is no such export.")
                 val name = record.zip
                 if (name.isEmpty() || name != Path.of(name).fileName.toString()) throw notFound(
                     "There is no ZIP for this export."
                 )
+
                 val zip = app.workspace.exportDir(campaignId, exportId).resolve(name)
                 if (!Files.isRegularFile(zip)) throw notFound("The ZIP of this export is no longer there.")
+
                 call.attachment(name)
                 call.respond(LocalFileContent(zip.toFile(), ContentType.Application.Zip))
             }

@@ -4,12 +4,13 @@ import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.studio.review.Sealed
 import io.github.clacy44.creative.studio.review.StaleReason
+import io.github.clacy44.creative.studio.review.countsFor
 import kotlinx.serialization.Serializable
 
 /**
  * The result of reviewing one creative. It records what it was made for: the document's [revision], the sha256 of the
  * saved document's bytes ([documentHash]) and the brand kit ([brandInstance] and [brandRevision]). It counts only while
- * all of them still match (see [io.github.clacy44.creative.studio.review.countsFor]); a result stored without them
+ * all of them still match (see [countsFor]); a result stored without them
  * counts for nothing.
  */
 @Serializable

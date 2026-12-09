@@ -45,17 +45,39 @@ class DocumentBuilder(
         allowCandidate: Boolean = false,
         words: CreativeDocument? = null
     ): BuildResult {
-        val product = campaign.brief.products.firstOrNull { it.id == key.productId } ?: throw notFound("There is no product \"${key.productId}\" in this campaign.")
-        val message = localizedMessages(toBrief(campaign))[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
+        val product = campaign.brief.products.firstOrNull { it.id == key.productId }
+            ?: throw notFound("There is no product \"${key.productId}\" in this campaign.")
+        val messages = localizedMessages(toBrief(campaign))
+        val message = messages[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
         val format = if (key.formatId in campaign.formatIds) formats.find(key.formatId) else null
         format ?: throw notFound("\"${key.formatId}\" is not one of this campaign's formats.")
-        val template = withContext(Dispatchers.IO) { layoutChoice.templateFor(templateId, campaign.brandId, allowCandidate) }
+
+        val template = withContext(Dispatchers.IO) {
+            layoutChoice.templateFor(templateId, campaign.brandId, allowCandidate)
+        }
         val brand = renderContexts.forBrand(campaign.brandId)
+
         // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as
         // it does in a production run.
         val split = assets.splitPictures(campaign, product.id)
-        val content = campaignContent(campaign, product, key.locale, message, brand.kit.brand.adCopy).copy(hero = campaign.media[product.id]?.heroAssetId ?: split?.backdropId).withSplit(split)
-        return buildDocument(template, format, if (words == null) content else content.withWordsOf(words), brand.tokens, brand.fonts)
+        val written = campaignContent(
+            campaign = campaign,
+            product = product,
+            locale = key.locale,
+            message = message,
+            brandCopy = brand.kit.brand.adCopy
+        )
+        val hero = campaign.media[product.id]?.heroAssetId ?: split?.backdropId
+        val content = written.copy(hero = hero).withSplit(split)
+        val drawnContent = if (words == null) content else content.withWordsOf(words)
+
+        return buildDocument(
+            template = template,
+            format = format,
+            content = drawnContent,
+            tokens = brand.tokens,
+            fonts = brand.fonts
+        )
     }
 
     /**
@@ -67,23 +89,33 @@ class DocumentBuilder(
     suspend fun restackedDocument(campaign: Campaign, key: DocKey, document: CreativeDocument): CreativeDocument {
         val origin = document.origin ?: return document
         val fresh = try {
-            freshDocument(campaign, key, origin.templateId, allowCandidate = true, words = document)
+            freshDocument(
+                campaign = campaign,
+                key = key,
+                templateId = origin.templateId,
+                allowCandidate = true,
+                words = document
+            )
         } catch (_: ApiException) {
             return document
         }
         if (fresh !is BuildResult.Built) return document
+
         val merged = mergeRebuild(fresh.document, document)
-        return normalize(
-            merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden)),
-            renderContexts.forBrand(campaign.brandId).context(key.locale)
-        )
+        val rewritten = merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden))
+        val renderContext = renderContexts.forBrand(campaign.brandId).context(key.locale)
+
+        return normalize(rewritten, renderContext)
     }
 
     /** A first build: the template's output, normalized. */
     suspend fun newDocument(campaign: Campaign, key: DocKey): BuildResult =
         when (val fresh = freshDocument(campaign, key, campaign.templateId)) {
             is BuildResult.Failed -> fresh
-            is BuildResult.Built -> BuildResult.Built(normalize(fresh.document, renderContexts.forBrand(campaign.brandId).context(key.locale)))
+            is BuildResult.Built -> {
+                val renderContext = renderContexts.forBrand(campaign.brandId).context(key.locale)
+                BuildResult.Built(normalize(fresh.document, renderContext))
+            }
         }
 
     /**
@@ -110,14 +142,30 @@ class DocumentBuilder(
         val origin = current.origin
         val own = origin?.takeIf { it.templateOverridden }?.templateId
         val design = templateId ?: own ?: campaign.templateId
+
         // The columns are laid out for the words the creative draws; when they do not fit that way, for the campaign's,
         // and the review says that the person's do not.
-        val fresh = freshDocument(campaign, key, design, allowCandidate, words = current).takeIf { it is BuildResult.Built } ?: freshDocument(campaign, key, design, allowCandidate)
+        val forWords = freshDocument(
+            campaign = campaign,
+            key = key,
+            templateId = design,
+            allowCandidate = allowCandidate,
+            words = current
+        )
+        val fresh = forWords.takeIf { it is BuildResult.Built } ?: freshDocument(
+            campaign = campaign,
+            key = key,
+            templateId = design,
+            allowCandidate = allowCandidate
+        )
         if (fresh !is BuildResult.Built) return fresh
-        val base = current.copy(removedSlots = current.removedSlots - restore).let { if (keep == KeepOverrides.CONTENT) withContentOverridesOnly(it) else it }
+
+        val restored = current.copy(removedSlots = current.removedSlots - restore)
+        val base = if (keep == KeepOverrides.CONTENT) withContentOverridesOnly(restored) else restored
         val merged = mergeRebuild(fresh.document, base, keepAll = keep == KeepOverrides.ALL)
         val chosen = templateId != null || own != null
         val result = merged.copy(origin = merged.origin?.copy(templateOverridden = chosen))
+
         return BuildResult.Built(normalize(result, renderContexts.forBrand(campaign.brandId).context(key.locale)))
     }
 }
@@ -133,8 +181,9 @@ internal fun Layer.words(): String? = when (this) {
  * The words of the five slots that have words of their own in [document], by slot: what a save that changes them has to lay
  * the columns out for.
  */
-internal fun wordsOf(document: CreativeDocument): Map<String, String?> =
-    document.layers.filter { it.slot in wordSlots }.associate { it.slot!! to it.words() }
+internal fun wordsOf(document: CreativeDocument): Map<String, String?> = document.layers
+    .filter { it.slot in wordSlots }
+    .associate { it.slot!! to it.words() }
 
 private val wordSlots = setOf("eyebrow", "headline", "subheadline", "cta", "legal")
 
@@ -144,8 +193,18 @@ private val wordSlots = setOf("eyebrow", "headline", "subheadline", "cta", "lega
  * Words that are blank stay the campaign's, and a slot the campaign leaves out stays out.
  */
 private fun CreativeContent.withWordsOf(document: CreativeDocument): CreativeContent {
-    fun written(slot: String, campaign: String?): String? =
-        if (campaign == null) null else document.layers.firstOrNull { it.slot == slot && "text" in it.overrides }?.words()?.trim()?.takeIf { it.isNotEmpty() } ?: campaign
+    fun written(slot: String, campaign: String?): String? {
+        if (campaign == null) return null
+
+        val layer = document.layers.firstOrNull { it.slot == slot && "text" in it.overrides }
+        val typed = layer
+            ?.words()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+
+        return typed ?: campaign
+    }
+
     return copy(
         headline = written("headline", headline) ?: headline,
         eyebrow = written("eyebrow", eyebrow),
@@ -159,6 +218,12 @@ private fun CreativeContent.withWordsOf(document: CreativeDocument): CreativeCon
  * [document] with only the content overrides left on its slot layers: what a different design can still use of the user's
  * edits (the merge itself does the same for a switch).
  */
-private fun withContentOverridesOnly(document: CreativeDocument): CreativeDocument = document.copy(layers = document.layers.map { layer ->
-    if (layer.slot == null || layer.overrides.all { it in contentOverrides }) layer else layer.withOverrides(layer.overrides.filter { it in contentOverrides }.toSet())
-})
+private fun withContentOverridesOnly(document: CreativeDocument): CreativeDocument = document.copy(
+    layers = document.layers.map { layer ->
+        if (layer.slot == null || layer.overrides.all { it in contentOverrides }) {
+            layer
+        } else {
+            layer.withOverrides(layer.overrides.filter { it in contentOverrides }.toSet())
+        }
+    }
+)

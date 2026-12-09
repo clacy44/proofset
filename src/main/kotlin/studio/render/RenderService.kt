@@ -90,19 +90,28 @@ class RenderService(
         ifNoneMatch: String?
     ): DocumentPng = computeGate.computing(campaignId) {
         val campaign = campaigns.require(campaignId)
+
         // The document and the hash of its bytes come from one read, and the kit is taken once: the picture is drawn
         // from these and the validator says exactly these. A creative deleted and built again with other words is at
         // revision 1 once more, and a kit made again under the same id is at revision 0 once more, so the revision
         // numbers alone would name two different pictures.
-        val (doc, stamp) = documentService.readStamped(campaignId, key)
+        val (document, stamp) = documentService.readStamped(campaignId, key)
             ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
         val brand = renderContexts.forBrand(campaign.brandId)
-        val etag = pictureEtag(doc.revision, stamp.sha256, brand.stamp, scale)
-        if (ifNoneMatch != null && matches(ifNoneMatch, etag)) return@computing DocumentPng(etag, null)
+        val etag = pictureEtag(
+            revision = document.revision,
+            documentHash = stamp.sha256,
+            brand = brand.stamp,
+            scale = scale
+        )
+        if (ifNoneMatch != null && matches(ifNoneMatch, etag)) return@computing DocumentPng(etag = etag, png = null)
+
         val cacheKey = "$campaignId/$key|$etag"
         pages.get(cacheKey)?.let { return@computing DocumentPng(etag, it) }
-        val png = encodePng(drawn(doc, key, scale, brand), fast = true)
+
+        val png = encodePng(drawn(document, key, scale, brand), fast = true)
         pages.put(cacheKey, png)
+
         DocumentPng(etag, png)
     }
 
@@ -113,6 +122,7 @@ class RenderService(
         jpeg: Boolean
     ): ExportedFile = computeGate.computing(campaignId) {
         val campaign = campaigns.require(campaignId)
+
         exportCreative(
             campaign = campaign,
             key = key,
@@ -133,9 +143,20 @@ class RenderService(
         jpeg: Boolean,
         brand: BrandRender? = null
     ): ExportedFile {
-        val image = drawn(document, key, 1.0, brand ?: renderContexts.forBrand(campaign.brandId))
+        val image = drawn(
+            document = document,
+            key = key,
+            scale = 1.0,
+            brand = brand ?: renderContexts.forBrand(campaign.brandId)
+        )
         val bytes = if (jpeg) encodeJpeg(image) else encodePng(image)
-        val fileName = exportFileName(campaign.id, key, document.artboard.width, document.artboard.height, jpeg)
+        val fileName = exportFileName(
+            campaignId = campaign.id,
+            key = key,
+            width = document.artboard.width,
+            height = document.artboard.height,
+            jpeg = jpeg
+        )
 
         return ExportedFile(fileName, bytes)
     }
@@ -150,41 +171,44 @@ class RenderService(
         scale: Double
     ): ByteArray = computeGate.computing(campaignId) {
         // The reads run on IO: this block is on Default, where a blocked thread would stall other work.
-        val (c, current) = withContext(Dispatchers.IO) {
+        val (campaign, current) = withContext(Dispatchers.IO) {
             val campaign = campaigns.require(campaignId)
             val issues = briefIssues(campaign)
             if (issues.isNotEmpty()) throw invalid(
                 "The creative brief is not complete, so nothing can be laid out yet.",
                 issues
             )
+
             templateId?.let { layoutChoice.templateChosenFor(campaign = campaign, id = it, allowCandidate = true) }
             campaign to documentService.readDocument(campaignId, key)
         }
         val result = when {
             current?.origin != null -> documentBuilder.rebuiltDocument(
-                campaign = c,
+                campaign = campaign,
                 key = key,
                 current = current,
                 templateId = templateId,
                 allowCandidate = true
             )
             else -> documentBuilder.freshDocument(
-                campaign = c,
+                campaign = campaign,
                 key = key,
-                templateId = templateId ?: c.templateId,
+                templateId = templateId ?: campaign.templateId,
                 allowCandidate = true
             ).let { fresh ->
                 if (fresh is BuildResult.Built) {
-                    BuildResult.Built(normalize(fresh.document, renderContexts.forBrand(c.brandId).context(key.locale)))
+                    val brand = renderContexts.forBrand(campaign.brandId)
+                    BuildResult.Built(normalize(fresh.document, brand.context(key.locale)))
                 } else {
                     fresh
                 }
             }
         }
+
         when (result) {
             is BuildResult.Failed -> throw layoutFailure(result.failure)
             is BuildResult.Built -> {
-                val brand = renderContexts.forBrand(c.brandId)
+                val brand = renderContexts.forBrand(campaign.brandId)
                 encodePng(drawn(result.document, key, scale, brand), fast = true)
             }
         }
@@ -198,7 +222,9 @@ class RenderService(
     ) = run {
         val problems = validateDocument(document)
         if (problems.isNotEmpty()) throw invalid("The creative $key has problems and cannot be drawn.", problems)
+
         requireSize(document.artboard.width * scale, document.artboard.height * scale)
+
         renderDocument(document, brand.context(key.locale), scale).image
     }
 
@@ -214,19 +240,24 @@ class RenderService(
         val campaign = campaigns.require(campaignId)
         checkLayerAlone(request.layer, request)
         if (request.layer is Layer.Group) return@computing null
+
         val brand = renderContexts.forBrand(campaign.brandId)
         val cacheKey = spriteKey(request, campaign.brandId, brand.stamp)
         sprites.get(cacheKey)?.let {
             spriteHits.incrementAndGet()
             return@computing SpriteAnswer(it.png, it.metricsHeader, elapsedMs(started))
         }
+
         val renderContext = brand.context(request.locale)
         val box = measureLayer(request.layer, renderContext).sprite
         requireSize(box.width * request.scale, box.height * request.scale)
+
         val sprite = renderLayer(request.layer, renderContext, request.scale) ?: return@computing null
         spriteRenders.incrementAndGet()
+
         val entry = CachedSprite(encodePng(sprite.image, fast = true), metricsHeader(sprite.metrics))
         sprites.put(cacheKey, entry)
+
         SpriteAnswer(entry.png, entry.metricsHeader, elapsedMs(started))
     }
 
@@ -234,9 +265,9 @@ class RenderService(
         // A member of a group is checked beside a stand-in for the group, because a groupId must name a group of the
         // document.
         val stand = layer.groupId?.let { Layer.Group(id = it, name = it, x = 0.0, y = 0.0, width = 1.0, height = 1.0) }
-        val problems = validateDocument(
-            CreativeDocument(artboard = request.artboard, layers = listOfNotNull(stand, layer))
-        )
+        val alone = CreativeDocument(artboard = request.artboard, layers = listOfNotNull(stand, layer))
+        val problems = validateDocument(alone)
+
         if (problems.isNotEmpty()) throw invalid("This layer cannot be drawn.", problems)
     }
 
@@ -256,6 +287,7 @@ class RenderService(
             brand.instance,
             brand.revision.toString()
         ).joinToString("\u0000")
+
         return sha256Hex(text.toByteArray())
     }
 }
@@ -275,23 +307,35 @@ fun scaleText(scale: Double): String = if (scale == floor(scale)) scale.toLong()
 
 /** True when an If-None-Match header (a list, weak or strong validators, or *) names [etag]. */
 internal fun matches(header: String, etag: String): Boolean =
-    header.trim() == "*" || header.split(",").map { it.trim().removePrefix("W/") }.any { it == etag }
+    header.trim() == "*" || header
+        .split(",")
+        .map { it.trim().removePrefix("W/") }
+        .any { it == etag }
 
-private fun round(v: Double) = (v * 1000.0).roundToLong() / 1000.0
-private fun round(b: Box) = Box(round(b.x), round(b.y), round(b.width), round(b.height))
+/** [this] to three decimals. */
+private fun Double.rounded(): Double = (this * 1000.0).roundToLong() / 1000.0
+
+/** [this] with every number rounded to three decimals. */
+private fun Box.rounded() = Box(x = x.rounded(), y = y.rounded(), width = width.rounded(), height = height.rounded())
+
+/** [this] with the sizes and positions rounded to three decimals; the counts and flags stay as they are. */
+private fun TextMetrics.rounded() = copy(
+    fontSize = fontSize.rounded(),
+    contentHeight = contentHeight.rounded(),
+    baselines = baselines.map { it.rounded() },
+    lineWidths = lineWidths.map { it.rounded() }
+)
 
 /**
  * The metrics for the header: base64url (no padding) of their JSON, numbers to three decimals to keep the header short
  * (a long text has many baselines).
  */
-fun metricsHeader(m: LayerMetrics): String {
-    val t = m.text
-    val rounded = m.copy(
-        bounds = round(m.bounds), sprite = m.sprite,
-        text = t?.let { TextMetrics(round(it.fontSize), it.lines, round(it.contentHeight), it.baselines.map(::round), it.lineWidths.map(::round), it.overflow, it.missingGlyphs, it.fontFallback) }
-    )
+fun metricsHeader(metrics: LayerMetrics): String {
+    val rounded = metrics.copy(bounds = metrics.bounds.rounded(), text = metrics.text?.rounded())
+    val json = studioJson.encodeToString(LayerMetrics.serializer(), rounded)
+
     return Base64
         .getUrlEncoder()
         .withoutPadding()
-        .encodeToString(studioJson.encodeToString(LayerMetrics.serializer(), rounded).toByteArray())
+        .encodeToString(json.toByteArray())
 }

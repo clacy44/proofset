@@ -71,5 +71,7 @@ fun brandStampOf(brands: BrandStore, brandId: String): BrandStamp? = brands.read
 /** The creative as it is now, or null when it has no saved document or its brand kit is gone. */
 fun creativeState(documents: DocumentStore, campaignId: String, key: DocKey, brand: BrandStamp?): CreativeState? {
     val stamp = documents.stamp(campaignId, key) ?: return null
-    return CreativeState(stamp.revision, stamp.sha256, brand ?: return null)
+    val brandStamp = brand ?: return null
+
+    return CreativeState(stamp.revision, stamp.sha256, brandStamp)
 }

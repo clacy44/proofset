@@ -18,8 +18,10 @@ class ByteLru<V : Any>(
     fun put(key: String, value: V) {
         val size = weight(value)
         if (size > maxBytes) return
+
         entries.put(key, value)?.let { total -= weight(it) }
         total += size
+
         val iterator = entries.entries.iterator()
         while (total > maxBytes && iterator.hasNext()) {
             val oldest = iterator.next()

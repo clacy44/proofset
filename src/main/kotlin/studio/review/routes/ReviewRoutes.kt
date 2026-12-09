@@ -25,6 +25,7 @@ import io.ktor.server.routing.route
  */
 fun Route.reviewRoutes(app: StudioApp) {
     val reviews = app.reviewService
+
     route("/campaigns/{campaignId}") {
         post("/review") {
             val campaignId = call.slug("campaignId")
@@ -39,8 +40,10 @@ fun Route.reviewRoutes(app: StudioApp) {
                 if (!app.documents.exists(campaignId, spelled)) throw notFound(
                     "There is no creative $spelled in this campaign; create it first."
                 )
+
                 spelled
             } ?: app.documents.keys(campaignId)
+
             call.respond(ReviewCampaignResponse(reviews.reviewKeys(campaignId, keys)))
         }
 
@@ -54,6 +57,7 @@ fun Route.reviewRoutes(app: StudioApp) {
             post("/approval") {
                 val campaignId = call.slug("campaignId")
                 val key = call.docKey(app)
+
                 call.respond(reviews.approve(campaignId, key, call.receiveBody<ApprovalRequest>()))
             }
 

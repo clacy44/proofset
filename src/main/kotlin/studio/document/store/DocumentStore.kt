@@ -8,6 +8,7 @@ import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.api.revisionConflict
 import io.github.clacy44.creative.studio.workspace.Workspace
 import java.nio.file.Files
+import java.nio.file.Path
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -51,54 +52,46 @@ private val failuresSerializer = MapSerializer(String.serializer(), LayoutFailur
  * campaigns/<id>/documents/<product>/<format>/<locale>.json and failures.json. The revision belongs to the store: every
  * [write] sets it to the current one plus one. Callers hold the campaign lock around read-modify-write sequences.
  */
-class DocumentStore(private val ws: Workspace) {
+class DocumentStore(private val workspace: Workspace) {
     fun keys(campaignId: String): List<DocKey> {
-        val root = ws.resolve("campaigns", campaignId, "documents")
+        val root = workspace.resolve("campaigns", campaignId, "documents")
         if (!Files.isDirectory(root)) return emptyList()
-        return Files.walk(root, 3).use { stream ->
-            stream.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".json") }.map { file ->
-                val parts = root.relativize(file).toList().map { it.toString() }
-                DocKey(parts[0], parts[1], parts[2].removeSuffix(".json"))
-            }.toList()
-        }.sortedBy { it.toString() }
+
+        val keys = Files.walk(root, 3).use { stream ->
+            stream
+                .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".json") }
+                .map { file -> keyOf(root.relativize(file)) }
+                .toList()
+        }
+
+        return keys.sortedBy { it.toString() }
     }
 
-    fun exists(campaignId: String, key: DocKey): Boolean = Files.isRegularFile(
-        ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
-    )
+    fun exists(campaignId: String, key: DocKey): Boolean = Files.isRegularFile(fileOf(campaignId, key))
 
-    fun read(campaignId: String, key: DocKey): CreativeDocument? {
-        val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
-        return if (Files.isRegularFile(file)) decodeDocument(Files.readString(file)) else null
-    }
+    fun read(campaignId: String, key: DocKey): CreativeDocument? =
+        existingFile(campaignId, key)?.let { decodeDocument(Files.readString(it)) }
 
     /**
      * The stored revision and the sha256 of the saved file's bytes, from one read; null when there is no such document.
      */
     fun stamp(campaignId: String, key: DocKey): DocStamp? {
-        val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
-        if (!Files.isRegularFile(file)) return null
-        val bytes = Files.readAllBytes(file)
-        val revision = (documentJson.parseToJsonElement(String(bytes, Charsets.UTF_8)) as? JsonObject)?.get("revision")?.jsonPrimitive?.long ?: 0L
-        return DocStamp(revision, sha256Hex(bytes))
+        val bytes = existingFile(campaignId, key)?.let(Files::readAllBytes) ?: return null
+
+        return DocStamp(revisionIn(String(bytes, Charsets.UTF_8)), sha256Hex(bytes))
     }
 
     /** The document with its [DocStamp], from one read of the file, so the two always describe the same bytes. */
     fun readStamped(campaignId: String, key: DocKey): StampedDocument? {
-        val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
-        if (!Files.isRegularFile(file)) return null
-        val bytes = Files.readAllBytes(file)
+        val bytes = existingFile(campaignId, key)?.let(Files::readAllBytes) ?: return null
         val document = decodeDocument(String(bytes, Charsets.UTF_8))
+
         return StampedDocument(document, DocStamp(document.revision, sha256Hex(bytes)))
     }
 
     /** The stored revision, read without decoding the layers; null when there is no such document. */
-    fun revision(campaignId: String, key: DocKey): Long? {
-        val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
-        if (!Files.isRegularFile(file)) return null
-        val tree = documentJson.parseToJsonElement(Files.readString(file)) as? JsonObject
-        return tree?.get("revision")?.jsonPrimitive?.long ?: 0L
-    }
+    fun revision(campaignId: String, key: DocKey): Long? =
+        existingFile(campaignId, key)?.let { revisionIn(Files.readString(it)) }
 
     /**
      * Saves [document] with revision = the stored one + 1 (1 for a new document) and returns it. With [baseRevision]
@@ -112,13 +105,15 @@ class DocumentStore(private val ws: Workspace) {
     ): CreativeDocument {
         val current = revision(campaignId, key)
         if (baseRevision != null && current != null && current != baseRevision) throw revisionConflict(current)
+
         val saved = document.copy(revision = (current ?: 0L) + 1)
-        ws.writeJsonAtomic(
-            ws.documentFile(campaignId, key.productId, key.formatId, key.locale),
-            saved,
-            CreativeDocument.serializer(),
-            pretty
+        workspace.writeJsonAtomic(
+            path = fileOf(campaignId, key),
+            value = saved,
+            serializer = CreativeDocument.serializer(),
+            json = pretty
         )
+
         return saved
     }
 
@@ -137,10 +132,15 @@ class DocumentStore(private val ws: Workspace) {
     fun writeMany(campaignId: String, pending: List<Pending>) {
         val saved = pending.map { item ->
             val current = revision(campaignId, item.key)
-            if (item.baseRevision != null && current != null && current != item.baseRevision) throw revisionConflict(current)
-            ws.documentFile(campaignId, item.key.productId, item.key.formatId, item.key.locale) to ws.encodeJson(item.document.copy(revision = (current ?: 0L) + 1), CreativeDocument.serializer(), pretty)
+            if (item.baseRevision != null && current != null && current != item.baseRevision) {
+                throw revisionConflict(current)
+            }
+
+            val document = item.document.copy(revision = (current ?: 0L) + 1)
+            fileOf(campaignId, item.key) to workspace.encodeJson(document, CreativeDocument.serializer(), pretty)
         }
-        ws.writeAll(saved)
+
+        workspace.writeAll(saved)
     }
 
     /**
@@ -148,28 +148,55 @@ class DocumentStore(private val ws: Workspace) {
      * hide one.
      */
     fun assetRefs(campaignId: String, key: DocKey): Set<String> {
-        val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
-        if (!Files.isRegularFile(file)) return emptySet()
-        val layers = (documentJson.parseToJsonElement(Files.readString(file)) as? JsonObject)?.get("layers") as? JsonArray ?: return emptySet()
+        val file = existingFile(campaignId, key) ?: return emptySet()
+        val tree = documentJson.parseToJsonElement(Files.readString(file)) as? JsonObject
+        val layers = tree?.get("layers") as? JsonArray ?: return emptySet()
+
         return layers.mapNotNull { ((it as? JsonObject)?.get("asset") as? JsonPrimitive)?.contentOrNull }.toSet()
     }
 
     fun delete(campaignId: String, key: DocKey) {
-        ws.delete(ws.documentFile(campaignId, key.productId, key.formatId, key.locale))
+        workspace.delete(fileOf(campaignId, key))
     }
 
     /** Copies every document of [from] into [to] (a duplicated campaign); revisions are kept. */
     fun copyAll(from: String, to: String) =
-        ws.copyTree(ws.resolve("campaigns", from, "documents"), ws.resolve("campaigns", to).resolve("documents"))
+        workspace.copyTree(
+            workspace.resolve("campaigns", from, "documents"),
+            workspace.resolve("campaigns", to).resolve("documents")
+        )
 
     /** Key -> why the template could not lay that creative out. */
     fun failures(campaignId: String): Map<String, LayoutFailure> =
-        ws.readJson(ws.resolve("campaigns", campaignId, "failures.json"), failuresSerializer) ?: emptyMap()
+        workspace.readJson(failuresFile(campaignId), failuresSerializer) ?: emptyMap()
 
     /** Records or, with null, clears the failure of one key. */
     fun setFailure(campaignId: String, key: DocKey, failure: LayoutFailure?) {
         val updated = failures(campaignId).toMutableMap()
         if (failure == null) updated.remove(key.toString()) else updated[key.toString()] = failure
-        ws.writeJsonAtomic(ws.resolve("campaigns", campaignId, "failures.json"), updated.toMap(), failuresSerializer)
+
+        workspace.writeJsonAtomic(failuresFile(campaignId), updated.toMap(), failuresSerializer)
+    }
+
+    /** The file of the document [key] of [campaignId]; it need not exist. */
+    private fun fileOf(campaignId: String, key: DocKey): Path =
+        workspace.documentFile(campaignId, key.productId, key.formatId, key.locale)
+
+    /** [fileOf] when that file exists, otherwise null. */
+    private fun existingFile(campaignId: String, key: DocKey): Path? =
+        fileOf(campaignId, key).takeIf { Files.isRegularFile(it) }
+
+    /** The failures.json of [campaignId]. */
+    private fun failuresFile(campaignId: String): Path = workspace.resolve("campaigns", campaignId, "failures.json")
+
+    /** The key of a document file from its path under the documents folder: product/format/locale.json. */
+    private fun keyOf(relative: Path): DocKey {
+        val parts = relative.toList().map { it.toString() }
+
+        return DocKey(parts[0], parts[1], parts[2].removeSuffix(".json"))
     }
 }
+
+/** The revision a document's JSON says, read without decoding the layers; 0 when it says none. */
+private fun revisionIn(json: String): Long =
+    (documentJson.parseToJsonElement(json) as? JsonObject)?.get("revision")?.jsonPrimitive?.long ?: 0L

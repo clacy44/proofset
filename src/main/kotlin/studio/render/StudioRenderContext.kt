@@ -62,7 +62,12 @@ class BrandRender(
      */
     fun isOf(instance: String, revision: Long): Boolean = meta.instance == instance && meta.revision == revision
 
-    fun context(locale: String): RenderContext = RenderContext(tokens, fonts, images, Locale.forLanguageTag(locale))
+    fun context(locale: String): RenderContext = RenderContext(
+        tokens = tokens,
+        fonts = fonts,
+        images = images,
+        locale = Locale.forLanguageTag(locale)
+    )
 }
 
 /**
@@ -83,6 +88,7 @@ class StudioRenderContexts(
 
     private fun cached(brandId: String): BrandRender? {
         val seen = brands.readMeta(brandId) ?: throw missingBrandKit(brandId)
+
         // A cached context was built from one saved pair (below), so it is as consistent as a fresh one. It is the same
         // kit only when the instance is the same as well: a kit deleted and made again under the same id starts at
         // revision 0 once more. The test is the save (revision), not the seal: a save that only changed words nothing
@@ -97,6 +103,7 @@ class StudioRenderContexts(
      */
     suspend fun forBrand(brandId: String): BrandRender {
         withContext(Dispatchers.IO) { cached(brandId) }?.let { return it }
+
         // One load of a brand at a time. Lock order: this brand's mutex, then (briefly, holding no suspension) the
         // store's leaf lock, then the decode gate; nothing holding the leaf lock or the gate asks for the mutex.
         return loading.computeIfAbsent(brandId) { Mutex() }.withLock {
@@ -105,6 +112,7 @@ class StudioRenderContexts(
             // is parsed and its logo decoded after it is released, from the text that was read.
             val stored = withContext(Dispatchers.IO) { brands.readPair(brandId) } ?: throw missingBrandKit(brandId)
             cache[brandId]?.takeIf { it.isOf(stored.meta.instance, stored.meta.revision) }?.let { return@withLock it }
+
             load(brandId, stored).also { cache[brandId] = it }
         }
     }
@@ -115,6 +123,7 @@ class StudioRenderContexts(
      */
     suspend fun warm(brandId: String?) {
         if (brandId == null) return
+
         try {
             forBrand(brandId)
         } catch (_: ApiException) {
@@ -130,10 +139,9 @@ class StudioRenderContexts(
     private suspend fun load(brandId: String, stored: BrandStore.StoredKit): BrandRender {
         val meta = stored.meta
         val kit = try {
-            brands.loadKit(
-                brandId,
-                stored.brandText ?: throw InvalidInputException("brand kit", listOf("brand.json is missing"))
-            )
+            val brandText = stored.brandText
+                ?: throw InvalidInputException("brand kit", listOf("brand.json is missing"))
+            brands.loadKit(brandId, brandText)
         } catch (e: InvalidInputException) {
             // A kit read that overlapped the kit's delete finds its files gone: that is the kit being missing, not a
             // kit that does not load.
@@ -141,13 +149,30 @@ class StudioRenderContexts(
             throw invalid("The brand kit ${meta.name} cannot be used to draw.", e.problems)
         }
         val given = tokensFor(kit, meta.seal)
+
         // The references the renderer asks the image source for are asset ids, so a logo is drawn from the kit's own
         // asset.
         val primary = meta.logoAssets[LogoVariant.PRIMARY]
         val logos = given.logos.mapValues { (variant, ref) -> meta.logoAssets[variant] ?: primary ?: ref }
         val tokens = given.withLogos(logos)
-        val registry = fonts().also { it.register("brand", 600, false, kit.font, "brand") }
-        return BrandRender(brandId, meta, tokens, registry, imageSource(meta), kit)
+        val registry = fonts().also {
+            it.register(
+                family = "brand",
+                weight = 600,
+                italic = false,
+                font = kit.font,
+                source = "brand"
+            )
+        }
+
+        return BrandRender(
+            brandId = brandId,
+            meta = meta,
+            tokens = tokens,
+            fonts = registry,
+            images = imageSource(meta),
+            kit = kit
+        )
     }
 
     private fun imageSource(meta: BrandKitMeta) = ImageSource { ref ->
@@ -165,7 +190,9 @@ class StudioRenderContexts(
      */
     private fun logoAssetOf(ref: String, meta: BrandKitMeta): String? {
         if (!ref.startsWith("logo/")) return null
-        val variant = LogoVariant.entries.firstOrNull { it.name.equals(ref.removePrefix("logo/"), ignoreCase = true) } ?: return null
+        val variantName = ref.removePrefix("logo/")
+        val variant = LogoVariant.entries.firstOrNull { it.name.equals(variantName, ignoreCase = true) } ?: return null
+
         return meta.logoAssets[variant] ?: meta.logoAssets[LogoVariant.PRIMARY]
     }
 }

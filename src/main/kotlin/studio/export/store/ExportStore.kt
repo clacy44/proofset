@@ -29,6 +29,7 @@ class ExportStore(private val ws: Workspace) {
                     removed += campaign.fileName.toString() + "/" + dir.fileName.toString()
                 }
         }
+
         return removed
     }
 

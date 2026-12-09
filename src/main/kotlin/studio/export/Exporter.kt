@@ -33,6 +33,7 @@ import io.github.clacy44.creative.studio.render.BrandRender
 import io.github.clacy44.creative.studio.render.ComputeGate
 import io.github.clacy44.creative.studio.render.RenderService
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
+import io.github.clacy44.creative.studio.render.exportFileName
 import io.github.clacy44.creative.studio.render.exportRelativePath
 import io.github.clacy44.creative.studio.review.CreativeState
 import io.github.clacy44.creative.studio.review.brandStampOf
@@ -69,7 +70,7 @@ private class Plan(
 /**
  * G.4: writes the creatives of a campaign as image files and a ZIP. Each is drawn from its saved revision at scale 1
  * (no layer is added, and nothing is drawn onto the ad besides its layers), named as in
- * [io.github.clacy44.creative.studio.render.exportFileName], and recorded with the review of exactly that revision (or
+ * [exportFileName], and recorded with the review of exactly that revision (or
  * "not reviewed"), its approval and its hero's provenance. The work is a job (kind EXPORT) on the runner: [start]
  * checks the request and answers at once; the job emits one event per creative and ends with the exportId.
  *
@@ -99,6 +100,7 @@ class Exporter(
         val campaign = campaigns.require(campaignId)
         val plan = plan(campaign, request)
         val asJson = studioJson.encodeToJsonElement(ExportRequest.serializer(), request) as JsonObject
+
         return jobRunner.submit(JobKind.EXPORT, campaign.id, asJson) { jobContext ->
             run(jobContext, campaign.id, request, plan)
         }
@@ -108,13 +110,16 @@ class Exporter(
         if (request.selection != ExportSelection.KEYS && request.keys != null) {
             throw badRequest("\"keys\" goes with the selection \"keys\" only; the selection \"${selectionName(request.selection)}\" chooses by itself.")
         }
+
         val existing = documents.keys(campaign.id)
+
         return when (request.selection) {
             ExportSelection.ALL -> {
                 if (existing.isEmpty()) throw badRequest(
                     "This campaign has no creatives to export yet. Create the creatives first."
                 )
-                Plan(existing, emptyList())
+
+                Plan(keys = existing, skipped = emptyList())
             }
             ExportSelection.APPROVED -> {
                 // A first look, to refuse a request with nothing to export; each creative is checked again, under the
@@ -128,17 +133,20 @@ class Exporter(
                         key = key,
                         brand = brandStamp
                     )
+
                     approvals[key.toString()].countsFor(state)
                 }
                 if (approved.isEmpty()) {
                     throw badRequest("No creative is approved as it is now (an edit to a creative, or a saved brand kit, takes its approval away), so there is nothing to export. Approve creatives in the review, or export a selection or all of them.")
                 }
-                Plan(approved, emptyList())
+
+                Plan(keys = approved, skipped = emptyList())
             }
             ExportSelection.KEYS -> {
                 val asked = request.keys.orEmpty().distinct()
                 if (asked.isEmpty()) throw badRequest("The selection \"keys\" needs at least one creative in \"keys\".")
                 if (asked.size > MAX_KEYS) throw badRequest("An export names at most $MAX_KEYS creatives.")
+
                 val parsed = asked.map { text ->
                     docKeys.askedKey(
                         campaign,
@@ -148,7 +156,12 @@ class Exporter(
                 }.distinct()
                 val have = parsed.filter { it in existing }
                 if (have.isEmpty()) throw badRequest("None of the creatives you chose exists in this campaign, so there is nothing to export.")
-                Plan(have, parsed.filter { it !in existing }.map { ExportSkipped(it.toString(), "This creative does not exist; create it first.") })
+
+                val missing = parsed
+                    .filter { it !in existing }
+                    .map { ExportSkipped(it.toString(), "This creative does not exist; create it first.") }
+
+                Plan(keys = have, skipped = missing)
             }
         }
     }
@@ -161,46 +174,74 @@ class Exporter(
     private suspend fun run(jobContext: JobContext, campaignId: String, request: ExportRequest, plan: Plan): JsonObject {
         val campaign = withContext(Dispatchers.IO) { campaigns.require(campaignId) }
         computeGate.warmKit(campaignId)
+
         val jpeg = request.format == ExportFormat.JPEG
         val id = newId("exp")
         val dir = workspace.exportDir(campaignId, id)
         val skipped = plan.skipped.toMutableList()
         val items = ArrayList<ManifestItem>()
         val uploads = workspace.uploads()
+
         try {
             withContext(Dispatchers.IO) { Files.createDirectories(dir) }
-            plan.skipped.forEach { jobContext.emit("warning", "${it.key}: ${it.reason}", "export", buildJsonObject { put("key", it.key) }) }
-            jobContext.emit("stageStarted", "Exporting ${plan.keys.size} creative" + (if (plan.keys.size == 1) "" else "s") + ".", "export")
+            plan.skipped.forEach {
+                jobContext.emit(
+                    type = "warning",
+                    message = "${it.key}: ${it.reason}",
+                    stage = "export",
+                    data = buildJsonObject { put("key", it.key) }
+                )
+            }
+
+            val plannedSuffix = if (plan.keys.size == 1) "" else "s"
+            jobContext.emit("stageStarted", "Exporting ${plan.keys.size} creative$plannedSuffix.", "export")
+
             for ((index, key) in plan.keys.withIndex()) {
                 jobContext.ensureActive()
+
                 // The document, its review and its approval are read together, under the campaign lock; the drawing is
                 // not.
                 val snapshot = workspace.withCampaignLock(campaignId) {
                     withContext(Dispatchers.IO) { snapshotOf(campaign, key) }
                 }
                 beforeDrawing(key)
-                val outcome = exportOne(campaign, key, jpeg, request.selection, snapshot, dir, uploads)
+
+                val outcome = exportOne(
+                    campaign = campaign,
+                    key = key,
+                    jpeg = jpeg,
+                    selection = request.selection,
+                    snapshot = snapshot,
+                    dir = dir,
+                    uploads = uploads
+                )
                 when (outcome) {
                     is Outcome.Written -> {
                         items += outcome.item
                         jobContext.emit(
-                            "creativeDone", "Exported $key.", "export",
-                            buildJsonObject {
-                                put("key", key.toString()); put("file", outcome.item.file); put(
-                                    "revision",
-                                    outcome.item.revision
-                                )
-                                put("bytes", outcome.item.bytes); put("index", index + 1); put("total", plan.keys.size)
+                            type = "creativeDone",
+                            message = "Exported $key.",
+                            stage = "export",
+                            data = buildJsonObject {
+                                put("key", key.toString())
+                                put("file", outcome.item.file)
+                                put("revision", outcome.item.revision)
+                                put("bytes", outcome.item.bytes)
+                                put("index", index + 1)
+                                put("total", plan.keys.size)
                             }
                         )
                     }
                     is Outcome.NotWritten -> {
                         skipped += ExportSkipped(key.toString(), outcome.reason)
                         jobContext.emit(
-                            "creativeFailed",
-                            "$key was not exported: ${outcome.reason}",
-                            "export",
-                            buildJsonObject { put("key", key.toString()); put("reason", outcome.reason) }
+                            type = "creativeFailed",
+                            message = "$key was not exported: ${outcome.reason}",
+                            stage = "export",
+                            data = buildJsonObject {
+                                put("key", key.toString())
+                                put("reason", outcome.reason)
+                            }
                         )
                     }
                 }
@@ -208,29 +249,57 @@ class Exporter(
             if (items.isEmpty()) throw JobFailure(
                 "None of the creatives could be exported: " + skipped.joinToString("; ") { "${it.key} (${it.reason})" }
             )
+
             jobContext.ensureActive()
             jobContext.emit("stageStarted", "Packing the ZIP.", "package")
+
             val zipName = "$campaignId-$id.zip"
             val record = ExportRecord(
-                id,
-                campaignId,
-                nowIso(),
-                request.format,
-                items.map { ExportItem(it.key, it.file, it.revision, it.worst, it.approved, it.bytes) },
-                zipName,
-                skipped
+                id = id,
+                campaignId = campaignId,
+                createdAt = nowIso(),
+                format = request.format,
+                items = items.map {
+                    ExportItem(
+                        key = it.key,
+                        file = it.file,
+                        revision = it.revision,
+                        worst = it.worst,
+                        approved = it.approved,
+                        bytes = it.bytes
+                    )
+                },
+                zip = zipName,
+                skipped = skipped
             )
-            val manifest = ExportManifest(id, campaignId, record.createdAt, request.format, items, zipName, skipped)
+            val manifest = ExportManifest(
+                id = id,
+                campaignId = campaignId,
+                createdAt = record.createdAt,
+                format = request.format,
+                items = items,
+                zip = zipName,
+                skipped = skipped
+            )
             uploads.finish()
             withContext(Dispatchers.IO) {
                 workspace.writeJsonAtomic(dir.resolve("manifest.json"), manifest, ExportManifest.serializer())
-                zip(dir, zipName, items.map { it.file }, jobContext)
+                zip(
+                    dir = dir,
+                    zipName = zipName,
+                    files = items.map { it.file },
+                    jobContext = jobContext
+                )
             }
             jobContext.ensureActive()
+
             // The record is what makes the export exist, so a cancel that arrives during its write must not undo it:
             // the job still ends cancelled, with the export kept, as before.
             withContext(NonCancellable) { withContext(Dispatchers.IO) { exports.put(record) } }
-            jobContext.emit("stageFinished", "Exported ${items.size} creative" + (if (items.size == 1) "" else "s") + ".", "package")
+
+            val exportedSuffix = if (items.size == 1) "" else "s"
+            jobContext.emit("stageFinished", "Exported ${items.size} creative$exportedSuffix.", "package")
+
             return buildJsonObject { put("exportId", id) }
         } catch (e: Throwable) {
             // Also when the job was cancelled: the half-written export is always removed. The IO hop is inside
@@ -245,6 +314,7 @@ class Exporter(
                     }
                 }
             }
+
             throw e
         }
     }
@@ -277,6 +347,7 @@ class Exporter(
                 review = null,
                 brand = null
             )
+
         // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
         // uses this same
         // object, so a brand kit saved after this point (it takes a different lock) cannot make a picture that the approval does not cover.
@@ -292,6 +363,7 @@ class Exporter(
             )
         }
         val state = CreativeState(stamped.document.revision, stamped.stamp.sha256, brand.stamp)
+
         return Snapshot(
             document = stamped.document,
             state = state,
@@ -328,31 +400,55 @@ class Exporter(
                 "It was changed after it was approved, or its brand kit was, so its approval no longer counts."
             )
         }
+
         val (name, bytes) = try {
             withContext(Dispatchers.Default) { renderService.exportCreative(campaign, key, document, jpeg, brand) }
         } catch (e: ApiException) {
             return Outcome.NotWritten(machinePaths.hide(e.message ?: "It could not be drawn."))
         }
-        val path = exportRelativePath(key, document.artboard.width, document.artboard.height, name)
+        val path = exportRelativePath(
+            key = key,
+            width = document.artboard.width,
+            height = document.artboard.height,
+            fileName = name
+        )
+
         // The write suspends for room in the upload queue, and with no bucket it is the file write itself.
         uploads.write(dir.resolve(path), bytes)
+
         val hero = withContext(Dispatchers.IO) { heroOf(document) }
         val review = snapshot.review?.takeIf { it.countsFor(snapshot.state) }
+
         return Outcome.Written(
             ManifestItem(
-                key = key.toString(), file = path, revision = document.revision, worst = review?.worst ?: Status.NOT_CHECKED,
-                approved = approved, bytes = bytes.size.toLong(),
-                review = if (review != null) "reviewed" else "not reviewed", reviewedAt = review?.reviewedAt, outcomes = review?.outcomes,
-                hero = hero, brandRevision = brand.seal, brandInstance = brand.meta.instance
+                key = key.toString(),
+                file = path,
+                revision = document.revision,
+                worst = review?.worst ?: Status.NOT_CHECKED,
+                approved = approved,
+                bytes = bytes.size.toLong(),
+                review = if (review != null) "reviewed" else "not reviewed",
+                reviewedAt = review?.reviewedAt,
+                outcomes = review?.outcomes,
+                hero = hero,
+                brandRevision = brand.seal,
+                brandInstance = brand.meta.instance
             )
         )
     }
 
     private fun heroOf(document: CreativeDocument): ManifestHero? {
         val pictures = document.layers.filterIsInstance<Layer.Image>()
-        val layer = pictures.firstOrNull { it.slot == "product" } ?: pictures.firstOrNull { it.slot == "hero" } ?: return null
+        val product = pictures.firstOrNull { it.slot == "product" }
+        val layer = product ?: pictures.firstOrNull { it.slot == "hero" } ?: return null
         val asset = assets.get(layer.asset) ?: return ManifestHero(layer.asset)
-        return ManifestHero(asset.id, asset.name, asset.file.sha256, asset.provenance)
+
+        return ManifestHero(
+            assetId = asset.id,
+            name = asset.name,
+            sha256 = asset.file.sha256,
+            provenance = asset.provenance
+        )
     }
 
     /**
@@ -369,6 +465,7 @@ class Exporter(
                 zip.closeEntry()
             }
         }
+
         workspace.publish(part, dir.resolve(zipName))
     }
 }

@@ -12,6 +12,7 @@ import io.github.clacy44.creative.studio.campaign.model.Campaign
  */
 fun machineTranslatedLayers(campaign: Campaign, document: CreativeDocument): Set<String> {
     val locale = document.origin?.locale ?: return emptySet()
+
     val marked = campaign.copy.entries
         .firstOrNull { it.key.equals(locale, ignoreCase = true) }
         ?.value
@@ -19,6 +20,7 @@ fun machineTranslatedLayers(campaign: Campaign, document: CreativeDocument): Set
         ?.toSet()
         .orEmpty()
     if (marked.isEmpty()) return emptySet()
+
     return document.layers
         .filter { it.slot in marked && it.overrides.none { name -> name in contentOverrides } }
         .map { it.id }
