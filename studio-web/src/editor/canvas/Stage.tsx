@@ -134,7 +134,7 @@ export function Stage({ vpc, tool, spaceHeld, safeArea, focusContent, onPlace, s
         pointer.set(null)
         if (!engine.active) setOverlayState((o) => (o.hover ? { ...o, hover: null } : o))
       }}
-      onDoubleClick={(e) => engine.doubleClick({ ...info(e), stack: document.elementsFromPoint(e.clientX, e.clientY) })}
+      onDoubleClick={(e) => engine.doubleClick(info(e))}
       onContextMenu={(e) => e.preventDefault()}
     >
       <ArtboardView vp={vpc.vp} backdropScale={scale} />

@@ -1,0 +1,112 @@
+/*
+ * Which layer a point on the artboard is over, decided on the document and not by the browser. A layer's element is its
+ * whole rectangular box, so a polygon, an oval or a masked picture would take presses on the empty part of its box; here a
+ * layer is hit only where it is drawn. Points are artboard pixels (origin at the top left, y down). Nothing in this file
+ * touches the DOM.
+ */
+import type { CreativeDocument, Layer, Point, ShapeKind } from '../../api/types'
+import { boxOf, coversArtboard, effectiveStates } from '../layers/ops/basics'
+import { centerOf, rotatePoint, type Vec } from './geometry'
+
+/** The outline a layer is drawn in: its shape, or its picture's mask; none for a layer that is drawn as its whole box. */
+interface Outline {
+  shape: ShapeKind
+  points: readonly Point[]
+}
+
+function outlineOf(l: Layer): Outline | null {
+  if (l.type === 'shape') return l
+  if (l.type === 'image' && l.mask) return l.mask
+  return null
+}
+
+/** The half-ellipse an arch has on top: as wide as the box, and as high as half its width (or the whole box when that is lower). */
+function archRise(width: number, height: number): number {
+  return Math.min(width / 2, height)
+}
+
+/** Whether (u, v), a point of the box in fractions of its width and height, lies inside the outline. */
+function outlineContains(o: Outline, u: number, v: number, width: number, height: number): boolean {
+  if (o.shape === 'ellipse') return (2 * u - 1) ** 2 + (2 * v - 1) ** 2 <= 1
+  if (o.shape === 'arch') {
+    const rx = width / 2
+    const ry = archRise(width, height)
+    const y = v * height
+    if (y >= ry) return true
+    return ((u * width - rx) / rx) ** 2 + ((y - ry) / ry) ** 2 <= 1
+  }
+  if (o.shape === 'polygon' && o.points.length >= 3) {
+    let inside = false
+    for (let i = 0, j = o.points.length - 1; i < o.points.length; j = i++) {
+      const a = o.points[i] as Point
+      const b = o.points[j] as Point
+      if (a.y > v !== b.y > v && u < ((b.x - a.x) * (v - a.y)) / (b.y - a.y) + a.x) inside = !inside
+    }
+    return inside
+  }
+  return true
+}
+
+/**
+ * Whether the point is on what the layer draws: inside its polygon, oval, arch or picture mask, or inside its box for a
+ * rectangle, a picture with no mask, text, a button, a badge and a logo. A turned layer is tested in its own frame.
+ */
+export function drawnAreaContains(l: Layer, p: Vec): boolean {
+  if (l.width <= 0 || l.height <= 0) return false
+  const q = l.rotation === 0 ? p : rotatePoint(p, centerOf(boxOf(l)), -l.rotation)
+  if (q.x < l.x || q.y < l.y || q.x > l.x + l.width || q.y > l.y + l.height) return false
+  const o = outlineOf(l)
+  return o ? outlineContains(o, (q.x - l.x) / l.width, (q.y - l.y) / l.height, l.width, l.height) : true
+}
+
+/** The area of a polygon given by its corners (the shoelace formula). */
+function polygonArea(points: readonly Point[]): number {
+  let twice = 0
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[i] as Point
+    const b = points[j] as Point
+    twice += b.x * a.y - a.x * b.y
+  }
+  return Math.abs(twice) / 2
+}
+
+/**
+ * The share, 0 to 1, of its own box that a layer paints: a polygon's area, an oval's pi/4, an arch's outline, a picture's
+ * mask; 1 for a rectangle, a picture with no mask and every other layer.
+ */
+export function paintedShare(l: Layer): number {
+  const o = outlineOf(l)
+  if (!o) return 1
+  if (o.shape === 'ellipse') return Math.PI / 4
+  if (o.shape === 'arch') return 1 - (archRise(l.width, l.height) / l.height) * (1 - Math.PI / 4)
+  if (o.shape === 'polygon' && o.points.length >= 3) return Math.min(1, polygonArea(o.points))
+  return 1
+}
+
+/** True when the layer's box covers the artboard and it paints at least 90 percent of that box: a layer that is the canvas. */
+export function paintsWholeArtboard(doc: CreativeDocument, l: Layer): boolean {
+  return coversArtboard(doc, l) && paintedShare(l) >= 0.9
+}
+
+/**
+ * The ids of the layers drawn at the point, topmost first. A group, a hidden layer (its group's state counts) and a locked
+ * one are not in it, and nothing is drawn outside the artboard, which clips its layers.
+ */
+export function layersAt(doc: CreativeDocument, p: Vec): string[] {
+  const { width, height } = doc.artboard
+  if (p.x < 0 || p.y < 0 || p.x > width || p.y > height) return []
+  const eff = effectiveStates(doc)
+  const out: string[] = []
+  for (let i = doc.layers.length - 1; i >= 0; i--) {
+    const l = doc.layers[i] as Layer
+    const s = eff.get(l.id)
+    if (l.type === 'group' || !s || !s.visible || s.locked) continue
+    if (drawnAreaContains(l, p)) out.push(l.id)
+  }
+  return out
+}
+
+/** The topmost layer drawn at the point, or null over empty ground. */
+export function hitLayer(doc: CreativeDocument, p: Vec): string | null {
+  return layersAt(doc, p)[0] ?? null
+}

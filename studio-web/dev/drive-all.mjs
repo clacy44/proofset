@@ -22,6 +22,7 @@ const ORDER = [
   'drive-editor-b.mjs',
   'drive-editor-keys.mjs',
   'drive-editor-layers.mjs',
+  'drive-drag.mjs',
   'drive-editor-hints.mjs',
   'drive-matrix-export.mjs',
   'drive-generation.mjs',

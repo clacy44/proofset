@@ -33,6 +33,7 @@ import {
   topLevelSelection
 } from '../layers/ops/basics'
 import { cropFor } from './crop/crop'
+import { hitLayer, layersAt, paintsWholeArtboard } from './hitTest'
 import type { EditorSession } from '../session/session'
 import { collectTargets, snapRect, SNAP_SCREEN_PX, type Anchor, type SnapLine, type SnapTarget } from './snapping'
 import { screenToDoc, type Viewport } from './viewport'
@@ -87,8 +88,6 @@ export interface PointerInfo {
   mod: boolean
   /** The element under the pointer. */
   target: Element | null
-  /** Every element under the pointer, topmost first (document.elementsFromPoint): given on a double click, when the captured pointer makes `target` the stage itself. */
-  stack?: readonly Element[]
 }
 
 /** The layer a stack of elements (topmost first) lies over: the first that is, or sits inside, a layer's drawing. */
@@ -101,6 +100,11 @@ export function layerIdFromStack(stack: readonly { closest(selector: string): un
 }
 
 const MOVE_THRESHOLD = 3
+
+/** A layer that is the canvas itself: it paints the whole artboard, so a drag on it (unselected) is a marquee, not a move. */
+function isBackdrop(doc: CreativeDocument, l: Layer): boolean {
+  return l.type !== 'group' && paintsWholeArtboard(doc, l)
+}
 
 type Drag =
   | { kind: 'pan'; from: Vec; vp: Viewport }
@@ -115,8 +119,10 @@ type Drag =
       /** The layer clicked, for narrowing a multi-selection on release. */
       clicked: string
       wasSelected: boolean
-      /** A layer that covers the artboard: dragging it makes a marquee, not a move. */
+      /** A layer that paints the whole artboard: dragging it makes a marquee, not a move. */
       backdrop: boolean
+      /** The press was on a layer drawn over the selected one: a click without a drag selects the layer clicked. */
+      clickSelects: boolean
     }
   | {
       kind: 'resize'
@@ -223,46 +229,72 @@ export class GestureEngine {
         return true
       }
     }
-    const layerEl = e.target?.closest('[data-layer-id]') as HTMLElement | null
-    if (layerEl) {
-      const rawId = layerEl.dataset.layerId as string
-      const raw = layerById(doc, rawId)
-      if (raw) {
-        const entered = session.getState().enteredGroup
-        const pick = entered && raw.groupId === entered ? rawId : pickTarget(doc, rawId)
-        const current = session.getState().selection
-        const wasSelected = current.includes(pick)
-        if (e.shift) {
-          session.select([pick], 'toggle')
-          this.drag = null
-          return true
-        }
-        if (!wasSelected) session.select([pick])
-        const ids = session.selectedTopLevel()
-        const picked = layerById(doc, pick) as Layer
-        this.drag = {
-          kind: 'move',
-          from: pos,
-          ids,
-          start: snapshotMovable(doc, ids),
-          bounds: boundsOf({ ...layerBounds(picked), rotation: 0 }),
-          targets: [],
-          moved: false,
-          clicked: pick,
-          wasSelected,
-          backdrop: !wasSelected && coversArtboard(doc, picked) && picked.type !== 'group'
-        }
-        // The bounds of the whole selection are what snaps.
-        const u = this.selectionBox(ids)
-        if (u) this.drag.bounds = u
+    // The layer is the one drawn under the pointer (hitTest.ts), not the one whose box the browser found.
+    const stack = layersAt(doc, this.toDoc(pos))
+    const raw = stack[0] ? layerById(doc, stack[0]) : undefined
+    if (raw) {
+      const pick = this.pickOf(raw)
+      const current = session.getState().selection
+      const wasSelected = current.includes(pick)
+      if (e.shift) {
+        session.select([pick], 'toggle')
+        this.drag = null
         return true
       }
+      if (!wasSelected) {
+        // A selected layer that is drawn under the pointer, but covered by this one, keeps the press: a drag moves the
+        // selection, and a click (no movement) selects the layer on top. A layer that is the canvas does not keep it.
+        const held = stack.some((id) => {
+          const under = layerById(doc, id)
+          const t = under ? layerById(doc, this.pickOf(under)) : undefined
+          return !!t && current.includes(t.id) && !isBackdrop(doc, t)
+        })
+        if (held) {
+          this.startMove(pos, session.selectedTopLevel(), pick, true, false, true)
+          return true
+        }
+        session.select([pick])
+      }
+      const picked = layerById(doc, pick) as Layer
+      this.startMove(pos, session.selectedTopLevel(), pick, wasSelected, !wasSelected && isBackdrop(doc, picked), false)
+      return true
     }
     // Empty ground: a marquee, and a click clears the selection.
     const base = e.shift ? session.getState().selection : []
     if (!e.shift) session.select([])
     this.drag = { kind: 'marquee', from: pos, base, additive: e.shift }
     return true
+  }
+
+  /** What a press on a layer selects: its group, unless that group is the one entered. */
+  private pickOf(l: Layer): string {
+    const entered = this.env.session.getState().enteredGroup
+    return entered && l.groupId === entered ? l.id : pickTarget(this.doc(), l.id)
+  }
+
+  /** Begins a move of the layers with these ids (a group with its members); the bounds of the whole selection are what snaps. */
+  private startMove(
+    from: Vec,
+    ids: string[],
+    clicked: string,
+    wasSelected: boolean,
+    backdrop: boolean,
+    clickSelects: boolean
+  ): void {
+    const doc = this.doc()
+    this.drag = {
+      kind: 'move',
+      from,
+      ids,
+      start: snapshotMovable(doc, ids),
+      bounds: this.selectionBox(ids) ?? boundsOf({ ...layerBounds(layerById(doc, clicked) as Layer), rotation: 0 }),
+      targets: [],
+      moved: false,
+      clicked,
+      wasSelected,
+      backdrop,
+      clickSelects
+    }
   }
 
   private selectionBox(ids: readonly string[]): Rect | null {
@@ -287,13 +319,10 @@ export class GestureEngine {
         crop.pointerMove(e, this.env.getViewport())
         return
       }
-      const el = e.target?.closest('[data-layer-id]') as HTMLElement | null
       let hover: string | null = null
-      if (el && !e.target?.closest('[data-handle]')) {
-        const raw = layerById(this.doc(), el.dataset.layerId as string)
-        const entered = this.env.session.getState().enteredGroup
-        if (raw) hover = entered && raw.groupId === entered ? raw.id : pickTarget(this.doc(), raw.id)
-      }
+      const id = e.target?.closest('[data-handle]') ? null : hitLayer(this.doc(), this.toDoc(pos))
+      const raw = id ? layerById(this.doc(), id) : undefined
+      if (raw) hover = this.pickOf(raw)
       this.env.setOverlay({ hover })
       return
     }
@@ -463,6 +492,7 @@ export class GestureEngine {
     }
     if (d.kind === 'move') {
       if (d.moved) this.env.session.endGesture()
+      else if (d.clickSelects) this.env.session.select([d.clicked])
       else if (!e.shift && d.wasSelected && d.ids.length > 1) this.env.session.select([d.clicked])
     } else if (d.kind === 'resize' || d.kind === 'rotate') {
       if (d.began) this.env.session.endGesture()
@@ -481,19 +511,19 @@ export class GestureEngine {
   // ---------------------------------------------------------------- double click
 
   /**
-   * The layer is found from where the pointer is, not from the event's target: a press on the canvas captures the pointer on
-   * the stage, so the double click's target is the stage itself and no layer. With nothing under the pointer, the one text,
-   * button or badge that is selected is used when the pointer is on it.
+   * The layer is the one drawn where the pointer is, not the event's target: a press on the canvas captures the pointer on
+   * the stage, so the double click's target is the stage itself and no layer. With nothing drawn under the pointer, the one
+   * text, button or badge that is selected is used when the pointer is on its box.
    */
   doubleClick(e: PointerInfo): void {
     if (cropFor(this.env.session).active) return
     const doc = this.doc()
     const session = this.env.session
-    let id = layerIdFromStack(e.stack ?? []) ?? layerIdFromStack(e.target ? [e.target] : [])
+    const at = this.toDoc({ x: e.x, y: e.y })
+    let id = hitLayer(doc, at)
     if (!id) {
       const sel = session.getState().selection
       const one = sel.length === 1 ? layerById(doc, sel[0] as string) : undefined
-      const at = this.toDoc({ x: e.x, y: e.y })
       const b = one ? layerBounds(one) : undefined
       if (
         one &&

@@ -15,8 +15,10 @@ export interface LayerViewProps {
 
 /**
  * One layer: a div of its box size, turned about its center, holding its server-drawn sprite (contract D.4). The
- * browser does the hit testing; a hidden layer takes no part and a locked one is transparent to the pointer. While
- * a new sprite is pending the last good one stays, stretched to the new box.
+ * div is not what a press lands on: the editor finds the layer under the pointer from the document, where the layer
+ * is drawn (hitTest.ts), so the transparent part of a layer's box takes no press. A hidden layer takes no part and a
+ * locked one is transparent to the pointer. While a new sprite is pending the last good one stays, stretched to the
+ * new box.
  */
 export const LayerView = memo(function LayerView({ layer, visible, locked, opacity, ready }: LayerViewProps) {
   const slot = useSprite(layer.id)
