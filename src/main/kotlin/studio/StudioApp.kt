@@ -54,6 +54,7 @@ import io.github.clacy44.creative.studio.render.RenderService
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.review.ReviewService
 import io.github.clacy44.creative.studio.review.store.ReviewStore
+import io.github.clacy44.creative.studio.workspace.StorageStartException
 import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.duringStart
 import io.github.clacy44.creative.studio.workspace.fillFromBucket
@@ -144,7 +145,7 @@ class StudioApp(
      * Where the studio keeps what it saves: the S3 location ("s3://bucket/prefix") when the settings name a bucket,
      * else null (a folder on this computer). With a bucket, the folder is first made level with it, before any store
      * reads it; a bucket that cannot be used stops the start
-     * ([io.github.clacy44.creative.studio.workspace.StorageStartException]).
+     * ([StorageStartException]).
      */
     val storageLocation: String? = workspace.mirror?.also { fillFromBucket(workspace) }?.location
 
@@ -261,7 +262,10 @@ class StudioApp(
         // StorageStartException).
         workspace.duringStart {
             assets.open()
-            brands.openAll().forEach { serverLog.info("Brought the brand kit {} to today's rules (an instance and a seal revision).", it) }
+            brands.openAll().forEach {
+                serverLog.info("Brought the brand kit {} to today's rules (an instance and a seal revision).", it)
+            }
+
             // An export cut short by a restart leaves files that no record lists; nothing would ever show or remove
             // them.
             exports.removeIncomplete().forEach { serverLog.info("Removed the unfinished export folder {}", it) }

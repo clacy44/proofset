@@ -41,7 +41,14 @@ fun briefText(campaign: Campaign): String? =
  */
 fun writeBriefFile(campaign: Campaign, ws: Workspace) {
     val text = briefText(campaign) ?: return
+
     val reread = parseBrief(text)
     check(reread == toBrief(campaign)) { "the brief written for ${campaign.id} does not read back the same" }
-    ws.writeJsonAtomic(ws.resolve("campaigns", campaign.id, "brief.json"), reread, Brief.serializer(), briefJson)
+
+    ws.writeJsonAtomic(
+        path = ws.resolve("campaigns", campaign.id, "brief.json"),
+        value = reread,
+        serializer = Brief.serializer(),
+        json = briefJson
+    )
 }

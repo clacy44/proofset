@@ -12,7 +12,10 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The wire name of a stage ("localize", "legalCheck", ...), as the job events carry it. */
-fun Stage.wireName(): String = studioJson.encodeToJsonElement(Stage.serializer(), this).toString().trim('"')
+fun Stage.wireName(): String = studioJson
+    .encodeToJsonElement(Stage.serializer(), this)
+    .toString()
+    .trim('"')
 
 private fun Stage.sentence(): String = when (this) {
     Stage.LOCALIZE -> "Localizing the copy."
@@ -74,40 +77,103 @@ fun forwardPipelineEvent(
     formatName: (String) -> String?
 ): ForwardedEvent {
     fun product(id: String) = campaign.brief.products.firstOrNull { it.id == id }?.name ?: id
-    fun creative(productId: String, formatId: String, locale: String) = "${product(productId)}, ${formatName(formatId) ?: formatId} ($locale)"
+
+    fun creative(productId: String, formatId: String, locale: String): String {
+        val productName = product(productId)
+        val format = formatName(formatId) ?: formatId
+
+        return "$productName, $format ($locale)"
+    }
+
     val tree = studioJson.encodeToJsonElement(PipelineEvent.serializer(), e) as JsonObject
     val data = JsonObject(tree.filterKeys { it != "type" })
     val type = (tree["type"] as JsonPrimitive).content
+
     return when (e) {
-        is PipelineEvent.StageStarted -> ForwardedEvent(type, e.stage.wireName(), e.stage.sentence(), data)
-        is PipelineEvent.StageFinished -> ForwardedEvent(type, e.stage.wireName(), "${e.stage.done()} (${e.ms} ms).", data)
-        is PipelineEvent.HeroStarted -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "Looking for the hero picture of ${product(e.productId)} (${e.shape}).", data)
-        is PipelineEvent.HeroResolved -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "The hero picture of ${product(e.productId)} (${e.shape}) is ${e.source.sentence(heroOrigin(e.productId))} (${e.ms} ms).", data)
-        is PipelineEvent.HeroFailed -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "No hero picture for ${product(e.productId)} (${e.shape}): ${e.message}", data)
-        is PipelineEvent.CreativeDone -> ForwardedEvent(
-            type, Stage.COMPOSE_AND_CHECK.wireName(), "${creative(e.productId, e.formatId, e.locale)} is done.",
-            buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } }
+        is PipelineEvent.StageStarted -> ForwardedEvent(
+            type = type,
+            stage = e.stage.wireName(),
+            message = e.stage.sentence(),
+            data = data
         )
-        is PipelineEvent.CreativeFailed -> ForwardedEvent(
-            type,
-            Stage.COMPOSE_AND_CHECK.wireName(),
-            "${creative(e.productId, e.formatId, e.locale)} could not be created: ${e.reason}",
-            buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } }
+
+        is PipelineEvent.StageFinished -> ForwardedEvent(
+            type = type,
+            stage = e.stage.wireName(),
+            message = "${e.stage.done()} (${e.ms} ms).",
+            data = data
         )
-        is PipelineEvent.RunWarning -> studioWarning(e.message, campaign).let { said ->
+
+        is PipelineEvent.HeroStarted -> ForwardedEvent(
+            type = type,
+            stage = Stage.RESOLVE_HEROES.wireName(),
+            message = "Looking for the hero picture of ${product(e.productId)} (${e.shape}).",
+            data = data
+        )
+
+        is PipelineEvent.HeroResolved -> {
+            val productName = product(e.productId)
+            val source = e.source.sentence(heroOrigin(e.productId))
+
             ForwardedEvent(
-                type,
-                null,
-                said,
-                buildJsonObject { data.forEach { (k, v) -> if (k != "message") put(k, v) }; put("message", said) }
+                type = type,
+                stage = Stage.RESOLVE_HEROES.wireName(),
+                message = "The hero picture of $productName (${e.shape}) is $source (${e.ms} ms).",
+                data = data
             )
         }
-        is PipelineEvent.LegalFlagged -> ForwardedEvent(
-            type,
-            Stage.LEGAL_CHECK.wireName(),
-            e.flag.message.let { "The ${e.flag.locale} copy contains the prohibited word \"${e.flag.word}\": $it" },
-            data
+
+        is PipelineEvent.HeroFailed -> ForwardedEvent(
+            type = type,
+            stage = Stage.RESOLVE_HEROES.wireName(),
+            message = "No hero picture for ${product(e.productId)} (${e.shape}): ${e.message}",
+            data = data
         )
+
+        is PipelineEvent.CreativeDone -> ForwardedEvent(
+            type = type,
+            stage = Stage.COMPOSE_AND_CHECK.wireName(),
+            message = "${creative(e.productId, e.formatId, e.locale)} is done.",
+            data = buildJsonObject {
+                put("key", "${e.productId}/${e.formatId}/${e.locale}")
+                data.forEach { (key, value) -> put(key, value) }
+            }
+        )
+
+        is PipelineEvent.CreativeFailed -> ForwardedEvent(
+            type = type,
+            stage = Stage.COMPOSE_AND_CHECK.wireName(),
+            message = "${creative(e.productId, e.formatId, e.locale)} could not be created: ${e.reason}",
+            data = buildJsonObject {
+                put("key", "${e.productId}/${e.formatId}/${e.locale}")
+                data.forEach { (key, value) -> put(key, value) }
+            }
+        )
+
+        is PipelineEvent.RunWarning -> {
+            val said = studioWarning(e.message, campaign)
+
+            ForwardedEvent(
+                type = type,
+                stage = null,
+                message = said,
+                data = buildJsonObject {
+                    data.forEach { (key, value) -> if (key != "message") put(key, value) }
+                    put("message", said)
+                }
+            )
+        }
+
+        is PipelineEvent.LegalFlagged -> {
+            val flag = e.flag
+
+            ForwardedEvent(
+                type = type,
+                stage = Stage.LEGAL_CHECK.wireName(),
+                message = "The ${flag.locale} copy contains the prohibited word \"${flag.word}\": ${flag.message}",
+                data = data
+            )
+        }
     }
 }
 
@@ -122,18 +188,26 @@ private val adCopyWarning = Regex("no call to action or legal line for (\\S+): a
  * it is.
  */
 fun studioWarning(text: String, campaign: Campaign): String {
-    placeholderWarning.matchEntire(text)?.let { m ->
-        val n = m.groupValues[1].toInt()
-        return (if (n == 1) "1 placeholder picture was used" else "$n placeholder pictures were used") +
+    placeholderWarning.matchEntire(text)?.let { match ->
+        val count = match.groupValues[1].toInt()
+        val used = if (count == 1) "1 placeholder picture was used" else "$count placeholder pictures were used"
+
+        return used +
             ": the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it."
     }
-    referenceWarning.matchEntire(text)?.let { m ->
-        val id = m.groupValues[1]
+
+    referenceWarning.matchEntire(text)?.let { match ->
+        val id = match.groupValues[1]
         val name = campaign.brief.products.firstOrNull { it.id == id }?.name ?: id
-        return "The reference photo of $name was not used, because the ${m.groupValues[2]} generator cannot take one."
+
+        return "The reference photo of $name was not used, " +
+            "because the ${match.groupValues[2]} generator cannot take one."
     }
-    adCopyWarning.matchEntire(text)?.let { m ->
-        return "There is no call to action or legal line for ${m.groupValues[1]}: add them for that language in the brand kit's ad copy."
+
+    adCopyWarning.matchEntire(text)?.let { match ->
+        return "There is no call to action or legal line for ${match.groupValues[1]}: " +
+            "add them for that language in the brand kit's ad copy."
     }
+
     return text
 }

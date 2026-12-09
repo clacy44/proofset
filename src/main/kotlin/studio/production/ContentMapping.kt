@@ -29,7 +29,9 @@ fun campaignContent(
 ): CreativeContent {
     val words = campaign.copy[locale]
     val brandWords = brandCopy[locale]
+
     fun text(value: String?) = value?.takeIf { it.isNotBlank() }
+
     return CreativeContent(
         productId = product.id,
         locale = locale,
@@ -56,6 +58,7 @@ fun AssetStore.splitPictures(media: ProductMedia?): ProductOnBackdrop? {
     val cutout = media?.productAssetId?.let(::get) ?: return null
     val backdrop = media.backdropAssetId?.let(::get) ?: return null
     val facts = cutout.cutout ?: return null
+
     val product = ProductCut(
         asset = cutout.id,
         canvasWidth = facts.canvasWidth,
@@ -70,9 +73,8 @@ fun AssetStore.splitPictures(media: ProductMedia?): ProductOnBackdrop? {
 }
 
 /** [AssetStore.splitPictures] for the product [productId] of [campaign]. */
-fun AssetStore.splitPictures(campaign: Campaign, productId: String): ProductOnBackdrop? = splitPictures(
-    campaign.media[productId]
-)
+fun AssetStore.splitPictures(campaign: Campaign, productId: String): ProductOnBackdrop? =
+    splitPictures(campaign.media[productId])
 
 /** [this] showing [split] as two pictures, the product alone over its backdrop, when there is one; otherwise [this]. */
 fun CreativeContent.withSplit(split: ProductOnBackdrop?): CreativeContent =
