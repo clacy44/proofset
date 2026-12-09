@@ -93,7 +93,10 @@ class WorkspaceMirror(
     /** Every object of the workspace, with its key relative to the prefix. Objects outside the prefix are not seen. */
     fun list(): List<StoredObject> {
         val base = if (prefix.isEmpty()) "" else "$prefix/"
-        return store.list(base).filter { it.key.startsWith(base) && it.key.length > base.length }.map { it.copy(key = it.key.removePrefix(base)) }
+
+        return store.list(base)
+            .filter { it.key.startsWith(base) && it.key.length > base.length }
+            .map { it.copy(key = it.key.removePrefix(base)) }
     }
 
     /**
@@ -106,8 +109,10 @@ class WorkspaceMirror(
         val base = objectKey(folder) + "/"
         val keys = store.list(base).map { it.key }
         val record = keys.firstOrNull { it.removePrefix(base) in recordFiles }
+
         record?.let { store.delete(it) }
         inParallel(keys.filter { it != record }) { store.delete(it) }
+
         return keys.size
     }
 
@@ -115,7 +120,8 @@ class WorkspaceMirror(
      * Stores every (`key`, bytes) pair, at most [parallelism] at a time. The first failure stops the rest from starting
      * and is thrown once the ones under way have ended.
      */
-    fun putAll(items: List<Pair<String, ByteArray>>) = inParallel(items) { (key, bytes) -> store.put(objectKey(key), bytes) }
+    fun putAll(items: List<Pair<String, ByteArray>>) =
+        inParallel(items) { (key, bytes) -> store.put(objectKey(key), bytes) }
 
     /**
      * Fetches every key of [keys], at most [parallelism] at a time; the bytes come back in the order of [keys], null
@@ -130,9 +136,12 @@ class WorkspaceMirror(
      */
     private fun <T, R> inParallel(items: List<T>, work: (T) -> R): List<R> {
         if (items.size <= 1) return items.map(work)
-        return runBlocking(Dispatchers.IO.limitedParallelism(parallelism)) { items
-            .map { async { work(it) } }
-            .awaitAll() }
+
+        return runBlocking(Dispatchers.IO.limitedParallelism(parallelism)) {
+            items
+                .map { async { work(it) } }
+                .awaitAll()
+        }
     }
 }
 
@@ -153,6 +162,7 @@ const val S3_FOLDER_SUFFIX = "-s3"
 fun workingCopyOf(root: Path, bucket: String, prefix: String): Path {
     val base = root.toAbsolutePath().normalize()
     val folder = if (isWindowsDeviceName(bucket)) "$bucket-bucket" else bucket
+
     return base
         .resolveSibling((base.fileName?.toString() ?: "workspace") + S3_FOLDER_SUFFIX)
         .resolve(folder)
@@ -174,15 +184,22 @@ fun openWorkspace(
 ): Workspace {
     val bucket = settings[S3_BUCKET_SETTING]?.trim().orEmpty()
     if (bucket.isEmpty()) return Workspace(root)
+
     if (!bucketNamePattern.matches(bucket)) {
         throw StorageStartException("The setting $S3_BUCKET_SETTING (\"${bucket.take(60)}\") is not a bucket name. Use the name of the bucket, with letters, digits, dots and dashes.")
     }
-    val prefix = settings[S3_PREFIX_SETTING]?.trim()?.trim('/')?.takeIf { it.isNotEmpty() } ?: DEFAULT_S3_PREFIX
+
+    val prefix = settings[S3_PREFIX_SETTING]
+        ?.trim()
+        ?.trim('/')
+        ?.takeIf { it.isNotEmpty() }
+        ?: DEFAULT_S3_PREFIX
     if (prefix.split('/').any { !prefixNamePattern.matches(it) || it.endsWith('.') || isWindowsDeviceName(it) }) {
         throw StorageStartException(
             "The setting $S3_PREFIX_SETTING (\"${prefix.take(60)}\") is not a plain folder name inside the bucket. Use letters, digits, dots, dashes and underscores, with slashes between names."
         )
     }
+
     val mirror = try {
         WorkspaceMirror(openStore(bucket), prefix).also { it.check() }
     } catch (e: ObjectStoreException) {
@@ -191,5 +208,6 @@ fun openWorkspace(
                 "Proofset does not fall back to a folder on this computer."
         )
     }
+
     return Workspace(workingCopyOf(root, bucket, prefix), mirror)
 }

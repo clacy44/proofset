@@ -21,13 +21,15 @@ import kotlinx.coroutines.runBlocking
 fun openStudio(config: StudioConfig, envFile: Path): StudioApp {
     val keys = KeyStore(KeyFile(envFile), System.getenv(), ::probeProviderKey)
     val app = StudioApp(
-        config,
-        keys.start,
+        config = config,
+        settings = keys.start,
         subjectLocatorFactory = ::geminiSubjectLocator,
         designLookerFactory = ::geminiDesignLooker,
         translatorFactory = ::geminiTranslator,
         keyStore = keys
     )
+
     runBlocking { seedIfNeeded(app) { campaigns -> seedProduction(app, campaigns) } }
+
     return app
 }

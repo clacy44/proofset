@@ -54,18 +54,27 @@ fun studioServer(
 fun Application.studioModule(app: StudioApp) {
     install(ContentNegotiation) { json(studioJson) }
     install(SSE)
-    install(StatusPages) { installErrorMapping { app.scrubPaths(redactConfigured(it, app.secretValues())) } }
+    install(StatusPages) {
+        installErrorMapping { app.scrubPaths(redactConfigured(it, app.providerService.secretValues())) }
+    }
+
     // After StatusPages, so its refusals are answered in the error envelope. It covers the API and the web files.
     install(RequestGuard)
+
     // Handlers write to files and, with a bucket, to S3, and Netty pins each connection to one call thread. Running
     // every call on the IO pool keeps a slow write from holding up the other connections on that thread.
     intercept(ApplicationCallPipeline.Call) { withContext(Dispatchers.IO) { proceed() } }
+
     routing {
         installRoutes(app)
+
         val web = app.config.web
         when {
             web == null -> {}
-            !Files.isDirectory(web) -> log.warn("The front end folder $web does not exist; serving the API only. Build it with: cd studio-web && npm run build")
+            !Files.isDirectory(web) -> log.warn(
+                "The front end folder $web does not exist; serving the API only. " +
+                    "Build it with: cd studio-web && npm run build"
+            )
             else -> singlePageApplication {
                 filesPath = web.toString()
                 defaultPage = "index.html"

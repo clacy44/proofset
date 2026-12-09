@@ -46,13 +46,22 @@ fun fillFromBucket(ws: Workspace): SyncReport? {
         throw StorageStartException("The workspace in ${mirror.location} cannot be read. ${e.message}")
     }
     val (usable, unusable) = remote.partition { safeKey(ws.root, it.key) != null }
-    unusable.forEach { serverLog.warn("Skipped the object {} in {}: its name cannot be a file in the workspace.", it.key.take(80), mirror.location) }
+    unusable.forEach {
+        serverLog.warn(
+            "Skipped the object {} in {}: its name cannot be a file in the workspace.",
+            it.key.take(80),
+            mirror.location
+        )
+    }
+
     val wanted = usable.associateBy { it.key }
     if (remote.isNotEmpty() && WORKSPACE_MARKER !in wanted) throw unfinishedFirstStart(mirror)
+
     val local = localFiles(ws.root)
     val extras = local.keys.filter { it !in wanted }
     extras.forEach { Files.deleteIfExists(local.getValue(it)) }
     removeEmptyFolders(ws.root)
+
     val stale = wanted.values.filter { differs(it, local[it.key]) }
     val fetched = try {
         fetch(ws, stale)
@@ -61,7 +70,13 @@ fun fillFromBucket(ws: Workspace): SyncReport? {
             "The workspace in ${mirror.location} cannot be copied to this computer. ${e.message}"
         )
     }
-    return SyncReport(fetched, wanted.size - stale.size, extras.size, unusable.size).also {
+
+    return SyncReport(
+        downloaded = fetched,
+        unchanged = wanted.size - stale.size,
+        removed = extras.size,
+        skipped = unusable.size
+    ).also {
         serverLog.info(
             "The workspace is level with {}: {} fetched, {} already the same, {} removed from this computer.",
             mirror.location,
@@ -90,31 +105,47 @@ private const val WORKSPACE_MARKER = "workspace.json"
  */
 private fun safeKey(root: Path, key: String): Path? {
     val names = key.split('/')
-    if (names.any { it.isEmpty() || it == "." || it == ".." || windowsForbidden.containsMatchIn(it) || it.endsWith(".") || it.endsWith(" ") || isWindowsDeviceName(it) }) return null
+    val unsafe = names.any {
+        it.isEmpty() || it == "." || it == ".." || windowsForbidden.containsMatchIn(it) ||
+            it.endsWith(".") || it.endsWith(" ") || isWindowsDeviceName(it)
+    }
+    if (unsafe) return null
+
     val path = try {
         root.resolve(key).normalize()
     } catch (_: InvalidPathException) {
         return null
     }
+
     return path.takeIf { it.startsWith(root) && it != root }
 }
 
 /** Every regular file under [root], by its key (path inside the root, forward slashes). */
 private fun localFiles(root: Path): Map<String, Path> {
     if (!Files.isDirectory(root)) return emptyMap()
+
     return Files.walk(root).use { stream ->
-        stream.filter { Files.isRegularFile(it) }.toList().associateBy { root.relativize(it).joinToString("/") { name -> name.toString() } }
+        stream
+            .filter { Files.isRegularFile(it) }
+            .toList()
+            .associateBy { root.relativize(it).joinToString("/") { name -> name.toString() } }
     }
 }
 
 /** Removes every folder under [root] that holds nothing, the deepest first; [root] itself stays. */
 private fun removeEmptyFolders(root: Path) {
     if (!Files.isDirectory(root)) return
-    val folders = Files.walk(root).use { stream -> stream
-        .filter { Files.isDirectory(it) && it != root }
-        .sorted(Comparator.reverseOrder())
-        .toList() }
-    folders.forEach { folder -> if (Files.list(folder).use { !it.findAny().isPresent }) Files.deleteIfExists(folder) }
+
+    val folders = Files.walk(root).use { stream ->
+        stream
+            .filter { Files.isDirectory(it) && it != root }
+            .sorted(Comparator.reverseOrder())
+            .toList()
+    }
+    folders.forEach { folder ->
+        val isEmpty = Files.list(folder).use { !it.findAny().isPresent }
+        if (isEmpty) Files.deleteIfExists(folder)
+    }
 }
 
 /**
@@ -123,6 +154,7 @@ private fun removeEmptyFolders(root: Path) {
  */
 private fun differs(remote: StoredObject, local: Path?): Boolean {
     if (local == null || Files.size(local) != remote.size) return true
+
     val etag = remote.etag?.lowercase()
     return etag == null || !md5Etag.matches(etag) || md5Of(local) != etag
 }
@@ -144,17 +176,22 @@ private const val FETCH_GROUP = 64
  */
 private fun fetch(ws: Workspace, objects: List<StoredObject>): Int {
     val mirror = ws.mirror ?: return 0
+
     objects.chunked(FETCH_GROUP).forEach { group ->
         mirror.getAll(group.map { it.key }).forEachIndexed { index, bytes ->
             val stored = group[index]
-            if (bytes == null) throw ObjectStoreException(
-                StoreProblem.OTHER,
-                "The object ${stored.key.take(80)} was in the listing but is gone."
-            )
+            if (bytes == null) {
+                throw ObjectStoreException(
+                    StoreProblem.OTHER,
+                    "The object ${stored.key.take(80)} was in the listing but is gone."
+                )
+            }
+
             val target = safeKey(ws.root, stored.key)!!
             Files.createDirectories(target.parent)
             Files.write(target, bytes)
         }
     }
+
     return objects.size
 }

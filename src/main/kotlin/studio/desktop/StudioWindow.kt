@@ -43,7 +43,9 @@ fun showNotice(message: String, kind: NoticeKind) {
     val display = Display()
     try {
         val parent = Shell(display)
-        val box = MessageBox(parent, SWT.OK or if (kind == NoticeKind.ERROR) SWT.ICON_ERROR else SWT.ICON_INFORMATION)
+        val icon = if (kind == NoticeKind.ERROR) SWT.ICON_ERROR else SWT.ICON_INFORMATION
+        val box = MessageBox(parent, SWT.OK or icon)
+
         box.text = PROGRAM_NAME
         box.message = message
         box.open()
@@ -71,13 +73,16 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         shell.text = PROGRAM_NAME
         shell.setImages(icons.toTypedArray())
         shell.background = paper
+
         val wanted = shell.computeTrim(0, 0, CLIENT_WIDTH, CLIENT_HEIGHT)
         val area = display.primaryMonitor.clientArea
         val size = fitToScreen(WindowSize(wanted.width, wanted.height), area.width, area.height)
         shell.setSize(size.width, size.height)
         shell.setLocation(area.x + (area.width - size.width) / 2, area.y + (area.height - size.height) / 2)
+
         val smallest = shell.computeTrim(0, 0, MIN_CLIENT_WIDTH, MIN_CLIENT_HEIGHT)
         shell.setMinimumSize(smallest.width, smallest.height)
+
         shell.addListener(SWT.Resize) { fillShell() }
         shell.addListener(SWT.Close) { event ->
             event.doit = false
@@ -100,11 +105,13 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         val screen = Composite(shell, SWT.NONE)
         screen.background = paper
         screen.layout = GridLayout(1, false)
+
         val label = Label(screen, SWT.WRAP or SWT.CENTER)
         label.background = paper
         label.font = coverFont
         label.text = message
         label.layoutData = GridData(SWT.CENTER, SWT.CENTER, true, true)
+
         cover = screen
         fillShell()
         shell.open()
@@ -126,6 +133,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
             showError(missingRuntimeText(e))
             return false
         }
+
         browser = page
         disablePageContextMenu(page)
         page.addTitleListener { event -> windowTitle(event.title)?.let { shell.text = it } }
@@ -134,6 +142,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
             // Required first: a request that no Browser answers would otherwise open as a free WebView2 popup that
             // route() never sees.
             event.required = true
+
             try {
                 event.browser = newWindowHolder(origin)
             } catch (e: Exception) {
@@ -143,10 +152,12 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         page.addProgressListener(object : ProgressAdapter() {
             override fun completed(event: ProgressEvent) = removeCover()
         })
+
         cover?.moveAbove(null)
         fillShell()
         display.timerExec(COVER_LIMIT_MS) { removeCover() }
         page.url = loopbackOrigin(port)
+
         return true
     }
 
@@ -166,6 +177,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     private fun topLevelNavigations(origin: Origin) = object : LocationAdapter() {
         override fun changing(event: LocationEvent) {
             if (!event.top) return
+
             val decided = route(event.location, origin)
             if (decided !is Route.Stay) event.doit = false
             carryOut(event.location, decided)
@@ -180,6 +192,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
     private fun newWindowHolder(origin: Origin): Browser {
         val home = Shell(display)
         val holder = Browser(home, SWT.EDGE)
+
         // A window opened from inside the holder is cancelled too; without this answer it would be a free popup.
         holder.addOpenWindowListener { it.required = true }
         var decided = false
@@ -187,23 +200,29 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
             override fun changing(event: LocationEvent) {
                 event.doit = false
                 if (decided || event.location == "about:blank") return
+
                 decided = true
                 carryOut(event.location, routePopup(event.location, origin))
                 display.asyncExec { if (!home.isDisposed) home.dispose() }
             }
         })
+
         display.timerExec(HOLDER_LIMIT_MS) { if (!home.isDisposed) home.dispose() }
+
         return holder
     }
 
     private fun carryOut(address: String, decided: Route) {
         when (decided) {
             Route.Stay -> {}
-            is Route.DefaultBrowser ->
-                if (Program.launch(decided.address)) desktopLog
-                    .info("Handed to the default browser: {}", decided.address.take(LOGGED_ADDRESS))
-                else desktopLog
-                    .warn("The default browser could not be started for {}", decided.address.take(LOGGED_ADDRESS))
+            is Route.DefaultBrowser -> if (Program.launch(decided.address)) {
+                desktopLog.info("Handed to the default browser: {}", decided.address.take(LOGGED_ADDRESS))
+            } else {
+                desktopLog.warn(
+                    "The default browser could not be started for {}",
+                    decided.address.take(LOGGED_ADDRESS)
+                )
+            }
             is Route.Refused -> desktopLog.info("Refused to open {}: {}", address.take(LOGGED_ADDRESS), decided.reason)
         }
     }
@@ -214,10 +233,12 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         browser?.takeUnless { it.isDisposed }?.dispose()
         browser = null
         errorText?.takeUnless { it.isDisposed }?.dispose()
+
         val text = Text(shell, SWT.MULTI or SWT.READ_ONLY or SWT.WRAP or SWT.V_SCROLL)
         text.background = paper
         text.font = coverFont
         text.text = message
+
         errorText = text
         fillShell()
         if (!shell.isVisible) shell.open()
@@ -235,6 +256,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
      */
     fun unsavedPage(): Boolean {
         val page = browser?.takeUnless { it.isDisposed } ?: return false
+
         return try {
             page.evaluate("return !window.dispatchEvent(new Event('beforeunload', {cancelable: true}))") == true
         } catch (e: Exception) {
@@ -248,6 +270,7 @@ class StudioWindow(private val onCloseRequested: () -> Unit) {
         val box = MessageBox(shell, SWT.OK or SWT.CANCEL or SWT.ICON_QUESTION)
         box.text = PROGRAM_NAME
         box.message = question
+
         return box.open() == SWT.OK
     }
 

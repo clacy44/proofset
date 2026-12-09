@@ -43,16 +43,22 @@ internal fun pathIsPlain(rawPath: String): Boolean {
     // A request target is a path that starts with a slash; one that does not (a browser never sends one) is not a path
     // of this server.
     if (!rawPath.startsWith("/") || rawPath.contains("//")) return false
+
     var i = 0
     while (i < rawPath.length) {
         if (rawPath[i] == '%' && i + 2 < rawPath.length) {
             val code = rawPath.substring(i + 1, i + 3).toIntOrNull(16)
-            if (code != null && code < 128 && code.toChar().let { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "-._~" }) return false
+            val needless = code != null && code < 128 && code.toChar().let {
+                it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "-._~"
+            }
+            if (needless) return false
+
             i += 3
         } else {
             i++
         }
     }
+
     return true
 }
 
@@ -85,27 +91,32 @@ val RequestGuard = createApplicationPlugin("RequestGuard") {
         call.response.header("Content-Security-Policy", "frame-ancestors 'none'")
         call.response.header("Cross-Origin-Resource-Policy", "same-origin")
         call.response.header("X-Content-Type-Options", "nosniff")
+
         // First of all, because the rules below read the path as the client wrote it and routing reads it another way.
         if (!pathIsPlain(call.request.path())) throw notFound("There is nothing at that address.")
+
         // Exactly one Host header, naming this machine. HTTP/1.1 requires one and every browser and curl sends it; a
         // request with none, or with two (so that two parts of a proxy chain could read different ones), is refused.
         val hosts = call.request.headers.getAll(HttpHeaders.Host).orEmpty()
         val host = if (hosts.size == 1) hostNameOf(hosts.single()) else null
-        if (host == null || host !in ownHostNames) throw forbidden(
-            "This studio answers only requests for 127.0.0.1, localhost or [::1]."
-        )
+        if (host == null || host !in ownHostNames) {
+            throw forbidden("This studio answers only requests for 127.0.0.1, localhost or [::1].")
+        }
         if (call.request.httpMethod !in safeMethods && call.request.headers[STUDIO_REQUEST_HEADER] != "1") {
             throw forbidden("A request that changes something must carry the header $STUDIO_REQUEST_HEADER: 1, which only the studio's own pages send.")
         }
+
         val path = call.request.path()
         val isApi = path.startsWith("/api/") || path == "/api"
+
         // The browser says which kind of page asked: its own pages (same-origin), the address bar or a link (none), or
         // another page (same-site, cross-site). The studio's data is for its own pages only, so another page's request
         // is refused before any work is done for it. The web files are static and may be linked to from anywhere, so
         // they are not asked. A request with no such header (curl or another program that is not a browser, a browser
         // too old to send it) is let through; a development proxy forwards the browser's own header unchanged, so what
         // it forwards is judged by that header.
-        if (isApi && call.request.headers["Sec-Fetch-Site"]?.trim()?.lowercase() in setOf("cross-site", "same-site")) {
+        val fetchSite = call.request.headers["Sec-Fetch-Site"]?.trim()?.lowercase()
+        if (isApi && fetchSite in setOf("cross-site", "same-site")) {
             throw forbidden("The studio's data is served only to its own pages.")
         }
         if (!isApi) {

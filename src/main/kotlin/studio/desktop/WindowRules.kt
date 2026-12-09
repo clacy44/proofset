@@ -37,7 +37,9 @@ private fun originOf(uri: URI): Origin? {
     val scheme = uri.scheme?.lowercase() ?: return null
     val defaultPort = webSchemes[scheme] ?: return null
     val host = uri.host ?: return null
-    return Origin(scheme, host.lowercase(), if (uri.port == -1) defaultPort else uri.port)
+
+    val port = if (uri.port == -1) defaultPort else uri.port
+    return Origin(scheme, host.lowercase(), port)
 }
 
 private fun parse(address: String): URI? = try {
@@ -54,6 +56,7 @@ private fun parse(address: String): URI? = try {
 private fun withoutDotSegments(path: String): String {
     val kept = mutableListOf<String>()
     val parts = path.split("/")
+
     parts.forEachIndexed { index, part ->
         val last = index == parts.lastIndex
         when (part) {
@@ -65,6 +68,7 @@ private fun withoutDotSegments(path: String): String {
             else -> kept += part
         }
     }
+
     return kept.joinToString("/")
 }
 
@@ -72,9 +76,15 @@ private fun withoutDotSegments(path: String): String {
  * [uri] with the scheme in lower case and dot segments resolved, everything else as it was given: what is handed to the
  * default browser.
  */
-private fun normalized(uri: URI): String =
-    uri.scheme.lowercase() + ":" + (uri.rawAuthority?.let { "//$it" } ?: "") + withoutDotSegments(uri.rawPath.orEmpty()) +
-        (uri.rawQuery?.let { "?$it" } ?: "") + (uri.rawFragment?.let { "#$it" } ?: "")
+private fun normalized(uri: URI): String {
+    val scheme = uri.scheme.lowercase()
+    val authority = uri.rawAuthority?.let { "//$it" } ?: ""
+    val path = withoutDotSegments(uri.rawPath.orEmpty())
+    val query = uri.rawQuery?.let { "?$it" } ?: ""
+    val fragment = uri.rawFragment?.let { "#$it" } ?: ""
+
+    return "$scheme:$authority$path$query$fragment"
+}
 
 /**
  * Decides what a navigation of the window to [address] does. Only the studio's own origin stays in the window; any
@@ -84,6 +94,7 @@ private fun normalized(uri: URI): String =
  */
 fun route(address: String, appOrigin: Origin): Route {
     val uri = parse(address) ?: return Route.Refused("the address does not parse")
+
     return when (uri.scheme?.lowercase()) {
         "http", "https" -> {
             val origin = originOf(uri) ?: return Route.Refused("the address has no host")
@@ -106,8 +117,11 @@ fun route(address: String, appOrigin: Origin): Route {
 fun routePopup(address: String, appOrigin: Origin): Route {
     val decided = route(address, appOrigin)
     if (decided !is Route.Stay) return decided
+
     val uri = parse(address) ?: return Route.Refused("the address does not parse")
-    return if (uri.scheme?.lowercase() in webSchemes) Route.DefaultBrowser(normalized(uri)) else Route.Refused("a new window is never shown")
+    val isWebAddress = uri.scheme?.lowercase() in webSchemes
+
+    return if (isWebAddress) Route.DefaultBrowser(normalized(uri)) else Route.Refused("a new window is never shown")
 }
 
 private val addressTitle = Regex("""^(?:[A-Za-z][A-Za-z0-9+.-]*://\S*|(?:127\.0\.0\.1|localhost)(?::\d+)?(?:/\S*)?)$""")

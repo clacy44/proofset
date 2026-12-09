@@ -8,6 +8,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+private val drivePath = Regex("(?<![A-Za-z0-9])[A-Za-z]:[\\\\/][^\\s\"'<>|*?]*")
+private val uncPath = Regex("(?<![A-Za-z0-9\\\\])\\\\\\\\[A-Za-z0-9_.$-]+\\\\[^\\s\"'<>|*?]*")
+private val unixPath = Regex("(?<![\\w.:/\\\\-])/(?:home|Users|tmp|var|srv|etc|opt|mnt|root|usr)/[^\\s\"'<>|*?]*")
+
 /**
  * THE one scrub for the folders of this machine. A message that is written for a person (an answer's error, a job's
  * event or failure, a reason kept in an export's record) may carry a path from a loader, the pipeline or an exception;
@@ -24,18 +28,22 @@ class MachinePaths(
 ) {
     private val known: List<Pair<Regex, String>> = folders
         .map { (folder, label) -> folder.toAbsolutePath().normalize().toString() to label }
-        .filter { it.first.length >= 4 }
-        .sortedByDescending { it.first.length }
+        .filter { (absolute, _) -> absolute.length >= 4 }
+        .sortedByDescending { (absolute, _) -> absolute.length }
         .flatMap { (absolute, label) ->
-            listOf(absolute, absolute.replace('\\', '/'), absolute.replace('/', '\\')).distinct().map { Regex(Regex.escape(it), RegexOption.IGNORE_CASE) to label }
+            val forms = listOf(absolute, absolute.replace('\\', '/'), absolute.replace('/', '\\')).distinct()
+
+            forms.map { Regex(Regex.escape(it), RegexOption.IGNORE_CASE) to label }
         }
 
     /** [text] without the folders of this machine and, with [awsErrors], without the names in an AWS error. */
     fun hide(text: String): String {
         var hidden = if (awsErrors) redactAws(text) else text
         for ((form, label) in known) hidden = form.replace(hidden) { label }
+
         hidden = drivePath.replace(hidden, "[path]")
         hidden = uncPath.replace(hidden, "[path]")
+
         return unixPath.replace(hidden, "[path]")
     }
 
@@ -50,12 +58,6 @@ class MachinePaths(
     fun hide(element: JsonObject?): JsonObject? = element?.let { hide(it as JsonElement) as JsonObject }
 
     companion object {
-        private val drivePath = Regex("(?<![A-Za-z0-9])[A-Za-z]:[\\\\/][^\\s\"'<>|*?]*")
-        private val uncPath = Regex("(?<![A-Za-z0-9\\\\])\\\\\\\\[A-Za-z0-9_.$-]+\\\\[^\\s\"'<>|*?]*")
-        private val unixPath = Regex(
-            "(?<![\\w.:/\\\\-])/(?:home|Users|tmp|var|srv|etc|opt|mnt|root|usr)/[^\\s\"'<>|*?]*"
-        )
-
         /**
          * The folders the studio was started with, and those of the machine it runs on. [workingCopy] is the folder the
          * workspace is really kept in when it is not [StudioConfig.workspace] (the working copy of a bucket), and

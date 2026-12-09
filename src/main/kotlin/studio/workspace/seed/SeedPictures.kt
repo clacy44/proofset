@@ -90,26 +90,31 @@ internal fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<
     val cutoutFile = files.firstOrNull { it.fileName.toString().lowercase() == "cutout.png" }
     val backdropFile = files.firstOrNull { fileNamed("backdrop", it.fileName.toString().lowercase()) }
     if (cutoutFile == null || backdropFile == null) return null
-    val origins = product.folder.resolve("pictures.json").takeIf { Files.isRegularFile(it) }?.let {
-        try {
-            picturesJson.decodeFromString(PicturesFile.serializer(), Files.readString(it))
-        } catch (e: SerializationException) {
-            throw SeedException("$where/pictures.json is not valid: ${e.message?.lineSequence()?.first()}")
+
+    val origins = product.folder
+        .resolve("pictures.json")
+        .takeIf { Files.isRegularFile(it) }
+        ?.let {
+            try {
+                picturesJson.decodeFromString(PicturesFile.serializer(), Files.readString(it))
+            } catch (e: SerializationException) {
+                throw SeedException("$where/pictures.json is not valid: ${e.message?.lineSequence()?.first()}")
+            }
         }
-    }
     val cut = when (val outcome = cutOutOriginal(Files.readAllBytes(cutoutFile))) {
         is CutOutcome.CutOut -> outcome
         is CutOutcome.NotCut -> throw SeedException(
             "$where/${cutoutFile.fileName} cannot be used as the product alone: ${outcome.sentence}"
         )
     }
+
     val cutout = app.assets.create(
         AssetDraft(
-            "${product.productName} alone",
-            AssetKind.CUTOUT,
-            product.brandId,
-            product.campaignId,
-            product.productId,
+            name = "${product.productName} alone",
+            kind = AssetKind.CUTOUT,
+            brandId = product.brandId,
+            campaignId = product.campaignId,
+            productId = product.productId,
             fileName = cutoutFile.fileName.toString(),
             cutout = cut.facts
         ),
@@ -118,16 +123,17 @@ internal fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<
     )
     val backdrop = app.assets.create(
         AssetDraft(
-            "${product.productName} backdrop",
-            AssetKind.BACKGROUND,
-            product.brandId,
-            product.campaignId,
-            product.productId,
+            name = "${product.productName} backdrop",
+            kind = AssetKind.BACKGROUND,
+            brandId = product.brandId,
+            campaignId = product.campaignId,
+            productId = product.productId,
             fileName = backdropFile.fileName.toString()
         ),
         inspectImage(Files.readAllBytes(backdropFile)),
         seededProvenance(origins?.backdrop, "$where/${backdropFile.fileName}", now)
     )
+
     return SplitPictures(cutout.id, backdrop.id)
 }
 
@@ -140,13 +146,14 @@ internal fun separateAtSeed(app: StudioApp, hero: Asset, product: Product, campa
     val cut = (cutOutOriginal(app.assets.readOriginal(hero)) as? CutOutcome.CutOut) ?: return null
     val plate = cut.platePicture(hero.file.mediaType) ?: return null
     val base = hero.file.name.substringBeforeLast('.', hero.file.name)
+
     val cutout = app.assets.create(
         AssetDraft(
-            "${product.name} alone",
-            AssetKind.CUTOUT,
-            hero.brandId,
-            campaignId,
-            product.id,
+            name = "${product.name} alone",
+            kind = AssetKind.CUTOUT,
+            brandId = hero.brandId,
+            campaignId = campaignId,
+            productId = product.id,
             fileName = "$base-cutout.png",
             cutout = cut.facts
         ),
@@ -155,10 +162,16 @@ internal fun separateAtSeed(app: StudioApp, hero: Asset, product: Product, campa
     )
     val backdrop = app.assets.create(
         AssetDraft(
-            "${product.name} backdrop (from ${hero.name})", AssetKind.BACKGROUND, hero.brandId, campaignId, product.id,
+            name = "${product.name} backdrop (from ${hero.name})",
+            kind = AssetKind.BACKGROUND,
+            brandId = hero.brandId,
+            campaignId = campaignId,
+            productId = product.id,
             fileName = "$base-backdrop." + plate.extension
         ),
-        plate, derivedProvenance(hero, "The product taken out of \"${hero.name}\"; the ground drawn across the gap.")
+        plate,
+        derivedProvenance(hero, "The product taken out of \"${hero.name}\"; the ground drawn across the gap.")
     )
+
     return SplitPictures(cutout.id, backdrop.id)
 }

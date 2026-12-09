@@ -45,16 +45,20 @@ fun tooLarge(message: String) = ApiException(HttpStatusCode.PayloadTooLarge, "to
 val BodyLimit = createRouteScopedPlugin("BodyLimit") {
     onCall { call ->
         val multipart = call.request.contentType().match(ContentType.MultiPart.FormData)
+
         // A multipart body of unknown length would be read into memory before any size could be checked.
-        if (multipart && call.request.contentLength() == null) throw ApiException(
-            HttpStatusCode.LengthRequired,
-            "length_required",
-            "An upload must say how long it is (a Content-Length header)."
-        )
+        if (multipart && call.request.contentLength() == null) {
+            throw ApiException(
+                HttpStatusCode.LengthRequired,
+                "length_required",
+                "An upload must say how long it is (a Content-Length header)."
+            )
+        }
+
         val declared = call.request.contentLength() ?: return@onCall
-        if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES) throw tooLarge(
-            "That upload is larger than 25 MB."
-        )
+        if (multipart && declared > MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES) {
+            throw tooLarge("That upload is larger than 25 MB.")
+        }
         if (!multipart && declared > MAX_JSON_BODY_BYTES) throw tooLarge("The request body is larger than 2 MB.")
     }
 }
@@ -85,11 +89,13 @@ suspend fun ApplicationCall.drainRequestBody() {
 /** Reads the request body as UTF-8 text, refusing more than [limit] bytes without reading the rest. */
 suspend fun ApplicationCall.receiveLimitedText(limit: Long = MAX_JSON_BODY_BYTES): String {
     val declared = request.contentLength()
-    if (declared != null && declared > limit) throw tooLarge(
-        "The request body is larger than ${limit / (1024 * 1024)} MB."
-    )
+    if (declared != null && declared > limit) {
+        throw tooLarge("The request body is larger than ${limit / (1024 * 1024)} MB.")
+    }
+
     val bytes = receiveChannel().readBuffer(limit + 1).readByteArray()
     if (bytes.size > limit) throw tooLarge("The request body is larger than ${limit / (1024 * 1024)} MB.")
+
     return bytes.toString(Charsets.UTF_8)
 }
 
@@ -104,36 +110,77 @@ inline fun <reified T> decodeBody(text: String, json: Json = studioJson): T = tr
     throw badRequest("The request body is not valid for this endpoint: " + bodyProblem(e))
 }
 
+private val bodyPathPattern = Regex("at path: \\$\\.?(\\S*)")
+private val requiredFieldPattern = Regex("Field '([^']+)' is required")
+private val fieldNamePattern = Regex("Field '([^']+)'")
+private val requiredFieldsPattern = Regex("Fields \\[(.*?)] are required")
+private val fieldListPattern = Regex("Fields \\[(.*?)]")
+private val unknownKeyPattern = Regex("unknown key '([^']+)'")
+private val unknownChoicePattern = Regex("does not contain element with name '([^']*)'")
+private val choiceNamePattern = Regex("name '([^']*)'")
+private val classNamePattern = Regex("\\b[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*){2,}\\.[A-Z]\\w*")
+
+/** [name] with the path the serializer gave in front of it, when there is one. */
+private fun namedAt(name: String, where: String?) = if (where == null) name else "$where.$name"
+
+private fun missingFieldSentence(first: String, where: String?): String {
+    val name = fieldNamePattern.find(first)!!.groupValues[1]
+
+    return "The field \"${namedAt(name, where)}\" is missing."
+}
+
+private fun missingFieldsSentence(first: String, where: String?): String {
+    val names = fieldListPattern.find(first)!!.groupValues[1].split(",")
+    val quoted = names.joinToString(", ") { "\"" + namedAt(it.trim(), where) + "\"" }
+
+    return "These fields are missing: " + quoted + "."
+}
+
+private fun unknownKeySentence(first: String, where: String?): String {
+    val name = unknownKeyPattern.find(first)!!.groupValues[1]
+
+    return "The field \"${namedAt(name, where)}\" is not one this endpoint accepts."
+}
+
+private fun unknownChoiceSentence(first: String, where: String?): String {
+    val choice = choiceNamePattern.find(first)!!.groupValues[1].take(40)
+    val inName = where?.let { " for \"$it\"" }.orEmpty()
+
+    return "The value \"$choice\" is not one of the choices" + inName + "."
+}
+
+private fun String.isMalformedJson(): Boolean =
+    startsWith("Expected") ||
+        startsWith("Unexpected JSON token") ||
+        contains("Failed to parse") ||
+        contains("Unexpected EOF")
+
 /**
  * What was wrong with a request body, in a plain sentence that names the field when the serializer says which: never
  * the serializer's own text, which carries the names of this program's classes and its settings.
  */
 fun bodyProblem(e: Exception): String {
     val first = e.message?.lineSequence()?.first().orEmpty()
-    val where = Regex("at path: \\$\\.?(\\S*)").find(first)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }
-    fun named(name: String) = if (where == null) name else "$where.$name"
+    val where = bodyPathPattern.find(first)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }
     val inField = where?.let { " in \"$it\"" }.orEmpty()
+
     return when {
-        Regex("Field '([^']+)' is required").find(first) != null -> "The field \"${named(Regex("Field '([^']+)'").find(first)!!.groupValues[1])}\" is missing."
-        Regex("Fields \\[(.*?)] are required").find(first) != null ->
-            "These fields are missing: " + Regex("Fields \\[(.*?)]").find(first)!!.groupValues[1].split(",").joinToString(", ") { "\"" + named(it.trim()) + "\"" } + "."
-        Regex("unknown key '([^']+)'").find(first) != null -> "The field \"${named(Regex("unknown key '([^']+)'").find(first)!!.groupValues[1])}\" is not one this endpoint accepts."
-        Regex("does not contain element with name '([^']*)'").find(first) != null ->
-            "The value \"${Regex("name '([^']*)'").find(first)!!.groupValues[1].take(40)}\" is not one of the choices" + (where?.let { " for \"$it\"" }.orEmpty()) + "."
-        first.contains("polymorphic scope") -> "A kind of layer (or other typed item) named in the body is not one this endpoint knows$inField."
-        first.startsWith("Expected") || first.startsWith("Unexpected JSON token") || first.contains("Failed to parse") || first.contains("Unexpected EOF") ->
-            "The body is not the JSON this endpoint expects$inField."
-        Regex("\\b[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*){2,}\\.[A-Z]\\w*").containsMatchIn(first) -> "A value in the body is not allowed$inField."
+        requiredFieldPattern.containsMatchIn(first) -> missingFieldSentence(first, where)
+        requiredFieldsPattern.containsMatchIn(first) -> missingFieldsSentence(first, where)
+        unknownKeyPattern.containsMatchIn(first) -> unknownKeySentence(first, where)
+        unknownChoicePattern.containsMatchIn(first) -> unknownChoiceSentence(first, where)
+        first.contains("polymorphic scope") ->
+            "A kind of layer (or other typed item) named in the body is not one this endpoint knows$inField."
+        first.isMalformedJson() -> "The body is not the JSON this endpoint expects$inField."
+        classNamePattern.containsMatchIn(first) -> "A value in the body is not allowed$inField."
         first.isBlank() -> "The body is not valid JSON."
         else -> first.take(160)
     }
 }
 
 /** The JSON body of the request as a [T] read with [json], limited to 2 MB. */
-suspend inline fun <reified T> ApplicationCall.receiveBody(json: Json = studioJson): T = decodeBody(
-    receiveLimitedText(),
-    json
-)
+suspend inline fun <reified T> ApplicationCall.receiveBody(json: Json = studioJson): T =
+    decodeBody(receiveLimitedText(), json)
 
 /**
  * Like [receiveBody], but a body that is empty or only white space is [default]: a request whose every field is
@@ -146,13 +193,21 @@ suspend inline fun <reified T> ApplicationCall.receiveBodyOr(json: Json = studio
 
 /** Characters safe in a download name; anything else becomes an underscore. */
 fun safeDownloadName(name: String): String {
-    val cleaned = name.map { if (it.code in 0x20..0x7E && it !in "\"\\/:*?<>|;,") it else '_' }.joinToString("").trim().trim('.')
+    val safe = name.map { if (it.code in 0x20..0x7E && it !in "\"\\/:*?<>|;,") it else '_' }
+    val cleaned = safe
+        .joinToString("")
+        .trim()
+        .trim('.')
+
     return cleaned.ifEmpty { "download" }.take(120)
 }
 
 /** The headers of a download: an attachment with a sanitized name, and no content sniffing. */
 fun ApplicationCall.attachment(fileName: String) {
-    response.header(HttpHeaders.ContentDisposition, ContentDisposition.Attachment.withParameter(ContentDisposition.Parameters.FileName, safeDownloadName(fileName)).toString())
+    val disposition = ContentDisposition.Attachment
+        .withParameter(ContentDisposition.Parameters.FileName, safeDownloadName(fileName))
+
+    response.header(HttpHeaders.ContentDisposition, disposition.toString())
 }
 
 /** 409 revision_conflict for [noun] ("campaign", "brand kit"), with the current revision under details. */
@@ -164,7 +219,9 @@ fun revisionConflictOf(noun: String, currentRevision: Long) =
     )
 
 /** A JSON object holding one list of strings, for error details. */
-fun detailsOf(name: String, values: List<String>): JsonObject = buildJsonObject { putJsonArray(name) { values.forEach { add(JsonPrimitive(it)) } } }
+fun detailsOf(name: String, values: List<String>): JsonObject = buildJsonObject {
+    putJsonArray(name) { values.forEach { add(JsonPrimitive(it)) } }
+}
 
 /**
  * The lock a brand kit's delete takes, and that every campaign made on the kit takes while it is written: a campaign

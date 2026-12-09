@@ -36,14 +36,19 @@ private class Desktop(
 
     fun run() {
         val workspaceWillSeed = willSeed(Workspace(home.workspace))
-        window.showStart(
-            if (workspaceWillSeed) "Preparing the two example campaigns. This happens on the first start only." else "Starting Proofset\u2026"
-        )
+        val message = if (workspaceWillSeed) {
+            "Preparing the two example campaigns. This happens on the first start only."
+        } else {
+            "Starting Proofset\u2026"
+        }
+
+        window.showStart(message)
         thread(name = "studio-start", isDaemon = true) { startStudio() }
         window.run()
+
         // The loop ended without a Close event (Windows logoff or shutdown: SWT disposes the display itself), so
         // finish() never ran.
-        shutDown(0, disposeWindow = false)
+        shutDown(exitCode = 0, disposeWindow = false)
     }
 
     /**
@@ -53,12 +58,20 @@ private class Desktop(
     private fun startStudio() {
         try {
             val web = appFolder().resolve("web")
-            check(Files.isRegularFile(web.resolve("index.html"))) { "The pages of Proofset are missing: ${web.resolve("index.html")} does not exist." }
+            val indexFile = web.resolve("index.html")
+            check(Files.isRegularFile(indexFile)) { "The pages of Proofset are missing: $indexFile does not exist." }
             desktopLog.info(startLine(home, settingsFrom(home.envFile, System.getenv())))
-            val config = StudioConfig(home.workspace, DESKTOP_PORT, web, appFolder().resolve("examples"))
+
+            val config = StudioConfig(
+                workspace = home.workspace,
+                port = DESKTOP_PORT,
+                web = web,
+                examples = appFolder().resolve("examples")
+            )
             val opened = openStudio(config, home.envFile)
             val started = startDesktopServer(opened)
             desktopLog.info("The studio answers on 127.0.0.1:{}", started.port)
+
             window.post { onStarted(opened, started) }
         } catch (e: SeedException) {
             desktopLog.error("Proofset could not start: {}", e.message)
@@ -72,13 +85,16 @@ private class Desktop(
     private fun onStarted(opened: StudioApp, started: DesktopServer) {
         app = opened
         server = started
-        if (closing) finish(0)
+
+        if (closing) finish(exitCode = 0)
+
         phase = Phase.RUNNING
         if (!window.showPage(started.port)) phase = Phase.FAILED
     }
 
     private fun onFailed(reason: String) {
         if (closing) finish(EXIT_FAILED)
+
         phase = Phase.FAILED
         window.showError("Proofset could not start.\n\n$reason\n\nThe log is in ${home.logFile}.")
     }
@@ -93,7 +109,7 @@ private class Desktop(
                 window.hide()
             }
             Phase.FAILED -> finish(EXIT_FAILED)
-            Phase.RUNNING -> if (mayClose()) finish(0)
+            Phase.RUNNING -> if (mayClose()) finish(exitCode = 0)
         }
     }
 
@@ -121,21 +137,25 @@ private class Desktop(
             Thread.sleep(WATCHDOG_MS)
             Runtime.getRuntime().halt(EXIT_FAILED)
         }
+
         desktopLog.info("Proofset stops.")
         if (disposeWindow) runCatching { window.dispose() }
         runCatching { server?.stop() }.onFailure { desktopLog.warn("The server did not stop cleanly", it) }
+
         lock.close()
         exitProcess(exitCode)
     }
 }
 
 private fun refuse(message: String, exitCode: Int): Nothing {
-    showNotice(message, if (exitCode == 0) NoticeKind.INFORMATION else NoticeKind.ERROR)
+    val kind = if (exitCode == 0) NoticeKind.INFORMATION else NoticeKind.ERROR
+    showNotice(message, kind)
     exitProcess(exitCode)
 }
 
 fun main(args: Array<String>) {
     silenceSdkLogs()
+
     val parsed = try {
         parseDesktopArgs(args)
     } catch (e: DesktopUsageException) {
@@ -146,13 +166,15 @@ fun main(args: Array<String>) {
     } catch (e: DesktopHomeException) {
         refuse(e.message ?: "", EXIT_FAILED)
     }
+
     val taken = try {
         home.create()
         takeInstanceLock(home.lockFile)
     } catch (e: IOException) {
         refuse("Proofset cannot use the data folder ${home.data}: ${e.message}", EXIT_FAILED)
     }
-    val lock = taken ?: refuse("Proofset is already running.", 0)
+    val lock = taken ?: refuse(message = "Proofset is already running.", exitCode = 0)
+
     // Before anything makes a logger: the studio's own logback.xml writes to the console, which is now the log file.
     // After the lock is known to be ours: a second start must not move the running instance's log aside.
     try {
@@ -161,8 +183,12 @@ fun main(args: Array<String>) {
         lock.close()
         refuse("Proofset cannot write its log in ${home.logs}: ${e.message}", EXIT_FAILED)
     }
-    Thread.setDefaultUncaughtExceptionHandler { failing, error -> desktopLog.error("Uncaught exception in {}", failing.name, error) }
+
+    Thread.setDefaultUncaughtExceptionHandler { failing, error ->
+        desktopLog.error("Uncaught exception in {}", failing.name, error)
+    }
     System.setProperty(EDGE_DATA_DIR_PROPERTY, home.webView2.toString())
+
     try {
         Desktop(home, lock).run()
     } catch (e: Throwable) {

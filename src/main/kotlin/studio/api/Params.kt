@@ -46,12 +46,14 @@ fun isPrefixedId(value: String?, prefix: String): Boolean =
  */
 fun requireSlug(name: String, value: String?): String {
     if (value == null || slugProblem(value) != null) reject(name, value)
+
     return value
 }
 
 /** Asset, job, export and run ids: the prefix for the kind, an underscore and twelve lowercase letters or digits. */
 fun requirePrefixedId(name: String, value: String?, prefix: String): String {
     if (value == null || !isPrefixedId(value, prefix)) reject(name, value)
+
     return value
 }
 
@@ -63,17 +65,20 @@ fun requireRunId(value: String?, name: String = "runId") = requirePrefixedId(nam
 /** A locale such as en or es-MX. */
 fun requireLocale(value: String?, name: String = "locale"): String {
     if (value == null || !isLocaleTag(value)) reject(name, value)
+
     return value
 }
 
 fun requireLayerId(value: String?, name: String = "layerId"): String {
     if (value == null || !layerIdPattern.matches(value)) reject(name, value)
+
     return value
 }
 
 /** The render scale of a query: one of 0.25, 0.5, 1 or 2; absent means 1. */
 fun requireScale(value: String?, name: String = "scale"): Double {
     if (value == null) return 1.0
+
     return value.toDoubleOrNull()?.takeIf { it in renderScales } ?: reject(name, value)
 }
 

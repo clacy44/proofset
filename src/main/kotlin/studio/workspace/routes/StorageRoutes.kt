@@ -18,7 +18,10 @@ import kotlinx.serialization.json.JsonPrimitive
 fun Route.storageRoutes(app: StudioApp) {
     get("/storage") {
         val location = app.storageLocation
-        val body = JsonObject(mapOf("mode" to JsonPrimitive(if (location == null) "local" else "s3"), "location" to (location?.let { JsonPrimitive(it) } ?: JsonNull)))
+        val mode = JsonPrimitive(if (location == null) "local" else "s3")
+        val locationValue = location?.let { JsonPrimitive(it) } ?: JsonNull
+        val body = JsonObject(mapOf("mode" to mode, "location" to locationValue))
+
         call.respondText(studioJson.encodeToString(JsonObject.serializer(), body), ContentType.Application.Json)
     }
 }

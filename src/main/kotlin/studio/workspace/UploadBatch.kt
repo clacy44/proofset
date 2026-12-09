@@ -39,10 +39,12 @@ class UploadBatch internal constructor(
      */
     suspend fun write(path: Path, bytes: ByteArray) {
         failure.get()?.let { throw it }
+
         if (ws.mirror == null) {
             withContext(Dispatchers.IO) { ws.writeBytes(path, bytes) }
             return
         }
+
         room.acquire()
         pending.add(scope.async<Unit> {
             try {

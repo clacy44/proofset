@@ -31,10 +31,13 @@ data class DesktopArgs(val data: Path?)
 fun parseDesktopArgs(args: Array<String>): DesktopArgs {
     var data: Path? = null
     var i = 0
+
     while (i < args.size) {
         if (args[i].substringBefore("=") != "--data") throw DesktopUsageException("unknown option \"${args[i]}\"")
+
         val value = if ("=" in args[i]) args[i].substringAfter("=") else args.getOrNull(++i)
         if (value.isNullOrBlank()) throw DesktopUsageException("--data needs a folder")
+
         data = try {
             Path.of(value)
         } catch (_: InvalidPathException) {
@@ -42,14 +45,17 @@ fun parseDesktopArgs(args: Array<String>): DesktopArgs {
         }
         i++
     }
+
     return DesktopArgs(data)
 }
 
 /** The data folder: the one --data named, else `Proofset` under LOCALAPPDATA of [environment]. */
 fun dataFolderFor(args: DesktopArgs, environment: Map<String, String>): Path {
     args.data?.let { return it.toAbsolutePath().normalize() }
+
     val localAppData = environment["LOCALAPPDATA"]?.takeIf { it.isNotBlank() }
         ?: throw DesktopHomeException("The LOCALAPPDATA setting is missing, so Proofset does not know where to keep its data. Start it with --data <folder>.")
+
     return Path.of(localAppData, "Proofset").toAbsolutePath().normalize()
 }
 
@@ -89,6 +95,7 @@ class InstanceLock internal constructor(
             lock.release()
         } catch (_: IOException) {
         }
+
         try {
             channel.close()
         } catch (_: IOException) {
@@ -104,10 +111,12 @@ fun takeInstanceLock(file: Path): InstanceLock? {
     } catch (_: OverlappingFileLockException) {
         null
     }
+
     if (lock == null) {
         channel.close()
         return null
     }
+
     return InstanceLock(channel, lock)
 }
 
@@ -124,9 +133,11 @@ fun redirectConsoleToLog(home: DesktopHome): PrintStream {
             // The old log stays where it is and is written over; losing it is better than not starting.
         }
     }
+
     val stream = PrintStream(FileOutputStream(home.logFile.toFile()), true, Charsets.UTF_8)
     System.setOut(stream)
     System.setErr(stream)
+
     return stream
 }
 
@@ -141,5 +152,6 @@ val desktopLog: Logger by lazy { LoggerFactory.getLogger("desktop") }
  */
 fun startLine(home: DesktopHome, settings: Map<String, String>): String {
     fun state(name: String) = if (settings[name].isNullOrBlank()) "not set" else "set"
+
     return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, $OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}."
 }

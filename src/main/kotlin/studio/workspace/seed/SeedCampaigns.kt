@@ -16,6 +16,7 @@ internal class CampaignSeed(
 
 internal fun larkwellSeed(examples: Path): CampaignSeed {
     val brief = loadBrief(examples.resolve("larkwell").resolve("brief.json"))
+
     return CampaignSeed(
         productNames = brief.products.associate { it.id to it.name },
         campaign = { now, formatIds ->
@@ -25,21 +26,42 @@ internal fun larkwellSeed(examples: Path): CampaignSeed {
                 brandId = "larkwell",
                 templateId = "diagonal",
                 seeded = true,
-                brief = BriefFields(brief.market, brief.audience, brief.message, brief.translations, brief.products),
+                brief = BriefFields(
+                    market = brief.market,
+                    audience = brief.audience,
+                    message = brief.message,
+                    translations = brief.translations,
+                    products = brief.products
+                ),
                 formatIds = formatIds,
                 copy = mapOf(
-                    "en" to CampaignCopy(eyebrow = "Summer refresh", subheadline = "Small treats for long summer days.", cta = "Shop now", legal = "Larkwell is a fictional brand."),
-                    "es-MX" to CampaignCopy(eyebrow = "Verano Larkwell", subheadline = "Pequeños gustos para los largos días de verano.", cta = "Compra ahora", legal = "Larkwell es una marca ficticia.")
+                    "en" to CampaignCopy(
+                        eyebrow = "Summer refresh",
+                        subheadline = "Small treats for long summer days.",
+                        cta = "Shop now",
+                        legal = "Larkwell is a fictional brand."
+                    ),
+                    "es-MX" to CampaignCopy(
+                        eyebrow = "Verano Larkwell",
+                        subheadline = "Pequeños gustos para los largos días de verano.",
+                        cta = "Compra ahora",
+                        legal = "Larkwell es una marca ficticia."
+                    )
                 ),
-                createdAt = now, updatedAt = now
+                createdAt = now,
+                updatedAt = now
             )
         }
     )
 }
 
 internal fun goldenMorningsSeed(examples: Path): CampaignSeed {
-    val syrup = loadBrief(examples.resolve("migasol").resolve("brief.json")).products.firstOrNull { it.id == "maple-style-syrup" }
-        ?: throw SeedException("examples/migasol/brief.json has no product maple-style-syrup, which the Golden Mornings campaign needs.")
+    val migasolBrief = loadBrief(examples.resolve("migasol").resolve("brief.json"))
+    val syrup = migasolBrief.products.firstOrNull { it.id == "maple-style-syrup" }
+        ?: throw SeedException(
+            "examples/migasol/brief.json has no product maple-style-syrup, which the Golden Mornings campaign needs."
+        )
+
     val products = listOf(
         Product(
             "hot-cake-mix",
@@ -48,6 +70,7 @@ internal fun goldenMorningsSeed(examples: Path): CampaignSeed {
         ),
         syrup
     )
+
     return CampaignSeed(
         productNames = products.associate { it.id to it.name },
         campaign = { now, formatIds ->
@@ -81,7 +104,8 @@ internal fun goldenMorningsSeed(examples: Path): CampaignSeed {
                         badge = listOf("Nuevo")
                     )
                 ),
-                createdAt = now, updatedAt = now
+                createdAt = now,
+                updatedAt = now
             )
         }
     )

@@ -28,6 +28,7 @@ private fun Throwable.isBindFailure(): Boolean = generateSequence(this) { it.cau
 
 private fun startOn(app: StudioApp, port: Int): DesktopServer {
     val engine = studioServer(app, port)
+
     try {
         engine.start(wait = false)
         val bound = runBlocking { engine.engine.resolvedConnectors().first() }
@@ -49,6 +50,7 @@ fun startDesktopServer(app: StudioApp, preferredPort: Int = DESKTOP_PORT): Deskt
         startOn(app, preferredPort)
     } catch (e: Throwable) {
         if (!e.isBindFailure()) throw e
+
         desktopLog.warn("Port {} is in use; starting on a port the system picks.", preferredPort)
-        startOn(app, 0)
+        startOn(app = app, port = 0)
     }

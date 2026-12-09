@@ -29,10 +29,10 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 fun badRequest(message: String, details: JsonObject? = null) = ApiException(
-    HttpStatusCode.BadRequest,
-    "bad_request",
-    message,
-    details
+    status = HttpStatusCode.BadRequest,
+    code = "bad_request",
+    message = message,
+    details = details
 )
 
 /** 400 whose one problem is also given as a field and a kind: details.issues holds [issue] alone. */
@@ -54,19 +54,19 @@ fun cannotCutOut(sentence: String) = ApiException(HttpStatusCode.UnprocessableEn
  * not_reviewed, ...
  */
 fun conflict(code: String, message: String, details: JsonObject? = null) = ApiException(
-    HttpStatusCode.Conflict,
-    code,
-    message,
-    details
+    status = HttpStatusCode.Conflict,
+    code = code,
+    message = message,
+    details = details
 )
 
 /** 422 with the pipeline validators' own wording under details.problems. */
 fun invalid(message: String, problems: List<String>) =
     ApiException(
-        HttpStatusCode.UnprocessableEntity,
-        "invalid",
-        message,
-        buildJsonObject { putJsonArray("problems") { problems.forEach { add(JsonPrimitive(it)) } } }
+        status = HttpStatusCode.UnprocessableEntity,
+        code = "invalid",
+        message = message,
+        details = buildJsonObject { putJsonArray("problems") { problems.forEach { add(JsonPrimitive(it)) } } }
     )
 
 /**
@@ -76,8 +76,10 @@ fun invalid(message: String, problems: List<String>) =
 @JvmName("invalidWithIssues")
 fun invalid(message: String, issues: List<InputProblem>) =
     ApiException(
-        HttpStatusCode.UnprocessableEntity, "invalid", message,
-        buildJsonObject {
+        status = HttpStatusCode.UnprocessableEntity,
+        code = "invalid",
+        message = message,
+        details = buildJsonObject {
             putJsonArray("problems") { issues.forEach { add(JsonPrimitive(it.message)) } }
             put("issues", issuesJson(issues))
         }
@@ -87,8 +89,11 @@ fun invalid(message: String, issues: List<InputProblem>) =
  * [invalid] for what the pipeline's loaders threw: with issues when the exception carries one for every problem, else
  * with the sentences alone.
  */
-fun invalid(message: String, e: InvalidInputException) =
-    if (e.issues.isNotEmpty() && e.issues.size == e.problems.size) invalid(message, e.issues) else invalid(message, e.problems)
+fun invalid(message: String, e: InvalidInputException): ApiException {
+    val hasIssues = e.issues.isNotEmpty() && e.issues.size == e.problems.size
+
+    return if (hasIssues) invalid(message, e.issues) else invalid(message, e.problems)
+}
 
 private fun issuesJson(issues: List<InputProblem>) = studioJson.encodeToJsonElement(
     ListSerializer(InputProblem.serializer()),
@@ -98,8 +103,12 @@ private fun issuesJson(issues: List<InputProblem>) = studioJson.encodeToJsonElem
 /** 422 for a creative the template could not lay out: details.failure is the LayoutFailure (G.1). */
 fun layoutFailure(failure: LayoutFailure) =
     ApiException(
-        HttpStatusCode.UnprocessableEntity, "invalid", "This creative cannot be laid out: ${failure.reason}",
-        buildJsonObject { put("failure", studioJson.encodeToJsonElement(LayoutFailure.serializer(), failure)) }
+        status = HttpStatusCode.UnprocessableEntity,
+        code = "invalid",
+        message = "This creative cannot be laid out: ${failure.reason}",
+        details = buildJsonObject {
+            put("failure", studioJson.encodeToJsonElement(LayoutFailure.serializer(), failure))
+        }
     )
 
 /** 409 revision_conflict, with the current revision under details.currentRevision. */
@@ -120,6 +129,7 @@ private suspend fun ApplicationCall.fail(
     // A refusal for size is sent after the rest of the body has been taken in, so the client has finished sending when
     // it reads it.
     if (status == HttpStatusCode.PayloadTooLarge) drainRequestBody()
+
     // Written as text, not through content negotiation: a request that asks for "Accept: image/png" must still get the
     // JSON envelope.
     respondText(
@@ -144,11 +154,14 @@ private val goneMessage = Regex(
 fun clientWentAway(e: Throwable): Boolean {
     var cause: Throwable? = e
     var depth = 0
+
     while (cause != null && depth++ < 8) {
         if (cause is ClosedByteChannelException || cause is ChannelWriteException || cause is ClosedChannelException) return true
         if (cause is IOException && cause.message?.let { goneMessage.containsMatchIn(it) } == true) return true
+
         cause = cause.cause?.takeIf { it !== cause }
     }
+
     return false
 }
 
@@ -157,13 +170,42 @@ fun clientWentAway(e: Throwable): Boolean {
  * here only.
  */
 fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {
-    exception<ApiException> { call, e -> call.fail(e.status, e.code, e.message ?: "", e.details, hide) }
-    exception<ObjectStoreException> { call, e -> call.fail(HttpStatusCode.ServiceUnavailable, "storage_unavailable", e.message ?: "Amazon S3 cannot be used.", hide = hide) }
-    exception<UnsafePathException> { call, _ -> call.fail(HttpStatusCode.BadRequest, "bad_request", "That name cannot be used in a path.") }
-    exception<BadRequestException> { call, _ -> call.fail(HttpStatusCode.BadRequest, "bad_request", "The request is malformed or does not match what this endpoint expects.") }
-    exception<SerializationException> { call, _ -> call.fail(HttpStatusCode.BadRequest, "bad_request", "The request body is not valid for this endpoint.") }
-    exception<PayloadTooLargeException> { call, _ -> call.fail(HttpStatusCode.PayloadTooLarge, "too_large", "The request is too large.") }
-    exception<UnsupportedMediaTypeException> { call, _ -> call.fail(HttpStatusCode.UnsupportedMediaType, "unsupported_media", "That kind of file is not supported.") }
+    exception<ApiException> { call, e ->
+        call.fail(
+            status = e.status,
+            code = e.code,
+            message = e.message ?: "",
+            details = e.details,
+            hide = hide
+        )
+    }
+    exception<ObjectStoreException> { call, e ->
+        call.fail(
+            status = HttpStatusCode.ServiceUnavailable,
+            code = "storage_unavailable",
+            message = e.message ?: "Amazon S3 cannot be used.",
+            hide = hide
+        )
+    }
+    exception<UnsafePathException> { call, _ ->
+        call.fail(HttpStatusCode.BadRequest, "bad_request", "That name cannot be used in a path.")
+    }
+    exception<BadRequestException> { call, _ ->
+        call.fail(
+            HttpStatusCode.BadRequest,
+            "bad_request",
+            "The request is malformed or does not match what this endpoint expects."
+        )
+    }
+    exception<SerializationException> { call, _ ->
+        call.fail(HttpStatusCode.BadRequest, "bad_request", "The request body is not valid for this endpoint.")
+    }
+    exception<PayloadTooLargeException> { call, _ ->
+        call.fail(HttpStatusCode.PayloadTooLarge, "too_large", "The request is too large.")
+    }
+    exception<UnsupportedMediaTypeException> { call, _ ->
+        call.fail(HttpStatusCode.UnsupportedMediaType, "unsupported_media", "That kind of file is not supported.")
+    }
     exception<Throwable> { call, e ->
         // A client that went away (a tab closed mid-stream, a download cancelled) is the ordinary end of an answer, not
         // an error of the server: nothing can be sent to it, so nothing is answered and nothing is logged above debug
@@ -172,6 +214,7 @@ fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {
             call.application.log.debug("The client went away during ${call.request.local.method.value} ${call.request.local.uri}: ${e.javaClass.simpleName}")
             return@exception
         }
+
         call.application.log.error("Unhandled error on ${call.request.local.method.value} ${call.request.local.uri}", e)
         call.fail(
             HttpStatusCode.InternalServerError,

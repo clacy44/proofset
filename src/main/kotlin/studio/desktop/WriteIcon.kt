@@ -10,6 +10,7 @@ fun main(args: Array<String>) {
         System.err.println("Usage: WriteIcon <file.ico>")
         exitProcess(2)
     }
+
     val target = Path.of(args[0])
     target.toAbsolutePath().parent?.let { Files.createDirectories(it) }
     Files.write(target, markIco())

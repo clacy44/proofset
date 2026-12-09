@@ -48,15 +48,18 @@ fun Route.translateRoutes(app: StudioApp) {
             val brandId = requireSlug("brandId", request.brandId)
             val brand = app.brands.requireBrand(brandId)
             val locale = requireLocale(request.targetLocale, "targetLocale")
-            if (isEnglish(locale)) throw badRequest(
-                "English is the base language of a campaign, so there is nothing to write it from."
-            )
+            if (isEnglish(locale)) {
+                throw badRequest("English is the base language of a campaign, so there is nothing to write it from.")
+            }
+
             val source = wordsOf(request.source)
-            if (source.isEmpty()) throw badRequest(
-                "There are no words in English to write from. Write the headline first."
-            )
-            val translator = app.translatorFor()
+            if (source.isEmpty()) {
+                throw badRequest("There are no words in English to write from. Write the headline first.")
+            }
+
+            val translator = app.providerService.translatorFor()
             requireFit(app, request)
+
             val meta = app.brands.readMeta(brandId)
             val tone = listOf(meta?.voice, meta?.tone)
                 .mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) }
@@ -75,7 +78,15 @@ fun Route.translateRoutes(app: StudioApp) {
                 namesToKeep = names,
                 wordsToAvoid = (brand.prohibitedWords + brand.prohibitedWordsByLocale[locale].orEmpty()).distinct()
             )
-            call.respond(answerOf(app, locale, translator.id, translator.model, translator.translate(asked)))
+
+            val answer = answerOf(
+                app = app,
+                locale = locale,
+                provider = translator.id,
+                model = translator.model,
+                result = translator.translate(asked)
+            )
+            call.respond(answer)
         }
     }
 }
@@ -85,13 +96,21 @@ fun Route.translateRoutes(app: StudioApp) {
  * non-blank lines.
  */
 private fun wordsOf(words: TranslateWords): Map<CopyField, List<String>> = buildMap {
-    fun one(field: CopyField, text: String) = text.trim().takeIf { it.isNotEmpty() }?.let { put(field, listOf(it)) }
+    fun one(field: CopyField, text: String) = text
+        .trim()
+        .takeIf { it.isNotEmpty() }
+        ?.let { put(field, listOf(it)) }
+
     one(CopyField.HEADLINE, words.headline)
     one(CopyField.EYEBROW, words.eyebrow)
     one(CopyField.SUBHEADLINE, words.subheadline)
     one(CopyField.CTA, words.cta)
     one(CopyField.LEGAL, words.legal)
-    words.badge.map { it.trim() }.filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.let { put(CopyField.BADGE, it) }
+    words.badge
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .takeIf { it.isNotEmpty() }
+        ?.let { put(CopyField.BADGE, it) }
 }
 
 /**
@@ -107,10 +126,20 @@ private fun requireFit(app: StudioApp, request: TranslateRequest) {
         add(request.audience)
         addAll(request.productNames)
     }
-    texts.maxOf { it.length }.takeIf { it > MAX_TEXT }?.let { throw badRequest("Each text may have at most $MAX_TEXT characters; the longest has $it.") }
-    if (words.badge.size > CopyField.BADGE.lines) throw badRequest("A badge may have at most ${CopyField.BADGE.lines} lines; this one has ${words.badge.size}.")
-    if (request.productNames.size > MAX_NAMES) throw badRequest("A translation request may name at most $MAX_NAMES products; this one names ${request.productNames.size}.")
-    if (texts.any { holdsKey(it, app.secretValues()) }) {
+
+    val longest = texts.maxOf { it.length }
+    if (longest > MAX_TEXT) {
+        throw badRequest("Each text may have at most $MAX_TEXT characters; the longest has $longest.")
+    }
+
+    if (words.badge.size > CopyField.BADGE.lines) {
+        throw badRequest("A badge may have at most ${CopyField.BADGE.lines} lines; this one has ${words.badge.size}.")
+    }
+    if (request.productNames.size > MAX_NAMES) {
+        val count = request.productNames.size
+        throw badRequest("A translation request may name at most $MAX_NAMES products; this one names $count.")
+    }
+    if (texts.any { holdsKey(it, app.providerService.secretValues()) }) {
         throw badRequest("The words hold something that looks like a secret key, so nothing was sent to the provider.")
     }
 }
@@ -127,47 +156,74 @@ private fun answerOf(
     result: TranslationResult
 ): TranslateResponse = when (result) {
     is TranslationResult.Written -> TranslateResponse(
-        locale,
-        provider,
-        model,
-        result.elapsed.inWholeMilliseconds,
-        fieldsOf(app, result),
-        usageOf(result.facts)
+        locale = locale,
+        provider = provider,
+        model = model,
+        elapsedMs = result.elapsed.inWholeMilliseconds,
+        fields = fieldsOf(app, result),
+        usage = usageOf(result.facts)
     )
-    is TranslationResult.Declined -> throw ApiException(
-        HttpStatusCode.UnprocessableEntity, "translation_declined",
-        "Gemini would not write these words" + (result.reason?.let { ": " + it.trimEnd('.') } ?: "") + ". Change the words, or write them yourself."
-    )
-    is TranslationResult.Unusable -> throw ApiException(
-        HttpStatusCode.BadGateway, "provider_failed", "Gemini's answer could not be used: " + result.sentence.trimEnd('.').replaceFirstChar { it.lowercase() } + ". Nothing was written; try again."
-    )
+    is TranslationResult.Declined -> {
+        val reason = result.reason?.let { ": " + it.trimEnd('.') } ?: ""
+        throw ApiException(
+            HttpStatusCode.UnprocessableEntity,
+            "translation_declined",
+            "Gemini would not write these words" + reason + ". Change the words, or write them yourself."
+        )
+    }
+    is TranslationResult.Unusable -> {
+        val sentence = result.sentence.trimEnd('.').replaceFirstChar { it.lowercase() }
+        throw ApiException(
+            HttpStatusCode.BadGateway,
+            "provider_failed",
+            "Gemini's answer could not be used: " + sentence + ". Nothing was written; try again."
+        )
+    }
     is TranslationResult.RateLimited -> throw ApiException(
         HttpStatusCode.TooManyRequests,
         "rate_limited",
         "Gemini is limiting this account right now (HTTP 429). Wait a minute, then try again."
     )
     is TranslationResult.TimedOut -> throw ApiException(
-        HttpStatusCode.GatewayTimeout, "provider_timeout", "Gemini did not answer in ${result.limit.inWholeSeconds} s. Nothing was written; try again."
+        HttpStatusCode.GatewayTimeout,
+        "provider_timeout",
+        "Gemini did not answer in ${result.limit.inWholeSeconds} s. Nothing was written; try again."
     )
-    is TranslationResult.Failed -> throw ApiException(HttpStatusCode.BadGateway, "provider_failed", result.sentence.trimEnd('.') + ". Nothing was written; try again.")
+    is TranslationResult.Failed -> throw ApiException(
+        HttpStatusCode.BadGateway,
+        "provider_failed",
+        result.sentence.trimEnd('.') + ". Nothing was written; try again."
+    )
 }
 
 /**
  * The outcome of each field, by the API's name for it: a field whose words hold a key is left out like any field that
  * failed a check.
  */
-private fun fieldsOf(app: StudioApp, result: TranslationResult.Written): Map<String, TranslatedField> = result.fields.entries.associate { (field, outcome) ->
-    field.key to when (outcome) {
-        is FieldOutcome.Written ->
-            if (outcome.lines.any { holdsKey(it, app.secretValues()) }) TranslatedField(
-                problem = "It held something that looks like a secret key."
-            )
-            else TranslatedField(lines = outcome.lines)
-        is FieldOutcome.Failed -> TranslatedField(problem = outcome.problem)
+private fun fieldsOf(app: StudioApp, result: TranslationResult.Written): Map<String, TranslatedField> =
+    result.fields.entries.associate { (field, outcome) ->
+        field.key to when (outcome) {
+            is FieldOutcome.Written -> {
+                val holdsSecret = outcome.lines.any { holdsKey(it, app.providerService.secretValues()) }
+                if (holdsSecret) {
+                    TranslatedField(problem = "It held something that looks like a secret key.")
+                } else {
+                    TranslatedField(lines = outcome.lines)
+                }
+            }
+            is FieldOutcome.Failed -> TranslatedField(problem = outcome.problem)
+        }
     }
-}
 
 /** The counts the provider reported, or null when it reported none of them. */
-private fun usageOf(facts: LayoutCallFacts): TranslateUsage? =
-    TranslateUsage(facts.inputTokens, facts.outputTokens, facts.thoughtTokens, facts.totalTokens)
-        .takeIf { listOf(it.inputTokens, it.outputTokens, it.thoughtTokens, it.totalTokens).any { count -> count != null } }
+private fun usageOf(facts: LayoutCallFacts): TranslateUsage? {
+    val usage = TranslateUsage(
+        inputTokens = facts.inputTokens,
+        outputTokens = facts.outputTokens,
+        thoughtTokens = facts.thoughtTokens,
+        totalTokens = facts.totalTokens
+    )
+    val counts = listOf(usage.inputTokens, usage.outputTokens, usage.thoughtTokens, usage.totalTokens)
+
+    return usage.takeIf { counts.any { count -> count != null } }
+}

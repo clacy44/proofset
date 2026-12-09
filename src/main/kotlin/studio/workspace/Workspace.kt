@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.studio.workspace
 
 import io.github.clacy44.creative.pipeline.model.isWindowsDeviceName
+import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.studio.studioJson
 import java.io.IOException
 import java.nio.CharBuffer
@@ -36,7 +37,7 @@ private val pretty = Json(studioJson) { prettyPrint = true }
  *
  * With a [mirror] the folder is a working copy of the record kept in S3: every write and every delete goes to the
  * mirror first and to the folder only when the mirror has it, so a write the mirror refuses changes nothing on disk (it
- * throws the mirror's [io.github.clacy44.creative.pipeline.storage.ObjectStoreException]). With no mirror the folder is
+ * throws the mirror's [ObjectStoreException]). With no mirror the folder is
  * the record, as it always was. Every change to a file in the workspace goes through this class (the write and delete
  * methods below); nothing else in the studio may write or delete there, or the change would be lost at the next start.
  */
@@ -64,10 +65,12 @@ class Workspace private constructor(
     fun resolve(vararg segments: String): Path {
         if (segments.isEmpty()) throw UnsafePathException("a path needs at least one segment")
         segments.forEach { checkSegment(it) }
-        val path = segments.fold(root) { acc, s -> acc.resolve(s) }.normalize()
-        if (!path.startsWith(root) || path == root) throw UnsafePathException(
-            "path escapes the workspace: ${segments.joinToString("/")}"
-        )
+
+        val path = segments.fold(root) { parent, segment -> parent.resolve(segment) }.normalize()
+        if (!path.startsWith(root) || path == root) {
+            throw UnsafePathException("path escapes the workspace: ${segments.joinToString("/")}")
+        }
+
         return path
     }
 
@@ -92,16 +95,18 @@ class Workspace private constructor(
     fun jobFile(jobId: String): Path = resolve("jobs", "$jobId.json")
 
     internal fun requireInside(path: Path): Path {
-        val p = path.toAbsolutePath().normalize()
-        if (!p.startsWith(root) || p == root) throw UnsafePathException("path escapes the workspace: $path")
-        return p
+        val inside = path.toAbsolutePath().normalize()
+        if (!inside.startsWith(root) || inside == root) throw UnsafePathException("path escapes the workspace: $path")
+
+        return inside
     }
 
     /** The decoded file, or null when it does not exist. */
     fun <T> readJson(path: Path, serializer: KSerializer<T>, json: Json = studioJson): T? {
-        val p = requireInside(path)
-        if (!Files.isRegularFile(p)) return null
-        return json.decodeFromString(serializer, Files.readString(p))
+        val inside = requireInside(path)
+        if (!Files.isRegularFile(inside)) return null
+
+        return json.decodeFromString(serializer, Files.readString(inside))
     }
 
     /**
@@ -111,6 +116,7 @@ class Workspace private constructor(
      */
     fun <T> encodeJson(value: T, serializer: KSerializer<T>, json: Json = pretty): ByteArray {
         val encoded = Charsets.UTF_8.newEncoder().encode(CharBuffer.wrap(json.encodeToString(serializer, value)))
+
         return ByteArray(encoded.remaining()).also { encoded.get(it) }
     }
 
@@ -131,6 +137,7 @@ class Workspace private constructor(
     fun writeBytes(path: Path, bytes: ByteArray) {
         val target = requireInside(path)
         mirror?.put(keyOf(target), bytes)
+
         try {
             writeLocal(target, bytes)
         } catch (e: Exception) {
@@ -146,6 +153,7 @@ class Workspace private constructor(
     fun createBytes(path: Path, bytes: ByteArray) {
         val target = requireInside(path)
         if (Files.exists(target)) throw FileAlreadyExistsException(target.toString())
+
         mirror?.put(keyOf(target), bytes)
         Files.createDirectories(target.parent)
         Files.write(target, bytes, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
@@ -158,15 +166,16 @@ class Workspace private constructor(
      */
     fun writeAll(files: List<Pair<Path, ByteArray>>, inOrder: Boolean = false) {
         val targets = files.map { (path, bytes) -> requireInside(path) to bytes }
-        mirror?.let { m ->
+        mirror?.let { remote ->
             val items = targets.map { (target, bytes) -> keyOf(target) to bytes }
             try {
-                if (inOrder) items.forEach { (key, bytes) -> m.put(key, bytes) } else m.putAll(items)
+                if (inOrder) items.forEach { (key, bytes) -> remote.put(key, bytes) } else remote.putAll(items)
             } catch (e: IOException) {
-                restoreMirror(m, targets.map { it.first })
+                restoreMirror(remote, targets.map { (target, _) -> target })
                 throw e
             }
         }
+
         targets.forEach { (target, bytes) -> writeLocal(target, bytes) }
     }
 
@@ -177,7 +186,11 @@ class Workspace private constructor(
     private fun restoreMirror(mirror: WorkspaceMirror, targets: List<Path>) {
         targets.forEach { target ->
             try {
-                if (Files.isRegularFile(target)) mirror.put(keyOf(target), Files.readAllBytes(target)) else mirror.delete(keyOf(target))
+                if (Files.isRegularFile(target)) {
+                    mirror.put(keyOf(target), Files.readAllBytes(target))
+                } else {
+                    mirror.delete(keyOf(target))
+                }
             } catch (_: Exception) {
                 // The mirror cannot be reached: the next start makes the folder equal to the mirror either way.
             }
@@ -199,6 +212,7 @@ class Workspace private constructor(
     fun publish(temp: Path, target: Path) {
         val to = requireInside(target)
         mirror?.putFile(keyOf(to), requireInside(temp).also { Files.createDirectories(to.parent) })
+
         move(temp, to)
     }
 
@@ -206,6 +220,7 @@ class Workspace private constructor(
     fun delete(path: Path) {
         val target = requireInside(path)
         mirror?.delete(keyOf(target))
+
         Files.deleteIfExists(target)
     }
 
@@ -218,7 +233,10 @@ class Workspace private constructor(
         val folder = requireInside(dir)
         mirror?.deleteFolder(keyOf(folder))
         if (!Files.exists(folder)) return
-        Files.walk(folder).use { stream -> stream.sorted(Comparator.reverseOrder()).forEach { Files.deleteIfExists(it) } }
+
+        Files.walk(folder).use { stream ->
+            stream.sorted(Comparator.reverseOrder()).forEach { Files.deleteIfExists(it) }
+        }
     }
 
     /**
@@ -231,18 +249,27 @@ class Workspace private constructor(
         val source = requireInside(from)
         val target = requireInside(to)
         if (!Files.isDirectory(source)) return
+
         val entries = Files.walk(source).use { stream -> stream.toList() }
-        val copies = entries.filter { Files.isRegularFile(it) }.map { target.resolve(source.relativize(it).toString()) to Files.readAllBytes(it) }
-        copies.firstOrNull { Files.exists(it.first) }?.let { throw FileAlreadyExistsException(it.first.toString()) }
-        mirror?.let { m ->
+        val copies = entries
+            .filter { Files.isRegularFile(it) }
+            .map { target.resolve(source.relativize(it).toString()) to Files.readAllBytes(it) }
+        copies
+            .firstOrNull { (copy, _) -> Files.exists(copy) }
+            ?.let { (copy, _) -> throw FileAlreadyExistsException(copy.toString()) }
+
+        mirror?.let { remote ->
             try {
-                m.putAll(copies.map { (copy, bytes) -> keyOf(copy) to bytes })
+                remote.putAll(copies.map { (copy, bytes) -> keyOf(copy) to bytes })
             } catch (e: Exception) {
-                copies.forEach { (copy, _) -> dropFromMirror(m, copy) }
+                copies.forEach { (copy, _) -> dropFromMirror(remote, copy) }
                 throw e
             }
         }
-        entries.filter { Files.isDirectory(it) }.forEach { Files.createDirectories(target.resolve(source.relativize(it).toString())) }
+
+        entries
+            .filter { Files.isDirectory(it) }
+            .forEach { Files.createDirectories(target.resolve(source.relativize(it).toString())) }
         copies.forEach { (copy, bytes) -> writeLocal(copy, bytes) }
     }
 
@@ -270,6 +297,7 @@ class Workspace private constructor(
         Files.createDirectories(target.parent)
         val temp = target.resolveSibling("${target.fileName}.${UUID.randomUUID().toString().take(8)}.tmp")
         Files.write(temp, bytes)
+
         try {
             var attempt = 0
             while (true) {
@@ -290,8 +318,12 @@ class Workspace private constructor(
 
     inline fun <reified T> readJson(path: Path, json: Json = studioJson): T? = readJson(path, serializer<T>(), json)
 
-    inline fun <reified T> writeJsonAtomic(path: Path, value: T, json: Json = studioJson) =
-        writeJsonAtomic(path, value, serializer<T>(), Json(json) { prettyPrint = true })
+    inline fun <reified T> writeJsonAtomic(path: Path, value: T, json: Json = studioJson) = writeJsonAtomic(
+        path = path,
+        value = value,
+        serializer = serializer<T>(),
+        json = Json(json) { prettyPrint = true }
+    )
 
     /** The lock that serializes changes to one campaign. Not reentrant: do not take it again while holding it. */
     fun campaignLock(campaignId: String): Mutex = locks.computeIfAbsent(campaignId) { Mutex() }
@@ -318,8 +350,11 @@ private const val REPLACE_LONGEST_PAUSE_MS = 25L
  * True for the refusal Windows gives to a replace of a file that another handle has open (a read in flight, or another
  * replace).
  */
-private fun isOpenElsewhere(e: IOException): Boolean =
-    e is AccessDeniedException || (e is FileSystemException && e.reason?.contains("another process", ignoreCase = true) == true)
+private fun isOpenElsewhere(e: IOException): Boolean {
+    if (e is AccessDeniedException) return true
+
+    return e is FileSystemException && e.reason?.contains("another process", ignoreCase = true) == true
+}
 
 /**
  * THE one place that replaces a file atomically: every JSON write, the thumbnail the server makes again and the
@@ -337,6 +372,7 @@ fun replaceFile(from: Path, to: Path, patienceMs: Long = REPLACE_PATIENCE_MS) {
     var first: IOException? = null
     var tries = 0
     var pause = REPLACE_FIRST_PAUSE_MS
+
     while (true) {
         try {
             try {
@@ -347,8 +383,10 @@ fun replaceFile(from: Path, to: Path, patienceMs: Long = REPLACE_PATIENCE_MS) {
             return
         } catch (e: IOException) {
             if (!isOpenElsewhere(e)) throw e
+
             val original = first ?: e.also { first = it }
             if (System.nanoTime() - deadline >= 0) throw original
+
             if (++tries <= REPLACE_QUICK_TRIES) {
                 Thread.yield()
             } else {
