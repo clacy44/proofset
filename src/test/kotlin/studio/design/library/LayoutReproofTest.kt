@@ -166,7 +166,7 @@ class LayoutReproofTest {
         Files.writeString(file, changed)
         val proofs = countProofs(app.layouts)
 
-        app.templateFor(id, storedLayout(app, id).provenance.brandId)
+        app.layoutChoice.templateFor(id, storedLayout(app, id).provenance.brandId)
         assertEquals(1, proofs.get())
         assertEquals(templateDigest(now), storedLayout(app, id).proof.templateDigest)
         assertTrue(app.layouts.lookup(id) is LayoutLookup.Found)
@@ -217,8 +217,8 @@ class LayoutReproofTest {
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = id))
         val campaign = app.campaigns.require(GOLDEN)
         val callers = mapOf<String, () -> Unit>(
-            "templateFor (preview, rebuild)" to { app.templateFor(id, campaign.brandId) },
-            "templateChosenFor (production)" to { app.templateChosenFor(campaign, id) },
+            "templateFor (preview, rebuild)" to { app.layoutChoice.templateFor(id, campaign.brandId) },
+            "templateChosenFor (production)" to { app.layoutChoice.templateChosenFor(campaign, id) },
             "designStepFor (the production's choice)" to { assertEquals(DesignStep.Keep, app.designStepFor(campaign, DesignChoice.AUTO)) },
             "describeDesign" to { assertEquals(null, app.describeDesign(campaign.brandId, id)!!.problem) },
             "acceptedTemplates (the catalog)" to { assertEquals(listOf(id), app.layoutLibrary.acceptedTemplates(campaign.brandId).map { it.id }) },
@@ -255,7 +255,7 @@ class LayoutReproofTest {
         assertTrue(found.problem.endsWith(". Make it again"), found.problem)
         assertEquals(0, proofs.get(), "a plan the rules refuse is not proved")
         assertEquals(broken, Files.readString(fileOf(app, id)), "nothing is written")
-        val refused = runCatching { app.templateFor(id, "migasol") }.exceptionOrNull() as ApiException
+        val refused = runCatching { app.layoutChoice.templateFor(id, "migasol") }.exceptionOrNull() as ApiException
         assertEquals("The made layout \"Split Window\" cannot be read: ${found.problem}.", refused.message)
     }
 

@@ -14,16 +14,20 @@ import io.github.clacy44.creative.pipeline.template.plan.prompt.PlanProduct
 import io.github.clacy44.creative.pipeline.template.plan.prompt.compactPlanText
 import io.github.clacy44.creative.pipeline.template.plan.prompt.examplePlan
 import io.github.clacy44.creative.pipeline.template.plan.proof.ProofCampaign
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.invalid
+import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.CampaignCopy
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
+import io.github.clacy44.creative.studio.campaign.store.CampaignViews
+import io.github.clacy44.creative.studio.catalog.store.FormatStore
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.production.campaignContent
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.production.toBrief
 import io.github.clacy44.creative.studio.production.withSplit
+import io.github.clacy44.creative.studio.render.StudioRenderContexts
 
 /**
  * What a layout is made for and proved against: one campaign with its brand kit as the renderer sees it. [proof] is the
@@ -110,34 +114,43 @@ class LayoutContext(
 private val CampaignCopy.holdsWords: Boolean
     get() = listOf(eyebrow, subheadline, cta, legal).any { !it.isNullOrBlank() } || badge.any { it.isNotBlank() }
 
-/**
- * The context of [campaignId]: 404 when there is no such campaign, 422 when its brief is not complete (the pipeline's
- * own problems), and for a brand kit that is gone or cannot be drawn with, what every other route says of that.
- * [photographs] is [LayoutContext.photographs].
- */
-suspend fun StudioApp.layoutContext(campaignId: String, photographs: Map<String, String> = emptyMap()): LayoutContext {
-    val campaign = campaigns.require(campaignId)
-    val problems = briefIssues(campaign)
-    if (problems.isNotEmpty()) throw invalid(
-        "The creative brief is not complete, so no layout can be made yet.",
-        problems
-    )
-    val brand = renderContexts.forBrand(campaign.brandId)
-    val locales = campaignViews.locales(campaign)
-    val messages = localizedMessages(toBrief(campaign))
-    val product = campaign.brief.products.first()
-    // A product shown as a product and a backdrop is judged as its creatives show it: the two pictures, not the
-    // photograph it was cut from.
-    val split = assets.splitPictures(campaign, product.id)
-    val copy = locales.associateWith { campaignContent(campaign, product, it, messages.getValue(it), brand.kit.brand.adCopy).withSplit(split) }
-    val formats = campaign.formatIds.mapNotNull { this.formats.find(it) }
-    val custom = formats.filter { it.group == FormatGroup.CUSTOM }
-    return LayoutContext(
-        campaign,
-        brand.meta,
-        ProofCampaign(brand.tokens, brand.fonts, locales, custom, copy),
-        formats,
-        locales,
-        photographs
-    )
+/** Makes the [LayoutContext] of a campaign from the stores the proof and the model's brief are drawn from. */
+class LayoutContexts(
+    private val campaigns: CampaignStore,
+    private val formats: FormatStore,
+    private val campaignViews: CampaignViews,
+    private val renderContexts: StudioRenderContexts,
+    private val assets: AssetStore
+) {
+    /**
+     * The context of [campaignId]: 404 when there is no such campaign, 422 when its brief is not complete (the pipeline's
+     * own problems), and for a brand kit that is gone or cannot be drawn with, what every other route says of that.
+     * [photographs] is [LayoutContext.photographs].
+     */
+    suspend fun layoutContext(campaignId: String, photographs: Map<String, String> = emptyMap()): LayoutContext {
+        val campaign = campaigns.require(campaignId)
+        val problems = briefIssues(campaign)
+        if (problems.isNotEmpty()) throw invalid(
+            "The creative brief is not complete, so no layout can be made yet.",
+            problems
+        )
+        val brand = renderContexts.forBrand(campaign.brandId)
+        val locales = campaignViews.locales(campaign)
+        val messages = localizedMessages(toBrief(campaign))
+        val product = campaign.brief.products.first()
+        // A product shown as a product and a backdrop is judged as its creatives show it: the two pictures, not the
+        // photograph it was cut from.
+        val split = assets.splitPictures(campaign, product.id)
+        val copy = locales.associateWith { campaignContent(campaign, product, it, messages.getValue(it), brand.kit.brand.adCopy).withSplit(split) }
+        val formats = campaign.formatIds.mapNotNull { this.formats.find(it) }
+        val custom = formats.filter { it.group == FormatGroup.CUSTOM }
+        return LayoutContext(
+            campaign,
+            brand.meta,
+            ProofCampaign(brand.tokens, brand.fonts, locales, custom, copy),
+            formats,
+            locales,
+            photographs
+        )
+    }
 }

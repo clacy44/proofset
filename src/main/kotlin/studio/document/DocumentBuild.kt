@@ -5,25 +5,19 @@ import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.contentOverrides
 import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.localize.localizedMessages
-import io.github.clacy44.creative.pipeline.model.isWindowsDeviceName
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
-import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.notFound
-import io.github.clacy44.creative.studio.api.requireLocale
-import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.design.library.templateFor
 import io.github.clacy44.creative.studio.document.model.KeepOverrides
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.production.campaignContent
 import io.github.clacy44.creative.studio.production.splitPictures
 import io.github.clacy44.creative.studio.production.toBrief
 import io.github.clacy44.creative.studio.production.withSplit
-import io.github.clacy44.creative.studio.workspace.UnsafePathException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -45,7 +39,7 @@ suspend fun StudioApp.freshDocument(
     val message = localizedMessages(toBrief(campaign))[key.locale] ?: throw notFound("This campaign has no \"${key.locale}\" version.")
     val format = if (key.formatId in campaign.formatIds) formats.find(key.formatId) else null
     format ?: throw notFound("\"${key.formatId}\" is not one of this campaign's formats.")
-    val template = withContext(Dispatchers.IO) { templateFor(templateId, campaign.brandId, allowCandidate) }
+    val template = withContext(Dispatchers.IO) { layoutChoice.templateFor(templateId, campaign.brandId, allowCandidate) }
     val brand = renderContexts.forBrand(campaign.brandId)
     // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as it
     // does in a production run.
@@ -106,37 +100,6 @@ suspend fun StudioApp.restackedDocument(campaign: Campaign, key: DocKey, documen
         merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden)),
         renderContexts.forBrand(campaign.brandId).context(key.locale)
     )
-}
-
-/**
- * [key] spelled as the campaign spells its locale. A locale is accepted in any letter case, but a creative has one
- * spelling (its file name, its review and its approval are keyed by it); a locale the campaign does not have is a 404.
- */
-fun StudioApp.canonicalKey(campaignId: String, key: DocKey): DocKey = canonicalKey(campaigns.require(campaignId), key)
-
-fun StudioApp.canonicalKey(campaign: Campaign, key: DocKey): DocKey {
-    val locale = canonicalLocale(campaign, key.locale)
-    return if (locale == key.locale) key else key.copy(locale = locale)
-}
-
-/**
- * The creative that [text] names in the body of a request, "productId/formatId/locale": each part is checked as the
- * routes check them, and the locale is spelled as the campaign [campaign] spells it. Text of any other form is a 400 saying
- * [notAKey].
- */
-fun StudioApp.askedKey(campaign: Campaign, text: String, notAKey: String): DocKey {
-    val key = DocKey.parse(text) ?: throw badRequest(notAKey)
-    requireSlug("productId", key.productId); requireSlug("formatId", key.formatId); requireLocale(key.locale)
-    return canonicalKey(campaign, key)
-}
-
-/**
- * [asked] spelled as the campaign spells it; a name Windows cannot create is a 400, and a locale the campaign does not
- * have is a 404.
- */
-fun StudioApp.canonicalLocale(campaign: Campaign, asked: String): String {
-    if (isWindowsDeviceName(asked)) throw UnsafePathException("not a plain name: \"${asked.take(40)}\"")
-    return campaignViews.locales(campaign).firstOrNull { it.equals(asked, ignoreCase = true) } ?: throw notFound("This campaign has no \"$asked\" version.")
 }
 
 /** A first build: the template's output, normalized. */

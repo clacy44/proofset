@@ -401,7 +401,7 @@ class LayoutDesignTest {
      * panel shapes that a motif names, which only a later round asks for).
      */
     private suspend fun pieceOfRoundOneOnly(app: StudioApp): String {
-        val context = app.layoutContext(GOLDEN)
+        val context = app.layoutContexts.layoutContext(GOLDEN)
         fun requests(round: Int, asked: Int) = (PictureKind.entries + null).flatMap { kind ->
             val concepts = conceptsFor(asked, kind, context.proof.tokens, round)
             concepts.mapIndexed { i, concept -> planUserPrompt(context.brief(concept, null, null, concepts.filter { it !== concept }, i + 1, asked)) }
@@ -422,7 +422,7 @@ class LayoutDesignTest {
         val app = layoutApp(dir, scripted, key = key, folder = "keyed")
         application { studioModule(app) }
         // The function itself: the same brief and the same key, in round 0 and in round 1.
-        val context = app.layoutContext(GOLDEN)
+        val context = app.layoutContexts.layoutContext(GOLDEN)
         assertFalse(app.briefHoldsKey(context, null, 0), "round 0 does not hold the key")
         assertFalse(app.briefHoldsKey(context, null, 0, 1))
         assertTrue(app.briefHoldsKey(context, null, 1), "round 1 does")

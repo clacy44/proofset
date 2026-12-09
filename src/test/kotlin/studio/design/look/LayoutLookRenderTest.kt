@@ -20,11 +20,9 @@ import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.layoutApp
-import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.design.layout.recordedText
 import io.github.clacy44.creative.studio.design.picture.DesignPicture
 import io.github.clacy44.creative.studio.design.picture.MAX_PROMPT_PICTURE_SIDE
-import io.github.clacy44.creative.studio.design.picture.designLook
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
@@ -69,8 +67,8 @@ class LayoutLookRenderTest {
 
     private fun world(plan: String = "good-arch-golden"): World = runBlocking {
         val app = layoutApp(dir, ScriptedGemini { _, _, _ -> error("a render sends nothing") })
-        val context = app.layoutContext(GOLDEN)
-        val hero = app.designLook(context, send = true).pictures.first()
+        val context = app.layoutContexts.layoutContext(GOLDEN)
+        val hero = app.designPictures.designLook(context, send = true).pictures.first()
         val accepted = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(recordedText(plan), "made-test")).value
         World(
             context,

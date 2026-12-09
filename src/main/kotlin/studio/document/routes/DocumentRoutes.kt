@@ -11,7 +11,6 @@ import io.github.clacy44.creative.studio.api.requireLayerId
 import io.github.clacy44.creative.studio.api.requireScale
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
-import io.github.clacy44.creative.studio.document.canonicalKey
 import io.github.clacy44.creative.studio.document.model.BuildDocumentsRequest
 import io.github.clacy44.creative.studio.document.model.DocumentView
 import io.github.clacy44.creative.studio.document.model.RebuildDocumentRequest
@@ -36,7 +35,7 @@ import io.ktor.server.routing.route
  * The creative a document route names: product, format and locale from the path, each checked by G.3, with the locale
  * spelled as the campaign spells it (any letter case is accepted; a locale the campaign does not have is a 404).
  */
-fun ApplicationCall.docKey(app: StudioApp): DocKey = app.canonicalKey(
+fun ApplicationCall.docKey(app: StudioApp): DocKey = app.docKeys.canonicalKey(
     slug("campaignId"),
     DocKey(slug("productId"), slug("formatId"), locale())
 )

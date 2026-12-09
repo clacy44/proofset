@@ -22,10 +22,14 @@ import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.routes.CatalogSources
 import io.github.clacy44.creative.studio.catalog.routes.defaultCatalogSources
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
+import io.github.clacy44.creative.studio.design.layout.LayoutContexts
 import io.github.clacy44.creative.studio.design.layout.LayoutDesign
+import io.github.clacy44.creative.studio.design.library.LayoutChoice
 import io.github.clacy44.creative.studio.design.library.LayoutLibrary
+import io.github.clacy44.creative.studio.design.picture.DesignPictures
 import io.github.clacy44.creative.studio.design.picture.SubjectStore
 import io.github.clacy44.creative.studio.design.store.LayoutStore
+import io.github.clacy44.creative.studio.document.DocKeys
 import io.github.clacy44.creative.studio.document.DocumentService
 import io.github.clacy44.creative.studio.document.Propagation
 import io.github.clacy44.creative.studio.document.store.DocumentStore
@@ -157,6 +161,18 @@ class StudioApp(
     /** The gate in front of the shared compute pool, which has the brand kit ready first. */
     val computeGate = ComputeGate(renderContexts, campaigns)
 
+    /** The template for a layout id, with the refusals a person is owed. */
+    val layoutChoice = LayoutChoice(layouts, campaignViews)
+
+    /** The context a layout is made for and proved against, of a campaign. */
+    val layoutContexts = LayoutContexts(campaigns, formats, campaignViews, renderContexts, assets)
+
+    /** The photographs the designer is shown, and the pictures a look is shown. */
+    val designPictures = DesignPictures(renderContexts, assets, subjects)
+
+    /** The key of a creative as its campaign spells it, and the key a request body names. */
+    val docKeys = DocKeys(campaigns, campaignViews)
+
     val documentService = DocumentService(this)
     val renderService = RenderService(this)
     init {
@@ -193,7 +209,7 @@ class StudioApp(
     val pipelineRunner = PipelineRunner(this)
 
     /** H.1: N hero image candidates from a provider, as a job. */
-    val heroGeneration = HeroGeneration(this)
+    val heroGeneration = HeroGeneration(campaigns, brands, assets, jobRunner, providerService)
 
     /** The made layouts: their catalog, and the import, accept, reject and delete of the routes. */
     val layoutLibrary = LayoutLibrary(this)

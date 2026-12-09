@@ -4,7 +4,6 @@ import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.approvalOf
 import io.github.clacy44.creative.studio.build
-import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.document
 import io.github.clacy44.creative.studio.getBytes
 import io.github.clacy44.creative.studio.getJson
@@ -203,7 +202,7 @@ class ThreeLanguagesTest {
         val app = providerApp(dir, keys = false) { error("never") }
         application { studioModule(app) }
         threeLanguages(app)
-        val context = app.layoutContext(summer)
+        val context = app.layoutContexts.layoutContext(summer)
         assertEquals(languages, context.brief(concept = null, direction = null).languages)
         assertEquals(languages, context.proof.locales)
         assertEquals(languages.toSet(), context.proof.copy.keys)

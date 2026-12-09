@@ -31,7 +31,6 @@ import io.github.clacy44.creative.studio.design.DesignRun
 import io.github.clacy44.creative.studio.design.DesignStep
 import io.github.clacy44.creative.studio.design.designChoiceOf
 import io.github.clacy44.creative.studio.design.designStepFor
-import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.model.ProductionDesign
 import io.github.clacy44.creative.studio.design.requireUsableDirection
 import io.github.clacy44.creative.studio.design.runDesignStage
@@ -151,7 +150,7 @@ class PipelineRunner(private val app: StudioApp) {
         // Decided from the campaign alone: the picture provider named below has no part in it, and no writer is built
         // unless the model will be asked.
         val step = app.designStepFor(campaign, designChoiceOf(request.design))
-        val template = app.templateChosenFor(campaign, step.templateIdFor(campaign))
+        val template = app.layoutChoice.templateChosenFor(campaign, step.templateIdFor(campaign))
         val writer = (step as? DesignStep.Ask)?.let {
             it.direction?.let(app::requireUsableDirection)
             app.layoutWriterFor()

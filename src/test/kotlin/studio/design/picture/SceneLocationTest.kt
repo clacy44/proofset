@@ -25,7 +25,6 @@ import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.events
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
 import io.github.clacy44.creative.studio.design.layout.layoutApp
-import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.design.layout.locateApp
 import io.github.clacy44.creative.studio.design.layout.locateFound
 import io.github.clacy44.creative.studio.design.layout.locateNotFound
@@ -440,7 +439,7 @@ class SceneLocationTest {
                 { reported.incrementAndGet() },
                 { stopped }
             )
-            val look = app.designLook(app.layoutContext(GOLDEN), send = true, locating)
+            val look = app.designPictures.designLook(app.layoutContexts.layoutContext(GOLDEN), send = true, locating)
             assertEquals(requests, locate.calls.get(), "stopped $stopped")
             assertEquals(requests, reported.get(), "stopped $stopped")
             assertEquals(requests == 1, look.pictures.any { it.facts.located }, "stopped $stopped")

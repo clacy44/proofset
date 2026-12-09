@@ -29,7 +29,6 @@ import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
 import io.github.clacy44.creative.studio.campaign.model.UpdateCampaignRequest
 import io.github.clacy44.creative.studio.design.layout.addCustomSize
-import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
@@ -368,13 +367,14 @@ class SplitMediaTest {
         )
         val locator = AskedLocator()
 
-        val look = app.designLook(app.layoutContext(GOLDEN), send = true, PictureLocating(locator, {}, { false }))
+        val look = app.designPictures.designLook(app.layoutContexts.layoutContext(GOLDEN), send = true, PictureLocating(locator, {}, { false }))
         val picture = look.pictures.first()
         assertEquals(cutout.id, picture.assetId, "the picture is labeled with the cut-out")
         assertEquals(PictureKind.PACK_SHOT, picture.facts.kind)
         val surface = resolveColor("brand:surface", app.renderContexts.forBrand("migasol").tokens)
         val drawn = assertNotNull(
             app
+                .designPictures
                 .lookImages(app.campaigns.require(GOLDEN), picture, app.renderContexts.forBrand("migasol").images)
                 .image(picture.assetId)
         )
@@ -414,7 +414,7 @@ class SplitMediaTest {
         )
         val locator = AskedLocator()
 
-        val look = app.designLook(app.layoutContext(GOLDEN), send = true, PictureLocating(locator, {}, { false }))
+        val look = app.designPictures.designLook(app.layoutContexts.layoutContext(GOLDEN), send = true, PictureLocating(locator, {}, { false }))
         val picture = look.pictures.first()
         assertEquals(cutout.id, picture.assetId)
         assertEquals(PictureKind.PRODUCT, picture.facts.kind)
@@ -440,9 +440,9 @@ class SplitMediaTest {
     fun `the smallest window the designer is told is worked out over the campaign's own sizes too, so a size of 100 by 600 changes the sentence of its shape and no other`() = testApplication {
         val app = realApp(dir)
         application { studioModule(app) }
-        val before = app.designLook(app.layoutContext(GOLDEN), send = false).pictures.first()
+        val before = app.designPictures.designLook(app.layoutContexts.layoutContext(GOLDEN), send = false).pictures.first()
         val sizeId = app.addCustomSize(GOLDEN, 100, 600)
-        val after = app.designLook(app.layoutContext(GOLDEN), send = false).pictures.first()
+        val after = app.designPictures.designLook(app.layoutContexts.layoutContext(GOLDEN), send = false).pictures.first()
         assertEquals(sizeId, customFormat(100, 600).id)
         assertTrue(before.sentences.any { "smallest window" in it }, "a product that windows can show whole has smallest-window sentences")
         fun smallest(picture: DesignPicture, shape: String) = picture.sentences.single { it.startsWith("$shape: the smallest window") }

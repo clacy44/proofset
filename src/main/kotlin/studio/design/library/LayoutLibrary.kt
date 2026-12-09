@@ -21,7 +21,6 @@ import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.design.layout.LayoutRoom
 import io.github.clacy44.creative.studio.design.layout.RemovedDesign
 import io.github.clacy44.creative.studio.design.layout.gateLayout
-import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.design.layout.removedSentence
 import io.github.clacy44.creative.studio.design.model.ImportLayoutRequest
 import io.github.clacy44.creative.studio.design.model.LayoutProofRecord
@@ -122,10 +121,20 @@ internal sealed interface AdoptResult {
  */
 class LayoutLibrary(private val app: StudioApp) {
     private val proofs = Semaphore(PROOFS_AT_ONCE)
-    private val room = LayoutRoom(app)
+    private val room = LayoutRoom(
+        layouts = app.layouts,
+        campaigns = app.campaigns,
+        documents = app.documents,
+        jobRunner = app.jobRunner
+    )
 
     /** Taking an accepted design of another brand into a campaign (LayoutReuse.kt). */
-    val reuse = LayoutReuse(app, this)
+    val reuse = LayoutReuse(
+        campaigns = app.campaigns,
+        layouts = app.layouts,
+        brands = app.brands,
+        library = this
+    )
 
     init {
         // Every made design is looked up through the store, so the store is given the way to prove one again: nothing
@@ -174,7 +183,7 @@ class LayoutLibrary(private val app: StudioApp) {
             if (holdsKey(layout.plan.toString(), app.secretValues())) return@runBlocking stale(
                 "its text holds something that looks like a secret key"
             )
-            val context = app.layoutContext(campaignId)
+            val context = app.layoutContexts.layoutContext(campaignId)
             if (context.brandId != brandId) return@runBlocking stale(
                 "the campaign it was made for now belongs to another brand"
             )
@@ -229,7 +238,7 @@ class LayoutLibrary(private val app: StudioApp) {
      * the design removed to make room.
      */
     internal suspend fun importPlan(campaignId: String, plan: JsonObject, from: MadeLayout?): MadeLayoutView {
-        val context = app.layoutContext(campaignId)
+        val context = app.layoutContexts.layoutContext(campaignId)
         requireRoom()
         val id = app.layouts.newId()
         val accepted = when (val gated = gateLayout(plan.toString(), id, app.secretValues())) {

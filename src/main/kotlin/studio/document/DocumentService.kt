@@ -20,7 +20,6 @@ import io.github.clacy44.creative.studio.api.revisionConflict
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.MatrixCell
 import io.github.clacy44.creative.studio.campaign.model.NotShownSlot
-import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.library.withLayoutChoice
 import io.github.clacy44.creative.studio.document.model.BuildDocumentsResponse
 import io.github.clacy44.creative.studio.document.model.BuildMode
@@ -196,7 +195,7 @@ class DocumentService(private val app: StudioApp) {
         val expected = app.campaignViews.expectedKeys(campaign)
         val keys = requested?.map { text ->
             val asked = DocKey.parse(text) ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
-            val key = app.canonicalKey(campaign, asked)
+            val key = app.docKeys.canonicalKey(campaign, asked)
             expected.firstOrNull { it == key } ?: throw badRequest("The creative $key is not part of this campaign.")
         } ?: expected
         return app.computing(campaignId) {
@@ -326,7 +325,7 @@ class DocumentService(private val app: StudioApp) {
             val saved = app.workspace.withLayoutChoice(request.templateId) {
                 // A made layout that is no choice of this campaign (another brand's, not accepted, or not for a legal
                 // line marked required) is refused before anything is built.
-                request.templateId?.let { withContext(Dispatchers.IO) { app.templateChosenFor(c, it) } }
+                request.templateId?.let { withContext(Dispatchers.IO) { app.layoutChoice.templateChosenFor(c, it) } }
                 val result = withContext(Dispatchers.Default) {
                     app.rebuiltDocument(c, key, current, request.templateId, request.restoreSlots.toSet(), request.keep)
                 }

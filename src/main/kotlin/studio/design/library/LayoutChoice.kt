@@ -2,13 +2,14 @@ package io.github.clacy44.creative.studio.design.library
 
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.design.model.LayoutStatus
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
+import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.design.store.MAX_MADE_LAYOUTS
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.workspace.CampaignLocks
@@ -52,34 +53,40 @@ private fun legalRequiredLayout() = ApiException(
 suspend fun <T> CampaignLocks.withLayoutChoice(templateId: String?, block: suspend () -> T): T =
     if (templateId != null && isMadeLayoutId(templateId)) withCampaignLock(LAYOUTS_LOCK) { block() } else block()
 
-/**
- * The template for [id] for a campaign of [brandId]: one of the standard designs that ship, or a made layout of that
- * brand. A made layout of another brand is no template at all, the same 400 as an id that names nothing, so that
- * nothing says it exists elsewhere. A made layout is looked up afresh (its plan decoded, checked and compiled again,
- * and kept while its file is unchanged), so a file edited by hand is judged by the same rules as an answer. 400 for an
- * id that names nothing or a rejected layout; 409 not_accepted for a candidate unless [allowCandidate] (a preview may
- * show one); 422 for a file that can no longer be read.
- */
-fun StudioApp.templateFor(id: String, brandId: String, allowCandidate: Boolean = false): Template {
-    builtInTemplate(id)?.let { return it }
-    return when (val found = layouts.lookup(id)) {
-        LayoutLookup.Missing -> throw noTemplate(id)
-        is LayoutLookup.Unreadable -> throw if (found.layout != null && found.layout.provenance.brandId != brandId) noTemplate(id) else unreadable(found)
-        is LayoutLookup.Found -> if (found.layout.provenance.brandId != brandId) throw noTemplate(id) else when (found.layout.status) {
-            LayoutStatus.ACCEPTED -> found.accepted.template
-            LayoutStatus.CANDIDATE -> if (allowCandidate) found.accepted.template else throw conflict("not_accepted", "Use this layout first.")
-            LayoutStatus.REJECTED -> throw noTemplate(id)
+/** The template for a layout id: a standard design or a made layout, with the refusals a person is owed. */
+class LayoutChoice(
+    private val layouts: LayoutStore,
+    private val campaignViews: CampaignViews
+) {
+    /**
+     * The template for [id] for a campaign of [brandId]: one of the standard designs that ship, or a made layout of that
+     * brand. A made layout of another brand is no template at all, the same 400 as an id that names nothing, so that
+     * nothing says it exists elsewhere. A made layout is looked up afresh (its plan decoded, checked and compiled again,
+     * and kept while its file is unchanged), so a file edited by hand is judged by the same rules as an answer. 400 for an
+     * id that names nothing or a rejected layout; 409 not_accepted for a candidate unless [allowCandidate] (a preview may
+     * show one); 422 for a file that can no longer be read.
+     */
+    fun templateFor(id: String, brandId: String, allowCandidate: Boolean = false): Template {
+        builtInTemplate(id)?.let { return it }
+        return when (val found = layouts.lookup(id)) {
+            LayoutLookup.Missing -> throw noTemplate(id)
+            is LayoutLookup.Unreadable -> throw if (found.layout != null && found.layout.provenance.brandId != brandId) noTemplate(id) else unreadable(found)
+            is LayoutLookup.Found -> if (found.layout.provenance.brandId != brandId) throw noTemplate(id) else when (found.layout.status) {
+                LayoutStatus.ACCEPTED -> found.accepted.template
+                LayoutStatus.CANDIDATE -> if (allowCandidate) found.accepted.template else throw conflict("not_accepted", "Use this layout first.")
+                LayoutStatus.REJECTED -> throw noTemplate(id)
+            }
         }
     }
-}
 
-/**
- * [templateFor] for a layout that a person names for [campaign] (a rebuild, a preview, a production): the same refusals first,
- * so that a made layout of another brand is none, and then 422 legal_required for a made layout when [campaign] marks the
- * legal line required. Nothing is built before this answers.
- */
-fun StudioApp.templateChosenFor(campaign: Campaign, id: String, allowCandidate: Boolean = false): Template {
-    val template = templateFor(id, campaign.brandId, allowCandidate)
-    if (isMadeLayoutId(id) && campaignViews.marksLegalRequired(campaign)) throw legalRequiredLayout()
-    return template
+    /**
+     * [templateFor] for a layout that a person names for [campaign] (a rebuild, a preview, a production): the same refusals first,
+     * so that a made layout of another brand is none, and then 422 legal_required for a made layout when [campaign] marks the
+     * legal line required. Nothing is built before this answers.
+     */
+    fun templateChosenFor(campaign: Campaign, id: String, allowCandidate: Boolean = false): Template {
+        val template = templateFor(id, campaign.brandId, allowCandidate)
+        if (isMadeLayoutId(id) && campaignViews.marksLegalRequired(campaign)) throw legalRequiredLayout()
+        return template
+    }
 }

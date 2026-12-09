@@ -7,7 +7,6 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.document.askedKey
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.export.model.ExportFormat
 import io.github.clacy44.creative.studio.export.model.ExportItem
@@ -103,7 +102,7 @@ class Exporter(private val app: StudioApp) {
                 if (asked.isEmpty()) throw badRequest("The selection \"keys\" needs at least one creative in \"keys\".")
                 if (asked.size > MAX_KEYS) throw badRequest("An export names at most $MAX_KEYS creatives.")
                 val parsed = asked.map { text ->
-                    app.askedKey(
+                    app.docKeys.askedKey(
                         campaign,
                         text,
                         "\"${text.take(80)}\" is not a creative key; a key is productId/formatId/locale."

@@ -84,7 +84,16 @@ class LayoutRoomTest {
     private fun app() = layoutApp(dir, answers)
 
     private fun removeOne(app: StudioApp, keep: Set<String> = emptySet()): List<RemovedDesign>? =
-        runBlocking { app.workspace.withCampaignLock(LAYOUTS_LOCK) { LayoutRoom(app).makeRoom(keep) } }
+        runBlocking {
+            app.workspace.withCampaignLock(LAYOUTS_LOCK) {
+                LayoutRoom(
+                    layouts = app.layouts,
+                    campaigns = app.campaigns,
+                    documents = app.documents,
+                    jobRunner = app.jobRunner
+                ).makeRoom(keep)
+            }
+        }
 
     private fun madeLayout(id: String, status: LayoutStatus, at: String, jobId: String? = null) = MadeLayout(
         id = id,
@@ -396,7 +405,7 @@ class LayoutRoomTest {
     private suspend fun prepared(app: StudioApp): Pair<AcceptedPlan, PlanProof> {
         val gated = gateLayout(recordedText("good-split-window"), app.layouts.newId(), app.secretValues())
         val accepted = (gated as PlanResult.Ok).value
-        return accepted to app.layoutLibrary.prove(accepted, app.layoutContext(GOLDEN))
+        return accepted to app.layoutLibrary.prove(accepted, app.layoutContexts.layoutContext(GOLDEN))
     }
 
     private fun provenance(jobId: String? = null) =

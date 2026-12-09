@@ -33,7 +33,7 @@ class LayoutBriefTest {
             app.brands.readMeta(brandId)!!.copy(voice = voice, tone = tone, guidelines = guidelines)
         )
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(objective = objective))
-        val context = runBlocking { app.layoutContext(GOLDEN) }
+        val context = runBlocking { app.layoutContexts.layoutContext(GOLDEN) }
         return planUserPrompt(context.brief(null, null))
     }
 
@@ -72,7 +72,7 @@ class LayoutBriefTest {
         app.campaigns.write(
             app.campaigns.require(GOLDEN).let { it.copy(brief = it.brief.copy(market = market), copy = copy) }
         )
-        app.layoutContext(GOLDEN).brief(null, null)
+        app.layoutContexts.layoutContext(GOLDEN).brief(null, null)
     }
 
     private val english = CampaignCopy(eyebrow = "New this season", cta = "Order now", badge = listOf("New"))

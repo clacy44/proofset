@@ -11,8 +11,6 @@ import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.design.layout.ScriptedGemini
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
 import io.github.clacy44.creative.studio.design.layout.layoutApp
-import io.github.clacy44.creative.studio.design.layout.layoutContext
-import io.github.clacy44.creative.studio.design.picture.designLook
 import io.github.clacy44.creative.studio.examplesFolder
 import io.github.clacy44.creative.studio.photographExamples
 import java.nio.file.Path
@@ -44,8 +42,8 @@ class SystemExampleCampaignsTest {
             folder = "ws-" + campaignId + "-" + examples.fileName,
             examples = examples
         )
-        val context = app.layoutContext(campaignId)
-        val kind = app.designLook(context, send = false).kind
+        val context = app.layoutContexts.layoutContext(campaignId)
+        val kind = app.designPictures.designLook(context, send = false).kind
         val base = checkNotNull(builtInTemplate(app.campaigns.require(campaignId).templateId)) { "the campaign's design is a standard one" }
         val sets = provedTypeSets(base, context.proof)
         kind to (0..2).map { round ->
@@ -105,7 +103,7 @@ class SystemExampleCampaignsTest {
                 designSystems = systemPlanIds,
                 folder = "sets-" + id
             )
-            val context = app.layoutContext(id)
+            val context = app.layoutContexts.layoutContext(id)
             val base = checkNotNull(builtInTemplate(app.campaigns.require(id).templateId))
             assertTrue(TypeSet.SCRIPT in provedTypeSets(base, context.proof), id)
         }

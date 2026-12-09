@@ -17,7 +17,6 @@ import io.github.clacy44.creative.studio.design.layout.MAX_LAYOUT_COUNT
 import io.github.clacy44.creative.studio.design.layout.directionFault
 import io.github.clacy44.creative.studio.design.layout.layoutModelId
 import io.github.clacy44.creative.studio.design.layout.layoutUnavailableNote
-import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.model.FallbackReason
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
@@ -155,7 +154,7 @@ private fun StudioApp.brandStandardId(campaign: Campaign): String =
 /** Why the made design of [campaign] cannot be used now, in a sentence, or null when it can be; nothing is written. */
 private fun StudioApp.unusableDesign(campaign: Campaign): String? {
     try {
-        templateChosenFor(campaign, campaign.templateId)
+        layoutChoice.templateChosenFor(campaign, campaign.templateId)
         return null
     } catch (_: ApiException) {
         return when (val found = layouts.lookup(campaign.templateId)) {

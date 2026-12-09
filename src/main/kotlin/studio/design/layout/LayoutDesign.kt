@@ -46,7 +46,7 @@ import io.github.clacy44.creative.studio.design.model.GenerateLayoutsRequest
 import io.github.clacy44.creative.studio.design.model.LayoutLookRecord
 import io.github.clacy44.creative.studio.design.model.LayoutProvenance
 import io.github.clacy44.creative.studio.design.model.LayoutSource
-import io.github.clacy44.creative.studio.design.picture.designLook
+import io.github.clacy44.creative.studio.design.picture.DesignPictures
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.job.JobContext
@@ -188,7 +188,7 @@ internal fun StudioApp.designRound(campaignId: String, self: String? = null): In
  * after it starts), and that saves a plan as a candidate only when it has passed the gate ([gateLayout]) and the proof.
  * Before the first candidate is asked, a scene photograph of a product is looked up in the workspace and, on a miss,
  * sent once to the locator (a providerCall event of the kind "locate"); a located product is judged by the picture
- * rules and fitted (see [designLook]), and any failure of the locator is quiet. After the provider has answered 429, to
+ * rules and fitted (see [DesignPictures.designLook]), and any failure of the locator is quiet. After the provider has answered 429, to
  * a layout call or a locating one, the job sends no further call. A candidate that passed is looked at once (see
  * [LayoutRepair.lookAndRepair]) and then saved, with the plan that passed or the one the look mended; a job cancelled during the
  * look still saves the plan that passed, so a cancelled job keeps what had finished. Every call is reported with a
@@ -199,7 +199,7 @@ internal fun StudioApp.designRound(campaignId: String, self: String? = null): In
  */
 class LayoutDesign(private val app: StudioApp) {
     private val lock = Any()
-    internal val calls = ProviderCalls(app)
+    internal val calls = ProviderCalls(app.providerService, app.layouts)
     internal val judge = LayoutJudge(app, this)
     private val repair = LayoutRepair(app, this, judge, calls)
 
@@ -244,7 +244,7 @@ class LayoutDesign(private val app: StudioApp) {
         if (source != null && direction == null) throw badRequest(
             "The \"direction\" must say what to change when a layout is revised."
         )
-        val context = app.layoutContext(campaignId)
+        val context = app.layoutContexts.layoutContext(campaignId)
         if (context.legalRequired) throw legalRequiredRefusal()
         // Told once for the job, before the key check: the check builds the requests of this round, and the candidates
         // are made in it.
@@ -343,7 +343,7 @@ class LayoutDesign(private val app: StudioApp) {
         // A production's clock starts once the photographs are read and located and the type sets are tried on the
         // campaign's words: neither is the model's designing.
         if (timed) {
-            plan.look.get { app.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
+            plan.look.get { app.designPictures.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
             plan.base?.let { plan.typeSets = fittingSets(it, plan) }
         }
         return coroutineScope {
@@ -457,7 +457,7 @@ class LayoutDesign(private val app: StudioApp) {
         val id = app.layouts.newId()
         // The photographs are read once for the job, by the first candidate that needs them: a scene's product is
         // located then (once for each photograph), before any call.
-        val look = plan.look.get { app.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
+        val look = plan.look.get { app.designPictures.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
         // A revision has no concept: it keeps what the layout it changes has. A new design is asked for its own family
         // and its own ground.
         val concepts = if (plan.source == null) conceptsFor(plan.count, look.kind, plan.context.proof.tokens, plan.round, plan.typeSets, plan.systems) else emptyList()

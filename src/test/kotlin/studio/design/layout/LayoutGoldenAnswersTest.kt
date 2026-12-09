@@ -13,7 +13,6 @@ import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.directionProblems
 import io.github.clacy44.creative.studio.GOLDEN
-import io.github.clacy44.creative.studio.design.picture.designLook
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,8 +62,8 @@ class LayoutGoldenAnswersTest {
     @Test
     fun `each golden answer is a plan of its family that is not the studio's own, keeps to its concept, passes the picture rules and the proof`() = runBlocking {
         val app = layoutApp(dir, ScriptedGemini { _, input, _ -> goodAnswerFor(input) })
-        val context = app.layoutContext(GOLDEN)
-        val look = app.designLook(context, send = false)
+        val context = app.layoutContexts.layoutContext(GOLDEN)
+        val look = app.designPictures.designLook(context, send = false)
         assertEquals(PictureKind.PACK_SHOT, look.kind, "the seeded photograph of the first product is a pack shot")
         val concepts = conceptsFor(4, look.kind, context.proof.tokens)
         assertEquals(listOf("arch", "diagonal", "orbit", "fullbleed"), concepts.map { planTypeWord(it.family) })

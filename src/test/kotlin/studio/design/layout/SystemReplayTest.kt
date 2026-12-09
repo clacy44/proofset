@@ -14,7 +14,6 @@ import io.github.clacy44.creative.pipeline.template.plan.systemPlan
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
-import io.github.clacy44.creative.studio.design.picture.designLook
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobStatus
@@ -164,8 +163,8 @@ class SystemReplayTest {
         assertEquals(systemPlanIds, app.designSystems)
         assertEquals(systemPlanIds, app.designSystemSpecs.map { it.id })
         // The look of the seeded campaign is a pack shot: the script system is the one its second candidate carries.
-        val context = runBlocking { app.layoutContext(GOLDEN) }
-        val look = runBlocking { app.designLook(context, send = false) }
+        val context = runBlocking { app.layoutContexts.layoutContext(GOLDEN) }
+        val look = runBlocking { app.designPictures.designLook(context, send = false) }
         assertEquals(PictureKind.PACK_SHOT, look.kind)
         assertEquals(
             listOf(null, "flash-script"),

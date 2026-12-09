@@ -22,7 +22,6 @@ import io.github.clacy44.creative.studio.design.layout.okRecorded
 import io.github.clacy44.creative.studio.design.layout.recordedText
 import io.github.clacy44.creative.studio.design.layout.removeCustomSize
 import io.github.clacy44.creative.studio.design.library.LAYOUTS_LOCK
-import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.model.LayoutStatus
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
 import io.github.clacy44.creative.studio.getJson
@@ -914,11 +913,11 @@ class LayoutRoutesTest {
                 )
             ).status
         )
-        app.templateChosenFor(app.campaigns.require(GOLDEN), id)
+        app.layoutChoice.templateChosenFor(app.campaigns.require(GOLDEN), id)
         app.markLegal(GOLDEN, true)
-        val refusedAgain = assertFailsWith<ApiException> { app.templateChosenFor(app.campaigns.require(GOLDEN), id) }
+        val refusedAgain = assertFailsWith<ApiException> { app.layoutChoice.templateChosenFor(app.campaigns.require(GOLDEN), id) }
         assertEquals("legal_required", refusedAgain.code)
-        app.templateChosenFor(app.campaigns.require(GOLDEN), "arch")
+        app.layoutChoice.templateChosenFor(app.campaigns.require(GOLDEN), "arch")
         assertEquals(0, noCalls.calls.get())
     }
 

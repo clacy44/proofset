@@ -18,14 +18,10 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
-import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.prompt.MAX_PROMPT_VALUE
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PlanBrief
-import io.github.clacy44.creative.studio.StudioApp
-import io.github.clacy44.creative.studio.design.layout.LayoutContext
-import io.github.clacy44.creative.studio.design.picture.DesignPicture
+import io.github.clacy44.creative.studio.design.picture.DesignPictures
 import io.github.clacy44.creative.studio.design.picture.MAX_PROMPT_PICTURE_SIDE
-import io.github.clacy44.creative.studio.design.picture.lookImages
 import io.github.clacy44.creative.studio.document.normalize
 import io.github.clacy44.creative.studio.render.encodePng
 import java.util.Locale
@@ -134,34 +130,7 @@ private fun grayBox(layer: Layer) = Layer.Shape(
 )
 
 /**
- * The three pictures a look is shown for the design [accepted] was judged as: each size of [lookFormats] built with the
- * campaign's words in the language of its market and the first product's photograph, and drawn with only what the
- * layout request sent ([standIns]) at a scale that makes its longest side [MAX_PROMPT_PICTURE_SIDE] pixels. A build
- * that fails is a failure of the render, and the caller's.
- */
-internal suspend fun StudioApp.lookRenders(
-    context: LayoutContext,
-    accepted: AcceptedPlan,
-    hero: DesignPicture,
-    sent: SentWords
-): List<LookRender> {
-    val brand = renderContexts.forBrand(context.brandId)
-    // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one
-    // photograph.
-    val shown = context.marketContent.copy(product = null, backdrop = null)
-    return lookRendersOf(
-        accepted.template,
-        shown,
-        context.proof.tokens,
-        context.proof.fonts,
-        lookImages(context.campaign, hero, brand.images),
-        hero.assetId,
-        sent
-    )
-}
-
-/**
- * [lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no other picture is
+ * [DesignPictures.lookRenders] with what it reads taken as it is: only the [images] answer for the [heroAsset] and no other picture is
  * ever asked for.
  */
 internal suspend fun lookRendersOf(

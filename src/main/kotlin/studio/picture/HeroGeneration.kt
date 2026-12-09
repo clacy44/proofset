@@ -12,7 +12,6 @@ import io.github.clacy44.creative.pipeline.hero.productAlonePromptFrom
 import io.github.clacy44.creative.pipeline.hero.productCreative
 import io.github.clacy44.creative.pipeline.model.AspectRatio
 import io.github.clacy44.creative.pipeline.model.Product
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.cannotCutOut
@@ -29,13 +28,18 @@ import io.github.clacy44.creative.studio.asset.model.AssetStatus
 import io.github.clacy44.creative.studio.asset.model.CutoutFacts
 import io.github.clacy44.creative.studio.asset.model.Provenance
 import io.github.clacy44.creative.studio.asset.store.AssetDraft
+import io.github.clacy44.creative.studio.asset.store.AssetStore
+import io.github.clacy44.creative.studio.brand.store.BrandStore
 import io.github.clacy44.creative.studio.brand.store.suggestPalette
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.job.JobFailure
+import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
+import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.holdsKey
 import io.github.clacy44.creative.studio.keys.parseProvider
 import io.github.clacy44.creative.studio.picture.cutout.CutOutcome
@@ -183,10 +187,16 @@ private class GenerationPlan(
  * most two at once, and saves each as a CANDIDATE asset the moment it arrives, so a cancelled job keeps what had
  * finished. The prompt is the pipeline's (hero/HeroPrompt.kt: [heroPromptFrom] of the creative part, which the person
  * may edit); the generator is the pipeline's (generate/Generators.kt chooseGenerator, through
- * [StudioApp.generatorFor]); the calls are the pipeline's generators' own. Every call is reported with a providerCall
+ * [ProviderService.generatorFor]); the calls are the pipeline's generators' own. Every call is reported with a providerCall
  * event holding its real elapsed time.
  */
-class HeroGeneration(private val app: StudioApp) {
+class HeroGeneration(
+    private val campaigns: CampaignStore,
+    private val brands: BrandStore,
+    private val assets: AssetStore,
+    private val jobRunner: JobRunner,
+    private val providerService: ProviderService
+) {
     /**
      * GET .../prompt: the creative part (the brand's prompt template filled in for the product) and the full prompt a
      * provider would be sent.
@@ -200,7 +210,7 @@ class HeroGeneration(private val app: StudioApp) {
         provider: String? = null
     ): PromptSuggestion {
         val kind = purposeOf(purpose)
-        val campaign = app.campaigns.require(campaignId)
+        val campaign = campaigns.require(campaignId)
         val product = productOf(campaign, productId)
         val creative = defaultCreativePrompt(campaign, product, kind)
         val ratio = shapeOf(shape)
@@ -208,7 +218,7 @@ class HeroGeneration(private val app: StudioApp) {
         // none is asked for the prompt without one.
         val name = provider?.let { parseProvider(it) }
         val takesReference = name != null && try {
-            app.generatorFor(name).usesReference
+            providerService.generatorFor(name).usesReference
         } catch (_: ApiException) {
             false
         }
@@ -221,11 +231,11 @@ class HeroGeneration(private val app: StudioApp) {
     suspend fun start(campaignId: String, request: GenerateHeroRequest): Job {
         val plan = plan(campaignId, request)
         val asJson = studioJson.encodeToJsonElement(GenerateHeroRequest.serializer(), request) as JsonObject
-        return app.jobRunner.submit(JobKind.GENERATE_HERO, campaignId, asJson) { jobContext -> generate(jobContext, plan) }
+        return jobRunner.submit(JobKind.GENERATE_HERO, campaignId, asJson) { jobContext -> generate(jobContext, plan) }
     }
 
     private suspend fun plan(campaignId: String, request: GenerateHeroRequest): GenerationPlan {
-        val campaign = app.campaigns.require(campaignId)
+        val campaign = campaigns.require(campaignId)
         val product = productOf(campaign, requireSlug("productId", request.productId))
         val shape = shapeOf(request.shape)
         if (request.count !in 1..MAX_COUNT) throw badRequest(
@@ -235,11 +245,11 @@ class HeroGeneration(private val app: StudioApp) {
         // The prompt is kept in the picture's provenance and sent to the provider: a typed key is refused here, as
         // every other typed text that goes to a provider is.
         request.creativePrompt?.let { typed ->
-            if (holdsKey(typed, app.secretValues())) throw badRequest(
+            if (holdsKey(typed, providerService.secretValues())) throw badRequest(
                 "The \"creativePrompt\" holds something that looks like a secret key."
             )
         }
-        val generator = app.generatorFor(parseProvider(request.provider))
+        val generator = providerService.generatorFor(parseProvider(request.provider))
         if (purpose == Purpose.PRODUCT && generator.isPlaceholder) {
             throw badRequest("The placeholder draws a pattern, not a product, so it cannot make the product alone. Choose an image provider.")
         }
@@ -247,9 +257,9 @@ class HeroGeneration(private val app: StudioApp) {
             if (!generator.usesReference) {
                 throw badRequest("${generator.id} makes the picture from the description alone and cannot use a reference photo. Leave the reference out, or choose a provider that takes one.")
             }
-            val asset = app.assets.get(requireAssetId(id, "referenceAssetId")) ?: throw notFound("There is no asset $id.")
+            val asset = assets.get(requireAssetId(id, "referenceAssetId")) ?: throw notFound("There is no asset $id.")
             if (asset.brandId != campaign.brandId) throw badRequest("The reference photo belongs to another brand kit than the campaign.")
-            id to ReferenceImage(app.assets.readOriginal(asset), asset.file.mediaType)
+            id to ReferenceImage(assets.readOriginal(asset), asset.file.mediaType)
         }
         val creative = request.creativePrompt?.trim()?.takeIf { it.isNotEmpty() } ?: defaultCreativePrompt(campaign, product, purpose)
         // With no photograph chosen, a provider that takes a reference is given the brand's logo to print on the
@@ -295,9 +305,9 @@ class HeroGeneration(private val app: StudioApp) {
      */
     private fun kitLogo(brandId: String, purpose: Purpose): ReferenceImage? {
         if (purpose == Purpose.BACKGROUND) return null
-        val asset = app.brands.readMeta(brandId)?.logoAssets?.get(LogoVariant.PRIMARY)?.let { app.assets.get(it) } ?: return null
+        val asset = brands.readMeta(brandId)?.logoAssets?.get(LogoVariant.PRIMARY)?.let { assets.get(it) } ?: return null
         return try {
-            ReferenceImage(app.assets.readOriginal(asset), asset.file.mediaType)
+            ReferenceImage(assets.readOriginal(asset), asset.file.mediaType)
         } catch (_: IOException) {
             null
         }
@@ -310,8 +320,8 @@ class HeroGeneration(private val app: StudioApp) {
      * when there is no picture.
      */
     private suspend fun keyColorFor(media: ProductMedia?, logo: ReferenceImage? = null): KeyColor {
-        val picture = (media?.referenceAssetId ?: media?.heroAssetId)?.let { app.assets.get(it) }?.let { asset ->
-            ImageGate.decodingOffThread { ImageIO.read(app.assets.originalPath(asset).toFile()) }
+        val picture = (media?.referenceAssetId ?: media?.heroAssetId)?.let { assets.get(it) }?.let { asset ->
+            ImageGate.decodingOffThread { ImageIO.read(assets.originalPath(asset).toFile()) }
         }
         val mark = logo?.let { ImageGate.decodingOffThread { ImageIO.read(ByteArrayInputStream(it.bytes)) } }
         val palette = listOfNotNull(picture, mark).flatMap { suggestPalette(it, 5) }
@@ -326,7 +336,7 @@ class HeroGeneration(private val app: StudioApp) {
         AspectRatio.entries.firstOrNull { it.label == label } ?: throw badRequest("The \"shape\" must be 1:1, 9:16 or 16:9, but is \"${label.take(20)}\".")
 
     private fun defaultCreativePrompt(campaign: Campaign, product: Product, purpose: Purpose = Purpose.HERO): String {
-        val brand = app.brands.readBrand(campaign.brandId) ?: throw missingBrandKit(campaign.brandId)
+        val brand = brands.readBrand(campaign.brandId) ?: throw missingBrandKit(campaign.brandId)
         val problems = briefProblems(campaign)
         if (problems.isNotEmpty()) throw invalid(
             "The creative brief is not complete, so no prompt can be written yet.",
@@ -340,7 +350,7 @@ class HeroGeneration(private val app: StudioApp) {
     }
 
     private suspend fun generate(jobContext: JobContext, plan: GenerationPlan): JsonObject {
-        val generator = RecordingGenerator(plan.generator, jobContext, app.secretValues())
+        val generator = RecordingGenerator(plan.generator, jobContext, providerService.secretValues())
         // The placeholder draws the same picture every time, so asking it more than once would only make copies.
         val calls = if (plan.generator.isPlaceholder) 1 else plan.count
         val started = TimeSource.Monotonic.markNow()
@@ -372,7 +382,7 @@ class HeroGeneration(private val app: StudioApp) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            val reason = (e as? ApiException)?.message ?: providerFailureMessage(plan.generator, e, app.secretValues())
+                            val reason = (e as? ApiException)?.message ?: providerFailureMessage(plan.generator, e, providerService.secretValues())
                             failures.incrementAndGet(); lastFailure.set(reason)
                             jobContext.emit(
                                 "warning",
@@ -438,7 +448,7 @@ class HeroGeneration(private val app: StudioApp) {
             fileName = "candidate-${jobContext.jobId}-$index.${image.extension}",
             cutout = keyed?.let { standardFrame(plan.shape, it.cutout.width, it.cutout.height, it.facts.ground) }
         )
-        val asset = withContext(Dispatchers.IO) { app.assets.create(draft, image, provenance) }
+        val asset = withContext(Dispatchers.IO) { assets.create(draft, image, provenance) }
         jobContext.emit(
             "candidateSaved", "${plan.nounCapitalized} $index of $calls is saved as a candidate.", "generate",
             buildJsonObject { put("assetId", asset.id); put("index", index); put("productId", plan.product.id); put("shape", plan.shape.label); put("placeholder", asset.provenance.placeholder) }

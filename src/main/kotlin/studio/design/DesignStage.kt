@@ -13,9 +13,7 @@ import io.github.clacy44.creative.studio.campaign.model.DesignMode
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
 import io.github.clacy44.creative.studio.design.layout.MAX_LAYOUT_COUNT
 import io.github.clacy44.creative.studio.design.layout.designRound
-import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.design.library.AdoptResult
-import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.design.model.DesignOutcome
 import io.github.clacy44.creative.studio.design.model.DesignSource
 import io.github.clacy44.creative.studio.design.model.FallbackReason
@@ -155,7 +153,7 @@ private suspend fun StudioApp.ask(
     locator: SubjectLocator?,
     looker: DesignLooker?
 ): DesignRun {
-    val context = layoutContext(campaign.id, photographs)
+    val context = layoutContexts.layoutContext(campaign.id, photographs)
     // Told once for the job, before the key check: the check builds the requests of this round, and the candidates are
     // made in it.
     val round = designRound(campaign.id, jobContext.jobId)
@@ -331,7 +329,7 @@ private suspend fun StudioApp.made(
         }
     )
     return DesignRun(
-        campaign.copy(templateId = design.layoutId), withContext(Dispatchers.IO) { templateChosenFor(after, design.layoutId) },
+        campaign.copy(templateId = design.layoutId), withContext(Dispatchers.IO) { layoutChoice.templateChosenFor(after, design.layoutId) },
         ProductionDesign(DesignOutcome.MADE, design.layoutId, design.name, DesignSource.MODEL, candidates, design.index)
     )
 }
@@ -351,7 +349,7 @@ private suspend fun StudioApp.changed(
     candidates: List<String>
 ): DesignRun {
     val own = try {
-        withContext(Dispatchers.IO) { templateChosenFor(current, current.templateId) }
+        withContext(Dispatchers.IO) { layoutChoice.templateChosenFor(current, current.templateId) }
     } catch (_: ApiException) {
         null
     }

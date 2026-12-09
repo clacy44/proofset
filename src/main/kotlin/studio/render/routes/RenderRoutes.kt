@@ -9,8 +9,6 @@ import io.github.clacy44.creative.studio.api.requireLocale
 import io.github.clacy44.creative.studio.api.requireScale
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
-import io.github.clacy44.creative.studio.document.canonicalKey
-import io.github.clacy44.creative.studio.document.canonicalLocale
 import io.github.clacy44.creative.studio.document.model.RenderLayerRequest
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.ktor.http.ContentType
@@ -32,7 +30,7 @@ fun Route.renderRoutes(app: StudioApp) {
             val campaignId = call.slug("campaignId")
             val asked = call.receiveBody<RenderLayerRequest>(documentJson)
             requireLocale(asked.locale)
-            val request = asked.copy(locale = app.canonicalLocale(app.campaigns.require(campaignId), asked.locale))
+            val request = asked.copy(locale = app.docKeys.canonicalLocale(app.campaigns.require(campaignId), asked.locale))
             if (request.scale !in renderScales) throw badRequest("The \"scale\" must be one of 0.25, 0.5, 1 or 2.")
             val sprite = renders.sprite(campaignId, request)
             if (sprite == null) {
@@ -47,7 +45,7 @@ fun Route.renderRoutes(app: StudioApp) {
         get("/preview.png") {
             val campaignId = call.slug("campaignId")
             val query = call.request.queryParameters
-            val key = app.canonicalKey(
+            val key = app.docKeys.canonicalKey(
                 campaignId,
                 DocKey(
                     requireSlug("productId", query["productId"]),

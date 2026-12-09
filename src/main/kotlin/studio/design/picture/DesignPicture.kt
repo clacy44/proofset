@@ -9,6 +9,7 @@ import io.github.clacy44.creative.pipeline.generate.SubjectLocation
 import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.model.Product
 import io.github.clacy44.creative.pipeline.render.ImageSource
+import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.fit.fitSentence
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import io.github.clacy44.creative.pipeline.template.plan.prompt.MAX_PROMPT_PICTURES
@@ -21,10 +22,14 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measurePi
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureFactSentence
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.windowGuides
 import io.github.clacy44.creative.pipeline.template.product.ProductCut
-import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
+import io.github.clacy44.creative.studio.design.look.LookRender
+import io.github.clacy44.creative.studio.design.look.SentWords
+import io.github.clacy44.creative.studio.design.look.lookRendersOf
 import io.github.clacy44.creative.studio.production.splitPictures
+import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.render.encodePng
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
@@ -127,71 +132,6 @@ class LoadedOnce<T : Any> {
     suspend fun get(load: suspend () -> T): T = mutex.withLock { loaded ?: load().also { loaded = it } }
 }
 
-/**
- * The photographs of [context]'s campaign for the designer: for each of the first [MAX_PROMPT_PICTURES] products that
- * has a chosen photograph that is not a stand-in, or else the one the production generated or found for it
- * ([LayoutContext.photographs]), or that is shown as a product and a backdrop (then the picture is the two together,
- * labeled with the cut-out's asset, with the product's place known and never looked up), the decoded picture (the
- * renderer's own cache, so the pixels are the ones a creative is drawn from), its measurement, and a PNG copy of at
- * most [MAX_PROMPT_PICTURE_SIDE] pixels on the longest side; and, for every product, the note the request holds. With
- * [send] false no copy is made and none goes with the request (the setting GEMINI_LAYOUT_PICTURE), but the facts are
- * still stated.
- *
- * With [locating], a photograph that the pixel measurement calls a scene is looked up in [StudioApp.subjects] under the
- * SHA-256 of the bytes that are sent to the model; on a miss the locator is asked once and a well-formed answer (found,
- * or not found) is stored. A found box becomes the scene's subject; every other outcome leaves the photograph a scene
- * with none, with no error. A pack shot is never asked about, a photograph past [MAX_PROMPT_PICTURES] is not sent and
- * so is not located, and with [send] false nothing is sent and nothing is located. Once [PictureLocating.stopped] is
- * true no request is sent.
- */
-suspend fun StudioApp.designLook(context: LayoutContext, send: Boolean, locating: PictureLocating? = null): DesignLook {
-    val campaign = context.campaign
-    val brand = renderContexts.forBrand(campaign.brandId)
-    val pictures = mutableListOf<DesignPicture>()
-    val notes = mutableListOf<PlanPictureNote>()
-    val located = mutableMapOf<String, Frac?>()
-    val formats = (builtInFormats() + context.proof.customFormats).distinctBy { it.id }
-    campaign.brief.products.forEachIndexed { i, product ->
-        val number = i + 1
-        // A product shown as a product and a backdrop is judged as its creatives show it, whatever photograph may also
-        // be chosen for it.
-        val split = assets.splitPictures(campaign, product.id)
-        val chosen = campaign.media[product.id]?.heroAssetId?.let(assets::get)?.takeIf { !it.provenance.placeholder }
-        val asset = chosen ?: context.photographs[product.id]?.let(assets::get)?.takeIf { !it.provenance.placeholder }
-        val assetId = split?.product?.asset ?: asset?.id
-        val image = when {
-            assetId == null || pictures.size >= MAX_PROMPT_PICTURES -> null
-            split != null -> splitCanvas(brand.images, split.product, split.backdropId)
-            else -> brand.images.image(assetId)
-        }
-        if (assetId == null || image == null) {
-            // A photograph past the limit is told apart from a product that has none.
-            notes += PlanPictureNote(
-                number,
-                null,
-                null,
-                null,
-                overLimit = assetId != null && pictures.size >= MAX_PROMPT_PICTURES
-            )
-            return@forEachIndexed
-        }
-        val attached = if (send) pictures.size + 1 else null
-        val prompt = if (send) PromptPicture(encodePng(scaledForPrompt(image)), PROMPT_PICTURE_TYPE, "picture ${pictures.size + 1}: product $number") else null
-        val measured = measurePicture(image)
-        // The product alone is known, so the model is never asked where it is.
-        val box = if (locating != null && prompt != null && split == null && measured.kind == PictureKind.SCENE) locatedBox(locating, number, product, prompt.bytes, located) else null
-        val facts = when {
-            split != null && measured.kind == PictureKind.PACK_SHOT -> measured.copy(subject = subjectOf(split.product))
-            split != null -> PictureFacts(measured.width, measured.height, PictureKind.PRODUCT, subjectOf(split.product), null)
-            else -> box?.let { measured.locatedAt(it) } ?: measured
-        }
-        val picture = DesignPicture(number, assetId, facts, prompt, formats)
-        pictures += picture
-        notes += PlanPictureNote(number, attached, image.width, image.height, picture.sentences)
-    }
-    return DesignLook(pictures, notes)
-}
-
 /** Where the cut-out [cut] stands in its canvas, as fractions of it. */
 private fun subjectOf(cut: ProductCut) = Frac(
     cut.x.toDouble() / cut.canvasWidth,
@@ -222,66 +162,168 @@ internal fun splitCanvas(images: ImageSource, cut: ProductCut, backdropId: Strin
 }
 
 /**
- * What a look at [hero] may draw: for a product shown as a product and a backdrop, [hero]'s asset answers with the
- * picture the designer was shown (the backdrop with the cut-out where it stood, ruling R5), so the look sees what the
- * window will show; any other picture answers as [images] does.
+ * Looks at the pictures a layout is made for: the photographs the designer is shown, where a scene's product is in
+ * them, and the renders a look is shown.
  */
-internal fun StudioApp.lookImages(campaign: Campaign, hero: DesignPicture, images: ImageSource): ImageSource {
-    val productId = campaign.brief.products.getOrNull(hero.number - 1)?.id ?: return images
-    val split = assets.splitPictures(campaign, productId)?.takeIf { it.product.asset == hero.assetId } ?: return images
-    val composite = splitCanvas(images, split.product, split.backdropId) ?: return images
-    return ImageSource { ref -> if (ref == hero.assetId) composite else images.image(ref) }
-}
-
-/**
- * Where the product is in the photograph whose PNG copy is [bytes]: the stored answer for exactly these bytes, else the
- * locator's, which is asked once and stored when it is well formed. Null when there is no box: not found, an unusable
- * or failed answer, or a job that may send no more requests. A photograph of the same bytes in two products is asked
- * about once per job ([asked]), and by two jobs at once once in all ([SubjectStore.locked]).
- */
-private suspend fun StudioApp.locatedBox(
-    locating: PictureLocating,
-    number: Int,
-    product: Product,
-    bytes: ByteArray,
-    asked: MutableMap<String, Frac?>
-): Frac? {
-    val digest = photographDigest(bytes)
-    if (digest in asked) return asked[digest]
-    // Two jobs that hold the same photograph take turns: the second finds the first one's answer in the store instead
-    // of asking again.
-    val location = subjects.read(bytes) ?: subjects.locked(digest) {
-        subjects.read(bytes) ?: if (locating.stopped()) null else askLocator(locating, number, product, bytes)
-    } ?: return null
-    val box = (location as? SubjectFound)?.box
-    asked[digest] = box
-    return box
-}
-
-/**
- * One request to the locator for the photograph [bytes], reported to [locating] and stored when well formed; the
- * locator's answer, or a failed one when it throws.
- */
-private suspend fun StudioApp.askLocator(
-    locating: PictureLocating,
-    number: Int,
-    product: Product,
-    bytes: ByteArray
-): SubjectLocation {
-    val locator = locating.locator
-    val started = TimeSource.Monotonic.markNow()
-    val answer = try {
-        locator.locate(bytes, product.name, product.description)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) {
-        // The locator is meant to answer with a value whatever goes wrong; one that throws is a failed call all the
-        // same.
-        SubjectFailed("${locator.id.replaceFirstChar { it.uppercase() }} could not be asked where the product is.")
+class DesignPictures(
+    private val renderContexts: StudioRenderContexts,
+    private val assets: AssetStore,
+    private val subjects: SubjectStore
+) {
+    /**
+     * The photographs of [context]'s campaign for the designer: for each of the first [MAX_PROMPT_PICTURES] products that
+     * has a chosen photograph that is not a stand-in, or else the one the production generated or found for it
+     * ([LayoutContext.photographs]), or that is shown as a product and a backdrop (then the picture is the two together,
+     * labeled with the cut-out's asset, with the product's place known and never looked up), the decoded picture (the
+     * renderer's own cache, so the pixels are the ones a creative is drawn from), its measurement, and a PNG copy of at
+     * most [MAX_PROMPT_PICTURE_SIDE] pixels on the longest side; and, for every product, the note the request holds. With
+     * [send] false no copy is made and none goes with the request (the setting GEMINI_LAYOUT_PICTURE), but the facts are
+     * still stated.
+     *
+     * With [locating], a photograph that the pixel measurement calls a scene is looked up in [subjects] under the
+     * SHA-256 of the bytes that are sent to the model; on a miss the locator is asked once and a well-formed answer (found,
+     * or not found) is stored. A found box becomes the scene's subject; every other outcome leaves the photograph a scene
+     * with none, with no error. A pack shot is never asked about, a photograph past [MAX_PROMPT_PICTURES] is not sent and
+     * so is not located, and with [send] false nothing is sent and nothing is located. Once [PictureLocating.stopped] is
+     * true no request is sent.
+     */
+    suspend fun designLook(context: LayoutContext, send: Boolean, locating: PictureLocating? = null): DesignLook {
+        val campaign = context.campaign
+        val brand = renderContexts.forBrand(campaign.brandId)
+        val pictures = mutableListOf<DesignPicture>()
+        val notes = mutableListOf<PlanPictureNote>()
+        val located = mutableMapOf<String, Frac?>()
+        val formats = (builtInFormats() + context.proof.customFormats).distinctBy { it.id }
+        campaign.brief.products.forEachIndexed { i, product ->
+            val number = i + 1
+            // A product shown as a product and a backdrop is judged as its creatives show it, whatever photograph may also
+            // be chosen for it.
+            val split = assets.splitPictures(campaign, product.id)
+            val chosen = campaign.media[product.id]?.heroAssetId?.let(assets::get)?.takeIf { !it.provenance.placeholder }
+            val asset = chosen ?: context.photographs[product.id]?.let(assets::get)?.takeIf { !it.provenance.placeholder }
+            val assetId = split?.product?.asset ?: asset?.id
+            val image = when {
+                assetId == null || pictures.size >= MAX_PROMPT_PICTURES -> null
+                split != null -> splitCanvas(brand.images, split.product, split.backdropId)
+                else -> brand.images.image(assetId)
+            }
+            if (assetId == null || image == null) {
+                // A photograph past the limit is told apart from a product that has none.
+                notes += PlanPictureNote(
+                    number,
+                    null,
+                    null,
+                    null,
+                    overLimit = assetId != null && pictures.size >= MAX_PROMPT_PICTURES
+                )
+                return@forEachIndexed
+            }
+            val attached = if (send) pictures.size + 1 else null
+            val prompt = if (send) PromptPicture(encodePng(scaledForPrompt(image)), PROMPT_PICTURE_TYPE, "picture ${pictures.size + 1}: product $number") else null
+            val measured = measurePicture(image)
+            // The product alone is known, so the model is never asked where it is.
+            val box = if (locating != null && prompt != null && split == null && measured.kind == PictureKind.SCENE) locatedBox(locating, number, product, prompt.bytes, located) else null
+            val facts = when {
+                split != null && measured.kind == PictureKind.PACK_SHOT -> measured.copy(subject = subjectOf(split.product))
+                split != null -> PictureFacts(measured.width, measured.height, PictureKind.PRODUCT, subjectOf(split.product), null)
+                else -> box?.let { measured.locatedAt(it) } ?: measured
+            }
+            val picture = DesignPicture(number, assetId, facts, prompt, formats)
+            pictures += picture
+            notes += PlanPictureNote(number, attached, image.width, image.height, picture.sentences)
+        }
+        return DesignLook(pictures, notes)
     }
-    locating.report(LocateCall(number, started.elapsedNow().inWholeMilliseconds, answer))
-    subjects.write(bytes, answer, locator.id, locator.model)
-    return answer
+
+    /**
+     * What a look at [hero] may draw: for a product shown as a product and a backdrop, [hero]'s asset answers with the
+     * picture the designer was shown (the backdrop with the cut-out where it stood, ruling R5), so the look sees what the
+     * window will show; any other picture answers as [images] does.
+     */
+    internal fun lookImages(campaign: Campaign, hero: DesignPicture, images: ImageSource): ImageSource {
+        val productId = campaign.brief.products.getOrNull(hero.number - 1)?.id ?: return images
+        val split = assets.splitPictures(campaign, productId)?.takeIf { it.product.asset == hero.assetId } ?: return images
+        val composite = splitCanvas(images, split.product, split.backdropId) ?: return images
+        return ImageSource { ref -> if (ref == hero.assetId) composite else images.image(ref) }
+    }
+
+    /**
+     * The three pictures a look is shown for the design [accepted] was judged as: each size of [lookFormats] built with the
+     * campaign's words in the language of its market and the first product's photograph, and drawn with only what the
+     * layout request sent ([standIns]) at a scale that makes its longest side [MAX_PROMPT_PICTURE_SIDE] pixels. A build
+     * that fails is a failure of the render, and the caller's.
+     */
+    internal suspend fun lookRenders(
+        context: LayoutContext,
+        accepted: AcceptedPlan,
+        hero: DesignPicture,
+        sent: SentWords
+    ): List<LookRender> {
+        val brand = renderContexts.forBrand(context.brandId)
+        // The look still draws the picture it is shown, the backdrop with the cut-out where it stood ([lookImages]), as one
+        // photograph.
+        val shown = context.marketContent.copy(product = null, backdrop = null)
+        return lookRendersOf(
+            accepted.template,
+            shown,
+            context.proof.tokens,
+            context.proof.fonts,
+            lookImages(context.campaign, hero, brand.images),
+            hero.assetId,
+            sent
+        )
+    }
+
+    /**
+     * Where the product is in the photograph whose PNG copy is [bytes]: the stored answer for exactly these bytes, else the
+     * locator's, which is asked once and stored when it is well formed. Null when there is no box: not found, an unusable
+     * or failed answer, or a job that may send no more requests. A photograph of the same bytes in two products is asked
+     * about once per job ([asked]), and by two jobs at once once in all ([SubjectStore.locked]).
+     */
+    private suspend fun locatedBox(
+        locating: PictureLocating,
+        number: Int,
+        product: Product,
+        bytes: ByteArray,
+        asked: MutableMap<String, Frac?>
+    ): Frac? {
+        val digest = photographDigest(bytes)
+        if (digest in asked) return asked[digest]
+        // Two jobs that hold the same photograph take turns: the second finds the first one's answer in the store instead
+        // of asking again.
+        val location = subjects.read(bytes) ?: subjects.locked(digest) {
+            subjects.read(bytes) ?: if (locating.stopped()) null else askLocator(locating, number, product, bytes)
+        } ?: return null
+        val box = (location as? SubjectFound)?.box
+        asked[digest] = box
+        return box
+    }
+
+    /**
+     * One request to the locator for the photograph [bytes], reported to [locating] and stored when well formed; the
+     * locator's answer, or a failed one when it throws.
+     */
+    private suspend fun askLocator(
+        locating: PictureLocating,
+        number: Int,
+        product: Product,
+        bytes: ByteArray
+    ): SubjectLocation {
+        val locator = locating.locator
+        val started = TimeSource.Monotonic.markNow()
+        val answer = try {
+            locator.locate(bytes, product.name, product.description)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // The locator is meant to answer with a value whatever goes wrong; one that throws is a failed call all the
+            // same.
+            SubjectFailed("${locator.id.replaceFirstChar { it.uppercase() }} could not be asked where the product is.")
+        }
+        locating.report(LocateCall(number, started.elapsedNow().inWholeMilliseconds, answer))
+        subjects.write(bytes, answer, locator.id, locator.model)
+        return answer
+    }
 }
 
 /**

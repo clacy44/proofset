@@ -17,7 +17,6 @@ import io.github.clacy44.creative.studio.design.layout.candidateOf
 import io.github.clacy44.creative.studio.design.layout.conceptOf
 import io.github.clacy44.creative.studio.design.layout.events
 import io.github.clacy44.creative.studio.design.layout.goodAnswerFor
-import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.design.layout.locateNotFound
 import io.github.clacy44.creative.studio.design.layout.madeLayoutFile
 import io.github.clacy44.creative.studio.design.layout.number
@@ -347,7 +346,7 @@ class DesignStageTest {
         val app = designApp(dir, conceptAnswers())
         application { studioModule(app) }
         app.asAi(GOLDEN)
-        val tokens = app.layoutContext(GOLDEN).proof.tokens
+        val tokens = app.layoutContexts.layoutContext(GOLDEN).proof.tokens
         fun asked(job: Job) = job.events("candidateStarted")
             .sortedBy { it.number("index") }
             .map { it.data!!.str("family") to it.data.str("concept") }

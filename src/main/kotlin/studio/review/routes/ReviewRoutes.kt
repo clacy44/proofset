@@ -5,7 +5,6 @@ import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.receiveBody
 import io.github.clacy44.creative.studio.api.receiveBodyOr
 import io.github.clacy44.creative.studio.api.slug
-import io.github.clacy44.creative.studio.document.askedKey
 import io.github.clacy44.creative.studio.document.routes.docKey
 import io.github.clacy44.creative.studio.picture.model.ApprovalRequest
 import io.github.clacy44.creative.studio.picture.model.ReviewCampaignRequest
@@ -32,7 +31,7 @@ fun Route.reviewRoutes(app: StudioApp) {
             val request = call.receiveBodyOr { ReviewCampaignRequest() }
             val campaign = app.campaigns.require(campaignId)
             val keys = request.keys?.map { asked ->
-                val spelled = app.askedKey(
+                val spelled = app.docKeys.askedKey(
                     campaign,
                     asked,
                     "\"${asked.take(80)}\" is not a creative key (product/format/locale)."

@@ -21,11 +21,12 @@ import io.github.clacy44.creative.pipeline.generate.gemini.RateLimitedFailure
 import io.github.clacy44.creative.pipeline.template.plan.codec.MAX_PLAN_TEXT
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.prompt.planSystemPrompt
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.design.model.LayoutAnswerFile
 import io.github.clacy44.creative.studio.design.picture.LocateCall
 import io.github.clacy44.creative.studio.design.picture.PictureLocating
+import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.job.JobContext
+import io.github.clacy44.creative.studio.keys.SecretSource
 import io.github.clacy44.creative.studio.keys.holdsKey
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import io.github.clacy44.creative.studio.picture.providerFailureMessage
@@ -43,7 +44,8 @@ import kotlinx.serialization.json.put
  * sentence of a failure and the answer file of each.
  */
 class ProviderCalls(
-    private val app: StudioApp
+    private val secretSource: SecretSource,
+    private val layouts: LayoutStore
 ) {
     /**
      * What the designer locates a scene's product with: the job's locator, with its requests reported as providerCall
@@ -229,7 +231,7 @@ class ProviderCalls(
      * all that a job shows, and it is cut again in case that made it longer.
      */
     private fun refusalShown(message: String?): String? =
-        message?.let { redactSecrets(it, app.secretValues()).take(MAX_QUOTED_CHARACTERS).dropLastWhile { c -> c.isHighSurrogate() } }
+        message?.let { redactSecrets(it, secretSource.secretValues()).take(MAX_QUOTED_CHARACTERS).dropLastWhile { c -> c.isHighSurrogate() } }
 
     /**
      * What a person may be told of a failed call: the status line and the service's own reason, or what kind of failure
@@ -239,7 +241,7 @@ class ProviderCalls(
         // A call that failed after its schema was dropped is told as the failure it came to.
         val e = (failure as? SchemaDroppedFailure)?.original ?: failure
         val known = e is ImageGenerationException || e is IOException
-        if (known) return providerFailureMessage(providerName(writer), e, app.secretValues(), "a layout")
+        if (known) return providerFailureMessage(providerName(writer), e, secretSource.secretValues(), "a layout")
         // Only the kind of failure is logged: the message of an unexpected exception may hold what a provider or a
         // transport echoed, a key among it.
         serverLog.error("A layout call failed with an unexpected ${e.javaClass.name}.")
@@ -259,7 +261,7 @@ class ProviderCalls(
             is LayoutCutOff -> reply.text
             is LayoutDeclined, is LayoutNone -> ""
         }
-        val secrets = app.secretValues()
+        val secrets = secretSource.secretValues()
         // A value that the text writes with JSON unicode escapes is not in it as it stands: the file and the repair
         // hold the plan as it reads, or else the text with its escapes read (an answer that is no plan, or was cut
         // off), with the value removed.
@@ -283,8 +285,8 @@ class ProviderCalls(
         thinking: String? = null,
         fitted: List<String> = emptyList()
     ) {
-        val secrets = app.secretValues()
-        app.layouts.writeAnswer(
+        val secrets = secretSource.secretValues()
+        layouts.writeAnswer(
             jobContext.jobId, index, attempt,
             LayoutAnswerFile(
                 PROMPT_VERSION, plan.writer.id, plan.writer.model, redactSecrets(prompt, secrets), redactSecrets(answer, secrets), outcome,

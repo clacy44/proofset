@@ -19,7 +19,6 @@ import io.github.clacy44.creative.studio.api.layoutFailure
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.tooLarge
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.design.library.templateChosenFor
 import io.github.clacy44.creative.studio.document.freshDocument
 import io.github.clacy44.creative.studio.document.model.RenderLayerRequest
 import io.github.clacy44.creative.studio.document.normalize
@@ -134,7 +133,7 @@ class RenderService(private val app: StudioApp) {
                 "The creative brief is not complete, so nothing can be laid out yet.",
                 issues
             )
-            templateId?.let { app.templateChosenFor(campaign, it, allowCandidate = true) }
+            templateId?.let { app.layoutChoice.templateChosenFor(campaign, it, allowCandidate = true) }
             campaign to app.documentService.readDocument(campaignId, key)
         }
         val result = when {

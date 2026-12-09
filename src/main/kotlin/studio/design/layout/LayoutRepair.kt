@@ -33,7 +33,6 @@ import io.github.clacy44.creative.studio.design.look.RepairBrief
 import io.github.clacy44.creative.studio.design.look.SentWords
 import io.github.clacy44.creative.studio.design.look.answerRepairText
 import io.github.clacy44.creative.studio.design.look.lookFormats
-import io.github.clacy44.creative.studio.design.look.lookRenders
 import io.github.clacy44.creative.studio.design.look.lookRepairSentence
 import io.github.clacy44.creative.studio.design.look.lookRepairText
 import io.github.clacy44.creative.studio.design.look.lookedMessage
@@ -127,7 +126,7 @@ class LayoutRepair(
         if (plan.rateLimited != null) return notLooked("limited")
         jobContext.ensureActive()
         val renders = try {
-            app.lookRenders(plan.context, passed.accepted, hero, sent)
+            app.designPictures.lookRenders(plan.context, passed.accepted, hero, sent)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
