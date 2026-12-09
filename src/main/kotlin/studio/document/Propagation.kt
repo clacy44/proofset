@@ -1,10 +1,16 @@
 package io.github.clacy44.creative.studio.document
 
 import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.StudioHooks
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
+import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.document.store.DocumentStore
 import io.github.clacy44.creative.studio.production.briefProblems
+import io.github.clacy44.creative.studio.render.StudioRenderContexts
+import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,15 +35,23 @@ import org.slf4j.LoggerFactory
  * A failure here never fails the save that caused it: layout failures are recorded on their creatives (failures.json)
  * and anything else is logged, because the change itself is already stored.
  */
-class Propagation(private val app: StudioApp) {
+class Propagation(
+    private val hooks: StudioHooks,
+    private val campaigns: CampaignStore,
+    private val campaignViews: CampaignViews,
+    private val renderContexts: StudioRenderContexts,
+    private val documents: DocumentStore,
+    private val documentService: DocumentService,
+    private val locks: CampaignLocks
+) {
     private val log = LoggerFactory.getLogger(Propagation::class.java)
 
-    /** Wires the two hooks of [app]. */
+    /** Wires the two hooks of [StudioApp.hooks]. */
     fun install() {
-        app.hooks.campaignSaved = ::campaignSaved
-        app.hooks.brandSaved = ::brandSaved
-        app.hooks.brandCopyChanged = ::brandCopyChanged
-        app.hooks.brandLookChanged = ::brandLookChanged
+        hooks.campaignSaved = ::campaignSaved
+        hooks.brandSaved = ::brandSaved
+        hooks.brandCopyChanged = ::brandCopyChanged
+        hooks.brandLookChanged = ::brandLookChanged
     }
 
     suspend fun campaignSaved(before: Campaign?, after: Campaign) {
@@ -47,18 +61,20 @@ class Propagation(private val app: StudioApp) {
         if (!content && added.isEmpty()) return
         guarded("campaign ${after.id}") {
             rebuildCampaign(after.id) { c, have ->
-                val expected = app.campaignViews.expectedKeys(c)
+                val expected = campaignViews.expectedKeys(c)
                 expected.filter { (content && it in have) || it.formatId in added }
             }
         }
     }
 
     suspend fun brandSaved(before: BrandKitMeta?, after: BrandKitMeta) {
-        app.renderContexts.invalidate(after.id)
+        renderContexts.invalidate(after.id)
         if (before == null || before.logoAssets == after.logoAssets) return
         guarded("brand ${after.id}") {
-            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == after.id }.forEach { campaign ->
-                rebuildCampaign(campaign.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
+            withContext(Dispatchers.IO) { campaigns.all() }.filter { it.brandId == after.id }.forEach { campaign ->
+                rebuildCampaign(campaign.id) { current, have ->
+                    campaignViews.expectedKeys(current).filter { it in have }
+                }
             }
         }
     }
@@ -80,8 +96,10 @@ class Propagation(private val app: StudioApp) {
 
     private suspend fun rebuildBrand(brandId: String) {
         guarded("brand $brandId") {
-            withContext(Dispatchers.IO) { app.campaigns.all() }.filter { it.brandId == brandId }.forEach { campaign ->
-                rebuildCampaign(campaign.id) { current, have -> app.campaignViews.expectedKeys(current).filter { it in have } }
+            withContext(Dispatchers.IO) { campaigns.all() }.filter { it.brandId == brandId }.forEach { campaign ->
+                rebuildCampaign(campaign.id) { current, have ->
+                    campaignViews.expectedKeys(current).filter { it in have }
+                }
             }
         }
     }
@@ -106,15 +124,15 @@ class Propagation(private val app: StudioApp) {
      */
     private suspend fun rebuildCampaign(campaignId: String, pick: (Campaign, Set<DocKey>) -> List<DocKey>) {
         withContext(Dispatchers.Default) {
-            app.workspace.withCampaignLock(campaignId) {
+            locks.withCampaignLock(campaignId) {
                 val (c, have) = withContext(Dispatchers.IO) {
-                    val campaign = app.campaigns.read(campaignId) ?: return@withContext null
+                    val campaign = campaigns.read(campaignId) ?: return@withContext null
                     if (briefProblems(campaign).isNotEmpty()) return@withContext null
-                    campaign to app.documents.keys(campaignId).toSet()
+                    campaign to documents.keys(campaignId).toSet()
                 } ?: return@withCampaignLock
                 if (have.isEmpty()) return@withCampaignLock
                 val keys = pick(c, have)
-                if (keys.isNotEmpty()) app.documentService.rebuildKeys(c, keys)
+                if (keys.isNotEmpty()) documentService.rebuildKeys(c, keys)
             }
         }
     }

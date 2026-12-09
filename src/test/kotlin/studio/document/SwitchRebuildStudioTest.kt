@@ -127,7 +127,12 @@ class SwitchRebuildStudioTest {
 
     /** What the design makes for the creative from nothing, as the order of its layers. */
     private fun freshIds(app: StudioApp, key: DocKey, templateId: String): List<String> = runBlocking {
-        ((app.freshDocument(app.campaigns.require(GOLDEN), key, templateId, allowCandidate = true)) as BuildResult.Built)
+        ((app.documentBuilder.freshDocument(
+            campaign = app.campaigns.require(GOLDEN),
+            key = key,
+            templateId = templateId,
+            allowCandidate = true
+        )) as BuildResult.Built)
             .document.layers
             .mapNotNull { it.slot }
     }
@@ -163,7 +168,13 @@ class SwitchRebuildStudioTest {
         // (i) The preview of the other design is drawn from the creative merged with it: the order is the other
         // design's.
         val c = app.campaigns.require(GOLDEN)
-        val previewed = app.rebuiltDocument(c, key, before, over, allowCandidate = true) as BuildResult.Built
+        val previewed = app.documentBuilder.rebuiltDocument(
+            campaign = c,
+            key = key,
+            current = before,
+            templateId = over,
+            allowCandidate = true
+        ) as BuildResult.Built
         assertEquals(wanted, previewed.document.slots())
         assertEquals(emptyList(), validateDocument(previewed.document))
         val route = "/api/campaigns/$GOLDEN/preview.png?productId=hot-cake-mix&formatId=${key.formatId}&locale=es-MX&templateId=$over&scale=0.25"
@@ -203,8 +214,9 @@ class SwitchRebuildStudioTest {
 
         // The service call the build makes, on the creative as it was made under the first design: the same answer.
         val c = app.campaigns.require(GOLDEN)
-        val old = (app.freshDocument(c.copy(templateId = under), key, under) as BuildResult.Built).document
-        val rebuilt = app.rebuiltDocument(c, key, old) as BuildResult.Built
+        val old = (app.documentBuilder.freshDocument(c.copy(templateId = under), key, under) as BuildResult.Built)
+            .document
+        val rebuilt = app.documentBuilder.rebuiltDocument(c, key, old) as BuildResult.Built
         assertEquals(freshIds(app, key, over), rebuilt.document.slots())
     }
 

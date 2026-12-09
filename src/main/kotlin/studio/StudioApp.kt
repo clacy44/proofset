@@ -30,6 +30,7 @@ import io.github.clacy44.creative.studio.design.picture.DesignPictures
 import io.github.clacy44.creative.studio.design.picture.SubjectStore
 import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.document.DocKeys
+import io.github.clacy44.creative.studio.document.DocumentBuilder
 import io.github.clacy44.creative.studio.document.DocumentService
 import io.github.clacy44.creative.studio.document.Propagation
 import io.github.clacy44.creative.studio.document.store.DocumentStore
@@ -42,6 +43,7 @@ import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.redactConfigured
 import io.github.clacy44.creative.studio.picture.HeroGeneration
 import io.github.clacy44.creative.studio.production.PipelineRunner
+import io.github.clacy44.creative.studio.production.ProductionImport
 import io.github.clacy44.creative.studio.render.ComputeGate
 import io.github.clacy44.creative.studio.render.RenderService
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
@@ -173,10 +175,54 @@ class StudioApp(
     /** The key of a creative as its campaign spells it, and the key a request body names. */
     val docKeys = DocKeys(campaigns, campaignViews)
 
-    val documentService = DocumentService(this)
-    val renderService = RenderService(this)
+    /** What the template makes of a creative, built again from the campaign's words. */
+    val documentBuilder = DocumentBuilder(formats, renderContexts, assets, layoutChoice)
+
+    val documentService = DocumentService(
+        documents = documents,
+        campaigns = campaigns,
+        reviews = reviews,
+        brands = brands,
+        formats = formats,
+        campaignViews = campaignViews,
+        renderContexts = renderContexts,
+        docKeys = docKeys,
+        layoutChoice = layoutChoice,
+        documentBuilder = documentBuilder,
+        computeGate = computeGate,
+        locks = workspace
+    )
+
+    val renderService = RenderService(
+        campaigns,
+        renderContexts,
+        layoutChoice,
+        documentBuilder,
+        documentService,
+        computeGate
+    )
+
+    /** The documents a production run made, saved under the campaign lock. */
+    val productionImport = ProductionImport(
+        campaigns = campaigns,
+        assets = assets,
+        documents = documents,
+        renderContexts = renderContexts,
+        documentService = documentService,
+        documentBuilder = documentBuilder,
+        locks = workspace
+    )
+
     init {
-        Propagation(this).install()
+        Propagation(
+            hooks = hooks,
+            campaigns = campaigns,
+            campaignViews = campaignViews,
+            renderContexts = renderContexts,
+            documents = documents,
+            documentService = documentService,
+            locks = workspace
+        ).install()
     }
 
     /**
@@ -187,7 +233,22 @@ class StudioApp(
     val jobRunner = workspace.duringStart { JobRunner(jobs, scrub = { scrubPaths(redactConfigured(it, secretValues())) }) }
 
     /** G.4 exports: images, manifest and ZIP, as a job on [jobRunner]. */
-    val exporter = Exporter(this)
+    val exporter = Exporter(
+        campaigns,
+        documents,
+        reviews,
+        brands,
+        exports,
+        assets,
+        renderContexts,
+        workspace,
+        machinePaths,
+        jobRunner,
+        computeGate,
+        docKeys,
+        documentService,
+        renderService
+    )
 
     init {
         // Opening the workspace brings an older one to today's rules, once; nothing a request does changes a file for
@@ -218,7 +279,17 @@ class StudioApp(
     val layoutDesign = LayoutDesign(this)
 
     /** D.5: reviews of the saved revision of a creative, and approvals. */
-    val reviewService = ReviewService(this)
+    val reviewService = ReviewService(
+        computeGate = computeGate,
+        campaigns = campaigns,
+        locks = workspace,
+        documents = documents,
+        documentService = documentService,
+        brands = brands,
+        reviews = reviews,
+        renderContexts = renderContexts,
+        assets = assets
+    )
 
     /** Forwards to [ProviderService.generatorFor]. */
     fun generatorFor(name: GeneratorName?): ImageGenerator = providerService.generatorFor(name)

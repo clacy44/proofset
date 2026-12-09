@@ -3,11 +3,17 @@ package io.github.clacy44.creative.studio.export
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.MachinePaths
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
+import io.github.clacy44.creative.studio.asset.store.AssetStore
+import io.github.clacy44.creative.studio.brand.store.BrandStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
+import io.github.clacy44.creative.studio.document.DocKeys
+import io.github.clacy44.creative.studio.document.DocumentService
 import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.document.store.DocumentStore
 import io.github.clacy44.creative.studio.export.model.ExportFormat
 import io.github.clacy44.creative.studio.export.model.ExportItem
 import io.github.clacy44.creative.studio.export.model.ExportManifest
@@ -17,11 +23,16 @@ import io.github.clacy44.creative.studio.export.model.ExportSelection
 import io.github.clacy44.creative.studio.export.model.ExportSkipped
 import io.github.clacy44.creative.studio.export.model.ManifestHero
 import io.github.clacy44.creative.studio.export.model.ManifestItem
+import io.github.clacy44.creative.studio.export.store.ExportStore
 import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.job.JobFailure
+import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.render.BrandRender
+import io.github.clacy44.creative.studio.render.ComputeGate
+import io.github.clacy44.creative.studio.render.RenderService
+import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.render.exportRelativePath
 import io.github.clacy44.creative.studio.review.CreativeState
 import io.github.clacy44.creative.studio.review.brandStampOf
@@ -29,8 +40,10 @@ import io.github.clacy44.creative.studio.review.countsFor
 import io.github.clacy44.creative.studio.review.creativeState
 import io.github.clacy44.creative.studio.review.model.Approval
 import io.github.clacy44.creative.studio.review.model.ReviewResult
+import io.github.clacy44.creative.studio.review.store.ReviewStore
 import io.github.clacy44.creative.studio.studioJson
 import io.github.clacy44.creative.studio.workspace.UploadBatch
+import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.newId
 import io.github.clacy44.creative.studio.workspace.nowIso
 import java.nio.file.Files
@@ -65,20 +78,37 @@ private class Plan(
  * renamed), then manifest.json, and export.json last, so the record that lists an export exists only when the export is
  * whole. A cancelled or failed export removes its folder.
  */
-class Exporter(private val app: StudioApp) {
+class Exporter(
+    private val campaigns: CampaignStore,
+    private val documents: DocumentStore,
+    private val reviews: ReviewStore,
+    private val brands: BrandStore,
+    private val exports: ExportStore,
+    private val assets: AssetStore,
+    private val renderContexts: StudioRenderContexts,
+    private val workspace: Workspace,
+    private val machinePaths: MachinePaths,
+    private val jobRunner: JobRunner,
+    private val computeGate: ComputeGate,
+    private val docKeys: DocKeys,
+    private val documentService: DocumentService,
+    private val renderService: RenderService
+) {
     /** Checks [request] (a 400 saying what is wrong) and queues the job; the returned job is QUEUED. */
     fun start(campaignId: String, request: ExportRequest): Job {
-        val campaign = app.campaigns.require(campaignId)
+        val campaign = campaigns.require(campaignId)
         val plan = plan(campaign, request)
         val asJson = studioJson.encodeToJsonElement(ExportRequest.serializer(), request) as JsonObject
-        return app.jobRunner.submit(JobKind.EXPORT, campaign.id, asJson) { jobContext -> run(jobContext, campaign.id, request, plan) }
+        return jobRunner.submit(JobKind.EXPORT, campaign.id, asJson) { jobContext ->
+            run(jobContext, campaign.id, request, plan)
+        }
     }
 
     private fun plan(campaign: Campaign, request: ExportRequest): Plan {
         if (request.selection != ExportSelection.KEYS && request.keys != null) {
             throw badRequest("\"keys\" goes with the selection \"keys\" only; the selection \"${selectionName(request.selection)}\" chooses by itself.")
         }
-        val existing = app.documents.keys(campaign.id)
+        val existing = documents.keys(campaign.id)
         return when (request.selection) {
             ExportSelection.ALL -> {
                 if (existing.isEmpty()) throw badRequest(
@@ -89,9 +119,17 @@ class Exporter(private val app: StudioApp) {
             ExportSelection.APPROVED -> {
                 // A first look, to refuse a request with nothing to export; each creative is checked again, under the
                 // campaign lock, when it is written.
-                val approvals = app.reviews.approvals(campaign.id)
-                val brandStamp = brandStampOf(app.brands, campaign.brandId)
-                val approved = existing.filter { key -> approvals[key.toString()].countsFor(creativeState(app.documents, campaign.id, key, brandStamp)) }
+                val approvals = reviews.approvals(campaign.id)
+                val brandStamp = brandStampOf(brands, campaign.brandId)
+                val approved = existing.filter { key ->
+                    val state = creativeState(
+                        documents = documents,
+                        campaignId = campaign.id,
+                        key = key,
+                        brand = brandStamp
+                    )
+                    approvals[key.toString()].countsFor(state)
+                }
                 if (approved.isEmpty()) {
                     throw badRequest("No creative is approved as it is now (an edit to a creative, or a saved brand kit, takes its approval away), so there is nothing to export. Approve creatives in the review, or export a selection or all of them.")
                 }
@@ -102,7 +140,7 @@ class Exporter(private val app: StudioApp) {
                 if (asked.isEmpty()) throw badRequest("The selection \"keys\" needs at least one creative in \"keys\".")
                 if (asked.size > MAX_KEYS) throw badRequest("An export names at most $MAX_KEYS creatives.")
                 val parsed = asked.map { text ->
-                    app.docKeys.askedKey(
+                    docKeys.askedKey(
                         campaign,
                         text,
                         "\"${text.take(80)}\" is not a creative key; a key is productId/formatId/locale."
@@ -121,14 +159,14 @@ class Exporter(private val app: StudioApp) {
         .trim('"')
 
     private suspend fun run(jobContext: JobContext, campaignId: String, request: ExportRequest, plan: Plan): JsonObject {
-        val campaign = withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
-        app.warmKit(campaignId)
+        val campaign = withContext(Dispatchers.IO) { campaigns.require(campaignId) }
+        computeGate.warmKit(campaignId)
         val jpeg = request.format == ExportFormat.JPEG
         val id = newId("exp")
-        val dir = app.workspace.exportDir(campaignId, id)
+        val dir = workspace.exportDir(campaignId, id)
         val skipped = plan.skipped.toMutableList()
         val items = ArrayList<ManifestItem>()
-        val uploads = app.workspace.uploads()
+        val uploads = workspace.uploads()
         try {
             withContext(Dispatchers.IO) { Files.createDirectories(dir) }
             plan.skipped.forEach { jobContext.emit("warning", "${it.key}: ${it.reason}", "export", buildJsonObject { put("key", it.key) }) }
@@ -137,7 +175,7 @@ class Exporter(private val app: StudioApp) {
                 jobContext.ensureActive()
                 // The document, its review and its approval are read together, under the campaign lock; the drawing is
                 // not.
-                val snapshot = app.workspace.withCampaignLock(campaignId) {
+                val snapshot = workspace.withCampaignLock(campaignId) {
                     withContext(Dispatchers.IO) { snapshotOf(campaign, key) }
                 }
                 beforeDrawing(key)
@@ -185,13 +223,13 @@ class Exporter(private val app: StudioApp) {
             val manifest = ExportManifest(id, campaignId, record.createdAt, request.format, items, zipName, skipped)
             uploads.finish()
             withContext(Dispatchers.IO) {
-                app.workspace.writeJsonAtomic(dir.resolve("manifest.json"), manifest, ExportManifest.serializer())
+                workspace.writeJsonAtomic(dir.resolve("manifest.json"), manifest, ExportManifest.serializer())
                 zip(dir, zipName, items.map { it.file }, jobContext)
             }
             jobContext.ensureActive()
             // The record is what makes the export exist, so a cancel that arrives during its write must not undo it:
             // the job still ends cancelled, with the export kept, as before.
-            withContext(NonCancellable) { withContext(Dispatchers.IO) { app.exports.put(record) } }
+            withContext(NonCancellable) { withContext(Dispatchers.IO) { exports.put(record) } }
             jobContext.emit("stageFinished", "Exported ${items.size} creative" + (if (items.size == 1) "" else "s") + ".", "package")
             return buildJsonObject { put("exportId", id) }
         } catch (e: Throwable) {
@@ -201,7 +239,7 @@ class Exporter(private val app: StudioApp) {
                 uploads.abandon()
                 withContext(Dispatchers.IO) {
                     try {
-                        app.workspace.deleteTree(dir)
+                        workspace.deleteTree(dir)
                     } catch (cleanup: Exception) {
                         e.addSuppressed(cleanup)
                     }
@@ -231,18 +269,35 @@ class Exporter(private val app: StudioApp) {
     )
 
     private suspend fun snapshotOf(campaign: Campaign, key: DocKey): Snapshot {
-        val stamped = app.documentService.readStamped(campaign.id, key) ?: return Snapshot(null, null, null, null, null)
+        val stamped = documentService.readStamped(campaign.id, key)
+            ?: return Snapshot(
+                document = null,
+                state = null,
+                approval = null,
+                review = null,
+                brand = null
+            )
         // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
         // uses this same
         // object, so a brand kit saved after this point (it takes a different lock) cannot make a picture that the approval does not cover.
-        val brand = try { app.renderContexts.forBrand(campaign.brandId) } catch (_: ApiException) { return Snapshot(stamped.document, null, null, null, null) }
+        val brand = try {
+            renderContexts.forBrand(campaign.brandId)
+        } catch (_: ApiException) {
+            return Snapshot(
+                document = stamped.document,
+                state = null,
+                approval = null,
+                review = null,
+                brand = null
+            )
+        }
         val state = CreativeState(stamped.document.revision, stamped.stamp.sha256, brand.stamp)
         return Snapshot(
-            stamped.document,
-            state,
-            app.reviews.approvals(campaign.id)[key.toString()],
-            app.reviews.readReview(campaign.id, key),
-            brand
+            document = stamped.document,
+            state = state,
+            approval = reviews.approvals(campaign.id)[key.toString()],
+            review = reviews.readReview(campaign.id, key),
+            brand = brand
         )
     }
 
@@ -274,9 +329,9 @@ class Exporter(private val app: StudioApp) {
             )
         }
         val (name, bytes) = try {
-            withContext(Dispatchers.Default) { app.renderService.exportCreative(campaign, key, document, jpeg, brand) }
+            withContext(Dispatchers.Default) { renderService.exportCreative(campaign, key, document, jpeg, brand) }
         } catch (e: ApiException) {
-            return Outcome.NotWritten(app.scrubPaths(e.message ?: "It could not be drawn."))
+            return Outcome.NotWritten(machinePaths.hide(e.message ?: "It could not be drawn."))
         }
         val path = exportRelativePath(key, document.artboard.width, document.artboard.height, name)
         // The write suspends for room in the upload queue, and with no bucket it is the file write itself.
@@ -296,7 +351,7 @@ class Exporter(private val app: StudioApp) {
     private fun heroOf(document: CreativeDocument): ManifestHero? {
         val pictures = document.layers.filterIsInstance<Layer.Image>()
         val layer = pictures.firstOrNull { it.slot == "product" } ?: pictures.firstOrNull { it.slot == "hero" } ?: return null
-        val asset = app.assets.get(layer.asset) ?: return ManifestHero(layer.asset)
+        val asset = assets.get(layer.asset) ?: return ManifestHero(layer.asset)
         return ManifestHero(asset.id, asset.name, asset.file.sha256, asset.provenance)
     }
 
@@ -314,6 +369,6 @@ class Exporter(private val app: StudioApp) {
                 zip.closeEntry()
             }
         }
-        app.workspace.publish(part, dir.resolve(zipName))
+        workspace.publish(part, dir.resolve(zipName))
     }
 }

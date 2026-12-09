@@ -9,7 +9,6 @@ import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.render.renderDocument
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.invalid
@@ -17,13 +16,22 @@ import io.github.clacy44.creative.studio.api.missingBrandKit
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.revisionConflict
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
+import io.github.clacy44.creative.studio.asset.store.AssetStore
+import io.github.clacy44.creative.studio.brand.store.BrandStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
+import io.github.clacy44.creative.studio.document.DocumentService
 import io.github.clacy44.creative.studio.document.store.DocKey
+import io.github.clacy44.creative.studio.document.store.DocumentStore
 import io.github.clacy44.creative.studio.picture.model.ApprovalRequest
+import io.github.clacy44.creative.studio.render.ComputeGate
+import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.review.model.Approval
 import io.github.clacy44.creative.studio.review.model.ApprovalSummary
 import io.github.clacy44.creative.studio.review.model.ReviewResult
+import io.github.clacy44.creative.studio.review.store.ReviewStore
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.github.clacy44.creative.studio.workspace.nowIso
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -48,28 +56,37 @@ private val REVIEW_PARALLELISM = (Runtime.getRuntime().availableProcessors() / 2
  * needs a review of exactly the revision being approved and no blocking outcome in it, so nothing is ever marked
  * compliant that was not checked.
  */
-class ReviewService(private val app: StudioApp) {
-    private val documents get() = app.documentService
-
+class ReviewService(
+    private val computeGate: ComputeGate,
+    private val campaigns: CampaignStore,
+    private val locks: CampaignLocks,
+    private val documents: DocumentStore,
+    private val documentService: DocumentService,
+    private val brands: BrandStore,
+    private val reviews: ReviewStore,
+    private val renderContexts: StudioRenderContexts,
+    private val assets: AssetStore
+) {
     /**
      * POST D/review: reviews the current saved revision of the creative and stores the result. 404 when the creative
      * does not exist.
      */
-    suspend fun review(campaignId: String, key: DocKey): ReviewResult = app.computing(campaignId) {
+    suspend fun review(campaignId: String, key: DocKey): ReviewResult = computeGate.computing(campaignId) {
         val (c, read) = withContext(Dispatchers.IO) {
             // One read gives the document and the hash of its bytes, so the result is sealed to exactly what was drawn.
-            app.campaigns.require(campaignId) to documents.readStamped(campaignId, key)
+            campaigns.require(campaignId) to documentService.readStamped(campaignId, key)
         }
         val (doc, stamp) = read ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
         val result = reviewOf(c, key, doc, stamp.sha256)
         beforeStoring(key)
-        app.workspace.withCampaignLock(campaignId) {
+        locks.withCampaignLock(campaignId) {
             withContext(Dispatchers.IO) {
                 // The creative and its brand kit are read again: the drawing took time, and either may have moved while
                 // it did.
-                val now = creativeState(app.documents, campaignId, key, brandStampOf(app.brands, c.brandId))
+                val brand = brandStampOf(brands, c.brandId)
+                val now = creativeState(documents, campaignId, key, brand)
                     ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
-                val existing = app.reviews.readReview(campaignId, key)
+                val existing = reviews.readReview(campaignId, key)
                 // This result replaces the stored one when it counts for the creative as it is now, or when the stored
                 // one does not and this one is not older (a slower review of an older revision, or of an older brand
                 // kit, must not replace a newer one).
@@ -77,9 +94,9 @@ class ReviewService(private val app: StudioApp) {
                     (!existing.countsFor(now) && existing.revision <= result.revision &&
                         (existing.brandInstance != result.brandInstance ||
                         (existing.brandRevision ?: -1) <= (result.brandRevision ?: -1)))
-                if (replaces) app.reviews.writeReview(campaignId, key, result)
+                if (replaces) reviews.writeReview(campaignId, key, result)
                 // The answer is the review the caller asked for, said as it stands now, written or not.
-                present(result, now, app.reviews.approvals(campaignId)[key.toString()])
+                present(result, now, reviews.approvals(campaignId)[key.toString()])
             }
         }
     }
@@ -108,12 +125,18 @@ class ReviewService(private val app: StudioApp) {
      * again.
      */
     fun all(campaignId: String): List<ReviewResult> {
-        val campaign = app.campaigns.require(campaignId)
-        val approvals = app.reviews.approvals(campaignId)
-        val brandStamp = brandStampOf(app.brands, campaign.brandId)
-        return app.documents.keys(campaignId).mapNotNull { key ->
-            val stored = app.reviews.readReview(campaignId, key) ?: return@mapNotNull null
-            present(stored, creativeState(app.documents, campaignId, key, brandStamp), approvals[key.toString()])
+        val campaign = campaigns.require(campaignId)
+        val approvals = reviews.approvals(campaignId)
+        val brandStamp = brandStampOf(brands, campaign.brandId)
+        return documents.keys(campaignId).mapNotNull { key ->
+            val stored = reviews.readReview(campaignId, key) ?: return@mapNotNull null
+            val state = creativeState(
+                documents = documents,
+                campaignId = campaignId,
+                key = key,
+                brand = brandStamp
+            )
+            present(stored, state, approvals[key.toString()])
         }
     }
 
@@ -122,19 +145,25 @@ class ReviewService(private val app: StudioApp) {
      * since it was made. 404 when it was never reviewed.
      */
     fun current(campaignId: String, key: DocKey): ReviewResult {
-        val campaign = app.campaigns.require(campaignId)
+        val campaign = campaigns.require(campaignId)
         // Reading a stored record needs the creative to exist, not its brand kit: a creative whose kit is gone is shown
         // as stale (kit changed).
-        if (app.documents.stamp(campaignId, key) == null) throw notFound(
+        if (documents.stamp(campaignId, key) == null) throw notFound(
             "There is no creative $key in campaign $campaignId."
         )
         val now = stateOf(campaign, key)
-        val stored = app.reviews.readReview(campaignId, key) ?: throw notFound("The creative $key has not been reviewed yet.")
-        return present(stored, now, app.reviews.approvals(campaignId)[key.toString()])
+        val stored = reviews.readReview(campaignId, key)
+            ?: throw notFound("The creative $key has not been reviewed yet.")
+        return present(stored, now, reviews.approvals(campaignId)[key.toString()])
     }
 
     private fun stateOf(campaign: Campaign, key: DocKey): CreativeState? =
-        creativeState(app.documents, campaign.id, key, brandStampOf(app.brands, campaign.brandId))
+        creativeState(
+            documents = documents,
+            campaignId = campaign.id,
+            key = key,
+            brand = brandStampOf(brands, campaign.brandId)
+        )
 
     /**
      * Reviews [keys] (a few at a time) and returns the results in the order given. A creative that cannot be reviewed
@@ -167,20 +196,24 @@ class ReviewService(private val app: StudioApp) {
      * POST D/approval: 409 revision_conflict, then not_reviewed, then blocking_issues (details.outcomes), else the
      * approval is stored.
      */
-    suspend fun approve(campaignId: String, key: DocKey, request: ApprovalRequest): Approval = app.computing(campaignId) {
-        withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
-        app.workspace.withCampaignLock(campaignId) {
+    suspend fun approve(
+        campaignId: String,
+        key: DocKey,
+        request: ApprovalRequest
+    ): Approval = computeGate.computing(campaignId) {
+        withContext(Dispatchers.IO) { campaigns.require(campaignId) }
+        locks.withCampaignLock(campaignId) {
             withContext(Dispatchers.IO) {
-                val campaign = app.campaigns.require(campaignId)
-                val (doc, stamp) = documents.readStamped(campaignId, key)
+                val campaign = campaigns.require(campaignId)
+                val (doc, stamp) = documentService.readStamped(campaignId, key)
                     ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
                 if (request.revision != doc.revision) throw revisionConflict(doc.revision)
                 val now = CreativeState(
                     doc.revision,
                     stamp.sha256,
-                    brandStampOf(app.brands, campaign.brandId) ?: throw missingBrandKit(campaign.brandId)
+                    brandStampOf(brands, campaign.brandId) ?: throw missingBrandKit(campaign.brandId)
                 )
-                val stored = app.reviews.readReview(campaignId, key)
+                val stored = reviews.readReview(campaignId, key)
                 val review = stored?.takeIf { it.countsFor(now) }
                     ?: throw conflict(
                         "not_reviewed",
@@ -214,19 +247,19 @@ class ReviewService(private val app: StudioApp) {
                     now.documentHash,
                     now.brand.revision,
                     now.brand.instance
-                ).also { app.reviews.approve(campaignId, it) }
+                ).also { reviews.approve(campaignId, it) }
             }
         }
     }
 
     /** DELETE D/approval: the approval, if there is one, is removed. */
     suspend fun revoke(campaignId: String, key: DocKey) {
-        withContext(Dispatchers.IO) { app.campaigns.require(campaignId) }
-        app.workspace.withCampaignLock(campaignId) {
+        withContext(Dispatchers.IO) { campaigns.require(campaignId) }
+        locks.withCampaignLock(campaignId) {
             withContext(Dispatchers.IO) {
-                app.reviews.approvals(campaignId).keys
+                reviews.approvals(campaignId).keys
                     .filter { it.equals(key.toString(), ignoreCase = true) }
-                    .forEach { app.reviews.removeApproval(campaignId, it) }
+                    .forEach { reviews.removeApproval(campaignId, it) }
             }
         }
     }
@@ -237,7 +270,7 @@ class ReviewService(private val app: StudioApp) {
             "The saved creative $key has problems and cannot be reviewed.",
             problems
         )
-        val brand = app.renderContexts.forBrand(campaign.brandId)
+        val brand = renderContexts.forBrand(campaign.brandId)
         val renderContext = brand.context(key.locale)
         val rendered = renderDocument(document, renderContext, 1.0)
         val copy = document.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
@@ -261,7 +294,7 @@ class ReviewService(private val app: StudioApp) {
      * campaign marks as written by a model and not yet confirmed.
      */
     private fun factsOf(campaign: Campaign, document: CreativeDocument): CreativeFacts {
-        val provenance = document.layers.filterIsInstance<Layer.Image>().map { it.asset }.toSet().associateWith { app.assets
+        val provenance = document.layers.filterIsInstance<Layer.Image>().map { it.asset }.toSet().associateWith { assets
             .get(it)
             ?.provenance }
         val generated = provenance.filterValues { it != null && it.origin == AssetOrigin.GENERATED && !it.placeholder }

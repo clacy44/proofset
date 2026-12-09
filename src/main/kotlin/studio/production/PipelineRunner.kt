@@ -246,7 +246,13 @@ class PipelineRunner(private val app: StudioApp) {
         val report = withContext(Dispatchers.Default) { finishRun(prepared, design.template) }
         if (report.legalFlags.isNotEmpty()) throw ProductionStopped(legalMessage(report))
         if (documents.isEmpty() && report.failures.isNotEmpty()) throw ProductionStopped(report.failures.first())
-        val keys = importRun(app, jobContext, campaign.id, documents, heroAssets, report)
+        val keys = app.productionImport.importRun(
+            jobContext = jobContext,
+            campaignId = campaign.id,
+            runDocs = documents,
+            heroAssets = heroAssets,
+            report = report
+        )
         jobContext.ensureActive()
         jobContext.emit("stageStarted", "Reviewing ${keys.size} creative" + (if (keys.size == 1) "" else "s") + ".", "review")
         val reviewed = app.reviewService.reviewKeys(campaign.id, keys)

@@ -159,7 +159,13 @@ class StaleBoxesTest {
             app.documents.write(summer, key, written, built.revision)
             val c = app.campaigns.require(summer)
             for (design in designs) {
-                val previewed = app.rebuiltDocument(c, key, app.stored(key), design, allowCandidate = true) as BuildResult.Built
+                val previewed = app.documentBuilder.rebuiltDocument(
+                    campaign = c,
+                    key = key,
+                    current = app.stored(key),
+                    templateId = design,
+                    allowCandidate = true
+                ) as BuildResult.Built
                 assertEquals(longer, previewed.document.layer("headline")!!.words(), "$design $key previewed")
                 assertEquals(
                     emptyList(),

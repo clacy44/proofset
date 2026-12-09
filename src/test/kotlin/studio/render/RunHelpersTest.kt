@@ -4,7 +4,6 @@ import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.template.layout.BuildResult
-import io.github.clacy44.creative.studio.document.newDocument
 import io.github.clacy44.creative.studio.document.normalize
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.realApp
@@ -44,7 +43,8 @@ class RunHelpersTest {
     fun `a hugging button keeps the edge its anchor names, and normalizing twice changes nothing more`() = runBlocking {
         val app = realApp(dir)
         val campaign = app.campaigns.require("migasol-golden-mornings")
-        val built = app.newDocument(campaign, DocKey("hot-cake-mix", "social-square", "en")) as BuildResult.Built
+        val built = app.documentBuilder
+            .newDocument(campaign, DocKey("hot-cake-mix", "social-square", "en")) as BuildResult.Built
         val ctx = app.renderContexts.forBrand("migasol").context("en")
         val cta = built.document.layers.filterIsInstance<Layer.Cta>().single()
         for (anchor in HAlign.entries) {
@@ -76,7 +76,9 @@ class RunHelpersTest {
     fun `a group's box is the union of its members, and a group without members keeps its box`() = runBlocking {
         val app = realApp(dir)
         val ctx = app.renderContexts.forBrand("migasol").context("en")
-        val base = (app.newDocument(app.campaigns.require("migasol-golden-mornings"), DocKey("hot-cake-mix", "social-square", "en")) as BuildResult.Built).document
+        val campaign = app.campaigns.require("migasol-golden-mornings")
+        val key = DocKey("hot-cake-mix", "social-square", "en")
+        val base = (app.documentBuilder.newDocument(campaign, key) as BuildResult.Built).document
         fun box(id: String, x: Double, y: Double, w: Double, h: Double, group: String?) =
             Layer.Shape(id = id, name = id, x = x, y = y, width = w, height = h, shape = ShapeKind.RECT, groupId = group)
         val group = Layer.Group(id = "g", name = "g", x = 0.0, y = 0.0, width = 1.0, height = 1.0)
