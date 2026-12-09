@@ -40,8 +40,10 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
     val left = (crop.focusX * canvasWidth - shownWidth / 2).coerceIn(0.0, max(0.0, canvasWidth - shownWidth))
     val top = (crop.focusY * canvasHeight - shownHeight / 2).coerceIn(0.0, max(0.0, canvasHeight - shownHeight))
     val wanted = Box(
-        window.x + (cut.x - left) * ratio, window.y + (cut.y - top) * ratio,
-        max(1, cut.width) * ratio, max(1, cut.height) * ratio
+        x = window.x + (cut.x - left) * ratio,
+        y = window.y + (cut.y - top) * ratio,
+        width = max(1, cut.width) * ratio,
+        height = max(1, cut.height) * ratio
     )
 
     // no room at all: nothing to keep the product inside of
@@ -53,9 +55,16 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
         (wanted.x + wanted.width / 2).coerceIn(bounds.minX, bounds.maxX),
         (wanted.y + wanted.height / 2).coerceIn(bounds.minY, bounds.maxY)
     )
+    val boundsBox = Box(
+        x = bounds.x,
+        y = bounds.y,
+        width = bounds.width,
+        height = bounds.height
+    )
+
     return fitAbout(allowed, wanted, center)
         ?: fitAbout(allowed, wanted, Point2D.Double(bounds.centerX, bounds.centerY))
-        ?: contained(wanted.width / wanted.height, Box(bounds.x, bounds.y, bounds.width, bounds.height), HAlign.CENTER)
+        ?: contained(wanted.width / wanted.height, boundsBox, HAlign.CENTER)
 }
 
 /**
@@ -63,14 +72,27 @@ fun placeProduct(window: Box, crop: Crop, mask: Mask?, cut: ProductCut, artboard
  * [artboard], shrunk to [ROOM_SHARE] about its center. Null when there is none.
  */
 internal fun productRoom(window: Box, mask: Mask?, artboard: Box): Area? {
-    val outline = mask?.let { shapePath(it.shape, window, it.cornerRadius, it.points) } ?: Rectangle2D.Double(window.x, window.y, window.width, window.height)
-    val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(artboard.x, artboard.y, artboard.width, artboard.height))) }
+    val windowBox = Rectangle2D.Double(window.x, window.y, window.width, window.height)
+    val outline = mask?.let {
+        shapePath(
+            kind = it.shape,
+            box = window,
+            cornerRadius = it.cornerRadius,
+            points = it.points
+        )
+    } ?: windowBox
+    val artboardBox = Rectangle2D.Double(artboard.x, artboard.y, artboard.width, artboard.height)
+    val room = Area(outline).apply { intersect(Area(artboardBox)) }
+
     val frame = room.bounds2D
     if (room.isEmpty || frame.width <= 0.0 || frame.height <= 0.0) return null
-    return room.createTransformedArea(AffineTransform.getTranslateInstance(frame.centerX, frame.centerY).apply {
+
+    val toCenter = AffineTransform.getTranslateInstance(frame.centerX, frame.centerY).apply {
         scale(ROOM_SHARE, ROOM_SHARE)
         translate(-frame.centerX, -frame.centerY)
-    })
+    }
+
+    return room.createTransformedArea(toCenter)
 }
 
 private fun Area.holds(box: Box): Boolean = contains(box.x, box.y, box.width, box.height)
@@ -81,17 +103,20 @@ private fun Area.holds(box: Box): Boolean = contains(box.x, box.y, box.width, bo
  */
 private fun fitAbout(allowed: Area, wanted: Box, center: Point2D): Box? {
     fun at(share: Double) = Box(
-        center.x - wanted.width * share / 2,
-        center.y - wanted.height * share / 2,
-        wanted.width * share,
-        wanted.height * share
+        x = center.x - wanted.width * share / 2,
+        y = center.y - wanted.height * share / 2,
+        width = wanted.width * share,
+        height = wanted.height * share
     )
+
     if (allowed.holds(at(1.0))) return at(1.0)
+
     var low = 0.0
     var high = 1.0
     repeat(FIT_STEPS) {
         val middle = (low + high) / 2
         if (allowed.holds(at(middle))) low = middle else high = middle
     }
+
     return if (low >= MIN_FIT_SCALE) at(low) else null
 }

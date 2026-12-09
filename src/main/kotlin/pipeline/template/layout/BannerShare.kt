@@ -32,6 +32,7 @@ private const val RIGHT_EDGE_SHARE = 0.95
 internal fun ClassLayout.familyPictureShare(frame: Frame): Double? {
     val window = hero?.let { frame.box(it.box) } ?: return null
     if (window.x + window.width < RIGHT_EDGE_SHARE * frame.width) return null
+
     return window.width / frame.width
 }
 
@@ -40,8 +41,11 @@ internal fun ClassLayout.familyPictureShare(frame: Frame): Double? {
  * more than the family's own share [family].
  */
 internal fun bannerShares(picture: BannerPicture, family: Double): List<Double> {
-    val first = generateSequence(picture.maxShare) { it - BANNER_SHARE_STEP }.takeWhile { it > picture.minShare - 0.001 }
-    val below = generateSequence(picture.minShare - BANNER_SHARE_STEP) { it - BANNER_SHARE_STEP }.takeWhile { it > family + 0.001 }
+    val first = generateSequence(picture.maxShare) { it - BANNER_SHARE_STEP }
+        .takeWhile { it > picture.minShare - 0.001 }
+    val below = generateSequence(picture.minShare - BANNER_SHARE_STEP) { it - BANNER_SHARE_STEP }
+        .takeWhile { it > family + 0.001 }
+
     return (first + below).filter { it > family + 0.001 }.toList()
 }
 
@@ -64,17 +68,28 @@ internal fun ClassLayout.withBannerShare(
 ): ClassLayout? {
     val picture = hero ?: return null
     if (familyPictureShare(frame) == null) return null
+
     val inner = (1.0 - share) * frame.width
     val edge = inner - EDGE_AIR * frame.width
+
     // The plan aligned its devices to the grid of the family's window as written, so the distance is taken from the box
     // before it is shrunk to an aspect (an orbit's round window).
     val moved = inner - frame.box(picture.box, aspect = null).x
-    val button = if (shape == AspectClass.STRIP) stacks.firstOrNull { stack -> stack.items.all { it.slot == "cta" } } else null
+    val button = if (shape == AspectClass.STRIP) {
+        stacks.firstOrNull { stack -> stack.items.all { it.slot == "cta" } }
+    } else {
+        null
+    }
     val buttonWas = button?.let { frame.box(it.box) }
     val buttonBox = buttonWas?.let { box -> if (box.x + box.width > edge) box.copy(x = edge - box.width) else box }
+
     // The button sits against the right of its column, so the headline needs to leave only the button's own width, not
     // the whole column.
-    val buttonLeft = buttonBox?.let { box -> if (buttonWidth != null) max(box.x, box.x + box.width - buttonWidth) else box.x } ?: 0.0
+    val buttonStart = buttonBox?.let { box ->
+        if (buttonWidth != null) max(box.x, box.x + box.width - buttonWidth) else box.x
+    }
+    val buttonLeft = buttonStart ?: 0.0
+
     val stacked = stacks.map { stack ->
         val box = frame.box(stack.box)
         val placed = when {
@@ -85,10 +100,17 @@ internal fun ClassLayout.withBannerShare(
             else -> box
         } ?: return null
         if (placed.width <= 0.0 || placed.x >= edge) return null
-        stack.copy(
-            box = BoxSpec(px(placed.x), px(placed.y), px(placed.width), px(placed.height), anchor = stack.box.anchor)
+
+        val stackBox = BoxSpec(
+            x = px(placed.x),
+            y = px(placed.y),
+            w = px(placed.width),
+            h = px(placed.height),
+            anchor = stack.box.anchor
         )
+        stack.copy(box = stackBox)
     }
+
     val shapes = shapes.mapNotNull { spec ->
         val ground = spec.aboveHero && spec.fill?.color == background && spec.stroke == null
         when {
@@ -97,10 +119,21 @@ internal fun ClassLayout.withBannerShare(
             else -> spec
         }
     }
-    val window = HeroSpec(
-        box = BoxSpec(px(inner), px(0.0), px(share * frame.width), px(frame.height)),
-        focusX = picture.focusX, focusY = picture.focusY, zoom = picture.zoom, tone = picture.tone
+
+    val windowBox = BoxSpec(
+        x = px(inner),
+        y = px(value = 0.0),
+        w = px(share * frame.width),
+        h = px(frame.height)
     )
+    val window = HeroSpec(
+        box = windowBox,
+        focusX = picture.focusX,
+        focusY = picture.focusY,
+        zoom = picture.zoom,
+        tone = picture.tone
+    )
+
     return copy(hero = window, stacks = stacked, shapes = shapes)
 }
 
@@ -108,8 +141,12 @@ internal fun ClassLayout.withBannerShare(
  * This box moved right by [dx] px, written in px; its size, aspect and anchor stay, so a shape shrunk to an aspect is
  * shrunk the same way.
  */
-private fun BoxSpec.movedBy(dx: Double, frame: Frame): BoxSpec =
-    copy(x = px(frame.length(x) + dx), y = px(frame.length(y)), w = px(frame.length(w)), h = px(frame.length(h)))
+private fun BoxSpec.movedBy(dx: Double, frame: Frame): BoxSpec = copy(
+    x = px(frame.length(x) + dx),
+    y = px(frame.length(y)),
+    w = px(frame.length(w)),
+    h = px(frame.length(h))
+)
 
 /** A length of [value] px, written so that the length grammar reads it back (three decimals, never an exponent). */
 private fun px(value: Double): String = String.format(Locale.ROOT, "%.3fpx", value)

@@ -39,9 +39,14 @@ fun interface ContentSource {
  */
 fun defaultContentSource(brand: Brand): ContentSource = ContentSource { product, locale, message ->
     val copy = brand.adCopy[locale]
+
     CreativeContent(
-        productId = product.id, locale = locale, headline = message.text, eyebrow = product.name,
-        cta = copy?.cta?.takeIf { it.isNotBlank() }, legal = copy?.legal?.takeIf { it.isNotBlank() }
+        productId = product.id,
+        locale = locale,
+        headline = message.text,
+        eyebrow = product.name,
+        cta = copy?.cta?.takeIf { it.isNotBlank() },
+        legal = copy?.legal?.takeIf { it.isNotBlank() }
     )
 }
 
@@ -51,5 +56,6 @@ fun heroWindowAspect(template: Template, format: Format): Double? {
     val built = if (template.virtualFrame) layoutFormatOf(format) else format
     val spec = template.layouts[aspectClassOf(built.width, built.height)]?.hero ?: return null
     val box = frameOf(built).box(spec.box)
+
     return if (box.width > 0.0 && box.height > 0.0) box.width / box.height else null
 }

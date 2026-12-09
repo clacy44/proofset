@@ -18,9 +18,14 @@ internal fun wideWords(length: Int, wordLength: Int, capitals: Boolean): String 
     val lower = "mwoudnhm"
     val caps = "MWOQDH"
     val words = generateSequence(0) { it + 1 }.map { w ->
-        if (capitals) caps[w % caps.length] + (1 until wordLength).map { lower[(w + it) % lower.length] }.joinToString("")
-        else (0 until wordLength).map { if ((w + it) % 2 == 0) 'M' else 'W' }.joinToString("")
+        if (capitals) {
+            val rest = (1 until wordLength).map { lower[(w + it) % lower.length] }.joinToString("")
+            caps[w % caps.length] + rest
+        } else {
+            (0 until wordLength).map { if ((w + it) % 2 == 0) 'M' else 'W' }.joinToString("")
+        }
     }
+
     return words.take(length).joinToString(" ").take(length).trimEnd()
 }
 
@@ -30,6 +35,8 @@ internal fun wideWords(length: Int, wordLength: Int, capitals: Boolean): String 
  * are left as they are.
  */
 internal fun limitCopy(content: CreativeContent, capitals: Boolean = true): CreativeContent = content.copy(
-    headline = wideWords(HEADLINE_LIMIT, 6, capitals), subheadline = wideWords(SUBHEADLINE_LIMIT, 7, capitals),
-    cta = wideWords(BUTTON_LIMIT, 8, capitals), eyebrow = wideWords(EYEBROW_LIMIT, 8, capitals)
+    headline = wideWords(length = HEADLINE_LIMIT, wordLength = 6, capitals = capitals),
+    subheadline = wideWords(length = SUBHEADLINE_LIMIT, wordLength = 7, capitals = capitals),
+    cta = wideWords(length = BUTTON_LIMIT, wordLength = 8, capitals = capitals),
+    eyebrow = wideWords(length = EYEBROW_LIMIT, wordLength = 8, capitals = capitals)
 )

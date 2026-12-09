@@ -15,9 +15,11 @@ private const val TIE = 1e-9
 fun heroShapeFor(windowAspect: Double, available: Set<AspectRatio>): AspectRatio {
     require(available.isNotEmpty()) { "there is no hero shape to choose from" }
     val target = ln(windowAspect)
+
     // The square is tried first and only a strictly nearer shape replaces the best so far, which is what makes ties go
     // to it.
     val order = listOf(AspectRatio.SQUARE) + AspectRatio.entries.filter { it != AspectRatio.SQUARE }
+
     var best: AspectRatio? = null
     var bestDistance = Double.MAX_VALUE
     for (shape in order.filter { it in available }) {
@@ -29,6 +31,7 @@ fun heroShapeFor(windowAspect: Double, available: Set<AspectRatio>): AspectRatio
             bestDistance = distance
         }
     }
+
     return best!!
 }
 
@@ -41,9 +44,15 @@ fun heroShapeFor(windowAspect: Double, available: Set<AspectRatio>): AspectRatio
 fun heroShapeForFormat(template: Template, format: Format, available: Set<AspectRatio>): AspectRatio {
     require(available.isNotEmpty()) { "there is no hero shape to choose from" }
     val window = heroWindowAspect(template, format)
-    return window?.let { heroShapeFor(it, available) } ?: if (AspectRatio.SQUARE in available) AspectRatio.SQUARE else available.first()
+    val fromWindow = window?.let { heroShapeFor(it, available) }
+
+    return fromWindow ?: if (AspectRatio.SQUARE in available) AspectRatio.SQUARE else available.first()
 }
 
 /** The hero shapes that [formats] use with [template], out of [available], in the order the formats first use them. */
 fun heroShapesNeeded(template: Template, formats: List<Format>, available: Set<AspectRatio>): Set<AspectRatio> =
-    if (available.isEmpty()) emptySet() else formats.mapTo(LinkedHashSet()) { heroShapeForFormat(template, it, available) }
+    if (available.isEmpty()) {
+        emptySet()
+    } else {
+        formats.mapTo(LinkedHashSet()) { heroShapeForFormat(template, it, available) }
+    }

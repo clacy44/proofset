@@ -48,6 +48,7 @@ private val termPattern = Regex("(-?\\d+(?:\\.\\d+)?)\\s*(px|w|h|u)")
 fun parseLength(text: String): Length {
     val source = text.trim()
     if (source.isEmpty()) throw LengthException("a length must not be empty")
+
     val terms = mutableListOf<LengthTerm>()
     var pos = 0
     var sign = 1.0
@@ -65,7 +66,9 @@ fun parseLength(text: String): Length {
             pos++
             while (pos < source.length && source[pos] == ' ') pos++
         }
-        val match = termPattern.matchAt(source, pos) ?: throw bad(text, "expected a number and a unit (w, h, u or px) at position ${pos + 1}")
+
+        val match = termPattern.matchAt(source, pos)
+            ?: throw bad(text, "expected a number and a unit (w, h, u or px) at position ${pos + 1}")
         val unit = when (match.groupValues[2]) {
             "w" -> LengthUnit.W
             "h" -> LengthUnit.H
@@ -73,6 +76,7 @@ fun parseLength(text: String): Length {
             else -> LengthUnit.PX
         }
         val value = sign * match.groupValues[1].toDouble()
+
         // A text of 400 digits is a valid number to the grammar and Infinity to a Double; a template may not carry it
         // into the layout.
         if (!value.isFinite()) throw bad(text, "the number at position ${match.range.first + 1} is not finite")
@@ -80,6 +84,7 @@ fun parseLength(text: String): Length {
         pos = match.range.last + 1
         first = false
     }
+
     return Length(terms)
 }
 
@@ -93,7 +98,9 @@ fun evaluateLength(text: String, width: Double, height: Double): Double = parseL
 fun lengthProblem(text: String): String? =
     try {
         parseLength(text).terms.firstOrNull { abs(it.value) > limitOf(it.unit) }?.let {
-            "\"${shown(text)}\" is not a length: a number is further from zero than ${limitOf(it.unit).toInt()}${it.unit.name.lowercase()}"
+            val far = limitOf(it.unit).toInt()
+            val unit = it.unit.name.lowercase()
+            "\"${shown(text)}\" is not a length: a number is further from zero than $far$unit"
         }
     } catch (e: LengthException) {
         e.message

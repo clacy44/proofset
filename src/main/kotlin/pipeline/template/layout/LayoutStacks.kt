@@ -50,9 +50,14 @@ private val layerNames = mapOf(
     "legal" to "Legal line"
 )
 private val links = mapOf(
-    "eyebrow" to LinkField.EYEBROW, "headline" to LinkField.HEADLINE, "subheadline" to LinkField.SUBHEADLINE,
-    "cta" to LinkField.CTA, "legal" to LinkField.LEGAL
+    "eyebrow" to LinkField.EYEBROW,
+    "headline" to LinkField.HEADLINE,
+    "subheadline" to LinkField.SUBHEADLINE,
+    "cta" to LinkField.CTA,
+    "legal" to LinkField.LEGAL
 )
+
+private val whitespace = Regex("\\s+")
 
 /** One item with its content, its limits in px and its font: what the fit and the layer builder both need. */
 private class Entry(
@@ -73,21 +78,31 @@ private fun LayoutBuilder.contentFor(slot: String): String? {
         else -> null
     }?.trim()
     if (slot == "headline" && raw.isNullOrEmpty()) abort("headline", "the headline is empty")
+
     return raw?.takeIf { it.isNotEmpty() }
 }
 
 private fun LayoutBuilder.entryFor(item: ItemSpec, text: String): Entry {
     val limit = if (item.slot == "cta") MAX_CTA else MAX_TEXT
     if (text.length > limit) abort(
-        item.slot,
-        "${slotSentenceName(item.slot)} has ${text.length} characters; the limit is $limit",
-        text.length.toDouble(),
-        limit.toDouble()
+        slot = item.slot,
+        reason = "${slotSentenceName(item.slot)} has ${text.length} characters; the limit is $limit",
+        needed = text.length.toDouble(),
+        available = limit.toDouble()
     )
+
     val floor = sizeFloors[item.slot] ?: 8.0
     val min = max(floor, frame.length(item.style.minSize))
     val max = max(min, frame.length(item.style.maxSize))
-    return Entry(item, if (item.slot == "cta") text.replace('\n', ' ') else text, fontRef(item.style.font, item.style.weight), min, max)
+    val label = if (item.slot == "cta") text.replace('\n', ' ') else text
+
+    return Entry(
+        item = item,
+        text = label,
+        font = fontRef(item.style.font, item.style.weight),
+        minSize = min,
+        maxSize = max
+    )
 }
 
 /**
@@ -102,10 +117,22 @@ private fun LayoutBuilder.belowLogo(box: Box): Box? {
     if (!sideways || box.y >= bottom || box.y + box.height <= logo.y) return box
     if (besideWidenedLogo && logo.x <= box.x) {
         val left = logo.x + logo.width + LOGO_GAP * frame.u
-        val beside = Box(left, box.y, box.x + box.width - left, box.height)
+        val beside = Box(
+            x = left,
+            y = box.y,
+            width = box.x + box.width - left,
+            height = box.height
+        )
         if (beside.width > 0.0) return beside
     }
-    val trimmed = Box(box.x, bottom, box.width, box.y + box.height - bottom)
+
+    val trimmed = Box(
+        x = box.x,
+        y = bottom,
+        width = box.width,
+        height = box.y + box.height - bottom
+    )
+
     return trimmed.takeIf { it.height > 0.0 }
 }
 
@@ -117,21 +144,23 @@ private fun LayoutBuilder.belowLogo(box: Box): Box? {
  */
 internal fun LayoutBuilder.accountForSlotsWithoutPlace(layout: ClassLayout) {
     val placed = layout.stacks.flatMap { stack -> stack.items.map { it.slot } }.toSet()
-    if (layout.badge == null && content.badge.any { it.isNotBlank() }) dropped += DroppedSlot(
-        "badge",
-        "this layout has no place for the badge",
-        DropKind.NOT_IN_LAYOUT
-    )
+    if (layout.badge == null && content.badge.any { it.isNotBlank() }) {
+        dropped += DroppedSlot("badge", "this layout has no place for the badge", DropKind.NOT_IN_LAYOUT)
+    }
+
     for (slot in listOf("eyebrow", "subheadline", "cta", "legal")) {
         if (slot in placed || contentFor(slot) == null) continue
+
         when (slot) {
-            "legal" if content.legalRequired -> abort("legal", "the layout has no place for the legal line, which the brief marks required")
-            "cta" -> abort("cta", "the layout has no place for the button label")
-            else -> dropped += DroppedSlot(
-                slot,
-                "this layout has no place for ${slotSentenceName(slot)}",
-                DropKind.NOT_IN_LAYOUT
+            "legal" if content.legalRequired -> abort(
+                "legal",
+                "the layout has no place for the legal line, which the brief marks required"
             )
+            "cta" -> abort("cta", "the layout has no place for the button label")
+            else -> {
+                val reason = "this layout has no place for ${slotSentenceName(slot)}"
+                dropped += DroppedSlot(slot, reason, DropKind.NOT_IN_LAYOUT)
+            }
         }
     }
 }
@@ -145,7 +174,14 @@ internal fun LayoutBuilder.buttonWidthOf(stack: StackSpec): Double? {
     val item = stack.items.firstOrNull { it.slot == "cta" } ?: return null
     val text = contentFor("cta") ?: return null
     val entry = entryFor(item, text)
-    return ctaHugSize(ctaFor(entry, stack, entry.maxSize, frame.width), renderContext).width
+    val button = ctaFor(
+        entry = entry,
+        stack = stack,
+        size = entry.maxSize,
+        width = frame.width
+    )
+
+    return ctaHugSize(button, renderContext).width
 }
 
 /**
@@ -154,21 +190,31 @@ internal fun LayoutBuilder.buttonWidthOf(stack: StackSpec): Double? {
 internal fun LayoutBuilder.stackLayers(stack: StackSpec, layout: ClassLayout): List<Layer> {
     val entries = stack.items.mapNotNull { item -> contentFor(item.slot)?.let { entryFor(item, it) } }
     if (entries.isEmpty()) return emptyList()
+
     val base = intersect(frame.box(stack.box), frame.safe) ?: return outsideSafeArea(stack, entries, layout)
     val box = belowLogo(base) ?: return outsideSafeArea(stack, entries, layout)
+
     val fit = fitStack(
-        box.width,
-        box.height,
-        entries.map { fitItem(it, stack, box) },
-        layout.dropOrder,
-        stack.valign,
-        content.legalRequired,
-        CLEARANCE * frame.u
+        width = box.width,
+        height = box.height,
+        items = entries.map { fitItem(it, stack, box) },
+        dropOrder = layout.dropOrder,
+        valign = stack.valign,
+        legalRequired = content.legalRequired,
+        clearance = CLEARANCE * frame.u
     )
-    if (fit is StackFit.Failed) abort(fit.slot, fit.reason, fit.neededPx, fit.availablePx)
+    if (fit is StackFit.Failed) {
+        abort(
+            slot = fit.slot,
+            reason = fit.reason,
+            needed = fit.neededPx,
+            available = fit.availablePx
+        )
+    }
     fit as StackFit.Fitted
     dropped += fit.dropped
     squeezed += fit.squeezed
+
     return fit.items.map { placed ->
         val entry = entries.first { it.item.slot == placed.slot }
         val y = box.y + placed.y
@@ -190,6 +236,7 @@ private fun LayoutBuilder.outsideSafeArea(stack: StackSpec, entries: List<Entry>
         )
         dropped += DroppedSlot(slot, "the column lies outside the safe area", DropKind.NO_ROOM)
     }
+
     return emptyList()
 }
 
@@ -210,51 +257,91 @@ private fun LayoutBuilder.squeezeFloorOf(entry: Entry): Double = when (entry.ite
  * The headline floor of a wide or strip format: 10 px, or 8 px on a strip class format under [LOW_STRIP_HEIGHT] px tall
  * when [LayoutBuilder.lowStripFloor] is set.
  */
-private fun LayoutBuilder.bannerHeadlineFloor(): Double =
-    if (lowStripFloor && format.height < LOW_STRIP_HEIGHT && aspectClassOf(format.width, format.height) == AspectClass.STRIP) {
-        LOW_STRIP_HEADLINE_FLOOR
-    } else {
-        BANNER_HEADLINE_FLOOR
-    }
+private fun LayoutBuilder.bannerHeadlineFloor(): Double {
+    val lowStrip = format.height < LOW_STRIP_HEIGHT && aspectClassOf(format.width, format.height) == AspectClass.STRIP
+
+    return if (lowStripFloor && lowStrip) LOW_STRIP_HEADLINE_FLOOR else BANNER_HEADLINE_FLOOR
+}
 
 private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): FitItem {
     val slot = entry.item.slot
     val gap = frame.length(entry.item.gapBefore)
     val squeezeFloor = squeezeFloorOf(entry)
+
     if (slot == "cta") {
         val circle = isCircle(entry)
         // A circle is as wide as it is high, so what it needs is one diameter and what the column allows is its shorter
         // side.
         val room = if (circle) min(box.width, box.height) else box.width
-        return FitItem(slot, gap, entry.minSize, entry.maxSize, squeezeFloor, entry.item.yields) { size ->
-            val (hugW, hugH) = ctaHugSize(ctaFor(entry, stack, size, room), renderContext)
+
+        return FitItem(
+            slot = slot,
+            gapBefore = gap,
+            minSize = entry.minSize,
+            maxSize = entry.maxSize,
+            squeezeFloor = squeezeFloor,
+            yields = entry.item.yields
+        ) { size ->
+            val button = ctaFor(
+                entry = entry,
+                stack = stack,
+                size = size,
+                width = room
+            )
+            val (hugW, hugH) = ctaHugSize(button, renderContext)
             val w = if (circle) max(hugW, hugH) else hugW
             val h = if (circle) w else hugH
+
             if (w <= room + 0.01) {
                 ItemFit.Fits(w, h)
             } else {
-                ItemFit.Misfit { MisfitDetail("the button label needs ${w.roundToInt()} px at ${size.roundToInt()} px; this column allows ${room.roundToInt()} px", w, room) }
+                ItemFit.Misfit {
+                    val needed = w.roundToInt()
+                    val tried = size.roundToInt()
+                    val allowed = room.roundToInt()
+                    val reason = "the button label needs $needed px at $tried px; this column allows $allowed px"
+                    MisfitDetail(reason, w, room)
+                }
             }
         }
     }
+
     val style = entry.item.style
-    return FitItem(slot, gap, entry.minSize, entry.maxSize, squeezeFloor, entry.item.yields, style.headroom) { size ->
+
+    return FitItem(
+        slot = slot,
+        gapBefore = gap,
+        minSize = entry.minSize,
+        maxSize = entry.maxSize,
+        squeezeFloor = squeezeFloor,
+        yields = entry.item.yields,
+        headroom = style.headroom
+    ) { size ->
         // A squeezed headline that is already at its floor may take more lines than the template allows: the height
         // decides then.
         val lines = if (squeezeFloor < entry.minSize && size <= squeezeFloor + 0.01) null else style.maxLines
         val extent = measureText(
-            entry.text,
-            entry.font,
-            size,
-            box.width,
-            renderContext,
-            style.lineHeight,
-            style.letterSpacing,
-            lines,
-            style.transform
+            text = entry.text,
+            fontRef = entry.font,
+            size = size,
+            width = box.width,
+            renderContext = renderContext,
+            lineHeight = style.lineHeight,
+            letterSpacing = style.letterSpacing,
+            maxLines = lines,
+            transform = style.transform
         )
+
         if (extent != null) {
-            inkFits(entry, stack, box.width, size, extent.width, extent.height, max(style.maxLines, extent.lines))
+            inkFits(
+                entry = entry,
+                stack = stack,
+                width = box.width,
+                size = size,
+                extentWidth = extent.width,
+                extentHeight = extent.height,
+                lines = max(style.maxLines, extent.lines)
+            )
         } else {
             ItemFit.Misfit { whyNotText(entry, size, box.width) }
         }
@@ -275,44 +362,67 @@ private fun LayoutBuilder.inkFits(
     extentHeight: Double,
     lines: Int
 ): ItemFit.Fits {
-    val ink = measureLayer(textLayerAt(entry, stack, 0.0, 0.0, width, extentHeight, size, lines), renderContext).bounds
-    return ItemFit.Fits(extentWidth, extentHeight, -ink.y, ink.y + ink.height - extentHeight)
+    val layer = textLayerAt(
+        entry = entry,
+        stack = stack,
+        x = 0.0,
+        y = 0.0,
+        width = width,
+        height = extentHeight,
+        size = size,
+        lines = lines
+    )
+    val ink = measureLayer(layer, renderContext).bounds
+
+    return ItemFit.Fits(
+        width = extentWidth,
+        height = extentHeight,
+        inkAbove = -ink.y,
+        inkBelow = ink.y + ink.height - extentHeight
+    )
 }
 
 private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double): MisfitDetail {
     val style = entry.item.style
     val name = slotSentenceName(entry.item.slot)
     val loose = measureText(
-        entry.text,
-        entry.font,
-        size,
-        width,
-        renderContext,
-        style.lineHeight,
-        style.letterSpacing,
-        null,
-        style.transform
+        text = entry.text,
+        fontRef = entry.font,
+        size = size,
+        width = width,
+        renderContext = renderContext,
+        lineHeight = style.lineHeight,
+        letterSpacing = style.letterSpacing,
+        maxLines = null,
+        transform = style.transform
     )
     if (loose != null) {
+        val minimum = size.roundToInt()
         return MisfitDetail(
-            "$name needs ${loose.lines} lines at the ${size.roundToInt()} px minimum; this column allows ${style.maxLines}",
-            loose.lines * size * style.lineHeight, style.maxLines * size * style.lineHeight
+            "$name needs ${loose.lines} lines at the $minimum px minimum; this column allows ${style.maxLines}",
+            loose.lines * size * style.lineHeight,
+            style.maxLines * size * style.lineHeight
         )
     }
-    val widest = entry.text.split(Regex("\\s+")).maxOf { word ->
+
+    val widest = entry.text.split(whitespace).maxOf { word ->
         measureText(
-            word,
-            entry.font,
-            size,
-            100_000.0,
-            renderContext,
-            style.lineHeight,
-            style.letterSpacing,
-            null,
-            style.transform
+            text = word,
+            fontRef = entry.font,
+            size = size,
+            width = 100_000.0,
+            renderContext = renderContext,
+            lineHeight = style.lineHeight,
+            letterSpacing = style.letterSpacing,
+            maxLines = null,
+            transform = style.transform
         )?.width ?: 0.0
     }
-    return MisfitDetail("a word of $name is ${widest.roundToInt()} px wide at ${size.roundToInt()} px; this column is ${width.roundToInt()} px wide", widest, width)
+    val wide = widest.roundToInt()
+    val at = size.roundToInt()
+    val column = width.roundToInt()
+
+    return MisfitDetail("a word of $name is $wide px wide at $at px; this column is $column px wide", widest, width)
 }
 
 private fun extentX(align: HAlign, box: Box, width: Double): Double = when (align) {
@@ -329,29 +439,44 @@ private fun LayoutBuilder.textLayer(
     placed: PlacedItem
 ): Layer.Text {
     val style = entry.item.style
-    copyBoxes += Box(extentX(stack.align, box, placed.width), y, placed.width, placed.height)
+    copyBoxes += Box(
+        x = extentX(stack.align, box, placed.width),
+        y = y,
+        width = placed.width,
+        height = placed.height
+    )
+
     // A squeezed text may run to more lines than the template's own limit; the layer says so, or the renderer would cut
     // it again.
     val lines = if (placed.size < entry.minSize - 0.01) {
-        max(
-            style.maxLines,
-            measureText(
-                entry.text,
-                entry.font,
-                placed.size,
-                box.width,
-                renderContext,
-                style.lineHeight,
-                style.letterSpacing,
-                null,
-                style.transform
-            )?.lines ?: 0
+        val loose = measureText(
+            text = entry.text,
+            fontRef = entry.font,
+            size = placed.size,
+            width = box.width,
+            renderContext = renderContext,
+            lineHeight = style.lineHeight,
+            letterSpacing = style.letterSpacing,
+            maxLines = null,
+            transform = style.transform
         )
+        max(style.maxLines, loose?.lines ?: 0)
     } else {
         style.maxLines
     }
-    return textLayerAt(entry, stack, box.x, y, box.width, placed.height, placed.size, lines)
-        .copy(fit = TextFit(min(entry.minSize, placed.size), placed.size, lines))
+
+    val layer = textLayerAt(
+        entry = entry,
+        stack = stack,
+        x = box.x,
+        y = y,
+        width = box.width,
+        height = placed.height,
+        size = placed.size,
+        lines = lines
+    )
+
+    return layer.copy(fit = TextFit(min(entry.minSize, placed.size), placed.size, lines))
 }
 
 /** The text layer of [entry] set at [size] in the column [width] px wide at ([x], [y]), with room for [lines] lines. */
@@ -368,9 +493,17 @@ private fun LayoutBuilder.textLayerAt(
     val slot = entry.item.slot
     val style = entry.item.style
     return Layer.Text(
-        id = slot, name = layerNames.getValue(slot), slot = slot, link = links.getValue(slot),
-        x = x, y = y, width = width, height = height,
-        text = entry.text, font = entry.font, fontSize = size,
+        id = slot,
+        name = layerNames.getValue(slot),
+        slot = slot,
+        link = links.getValue(slot),
+        x = x,
+        y = y,
+        width = width,
+        height = height,
+        text = entry.text,
+        font = entry.font,
+        fontSize = size,
         fit = TextFit(size, size, lines),
         lineHeight = style.lineHeight,
         letterSpacing = style.letterSpacing,
@@ -378,7 +511,15 @@ private fun LayoutBuilder.textLayerAt(
         verticalAlign = VAlign.TOP,
         color = style.color,
         transform = style.transform,
-        accent = style.accent?.let { headlineAccent(it, style.color, size, entry.font.weight, tokens) }
+        accent = style.accent?.let {
+            headlineAccent(
+                spec = it,
+                words = style.color,
+                sizePx = size,
+                weight = entry.font.weight,
+                tokens = tokens
+            )
+        }
     )
 }
 
@@ -391,15 +532,20 @@ private fun LayoutBuilder.textLayerAt(
  */
 private fun LayoutBuilder.ctaFor(entry: Entry, stack: StackSpec, size: Double, width: Double): Layer.Cta {
     val circle = isCircle(entry)
+
     // What a button needs of the room [width] is its width, and for a circle its diameter: the larger of the two sides
     // it hugs.
     fun needed(layer: Layer.Cta) = ctaHugSize(layer, renderContext).let { (w, h) -> if (circle) max(w, h) else w }
+
     val full = ctaPrototype(entry, stack, size)
     if (needed(full) <= width + 0.01) return full
+
     val bare = full.copy(icon = CtaIcon.NONE)
     if (needed(bare) <= width + 0.01) return bare
+
     val tight = bare.copy(paddingX = max(bare.paddingX * 0.6, min(bare.paddingX, MIN_CTA_PADDING * size)))
     if (needed(tight) <= width + 0.01) return tight
+
     return if (size <= squeezeFloorOf(entry) + 0.01) bare.copy(paddingX = bare.paddingX * 0.3) else tight
 }
 
@@ -421,9 +567,11 @@ private fun LayoutBuilder.ctaPrototype(
     val style = entry.item.style
     val scale = size / entry.maxSize
     val circle = spec.radius == "circle"
+
     // A circle has the same air on every side of its label, so that it is not wider than it needs to be.
     val padY = frame.length(spec.padY) * scale
     val padX = if (circle) padY else frame.length(spec.padX) * scale
+
     return Layer.Cta(
         id = "cta",
         name = layerNames.getValue("cta"),
@@ -439,17 +587,36 @@ private fun LayoutBuilder.ctaPrototype(
         textColor = spec.textColor,
         fill = Fill.Solid(spec.fill),
         stroke = spec.stroke?.let { Stroke(it.color, frame.length(it.width)) },
-        cornerRadius = if (spec.radius == "pill" || circle) 0.0 else frame.length(spec.radius), paddingX = padX, paddingY = padY,
-        icon = spec.icon, letterSpacing = style.letterSpacing, transform = style.transform, hug = true, anchor = stack.align
+        cornerRadius = if (spec.radius == "pill" || circle) 0.0 else frame.length(spec.radius),
+        paddingX = padX,
+        paddingY = padY,
+        icon = spec.icon,
+        letterSpacing = style.letterSpacing,
+        transform = style.transform,
+        hug = true,
+        anchor = stack.align
     )
 }
 
 private fun LayoutBuilder.ctaLayer(entry: Entry, stack: StackSpec, box: Box, y: Double, placed: PlacedItem): Layer.Cta {
     val x = extentX(stack.align, box, placed.width)
     val circle = isCircle(entry)
-    val proto = ctaFor(entry, stack, placed.size, if (circle) min(box.width, box.height) else box.width).copy(x = x, y = y)
+    val room = if (circle) min(box.width, box.height) else box.width
+    val sized = ctaFor(
+        entry = entry,
+        stack = stack,
+        size = placed.size,
+        width = room
+    )
+    val proto = sized.copy(x = x, y = y)
     val radius = if (entry.item.cta?.radius == "pill" || circle) placed.height / 2 else proto.cornerRadius
-    copyBoxes += Box(x, y, placed.width, placed.height)
+    copyBoxes += Box(
+        x = x,
+        y = y,
+        width = placed.width,
+        height = placed.height
+    )
+
     // A circle does not hug its label: it keeps the diameter it was fitted to, and the label sits in its middle.
     return proto.copy(width = placed.width, height = placed.height, cornerRadius = radius, hug = proto.hug && !circle)
 }

@@ -79,7 +79,7 @@ enum class Anchor {
     @SerialName("right") RIGHT,
     @SerialName("bottomLeft") BOTTOM_LEFT,
     @SerialName("bottom") BOTTOM,
-    @SerialName("bottomRight") BOTTOM_RIGHT,
+    @SerialName("bottomRight") BOTTOM_RIGHT
 }
 
 @Serializable

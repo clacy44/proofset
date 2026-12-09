@@ -24,6 +24,7 @@ internal fun headlineAccent(
     val ground = resolveOrNull(spec.on, tokens) ?: return null
     val own = resolveOrNull(words, tokens)
     val needed = neededContrast(sizePx, weight)
+
     return spec.colors.firstOrNull { ref ->
         val color = resolveOrNull(ref, tokens)
         color != null && color != own && contrastRatio(color, ground) >= needed

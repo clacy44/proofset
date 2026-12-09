@@ -78,23 +78,26 @@ internal fun LayoutBuilder.logoLayer(spec: BoxSpec): Layer.Logo {
     val place = if (readableOnGround(first)) first else readableVariant(spec, first) ?: first
     logoNeedsPlate = !readableOnGround(place)
     logoWidened = place.widened
+
     val keepOut = if (place.widened) {
         Box(
-            place.box.x - SIDE_CLEARANCE * frame.u,
-            place.box.y,
-            place.box.width + 2 * SIDE_CLEARANCE * frame.u,
-            place.box.height
+            x = place.box.x - SIDE_CLEARANCE * frame.u,
+            y = place.box.y,
+            width = place.box.width + 2 * SIDE_CLEARANCE * frame.u,
+            height = place.box.height
         )
     } else {
         place.box
     }
     copyBoxes += keepOut
     logoBox = keepOut
+
     val align = when (spec.anchor) {
         Anchor.TOP_LEFT, Anchor.LEFT, Anchor.BOTTOM_LEFT -> HAlign.LEFT
         Anchor.TOP_RIGHT, Anchor.RIGHT, Anchor.BOTTOM_RIGHT -> HAlign.RIGHT
         else -> HAlign.CENTER
     }
+
     return Layer.Logo(
         id = "logo",
         name = "Logo lockup",
@@ -110,14 +113,23 @@ internal fun LayoutBuilder.logoLayer(spec: BoxSpec): Layer.Logo {
 }
 
 /** The width over the height of the kit's [variant], falling back to the primary logo's, else square. */
-private fun LayoutBuilder.aspectOf(variant: LogoVariant): Double = tokens.logoAspects[variant] ?: tokens.logoAspects[LogoVariant.PRIMARY] ?: 1.0
+private fun LayoutBuilder.aspectOf(variant: LogoVariant): Double {
+    val own = tokens.logoAspects[variant]
+    return own ?: tokens.logoAspects[LogoVariant.PRIMARY] ?: 1.0
+}
 
 /**
  * The box the template gives the logo of [variant]: its own shape inside the template's box, moved into the safe area.
  */
 private fun LayoutBuilder.boxOf(spec: BoxSpec, variant: LogoVariant): Box {
     val aspect = aspectOf(variant)
-    return moveInside(frame.box(spec, aspect), frame.safe, aspect, spec.anchor)
+
+    return moveInside(
+        box = frame.box(spec, aspect),
+        area = frame.safe,
+        aspect = aspect,
+        anchor = spec.anchor
+    )
 }
 
 /**
@@ -139,20 +151,30 @@ private fun raised(anchor: Anchor): Anchor = when (anchor) {
 private fun LayoutBuilder.widenedBox(spec: BoxSpec, variant: LogoVariant): Box? {
     val anchor = if (raiseWidenedLogo) raised(spec.anchor) else spec.anchor
     val aspect = aspectOf(variant)
-    val raw = frame.box(spec, null)
+    val raw = frame.box(spec, aspect = null)
+
     val width = max(raw.width, MIN_LOGO_HEIGHT * aspect)
     val height = max(raw.height, MIN_LOGO_HEIGHT)
+
     val x = when (anchor) {
         Anchor.TOP_LEFT, Anchor.LEFT, Anchor.BOTTOM_LEFT -> raw.x
         Anchor.TOP, Anchor.CENTER, Anchor.BOTTOM -> raw.x + (raw.width - width) / 2
         Anchor.TOP_RIGHT, Anchor.RIGHT, Anchor.BOTTOM_RIGHT -> raw.x + raw.width - width
     }
+
     val y = when (anchor) {
         Anchor.TOP_LEFT, Anchor.TOP, Anchor.TOP_RIGHT -> raw.y
         Anchor.LEFT, Anchor.CENTER, Anchor.RIGHT -> raw.y + (raw.height - height) / 2
         Anchor.BOTTOM_LEFT, Anchor.BOTTOM, Anchor.BOTTOM_RIGHT -> raw.y + raw.height - height
     }
-    val box = moveInside(shrinkToAspect(Box(x, y, width, height), aspect, anchor), frame.safe, aspect, anchor)
+    val shrunk = shrinkToAspect(Box(x, y, width, height), aspect, anchor)
+    val box = moveInside(
+        box = shrunk,
+        area = frame.safe,
+        aspect = aspect,
+        anchor = anchor
+    )
+
     return box.takeIf { it.height >= MIN_LOGO_HEIGHT - FLOOR_TOLERANCE }
 }
 
@@ -166,6 +188,7 @@ private const val FLOOR_TOLERANCE = 1e-6
 private fun LayoutBuilder.placeAboveFloor(spec: BoxSpec, variant: LogoVariant): LogoPlace? {
     val box = boxOf(spec, variant)
     val fitted = if (box.height >= MIN_LOGO_HEIGHT) box else widenedBox(spec, variant)
+
     return fitted?.let { LogoPlace(variant, it, widened = fitted !== box) }
 }
 
@@ -176,13 +199,21 @@ private fun LayoutBuilder.placeAboveFloor(spec: BoxSpec, variant: LogoVariant): 
 private fun LayoutBuilder.floorPlace(spec: BoxSpec): LogoPlace {
     val primary = boxOf(spec, LogoVariant.PRIMARY)
     if (primary.height >= MIN_LOGO_HEIGHT) return LogoPlace(LogoVariant.PRIMARY, primary)
-    val fallbacks = if (LogoVariant.MARK in tokens.logos) listOf(LogoVariant.MARK, LogoVariant.PRIMARY) else listOf(LogoVariant.PRIMARY)
+
+    val fallbacks = if (LogoVariant.MARK in tokens.logos) {
+        listOf(LogoVariant.MARK, LogoVariant.PRIMARY)
+    } else {
+        listOf(LogoVariant.PRIMARY)
+    }
     fallbacks.firstNotNullOfOrNull { placeAboveFloor(spec, it) }?.let { return it }
+
+    val tall = primary.height.roundToInt()
+    val minimum = MIN_LOGO_HEIGHT.roundToInt()
     abort(
-        "logo",
-        "the logo would be ${primary.height.roundToInt()} px tall; the minimum is ${MIN_LOGO_HEIGHT.roundToInt()} px",
-        MIN_LOGO_HEIGHT,
-        primary.height
+        slot = "logo",
+        reason = "the logo would be $tall px tall; the minimum is $minimum px",
+        needed = MIN_LOGO_HEIGHT,
+        available = primary.height
     )
 }
 
@@ -204,11 +235,17 @@ private fun LayoutBuilder.readableOnGround(place: LogoPlace): Boolean {
  * is none.
  */
 private fun LayoutBuilder.readableVariant(spec: BoxSpec, current: LogoPlace): LogoPlace? =
-    contrastVariants.filter { it != current.variant && it in tokens.logos }
-        .mapNotNull { variant -> tokens.logoInks[variant]?.let { ink -> placeAboveFloor(spec, variant)?.let { place -> Triple(place, ink, groundsUnder(place.box)) } } }
+    contrastVariants
+        .filter { it != current.variant && it in tokens.logos }
+        .mapNotNull { variant ->
+            tokens.logoInks[variant]?.let { ink ->
+                placeAboveFloor(spec, variant)?.let { place -> Triple(place, ink, groundsUnder(place.box)) }
+            }
+        }
         .mapNotNull { (place, ink, grounds) -> grounds?.let { place to worstSeenShare(ink, it) } }
         .filter { (_, seen) -> seen >= MIN_SEEN_SHARE }
-        .maxByOrNull { (_, seen) -> seen }?.first
+        .maxByOrNull { (_, seen) -> seen }
+        ?.let { (place, _) -> place }
 
 /**
  * Sets a plate directly under the logo when [logoLayer] found it cannot be read on its ground: the brand's surface or
@@ -218,11 +255,19 @@ private fun LayoutBuilder.readableVariant(spec: BoxSpec, current: LogoPlace): Lo
  */
 internal fun LayoutBuilder.addLogoPlate(layout: ClassLayout) {
     if (!logoNeedsPlate) return
+
     val index = layers.indexOfFirst { it is Layer.Logo }
     val logo = layers.getOrNull(index) as? Layer.Logo ?: return
     val ink = tokens.logoInks[logo.variant] ?: return
     val color = plateColors.maxByOrNull { seenShare(ink, resolveColor(it, tokens)) } ?: return
-    val box = plateBox(Box(logo.x, logo.y, logo.width, logo.height), neighborsOfLogo())
+
+    val logoBounds = Box(
+        x = logo.x,
+        y = logo.y,
+        width = logo.width,
+        height = logo.height
+    )
+    val box = plateBox(logoBounds, neighborsOfLogo())
     layers.add(
         index,
         Layer.Shape(
@@ -241,8 +286,19 @@ internal fun LayoutBuilder.addLogoPlate(layout: ClassLayout) {
 }
 
 /** What the plate must not cover: every text and button box placed, and the badge. */
-private fun LayoutBuilder.neighborsOfLogo(): List<Box> =
-    copyBoxes.filter { it !== logoBox } + layers.filterIsInstance<Layer.Badge>().map { turned(Box(it.x, it.y, it.width, it.height), it.rotation) }
+private fun LayoutBuilder.neighborsOfLogo(): List<Box> {
+    val badges = layers.filterIsInstance<Layer.Badge>().map { badge ->
+        val box = Box(
+            x = badge.x,
+            y = badge.y,
+            width = badge.width,
+            height = badge.height
+        )
+        turned(box, badge.rotation)
+    }
+
+    return copyBoxes.filter { it !== logoBox } + badges
+}
 
 /**
  * The room a plate has round each side of the logo: the margin it wants, cut back to the artboard and to the nearest
@@ -262,18 +318,20 @@ private class PlateReach(
 private fun LayoutBuilder.plateBox(logo: Box, neighbors: List<Box>): Box {
     val padX = max(PLATE_MIN_PAD, PLATE_PAD_X * logo.height)
     val padY = max(PLATE_MIN_PAD, PLATE_PAD_Y * logo.height)
+
     val reach = PlateReach(
-        min(padX, logo.x),
-        min(padY, logo.y),
-        min(padX, frame.width - logo.x - logo.width),
-        min(padY, frame.height - logo.y - logo.height)
+        left = min(padX, logo.x),
+        top = min(padY, logo.y),
+        right = min(padX, frame.width - logo.x - logo.width),
+        bottom = min(padY, frame.height - logo.y - logo.height)
     )
     for (other in neighbors) cutBack(reach, logo, other)
+
     return Box(
-        logo.x - reach.left,
-        logo.y - reach.top,
-        logo.width + reach.left + reach.right,
-        logo.height + reach.top + reach.bottom
+        x = logo.x - reach.left,
+        y = logo.y - reach.top,
+        width = logo.width + reach.left + reach.right,
+        height = logo.height + reach.top + reach.bottom
     )
 }
 
@@ -284,27 +342,37 @@ private fun LayoutBuilder.plateBox(logo: Box, neighbors: List<Box>): Box {
  */
 private fun cutBack(reach: PlateReach, logo: Box, neighbor: Box) {
     val other = Box(
-        neighbor.x - PLATE_CLEARANCE,
-        neighbor.y - PLATE_CLEARANCE,
-        neighbor.width + 2 * PLATE_CLEARANCE,
-        neighbor.height + 2 * PLATE_CLEARANCE
+        x = neighbor.x - PLATE_CLEARANCE,
+        y = neighbor.y - PLATE_CLEARANCE,
+        width = neighbor.width + 2 * PLATE_CLEARANCE,
+        height = neighbor.height + 2 * PLATE_CLEARANCE
     )
     val plate = Box(
-        logo.x - reach.left,
-        logo.y - reach.top,
-        logo.width + reach.left + reach.right,
-        logo.height + reach.top + reach.bottom
+        x = logo.x - reach.left,
+        y = logo.y - reach.top,
+        width = logo.width + reach.left + reach.right,
+        height = logo.height + reach.top + reach.bottom
     )
     if (!plate.overlaps(other)) return
+
     val cuts = listOf(
         // how far the plate's edge on each side goes past the clearance round the neighbor, whether the neighbor lies
         // beyond the logo on that side, and how to set the side back
-        Triple(plate.x + plate.width - other.x, neighbor.x >= logo.x + logo.width) { by: Double -> reach.right = max(0.0, reach.right - by) },
-        Triple(other.x + other.width - plate.x, neighbor.x + neighbor.width <= logo.x) { by: Double -> reach.left = max(0.0, reach.left - by) },
-        Triple(plate.y + plate.height - other.y, neighbor.y >= logo.y + logo.height) { by: Double -> reach.bottom = max(0.0, reach.bottom - by) },
-        Triple(other.y + other.height - plate.y, neighbor.y + neighbor.height <= logo.y) { by: Double -> reach.top = max(0.0, reach.top - by) }
+        Triple(plate.x + plate.width - other.x, neighbor.x >= logo.x + logo.width) { by: Double ->
+            reach.right = max(0.0, reach.right - by)
+        },
+        Triple(other.x + other.width - plate.x, neighbor.x + neighbor.width <= logo.x) { by: Double ->
+            reach.left = max(0.0, reach.left - by)
+        },
+        Triple(plate.y + plate.height - other.y, neighbor.y >= logo.y + logo.height) { by: Double ->
+            reach.bottom = max(0.0, reach.bottom - by)
+        },
+        Triple(other.y + other.height - plate.y, neighbor.y + neighbor.height <= logo.y) { by: Double ->
+            reach.top = max(0.0, reach.top - by)
+        }
     )
-    val (by, _, cut) = cuts.filter { it.second }.minByOrNull { it.first } ?: return
+    val beyondLogo = cuts.filter { (_, lies, _) -> lies }
+    val (by, _, cut) = beyondLogo.minByOrNull { (overshoot, _, _) -> overshoot } ?: return
     cut(by)
 }
 
@@ -315,6 +383,7 @@ private fun cutBack(reach: PlateReach, logo: Box, neighbor: Box) {
 private fun LayoutBuilder.plateRadius(layout: ClassLayout, width: Double, height: Double): Double {
     val button = layout.stacks.firstNotNullOfOrNull { stack -> stack.items.firstNotNullOfOrNull { it.cta } }
     val roundest = min(width, height) / 2
+
     return when {
         button == null -> PLATE_FALLBACK_RADIUS * height
         button.radius == "pill" || button.radius == "circle" -> roundest

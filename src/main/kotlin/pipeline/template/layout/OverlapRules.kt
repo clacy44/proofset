@@ -9,11 +9,13 @@ import io.github.clacy44.creative.pipeline.render.measureLayer
 import java.util.Locale
 
 private const val OVERLAP_TOLERANCE = 1.5
+
 /**
  * Two pieces of copy must stay this far apart (a fraction of u); a badge only must not overlap, by more than the
  * tolerance.
  */
 internal const val CLEARANCE = 0.008
+
 /** Pieces that sit side by side (they share a stretch of height) need more air, so they never read as touching. */
 internal const val SIDE_CLEARANCE = 0.03
 
@@ -38,6 +40,7 @@ internal fun spacingOf(a: Box, b: Box, u: Double, badge: Boolean = false): Spaci
         sideBySide -> SIDE_CLEARANCE * u
         else -> CLEARANCE * u
     }
+
     return Spacing(separation(a, b), needed)
 }
 
@@ -57,22 +60,49 @@ private class Piece(
 internal fun overlapProblems(document: CreativeDocument, renderContext: RenderContext, format: Format): List<String> {
     val pieces = document.layers.mapNotNull { layer ->
         when (layer) {
-            is Layer.Text, is Layer.Cta -> Piece(layer.id, measureLayer(layer, renderContext).bounds, false)
-            is Layer.Logo -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), false)
-            is Layer.Badge -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), true)
+            is Layer.Text, is Layer.Cta -> Piece(
+                id = layer.id,
+                bounds = measureLayer(layer, renderContext).bounds,
+                isBadge = false
+            )
+            is Layer.Logo -> {
+                val bounds = Box(
+                    x = layer.x,
+                    y = layer.y,
+                    width = layer.width,
+                    height = layer.height
+                )
+                Piece(id = layer.id, bounds = bounds, isBadge = false)
+            }
+            is Layer.Badge -> {
+                val bounds = Box(
+                    x = layer.x,
+                    y = layer.y,
+                    width = layer.width,
+                    height = layer.height
+                )
+                Piece(id = layer.id, bounds = bounds, isBadge = true)
+            }
             else -> null
         }
     }
+
     val found = mutableListOf<String>()
-    for (i in pieces.indices) for (j in i + 1 until pieces.size) {
-        val spacing = spacingOf(
-            pieces[i].bounds,
-            pieces[j].bounds,
-            minOf(format.width, format.height).toDouble(),
-            pieces[i].isBadge || pieces[j].isBadge
-        )
-        if (spacing.gap < spacing.needed) found += "${pieces[i].id} and ${pieces[j].id} are ${"%.1f".format(Locale.ROOT, spacing.gap)} px apart"
+    for (i in pieces.indices) {
+        for (j in i + 1 until pieces.size) {
+            val spacing = spacingOf(
+                a = pieces[i].bounds,
+                b = pieces[j].bounds,
+                u = minOf(format.width, format.height).toDouble(),
+                badge = pieces[i].isBadge || pieces[j].isBadge
+            )
+            if (spacing.gap < spacing.needed) {
+                val apart = "%.1f".format(Locale.ROOT, spacing.gap)
+                found += "${pieces[i].id} and ${pieces[j].id} are $apart px apart"
+            }
+        }
     }
+
     return found
 }
 
@@ -85,5 +115,6 @@ private fun Box.verticalOverlap(other: Box) = minOf(y + height, other.y + other.
 private fun separation(a: Box, b: Box): Double {
     val dx = maxOf(a.x, b.x) - minOf(a.x + a.width, b.x + b.width)
     val dy = maxOf(a.y, b.y) - minOf(a.y + a.height, b.y + b.height)
+
     return maxOf(dx, dy)
 }

@@ -23,8 +23,9 @@ import kotlin.math.roundToInt
  * area of its own.
  */
 internal fun virtualFormatOf(format: Format): Format? {
-    val s = format.safeArea ?: return null
-    val height = (format.height - s.top - s.bottom).roundToInt()
+    val safeArea = format.safeArea ?: return null
+    val height = (format.height - safeArea.top - safeArea.bottom).roundToInt()
+
     return if (height < MIN_VIRTUAL_HEIGHT) null else format.copy(height = height, safeArea = null)
 }
 
@@ -41,7 +42,8 @@ fun layoutClassOf(format: Format): AspectClass = aspectClassOf(layoutFormatOf(fo
  * The class whose layout [template] draws at [format]: [layoutClassOf] for a template that takes the virtual frame,
  * [aspectClassOf] of the size for any other (a built-in family lays the story out as a tall size).
  */
-fun layoutClassOf(template: Template, format: Format): AspectClass = if (template.virtualFrame) layoutClassOf(format) else aspectClassOf(format)
+fun layoutClassOf(template: Template, format: Format): AspectClass =
+    if (template.virtualFrame) layoutClassOf(format) else aspectClassOf(format)
 
 /**
  * The part of [format]'s artboard that [template]'s layout is built for: the virtual frame, set below the covered top
@@ -49,7 +51,22 @@ fun layoutClassOf(template: Template, format: Format): AspectClass = if (templat
  */
 internal fun layoutArtboardOf(template: Template, format: Format): Box {
     val virtual = if (template.virtualFrame) virtualFormatOf(format) else null
-    return if (virtual == null) Box(0.0, 0.0, format.width.toDouble(), format.height.toDouble()) else Box(0.0, checkNotNull(format.safeArea).top, virtual.width.toDouble(), virtual.height.toDouble())
+
+    return if (virtual == null) {
+        Box(
+            x = 0.0,
+            y = 0.0,
+            width = format.width.toDouble(),
+            height = format.height.toDouble()
+        )
+    } else {
+        Box(
+            x = 0.0,
+            y = checkNotNull(format.safeArea).top,
+            width = virtual.width.toDouble(),
+            height = virtual.height.toDouble()
+        )
+    }
 }
 
 private const val MIN_VIRTUAL_HEIGHT = 16
@@ -72,13 +89,43 @@ internal fun buildInVirtualFrame(
     tokens: BrandTokens,
     fonts: FontRegistry
 ): BuildResult {
-    val virtual = checkNotNull(virtualFormatOf(format)) { "a format with no safe area of its own has no virtual frame" }
-    return when (val built = buildDocument(template, virtual, content, tokens, fonts)) {
+    val virtual = checkNotNull(virtualFormatOf(format)) {
+        "a format with no safe area of its own has no virtual frame"
+    }
+    val built = buildDocument(
+        template = template,
+        format = virtual,
+        content = content,
+        tokens = tokens,
+        fonts = fonts
+    )
+
+    return when (built) {
         is BuildResult.Failed -> built
         is BuildResult.Built -> {
-            val s = checkNotNull(format.safeArea)
-            val layers = built.document.layers.flatMap { bled(it, s.top, virtual.height.toDouble(), format.height.toDouble()) }
-            BuildResult.Built(built.document.copy(artboard = Artboard(format.width, format.height, built.document.artboard.background, Insets(s.top, s.right, s.bottom, s.left)), layers = layers))
+            val safeArea = checkNotNull(format.safeArea)
+            val layers = built.document.layers.flatMap {
+                bled(
+                    layer = it,
+                    top = safeArea.top,
+                    virtualHeight = virtual.height.toDouble(),
+                    frame = format.height.toDouble()
+                )
+            }
+            val insets = Insets(
+                top = safeArea.top,
+                right = safeArea.right,
+                bottom = safeArea.bottom,
+                left = safeArea.left
+            )
+            val artboard = Artboard(
+                width = format.width,
+                height = format.height,
+                background = built.document.artboard.background,
+                safeArea = insets
+            )
+
+            BuildResult.Built(built.document.copy(artboard = artboard, layers = layers))
         }
     }
 }
@@ -99,16 +146,31 @@ internal fun buildInVirtualFrame(
  */
 private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double): List<Layer> {
     if (layer is Layer.Shape && layer.id == "background") return listOf(layer.copy(y = 0.0, height = frame))
+
     val moved = layer.movedDown(top)
     val onTop = layer.y <= EDGE_TOLERANCE
     val onBottom = layer.y + layer.height >= virtualHeight - EDGE_TOLERANCE
     val y0 = if (onTop) 0.0 else moved.y
     val y1 = if (onBottom) frame else moved.y + moved.height
+
     return when (moved) {
         is Layer.Image if moved.slot == "backdrop" && moved.mask == null -> listOf(moved.copy(y = y0, height = y1 - y0))
-        is Layer.Shape if moved.shape == ShapeKind.RECT && moved.fill is Fill.Solid && moved.stroke == null -> listOf(moved.copy(y = y0, height = y1 - y0))
-        is Layer.Shape if moved.shape == ShapeKind.RECT && moved.fill is Fill.Linear && moved.stroke == null -> listOf(moved) + fadeTails(moved, onTop, onBottom, frame)
-        is Layer.Shape if moved.shape == ShapeKind.POLYGON && moved.fill is Fill.Solid && moved.points.isNotEmpty() -> polygonBleeds(moved, onTop, onBottom, frame) + moved
+        is Layer.Shape if moved.shape == ShapeKind.RECT && moved.fill is Fill.Solid && moved.stroke == null ->
+            listOf(moved.copy(y = y0, height = y1 - y0))
+        is Layer.Shape if moved.shape == ShapeKind.RECT && moved.fill is Fill.Linear && moved.stroke == null ->
+            listOf(moved) + fadeTails(
+                fade = moved,
+                onTop = onTop,
+                onBottom = onBottom,
+                frame = frame
+            )
+        is Layer.Shape if moved.shape == ShapeKind.POLYGON && moved.fill is Fill.Solid && moved.points.isNotEmpty() ->
+            polygonBleeds(
+                polygon = moved,
+                onTop = onTop,
+                onBottom = onBottom,
+                frame = frame
+            ) + moved
         else -> listOf(moved)
     }
 }
@@ -123,20 +185,34 @@ private fun fadeTails(fade: Layer.Shape, onTop: Boolean, onBottom: Boolean, fram
     val fill = fade.fill as Fill.Linear
     val down = abs(fill.angle - 90.0) < 1.0
     if (!down && abs(fill.angle - 270.0) >= 1.0) return@buildList
+
     val stops = fill.stops.sortedBy { it.offset }
     fun tail(atTop: Boolean) {
         val stop = if (atTop == down) stops.first() else stops.last()
         val from = if (atTop) 0.0 else fade.y + fade.height
         val to = if (atTop) fade.y else frame
         if (to - from <= EDGE_TOLERANCE || stop.opacity * fade.opacity <= 0.0) return
+
         val suffix = if (atTop) "-bleed-top" else "-bleed-bottom"
-        add(Layer.Shape(
-            id = fade.id + suffix, name = fade.name + (if (atTop) " (top bleed)" else " (bottom bleed)"), slot = fade.slot?.plus(suffix), x = fade.x, y = from, width = fade.width, height = to - from,
-            opacity = fade.opacity * stop.opacity, shape = ShapeKind.RECT, fill = Fill.Solid(stop.color)
-        ))
+        val label = if (atTop) " (top bleed)" else " (bottom bleed)"
+        add(
+            Layer.Shape(
+                id = fade.id + suffix,
+                name = fade.name + label,
+                slot = fade.slot?.plus(suffix),
+                x = fade.x,
+                y = from,
+                width = fade.width,
+                height = to - from,
+                opacity = fade.opacity * stop.opacity,
+                shape = ShapeKind.RECT,
+                fill = Fill.Solid(stop.color)
+            )
+        )
     }
-    if (onTop) tail(true)
-    if (onBottom) tail(false)
+
+    if (onTop) tail(atTop = true)
+    if (onBottom) tail(atTop = false)
 }
 
 /**
@@ -147,20 +223,34 @@ private fun polygonBleeds(polygon: Layer.Shape, onTop: Boolean, onBottom: Boolea
     fun edge(atTop: Boolean): Layer.Shape? {
         val ends = polygon.points.filter { if (atTop) it.y <= EDGE_SHARE else it.y >= 1.0 - EDGE_SHARE }
         if (ends.size < 2) return null
+
         val left = polygon.x + ends.minOf { it.x } * polygon.width
         val right = polygon.x + ends.maxOf { it.x } * polygon.width
         if (right - left <= EDGE_TOLERANCE) return null
+
         val from = if (atTop) 0.0 else polygon.y + polygon.height
         val to = if (atTop) polygon.y else frame
         if (to - from <= EDGE_TOLERANCE) return null
+
         val suffix = if (atTop) "-bleed-top" else "-bleed-bottom"
+        val label = if (atTop) " (top bleed)" else " (bottom bleed)"
+
         return Layer.Shape(
-            id = polygon.id + suffix, name = polygon.name + (if (atTop) " (top bleed)" else " (bottom bleed)"), slot = polygon.slot?.plus(suffix), x = left, y = from, width = right - left, height = to - from,
-            opacity = polygon.opacity, shape = ShapeKind.RECT, fill = polygon.fill
+            id = polygon.id + suffix,
+            name = polygon.name + label,
+            slot = polygon.slot?.plus(suffix),
+            x = left,
+            y = from,
+            width = right - left,
+            height = to - from,
+            opacity = polygon.opacity,
+            shape = ShapeKind.RECT,
+            fill = polygon.fill
         )
     }
-    if (onTop) edge(true)?.let { add(it) }
-    if (onBottom) edge(false)?.let { add(it) }
+
+    if (onTop) edge(atTop = true)?.let { add(it) }
+    if (onBottom) edge(atTop = false)?.let { add(it) }
 }
 
 private fun Layer.movedDown(dy: Double): Layer = when (this) {
