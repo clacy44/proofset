@@ -209,8 +209,8 @@ private class GenerationPlan(
  * most two at once, and saves each as a CANDIDATE asset the moment it arrives, so a cancelled job keeps what had
  * finished. The prompt is the pipeline's (hero/HeroPrompt.kt: [heroPromptFrom] of the creative part, which the person
  * may edit); the generator is the pipeline's (generate/Generators.kt chooseGenerator, through
- * [ProviderService.generatorFor]); the calls are the pipeline's generators' own. Every call is reported with a providerCall
- * event holding its real elapsed time.
+ * [ProviderService.generatorFor]); the calls are the pipeline's generators' own. Every call is reported with a
+ * providerCall event holding its real elapsed time.
  */
 class HeroGeneration(
     private val campaigns: CampaignStore,
@@ -285,17 +285,25 @@ class HeroGeneration(
 
         val generator = providerService.generatorFor(parseProvider(request.provider))
         if (purpose == Purpose.PRODUCT && generator.isPlaceholder) {
-            throw badRequest("The placeholder draws a pattern, not a product, so it cannot make the product alone. Choose an image provider.")
+            throw badRequest(
+                "The placeholder draws a pattern, not a product, so it cannot make the product alone. Choose an " +
+                    "image provider."
+            )
         }
 
         val reference = request.referenceAssetId?.let { id ->
             if (!generator.usesReference) {
-                throw badRequest("${generator.id} makes the picture from the description alone and cannot use a reference photo. Leave the reference out, or choose a provider that takes one.")
+                throw badRequest(
+                    "${generator.id} makes the picture from the description alone and cannot use a reference photo. " +
+                        "Leave the reference out, or choose a provider that takes one."
+                )
             }
 
             val assetId = requireAssetId(id, "referenceAssetId")
             val asset = assets.get(assetId) ?: throw notFound("There is no asset $id.")
-            if (asset.brandId != campaign.brandId) throw badRequest("The reference photo belongs to another brand kit than the campaign.")
+            if (asset.brandId != campaign.brandId) {
+                throw badRequest("The reference photo belongs to another brand kit than the campaign.")
+            }
 
             id to ReferenceImage(assets.readOriginal(asset), asset.file.mediaType)
         }

@@ -85,7 +85,11 @@ class LiveJob internal constructor(
     }
 
     /** Ends the job once; later calls change nothing. The final event and the status appear together. */
-    internal fun finish(to: JobStatus, result: JsonObject? = null, error: String? = null): Boolean = synchronized(lock) {
+    internal fun finish(
+        to: JobStatus,
+        result: JsonObject? = null,
+        error: String? = null
+    ): Boolean = synchronized(lock) {
         if (!status.isActive) return false
 
         // Scrubbed before anything is changed, so a scrub that throws leaves the job active and the caller can still

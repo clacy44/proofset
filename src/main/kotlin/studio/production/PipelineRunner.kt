@@ -167,7 +167,9 @@ class PipelineRunner internal constructor(
         val formatIds = request.formatIds?.map { requireSlug("formatIds", it) } ?: campaign.formatIds
         val unknownFormat = formatIds.firstOrNull { it !in campaign.formatIds }
         if (unknownFormat != null) throw badRequest("\"$unknownFormat\" is not one of this campaign's formats.")
-        if (formatIds.isEmpty()) throw badRequest("Choose at least one format, or leave \"formatIds\" out for all of them.")
+        if (formatIds.isEmpty()) {
+            throw badRequest("Choose at least one format, or leave \"formatIds\" out for all of them.")
+        }
 
         // Decided from the campaign alone: the picture provider named below has no part in it, and no writer is built
         // unless the model will be asked.
@@ -344,7 +346,11 @@ class PipelineRunner internal constructor(
      * The design stage of [plan], with the [photographs] the production generated or found (by product id); while the
      * model is being asked, the campaign is marked as designing so that no other job asks for designs at the same time.
      */
-    private suspend fun designed(jobContext: JobContext, plan: ProductionPlan, photographs: Map<String, String>): DesignRun {
+    private suspend fun designed(
+        jobContext: JobContext,
+        plan: ProductionPlan,
+        photographs: Map<String, String>
+    ): DesignRun {
         val campaign = plan.campaign
         if (plan.step !is DesignStep.Ask) {
             return designStage.runDesignStage(
@@ -382,7 +388,9 @@ class PipelineRunner internal constructor(
     ) {
         when (e) {
             is PipelineEvent.HeroStarted -> prompts["${e.productId}|${e.shape}"] = e.prompt
-            is PipelineEvent.CreativeDone -> e.document?.let { documents[DocKey(e.productId, e.formatId, e.locale)] = it }
+            is PipelineEvent.CreativeDone -> {
+                e.document?.let { documents[DocKey(e.productId, e.formatId, e.locale)] = it }
+            }
             else -> {}
         }
 
@@ -400,7 +408,8 @@ class PipelineRunner internal constructor(
     private fun legalMessage(report: RunReport): String {
         val words = report.legalFlags.map { "\"${it.word}\" (${it.locale})" }.distinct().joinToString(", ")
 
-        return "The run was stopped before anything was made: the copy contains prohibited words, $words. Reword it and run again."
+        return "The run was stopped before anything was made: the copy contains prohibited words, $words. Reword it " +
+            "and run again."
     }
 }
 

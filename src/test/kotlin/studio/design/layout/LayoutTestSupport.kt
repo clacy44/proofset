@@ -302,7 +302,7 @@ internal val noFill: (AcceptedPlan, WordsMeter?) -> FilledPlan = { accepted, _ -
 internal val noAiry: (LayoutPlan) -> List<String> = { emptyList() }
 
 /**
- * The small-headline check (PlanFillMeasure.kt) switched off, for the same reason: the recorded answers divide the
+ * The small-headline check (HeadlineReach.kt) switched off, for the same reason: the recorded answers divide the
  * frame as they like, and the check measures every size of every shape.
  */
 internal val noSmallHeadline: (AcceptedPlan, WordsMeter?) -> List<String> = { _, _ -> emptyList() }

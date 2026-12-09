@@ -92,8 +92,8 @@ fun fillFromBucket(ws: Workspace): SyncReport? {
  * ways out are named.
  */
 private fun unfinishedFirstStart(mirror: WorkspaceMirror) = StorageStartException(
-    "${mirror.location} holds files but no workspace.json, so a first start in it was not finished, and the studio will not seed into it. " +
-        "Use another $S3_PREFIX_SETTING, or remove the objects under ${mirror.location}."
+    "${mirror.location} holds files but no workspace.json, so a first start in it was not finished, and the studio " +
+        "will not seed into it. Use another $S3_PREFIX_SETTING, or remove the objects under ${mirror.location}."
 )
 
 /** The name of the file whose presence says that a first start finished. */

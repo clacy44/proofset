@@ -32,21 +32,21 @@ class ProductionImport(
     private val locks: CampaignLocks
 ) {
     /**
-     * After a run (E.2 stage 7 for the studio): the documents the pipeline made are stored under the campaign lock, so no
-     * save of the editor can fall between reading a creative and writing it.
+     * After a run (E.2 stage 7 for the studio): the documents the pipeline made are stored under the campaign lock, so
+     * no save of the editor can fall between reading a creative and writing it.
      *
      * - A creative that does not exist yet is stored as the run made it (normalized as every stored document is,
      *   DocumentNormalize.kt).
      * - One built from a template is merged with the stored one by mergeRebuild (B.4): what the person changed by hand
      *   stays.
      * - One built by hand, or whose template was chosen for it alone, is left exactly as it is.
-     * - A product that had no real hero image gets the picture the run found or made as its chosen hero (F.4); a stand-in
-     *   picture
-     *   is replaced the first time a real one exists. Chosen heroes are never replaced, and a product shown as a product and a backdrop gets none.
+     * - A product that had no real hero image gets the picture the run found or made as its chosen hero (F.4); a
+     *   stand-in picture is replaced the first time a real one exists. Chosen heroes are never replaced, and a product
+     *   shown as a product and a backdrop gets none.
      * - Creatives the layout could not place are recorded as failures; ones that now fit clear theirs.
-     * - Last, every imported key is built again from the campaign as it is now, so a campaign edit made while the run was
-     *   going is not
-     *   lost to the older copy the run used. When nothing changed this writes nothing and so does not stale an approval.
+     * - Last, every imported key is built again from the campaign as it is now, so a campaign edit made while the run
+     *   was going is not lost to the older copy the run used. When nothing changed this writes nothing and so does not
+     *   stale an approval.
      *
      * Returns the keys the run made, in order.
      */
@@ -71,8 +71,8 @@ class ProductionImport(
                 val media = campaign.media.toMutableMap()
 
                 for ((productId, assetId) in heroAssets) {
-                    // A product shown as a product and a backdrop keeps no hero: the picture the run found for it is its
-                    // backdrop.
+                    // A product shown as a product and a backdrop keeps no hero: the picture the run found for it is
+                    // its backdrop.
                     if (assets.splitPictures(media[productId]) != null) continue
 
                     val chosen = media[productId]?.heroAssetId?.let(assets::get)
@@ -110,8 +110,8 @@ class ProductionImport(
                                 val merged = mergeRebuild(runDoc, current)
                                     .let { it.copy(origin = it.origin?.copy(templateOverridden = false)) }
 
-                                // The run laid its columns out for the campaign's words; the words a person wrote into the
-                                // creative are laid out for, as a rebuild does.
+                                // The run laid its columns out for the campaign's words; the words a person wrote into
+                                // the creative are laid out for, as a rebuild does.
                                 normalize(documentBuilder.restackedDocument(campaign, key, merged), drawing)
                             }
 

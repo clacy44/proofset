@@ -26,10 +26,10 @@ import org.slf4j.LoggerFactory
  *   document that has an origin, with mergeRebuild: what the user changed by hand stays, the rest follows.
  * - Formats added to a campaign that already has documents are built.
  * - A changed brand logo rebuilds the documents of every campaign of that brand (the logo's shape sets its box); any
- *   save of a kit
- *   drops its render context. So does a changed brand default button text or legal line ([brandCopyChanged]), and so does a changed
- *   palette or typography ([brandLookChanged]): a creative keeps brand colors as references and draws them in the new ones at once,
- *   but the weight of each face, the width of a button and a color chosen to stand out are written into it when it is built.
+ *   save of a kit drops its render context. So does a changed brand default button text or legal line
+ *   ([brandCopyChanged]), and so does a changed palette or typography ([brandLookChanged]): a creative keeps brand
+ *   colors as references and draws them in the new ones at once, but the weight of each face, the width of a button and
+ *   a color chosen to stand out are written into it when it is built.
  * - Nothing is built for a new campaign, or when a brief first becomes complete: the person presses "Create creatives".
  *
  * A failure here never fails the save that caused it: layout failures are recorded on their creatives (failures.json)

@@ -73,7 +73,8 @@ class StudioApp(
     settings: Map<String, String>,
     val workspace: Workspace = openWorkspace(config.workspace, settings),
     val catalog: CatalogSources = defaultCatalogSources(),
-    val tokensFor: (kit: BrandKit, revision: Long) -> BrandTokens = { kit, revision -> brandTokens(kit, revision = revision) },
+    val tokensFor: (kit: BrandKit, revision: Long) -> BrandTokens =
+        { kit, revision -> brandTokens(kit, revision = revision) },
     generatorFactory: (GeneratorName?, Map<String, String>) -> ImageGenerator = ::chooseGenerator,
     /**
      * Makes the writer of layout plans from the Gemini key, the model's name and the thinking level; tests replace it

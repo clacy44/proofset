@@ -116,7 +116,8 @@ class JobRunner(
                 throw ApiException(
                     HttpStatusCode.TooManyRequests,
                     "busy",
-                    "The studio already has $MAX_ACTIVE_JOBS jobs queued or running. Wait for one to finish, or cancel one."
+                    "The studio already has $MAX_ACTIVE_JOBS jobs queued or running. Wait for one to finish, or " +
+                        "cancel one."
                 )
             }
 

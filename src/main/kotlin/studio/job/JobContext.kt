@@ -20,7 +20,8 @@ open class JobFailure(
 ) : Exception(message, cause)
 
 /** What a client is told of a job that ended with an error nobody wrote a message for. */
-internal const val SERVER_PROBLEM_SENTENCE = "The job could not finish because of a problem on the server. The details are in the server log."
+internal const val SERVER_PROBLEM_SENTENCE =
+    "The job could not finish because of a problem on the server. The details are in the server log."
 
 /** What a client may be told of an exception that ended a job. */
 internal fun clientMessage(e: Throwable): String = when (e) {

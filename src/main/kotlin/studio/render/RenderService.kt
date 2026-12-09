@@ -141,9 +141,9 @@ class RenderService(
     }
 
     /**
-     * G.4: [document] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened on
-     * white as a JPEG at 0.92; the file name and the bytes. A transparent PNG stays transparent only where the document
-     * draws no background.
+     * G.4: [document] (the saved revision the caller holds) at scale 1 with the default PNG compression, or flattened
+     * on white as a JPEG at 0.92; the file name and the bytes. A transparent PNG stays transparent only where the
+     * document draws no background.
      */
     suspend fun exportCreative(
         campaign: Campaign,
@@ -309,7 +309,8 @@ private fun elapsedMs(startedNanos: Long) = (System.nanoTime() - startedNanos) /
  * and then means other content.
  */
 internal fun pictureEtag(revision: Long, documentHash: String, brand: BrandStamp, scale: Double): String =
-    "\"$revision-${documentHash.take(12)}-${brand.instance.replace("-", "").take(12)}-${brand.revision}-${scaleText(scale)}\""
+    "\"$revision-${documentHash.take(12)}-${brand.instance.replace("-", "").take(12)}" +
+        "-${brand.revision}-${scaleText(scale)}\""
 
 /** 1, 0.5, 0.25 and 2, without a trailing ".0". */
 fun scaleText(scale: Double): String = if (scale == floor(scale)) scale.toLong().toString() else scale.toString()

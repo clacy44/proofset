@@ -178,8 +178,8 @@ internal fun Layer.words(): String? = when (this) {
 }
 
 /**
- * The words of the five slots that have words of their own in [document], by slot: what a save that changes them has to lay
- * the columns out for.
+ * The words of the five slots that have words of their own in [document], by slot: what a save that changes them has to
+ * lay the columns out for.
  */
 internal fun wordsOf(document: CreativeDocument): Map<String, String?> = document.layers
     .filter { it.slot in wordSlots }
@@ -215,8 +215,8 @@ private fun CreativeContent.withWordsOf(document: CreativeDocument): CreativeCon
 }
 
 /**
- * [document] with only the content overrides left on its slot layers: what a different design can still use of the user's
- * edits (the merge itself does the same for a switch).
+ * [document] with only the content overrides left on its slot layers: what a different design can still use of the
+ * user's edits (the merge itself does the same for a switch).
  */
 private fun withContentOverridesOnly(document: CreativeDocument): CreativeDocument = document.copy(
     layers = document.layers.map { layer ->

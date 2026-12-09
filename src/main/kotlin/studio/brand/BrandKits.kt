@@ -327,7 +327,8 @@ private fun missingDefaultFont() = invalid(
         InputProblem(
             field = "",
             kind = ProblemKind.UNKNOWN,
-            message = "the default brand font $DEFAULT_FONT is missing from the studio's examples folder (fonts), so a kit with no font of its own cannot be made"
+            message = "the default brand font $DEFAULT_FONT is missing from the studio's examples folder (fonts), so " +
+                "a kit with no font of its own cannot be made"
         )
     )
 )

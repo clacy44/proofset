@@ -63,7 +63,11 @@ class MachinePaths(
          * workspace is really kept in when it is not [StudioConfig.workspace] (the working copy of a bucket), and
          * [awsErrors] says that the record is in S3.
          */
-        fun of(config: StudioConfig, workingCopy: Path? = null, awsErrors: Boolean = false): MachinePaths = MachinePaths(
+        fun of(
+            config: StudioConfig,
+            workingCopy: Path? = null,
+            awsErrors: Boolean = false
+        ): MachinePaths = MachinePaths(
             listOfNotNull(
                 config.workspace to "[workspace]",
                 workingCopy?.let { it to "[workspace]" },

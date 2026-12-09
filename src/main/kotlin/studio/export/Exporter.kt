@@ -107,7 +107,10 @@ class Exporter(
 
     private fun plan(campaign: Campaign, request: ExportRequest): Plan {
         if (request.selection != ExportSelection.KEYS && request.keys != null) {
-            throw badRequest("\"keys\" goes with the selection \"keys\" only; the selection \"${selectionName(request.selection)}\" chooses by itself.")
+            throw badRequest(
+                "\"keys\" goes with the selection \"keys\" only; the selection " +
+                    "\"${selectionName(request.selection)}\" chooses by itself."
+            )
         }
 
         val existing = documents.keys(campaign.id)
@@ -136,7 +139,11 @@ class Exporter(
                     approvals[key.toString()].countsFor(state)
                 }
                 if (approved.isEmpty()) {
-                    throw badRequest("No creative is approved as it is now (an edit to a creative, or a saved brand kit, takes its approval away), so there is nothing to export. Approve creatives in the review, or export a selection or all of them.")
+                    throw badRequest(
+                        "No creative is approved as it is now (an edit to a creative, or a saved brand kit, takes " +
+                            "its approval away), so there is nothing to export. Approve creatives in the review, or " +
+                            "export a selection or all of them."
+                    )
                 }
 
                 Plan(keys = approved, skipped = emptyList())
@@ -154,7 +161,11 @@ class Exporter(
                     )
                 }.distinct()
                 val have = parsed.filter { it in existing }
-                if (have.isEmpty()) throw badRequest("None of the creatives you chose exists in this campaign, so there is nothing to export.")
+                if (have.isEmpty()) {
+                    throw badRequest(
+                        "None of the creatives you chose exists in this campaign, so there is nothing to export."
+                    )
+                }
 
                 val missing = parsed
                     .filter { it !in existing }
@@ -170,7 +181,12 @@ class Exporter(
         .toString()
         .trim('"')
 
-    private suspend fun run(jobContext: JobContext, campaignId: String, request: ExportRequest, plan: Plan): JsonObject {
+    private suspend fun run(
+        jobContext: JobContext,
+        campaignId: String,
+        request: ExportRequest,
+        plan: Plan
+    ): JsonObject {
         val campaign = withContext(Dispatchers.IO) { campaigns.require(campaignId) }
         computeGate.warmKit(campaignId)
 
@@ -348,8 +364,8 @@ class Exporter(
             )
 
         // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
-        // uses this same
-        // object, so a brand kit saved after this point (it takes a different lock) cannot make a picture that the approval does not cover.
+        // uses this same object, so a brand kit saved after this point (it takes a different lock) cannot make a
+        // picture that the approval does not cover.
         val brand = try {
             renderContexts.forBrand(campaign.brandId)
         } catch (_: ApiException) {
@@ -391,7 +407,8 @@ class Exporter(
         dir: Path,
         uploads: UploadBatch
     ): Outcome {
-        val document = snapshot.document ?: return Outcome.NotWritten("The creative was deleted before it could be exported.")
+        val document = snapshot.document
+            ?: return Outcome.NotWritten("The creative was deleted before it could be exported.")
         val brand = snapshot.brand ?: return Outcome.NotWritten("Its brand kit cannot be used to draw.")
         val approved = snapshot.approval.countsFor(snapshot.state)
         if (selection == ExportSelection.APPROVED && !approved) {

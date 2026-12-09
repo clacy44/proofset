@@ -222,7 +222,8 @@ class AssetStore(private val ws: Workspace) {
         }
 
     /** The path brand.json uses for an asset's file, relative to brands/<brandId>/. */
-    fun brandRelativePath(asset: Asset): String = "../../assets/${asset.id}/original.${extensionOf(asset.file.mediaType)}"
+    fun brandRelativePath(asset: Asset): String =
+        "../../assets/${asset.id}/original.${extensionOf(asset.file.mediaType)}"
 
     /**
      * The stand-in flag travels (a picture drawn by the placeholder generator is blocked in review until a real one

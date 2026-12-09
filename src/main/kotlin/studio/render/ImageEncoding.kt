@@ -82,4 +82,5 @@ fun ratioFolder(width: Int, height: Int): String {
  * The path of one exported creative inside an export: `<productId>/<ratio folder>/<file name>`, with "/" between the
  * parts (also inside the ZIP).
  */
-fun exportRelativePath(key: DocKey, width: Int, height: Int, fileName: String): String = "${key.productId}/${ratioFolder(width, height)}/$fileName"
+fun exportRelativePath(key: DocKey, width: Int, height: Int, fileName: String): String =
+    "${key.productId}/${ratioFolder(width, height)}/$fileName"

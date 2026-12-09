@@ -59,8 +59,8 @@ internal class DesignPlan(
      */
     val lookMode: LookMode = LookMode.OFF,
     /**
-     * How many earlier jobs of the campaign started candidates with a concept ([designRound]), which picks the concepts
-     * of this job's candidates (conceptsFor).
+     * How many earlier jobs of the campaign started candidates with a concept ([LayoutDesign.designRound]), which picks
+     * the concepts of this job's candidates (conceptsFor).
      */
     val round: Int = 0,
     /**
@@ -95,7 +95,7 @@ internal class DesignPlan(
      */
     @Volatile var rateLimited: String? = null
 
-    /** Completed by [LayoutDesign.save] when the first design is saved. */
+    /** Completed by the save in [LayoutDesign] when the first design is saved. */
     val firstSaved = CompletableDeferred<Unit>()
 
     /** Completed when a production's grace or budget is over: candidates that have not passed the checks stop. */

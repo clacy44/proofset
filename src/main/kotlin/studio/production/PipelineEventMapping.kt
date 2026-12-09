@@ -65,9 +65,9 @@ class ForwardedEvent(
 )
 
 /**
- * The job event for [e] in campaign [campaign]. Names are the campaign's own (product names, format names) so that a sentence
- * reads on its own; [formatName] gives a format's name. The data is the PipelineEvent as the pipeline wrote it, without
- * its "type" tag; the document a creativeDone carries stays in memory and is never part of it.
+ * The job event for [e] in campaign [campaign]. Names are the campaign's own (product names, format names) so that a
+ * sentence reads on its own; [formatName] gives a format's name. The data is the PipelineEvent as the pipeline wrote
+ * it, without its "type" tag; the document a creativeDone carries stays in memory and is never part of it.
  */
 fun forwardPipelineEvent(
     e: PipelineEvent,
@@ -177,15 +177,20 @@ fun forwardPipelineEvent(
     }
 }
 
-private val placeholderWarning = Regex("(\\d+) placeholder image\\(s\\) used: the placeholder generator ran \\(chosen with --generator, or because no image API key is set\\)")
-private val referenceWarning = Regex("product (.+): the reference photo was not used, as the (.+) generator cannot take one")
+private val placeholderWarning = Regex(
+    "(\\d+) placeholder image\\(s\\) used: the placeholder generator ran \\(chosen with --generator, or because no " +
+        "image API key is set\\)"
+)
+private val referenceWarning = Regex(
+    "product (.+): the reference photo was not used, as the (.+) generator cannot take one"
+)
 private val adCopyWarning = Regex("no call to action or legal line for (\\S+): add adCopy\\[\"(.+)\"] to brand\\.json")
 
 /**
- * A warning of the pipeline's run as the studio says it. The pipeline words its warnings for its own log (it names a flag and a file);
- * it gives them no kind, so each known one is recognized by its wording (pinned by PipelineWarningWordingTest, which
- * fails when the pipeline rewords one) and said again in terms of the studio's pages. Any other warning is passed on as
- * it is.
+ * A warning of the pipeline's run as the studio says it. The pipeline words its warnings for its own log (it names a
+ * flag and a file); it gives them no kind, so each known one is recognized by its wording (pinned by
+ * PipelineWarningWordingTest, which fails when the pipeline rewords one) and said again in terms of the studio's pages.
+ * Any other warning is passed on as it is.
  */
 fun studioWarning(text: String, campaign: Campaign): String {
     placeholderWarning.matchEntire(text)?.let { match ->
@@ -193,7 +198,8 @@ fun studioWarning(text: String, campaign: Campaign): String {
         val used = if (count == 1) "1 placeholder picture was used" else "$count placeholder pictures were used"
 
         return used +
-            ": the placeholder was chosen for this run, or no provider key is set. A creative that uses one is marked To fix in review until a real picture replaces it."
+            ": the placeholder was chosen for this run, or no provider key is set. A creative that uses one is " +
+                "marked To fix in review until a real picture replaces it."
     }
 
     referenceWarning.matchEntire(text)?.let { match ->

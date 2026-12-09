@@ -291,8 +291,9 @@ class Workspace private constructor(
     private fun keyOf(path: Path): String = root.relativize(path).joinToString("/") { it.toString() }
 
     /**
-     * Writes [bytes] to a temporary file beside [target] and moves it over the target, retrying a refused move three
-     * times; the temporary file never stays.
+     * Writes [bytes] to a temporary file beside [target] and moves it over the target, retrying a failed move three
+     * times (a refusal because the file is open elsewhere is not retried here, as [replaceFile] waits it out); the
+     * temporary file never stays.
      */
     private fun writeLocal(target: Path, bytes: ByteArray) {
         Files.createDirectories(target.parent)
@@ -361,12 +362,12 @@ private fun isOpenElsewhere(e: IOException): Boolean {
  * THE one place that replaces a file atomically: every JSON write, the thumbnail the server makes again and the
  * export's ZIP use it. On Windows a replace is refused (AccessDeniedException) while any other handle is open on the
  * destination, whether a request reading the file or another replace of it, so a save that meets a read in flight would
- * fail with a 500. A refusal is therefore waited out,
- * for up to [patienceMs] milliseconds of elapsed time (the monotonic clock, so a busy machine does not shorten it). A try costs one
- * system call and a reader holds its handle only for a moment, so after a refusal it first tries again at once, many
- * times, to slip in between two reads, and then pauses between tries, from 1 ms growing to 25 ms. No try is made after
- * the time is up; the first refusal (the original failure) is thrown, without the later ones. Any other failure is
- * thrown at once. A reader never sees half a file either way.
+ * fail with a 500. A refusal is therefore waited out, for up to [patienceMs] milliseconds of elapsed time (the
+ * monotonic clock, so a busy machine does not shorten it). A try costs one system call and a reader holds its handle
+ * only for a moment, so after a refusal it first tries again at once, many times, to slip in between two reads, and
+ * then pauses between tries, from 1 ms growing to 25 ms. No try is made after the time is up; the first refusal (the
+ * original failure) is thrown, without the later ones. Any other failure is thrown at once. A reader never sees half a
+ * file either way.
  */
 fun replaceFile(from: Path, to: Path, patienceMs: Long = REPLACE_PATIENCE_MS) {
     val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(patienceMs)

@@ -175,7 +175,9 @@ class KeyStore(
         if (source(key) == KeySource.ENVIRONMENT) {
             throw conflict(
                 "key_from_environment",
-                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before its settings file, so a key saved here would not be used. Change or clear the variable and restart Proofset."
+                "${key.label}'s key comes from the environment variable ${key.setting}, which Proofset reads before " +
+                    "its settings file, so a key saved here would not be used. Change or clear the variable and " +
+                    "restart Proofset."
             )
         }
 
@@ -194,7 +196,8 @@ class KeyStore(
         if (e.notText) {
             throw conflict(
                 "settings_file_unreadable",
-                "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or remove the file, then try again."
+                "Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or " +
+                    "remove the file, then try again."
             )
         }
         throw ApiException(

@@ -93,7 +93,8 @@ class DocumentService(
     }
 
     fun requireDocument(campaignId: String, key: DocKey): CreativeDocument =
-        readDocument(campaignId, key) ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
+        readDocument(campaignId, key)
+            ?: throw notFound("There is no creative $key in campaign $campaignId; build it first.")
 
     /** The document, with the renderer's metrics for every layer. */
     suspend fun view(campaignId: String, key: DocKey): DocumentView = computeGate.computing(campaignId) {
@@ -128,9 +129,9 @@ class DocumentService(
     }
 
     /**
-     * Every slot missing from [document] and why: first the ones the person deleted (by slot), then the ones the layout left
-     * out (in the order it recorded them, once per slot, and only while the slot still has no layer). A deleted slot is
-     * said as deleted even when the layout also left it out.
+     * Every slot missing from [document] and why: first the ones the person deleted (by slot), then the ones the layout
+     * left out (in the order it recorded them, once per slot, and only while the slot still has no layer). A deleted
+     * slot is said as deleted even when the layout also left it out.
      */
     private fun notShownOf(document: CreativeDocument): List<NotShownSlot> {
         val deleted = document.removedSlots.sorted().map { NotShownSlot(it, DropKind.DELETED) }
@@ -227,7 +228,8 @@ class DocumentService(
 
         val expected = campaignViews.expectedKeys(campaign)
         val keys = requested?.map { text ->
-            val asked = DocKey.parse(text) ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
+            val asked = DocKey.parse(text)
+                ?: throw badRequest("\"${text.take(80)}\" is not a creative key (product/format/locale).")
             val key = docKeys.canonicalKey(campaign, asked)
 
             expected.firstOrNull { it == key } ?: throw badRequest("The creative $key is not part of this campaign.")

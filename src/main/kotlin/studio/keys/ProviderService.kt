@@ -29,7 +29,8 @@ import io.github.clacy44.creative.studio.keys.model.ProviderInfo
 import java.nio.file.Files
 import java.nio.file.Path
 
-private const val UNUSABLE_CHARACTER = "has a character a key cannot have (a space, a curly quote or an invisible character, often from copying it)"
+private const val UNUSABLE_CHARACTER =
+    "has a character a key cannot have (a space, a curly quote or an invisible character, often from copying it)"
 
 /**
  * The provider logic of the studio: which providers can be used and how each is made, from the settings as they are
@@ -89,15 +90,17 @@ class ProviderService(
                 usesReference = false,
                 model = null,
                 isPlaceholder = true,
-                note = "Draws a flat stand-in picture. No provider is called. A creative that uses it is marked To fix in review until a real picture replaces it."
+                note = "Draws a flat stand-in picture. No provider is called. A creative that uses it is marked To " +
+                    "fix in review until a real picture replaces it."
             )
         )
     }
 
     /**
-     * The image generator for [name], made by the pipeline's own chooseGenerator (null picks the first available:
-     * Gemini, then OpenAI, then the placeholder). A provider whose key is not set is a 409 provider_unavailable, worded
-     * as GET /api/providers words it.
+     * The image generator for [name], built through the generator factory this service was given, which is the
+     * pipeline's chooseGenerator by default (null picks the first available: Gemini, then OpenAI, then the
+     * placeholder). A provider whose key is not set is a 409 provider_unavailable, worded as GET /api/providers words
+     * it.
      */
     fun generatorFor(name: GeneratorName?): ImageGenerator {
         if (name == GeneratorName.GEMINI || name == GeneratorName.OPENAI) {
@@ -221,7 +224,8 @@ class ProviderService(
         val gemini = providers().first { it.id == "gemini" }
         if (!gemini.available) return gemini.note
 
-        return "The setting $LAYOUT_MODEL_SETTING is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most."
+        return "The setting $LAYOUT_MODEL_SETTING is not a model name: use lower-case letters, digits, dots and " +
+            "hyphens, 64 characters at most."
     }
 
     /**
@@ -274,10 +278,13 @@ class ProviderService(
      */
     fun unusableNote(key: ProviderKey): String {
         val store = keyStore
-            ?: return "Not available: the key in ${key.setting} contains a character a key cannot have (a space, a curly quote or an invisible character, often from copying it). Paste it again in the .env file and restart the studio."
+            ?: return "Not available: the key in ${key.setting} contains a character a key cannot have (a space, a " +
+                "curly quote or an invisible character, often from copying it). Paste it again in the .env file and " +
+                "restart the studio."
 
         return if (store.source(key) == KeySource.ENVIRONMENT) {
-            "Not available: the ${key.label} key in the environment variable ${key.setting} $UNUSABLE_CHARACTER. Correct the variable and restart Proofset."
+            "Not available: the ${key.label} key in the environment variable ${key.setting} $UNUSABLE_CHARACTER. " +
+                "Correct the variable and restart Proofset."
         } else {
             "Not available: the ${key.label} key $UNUSABLE_CHARACTER. Paste it again in Settings."
         }

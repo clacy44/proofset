@@ -30,8 +30,8 @@ fun layoutThinkingNote(): String {
 /**
  * The setting that says whether, and how, the studio looks at a design that passed every check before it saves it: "on"
  * (look, and ask once for a mended layout when a fault is seen), "record" (look and only record what is seen, the
- * design is saved as it passed) or "off" (no look is made). Absent or blank means what [ProviderService.layoutLookMode] says; any other
- * word means "off", so that a word that is not understood sends nothing extra.
+ * design is saved as it passed) or "off" (no look is made). Absent or blank means what [ProviderService.layoutLookMode]
+ * says; any other word means "off", so that a word that is not understood sends nothing extra.
  */
 const val LAYOUT_LOOK_SETTING = "GEMINI_LAYOUT_LOOK"
 

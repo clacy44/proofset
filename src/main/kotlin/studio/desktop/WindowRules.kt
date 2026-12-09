@@ -50,8 +50,8 @@ private fun parse(address: String): URI? = try {
 
 /**
  * RFC 3986 section 5.2.4 for an http or https path: "." and ".." segments are resolved, empty segments are kept
- * (URI.normalize would
- * collapse them, which turns the address in https://web.archive.org/web/2024/https://other.example/ into a different one).
+ * (URI.normalize would collapse them, which turns the address in
+ * https://web.archive.org/web/2024/https://other.example/ into a different one).
  */
 private fun withoutDotSegments(path: String): String {
     val kept = mutableListOf<String>()
@@ -100,7 +100,9 @@ fun route(address: String, appOrigin: Origin): Route {
             val origin = originOf(uri) ?: return Route.Refused("the address has no host")
             if (origin == appOrigin) Route.Stay else Route.DefaultBrowser(normalized(uri))
         }
-        "about" -> if (uri.rawSchemeSpecificPart == "blank") Route.Stay else Route.Refused("only about:blank is allowed")
+        "about" -> {
+            if (uri.rawSchemeSpecificPart == "blank") Route.Stay else Route.Refused("only about:blank is allowed")
+        }
         "blob" -> {
             val inner = parse(uri.rawSchemeSpecificPart)?.let(::originOf)
             if (inner == appOrigin) Route.Stay else Route.Refused("a blob address of another origin")

@@ -18,7 +18,8 @@ class DocKeys(
 ) {
     /**
      * [key] spelled as the campaign spells its locale. A locale is accepted in any letter case, but a creative has one
-     * spelling (its file name, its review and its approval are keyed by it); a locale the campaign does not have is a 404.
+     * spelling (its file name, its review and its approval are keyed by it); a locale the campaign does not have is a
+     * 404.
      */
     fun canonicalKey(campaignId: String, key: DocKey): DocKey = canonicalKey(campaigns.require(campaignId), key)
 
@@ -29,8 +30,8 @@ class DocKeys(
 
     /**
      * The creative that [text] names in the body of a request, "productId/formatId/locale": each part is checked as the
-     * routes check them, and the locale is spelled as the campaign [campaign] spells it. Text of any other form is a 400 saying
-     * [notAKey].
+     * routes check them, and the locale is spelled as the campaign [campaign] spells it. Text of any other form is a
+     * 400 saying [notAKey].
      */
     fun askedKey(campaign: Campaign, text: String, notAKey: String): DocKey {
         val key = DocKey.parse(text) ?: throw badRequest(notAKey)
@@ -42,8 +43,8 @@ class DocKeys(
     }
 
     /**
-     * [asked] spelled as the campaign spells it; a name Windows cannot create is a 400, and a locale the campaign does not
-     * have is a 404.
+     * [asked] spelled as the campaign spells it; a name Windows cannot create is a 400, and a locale the campaign does
+     * not have is a 404.
      */
     fun canonicalLocale(campaign: Campaign, asked: String): String {
         if (isWindowsDeviceName(asked)) throw UnsafePathException("not a plain name: \"${asked.take(40)}\"")

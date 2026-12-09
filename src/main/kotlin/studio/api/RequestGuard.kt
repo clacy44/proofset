@@ -72,10 +72,10 @@ internal fun pathIsPlain(rawPath: String): Boolean {
  *    is refused,
  *    so a name re-pointed at this machine reads nothing.
  * 2. A request that is not GET, HEAD or OPTIONS must carry [STUDIO_REQUEST_HEADER]. A page from another origin cannot
- *    add a custom
- *    header without a preflight request, and this server never answers a preflight with an approval (it sends no CORS headers at
- *    all), so the browser stops the request before it is sent. Text, form and multipart bodies are the requests a browser sends
- *    with no preflight; this rule is what refuses them. Nothing that GET, HEAD or OPTIONS reaches changes anything.
+ *    add a custom header without a preflight request, and this server never answers a preflight with an approval (it
+ *    sends no CORS headers at all), so the browser stops the request before it is sent. Text, form and multipart bodies
+ *    are the requests a browser sends with no preflight; this rule is what refuses them. Nothing that GET, HEAD or
+ *    OPTIONS reaches changes anything.
  * 3. A request under /api that the browser marks as coming from another page (Sec-Fetch-Site: cross-site or same-site)
  *    is refused, so that
  *    a page the owner has open elsewhere cannot make the studio draw a picture even though it cannot read the answer.
@@ -103,7 +103,10 @@ val RequestGuard = createApplicationPlugin("RequestGuard") {
             throw forbidden("This studio answers only requests for 127.0.0.1, localhost or [::1].")
         }
         if (call.request.httpMethod !in safeMethods && call.request.headers[STUDIO_REQUEST_HEADER] != "1") {
-            throw forbidden("A request that changes something must carry the header $STUDIO_REQUEST_HEADER: 1, which only the studio's own pages send.")
+            throw forbidden(
+                "A request that changes something must carry the header $STUDIO_REQUEST_HEADER: 1, which only the " +
+                    "studio's own pages send."
+            )
         }
 
         val path = call.request.path()

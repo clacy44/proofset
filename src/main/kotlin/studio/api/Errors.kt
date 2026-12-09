@@ -156,7 +156,11 @@ fun clientWentAway(e: Throwable): Boolean {
     var depth = 0
 
     while (cause != null && depth++ < 8) {
-        if (cause is ClosedByteChannelException || cause is ChannelWriteException || cause is ClosedChannelException) return true
+        if (
+            cause is ClosedByteChannelException ||
+                cause is ChannelWriteException ||
+                cause is ClosedChannelException
+        ) return true
         if (cause is IOException && cause.message?.let { goneMessage.containsMatchIn(it) } == true) return true
 
         cause = cause.cause?.takeIf { it !== cause }
@@ -211,7 +215,10 @@ fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {
         // an error of the server: nothing can be sent to it, so nothing is answered and nothing is logged above debug
         // level. This is the one place that decides it.
         if (clientWentAway(e)) {
-            call.application.log.debug("The client went away during ${call.request.local.method.value} ${call.request.local.uri}: ${e.javaClass.simpleName}")
+            call.application.log.debug(
+                "The client went away during ${call.request.local.method.value} ${call.request.local.uri}: " +
+                    "${e.javaClass.simpleName}"
+            )
             return@exception
         }
 
@@ -229,4 +236,8 @@ fun StatusPagesConfig.installErrorMapping(hide: (String) -> String = { it }) {
  * until it has a kit again.
  */
 fun missingBrandKit(brandId: String) =
-    conflict("brand_kit_missing", "The brand kit \"$brandId\" of this campaign no longer exists, so this cannot be done. Make a new campaign with another brand kit, or create a kit with that id again.")
+    conflict(
+        "brand_kit_missing",
+        "The brand kit \"$brandId\" of this campaign no longer exists, so this cannot be done. Make a new campaign " +
+            "with another brand kit, or create a kit with that id again."
+    )

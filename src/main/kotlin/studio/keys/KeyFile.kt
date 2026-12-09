@@ -128,7 +128,9 @@ class KeyFile(
         val stale = Regex(Regex.escape(path.fileName.toString()) + "\\.[0-9a-f]{8}\\.tmp")
         runCatching {
             Files.newDirectoryStream(folder).use { entries ->
-                entries.filter { stale.matches(it.fileName.toString()) }.forEach { runCatching { Files.deleteIfExists(it) } }
+                entries
+                    .filter { stale.matches(it.fileName.toString()) }
+                    .forEach { runCatching { Files.deleteIfExists(it) } }
             }
         }
     }

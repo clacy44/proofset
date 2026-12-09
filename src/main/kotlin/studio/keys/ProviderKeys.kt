@@ -30,13 +30,15 @@ const val KEYS_FIXED_SENTENCE = "This studio was started without a settings file
 
 /** 409 settings_file_unsafe: the settings file lies in a folder the studio stores, serves or starts from. */
 const val SETTINGS_FILE_UNSAFE_SENTENCE =
-    "Keys cannot be saved here: the settings file is inside a folder the studio stores, serves or starts from. Start the studio from another folder."
+    "Keys cannot be saved here: the settings file is inside a folder the studio stores, serves or starts from. Start " +
+        "the studio from another folder."
 
 /** Why [value] cannot be saved as a key, in a sentence that never quotes it; null when it can. */
 fun keyProblem(value: String): String? = when {
     value.isBlank() -> "Paste the key first."
     value.any { it.code !in 0x21..0x7E || it == '"' || it == '\'' } ->
-        "A key has no spaces, quotes or invisible characters, but this one has one, often from copying it. Paste it again."
+        "A key has no spaces, quotes or invisible characters, but this one has one, often from copying it. Paste it " +
+            "again."
     value.length !in MIN_KEY_LENGTH..MAX_KEY_LENGTH ->
         "A key is $MIN_KEY_LENGTH to $MAX_KEY_LENGTH characters long, but this one has ${value.length}."
     else -> null

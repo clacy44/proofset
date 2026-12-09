@@ -109,18 +109,25 @@ private fun seedFolders(app: StudioApp): List<Campaign>? {
     if (occupied) {
         ws.mirror?.let { mirror ->
             throw SeedException(
-                "${mirror.location} holds files but no workspace.json, so it is not a finished studio workspace (or a first start was interrupted). " +
-                    "Use another $S3_PREFIX_SETTING, or remove the objects under it; the studio will not seed into it."
+                "${mirror.location} holds files but no workspace.json, so it is not a finished studio workspace (or " +
+                    "a first start was interrupted). Use another $S3_PREFIX_SETTING, or remove the objects under it; " +
+                    "the studio will not seed into it."
             )
         }
         throw SeedException(
-            "The folder $root exists but holds no workspace.json, so it is not a finished studio workspace (or a first start was interrupted). " +
-                "Move or delete it, or start the studio with another data folder (--data); the studio will not seed into it."
+            "The folder $root exists but holds no workspace.json, so it is not a finished studio workspace (or a " +
+                "first start was interrupted). Move or delete it, or start the studio with another data folder " +
+                "(--data); the studio will not seed into it."
         )
     }
 
     val examples = app.config.examples
-    if (!Files.isDirectory(examples)) throw SeedException("The examples folder $examples does not exist, so the first start cannot seed the workspace. The examples folder is part of the installed program: put it back or install the program again.")
+    if (!Files.isDirectory(examples)) {
+        throw SeedException(
+            "The examples folder $examples does not exist, so the first start cannot seed the workspace. The " +
+                "examples folder is part of the installed program: put it back or install the program again."
+        )
+    }
 
     Files.createDirectories(root)
 

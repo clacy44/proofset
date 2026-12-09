@@ -66,7 +66,8 @@ fun Sealed?.countsFor(now: CreativeState?): Boolean = this != null && now != nul
  * The brand kit's instance and seal revision (what a review or an approval is sealed to), or null when there is no such
  * kit.
  */
-fun brandStampOf(brands: BrandStore, brandId: String): BrandStamp? = brands.readMeta(brandId)?.let { BrandStamp(it.instance, it.seal) }
+fun brandStampOf(brands: BrandStore, brandId: String): BrandStamp? =
+    brands.readMeta(brandId)?.let { BrandStamp(it.instance, it.seal) }
 
 /** The creative as it is now, or null when it has no saved document or its brand kit is gone. */
 fun creativeState(documents: DocumentStore, campaignId: String, key: DocKey, brand: BrandStamp?): CreativeState? {

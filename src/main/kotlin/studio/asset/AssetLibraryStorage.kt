@@ -59,7 +59,9 @@ class AssetLibraryStorage(
 
     override fun write(key: String, bytes: ByteArray) {
         val match = generatedName.matchEntire(key)
-            ?: throw IllegalArgumentException("The asset library stores only generated heroes; it cannot write \"$key\".")
+            ?: throw IllegalArgumentException(
+                "The asset library stores only generated heroes; it cannot write \"$key\"."
+            )
         val productId = match.groupValues[1]
         val shape = shapeOfFolder.getValue(match.groupValues[2]).label
 
@@ -142,7 +144,8 @@ class AssetLibraryStorage(
         return store.create(draft, image, provenance).id
     }
 
-    private fun productName(productId: String) = campaign.brief.products.firstOrNull { it.id == productId }?.name ?: productId
+    private fun productName(productId: String) =
+        campaign.brief.products.firstOrNull { it.id == productId }?.name ?: productId
 
     /**
      * The chosen hero when it is a real picture. A product shown as a product and a backdrop needs no photograph, so

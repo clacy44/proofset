@@ -59,8 +59,15 @@ private fun unsupported(): ApiException =
  * consulted.
  */
 fun sniffMediaType(bytes: ByteArray): String? = when {
-    bytes.size >= 4 && bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() && bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte() -> "image/png"
-    bytes.size >= 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte() -> "image/jpeg"
+    bytes.size >= 4 &&
+        bytes[0] == 0x89.toByte() &&
+        bytes[1] == 0x50.toByte() &&
+        bytes[2] == 0x4E.toByte() &&
+        bytes[3] == 0x47.toByte() -> "image/png"
+    bytes.size >= 3 &&
+        bytes[0] == 0xFF.toByte() &&
+        bytes[1] == 0xD8.toByte() &&
+        bytes[2] == 0xFF.toByte() -> "image/jpeg"
     else -> null
 }
 
@@ -80,7 +87,8 @@ private fun inspect(bytes: ByteArray): InspectedImage {
 
     val mediaType = sniffMediaType(bytes) ?: throw unsupported()
     val formatName = if (mediaType == "image/png") "png" else "jpeg"
-    val unreadable = "That picture could not be read; it may be damaged or use a color mode the studio does not support."
+    val unreadable =
+        "That picture could not be read; it may be damaged or use a color mode the studio does not support."
     ImageIO.createImageInputStream(ByteArrayInputStream(bytes)).use { input ->
         val readers = ImageIO.getImageReaders(input).asSequence()
         val reader = readers.firstOrNull { it.formatName.equals(formatName, ignoreCase = true) }
@@ -100,7 +108,9 @@ private fun inspect(bytes: ByteArray): InspectedImage {
 
             val badSide = width < 1 || height < 1 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE
             if (badSide || width.toLong() * height > MAX_IMAGE_PIXELS) {
-                val message = "That picture is $width x $height px; the largest accepted is $MAX_IMAGE_SIDE px on a side and 40 megapixels."
+                val message =
+                    "That picture is $width x $height px; the largest accepted is $MAX_IMAGE_SIDE px on a side and " +
+                        "40 megapixels."
                 throw invalid(message, listOf(message))
             }
 

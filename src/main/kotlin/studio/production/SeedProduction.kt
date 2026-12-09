@@ -30,7 +30,8 @@ suspend fun seedProduction(app: StudioApp, campaigns: List<Campaign>) {
         val note = if (pictured.all { it }) {
             "Seed production: no images generated."
         } else {
-            "Seed production with the placeholder generator: stand-in pictures are drawn for products without a hero image."
+            "Seed production with the placeholder generator: stand-in pictures are drawn for products without a hero " +
+                "image."
         }
 
         val started = app.pipelineRunner.start(campaign.id, ProduceRequest(provider = "placeholder"), note)
@@ -46,7 +47,8 @@ suspend fun seedProduction(app: StudioApp, campaigns: List<Campaign>) {
         if (job.status != JobStatus.SUCCEEDED) {
             val reason = job.error ?: job.status.name.lowercase()
 
-            val message = "Seed production of the campaign ${campaign.name} did not finish (the job is ${job.id}): $reason"
+            val message =
+                "Seed production of the campaign ${campaign.name} did not finish (the job is ${job.id}): $reason"
 
             throw SeedException(message)
         }

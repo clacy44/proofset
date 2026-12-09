@@ -6,21 +6,24 @@ import io.github.clacy44.creative.studio.asset.model.CutoutFacts
 import java.awt.image.BufferedImage
 
 /** The sentence for a picture that is not one product on one plain color with space around it. */
-const val NOT_PLAIN = "The studio can remove a background only when the product stands whole on one plain color with space around it, and this picture is not like that. " +
-    "Use such a photograph, or generate the product alone."
+const val NOT_PLAIN =
+    "The studio can remove a background only when the product stands whole on one plain color with space around it, " +
+        "and this picture is not like that. Use such a photograph, or generate the product alone."
 
 /** The sentence for a picture in which a second thing, as large as a part of the product, stands on the background. */
-const val MANY_THINGS = "This picture shows more than one thing on its background, so the studio cannot tell which one is the product."
+const val MANY_THINGS =
+    "This picture shows more than one thing on its background, so the studio cannot tell which one is the product."
 
 /** The sentence for a product whose edge is too close in color to its background to be followed. */
-const val EDGE_LOST = "The edge of the product is too close in color to its background, so the studio could not cut it out cleanly."
+const val EDGE_LOST =
+    "The edge of the product is too close in color to its background, so the studio could not cut it out cleanly."
 
 /** What [cutOut] made of a picture. */
 sealed interface CutOutcome {
     /**
-     * The product alone ([cutout], trimmed to the product plus two pixels, with transparency), where it stood ([facts]) and
-     * the picture without it ([plate], in the size of the source; null when the source was already transparent, so there
-     * was no background to keep).
+     * The product alone ([cutout], trimmed to the product plus two pixels, with transparency), where it stood ([facts])
+     * and the picture without it ([plate], in the size of the source; null when the source was already transparent, so
+     * there was no background to keep).
      */
     class CutOut(
         val cutout: BufferedImage,
@@ -41,14 +44,14 @@ private const val TRANSPARENT_SHARE = 0.01
 private const val TRANSPARENT_BELOW = 16
 
 /**
- * Removes the plain ground a product photograph stands on. The product must be one thing, whole, on one plain color ([measurePicture] says so);
- * the ground is found from the picture's border inwards, a cast shadow below the middle of the product is taken with
- * it, and the edge is made soft by how far each pixel is from the ground beside it. A picture that is already
- * transparent is only trimmed. The source is never changed.
+ * Removes the plain ground a product photograph stands on. The product must be one thing, whole, on one plain color
+ * ([measurePicture] says so); the ground is found from the picture's border inwards, a cast shadow below the middle of
+ * the product is taken with it, and the edge is made soft by how far each pixel is from the ground beside it. A picture
+ * that is already transparent is only trimmed. The source is never changed.
  *
  * The answer holds the cut-out, where it stood in the source, and the plate: the source with the product and its shadow
- * taken out and the ground drawn across the gap, row by row. A picture that cannot be cut out is a [CutOutcome.NotCut] with the
- * sentence to show the person.
+ * taken out and the ground drawn across the gap, row by row. A picture that cannot be cut out is a [CutOutcome.NotCut]
+ * with the sentence to show the person.
  */
 fun cutOut(image: BufferedImage): CutOutcome {
     val w = image.width
@@ -63,7 +66,9 @@ fun cutOut(image: BufferedImage): CutOutcome {
     val facts = measurePicture(image)
     val subject = facts.subject
     val groundColor = facts.ground
-    if (facts.kind != PictureKind.PACK_SHOT || subject == null || groundColor == null) return CutOutcome.NotCut(NOT_PLAIN)
+    if (facts.kind != PictureKind.PACK_SHOT || subject == null || groundColor == null) {
+        return CutOutcome.NotCut(NOT_PLAIN)
+    }
 
     val rgb = IntArray(argb.size) { flatOnWhite(argb[it]) }
     val ground = (groundColor.red shl 16) or (groundColor.green shl 8) or groundColor.blue

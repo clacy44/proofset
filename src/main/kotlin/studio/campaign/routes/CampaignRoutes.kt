@@ -227,7 +227,8 @@ fun Route.campaignRoutes(app: StudioApp) {
                     if (request.campaign.brandId != current.brandId) {
                         throw conflict(
                             "conflict",
-                            "A campaign's brand kit cannot be changed after it is created: make a new campaign with the other kit."
+                            "A campaign's brand kit cannot be changed after it is created: make a new campaign with " +
+                                "the other kit."
                         )
                     }
                     if (!app.brands.exists(current.brandId)) throw missingBrandKit(current.brandId)
@@ -349,7 +350,10 @@ fun Route.campaignRoutes(app: StudioApp) {
             get("/brief.json") {
                 val campaign = app.campaigns.require(call.slug("campaignId"))
                 val text = briefText(campaign)
-                    ?: throw invalid("The creative brief is incomplete, so there is no brief file yet.", briefIssues(campaign))
+                    ?: throw invalid(
+                        "The creative brief is incomplete, so there is no brief file yet.",
+                        briefIssues(campaign)
+                    )
 
                 call.attachment("${campaign.id}-brief.json")
                 call.respondText(text, ContentType.Application.Json)

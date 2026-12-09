@@ -54,7 +54,10 @@ fun dataFolderFor(args: DesktopArgs, environment: Map<String, String>): Path {
     args.data?.let { return it.toAbsolutePath().normalize() }
 
     val localAppData = environment["LOCALAPPDATA"]?.takeIf { it.isNotBlank() }
-        ?: throw DesktopHomeException("The LOCALAPPDATA setting is missing, so Proofset does not know where to keep its data. Start it with --data <folder>.")
+        ?: throw DesktopHomeException(
+            "The LOCALAPPDATA setting is missing, so Proofset does not know where to keep its data. Start it with " +
+                "--data <folder>."
+        )
 
     return Path.of(localAppData, "Proofset").toAbsolutePath().normalize()
 }
@@ -153,5 +156,6 @@ val desktopLog: Logger by lazy { LoggerFactory.getLogger("desktop") }
 fun startLine(home: DesktopHome, settings: Map<String, String>): String {
     fun state(name: String) = if (settings[name].isNullOrBlank()) "not set" else "set"
 
-    return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, $OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}."
+    return "Proofset starts. Data folder: ${home.data}. $GEMINI_KEY_SETTING ${state(GEMINI_KEY_SETTING)}, " +
+        "$OPENAI_KEY_SETTING ${state(OPENAI_KEY_SETTING)}."
 }

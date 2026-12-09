@@ -27,7 +27,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val CUT_OUT_SUFFIX = " cut-out"
-private const val NO_BACKDROP = "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph with its background."
+private const val NO_BACKDROP =
+    "This picture is already a cut-out with nothing behind it, so there is no backdrop to keep. Use a photograph " +
+        "with its background."
 
 /** What a separation saved: the campaign as it is now, and the two assets it made. */
 private class Separation(
@@ -79,7 +81,8 @@ fun Route.pictureRoutes(app: StudioApp) {
             val chosen = media.heroAssetId?.let { app.assets.require(it) }
             val hero = chosen ?: throw conflict("no_hero", "This product has no photograph to separate yet.")
             val made = withContext(Dispatchers.IO) { keyed(app, hero) }
-            val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) } ?: throw cannotCutOut(NO_BACKDROP)
+            val plate = withContext(Dispatchers.IO) { made.platePicture(hero.file.mediaType) }
+                ?: throw cannotCutOut(NO_BACKDROP)
 
             val cutoutDraft = AssetDraft(
                 name = "${product.name} alone".take(MAX_ASSET_NAME),

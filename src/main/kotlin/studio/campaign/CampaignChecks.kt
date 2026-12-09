@@ -207,7 +207,8 @@ class CampaignChecks(
                 refuse(
                     field = "media",
                     kind = ProblemKind.INVALID,
-                    message = "The media entry \"$productId\" needs a product picture and a backdrop together, or neither.",
+                    message = "The media entry \"$productId\" needs a product picture and a backdrop together, or " +
+                        "neither.",
                     key = productId
                 )
             }
@@ -260,7 +261,8 @@ class CampaignChecks(
             DirectionFault.TOO_LONG -> refuse(
                 field = "designDirection",
                 kind = ProblemKind.TOO_LONG,
-                message = "The design direction must be at most $MAX_DIRECTION_LENGTH characters, but has ${direction.length}.",
+                message = "The design direction must be at most $MAX_DIRECTION_LENGTH characters, but has " +
+                    "${direction.length}.",
                 limit = MAX_DIRECTION_LENGTH,
                 actual = direction.length
             )
