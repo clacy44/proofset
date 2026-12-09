@@ -95,7 +95,7 @@ class RenderedDocument(
 )
 
 /**
- * One layer alone, for the editor's sprites; null for a GroupLayer. See [LayerMetrics.sprite] for what the image
+ * One layer alone, for the editor's sprites; null for a Layer.Group. See [LayerMetrics.sprite] for what the image
  * covers.
  */
 fun renderLayer(layer: Layer, renderContext: RenderContext, scale: Double): LayerSprite? {

@@ -112,7 +112,21 @@ private data class UploadedFile(
     val bytes: ByteArray,
     val fileName: String?,
     val meta: String?
-)
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is UploadedFile) return false
+
+        return bytes.contentEquals(other.bytes) && fileName == other.fileName && meta == other.meta
+    }
+
+    override fun hashCode(): Int {
+        var result = bytes.contentHashCode()
+        result = 31 * result + (fileName?.hashCode() ?: 0)
+        result = 31 * result + (meta?.hashCode() ?: 0)
+        return result
+    }
+}
 
 private suspend fun ApplicationCall.receiveUpload(): UploadedFile {
     if (!request.contentType().match(ContentType.MultiPart.FormData)) {

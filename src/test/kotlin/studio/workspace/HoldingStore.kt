@@ -32,7 +32,11 @@ suspend fun defaultPoolIsFree(): Boolean {
     return try {
         coroutineScope {
             (1..threads)
-                .map { async(Dispatchers.Default) { runInterruptible { barrier.await(BARRIER_LIMIT_SECONDS, TimeUnit.SECONDS) } } }
+                .map {
+                    async(Dispatchers.Default) {
+                        runInterruptible { barrier.await(BARRIER_LIMIT_SECONDS, TimeUnit.SECONDS) }
+                    }
+                }
                 .awaitAll()
         }
         true

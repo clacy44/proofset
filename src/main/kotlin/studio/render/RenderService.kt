@@ -64,7 +64,16 @@ private class CachedSprite(
 data class ExportedFile(
     val fileName: String,
     val bytes: ByteArray
-)
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ExportedFile) return false
+
+        return fileName == other.fileName && bytes.contentEquals(other.bytes)
+    }
+
+    override fun hashCode(): Int = 31 * fileName.hashCode() + bytes.contentHashCode()
+}
 
 /** Pictures of documents and layers: render.png, the download, the editor's sprites (D.4) and the layout preview. */
 class RenderService(

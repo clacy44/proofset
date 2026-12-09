@@ -89,8 +89,7 @@ fun cutOut(image: BufferedImage): CutOutcome {
     // and the specks it frees are dropped as specks are; the alpha is then what that step left.
     val pixels = IntArray(argb.size) {
         val a = alpha[it]
-        val below = if (a < 1f) under[it] else null
-        if (a <= 0f) 0 else colorOf(rgb[it], below, a)
+        if (a <= 0f) 0 else colorOf(rgb[it], if (a < 1f) under[it] else null, a)
     }
     var glass: BooleanArray? = null
     if (keyHueOf(ground) != null) {

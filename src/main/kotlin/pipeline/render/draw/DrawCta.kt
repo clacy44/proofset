@@ -68,7 +68,7 @@ data class HugSize(
 
 /**
  * The size a hugging button wants: label, icon and horizontal padding wide; 1.2 x font size plus vertical padding tall.
- * Pair of width and height in px.
+ * A HugSize of width and height in px.
  */
 fun ctaHugSize(layer: Layer.Cta, renderContext: RenderContext): HugSize {
     val font = renderContext.fonts.resolve(layer.font, renderContext.tokens).font

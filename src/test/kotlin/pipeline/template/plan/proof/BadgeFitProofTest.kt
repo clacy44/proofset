@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 /**
- * The proof measures the badge's words as it measures the headline's and the button's (PlanProof.kt, the BadgeLayer
+ * The proof measures the badge's words as it measures the headline's and the button's (PlanProof.kt, the Layer.Badge
  * branch: "badge: the badge words do not fit"). The engine never hands the proof a badge whose words do not fit: it
  * leaves such a badge out and says so (LayoutEngine.kt, "too small for its words"), so the sentence is a guard that
  * stands behind that rule, and what is measured here is what a person is told when a pill badge cannot carry its words.

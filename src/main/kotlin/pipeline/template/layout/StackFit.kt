@@ -77,7 +77,7 @@ class FitItem(
     val yields: Boolean = false,
     /**
      * How far above its usual maximum this item may be set: [maxSize] is [walkBase] times [headroom], and 1.0 (every
-     * item of a built-in family) means none. The walk of [shrinkTogether] starts at the headroom and steps down by
+     * item of a built-in family) means none. The walk of [StackColumn.shrinkTogether] starts at the headroom and steps down by
      * [SCALE_STEP] to 1.0, where it is the walk of an item with none, so that every size such an item could be set at
      * without the headroom is still tried, in the same order after the larger ones: what fitted before fits now at a
      * size at least as large.
@@ -201,7 +201,7 @@ private class StackColumn(
     val legalRequired: Boolean,
     val clearance: Double
 ) {
-    private val noRoom = "not enough room at ${width.roundToInt()} x ${height.roundToInt()} px"
+    private val noRoom: String get() = "not enough room at ${width.roundToInt()} x ${height.roundToInt()} px"
 
     /** The fit of [items] in this column: the soft items stay only while they cost the others little. */
     fun fit(items: List<FitItem>): StackFit {

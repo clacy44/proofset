@@ -28,7 +28,7 @@ sealed class Layer {
     abstract val id: String // unique in the document, [A-Za-z0-9_-]{1,64}; a template layer's id is its slot name
     abstract val name: String // shown in the layers panel
     abstract val slot: String? // template slot this layer fills; null for a layer the user added
-    abstract val groupId: String? // id of a GroupLayer; groups do not nest
+    abstract val groupId: String? // id of a Layer.Group; groups do not nest
     abstract val x: Double // top-left corner of the unrotated box
     abstract val y: Double
     abstract val width: Double // > 0

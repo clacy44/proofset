@@ -172,7 +172,7 @@ private fun runWords(what: String, run: IntRange): String =
 /** True when this area holds the whole of [other]. */
 internal fun Area.holdsAll(other: Area) = x <= other.x && y <= other.y && right >= other.right && bottom >= other.bottom
 
-/** An [area] one cell larger, and the [strip] of cells it takes. */
+/** An [area][Area] one cell larger, and the [strip] of cells it takes. */
 internal data class AreaStep(
     val larger: Area,
     val strip: Area
