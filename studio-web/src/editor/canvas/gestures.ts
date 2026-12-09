@@ -230,7 +230,7 @@ export class GestureEngine {
       }
     }
     // The layer is the one drawn under the pointer (hitTest.ts), not the one whose box the browser found.
-    const stack = layersAt(doc, this.toDoc(pos))
+    const stack = layersAt(doc, this.toDoc(pos), this.env.getViewport().zoom)
     const raw = stack[0] ? layerById(doc, stack[0]) : undefined
     if (raw) {
       const pick = this.pickOf(raw)
@@ -320,7 +320,9 @@ export class GestureEngine {
         return
       }
       let hover: string | null = null
-      const id = e.target?.closest('[data-handle]') ? null : hitLayer(this.doc(), this.toDoc(pos))
+      const id = e.target?.closest('[data-handle]')
+        ? null
+        : hitLayer(this.doc(), this.toDoc(pos), this.env.getViewport().zoom)
       const raw = id ? layerById(this.doc(), id) : undefined
       if (raw) hover = this.pickOf(raw)
       this.env.setOverlay({ hover })
@@ -520,7 +522,7 @@ export class GestureEngine {
     const doc = this.doc()
     const session = this.env.session
     const at = this.toDoc({ x: e.x, y: e.y })
-    let id = hitLayer(doc, at)
+    let id = hitLayer(doc, at, this.env.getViewport().zoom)
     if (!id) {
       const sel = session.getState().selection
       const one = sel.length === 1 ? layerById(doc, sel[0] as string) : undefined

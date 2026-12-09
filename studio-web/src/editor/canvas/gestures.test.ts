@@ -209,6 +209,64 @@ describe('the layer under the pointer', () => {
   })
 })
 
+describe('the layer under the pointer, for a layer thinner than a press on screen', () => {
+  const rule = () => shape('rule', 100, 500, 600, 4)
+  const page = (...layers: Layer[]) => doc(layers, 1000, 1000)
+
+  it('presses a 4 px rule from 6 px below at half scale, not at double scale, and never from 20 px below', () => {
+    const d = page(shape('bg', 0, 0, 1000, 1000), rule())
+    expect(hitLayer(d, { x: 300, y: 510 }, 0.5)).toBe('rule')
+    expect(hitLayer(d, { x: 300, y: 510 }, 2)).toBe('bg')
+    expect(hitLayer(d, { x: 300, y: 524 }, 0.5)).toBe('bg')
+    expect(hitLayer(d, { x: 300, y: 524 }, 2)).toBe('bg')
+  })
+  it('has no slack when no scale is given', () => {
+    const d = page(shape('bg', 0, 0, 1000, 1000), rule())
+    expect(hitLayer(d, { x: 300, y: 510 })).toBe('bg')
+    expect(hitLayer(d, { x: 300, y: 502 })).toBe('rule')
+  })
+  it('presses a thin stripe polygon from 5 px beside its edge at half scale', () => {
+    const d = page(shape('stripe', 100, 100, 60, 600, { shape: 'polygon', points: STRIPE }))
+    // The right edge runs from (160, 100) to (106, 700); at y 400 it is at x 133, so 138 is 5 px beside it.
+    expect(layersAt(d, { x: 138, y: 400 }, 0.5)).toEqual(['stripe'])
+    expect(layersAt(d, { x: 138, y: 400 })).toEqual([])
+    expect(layersAt(d, { x: 150, y: 400 }, 0.5)).toEqual([])
+  })
+  it('does not press a wide polygon where its box is but its shape is not', () => {
+    const d = page(shape('panel', 0, 0, 1000, 1000, { shape: 'polygon', points: SLANT }))
+    for (const scale of [0.1, 0.5, 1, 4]) expect(layersAt(d, { x: 800, y: 100 }, scale)).toEqual([])
+    expect(layersAt(d, { x: 100, y: 600 }, 0.5)).toEqual(['panel'])
+  })
+  it('gives a layer 300 px wide and tall no slack at any scale from 0.1 to 4', () => {
+    const d = page(shape('big', 100, 100, 300, 300))
+    for (const scale of [0.1, 0.25, 0.5, 1, 2, 4]) {
+      expect(layersAt(d, { x: 99, y: 200 }, scale)).toEqual([])
+      expect(layersAt(d, { x: 200, y: 401 }, scale)).toEqual([])
+      expect(layersAt(d, { x: 100, y: 200 }, scale)).toEqual(['big'])
+    }
+  })
+  it('keeps a larger layer that draws over a thin rule on top where it draws', () => {
+    const d = page(rule(), shape('cover', 100, 480, 600, 24))
+    expect(layersAt(d, { x: 300, y: 482 }, 0.5)).toEqual(['cover'])
+    expect(layersAt(d, { x: 300, y: 502 }, 0.5)).toEqual(['cover', 'rule'])
+    expect(layersAt(d, { x: 300, y: 510 }, 0.5)).toEqual(['rule'])
+  })
+  it('follows the rotation of a thin rule', () => {
+    // Turned a quarter: a vertical line at x 600 from y 302 to y 702.
+    const d = page(shape('turned', 400, 500, 400, 4, { rotation: 90 }))
+    expect(layersAt(d, { x: 606, y: 502 }, 0.5)).toEqual(['turned'])
+    expect(layersAt(d, { x: 600, y: 710 }, 0.5)).toEqual(['turned'])
+    expect(layersAt(d, { x: 600, y: 720 }, 0.5)).toEqual([])
+    expect(layersAt(d, { x: 700, y: 510 }, 0.5)).toEqual([])
+  })
+  it('grows the shape test of an oval and a masked picture, not only its box', () => {
+    const oval = page(shape('dot', 100, 100, 4, 400, { shape: 'ellipse' }))
+    expect(layersAt(oval, { x: 108, y: 300 }, 0.5)).toEqual(['dot'])
+    expect(layersAt(oval, { x: 108, y: 300 })).toEqual([])
+    expect(layersAt(oval, { x: 150, y: 300 }, 0.5)).toEqual([])
+  })
+})
+
 describe('a press on the canvas', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())

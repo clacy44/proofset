@@ -47,16 +47,84 @@ function outlineContains(o: Outline, u: number, v: number, width: number, height
   return true
 }
 
+/** The thinnest a drawn area may feel to press, in screen pixels: a thinner layer is pressed as if it were this thick. */
+export const MIN_PRESS_PX = 12
+
+/** The outline's polygon corners in pixels of the layer's own frame (origin at the box's top left), or null for any other outline. */
+function polygonPixels(o: Outline | null, width: number, height: number): Point[] | null {
+  if (!o || o.shape !== 'polygon' || o.points.length < 3) return null
+  return o.points.map((c) => ({ x: c.x * width, y: c.y * height }))
+}
+
+/** The length of a closed polygon's outline. */
+function polygonPerimeter(points: readonly Point[]): number {
+  let sum = 0
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[i] as Point
+    const b = points[j] as Point
+    sum += Math.hypot(a.x - b.x, a.y - b.y)
+  }
+  return sum
+}
+
+/** The distance from a point to the segment a-b. */
+function distanceToSegment(p: Vec, a: Point, b: Point): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len2 = dx * dx + dy * dy
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2))
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
+/**
+ * How thick, in artboard pixels, a layer's drawn area is: the smaller side of its box, or for a polygon its mean width
+ * (twice the area over the perimeter, as for a strip).
+ */
+function thicknessOf(l: Layer, poly: readonly Point[] | null): number {
+  if (poly) {
+    const perimeter = polygonPerimeter(poly)
+    return perimeter > 0 ? (2 * polygonArea(poly)) / perimeter : 0
+  }
+  return Math.min(l.width, l.height)
+}
+
+/**
+ * How far, in artboard pixels, a press may miss a layer's drawn area and still hit it: half of what the layer lacks to
+ * be MIN_PRESS_PX screen pixels thick at the scale (screen pixels per artboard pixel); 0 for a layer that thick already.
+ */
+function slackOf(thickness: number, scale: number): number {
+  if (!(scale > 0) || !Number.isFinite(scale)) return 0
+  return Math.max(0, (MIN_PRESS_PX / scale - thickness) / 2)
+}
+
 /**
  * Whether the point is on what the layer draws: inside its polygon, oval, arch or picture mask, or inside its box for a
  * rectangle, a picture with no mask, text, a button, a badge and a logo. A turned layer is tested in its own frame.
+ *
+ * With a scale (screen pixels per artboard pixel), a layer thinner than MIN_PRESS_PX on screen is also hit within some
+ * slack of what it draws, as if it were that thick. Without one there is no slack.
  */
-export function drawnAreaContains(l: Layer, p: Vec): boolean {
+export function drawnAreaContains(l: Layer, p: Vec, scale: number = Number.POSITIVE_INFINITY): boolean {
   if (l.width <= 0 || l.height <= 0) return false
   const q = l.rotation === 0 ? p : rotatePoint(p, centerOf(boxOf(l)), -l.rotation)
-  if (q.x < l.x || q.y < l.y || q.x > l.x + l.width || q.y > l.y + l.height) return false
   const o = outlineOf(l)
-  return o ? outlineContains(o, (q.x - l.x) / l.width, (q.y - l.y) / l.height, l.width, l.height) : true
+  const poly = polygonPixels(o, l.width, l.height)
+  const slack = slackOf(thicknessOf(l, poly), scale)
+  if (slack > 0 && poly) {
+    const local = { x: q.x - l.x, y: q.y - l.y }
+    const inBox = local.x >= 0 && local.y >= 0 && local.x <= l.width && local.y <= l.height
+    if (inBox && outlineContains(o as Outline, local.x / l.width, local.y / l.height, l.width, l.height)) return true
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      if (distanceToSegment(local, poly[i] as Point, poly[j] as Point) <= slack) return true
+    }
+    return false
+  }
+  const x = l.x - slack
+  const y = l.y - slack
+  const width = l.width + 2 * slack
+  const height = l.height + 2 * slack
+  if (q.x < x || q.y < y || q.x > x + width || q.y > y + height) return false
+  return o ? outlineContains(o, (q.x - x) / width, (q.y - y) / height, width, height) : true
 }
 
 /** The area of a polygon given by its corners (the shoelace formula). */
@@ -92,7 +160,7 @@ export function paintsWholeArtboard(doc: CreativeDocument, l: Layer): boolean {
  * The ids of the layers drawn at the point, topmost first. A group, a hidden layer (its group's state counts) and a locked
  * one are not in it, and nothing is drawn outside the artboard, which clips its layers.
  */
-export function layersAt(doc: CreativeDocument, p: Vec): string[] {
+export function layersAt(doc: CreativeDocument, p: Vec, scale?: number): string[] {
   const { width, height } = doc.artboard
   if (p.x < 0 || p.y < 0 || p.x > width || p.y > height) return []
   const eff = effectiveStates(doc)
@@ -101,12 +169,12 @@ export function layersAt(doc: CreativeDocument, p: Vec): string[] {
     const l = doc.layers[i] as Layer
     const s = eff.get(l.id)
     if (l.type === 'group' || !s || !s.visible || s.locked) continue
-    if (drawnAreaContains(l, p)) out.push(l.id)
+    if (drawnAreaContains(l, p, scale)) out.push(l.id)
   }
   return out
 }
 
 /** The topmost layer drawn at the point, or null over empty ground. */
-export function hitLayer(doc: CreativeDocument, p: Vec): string | null {
-  return layersAt(doc, p)[0] ?? null
+export function hitLayer(doc: CreativeDocument, p: Vec, scale?: number): string | null {
+  return layersAt(doc, p, scale)[0] ?? null
 }
