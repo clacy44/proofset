@@ -28,7 +28,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
@@ -401,7 +400,8 @@ class GeminiLayoutWriterTest {
     @Test
     fun `a call that takes longer than the timeout is told as no answer in time, and its connection is closed`() {
         HoldingServer().use { server ->
-            val slow = GeminiLayoutWriter("some-model", timeout = 150.milliseconds, client = server.textClient())
+            // The limit is long enough for a first call of the JVM to have sent its request, which loads the SDK's classes.
+            val slow = GeminiLayoutWriter("some-model", timeout = 3.seconds, client = server.textClient())
             val started = TimeSource.Monotonic.markNow()
             val e = assertFailsWith<ImageGenerationException> { runBlocking { slow.write("the rules", "the request") } }
             assertEquals("Gemini did not answer in time", summaryOf(e))

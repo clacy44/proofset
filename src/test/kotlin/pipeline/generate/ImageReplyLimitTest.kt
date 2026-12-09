@@ -77,8 +77,9 @@ class ImageReplyLimitTest {
     fun `a Gemini image call that is sent a byte at a time is ended at its time limit, not at the end of the reply`() =
         runBlocking {
             HoldingServer.trickling(100.milliseconds).use { server ->
-                // Each read is answered within the SDK's time-out (a second): only a limit on the whole call ends it.
-                val client = geminiClient(TEST_KEY, server.baseUrl, imageRetry(Duration.ZERO), timeout = 1.seconds)
+                // Each read is answered within the SDK's time-out (3 s): only a limit on the whole call ends it. The limit is
+                // long enough for a first call of the JVM to have sent its request, which loads the SDK's classes.
+                val client = geminiClient(TEST_KEY, server.baseUrl, imageRetry(Duration.ZERO), timeout = 3.seconds)
                 val generator = GeminiImageGenerator(client = client)
                 val started = TimeSource.Monotonic.markNow()
                 assertFailsWith<SocketTimeoutException> { generator.generate("a prompt", AspectRatio.SQUARE) }

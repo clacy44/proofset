@@ -29,7 +29,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.runBlocking
@@ -370,7 +369,8 @@ class GeminiSubjectLocatorTest {
     @Test
     fun `a call that outlasts the limit, and a server error, are failed calls`() {
         HoldingServer().use { server ->
-            val slow = GeminiSubjectLocator("m", { false }, timeout = 50.milliseconds, client = server.textClient())
+            // The limit is long enough for a first call of the JVM to have sent its request, which loads the SDK's classes.
+            val slow = GeminiSubjectLocator("m", { false }, timeout = 3.seconds, client = server.textClient())
             val started = TimeSource.Monotonic.markNow()
             assertTrue(assertIs<SubjectFailed>(runBlocking { slow.locate(photograph, "Can", "A can.") }).sentence.startsWith("Gemini did not answer in"))
             assertTrue(started.elapsedNow() < 20.seconds, "the call did not wait for the server")

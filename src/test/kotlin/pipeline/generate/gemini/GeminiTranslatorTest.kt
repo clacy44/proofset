@@ -274,10 +274,11 @@ class GeminiTranslatorTest {
     @Test
     fun `a call that outlasts its time is a timeout that names the limit`() {
         HoldingServer().use { server ->
+            // The limit is long enough for a first call of the JVM to have sent its request, which loads the SDK's classes.
             val started = TimeSource.Monotonic.markNow()
-            val result = runBlocking { GeminiTranslator("m", timeout = 80.milliseconds, client = server.textClient()).translate(request) }
+            val result = runBlocking { GeminiTranslator("m", timeout = 3.seconds, client = server.textClient()).translate(request) }
             val timedOut = assertIs<TranslationResult.TimedOut>(result)
-            assertEquals(80.milliseconds, timedOut.limit)
+            assertEquals(3.seconds, timedOut.limit)
             assertTrue(started.elapsedNow() < 20.seconds, "the call did not wait for the server")
             assertTrue(server.awaitLetGo(1, 5.seconds), "the connection was closed")
         }

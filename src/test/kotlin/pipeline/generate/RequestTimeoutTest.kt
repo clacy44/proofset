@@ -27,7 +27,8 @@ class RequestTimeoutTest {
     @Test
     fun `a Gemini image request that is not answered in time is a time-out and is sent once`() = runBlocking {
         HoldingServer().use { server ->
-            val client = geminiClient(TEST_KEY, server.baseUrl, imageRetry(Duration.ZERO), timeout = 300.milliseconds)
+            // The limit is long enough for a first call of the JVM to have sent its request, which loads the SDK's classes.
+            val client = geminiClient(TEST_KEY, server.baseUrl, imageRetry(Duration.ZERO), timeout = 3.seconds)
             val started = TimeSource.Monotonic.markNow()
             assertFailsWith<SocketTimeoutException> {
                 GeminiImageGenerator(client = client).generate("a prompt", AspectRatio.SQUARE)
