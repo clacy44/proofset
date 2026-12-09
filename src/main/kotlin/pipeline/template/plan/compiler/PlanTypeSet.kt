@@ -28,9 +28,15 @@ import kotlinx.coroutines.coroutineScope
 internal fun withTypeSet(layout: ClassLayout, typeSet: TypeSet, shape: AspectClass? = null): ClassLayout {
     val style = typeSetStyles[typeSet] ?: return layout
     val factor = shape?.let { typeSetFactors[typeSet]?.get(it) } ?: unchanged
+
+    val hero = layout.hero?.let {
+        val stroke = it.stroke?.withWidth(OUTLINE_WIDTH, style.line(OUTLINE_WIDTH))
+        it.copy(stroke = stroke)
+    }
+
     return layout.copy(
         shapes = layout.shapes.map { it.withLines(style) },
-        hero = layout.hero?.let { hero -> hero.copy(stroke = hero.stroke?.withWidth(OUTLINE_WIDTH, style.line(OUTLINE_WIDTH))) },
+        hero = hero,
         stacks = layout.stacks.map { stack -> stack.copy(items = stack.items.map { it.withType(style, factor, shape) }) }
     )
 }
@@ -55,8 +61,14 @@ private fun StrokeSpec.withWidth(from: String, to: String) = if (width == from) 
  * slot is returned as it is.
  */
 private fun ItemSpec.withType(style: TypeSetStyle, factor: SizeFactor, shape: AspectClass?): ItemSpec = when (slot) {
-    "eyebrow" -> copy(style = this.style.restyled(if (shape == AspectClass.SKYSCRAPER) style.eyebrow.copy(tracking = 0.0) else style.eyebrow, factor.eyebrow))
-    "headline" -> (if (shape == AspectClass.STRIP) style.headline.weightOnly() else style.headline).let { type ->
+    "eyebrow" -> {
+        val eyebrow = if (shape == AspectClass.SKYSCRAPER) style.eyebrow.copy(tracking = 0.0) else style.eyebrow
+
+        copy(style = this.style.restyled(eyebrow, factor.eyebrow))
+    }
+    "headline" -> {
+        val type = if (shape == AspectClass.STRIP) style.headline.weightOnly() else style.headline
+
         copy(
             gapBefore = widened(gapBefore, type.gap * headlineShare(this.style.maxSize, this.style.headroom)),
             style = this.style.restyled(type, factor.headline)
@@ -81,11 +93,18 @@ private fun TextStyleSpec.restyled(type: SlotType, factor: Double) = copy(
 )
 
 /** [template] with every layout restyled as [typeSet] in its own shape; [template] itself for classic. */
-internal fun typedTemplate(template: Template, typeSet: TypeSet): Template =
-    if (typeSet == TypeSet.CLASSIC) template else template.copy(layouts = template.layouts.mapValues { (shape, layout) -> withTypeSet(layout, typeSet, shape) })
+internal fun typedTemplate(template: Template, typeSet: TypeSet): Template {
+    if (typeSet == TypeSet.CLASSIC) return template
+
+    val layouts = template.layouts.mapValues { (shape, layout) -> withTypeSet(layout, typeSet, shape) }
+
+    return template.copy(layouts = layouts)
+}
+
+private val numberPattern = Regex("-?[0-9]+(\\.[0-9]+)?")
 
 /** A problem sentence with its numbers taken out, so that the same fault found in two proofs reads the same. */
-private fun faultOf(problem: String): String = problem.replace(Regex("-?[0-9]+(\\.[0-9]+)?"), "N")
+private fun faultOf(problem: String): String = problem.replace(numberPattern, "N")
 
 /**
  * The type sets whose type fits the campaign's own words on the family's standard design [base]: the design is proved
@@ -97,8 +116,11 @@ private fun faultOf(problem: String): String = problem.replace(Regex("-?[0-9]+(\
  */
 suspend fun provedTypeSets(base: Template, campaign: ProofCampaign): List<TypeSet> = coroutineScope {
     val own = async(Dispatchers.Default) { proveTemplate(base, campaign).problems.map(::faultOf).toSet() }
-    val proofs = (TypeSet.entries - TypeSet.CLASSIC).associateWith { typeSet -> async(Dispatchers.Default) { proveTemplate(typedTemplate(base, typeSet), campaign) } }
+    val proofs = (TypeSet.entries - TypeSet.CLASSIC).associateWith { typeSet ->
+        async(Dispatchers.Default) { proveTemplate(typedTemplate(base, typeSet), campaign) }
+    }
     val familyFaults = own.await()
+
     TypeSet.entries.filter { typeSet ->
         typeSet == TypeSet.CLASSIC || proofs.getValue(typeSet).await().problems.all { faultOf(it) in familyFaults }
     }

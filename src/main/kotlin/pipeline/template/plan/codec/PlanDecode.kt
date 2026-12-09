@@ -35,8 +35,10 @@ fun decodePlan(text: String): PlanResult<LayoutPlan> {
     if (text.length > MAX_PLAN_TEXT) {
         return PlanResult.Refused(listOf("The answer has ${text.length} characters; at most $MAX_PLAN_TEXT are read."))
     }
+
     val body = text.trim().let { trimmed -> fence.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed }
     strictProblem(body)?.let { return PlanResult.Refused(listOf(it)) }
+
     return try {
         PlanResult.Ok(planJson.decodeFromString(LayoutPlan.serializer(), body))
     } catch (_: IllegalArgumentException) {

@@ -8,14 +8,14 @@ enum class ButtonShape {
     @SerialName("pill") PILL,
     @SerialName("rounded") ROUNDED,
     @SerialName("square") SQUARE,
-    @SerialName("circle") CIRCLE,
+    @SerialName("circle") CIRCLE
 }
 
 @Serializable
 enum class ButtonIcon {
     @SerialName("arrow") ARROW,
     @SerialName("chevron") CHEVRON,
-    @SerialName("none") NONE,
+    @SerialName("none") NONE
 }
 
 /**

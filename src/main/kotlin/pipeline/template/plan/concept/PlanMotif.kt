@@ -24,7 +24,7 @@ enum class PlanMotif(val word: String) {
     SCREEN("screen"),
     TICKET("ticket"),
     RAYS("rays"),
-    PRINT("print"),
+    PRINT("print")
 }
 
 private val cornerWords = setOf(
@@ -143,8 +143,12 @@ internal fun PictureMask.maskWord(): String = when (this) {
 
 /** What the model is told of a motif, in plain words, with the motif's own words. */
 internal fun motifSentence(motif: PlanMotif): String = when (motif) {
-    PlanMotif.QUIET -> "quiet: use none of " + (PlanMotif.entries - PlanMotif.QUIET).flatMap { shapeWordsOfMotif(it) }.distinct().joinToString(", ") +
-        ", and not the framed picture mask; rect, rounded, fades, tints and texture marks are fine."
+    PlanMotif.QUIET -> {
+        val others = (PlanMotif.entries - PlanMotif.QUIET).flatMap { shapeWordsOfMotif(it) }.distinct()
+
+        "quiet: use none of " + others.joinToString(", ") +
+            ", and not the framed picture mask; rect, rounded, fades, tints and texture marks are fine."
+    }
     PlanMotif.FRAMES -> "frames: use at least one of ${wordsOfMotif(motif).joinToString(", ")} or the framed picture mask in every shape, and none of the words of another motif but texture marks. ${motifIdea.getValue(motif)}"
     else -> "${motif.word}: use at least two of ${wordsOfMotif(motif).joinToString(", ")} in each of square, portrait and landscape and at least one in tall and skyscraper, and none of the words of another motif but texture marks. ${motifIdea.getValue(motif)}"
 }

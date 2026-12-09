@@ -50,6 +50,7 @@ private fun wobble(seed: Int, i: Int): Double {
     h = h xor (h ushr 13)
     h *= 1_274_126_177
     h = h xor (h ushr 16)
+
     return (h and 0xFFFF) / 65535.0 * 2 - 1
 }
 
@@ -68,34 +69,50 @@ internal fun brush(frame: MarkFrame): List<MarkPart> {
     val length = min((frame.width - bundle * rise) / run, (frame.height - bundle * run) / rise).coerceAtLeast(0.2)
     val thickness = bundle / (1 + (BRUSH_STROKES - 1) * BRUSH_PITCH)
     val seed = frame.area.x * 131 + frame.area.y * 31 + frame.area.w * 7 + frame.area.h
+
     val strokes = (0 until BRUSH_STROKES).map { k ->
         val start = length * (brushStarts[k] + 0.015 * (1 + wobble(seed, 900 + k)))
         val long = length * brushLengths[k]
         val center = (k - (BRUSH_STROKES - 1) / 2.0) * BRUSH_PITCH * thickness
+
         brushOutline.mapIndexed { i, (along, across) ->
             val u = (along + BRUSH_JITTER_ALONG * wobble(seed + k, 2 * i)).coerceIn(0.0, 1.0)
             val v = (across + BRUSH_JITTER_ACROSS * wobble(seed + k, 2 * i + 1)).coerceIn(-1.0, 1.0)
             val s = start + u * long
             val n = center + v * thickness / 2
-            s * run + n * rise to -s * rise + n * run
+            val pointX = s * run + n * rise
+            val pointY = -s * rise + n * run
+
+            pointX to pointY
         }
     }
+
     val all = strokes.flatten()
-    val left = all.minOf { it.first }
-    val top = all.minOf { it.second }
-    val wide = all.maxOf { it.first } - left
-    val high = all.maxOf { it.second } - top
+    val left = all.minOf { (x, _) -> x }
+    val top = all.minOf { (_, y) -> y }
+    val wide = all.maxOf { (x, _) -> x } - left
+    val high = all.maxOf { (_, y) -> y } - top
+
     // The edges jitter a little past the nominal bundle: one scale for every point keeps the angle and the bundle
     // inside the area.
     val fit = min(1.0, min(frame.width / wide, frame.height / high))
     val dx = (frame.width - wide * fit) / 2
     val dy = (frame.height - high * fit) / 2
+
     return strokes.map { outline ->
         val points = outline.map { (x, y) -> (x - left) * fit + dx to (y - top) * fit + dy }
-        val x0 = points.minOf { it.first }
-        val y0 = points.minOf { it.second }
-        val across = points.maxOf { it.first } - x0
-        val down = points.maxOf { it.second } - y0
-        polygon(frame, x0, y0, across, down, points.map { (x, y) -> point((x - x0) / across, (y - y0) / down) })
+        val x0 = points.minOf { (x, _) -> x }
+        val y0 = points.minOf { (_, y) -> y }
+        val across = points.maxOf { (x, _) -> x } - x0
+        val down = points.maxOf { (_, y) -> y } - y0
+
+        polygon(
+            frame = frame,
+            x = x0,
+            y = y0,
+            w = across,
+            h = down,
+            points = points.map { (x, y) -> point((x - x0) / across, (y - y0) / down) }
+        )
     }
 }

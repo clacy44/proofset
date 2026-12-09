@@ -52,7 +52,8 @@ private val familyWithoutPicture = listOf(PlanType.ARCH, PlanType.DIAGONAL, Plan
  * The families in the order that candidates take them for a campaign whose photograph is [kind] (null: none chosen
  * yet).
  */
-internal fun familyOrderOf(kind: PictureKind?): List<PlanType> = kind?.let { familyOrder.getValue(it) } ?: familyWithoutPicture
+internal fun familyOrderOf(kind: PictureKind?): List<PlanType> =
+    kind?.let { familyOrder.getValue(it) } ?: familyWithoutPicture
 
 private val familySentence = mapOf(
     PlanType.ARCH to "A light page; the photograph stands whole in a tall arch window, the decoration of your motif rises behind it, and a badge, where the campaign has badge words, sits on the arch's shoulder.",
@@ -120,30 +121,65 @@ fun conceptsFor(
     cutOut: Boolean = kind == PictureKind.PRODUCT
 ): List<PlanConcept> {
     require(round >= 0) { "the round is not negative, but is $round" }
+
     val order = familyOrderOf(kind)
     val taken = mutableListOf<Color>()
     val motifs = motifsOfRound(order, count, round)
-    val sets = typeSetsOfRounds(order, count, round, typeSets)
+    val sets = typeSetsOfRounds(
+        order = order,
+        count = count,
+        round = round,
+        offered = typeSets
+    )
     val stride = roundStride(count, order.size)
     val grounds = kind?.let { found ->
-        groundsOfRound((1..count).map { number -> (round * stride + number - 1).let { groundsOf(order[it % order.size], it / order.size, found) } })
+        val lists = (1..count).map { number ->
+            val running = round * stride + number - 1
+
+            groundsOf(order[running % order.size], running / order.size, found)
+        }
+        groundsOfRound(lists)
     }
     val concepts = (1..count).map { number ->
         val running = round * stride + (number - 1)
         val family = order[running % order.size]
         val later = (number until count).map { wordsOnPreferenceOf(round * stride + it, order) }
-        val wordsOn = wordsOnFor(wordsOnPreferenceOf(running, order), later, tokens, taken)
+        val wordsOn = wordsOnFor(
+            preference = wordsOnPreferenceOf(running, order),
+            later = later,
+            tokens = tokens,
+            taken = taken
+        )
         hexOf(wordsOn, tokens)?.let { taken += it }
+
         val position = (running + positionTurn(round, order.size)) % positionSentence.size
         val ground = grounds?.get(number - 1) ?: PlanGround.FLAT.takeIf { family != PlanType.FULLBLEED }
+
         PlanConcept(
-            id = planTypeWord(family) + "-" + (position + 1), family = family, wordsOn = wordsOn,
+            id = planTypeWord(family) + "-" + (position + 1),
+            family = family,
+            wordsOn = wordsOn,
             button = if (wordsOn == Role.ACCENT) FillRole.PRIMARY else FillRole.ACCENT,
             brief = familySentence.getValue(family) + " " + positionSentence[position],
-            motif = motifs[number - 1], ground = ground, typeSet = sets[number - 1]
+            motif = motifs[number - 1],
+            ground = ground,
+            typeSet = sets[number - 1]
         )
     }
-    return withSystems(concepts, order, count, round, systemsOffered(kind, typeSets, systems, cutOut))
+    val offered = systemsOffered(
+        kind = kind,
+        typeSets = typeSets,
+        specs = systems,
+        cutOut = cutOut
+    )
+
+    return withSystems(
+        concepts = concepts,
+        order = order,
+        count = count,
+        round = round,
+        offered = offered
+    )
 }
 
 /**
@@ -163,22 +199,28 @@ private fun withSystems(
     offered: List<SystemSpec>
 ): List<PlanConcept> {
     if (offered.none { system -> order.any { it == system.family } }) return concepts
+
     val stride = roundStride(count, order.size)
     val seen = mutableMapOf<PlanType, Int>()
-    for (earlier in 0 until round * stride) if (earlier % stride < count) seen.merge(
-        order[earlier % order.size],
-        1,
-        Int::plus
-    )
+    for (earlier in 0 until round * stride) {
+        if (earlier % stride < count) seen.merge(order[earlier % order.size], 1, Int::plus)
+    }
     val carried = mutableListOf<String>()
+
     return concepts.map { concept ->
         val turn = seen.merge(concept.family, 1, Int::plus)!! - 1
         val own = offered.filter { it.family == concept.family }
         val system = own.rotatedLeft(turn).firstOrNull { it.id !in carried } ?: return@map concept
         carried += system.id
+
         concept.copy(
-            id = system.id + "-" + concept.id.substringAfterLast('-'), wordsOn = system.wordsOn, button = if (system.wordsOn == Role.ACCENT) FillRole.PRIMARY else FillRole.ACCENT,
-            motif = system.motif, ground = system.ground, typeSet = system.typeSet, system = system.id
+            id = system.id + "-" + concept.id.substringAfterLast('-'),
+            wordsOn = system.wordsOn,
+            button = if (system.wordsOn == Role.ACCENT) FillRole.PRIMARY else FillRole.ACCENT,
+            motif = system.motif,
+            ground = system.ground,
+            typeSet = system.typeSet,
+            system = system.id
         )
     }
 }
@@ -194,9 +236,15 @@ fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buil
     if (plan.type != concept.family) {
         add("type: is \"${planTypeWord(plan.type)}\"; this candidate's family is \"${planTypeWord(concept.family)}\"; write \"type\": \"${planTypeWord(concept.family)}\"")
     }
+
     for (shape in planShapes) {
         val layout = plan.layouts[shape] ?: continue
-        val under = underArea(shape.word, "text area", layout, layout.text.area)
+        val under = underArea(
+            where = shape.word,
+            what = "text area",
+            layout = layout,
+            area = layout.text.area
+        )
         if (under is Under.Color && under.role != concept.wordsOn) {
             add("${shape.word} text area: the words sit on ${under.role.name.lowercase()}; in this candidate they sit on ${concept.wordsOn.name.lowercase()}")
         }

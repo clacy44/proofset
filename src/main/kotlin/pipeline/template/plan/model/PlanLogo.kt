@@ -10,14 +10,14 @@ enum class LogoCorner {
     @SerialName("topRight") TOP_RIGHT,
     @SerialName("bottomLeft") BOTTOM_LEFT,
     @SerialName("bottom") BOTTOM,
-    @SerialName("bottomRight") BOTTOM_RIGHT,
+    @SerialName("bottomRight") BOTTOM_RIGHT
 }
 
 @Serializable
 enum class LogoSize {
     @SerialName("small") SMALL,
     @SerialName("regular") REGULAR,
-    @SerialName("large") LARGE,
+    @SerialName("large") LARGE
 }
 
 /** Where the logo goes and how large; the engine moves it into the safe area. */

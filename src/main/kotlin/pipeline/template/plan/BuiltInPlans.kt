@@ -18,13 +18,15 @@ private val builtInPlans: Map<String, LayoutPlan> by lazy {
         val path = "/layouts/built-in/$id.json"
         val text = LayoutPlan::class.java.getResourceAsStream(path)?.use { String(it.readAllBytes(), Charsets.UTF_8) }
             ?: error("the built-in plan $path is missing from the resources")
+
         val plan = when (val decoded = decodePlan(text)) {
             is PlanResult.Ok -> decoded.value
             is PlanResult.Refused -> error("the built-in plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
         }
-        if (plan.type.name.lowercase() != id) error(
-            "the built-in plan $path is of the family ${plan.type.name.lowercase()}, not $id"
-        )
+        if (plan.type.name.lowercase() != id) {
+            error("the built-in plan $path is of the family ${plan.type.name.lowercase()}, not $id")
+        }
+
         plan
     }
 }
@@ -38,13 +40,15 @@ internal fun readWorkedPlans(read: (String) -> String?): Map<PlanType, LayoutPla
     PlanType.entries.mapNotNull { type ->
         val path = "/layouts/worked/${planTypeWord(type)}.json"
         val text = read(path) ?: return@mapNotNull null
+
         val plan = when (val decoded = decodePlan(text)) {
             is PlanResult.Ok -> decoded.value
             is PlanResult.Refused -> error("the worked plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
         }
-        if (plan.type != type) error(
-            "the worked plan $path is of the family ${planTypeWord(plan.type)}, not ${planTypeWord(type)}"
-        )
+        if (plan.type != type) {
+            error("the worked plan $path is of the family ${planTypeWord(plan.type)}, not ${planTypeWord(type)}")
+        }
+
         type to plan
     }.toMap()
 
@@ -63,6 +67,7 @@ internal fun readSystemPlans(ids: List<String> = systemPlanIds, read: (String) -
     ids.associateWith { id ->
         val path = "/layouts/systems/$id.json"
         val text = read(path) ?: error("the system plan $path is missing from the resources")
+
         when (val decoded = decodePlan(text)) {
             is PlanResult.Ok -> decoded.value
             is PlanResult.Refused -> error("the system plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
@@ -71,7 +76,9 @@ internal fun readSystemPlans(ids: List<String> = systemPlanIds, read: (String) -
 
 /** The system plans of the resources, read once. */
 private val systemPlans: Map<String, LayoutPlan> by lazy {
-    readSystemPlans { path -> LayoutPlan::class.java.getResourceAsStream(path)?.use { String(it.readAllBytes(), Charsets.UTF_8) } }
+    readSystemPlans { path ->
+        LayoutPlan::class.java.getResourceAsStream(path)?.use { String(it.readAllBytes(), Charsets.UTF_8) }
+    }
 }
 
 /** The system plan [id], decoded; null for an id that is not in [systemPlanIds]. */
@@ -79,7 +86,9 @@ fun systemPlan(id: String): LayoutPlan? = systemPlans[id]
 
 /** The worked plans of the resources, read once. */
 private val workedPlans: Map<PlanType, LayoutPlan> by lazy {
-    readWorkedPlans { path -> LayoutPlan::class.java.getResourceAsStream(path)?.use { String(it.readAllBytes(), Charsets.UTF_8) } }
+    readWorkedPlans { path ->
+        LayoutPlan::class.java.getResourceAsStream(path)?.use { String(it.readAllBytes(), Charsets.UTF_8) }
+    }
 }
 
 /** The worked plan of the family [type], decoded; null for a family that has no file under /layouts/worked. */

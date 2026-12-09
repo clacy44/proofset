@@ -14,15 +14,27 @@ enum class PlanGround(val word: String) {
     TINTED("tinted"),
     FADED("faded"),
     SPLIT("split"),
-    WINDOWED("windowed"),
+    WINDOWED("windowed")
 }
 
 /** The ground each family takes first, then the others. A candidate whose campaign has no photograph is given flat. */
 internal val groundPreference = mapOf(
     PlanType.ARCH to listOf(PlanGround.WINDOWED, PlanGround.FLAT, PlanGround.SPLIT, PlanGround.TINTED, PlanGround.FADED),
-    PlanType.DIAGONAL to listOf(PlanGround.SPLIT, PlanGround.TINTED, PlanGround.FLAT, PlanGround.FADED, PlanGround.WINDOWED),
+    PlanType.DIAGONAL to listOf(
+        PlanGround.SPLIT,
+        PlanGround.TINTED,
+        PlanGround.FLAT,
+        PlanGround.FADED,
+        PlanGround.WINDOWED
+    ),
     PlanType.ORBIT to listOf(PlanGround.WINDOWED, PlanGround.FLAT, PlanGround.TINTED, PlanGround.SPLIT, PlanGround.FADED),
-    PlanType.FULLBLEED to listOf(PlanGround.FADED, PlanGround.TINTED, PlanGround.SPLIT, PlanGround.FLAT, PlanGround.WINDOWED)
+    PlanType.FULLBLEED to listOf(
+        PlanGround.FADED,
+        PlanGround.TINTED,
+        PlanGround.SPLIT,
+        PlanGround.FLAT,
+        PlanGround.WINDOWED
+    )
 )
 
 /**
@@ -53,9 +65,17 @@ internal val checkedGroundsOfFamily = mapOf(
 )
 
 /** Whether the studio checks the ground of [concept]: it has one, and the worked plan of its family meets it. */
-internal fun groundIsChecked(concept: PlanConcept): Boolean = concept.ground?.let { it in checkedGroundsOfFamily.getValue(concept.family) } == true
+internal fun groundIsChecked(concept: PlanConcept): Boolean =
+    concept.ground?.let { it in checkedGroundsOfFamily.getValue(concept.family) } == true
 
-internal val windowMasks = listOf(PictureMask.ARCH, PictureMask.ARCH_OUTLINED, PictureMask.CIRCLE, PictureMask.CIRCLE_OUTLINED, PictureMask.ELLIPSE, PictureMask.FRAMED)
+internal val windowMasks = listOf(
+    PictureMask.ARCH,
+    PictureMask.ARCH_OUTLINED,
+    PictureMask.CIRCLE,
+    PictureMask.CIRCLE_OUTLINED,
+    PictureMask.ELLIPSE,
+    PictureMask.FRAMED
+)
 
 /**
  * The shapes in which two panels of the motif are asked for (one panel in each of the other two, and one panel or the
@@ -71,10 +91,19 @@ internal const val FLAT_MAX_CELLS = ARTBOARD_CELLS / 2
 /** The photograph of a tinted or faded ground covers at least 100 of the 144 cells. */
 internal const val LARGE_PICTURE_CELLS = 100
 
-internal fun Area.cellsOnArtboard(): Int = maxOf(0, minOf(x + w, GRID) - maxOf(x, 0)) * maxOf(0, minOf(y + h, GRID) - maxOf(y, 0))
+internal fun Area.cellsOnArtboard(): Int {
+    val columns = maxOf(0, minOf(x + w, GRID) - maxOf(x, 0))
+    val rows = maxOf(0, minOf(y + h, GRID) - maxOf(y, 0))
 
-internal fun Area.sharedCells(other: Area): Int =
-    maxOf(0, minOf(x + w, other.x + other.w, GRID) - maxOf(x, other.x, 0)) * maxOf(0, minOf(y + h, other.y + other.h, GRID) - maxOf(y, other.y, 0))
+    return columns * rows
+}
+
+internal fun Area.sharedCells(other: Area): Int {
+    val columns = maxOf(0, minOf(x + w, other.x + other.w, GRID) - maxOf(x, other.x, 0))
+    val rows = maxOf(0, minOf(y + h, other.y + other.h, GRID) - maxOf(y, other.y, 0))
+
+    return columns * rows
+}
 
 internal fun Area.contains(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
 
@@ -88,4 +117,5 @@ internal fun groundSentence(ground: PlanGround): String = when (ground) {
 }
 
 /** The first of [preference] that no earlier candidate has taken, or the first of all when every one is taken. */
-internal fun <T> firstFree(preference: List<T>, taken: Collection<T>): T = preference.firstOrNull { it !in taken } ?: preference.first()
+internal fun <T> firstFree(preference: List<T>, taken: Collection<T>): T =
+    preference.firstOrNull { it !in taken } ?: preference.first()

@@ -16,7 +16,7 @@ enum class TypeSet {
     @SerialName("editorial") EDITORIAL,
     @SerialName("kicker") KICKER,
     @SerialName("caps") CAPS,
-    @SerialName("script") SCRIPT,
+    @SerialName("script") SCRIPT
 }
 
 /**
@@ -27,5 +27,5 @@ enum class TypeSet {
 enum class HeadlineAccent {
     @SerialName("none") NONE,
     @SerialName("firstLine") FIRST_LINE,
-    @SerialName("lastLine") LAST_LINE,
+    @SerialName("lastLine") LAST_LINE
 }

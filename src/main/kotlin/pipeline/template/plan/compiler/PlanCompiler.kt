@@ -52,7 +52,10 @@ private const val STRIP_PICTURE_SHARE = 0.25
 private const val WIDE_PICTURE_SHARE = 0.30
 
 /** The order every list of a compiled template is written in, so that the same plan always gives the same bytes. */
-private val templateWriter = Json { prettyPrint = true; encodeDefaults = true }
+private val templateWriter = Json {
+    prettyPrint = true
+    encodeDefaults = true
+}
 
 /**
  * A compiled template as JSON text in the format of the built-in template files; the same plan and id always give the
@@ -80,23 +83,47 @@ internal class Refusal(val sentence: String) : Exception(sentence)
  * is refused with a sentence rather than an exception.
  */
 fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
-    val base = builtInTemplate(plan.type.name.lowercase()) ?: return PlanResult.Refused(listOf("compile: there is no built-in family \"${plan.type.name.lowercase()}\" to build on"))
+    val family = plan.type.name.lowercase()
+    val base = builtInTemplate(family)
+        ?: return PlanResult.Refused(listOf("compile: there is no built-in family \"$family\" to build on"))
+
     val template = try {
         val layouts = AspectClass.entries.associateWith { shape ->
             val layout = plan.layouts[shape]
             val baseLayout = base.layouts.getValue(shape)
             val designed = if (layout == null) {
-                bannerLayout(baseLayout, plan.layouts.landscape, plan.banners.devicesOf(shape), shape, lineWidth(plan.typeSet)).inToneOf(plan.layouts.landscape)
-                    .copy(bannerPicture = BannerPicture(if (shape == AspectClass.STRIP) STRIP_PICTURE_SHARE else WIDE_PICTURE_SHARE))
-            } else compileShape(shape, layout, baseLayout, plan.type, plan.typeSet)
-            withHeadlineAccent(withTypeSet(designed, plan.typeSet, shape), plan.headlineAccent)
+                val share = if (shape == AspectClass.STRIP) STRIP_PICTURE_SHARE else WIDE_PICTURE_SHARE
+                val drawn = bannerLayout(
+                    base = baseLayout,
+                    landscape = plan.layouts.landscape,
+                    devices = plan.banners.devicesOf(shape),
+                    shape = shape,
+                    line = lineWidth(plan.typeSet)
+                )
+                val toned = drawn.inToneOf(plan.layouts.landscape)
+
+                toned.copy(bannerPicture = BannerPicture(share))
+            } else {
+                compileShape(
+                    shape = shape,
+                    layout = layout,
+                    base = baseLayout,
+                    type = plan.type,
+                    typeSet = plan.typeSet
+                )
+            }
+
+            val typed = withTypeSet(designed, plan.typeSet, shape)
+
+            withHeadlineAccent(typed, plan.headlineAccent)
         }
+
         Template(
-            id,
-            plan.name,
-            plan.idea.ifBlank { "A layout made from a plan on the ${base.name} family." },
-            base.categories,
-            layouts,
+            id = id,
+            name = plan.name,
+            description = plan.idea.ifBlank { "A layout made from a plan on the ${base.name} family." },
+            categories = base.categories,
+            layouts = layouts,
             virtualFrame = true
         )
     } catch (e: Refusal) {
@@ -109,6 +136,7 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
         )
     }
     val problems = templateProblems(template)
+
     return if (problems.isEmpty()) PlanResult.Ok(template) else PlanResult.Refused(problems.map { "compile: $it" })
 }
 
@@ -120,47 +148,107 @@ private fun compileShape(
     typeSet: TypeSet
 ): ClassLayout {
     val where = shape.word
-    val textOn = underColor(where, "text area", layout, layout.text.area)
-    val legalOn = underColor(where, "legal area", layout, layout.legal.area)
+    val textOn = underColor(
+        where = where,
+        what = "text area",
+        layout = layout,
+        area = layout.text.area
+    )
+    val legalOn = underColor(
+        where = where,
+        what = "legal area",
+        layout = layout,
+        area = layout.legal.area
+    )
+
     val buttonArea = layout.button.area
-    val buttonOn = if (buttonArea == null) textOn else underColor(where, "button area", if (layout.button.straddle) layout.onGroundSide() else layout, buttonArea)
-    if (buttonOn.name == layout.button.color.name) throw Refusal("$where button: its color, ${layout.button.color.name.lowercase()}, is the color it sits on; use the other color")
+    val buttonOn = if (buttonArea == null) {
+        textOn
+    } else {
+        val buttonLayout = if (layout.button.straddle) layout.onGroundSide() else layout
+
+        underColor(
+            where = where,
+            what = "button area",
+            layout = buttonLayout,
+            area = buttonArea
+        )
+    }
+    if (buttonOn.name == layout.button.color.name) {
+        val colorName = layout.button.color.name.lowercase()
+        throw Refusal("$where button: its color, $colorName, is the color it sits on; use the other color")
+    }
+
     val main = StackSpec(
-        "main",
-        paddedBox(layout.text.area, areaInsets(layout, layout.text.area)),
-        layout.text.align.toHAlign(),
-        layout.text.valign.toVAlign(),
-        listOf(
-            eyebrowItem(where, base, layout.text, textOn),
-            headlineItem(where, base, layout.text, textOn),
-            textItem(where, base, "subheadline", textOn)
+        id = "main",
+        box = paddedBox(layout.text.area, areaInsets(layout, layout.text.area)),
+        align = layout.text.align.toHAlign(),
+        valign = layout.text.valign.toVAlign(),
+        items = listOf(
+            eyebrowItem(
+                where = where,
+                base = base,
+                text = layout.text,
+                on = textOn
+            ),
+            headlineItem(
+                where = where,
+                base = base,
+                text = layout.text,
+                on = textOn
+            ),
+            textItem(
+                where = where,
+                base = base,
+                slot = "subheadline",
+                on = textOn
+            )
         ) + if (buttonArea == null) listOf(buttonItem(where, base, layout.button)) else emptyList()
     )
     val stacks = buildList {
         add(main)
-        if (buttonArea != null) add(
-            StackSpec(
-                "cta",
-                paddedBox(buttonArea, areaInsets(layout, buttonArea)),
-                layout.text.align.toHAlign(),
-                VAlign.MIDDLE,
-                listOf(buttonItem(where, base, layout.button))
+        if (buttonArea != null) {
+            val buttonStack = StackSpec(
+                id = "cta",
+                box = paddedBox(buttonArea, areaInsets(layout, buttonArea)),
+                align = layout.text.align.toHAlign(),
+                valign = VAlign.MIDDLE,
+                items = listOf(buttonItem(where, base, layout.button))
+            )
+            add(buttonStack)
+        }
+        val legalStack = StackSpec(
+            id = "legal",
+            box = paddedBox(layout.legal.area, areaInsets(layout, layout.legal.area)),
+            align = layout.text.align.toHAlign(),
+            valign = VAlign.BOTTOM,
+            items = listOf(
+                textItem(
+                    where = where,
+                    base = base,
+                    slot = "legal",
+                    on = legalOn
+                )
             )
         )
-        add(
-            StackSpec(
-                "legal",
-                paddedBox(layout.legal.area, areaInsets(layout, layout.legal.area)),
-                layout.text.align.toHAlign(),
-                VAlign.BOTTOM,
-                listOf(textItem(where, base, "legal", legalOn))
-            )
-        )
+        add(legalStack)
     }
+
     return ClassLayout(
         background = brand(layout.background),
         shapes = layout.panels.flatMapIndexed { i, panel ->
-            if (panel.shape.isDecor) decorShapes(i + 1, panel, shape, layout, type, lineWidth(typeSet)) else listOf(panelShape(i + 1, panel, lineWidth(typeSet)))
+            if (panel.shape.isDecor) {
+                decorShapes(
+                    number = i + 1,
+                    panel = panel,
+                    shape = shape,
+                    layout = layout,
+                    type = type,
+                    line = lineWidth(typeSet)
+                )
+            } else {
+                listOf(panelShape(i + 1, panel, lineWidth(typeSet)))
+            }
         },
         hero = layout.picture?.let { heroSpec(it, layout.background, outlineWidth(typeSet)) },
         logo = logoBox(base, layout.logo),
@@ -212,8 +300,13 @@ internal fun number(value: Double): String {
 
 private fun twelfths(count: Int, unit: String) = "${number(count / GRID.toDouble())}$unit"
 
-internal fun box(area: Area, aspect: Double? = null) =
-    BoxSpec(twelfths(area.x, "w"), twelfths(area.y, "h"), twelfths(area.w, "w"), twelfths(area.h, "h"), aspect)
+internal fun box(area: Area, aspect: Double? = null) = BoxSpec(
+    x = twelfths(area.x, "w"),
+    y = twelfths(area.y, "h"),
+    w = twelfths(area.w, "w"),
+    h = twelfths(area.h, "h"),
+    aspect = aspect
+)
 
 internal fun lengthOf(terms: List<LengthTerm>): String = terms.withIndex().joinToString("") { (i, term) ->
     val unit = term.unit.name.lowercase()
@@ -225,8 +318,13 @@ internal fun lengthOf(terms: List<LengthTerm>): String = terms.withIndex().joinT
 }
 
 /** [length] with every term multiplied by [factor]; a factor of 1 gives the text back unchanged. */
-internal fun scaled(length: String, factor: Double): String =
-    if (factor == 1.0) length else lengthOf(parseLength(length).terms.map { LengthTerm(it.value * factor, it.unit) })
+internal fun scaled(length: String, factor: Double): String {
+    if (factor == 1.0) return length
+
+    val terms = parseLength(length).terms.map { LengthTerm(it.value * factor, it.unit) }
+
+    return lengthOf(terms)
+}
 
 /**
  * The box-relative points of a slantUp or slantDown: a rectangle whose top edge alone is slanted, by 0.18 of its height
@@ -247,17 +345,25 @@ internal fun panelShape(number: Int, panel: Panel, line: String): ShapeSpec {
         PanelShape.SLANT_UP, PanelShape.SLANT_DOWN -> ShapeKind.POLYGON
         else -> error("a ${panel.shape.word} is compiled by decorShapes")
     }
+
     val points = slantPoints(panel.shape)
+
     // A circle and a ring are true circles: the engine shrinks their box to the largest square in the area, centered
     // (BoxSpec.aspect).
     val round = panel.shape == PanelShape.CIRCLE || panel.shape == PanelShape.RING
     val ring = panel.shape == PanelShape.RING
+
     return ShapeSpec(
-        slot = "panel-$number", name = "Panel $number", shape = kind, box = box(panel.area, if (round) 1.0 else null), points = points,
+        slot = "panel-$number",
+        name = "Panel $number",
+        shape = kind,
+        box = box(panel.area, if (round) 1.0 else null),
+        points = points,
         cornerRadius = if (panel.shape == PanelShape.ROUNDED) "0.03u" else null,
         fill = if (ring) null else FillSpec(color = brand(panel.color)),
         stroke = if (ring) StrokeSpec(brand(panel.color), line) else null,
-        aboveHero = panel.overPicture, opacity = panel.opacity / 100.0
+        aboveHero = panel.overPicture,
+        opacity = panel.opacity / 100.0
     )
 }
 
@@ -265,7 +371,11 @@ internal fun panelShape(number: Int, panel: Panel, line: String): ShapeSpec {
  * The color of a picture window's outline: the brand's primary, or its accent where the primary would not show against
  * the [background].
  */
-internal fun outlineColor(background: Role): String = brand(if (background == Role.PRIMARY || background == Role.INK) Role.ACCENT else Role.PRIMARY)
+internal fun outlineColor(background: Role): String {
+    val role = if (background == Role.PRIMARY || background == Role.INK) Role.ACCENT else Role.PRIMARY
+
+    return brand(role)
+}
 
 /** The tone a picture is drawn in: tinted takes the background color of its shape as its tint. */
 internal fun toneOf(tone: PictureTone, background: Role): ImageTone = when (tone) {
@@ -283,5 +393,7 @@ internal fun toneOf(tone: PictureTone, background: Role): ImageTone = when (tone
 private fun ClassLayout.inToneOf(landscape: ShapeLayout): ClassLayout {
     val picture = landscape.picture ?: return this
     val hero = hero ?: return this
-    return if (picture.tone == PictureTone.NONE) this else copy(hero = hero.copy(tone = toneOf(picture.tone, landscape.background)))
+    if (picture.tone == PictureTone.NONE) return this
+
+    return copy(hero = hero.copy(tone = toneOf(picture.tone, landscape.background)))
 }

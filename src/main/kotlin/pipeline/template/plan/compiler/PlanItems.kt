@@ -14,27 +14,31 @@ import io.github.clacy44.creative.pipeline.template.plan.model.HeadlineSize
 import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.model.TextBlock
 
-private fun baseItem(where: String, base: ClassLayout, slot: String): ItemSpec =
-    base.stacks.flatMap { it.items }.firstOrNull { it.slot == slot }
-        ?: throw Refusal("$where: the family has no \"$slot\" style in this shape to copy")
+private fun baseItem(where: String, base: ClassLayout, slot: String): ItemSpec {
+    val found = base.stacks.flatMap { it.items }.firstOrNull { it.slot == slot }
+
+    return found ?: throw Refusal("$where: the family has no \"$slot\" style in this shape to copy")
+}
 
 internal fun textItem(where: String, base: ClassLayout, slot: String, on: Role): ItemSpec =
     baseItem(where, base, slot).let { it.copy(style = it.style.copy(color = textColorOn(on))) }
 
-internal fun eyebrowItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(
-    where,
-    base,
-    "eyebrow"
-).let {
+internal fun eyebrowItem(
+    where: String,
+    base: ClassLayout,
+    text: TextBlock,
+    on: Role
+): ItemSpec = baseItem(where, base, "eyebrow").let {
     val transform = if (text.eyebrow == EyebrowCase.UPPER) TextTransform.UPPERCASE else TextTransform.NONE
     it.copy(style = it.style.copy(color = textColorOn(on), transform = transform))
 }
 
-internal fun headlineItem(where: String, base: ClassLayout, text: TextBlock, on: Role): ItemSpec = baseItem(
-    where,
-    base,
-    "headline"
-).let {
+internal fun headlineItem(
+    where: String,
+    base: ClassLayout,
+    text: TextBlock,
+    on: Role
+): ItemSpec = baseItem(where, base, "headline").let {
     // The size word scales the headline's minimum by [factor], and its maximum by the next step up: what a word's
     // ceiling was is the next word's, so that "regular" reaches what "large" did and "large" has room above it. The fit
     // walks the old sizes still (FitItem.headroom), so that a headline is never set smaller than the word used to
@@ -44,6 +48,7 @@ internal fun headlineItem(where: String, base: ClassLayout, text: TextBlock, on:
         HeadlineSize.REGULAR -> 1.0 to 1.15
         HeadlineSize.LARGE -> 1.15 to 1.30
     }
+
     it.copy(
         style = it.style.copy(
             color = textColorOn(on),
@@ -59,6 +64,7 @@ internal fun buttonItem(where: String, base: ClassLayout, button: Button): ItemS
     val spec = item.cta ?: throw Refusal("$where: the family's button has no style to copy")
     val fill = if (button.color == FillRole.PRIMARY) Role.PRIMARY else Role.ACCENT
     val label = textColorOn(fill)
+
     val radius = when (button.shape) {
         ButtonShape.PILL -> "pill"
         ButtonShape.ROUNDED -> "0.012u"
@@ -70,6 +76,7 @@ internal fun buttonItem(where: String, base: ClassLayout, button: Button): ItemS
         ButtonIcon.CHEVRON -> CtaIcon.CHEVRON
         ButtonIcon.NONE -> CtaIcon.NONE
     }
+
     return item.copy(
         style = item.style.copy(color = label),
         cta = CtaStyleSpec(
@@ -102,5 +109,6 @@ internal fun planCtaLook(baseCta: CtaStyleSpec, button: Button): CtaStyleSpec {
         ButtonIcon.CHEVRON -> CtaIcon.CHEVRON
         ButtonIcon.NONE -> CtaIcon.NONE
     }
+
     return baseCta.copy(radius = radius, icon = icon)
 }

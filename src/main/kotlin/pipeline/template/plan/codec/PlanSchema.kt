@@ -33,12 +33,14 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
         StructureKind.CLASS -> {
             put("type", "object")
             put("properties", buildJsonObject {
-                for (i in 0 until descriptor.elementsCount) put(
-                    descriptor.getElementName(i),
-                    elementSchema(descriptor, i)
-                )
+                for (i in 0 until descriptor.elementsCount) {
+                    put(descriptor.getElementName(i), elementSchema(descriptor, i))
+                }
             })
-            put("required", JsonArray((0 until descriptor.elementsCount).filter { !descriptor.isElementOptional(it) }.map { JsonPrimitive(descriptor.getElementName(it)) }))
+            val required = (0 until descriptor.elementsCount)
+                .filter { !descriptor.isElementOptional(it) }
+                .map { JsonPrimitive(descriptor.getElementName(it)) }
+            put("required", JsonArray(required))
         }
         StructureKind.LIST -> {
             put("type", "array")
@@ -46,10 +48,8 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
         }
         SerialKind.ENUM -> {
             put("type", "string")
-            put(
-                "enum",
-                JsonArray((0 until descriptor.elementsCount).map { JsonPrimitive(descriptor.getElementName(it)) })
-            )
+            val words = (0 until descriptor.elementsCount).map { JsonPrimitive(descriptor.getElementName(it)) }
+            put("enum", JsonArray(words))
         }
         PrimitiveKind.STRING -> put("type", "string")
         PrimitiveKind.INT -> put("type", "integer")
@@ -64,7 +64,13 @@ private fun schemaOf(descriptor: SerialDescriptor): JsonObject = buildJsonObject
 private fun elementSchema(parent: SerialDescriptor, index: Int): JsonElement {
     val element = parent.getElementDescriptor(index)
     val base = schemaOf(element)
-    val most = if (parent.serialName.removeSuffix("?").substringAfterLast('.') == "BannerDevices") MAX_BANNER_PANELS else MAX_PANELS
-    val limited = if (parent.getElementName(index) == "panels") JsonObject(base + ("maxItems" to JsonPrimitive(most)) + ("minItems" to JsonPrimitive(0))) else base
+    val isDevices = parent.serialName.removeSuffix("?").substringAfterLast('.') == "BannerDevices"
+    val most = if (isDevices) MAX_BANNER_PANELS else MAX_PANELS
+    val limited = if (parent.getElementName(index) == "panels") {
+        JsonObject(base + ("maxItems" to JsonPrimitive(most)) + ("minItems" to JsonPrimitive(0)))
+    } else {
+        base
+    }
+
     return if (element.isNullable) JsonObject(limited + ("nullable" to JsonPrimitive(true))) else limited
 }

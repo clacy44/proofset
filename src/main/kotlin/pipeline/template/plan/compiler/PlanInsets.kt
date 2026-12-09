@@ -48,16 +48,31 @@ internal data class Insets(
  */
 internal fun areaInsets(layout: ShapeLayout, area: Area): Insets {
     val under = panelUnder(layout, area)
-    val facing = listOfNotNull(layout.picture?.area) + layout.panels.filter { it !== under && it.opacity == MAX_OPACITY && !it.shape.isMark }.map { it.area }
+    val otherPanels = layout.panels.filter { it !== under && it.opacity == MAX_OPACITY && !it.shape.isMark }
+    val facing = listOfNotNull(layout.picture?.area) + otherPanels.map { it.area }
     val beside = otherWordAreas(layout, area)
     val stacked = if (area == layout.legal.area) emptyList() else beside
-    val left = area.x > 0 && (under?.let { 2 * area.x in it.startLines } == true || (facing + beside).any { it.right == area.x && it.sharesRows(area) })
-    val right = area.right < GRID && (under?.let { 2 * area.right in it.endLines } == true || (facing + beside).any { it.x == area.right && it.sharesRows(area) })
-    val top = area.y > 0 && (under?.let { 2 * area.y in it.topLines } == true || (facing + stacked).any { it.bottom == area.y && it.sharesColumns(area) })
-    val bottom = area.bottom < GRID && (under?.let { 2 * area.bottom in it.bottomLines } == true || (facing + stacked).any { it.y == area.bottom && it.sharesColumns(area) })
+
+    val underLeft = under?.let { 2 * area.x in it.startLines } == true
+    val underRight = under?.let { 2 * area.right in it.endLines } == true
+    val underTop = under?.let { 2 * area.y in it.topLines } == true
+    val underBottom = under?.let { 2 * area.bottom in it.bottomLines } == true
+
+    val touchesLeft = (facing + beside).any { it.right == area.x && it.sharesRows(area) }
+    val touchesRight = (facing + beside).any { it.x == area.right && it.sharesRows(area) }
+    val touchesTop = (facing + stacked).any { it.bottom == area.y && it.sharesColumns(area) }
+    val touchesBottom = (facing + stacked).any { it.y == area.bottom && it.sharesColumns(area) }
+
+    val left = area.x > 0 && (underLeft || touchesLeft)
+    val right = area.right < GRID && (underRight || touchesRight)
+    val top = area.y > 0 && (underTop || touchesTop)
+    val bottom = area.bottom < GRID && (underBottom || touchesBottom)
+
     return Insets(
-        left = if (left) TEXT_PADDING_CELLS else 0.0, top = if (top) TEXT_PADDING_CELLS else 0.0,
-        right = if (right) TEXT_PADDING_CELLS else 0.0, bottom = if (bottom) TEXT_PADDING_CELLS else 0.0
+        left = if (left) TEXT_PADDING_CELLS else 0.0,
+        top = if (top) TEXT_PADDING_CELLS else 0.0,
+        right = if (right) TEXT_PADDING_CELLS else 0.0,
+        bottom = if (bottom) TEXT_PADDING_CELLS else 0.0
     )
 }
 
@@ -67,9 +82,12 @@ internal fun areaInsets(layout: ShapeLayout, area: Area): Insets {
  */
 internal fun paddedBox(area: Area, insets: Insets): BoxSpec {
     fun twelfths(count: Double, unit: String) = "${number(count / GRID)}$unit"
+
     return BoxSpec(
-        twelfths(area.x + insets.left, "w"), twelfths(area.y + insets.top, "h"),
-        twelfths(area.w - insets.left - insets.right, "w"), twelfths(area.h - insets.top - insets.bottom, "h")
+        x = twelfths(area.x + insets.left, "w"),
+        y = twelfths(area.y + insets.top, "h"),
+        w = twelfths(area.w - insets.left - insets.right, "w"),
+        h = twelfths(area.h - insets.top - insets.bottom, "h")
     )
 }
 
@@ -94,11 +112,27 @@ private fun Area.sharesColumns(other: Area) = x < other.right && other.x < right
  * in turn differently from the answer and see which one the answer follows.
  */
 private fun panelUnder(layout: ShapeLayout, area: Area): Panel? {
-    val role = (underArea("", "", layout, area) as? Under.Color)?.role ?: return null
+    val under = underArea(
+        where = "",
+        what = "",
+        layout = layout,
+        area = area
+    )
+    val role = (under as? Under.Color)?.role ?: return null
+
     val other = if (role == Role.PRIMARY) Role.ACCENT else Role.PRIMARY
+
     return layout.panels.withIndex().firstOrNull { (i, _) ->
-        val recolored = layout.copy(panels = layout.panels.mapIndexed { j, panel -> if (j == i) panel.copy(color = other) else panel })
-        (underArea("", "", recolored, area) as? Under.Color)?.role == other
+        val panels = layout.panels.mapIndexed { j, panel -> if (j == i) panel.copy(color = other) else panel }
+        val recolored = layout.copy(panels = panels)
+        val recoloredUnder = underArea(
+            where = "",
+            what = "",
+            layout = recolored,
+            area = area
+        )
+
+        (recoloredUnder as? Under.Color)?.role == other
     }?.value
 }
 

@@ -8,7 +8,7 @@ enum class BadgeStyle {
     @SerialName("circle") CIRCLE,
     @SerialName("burst") BURST,
     @SerialName("pill") PILL,
-    @SerialName("ribbon") RIBBON,
+    @SerialName("ribbon") RIBBON
 }
 
 /** A promotional badge; [tilt] is in degrees. */

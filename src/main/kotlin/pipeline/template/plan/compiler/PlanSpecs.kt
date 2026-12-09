@@ -39,13 +39,22 @@ internal fun heroSpec(picture: Picture, background: Role, outline: String): Hero
         PictureFocus.LEFT -> 0.3 to 0.5
         PictureFocus.RIGHT -> 0.7 to 0.5
     }
+
+    val frameRole = if (background == Role.SURFACE) Role.INK else Role.SURFACE
+    val stroke = when {
+        outlined -> StrokeSpec(outlineColor(background), outline)
+        picture.mask == PictureMask.FRAMED -> StrokeSpec(brand(frameRole), FRAME_WIDTH)
+        else -> null
+    }
+
     return HeroSpec(
-        box(picture.area, if (round) 1.0 else null), mask, focusX, focusY, picture.zoom / 100.0, tone = toneOf(picture.tone, background),
-        stroke = when {
-            outlined -> StrokeSpec(outlineColor(background), outline)
-            picture.mask == PictureMask.FRAMED -> StrokeSpec(brand(if (background == Role.SURFACE) Role.INK else Role.SURFACE), FRAME_WIDTH)
-            else -> null
-        }
+        box = box(picture.area, if (round) 1.0 else null),
+        mask = mask,
+        focusX = focusX,
+        focusY = focusY,
+        zoom = picture.zoom / 100.0,
+        stroke = stroke,
+        tone = toneOf(picture.tone, background)
     )
 }
 
@@ -61,11 +70,13 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
     }
     val width = parseLength(base.logo.w).terms
     val height = parseLength(scaled(base.logo.h, factor)).terms
+
     // Where the box starts so that it ends at an edge, or is centered: the artboard's far edge (or its middle) less the
     // box's own length.
     fun far(edge: LengthTerm, length: List<LengthTerm>, share: Double) = lengthOf(
         listOf(edge) + length.map { LengthTerm(-it.value * share, it.unit) }
     )
+
     val x = when (logo.place) {
         LogoCorner.TOP_LEFT, LogoCorner.BOTTOM_LEFT -> "0w"
         LogoCorner.TOP, LogoCorner.BOTTOM -> far(LengthTerm(0.5, LengthUnit.W), width, 0.5)
@@ -87,7 +98,14 @@ internal fun logoBox(base: ClassLayout, logo: PlanLogo): BoxSpec {
         LogoCorner.BOTTOM -> Anchor.BOTTOM
         LogoCorner.BOTTOM_RIGHT -> Anchor.BOTTOM_RIGHT
     }
-    return BoxSpec(x, y, base.logo.w, lengthOf(height), anchor = anchor)
+
+    return BoxSpec(
+        x = x,
+        y = y,
+        w = base.logo.w,
+        h = lengthOf(height),
+        anchor = anchor
+    )
 }
 
 internal fun badgeSpec(badge: Badge, base: ClassLayout): BadgeSpec {
@@ -99,9 +117,16 @@ internal fun badgeSpec(badge: Badge, base: ClassLayout): BadgeSpec {
     }
     val round = badge.shape == BadgeStyle.CIRCLE || badge.shape == BadgeStyle.BURST
     val fill = if (badge.color == FillRole.PRIMARY) Role.PRIMARY else Role.ACCENT
+
     return BadgeSpec(
-        box = box(badge.area, if (round) 1.0 else null), shape = shape, fill = brand(fill), textColor = textColorOn(fill),
-        font = "brand:text", weight = 800, maxSize = base.badge?.maxSize ?: "0.045u", rotation = badge.tilt.toDouble(),
+        box = box(badge.area, if (round) 1.0 else null),
+        shape = shape,
+        fill = brand(fill),
+        textColor = textColorOn(fill),
+        font = "brand:text",
+        weight = 800,
+        maxSize = base.badge?.maxSize ?: "0.045u",
+        rotation = badge.tilt.toDouble(),
         // A pill is as large as its words need, not as large as the area the plan gives it (a one-word badge in a wide
         // area would be a lozenge).
         hug = badge.shape == BadgeStyle.PILL

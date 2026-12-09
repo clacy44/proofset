@@ -35,19 +35,26 @@ private val typeSetNeighbors = mapOf(
  * triangles the kicker, ticket and rounds the caps; quiet the editorial.
  */
 internal val typeSetOfMotif = mapOf(
-    PlanMotif.SCREEN to TypeSet.POSTER, PlanMotif.BANDS to TypeSet.POSTER,
-    PlanMotif.PRINT to TypeSet.EDITORIAL, PlanMotif.FRAMES to TypeSet.EDITORIAL, PlanMotif.QUIET to TypeSet.EDITORIAL,
-    PlanMotif.RAYS to TypeSet.KICKER, PlanMotif.TRIANGLES to TypeSet.KICKER,
-    PlanMotif.TICKET to TypeSet.CAPS, PlanMotif.ROUNDS to TypeSet.CAPS
+    PlanMotif.SCREEN to TypeSet.POSTER,
+    PlanMotif.BANDS to TypeSet.POSTER,
+    PlanMotif.PRINT to TypeSet.EDITORIAL,
+    PlanMotif.FRAMES to TypeSet.EDITORIAL,
+    PlanMotif.QUIET to TypeSet.EDITORIAL,
+    PlanMotif.RAYS to TypeSet.KICKER,
+    PlanMotif.TRIANGLES to TypeSet.KICKER,
+    PlanMotif.TICKET to TypeSet.CAPS,
+    PlanMotif.ROUNDS to TypeSet.CAPS
 )
 
 /**
  * The type sets a candidate of [motif] takes in [round], best first: its motif's own set and the sets next to it,
  * turned left by one place for each round, and classic last.
  */
-internal fun typeSetPreference(motif: PlanMotif, round: Int): List<TypeSet> = typeSetNeighbors.getValue(
-    typeSetOfMotif.getValue(motif)
-).rotatedLeft(round) + TypeSet.CLASSIC
+internal fun typeSetPreference(motif: PlanMotif, round: Int): List<TypeSet> {
+    val neighbors = typeSetNeighbors.getValue(typeSetOfMotif.getValue(motif))
+
+    return neighbors.rotatedLeft(round) + TypeSet.CLASSIC
+}
 
 /**
  * The type set of each candidate of [round], whose motifs are [motifs] in candidate order and whose type sets are
@@ -63,10 +70,17 @@ private fun typeSetsOfRound(
     before: List<TypeSet>
 ): List<TypeSet> =
     motifs.foldIndexed(emptyList()) { i, taken, motif ->
-        val list = typeSetPreference(motif, round).filter { it in offered }.ifEmpty { offered.ifEmpty { listOf(TypeSet.CLASSIC) } }
+        val list = typeSetPreference(motif, round)
+            .filter { it in offered }
+            .ifEmpty { offered.ifEmpty { listOf(TypeSet.CLASSIC) } }
         val free = list.filter { it !in taken }
         val last = before.getOrNull(i)
-        taken + (free.firstOrNull { it != last } ?: free.firstOrNull() ?: list.firstOrNull { it != last } ?: list.first())
+        val chosen = free.firstOrNull { it != last }
+            ?: free.firstOrNull()
+            ?: list.firstOrNull { it != last }
+            ?: list.first()
+
+        taken + chosen
     }
 
 /**
@@ -74,8 +88,23 @@ private fun typeSetsOfRound(
  * after the round before, back to round 0.
  */
 internal fun typeSetsOfRounds(order: List<PlanType>, count: Int, round: Int, offered: List<TypeSet>): List<TypeSet> {
-    val before = if (round == 0) emptyList() else typeSetsOfRounds(order, count, round - 1, offered)
-    return typeSetsOfRound(motifsOfRound(order, count, round), round, offered, before)
+    val before = if (round == 0) {
+        emptyList()
+    } else {
+        typeSetsOfRounds(
+            order = order,
+            count = count,
+            round = round - 1,
+            offered = offered
+        )
+    }
+
+    return typeSetsOfRound(
+        motifs = motifsOfRound(order, count, round),
+        round = round,
+        offered = offered,
+        before = before
+    )
 }
 
 /**
@@ -92,18 +121,28 @@ private const val TEXTURE_ROUND = 3
  */
 internal fun motifsOfRound(order: List<PlanType>, count: Int, round: Int): List<PlanMotif> {
     val stride = roundStride(count, order.size)
-    val lists = (0 until count).map { i -> (round * stride + i).let { motifPreference
-        .getValue(order[it % order.size])
-        .rotatedLeft(it / order.size) } }
+    val lists = (0 until count).map { i ->
+        val running = round * stride + i
+
+        motifPreference.getValue(order[running % order.size]).rotatedLeft(running / order.size)
+    }
     val taken = mutableListOf<PlanMotif>()
     val motifs = lists.map { firstFree(it, taken).also { motif -> taken += motif } }
     if (count < TEXTURE_ROUND || motifs.any { it in textureMotifs }) return motifs
+
     val texture = lists.last().firstOrNull { it in textureMotifs && it !in taken } ?: return motifs
+
     return motifs.dropLast(1) + texture
 }
 
 /** [this] with its first [places] items moved to the end (a list that has gone round once is as it was). */
-internal fun <T> List<T>.rotatedLeft(places: Int): List<T> = if (isEmpty()) this else (places % size).let { drop(it) + take(it) }
+internal fun <T> List<T>.rotatedLeft(places: Int): List<T> {
+    if (isEmpty()) return this
+
+    val shift = places % size
+
+    return drop(shift) + take(shift)
+}
 
 /**
  * The colors the words of the candidate with running number [running] may sit on: its family's preference, rotated
@@ -116,8 +155,13 @@ internal fun wordsOnPreferenceOf(running: Int, order: List<PlanType>): List<Role
  * Whether each of the candidates whose preferences are [later] can still be given a color of its own list that is not
  * in [taken] and not the color of an earlier one of them.
  */
-private fun canColorAll(later: List<List<Role>>, tokens: BrandTokens, taken: List<Color>): Boolean =
-    later.isEmpty() || later.first().any { role -> hexOf(role, tokens)?.let { it !in taken && canColorAll(later.drop(1), tokens, taken + it) } ?: false }
+private fun canColorAll(later: List<List<Role>>, tokens: BrandTokens, taken: List<Color>): Boolean {
+    if (later.isEmpty()) return true
+
+    return later.first().any { role ->
+        hexOf(role, tokens)?.let { it !in taken && canColorAll(later.drop(1), tokens, taken + it) } ?: false
+    }
+}
 
 /**
  * The grounds a candidate of [family] that has gone round [turns] times may take, best first: the family's preference
@@ -129,13 +173,17 @@ private fun canColorAll(later: List<List<Role>>, tokens: BrandTokens, taken: Lis
  * it ([groundsOfFamily]).
  */
 internal fun groundsOf(family: PlanType, turns: Int, kind: PictureKind): List<PlanGround> =
-    groundPreference.getValue(family).rotatedLeft(turns).filter { it in groundsOfFamily.getValue(family) }.filter { ground ->
-        when (kind) {
-            PictureKind.PACK_SHOT -> ground != PlanGround.TINTED
-            PictureKind.PRODUCT -> ground == PlanGround.WINDOWED || ground == PlanGround.FLAT || ground == PlanGround.TINTED
-            PictureKind.SCENE -> true
+    groundPreference.getValue(family)
+        .rotatedLeft(turns)
+        .filter { it in groundsOfFamily.getValue(family) }
+        .filter { ground ->
+            when (kind) {
+                PictureKind.PACK_SHOT -> ground != PlanGround.TINTED
+                PictureKind.PRODUCT ->
+                    ground == PlanGround.WINDOWED || ground == PlanGround.FLAT || ground == PlanGround.TINTED
+                PictureKind.SCENE -> true
+            }
         }
-    }
 
 /**
  * The ground of each candidate of a round, whose lists of grounds are [lists] in candidate order: the first of each
@@ -143,17 +191,23 @@ internal fun groundsOf(family: PlanType, turns: Int, kind: PictureKind): List<Pl
  * choice gives every candidate a ground of its own, each takes the first of its list that is not taken, or the first of
  * its list.
  */
-internal fun groundsOfRound(lists: List<List<PlanGround>>): List<PlanGround> =
-    distinctGrounds(lists, emptyList()) ?: lists.fold(emptyList()) { taken, list -> taken + firstFree(list, taken) }
+internal fun groundsOfRound(lists: List<List<PlanGround>>): List<PlanGround> {
+    val distinct = distinctGrounds(lists = lists, taken = emptyList())
+
+    return distinct ?: lists.fold(emptyList()) { taken, list -> taken + firstFree(list, taken) }
+}
 
 /**
  * One ground from each of [lists], in order, no two alike and none of [taken], taking the first that lets the later
  * lists be served; null when there is no such choice.
  */
-private fun distinctGrounds(lists: List<List<PlanGround>>, taken: List<PlanGround>): List<PlanGround>? =
-    if (lists.isEmpty()) emptyList() else lists.first().firstNotNullOfOrNull { ground ->
+private fun distinctGrounds(lists: List<List<PlanGround>>, taken: List<PlanGround>): List<PlanGround>? {
+    if (lists.isEmpty()) return emptyList()
+
+    return lists.first().firstNotNullOfOrNull { ground ->
         if (ground in taken) null else distinctGrounds(lists.drop(1), taken + ground)?.let { listOf(ground) + it }
     }
+}
 
 /**
  * The color under the words of a candidate whose own rotated list is [preference] and whose later candidates' lists
@@ -161,9 +215,17 @@ private fun distinctGrounds(lists: List<List<PlanGround>>, taken: List<PlanGroun
  * of its own list; where no role does both, the first role whose color is not taken, and where every color of the
  * list is taken, the first role of the list.
  */
-internal fun wordsOnFor(preference: List<Role>, later: List<List<Role>>, tokens: BrandTokens, taken: List<Color>): Role {
+internal fun wordsOnFor(
+    preference: List<Role>,
+    later: List<List<Role>>,
+    tokens: BrandTokens,
+    taken: List<Color>
+): Role {
     val free = preference.filter { role -> hexOf(role, tokens)?.let { it !in taken } ?: false }
-    val leavesRoom = free.firstOrNull { role -> hexOf(role, tokens)?.let { canColorAll(later, tokens, taken + it) } ?: false }
+    val leavesRoom = free.firstOrNull { role ->
+        hexOf(role, tokens)?.let { canColorAll(later, tokens, taken + it) } ?: false
+    }
+
     return leavesRoom ?: free.firstOrNull() ?: preference.first()
 }
 

@@ -72,12 +72,19 @@ internal fun badgeCells(badge: Badge, shape: AspectClass): Area {
     var x1 = 0
     var y0 = GRID
     var y1 = 0
+
     for (format in sizesOf(shape)) {
         val frame = frameOf(layoutFormatOf(format))
         val raw = frame.box(spec)
         val turnedRaw = turned(raw, degrees)
         val inside = moveInside(turnedRaw, frame.safe)
-        val placed = Box(raw.x + inside.x - turnedRaw.x, raw.y + inside.y - turnedRaw.y, raw.width, raw.height)
+        val placed = Box(
+            x = raw.x + inside.x - turnedRaw.x,
+            y = raw.y + inside.y - turnedRaw.y,
+            width = raw.width,
+            height = raw.height
+        )
+
         // A circle shows only its inscribed circle; the other shapes fill their box, so the turned box is what they
         // cover.
         val covered = if (badge.shape == BadgeStyle.CIRCLE) placed else turned(placed, degrees)
@@ -86,10 +93,11 @@ internal fun badgeCells(badge: Badge, shape: AspectClass): Area {
         y0 = min(y0, floor(covered.y / frame.height * GRID + EDGE).toInt())
         y1 = max(y1, ceil((covered.y + covered.height) / frame.height * GRID - EDGE).toInt())
     }
+
     return Area(
-        x0.coerceIn(0, GRID - 1),
-        y0.coerceIn(0, GRID - 1),
-        (x1 - x0).coerceIn(1, GRID),
-        (y1 - y0).coerceIn(1, GRID)
+        x = x0.coerceIn(0, GRID - 1),
+        y = y0.coerceIn(0, GRID - 1),
+        w = (x1 - x0).coerceIn(1, GRID),
+        h = (y1 - y0).coerceIn(1, GRID)
     )
 }

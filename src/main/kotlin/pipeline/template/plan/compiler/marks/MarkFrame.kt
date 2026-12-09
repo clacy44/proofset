@@ -66,17 +66,21 @@ internal class MarkFrame(
      * The reach, in cells, of the box that starts at [x], [y] (cell heights from the area's corner) and is [w] by [h]
      * cell heights.
      */
-    fun place(x: Double, y: Double, w: Double, h: Double) = MarkReach(area.x + x / aspect, area.y + y, w / aspect, h)
+    fun place(x: Double, y: Double, w: Double, h: Double) = MarkReach(
+        x = area.x + x / aspect,
+        y = area.y + y,
+        w = w / aspect,
+        h = h
+    )
 }
 
-internal fun cellBox(r: MarkReach, aspect: Double? = null) =
-    BoxSpec(
-        "${number(r.x / GRID)}w",
-        "${number(r.y / GRID)}h",
-        "${number(r.w / GRID)}w",
-        "${number(r.h / GRID)}h",
-        aspect
-    )
+internal fun cellBox(r: MarkReach, aspect: Double? = null) = BoxSpec(
+    x = "${number(r.x / GRID)}w",
+    y = "${number(r.y / GRID)}h",
+    w = "${number(r.w / GRID)}w",
+    h = "${number(r.h / GRID)}h",
+    aspect = aspect
+)
 
 /** A length written as a sum of terms, as the template files write one. */
 private fun joinLength(terms: List<LengthTerm>): String = terms.withIndex().joinToString("") { (i, term) ->
@@ -94,6 +98,7 @@ private fun joinLength(terms: List<LengthTerm>): String = terms.withIndex().join
  */
 internal fun lengthAt(cells: Double, unit: LengthUnit, line: String, times: Double): String {
     val moved = if (times == 0.0) emptyList() else parseLength(line).terms.map { LengthTerm(it.value * times, it.unit) }
+
     return joinLength(listOf(LengthTerm(cells / GRID, unit)) + moved)
 }
 
@@ -105,8 +110,17 @@ internal fun polygon(
     h: Double,
     points: List<Point>,
     opacity: Double = 1.0
-): MarkPart =
-    frame.place(x, y, w, h).let { MarkPart(ShapeKind.POLYGON, cellBox(it), it, points, opacity) }
+): MarkPart {
+    val reach = frame.place(x, y, w, h)
+
+    return MarkPart(
+        kind = ShapeKind.POLYGON,
+        box = cellBox(reach),
+        reach = reach,
+        points = points,
+        opacity = opacity
+    )
+}
 
 /** The word's small shapes in [frame], all of them, before any is left out. */
 internal fun partsOf(word: PanelShape, frame: MarkFrame): List<MarkPart> = when (word) {
@@ -139,7 +153,17 @@ internal val minimumParts: Map<PanelShape, Int> = mapOf(
 internal fun MarkReach.cells(): List<Area> {
     val columns = floor(x + EDGE).toInt() until ceil(x + w - EDGE).toInt()
     val rows = floor(y + EDGE).toInt() until ceil(y + h - EDGE).toInt()
-    return rows.flatMap { row -> columns.map { column -> Area(column, row, 1, 1) } }
+
+    return rows.flatMap { row ->
+        columns.map { column ->
+            Area(
+                x = column,
+                y = row,
+                w = 1,
+                h = 1
+            )
+        }
+    }
 }
 
 /** Whether `reach` lies wholly on the artboard. */

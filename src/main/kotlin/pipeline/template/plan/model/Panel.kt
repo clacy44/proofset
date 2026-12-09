@@ -62,7 +62,7 @@ enum class PanelShape {
     @SerialName("rule") RULE,
     @SerialName("cornerMarks") CORNER_MARKS,
     @SerialName("chevrons") CHEVRONS,
-    @SerialName("brush") BRUSH,
+    @SerialName("brush") BRUSH
 }
 
 /** A colored shape. [opacity] is a percentage; [overPicture] draws it after the picture instead of before. */

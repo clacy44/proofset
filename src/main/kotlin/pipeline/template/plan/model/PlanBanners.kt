@@ -23,14 +23,14 @@ data class PlanBanners(
 @Serializable
 enum class FamilyDecor {
     @SerialName("keep") KEEP,
-    @SerialName("drop") DROP,
+    @SerialName("drop") DROP
 }
 
 /** The button of a banner: the family's own, or the corners and icon of the plan's button for the landscape shape. */
 @Serializable
 enum class BannerButton {
     @SerialName("family") FAMILY,
-    @SerialName("plan") PLAN,
+    @SerialName("plan") PLAN
 }
 
 /**
@@ -40,7 +40,7 @@ enum class BannerButton {
 enum class BannerBadge {
     @SerialName("family") FAMILY,
     @SerialName("none") NONE,
-    @SerialName("pill") PILL,
+    @SerialName("pill") PILL
 }
 
 /** The devices of one banner shape; [panels] are drawn in this order, over the family's own shapes. */

@@ -33,9 +33,19 @@ private const val MAX_BAND_RISE = 0.7
  */
 private val leanWords = setOf(PanelShape.LEAN_RIGHT, PanelShape.LEAN_LEFT)
 
-private val bandWords = setOf(PanelShape.BAND_UP, PanelShape.BAND_DOWN, PanelShape.BAND_UP_OUTLINE, PanelShape.BAND_DOWN_OUTLINE) + leanWords
+private val bandWords = setOf(
+    PanelShape.BAND_UP,
+    PanelShape.BAND_DOWN,
+    PanelShape.BAND_UP_OUTLINE,
+    PanelShape.BAND_DOWN_OUTLINE
+) + leanWords
 
-private val cornerWords = setOf(PanelShape.CORNER_TOP_LEFT, PanelShape.CORNER_TOP_RIGHT, PanelShape.CORNER_BOTTOM_LEFT, PanelShape.CORNER_BOTTOM_RIGHT)
+private val cornerWords = setOf(
+    PanelShape.CORNER_TOP_LEFT,
+    PanelShape.CORNER_TOP_RIGHT,
+    PanelShape.CORNER_BOTTOM_LEFT,
+    PanelShape.CORNER_BOTTOM_RIGHT
+)
 
 private val fadeWords = setOf(
     PanelShape.FADE_FROM_TOP,
@@ -81,7 +91,12 @@ internal val PanelShape.isOutline: Boolean get() = this in outlineWords
 internal val PanelShape.isLine: Boolean get() = this in lineWords
 
 /** The word as the plan writes it. */
-internal val PanelShape.word: String get() = PanelShape.serializer().descriptor.getElementName(ordinal)
+internal val PanelShape.word: String
+    get() {
+        val descriptor = PanelShape.serializer().descriptor
+
+        return descriptor.getElementName(ordinal)
+    }
 
 /**
  * A fade counts as covering the picture only over the first share of its length from its solid edge, where it is at
@@ -145,9 +160,11 @@ internal fun rise(area: Area, shape: AspectClass): Double = area.w * nominalAspe
  * The rows a band [cols] wide needs at the design's angle in [shape]: the least height at which its slant is at most
  * [MAX_BAND_RISE] of it.
  */
-internal fun bandRows(cols: Int, shape: AspectClass): Int = ceil(
-    cols * nominalAspect(shape) * tanDiagonal / MAX_BAND_RISE - 1e-9
-).toInt()
+internal fun bandRows(cols: Int, shape: AspectClass): Int {
+    val rows = cols * nominalAspect(shape) * tanDiagonal / MAX_BAND_RISE - 1e-9
+
+    return ceil(rows).toInt()
+}
 
 /**
  * The sentence, without the shape's name in front, for a band that is too flat to be drawn at the design's angle in its
@@ -155,7 +172,9 @@ internal fun bandRows(cols: Int, shape: AspectClass): Int = ceil(
  */
 internal fun bandProblem(shape: AspectClass, number: Int, panel: Panel): String? {
     if (!panel.shape.isBand || panel.area.w !in panelAreaLimits.w || panel.area.h !in panelAreaLimits.h) return null
+
     val rows = bandRows(panel.area.w, shape)
     if (panel.area.h >= rows) return null
+
     return "panel $number: a ${panel.shape.word} ${panel.area.w} cells wide needs at least $rows rows at the design's angle; make it at least $rows high or narrower"
 }

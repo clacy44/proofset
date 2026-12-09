@@ -55,6 +55,7 @@ internal fun decorShapes(
     line: String = RING_WIDTH
 ): List<ShapeSpec> {
     if (panel.shape.isMark) return markShapes(number, panel, shape, layout, type, line)
+
     return plainDecorShapes(number, panel, shape, line)
 }
 
@@ -70,18 +71,43 @@ internal fun bannerDecorShapes(
     line: String = RING_WIDTH,
     marks: Int = MAX_LAYOUT_SHAPES
 ): List<ShapeSpec> {
-    if (panel.shape.isMark) return bannerMarkShapes(number, panel, shape, line, marks)
-    val plain = if (panel.shape.isDecor) plainDecorShapes(number, panel, shape, line) else listOf(panelShape(number, panel, line))
-    return plain.map { it.copy(slot = "banner-" + it.slot.removePrefix("panel-"), name = "Banner " + it.name.replaceFirstChar { c -> c.lowercase() }) }
+    if (panel.shape.isMark) {
+        return bannerMarkShapes(
+            number = number,
+            panel = panel,
+            shape = shape,
+            line = line,
+            count = marks
+        )
+    }
+
+    val plain = if (panel.shape.isDecor) {
+        plainDecorShapes(number, panel, shape, line)
+    } else {
+        listOf(panelShape(number, panel, line))
+    }
+
+    return plain.map {
+        it.copy(
+            slot = "banner-" + it.slot.removePrefix("panel-"),
+            name = "Banner " + it.name.replaceFirstChar { c -> c.lowercase() }
+        )
+    }
 }
 
 /** The shapes of a decoration word that is not a mark. */
 private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line: String): List<ShapeSpec> {
     val spec = ShapeSpec(
-        slot = "panel-$number", name = "Panel $number", shape = ShapeKind.POLYGON, box = box(panel.area),
-        fill = FillSpec(color = brand(panel.color)), aboveHero = panel.overPicture, opacity = panel.opacity / 100.0
+        slot = "panel-$number",
+        name = "Panel $number",
+        shape = ShapeKind.POLYGON,
+        box = box(panel.area),
+        fill = FillSpec(color = brand(panel.color)),
+        aboveHero = panel.overPicture,
+        opacity = panel.opacity / 100.0
     )
     val stroke = StrokeSpec(brand(panel.color), line)
+
     return when {
         panel.shape.isFade -> listOf(spec.copy(shape = ShapeKind.RECT, fill = fade(panel)))
         panel.shape == PanelShape.ARCS -> arcScales.mapIndexed { i, scale ->
@@ -89,11 +115,22 @@ private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line
             // the same area by one factor about its center keeps the center.
             val side = if (i == 0) "" else " arc ${i + 1}"
             spec.copy(
-                slot = "panel-$number" + if (i == 0) "" else "-arc${i + 1}", name = "Panel $number$side", shape = ShapeKind.ELLIPSE,
-                box = scaledBox(panel.area, scale), fill = null, stroke = stroke
+                slot = "panel-$number" + if (i == 0) "" else "-arc${i + 1}",
+                name = "Panel $number$side",
+                shape = ShapeKind.ELLIPSE,
+                box = scaledBox(panel.area, scale),
+                fill = null,
+                stroke = stroke
             )
         }
-        panel.shape == PanelShape.ROUNDED_OUTLINE -> listOf(spec.copy(shape = ShapeKind.RECT, cornerRadius = "0.03u", fill = null, stroke = stroke))
+        panel.shape == PanelShape.ROUNDED_OUTLINE -> listOf(
+            spec.copy(
+                shape = ShapeKind.RECT,
+                cornerRadius = "0.03u",
+                fill = null,
+                stroke = stroke
+            )
+        )
         panel.shape == PanelShape.RECT_OUTLINE -> listOf(spec.copy(shape = ShapeKind.RECT, fill = null, stroke = stroke))
         panel.shape.isOutline -> listOf(spec.copy(points = decorPoints(panel, shape), fill = null, stroke = stroke))
         else -> listOf(spec.copy(points = decorPoints(panel, shape)))
@@ -106,9 +143,13 @@ private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line
  */
 private fun scaledBox(area: Area, scale: Double): BoxSpec {
     fun twelfths(value: Double, unit: String) = "${number(value / GRID)}$unit"
+
     return BoxSpec(
-        twelfths(area.x + area.w * (1 - scale) / 2, "w"), twelfths(area.y + area.h * (1 - scale) / 2, "h"),
-        twelfths(area.w * scale, "w"), twelfths(area.h * scale, "h"), aspect = 1.0
+        x = twelfths(area.x + area.w * (1 - scale) / 2, "w"),
+        y = twelfths(area.y + area.h * (1 - scale) / 2, "h"),
+        w = twelfths(area.w * scale, "w"),
+        h = twelfths(area.h * scale, "h"),
+        aspect = 1.0
     )
 }
 
@@ -124,12 +165,13 @@ private fun fade(panel: Panel): FillSpec {
         else -> 270.0
     }
     val color = brand(panel.color)
-    return FillSpec(
-        gradient = Fill.Linear(
-            angle,
-            listOf(GradientStop(0.0, color, 1.0), GradientStop(0.5, color, 1.0), GradientStop(1.0, color, 0.0))
-        )
+    val stops = listOf(
+        GradientStop(offset = 0.0, color = color, opacity = 1.0),
+        GradientStop(offset = 0.5, color = color, opacity = 1.0),
+        GradientStop(offset = 1.0, color = color, opacity = 0.0)
     )
+
+    return FillSpec(gradient = Fill.Linear(angle, stops))
 }
 
 /**
@@ -139,6 +181,7 @@ private fun fade(panel: Panel): FillSpec {
  */
 internal fun Panel.coversCell(cell: Area): Boolean {
     if (!area.shares(cell)) return false
+
     return when (shape) {
         PanelShape.FADE_FROM_LEFT -> cell.x + 0.5 - area.x <= FADE_COVER_SHARE * area.w
         PanelShape.FADE_FROM_RIGHT -> area.x + area.w - (cell.x + 0.5) <= FADE_COVER_SHARE * area.w
@@ -162,10 +205,12 @@ internal fun Panel.holdsInSolidHalf(area: Area): Boolean = when (shape) {
 
 private fun decorPoints(panel: Panel, shape: AspectClass): List<Point> {
     val r = rise(panel.area, shape)
+
     // The corner words' long edge: the side of the area it runs along is cut short when the area is too thin for the
     // angle.
     val along = min(1.0, 1 / r)
     val across = min(1.0, r)
+
     return when (panel.shape) {
         PanelShape.BAND_UP, PanelShape.BAND_UP_OUTLINE -> listOf(
             point(0.0, r),

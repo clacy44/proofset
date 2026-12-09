@@ -60,25 +60,44 @@ internal fun PlanBanners?.devicesOf(shape: AspectClass): BannerDevices? = when (
 
 /** The family's own banner in the plan's colors: what [bannerLayout] draws when the plan adds no devices. */
 private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout {
-    val ground = (underArea("landscape", "text area", landscape, landscape.text.area) as? Under.Color)?.role ?: return base
+    val under = underArea(
+        where = "landscape",
+        what = "text area",
+        layout = landscape,
+        area = landscape.text.area
+    )
+    val ground = (under as? Under.Color)?.role ?: return base
+
     // A button with an area of its own is checked only against what lies under that area (PlanRules.kt:242-246), so its
     // color may be the ground of the words.
     val button = offGround(landscape.button.color.toRole(), ground)
     val baseGround = roleOf(base.background) ?: return base
-    val baseButton = base.stacks.flatMap { it.items }.firstNotNullOfOrNull { it.cta }?.let { roleOf(it.fill) } ?: return base
+    val baseCta = base.stacks
+        .flatMap { it.items }
+        .firstNotNullOfOrNull { it.cta }
+    val baseButton = baseCta?.let { roleOf(it.fill) } ?: return base
     if (ground == baseGround && button == baseButton) return base
+
     val onGround = textOn(ground) ?: return base
     val onButton = textOn(button) ?: return base
+
     val groundRef = brandOf(ground)
     val buttonRef = brandOf(button)
     val baseGroundRef = brandOf(baseGround)
     val color = { ref: String -> if (ref == baseGroundRef) groundRef else buttonRef }
+    val stacks = base.stacks.map { stack ->
+        stack.copy(items = stack.items.map { it.recolored(onGround, buttonRef, onButton) })
+    }
+
     return base.copy(
         background = groundRef,
         shapes = base.shapes.map { shape -> shape.recolored(color) },
         hero = base.hero?.let { hero -> hero.copy(stroke = hero.stroke?.copy(color = buttonRef)) },
-        stacks = base.stacks.map { stack -> stack.copy(items = stack.items.map { it.recolored(onGround, buttonRef, onButton) }) },
-        badge = base.badge?.let { badge -> badge.recolored(offGround(landscape.badge?.color?.toRole() ?: button, ground)) }
+        stacks = stacks,
+        badge = base.badge?.let { badge ->
+            val badgeRole = offGround(landscape.badge?.color?.toRole() ?: button, ground)
+            badge.recolored(badgeRole)
+        }
     )
 }
 
@@ -108,20 +127,38 @@ private fun withDevices(
     } else {
         drawn.shapes
     }
+
     val plain = devices.panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
     val counts = devices.panels.filter { it.shape.isMark }.map { bannerMarkCount(it, shape, line) }
     val shares = shareOut(counts, (MAX_LAYOUT_SHAPES - kept.size - plain).coerceAtLeast(0)).iterator()
     val added = devices.panels.flatMapIndexed { i, panel ->
-        bannerDecorShapes(i + 1, panel, shape, line, if (panel.shape.isMark) shares.next() else 0)
+        bannerDecorShapes(
+            number = i + 1,
+            panel = panel,
+            shape = shape,
+            line = line,
+            marks = if (panel.shape.isMark) shares.next() else 0
+        )
     }
+    val stacks = if (devices.button == BannerButton.PLAN) {
+        drawn.stacks.map { stack -> stack.copy(items = stack.items.map { it.withButtonOf(landscape.button) }) }
+    } else {
+        drawn.stacks
+    }
+
     return drawn.copy(
         shapes = kept + added,
-        stacks = if (devices.button == BannerButton.PLAN) drawn.stacks.map { stack -> stack.copy(items = stack.items.map { it.withButtonOf(landscape.button) }) } else drawn.stacks,
+        stacks = stacks,
         badge = when (devices.badge) {
             BannerBadge.FAMILY -> drawn.badge
             BannerBadge.NONE -> null
             BannerBadge.PILL -> drawn.badge?.copy(
-                box = BoxSpec("0.745w - 0.9h", "0.66h", "0.9h", "0.3h"),
+                box = BoxSpec(
+                    x = "0.745w - 0.9h",
+                    y = "0.66h",
+                    w = "0.9h",
+                    h = "0.3h"
+                ),
                 shape = BadgeShape.PILL,
                 maxSize = "0.11h",
                 rotation = 0.0,
@@ -152,10 +189,15 @@ private fun Fill.Linear.recolored(color: (String) -> String) = copy(
 
 private fun ItemSpec.recolored(onGround: String, buttonRef: String, onButton: String): ItemSpec {
     val button = cta ?: return copy(style = style.copy(color = onGround))
+
     return copy(style = style.copy(color = onButton), cta = button.copy(fill = buttonRef, textColor = onButton))
 }
 
-private fun BadgeSpec.recolored(role: Role): BadgeSpec = textOn(role)?.let { copy(fill = brandOf(role), textColor = it) } ?: this
+private fun BadgeSpec.recolored(role: Role): BadgeSpec {
+    val onRole = textOn(role) ?: return this
+
+    return copy(fill = brandOf(role), textColor = onRole)
+}
 
 private fun FillRole.toRole() = if (this == FillRole.PRIMARY) Role.PRIMARY else Role.ACCENT
 

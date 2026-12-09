@@ -30,7 +30,7 @@ enum class PlanType {
     @SerialName("diagonal") DIAGONAL,
     @SerialName("orbit") ORBIT,
     @SerialName("arch") ARCH,
-    @SerialName("fullbleed") FULLBLEED,
+    @SerialName("fullbleed") FULLBLEED
 }
 
 /** The five shapes a plan lays out; the wide and strip shapes follow the family and are not the plan's to write. */
@@ -90,5 +90,5 @@ enum class Role {
     @SerialName("secondary") SECONDARY,
     @SerialName("accent") ACCENT,
     @SerialName("surface") SURFACE,
-    @SerialName("ink") INK,
+    @SerialName("ink") INK
 }

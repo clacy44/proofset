@@ -28,10 +28,8 @@ fun workedPlanFor(concept: PlanConcept): LayoutPlan? = workedExampleFor(concept)
  * [workedPlanFor] with the worked plans given by [worked], so that the fall back to the built-in plan can be tested
  * whatever files the resources hold.
  */
-internal fun workedPlanFor(concept: PlanConcept, worked: (PlanType) -> LayoutPlan?): LayoutPlan? = workedExampleFor(
-    concept,
-    worked
-)?.plan
+internal fun workedPlanFor(concept: PlanConcept, worked: (PlanType) -> LayoutPlan?): LayoutPlan? =
+    workedExampleFor(concept, worked)?.plan
 
 /**
  * The worked example of [concept] with what it is, found with one lookup: the studio decides the header of the example

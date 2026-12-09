@@ -23,8 +23,10 @@ fun acceptPlan(text: String, id: String): PlanResult<AcceptedPlan> {
         is PlanResult.Ok -> decoded.value
         is PlanResult.Refused -> return decoded
     }
+
     val problems = checkPlan(plan)
     if (problems.isNotEmpty()) return PlanResult.Refused(problems)
+
     return when (val compiled = compilePlan(plan, id)) {
         is PlanResult.Ok -> PlanResult.Ok(AcceptedPlan(plan, compiled.value))
         is PlanResult.Refused -> compiled

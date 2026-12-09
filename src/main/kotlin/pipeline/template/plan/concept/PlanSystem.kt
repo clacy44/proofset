@@ -84,9 +84,24 @@ private fun layoutsOfSystem(id: String, plan: LayoutPlan): List<ShapeLayout> =
 internal fun coversPicture(layout: ShapeLayout): Boolean {
     val picture = layout.picture ?: return false
     if (picture.tone != PictureTone.NONE) return true
-    val cells = (0 until GRID).flatMap { y -> (0 until GRID).map { x -> Area(x, y, 1, 1) } }.filter { picture.area.shares(it) }
-    val covering = layout.panels.filter { it.overPicture && it.opacity >= MIN_COVER_OPACITY && !it.shape.isLine && !it.shape.isMark }
-    return cells.isNotEmpty() && cells.count { cell -> covering.any { it.coversCell(cell) } } > PICTURE_MAX_COVERED * cells.size
+
+    val grid = (0 until GRID).flatMap { y ->
+        (0 until GRID).map { x ->
+            Area(
+                x = x,
+                y = y,
+                w = 1,
+                h = 1
+            )
+        }
+    }
+    val cells = grid.filter { picture.area.shares(it) }
+    val covering = layout.panels.filter {
+        it.overPicture && it.opacity >= MIN_COVER_OPACITY && !it.shape.isLine && !it.shape.isMark
+    }
+    val coveredCells = cells.count { cell -> covering.any { it.coversCell(cell) } }
+
+    return cells.isNotEmpty() && coveredCells > PICTURE_MAX_COVERED * cells.size
 }
 
 /**
@@ -97,33 +112,47 @@ fun systemSpec(id: String, plan: LayoutPlan): SystemSpec {
     val layouts = layoutsOfSystem(id, plan)
     val tones = layouts.map { it.picture?.tone }.distinct()
     val landscape = plan.layouts.landscape
-    val under = underArea("landscape", "text area", landscape, landscape.text.area)
-    val wordsOn = (under as? Under.Color)?.role ?: error("the system plan $id has no color under its words in landscape: ${(under as Under.Problem).sentence}")
-    val devices = PanelShape.entries.filter { shape -> shape !in plainPanelWords && layouts.any { layout -> layout.panels.any { it.shape == shape } } }
+    val under = underArea(
+        where = "landscape",
+        what = "text area",
+        layout = landscape,
+        area = landscape.text.area
+    )
+    val wordsOn = (under as? Under.Color)?.role
+        ?: error("the system plan $id has no color under its words in landscape: ${(under as Under.Problem).sentence}")
+
+    val devices = PanelShape.entries.filter { shape ->
+        shape !in plainPanelWords && layouts.any { layout -> layout.panels.any { it.shape == shape } }
+    }
     val words = devices.map { it.word }.toSet()
     val preference = motifPreference.getValue(plan.type)
-    val motif = PlanMotif.entries.sortedWith(
-        compareByDescending<PlanMotif> { motif -> wordsOfMotif(motif).count { it in words } }.thenBy { motif -> preference.indexOf(motif).takeIf { it >= 0 } ?: Int.MAX_VALUE }
-    ).first()
-    val ground = groundPreference.getValue(plan.type).filter { it in groundsOfFamily.getValue(plan.type) }.firstOrNull { groundDirectionProblems(plan, it).isEmpty() }
+    val wordCount = compareByDescending<PlanMotif> { motif -> wordsOfMotif(motif).count { it in words } }
+    val rank = wordCount.thenBy { motif -> preference.indexOf(motif).takeIf { it >= 0 } ?: Int.MAX_VALUE }
+    val motif = PlanMotif.entries.sortedWith(rank).first()
+
+    val allowed = groundPreference.getValue(plan.type).filter { it in groundsOfFamily.getValue(plan.type) }
+    val ground = allowed.firstOrNull { groundDirectionProblems(plan, it).isEmpty() }
     val needsFree = planShapes.any { shape -> plan.layouts[shape]?.let(::coversPicture) == true }
+
     return SystemSpec(
-        id,
-        plan,
-        plan.type,
-        plan.typeSet,
-        tones.singleOrNull() ?: PictureTone.NONE,
-        motif,
-        ground,
-        wordsOn,
-        devices,
-        needsFree
+        id = id,
+        plan = plan,
+        family = plan.type,
+        typeSet = plan.typeSet,
+        tone = tones.singleOrNull() ?: PictureTone.NONE,
+        motif = motif,
+        ground = ground,
+        wordsOn = wordsOn,
+        devices = devices,
+        needsFreeProduct = needsFree
     )
 }
 
 /** The systems of the resources, in the order of [systemPlanIds], read and derived once. */
 val systemSpecs: List<SystemSpec> by lazy {
-    systemPlanIds.map { id -> systemSpec(id, systemPlan(id) ?: error("the system plan $id is missing from the resources")) }
+    systemPlanIds.map { id ->
+        systemSpec(id, systemPlan(id) ?: error("the system plan $id is missing from the resources"))
+    }
 }
 
 /**
@@ -145,7 +174,13 @@ fun systemsOffered(
 ): List<SystemSpec> {
     val families = familyOrderOf(kind)
     val toned = kind == PictureKind.SCENE || kind == PictureKind.PRODUCT
-    return specs.filter { it.family in families && (it.tone == PictureTone.NONE || toned) && it.typeSet in typeSets && (cutOut || kind == null || !it.needsFreeProduct) }
+
+    return specs.filter { spec ->
+        val toneShows = spec.tone == PictureTone.NONE || toned
+        val productFits = cutOut || kind == null || !spec.needsFreeProduct
+
+        spec.family in families && toneShows && spec.typeSet in typeSets && productFits
+    }
 }
 
 /**
@@ -155,7 +190,11 @@ fun systemsOffered(
 private fun devicesNeeded(spec: SystemSpec): Int = maxOf(1, (spec.devices.size + 1) / 2)
 
 /** The word of a picture tone as the plan writes it. */
-internal fun PictureTone.promptWord(): String = PictureTone.serializer().descriptor.getElementName(ordinal)
+internal fun PictureTone.promptWord(): String {
+    val descriptor = PictureTone.serializer().descriptor
+
+    return descriptor.getElementName(ordinal)
+}
 
 /**
  * Why [plan] does not carry the system that [concept] asks for: one sentence, empty when it does, when the concept
@@ -173,6 +212,7 @@ fun systemProblems(plan: LayoutPlan, concept: PlanConcept, specs: List<SystemSpe
     val need = devicesNeeded(spec)
     val fewDevices = used < need
     if (!wrongType && !wrongTone && !fewDevices) return emptyList()
+
     val missing = listOfNotNull(
         "the type set".takeIf { wrongType },
         "the photograph tone".takeIf { wrongTone },
@@ -180,13 +220,21 @@ fun systemProblems(plan: LayoutPlan, concept: PlanConcept, specs: List<SystemSpe
     )
     val where = "in square, portrait and landscape"
     val toneClause = "give the picture \"tone\": \"${spec.tone.promptWord()}\" $where"
+    val deviceNames = spec.devices.joinToString(", ") { it.word }
+    val devicesClause = "use $need of $deviceNames ${if (wrongTone) "there" else where}"
     val clauses = listOfNotNull(
         "write \"typeSet\": \"${spec.typeSet.promptWord()}\"".takeIf { wrongType },
         toneClause.takeIf { wrongTone },
-        "use $need of ${spec.devices.joinToString(", ") { it.word }} ${if (wrongTone) "there" else where}".takeIf { fewDevices }
+        devicesClause.takeIf { fewDevices }
     )
-    val list = if (clauses.size < 2) clauses.joinToString() else clauses.dropLast(1).joinToString(", ") + ", and " + clauses.last()
+    val list = if (clauses.size < 2) {
+        clauses.joinToString()
+    } else {
+        clauses.dropLast(1).joinToString(", ") + ", and " + clauses.last()
+    }
+
     return listOf("system ${spec.id}: this candidate is the \"${spec.id}\" system and the answer is missing ${missing.joinToSentence()}; $list, as in the system's plan.")
 }
 
-private fun List<String>.joinToSentence(): String = if (size < 2) joinToString() else dropLast(1).joinToString(", ") + " and " + last()
+private fun List<String>.joinToSentence(): String =
+    if (size < 2) joinToString() else dropLast(1).joinToString(", ") + " and " + last()

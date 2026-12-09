@@ -79,7 +79,10 @@ private fun covered(cell: Area, earlier: List<Panel>): Boolean = earlier.any { p
     val plain = panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED
     val area = panel.area
     val inside = cell.x >= area.x && cell.y >= area.y && cell.x + 1 <= area.x + area.w && cell.y + 1 <= area.y + area.h
-    val corner = panel.shape == PanelShape.ROUNDED && (cell.x == area.x || cell.x == area.x + area.w - 1) && (cell.y == area.y || cell.y == area.y + area.h - 1)
+    val onSide = cell.x == area.x || cell.x == area.x + area.w - 1
+    val onEnd = cell.y == area.y || cell.y == area.y + area.h - 1
+    val corner = panel.shape == PanelShape.ROUNDED && onSide && onEnd
+
     plain && panel.overPicture && panel.opacity == MAX_OPACITY && inside && !corner
 }
 
@@ -92,14 +95,18 @@ private fun keeps(part: MarkPart, index: Int, layout: ShapeLayout, keepOut: List
     if (!part.reach.onArtboard()) return false
     val cells = part.reach.cells()
     if (cells.any { cell -> keepOut.any { it.shares(cell) } }) return false
+
     val picture = layout.picture?.area
     if (picture == null || !layout.panels[index].overPicture) return true
+
     val earlier = layout.panels.take(index)
+
     return cells.none { cell -> picture.shares(cell) && !covered(cell, earlier) }
 }
 
 /** The shapes the plain panels of [panels] compile to: three for arcs, one for every other word that is not a mark. */
-private fun plainShapes(panels: List<Panel>): Int = panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
+private fun plainShapes(panels: List<Panel>): Int =
+    panels.filter { !it.shape.isMark }.sumOf { if (it.shape == PanelShape.ARCS) 3 else 1 }
 
 /**
  * How many small shapes each mark may keep when [counts] are what each wants and [budget] shapes remain: no mark gets
@@ -109,7 +116,9 @@ private fun plainShapes(panels: List<Panel>): Int = panels.filter { !it.shape.is
  */
 internal fun shareOut(counts: List<Int>, budget: Int): List<Int> {
     var level = 0
-    while (level < (counts.maxOrNull() ?: 0) && counts.sumOf { min(it, level + 1) } <= budget) level++
+    val widest = counts.maxOrNull() ?: 0
+    while (level < widest && counts.sumOf { min(it, level + 1) } <= budget) level++
+
     val given = counts.map { min(it, level) }.toMutableList()
     var left = budget - given.sum()
     for (i in counts.indices) {
@@ -118,6 +127,7 @@ internal fun shareOut(counts: List<Int>, budget: Int): List<Int> {
             left--
         }
     }
+
     return given
 }
 
@@ -153,14 +163,23 @@ internal fun markShapes(
     val own = if (atPlace) number - 1 else placed.panels.lastIndex
     val aspect = nominalAspect(shape)
     val out = keepOut(placed, type, shape)
+
     val marks = placed.panels.withIndex().filter { it.value.shape.isMark }
-    val kept = marks.map { (i, p) ->
-        val all = partsOf(p.shape, MarkFrame(p.area, aspect, line))
-        val left = all.filter { keeps(it, i, placed, out) }
-        if (left.size < min(minimumParts.getValue(p.shape), all.size)) emptyList() else left
+    val kept = marks.map { (i, markPanel) ->
+        val all = partsOf(markPanel.shape, MarkFrame(markPanel.area, aspect, line))
+        val left = all.filter {
+            keeps(
+                part = it,
+                index = i,
+                layout = placed,
+                keepOut = out
+            )
+        }
+        if (left.size < min(minimumParts.getValue(markPanel.shape), all.size)) emptyList() else left
     }
     val shares = shareOut(kept.map { it.size }, MAX_LAYOUT_SHAPES - plainShapes(placed.panels))
     val mine = marks.indexOfFirst { it.index == own }
+
     return thinned(kept[mine], shares[mine]).mapIndexed { i, part ->
         ShapeSpec(
             slot = markSlot(number, i + 1),

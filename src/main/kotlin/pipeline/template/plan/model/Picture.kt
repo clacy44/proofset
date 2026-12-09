@@ -21,7 +21,7 @@ enum class PictureMask {
     @SerialName("archOutlined") ARCH_OUTLINED,
     @SerialName("circle") CIRCLE,
     @SerialName("circleOutlined") CIRCLE_OUTLINED,
-    @SerialName("framed") FRAMED,
+    @SerialName("framed") FRAMED
 }
 
 /** Which part of a photograph stays in view when the window is narrower than the photograph. */
@@ -31,7 +31,7 @@ enum class PictureFocus {
     @SerialName("top") TOP,
     @SerialName("bottom") BOTTOM,
     @SerialName("left") LEFT,
-    @SerialName("right") RIGHT,
+    @SerialName("right") RIGHT
 }
 
 /**
@@ -44,7 +44,7 @@ enum class PictureTone {
     @SerialName("none") NONE,
     @SerialName("mono") MONO,
     @SerialName("tinted") TINTED,
-    @SerialName("deep") DEEP,
+    @SerialName("deep") DEEP
 }
 
 /**

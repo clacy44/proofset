@@ -35,10 +35,15 @@ internal fun withHeadlineAccent(layout: ClassLayout, accent: HeadlineAccent): Cl
         HeadlineAccent.FIRST_LINE -> AccentLine.FIRST
         HeadlineAccent.LAST_LINE -> AccentLine.LAST
     }
-    return layout.copy(stacks = layout.stacks.map { stack ->
-        stack.copy(items = stack.items.map { item ->
+
+    val stacks = layout.stacks.map { stack ->
+        val items = stack.items.map { item ->
             val on = if (item.slot == "headline") groundOfWords(item.style.color) else null
+
             if (on == null) item else item.copy(style = item.style.copy(accent = AccentSpec(line, accentColors, on)))
-        })
-    })
+        }
+        stack.copy(items = items)
+    }
+
+    return layout.copy(stacks = stacks)
 }

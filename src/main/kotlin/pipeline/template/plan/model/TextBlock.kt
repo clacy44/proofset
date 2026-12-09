@@ -7,27 +7,27 @@ import kotlinx.serialization.Serializable
 enum class TextAlign {
     @SerialName("left") LEFT,
     @SerialName("center") CENTER,
-    @SerialName("right") RIGHT,
+    @SerialName("right") RIGHT
 }
 
 @Serializable
 enum class TextValign {
     @SerialName("top") TOP,
     @SerialName("middle") MIDDLE,
-    @SerialName("bottom") BOTTOM,
+    @SerialName("bottom") BOTTOM
 }
 
 @Serializable
 enum class HeadlineSize {
     @SerialName("small") SMALL,
     @SerialName("regular") REGULAR,
-    @SerialName("large") LARGE,
+    @SerialName("large") LARGE
 }
 
 @Serializable
 enum class EyebrowCase {
     @SerialName("upper") UPPER,
-    @SerialName("asWritten") AS_WRITTEN,
+    @SerialName("asWritten") AS_WRITTEN
 }
 
 /** The column that holds the eyebrow, headline, subheadline and, when the button has no area of its own, the button. */
@@ -44,7 +44,7 @@ data class TextBlock(
 @Serializable
 enum class FillRole {
     @SerialName("primary") PRIMARY,
-    @SerialName("accent") ACCENT,
+    @SerialName("accent") ACCENT
 }
 
 @Serializable

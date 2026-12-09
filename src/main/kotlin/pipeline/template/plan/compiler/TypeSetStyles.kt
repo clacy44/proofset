@@ -79,7 +79,12 @@ internal val typeSetStyles: Map<TypeSet, TypeSetStyle> = mapOf(
         hairlines = true
     ),
     TypeSet.KICKER to TypeSetStyle(
-        eyebrow = SlotType(weight = 400, transform = TextTransform.NONE, tracking = 0.0, scale = KICKER_EYEBROW_SCALE),
+        eyebrow = SlotType(
+            weight = 400,
+            transform = TextTransform.NONE,
+            tracking = 0.0,
+            scale = KICKER_EYEBROW_SCALE
+        ),
         headline = SlotType(
             weight = 900,
             transform = TextTransform.UPPERCASE,
@@ -160,7 +165,10 @@ internal val unchanged = SizeFactor()
  */
 internal val typeSetFactors: Map<TypeSet, Map<AspectClass, SizeFactor>> = mapOf(
     TypeSet.POSTER to emptyMap(),
-    TypeSet.EDITORIAL to mapOf(AspectClass.SKYSCRAPER to SizeFactor(0.9, 0.9), AspectClass.SQUARE to SizeFactor(0.95, 0.95)),
+    TypeSet.EDITORIAL to mapOf(
+        AspectClass.SKYSCRAPER to SizeFactor(headline = 0.9, eyebrow = 0.9),
+        AspectClass.SQUARE to SizeFactor(headline = 0.95, eyebrow = 0.95)
+    ),
     TypeSet.KICKER to emptyMap(),
     TypeSet.CAPS to emptyMap(),
     TypeSet.SCRIPT to emptyMap()
@@ -171,8 +179,12 @@ internal val typeSetFactors: Map<TypeSet, Map<AspectClass, SizeFactor>> = mapOf(
  * measured on the wide banner, and the accent of a capital grows with the headline. A size with no unit term in u
  * counts as the whole gap.
  */
-internal fun headlineShare(maxSize: String, headroom: Double): Double =
-    (parseLength(maxSize).terms.filter { it.unit == LengthUnit.U }.sumOf { it.value } / headroom / WIDE_HEADLINE_U).coerceIn(0.0, 1.0).takeIf { it > 0.0 } ?: 1.0
+internal fun headlineShare(maxSize: String, headroom: Double): Double {
+    val unitTerms = parseLength(maxSize).terms.filter { it.unit == LengthUnit.U }
+    val share = (unitTerms.sumOf { it.value } / headroom / WIDE_HEADLINE_U).coerceIn(0.0, 1.0)
+
+    return share.takeIf { it > 0.0 } ?: 1.0
+}
 
 /**
  * The largest headline of the families' wide banner, in u: the size the headline gaps of the table were measured at.
