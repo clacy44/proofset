@@ -23,7 +23,16 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_NAME_LENGTH
 // than a small move (a crossing three cells deep, a panel that cannot keep off the words) is left to the model.
 
 /** What kind of fault a correction mended. */
-enum class MendKind { NAME, BUTTON_COLOR, DECOR_CROSSES_WORDS, DECOR_OVER_PICTURE, WINDOW_SIZE, WINDOW_CUT, WINDOW_MARGIN, FILL }
+enum class MendKind {
+    NAME,
+    BUTTON_COLOR,
+    DECOR_CROSSES_WORDS,
+    DECOR_OVER_PICTURE,
+    WINDOW_SIZE,
+    WINDOW_CUT,
+    WINDOW_MARGIN,
+    FILL
+}
 
 /**
  * One correction: the [shape] it was made in (null for the name), what [kind] of fault it mended and a [sentence] that

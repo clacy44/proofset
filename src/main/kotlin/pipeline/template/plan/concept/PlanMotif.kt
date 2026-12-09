@@ -149,8 +149,15 @@ internal fun motifSentence(motif: PlanMotif): String = when (motif) {
         "quiet: use none of " + others.joinToString(", ") +
             ", and not the framed picture mask; rect, rounded, fades, tints and texture marks are fine."
     }
-    PlanMotif.FRAMES -> "frames: use at least one of ${wordsOfMotif(motif).joinToString(", ")} or the framed picture mask in every shape, and none of the words of another motif but texture marks. ${motifIdea.getValue(motif)}"
-    else -> "${motif.word}: use at least two of ${wordsOfMotif(motif).joinToString(", ")} in each of square, portrait and landscape and at least one in tall and skyscraper, and none of the words of another motif but texture marks. ${motifIdea.getValue(motif)}"
+    PlanMotif.FRAMES -> {
+        "frames: use at least one of ${wordsOfMotif(motif).joinToString(", ")} or the framed picture mask in every " +
+            "shape, and none of the words of another motif but texture marks. ${motifIdea.getValue(motif)}"
+    }
+    else -> {
+        "${motif.word}: use at least two of ${wordsOfMotif(motif).joinToString(", ")} in each of square, portrait " +
+            "and landscape and at least one in tall and skyscraper, and none of the words of another motif but " +
+            "texture marks. ${motifIdea.getValue(motif)}"
+    }
 }
 
 /**
@@ -158,17 +165,29 @@ internal fun motifSentence(motif: PlanMotif): String = when (motif) {
  * out and not only present.
  */
 private val motifIdea = mapOf(
-    PlanMotif.BANDS to "Lay them as ribbons: a wide one and a thin one side by side in two colors, running off the edges of the artboard; leans stand a ribbon up and chevrons add a row of arrow heads.",
-    PlanMotif.TRIANGLES to "Put triangles of color in opposite corners of the artboard and one or two thin triangle outlines behind the edge of the picture.",
-    PlanMotif.ROUNDS to "Repeat circles at three sizes: a ring or arcs running off a corner of the artboard, and small dots that echo the picture's window.",
-    PlanMotif.FRAMES to "Offset a thin outline from the picture's window by one cell, or frame the picture like a print with a panel behind it for a shadow.",
-    PlanMotif.SCREEN to "Lay a halftone of dots in one corner of the ground and hatch along one edge, behind the picture, for example $SCREEN_EXAMPLE.",
-    PlanMotif.TICKET to "Run a perforation down the line between the words and the picture and put a barcode in a free corner, for example $TICKET_EXAMPLE.",
-    PlanMotif.RAYS to "Fan rays up from behind the picture's window and draw one thin rule across the ground, for example $RAYS_EXAMPLE.",
-    PlanMotif.PRINT to "Mark the page like a print: corner marks round the picture's window and a thin rule beside the words, for example $PRINT_EXAMPLE."
+    PlanMotif.BANDS to "Lay them as ribbons: a wide one and a thin one side by side in two colors, running off the " +
+        "edges of the artboard; leans stand a ribbon up and chevrons add a row of arrow heads.",
+    PlanMotif.TRIANGLES to "Put triangles of color in opposite corners of the artboard and one or two thin triangle " +
+        "outlines behind the edge of the picture.",
+    PlanMotif.ROUNDS to "Repeat circles at three sizes: a ring or arcs running off a corner of the artboard, and " +
+        "small dots that echo the picture's window.",
+    PlanMotif.FRAMES to "Offset a thin outline from the picture's window by one cell, or frame the picture like a " +
+        "print with a panel behind it for a shadow.",
+    PlanMotif.SCREEN to "Lay a halftone of dots in one corner of the ground and hatch along one edge, behind the " +
+        "picture, for example $SCREEN_EXAMPLE.",
+    PlanMotif.TICKET to "Run a perforation down the line between the words and the picture and put a barcode in a " +
+        "free corner, for example $TICKET_EXAMPLE.",
+    PlanMotif.RAYS to "Fan rays up from behind the picture's window and draw one thin rule across the ground, for " +
+        "example $RAYS_EXAMPLE.",
+    PlanMotif.PRINT to "Mark the page like a print: corner marks round the picture's window and a thin rule beside " +
+        "the words, for example $PRINT_EXAMPLE."
 )
 
-private const val SCREEN_EXAMPLE = "{\"shape\":\"dots\",\"area\":{\"x\":8,\"y\":0,\"w\":4,\"h\":3},\"color\":\"secondary\",\"opacity\":100,\"overPicture\":false}"
-private const val TICKET_EXAMPLE = "{\"shape\":\"perforation\",\"area\":{\"x\":6,\"y\":0,\"w\":1,\"h\":12},\"color\":\"secondary\",\"opacity\":100,\"overPicture\":false}"
-private const val RAYS_EXAMPLE = "{\"shape\":\"rays\",\"area\":{\"x\":4,\"y\":2,\"w\":8,\"h\":6},\"color\":\"accent\",\"opacity\":100,\"overPicture\":false}"
-private const val PRINT_EXAMPLE = "{\"shape\":\"cornerMarks\",\"area\":{\"x\":6,\"y\":1,\"w\":6,\"h\":10},\"color\":\"secondary\",\"opacity\":100,\"overPicture\":false}"
+private const val SCREEN_EXAMPLE = "{\"shape\":\"dots\",\"area\":{\"x\":8,\"y\":0,\"w\":4,\"h\":3}," +
+    "\"color\":\"secondary\",\"opacity\":100,\"overPicture\":false}"
+private const val TICKET_EXAMPLE = "{\"shape\":\"perforation\",\"area\":{\"x\":6,\"y\":0,\"w\":1,\"h\":12}," +
+    "\"color\":\"secondary\",\"opacity\":100,\"overPicture\":false}"
+private const val RAYS_EXAMPLE = "{\"shape\":\"rays\",\"area\":{\"x\":4,\"y\":2,\"w\":8,\"h\":6}," +
+    "\"color\":\"accent\",\"opacity\":100,\"overPicture\":false}"
+private const val PRINT_EXAMPLE = "{\"shape\":\"cornerMarks\",\"area\":{\"x\":6,\"y\":1,\"w\":6,\"h\":10}," +
+    "\"color\":\"secondary\",\"opacity\":100,\"overPicture\":false}"

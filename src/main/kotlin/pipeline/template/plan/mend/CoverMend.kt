@@ -71,7 +71,14 @@ internal fun mendCover(
         moved += index + 1
 
         if (!coversTooMuch(plan, shape, trial)) {
-            mends += moved.map { Mend(shape, MendKind.DECOR_OVER_PICTURE, "${shape.word}: panel $it now lies behind the picture, so the panels over the picture cover no more than half of it.") }
+            mends += moved.map {
+                Mend(
+                    shape,
+                    MendKind.DECOR_OVER_PICTURE,
+                    "${shape.word}: panel $it now lies behind the picture, so the panels over the picture cover no " +
+                        "more than half of it."
+                )
+            }
             return trial
         }
     }
@@ -98,7 +105,12 @@ internal fun mendButton(shape: AspectClass, layout: ShapeLayout, mends: MutableL
     if (under.role.name != color.name) return layout
 
     val other = if (color == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY
-    mends += Mend(shape, MendKind.BUTTON_COLOR, "${shape.word}: the button was ${color.name.lowercase()}, the color it sits on; it is now ${other.name.lowercase()}.")
+    mends += Mend(
+        shape,
+        MendKind.BUTTON_COLOR,
+        "${shape.word}: the button was ${color.name.lowercase()}, the color it sits on; it is now " +
+            "${other.name.lowercase()}."
+    )
 
     return layout.copy(button = layout.button.copy(color = other))
 }

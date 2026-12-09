@@ -242,7 +242,9 @@ private fun groundSideOf(
     background: ColorRef?,
     tokens: BrandTokens
 ): Ground? {
-    val onPicture = before.any { it is Layer.Image && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(center) }
+    val onPicture = before.any {
+        it is Layer.Image && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(center)
+    }
     if (!onPicture) return null
 
     val inset = min(button.width, button.height) / 5
@@ -333,7 +335,9 @@ private fun areaOf(area: ShapeArea): Double {
  */
 private fun strokeInside(line: Layer.Shape, panel: Shape, artboard: Rectangle2D): Double {
     val width = checkNotNull(line.stroke).width
-    val interior = ShapeArea(panel).apply { subtract(ShapeArea(BasicStroke(width.toFloat()).createStrokedShape(panel))) }
+    val interior = ShapeArea(panel).apply {
+        subtract(ShapeArea(BasicStroke(width.toFloat()).createStrokedShape(panel)))
+    }
     val inside = ShapeArea(lineOutline(line)).apply {
         intersect(interior)
         intersect(ShapeArea(artboard))
@@ -346,11 +350,12 @@ private fun strokeInside(line: Layer.Shape, panel: Shape, artboard: Rectangle2D)
  * For each line of [document] drawn after a panel the words sit on, the length of it that passes beyond that panel's
  * edge into the panel (more than 0 only; a line lying on the edge counts for nothing). A panel the words sit on is a
  * visible shape that is not the background, is one flat color that shows as it is and is not see-through (as
- * [flatColor] and the button rule count one), and whose outline holds the center
- * of every visible eyebrow, headline and subheadline; there may be none (the words lie on the ground or on the picture) or several (nested panels count each). A line is a [isLine] layer;
- * its stroke is what the renderer draws of it ([strokeInside]), as far as it lies on the artboard (a line drawn before
- * the panel passes behind it and is not measured). The layers a plan line compiles to are one line ([nameOf] gives them
- * one name): the circles of an arcs panel are summed into one length, as the sentence names the one panel.
+ * [flatColor] and the button rule count one), and whose outline holds the center of every visible eyebrow, headline and
+ * subheadline; there may be none (the words lie on the ground or on the picture) or several (nested panels count each).
+ * A line is a [isLine] layer; its stroke is what the renderer draws of it ([strokeInside]), as far as it lies on the
+ * artboard (a line drawn before the panel passes behind it and is not measured). The layers a plan line compiles to are
+ * one line ([nameOf] gives them one name): the circles of an arcs panel are summed into one length, as the sentence
+ * names the one panel.
  */
 internal fun wordsLineMeasures(
     document: CreativeDocument,

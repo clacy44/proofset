@@ -79,7 +79,14 @@ internal fun mendLayering(
         val after = job.findings(fitted.template, sizes)
         val coverGone = after.none { it.kind == Kind.COVER || it.kind == Kind.LINE }
         if (coverGone && after.all { it.kind in kinds }) {
-            val mends = moved.map { Mend(shape, MendKind.DECOR_OVER_PICTURE, "${shape.word}: panel $it now lies behind the picture, so it no longer covers the product or crosses it with a line.") }
+            val mends = moved.map {
+                Mend(
+                    shape,
+                    MendKind.DECOR_OVER_PICTURE,
+                    "${shape.word}: panel $it now lies behind the picture, so it no longer covers the product or " +
+                        "crosses it with a line."
+                )
+            }
             return PictureMend(fitted, mends)
         }
     }
@@ -113,7 +120,8 @@ internal fun mendPictureButton(
     val after = job.findings(fitted.template, sizes)
     if (after.any { it.kind == Kind.BUTTON || it.kind !in kinds }) return null
 
-    val sentence = "${shape.word}: the button was ${color.name.lowercase()}, too near the color under it to be seen as a button; it is now ${other.name.lowercase()}."
+    val sentence = "${shape.word}: the button was ${color.name.lowercase()}, too near the color under it to be seen " +
+        "as a button; it is now ${other.name.lowercase()}."
 
     return PictureMend(fitted, listOf(Mend(shape, MendKind.BUTTON_COLOR, sentence)))
 }

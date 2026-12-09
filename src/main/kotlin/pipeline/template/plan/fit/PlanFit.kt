@@ -44,7 +44,8 @@ import kotlin.math.roundToLong
 const val PICTURE_FIT_MARGIN = 0.07
 
 /** What the request says once for each pack shot: the studio fits the photograph, so the model chooses the window. */
-const val FIT_SENTENCE = "The studio sets zoom and focus itself so the whole product shows as large as the window allows: choose the window; a window smaller than this is refused."
+const val FIT_SENTENCE = "The studio sets zoom and focus itself so the whole product shows as large as the window " +
+    "allows: choose the window; a window smaller than this is refused."
 
 internal const val FIT_ZOOM_STEP = 5
 

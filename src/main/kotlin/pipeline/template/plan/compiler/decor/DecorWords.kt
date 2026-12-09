@@ -119,9 +119,13 @@ private val bandLineWidths = listOf(4, 6, 8, 10, 12)
  * cannot differ. At the least rows a band is between a third of a row and about three and a half rows thick, depending
  * on the shape and the width, so what is said is what holds for every one: each row more is a row thicker.
  */
-internal val bandAreaLine: String = "A band's area is its bounding box, not its thickness: the band rises across the area and is as thick as what is left of the area's height. " +
-    "Least rows of the area for a width of ${bandLineWidths.dropLast(1).joinToString(", ")} and ${bandLineWidths.last()} columns: " +
-    planShapes.joinToString("; ") { shape -> "${shape.word} ${bandLineWidths.joinToString(", ") { bandRows(it, shape).toString() }}" } +
+internal val bandAreaLine: String = "A band's area is its bounding box, not its thickness: the band rises across the " +
+    "area and is as thick as what is left of the area's height. " +
+    "Least rows of the area for a width of ${bandLineWidths.dropLast(1).joinToString(", ")} and " +
+        "${bandLineWidths.last()} columns: " +
+    planShapes.joinToString("; ") { shape ->
+        "${shape.word} ${bandLineWidths.joinToString(", ") { bandRows(it, shape).toString() }}"
+    } +
     "; each row more makes the band one row thicker."
 
 /**
@@ -130,23 +134,53 @@ internal val bandAreaLine: String = "A band's area is its bounding box, not its 
  * plan's rules are written in PlanRules.kt; these lines say the same in plain words.
  */
 internal val decorPromptLines: List<String> = listOf(
-    "bandUp: A parallelogram band across the area whose top and bottom edges rise from left to right at the design's one angle; it may run off a corner of the artboard; off one edge alone, keep three quarters of it on the artboard.",
+    "bandUp: A parallelogram band across the area whose top and bottom edges rise from left to right at the design's " +
+        "one angle; it may run off a corner of the artboard; off one edge alone, keep three quarters of it on the " +
+        "artboard.",
     "bandDown: The same band, falling from left to right.",
-    "cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight: A right triangle filling the named corner of the area, its long edge at the design's one angle.",
-    "triangle: A triangle with its point at the top middle of the area and its base along the bottom. Its angle follows the shape of its area, not the design's angle.",
-    "fadeFromTop, fadeFromBottom, fadeFromLeft, fadeFromRight: A rectangle of the color that is solid at the named edge, stays solid to the middle of the area and fades to nothing at the opposite edge; words may sit on its solid half over the picture.",
-    "rectOutline: The thin outline of rect in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "roundedOutline: The thin outline of rounded in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "triangleOutline: The thin outline of triangle in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "bandUpOutline: The thin outline of bandUp in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "bandDownOutline: The thin outline of bandDown in the color, with nothing inside it; an outline never counts as covering the picture, but its line must not cross the product.",
-    "arcs: Three thin concentric circles, the largest the largest circle that fits the area and the others 72 and 44 percent of it, all centered in the area; run the area off an edge to show them as arcs, and keep their lines off the product. They count as one of the $MAX_PANELS panels.",
-    "framed (a picture mask): The photograph in its rectangle with a thick border, in the surface color (ink when the shape's background is surface), like a print laid on the ground; put a panel behind it offset by one cell for a shadow.",
-    "slantUp, slantDown: A rectangle whose TOP edge rises or falls from left to right by about a fifth of its height; no other edge slants. It ends a block of color that lies BELOW the photograph: lay its area inside the photograph's last rows, in the block's color, with overPicture true; a cornerBottomLeft or cornerBottomRight laid there in the same way does it too, with its slanted edge uppermost. A slantUp or slantDown cannot end a block that lies ABOVE the photograph: there, lay cornerTopLeft or cornerTopRight in the block's color over the photograph's first rows, with overPicture true; its slanted edge is the lower one. Give such a corner an area at least two rows high: its edge crosses the whole width of the area when the area has at least about seven tenths of the rows the band line below gives for that width, and stops short of the far side in a flatter area.",
-    "The design's one angle is $DIAGONAL_DEGREES degrees to the horizontal in the usual artboard of each shape. Draw every band and corner at it, in all five shapes, so that they are one motif; slantUp and slantDown keep their own fixed slant and are not drawn at this angle. A band whose area is too flat for the angle is refused, and the refusal says how many rows it needs.",
+    "cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight: A right triangle filling the named corner " +
+        "of the area, its long edge at the design's one angle.",
+    "triangle: A triangle with its point at the top middle of the area and its base along the bottom. Its angle " +
+        "follows the shape of its area, not the design's angle.",
+    "fadeFromTop, fadeFromBottom, fadeFromLeft, fadeFromRight: A rectangle of the color that is solid at the named " +
+        "edge, stays solid to the middle of the area and fades to nothing at the opposite edge; words may sit on its " +
+        "solid half over the picture.",
+    "rectOutline: The thin outline of rect in the color, with nothing inside it; an outline never counts as covering " +
+        "the picture, but its line must not cross the product.",
+    "roundedOutline: The thin outline of rounded in the color, with nothing inside it; an outline never counts as " +
+        "covering the picture, but its line must not cross the product.",
+    "triangleOutline: The thin outline of triangle in the color, with nothing inside it; an outline never counts as " +
+        "covering the picture, but its line must not cross the product.",
+    "bandUpOutline: The thin outline of bandUp in the color, with nothing inside it; an outline never counts as " +
+        "covering the picture, but its line must not cross the product.",
+    "bandDownOutline: The thin outline of bandDown in the color, with nothing inside it; an outline never counts as " +
+        "covering the picture, but its line must not cross the product.",
+    "arcs: Three thin concentric circles, the largest the largest circle that fits the area and the others 72 and 44 " +
+        "percent of it, all centered in the area; run the area off an edge to show them as arcs, and keep their " +
+        "lines off the product. They count as one of the $MAX_PANELS panels.",
+    "framed (a picture mask): The photograph in its rectangle with a thick border, in the surface color (ink when " +
+        "the shape's background is surface), like a print laid on the ground; put a panel behind it offset by one " +
+        "cell for a shadow.",
+    "slantUp, slantDown: A rectangle whose TOP edge rises or falls from left to right by about a fifth of its " +
+        "height; no other edge slants. It ends a block of color that lies BELOW the photograph: lay its area inside " +
+        "the photograph's last rows, in the block's color, with overPicture true; a cornerBottomLeft or " +
+        "cornerBottomRight laid there in the same way does it too, with its slanted edge uppermost. A slantUp or " +
+        "slantDown cannot end a block that lies ABOVE the photograph: there, lay cornerTopLeft or cornerTopRight in " +
+        "the block's color over the photograph's first rows, with overPicture true; its slanted edge is the lower " +
+        "one. Give such a corner an area at least two rows high: its edge crosses the whole width of the area when " +
+        "the area has at least about seven tenths of the rows the band line below gives for that width, and stops " +
+        "short of the far side in a flatter area.",
+    "The design's one angle is $DIAGONAL_DEGREES degrees to the horizontal in the usual artboard of each shape. Draw " +
+        "every band and corner at it, in all five shapes, so that they are one motif; slantUp and slantDown keep " +
+        "their own fixed slant and are not drawn at this angle. A band whose area is too flat for the angle is " +
+        "refused, and the refusal says how many rows it needs.",
     bandAreaLine,
-    "A fade at opacity $MAX_OPACITY may lie under the words, the legal line or a button's own area when the whole area is in its solid half; drawn over the picture, it lets the words sit over the photograph; it counts as covering the picture only over the first ${(FADE_COVER_SHARE * 100).toInt()} percent of its length.",
-    "To tint the picture, lay a rect panel over it at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1}: it shows the picture through and covers none of it, but words may not sit on it, so a design that tints the picture puts a fade or an opaque panel under the words, drawn after the tint."
+    "A fade at opacity $MAX_OPACITY may lie under the words, the legal line or a button's own area when the whole " +
+        "area is in its solid half; drawn over the picture, it lets the words sit over the photograph; it counts as " +
+        "covering the picture only over the first ${(FADE_COVER_SHARE * 100).toInt()} percent of its length.",
+    "To tint the picture, lay a rect panel over it at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1}: it shows the " +
+        "picture through and covers none of it, but words may not sit on it, so a design that tints the picture puts " +
+        "a fade or an opaque panel under the words, drawn after the tint."
 )
 
 /**
@@ -176,5 +210,6 @@ internal fun bandProblem(shape: AspectClass, number: Int, panel: Panel): String?
     val rows = bandRows(panel.area.w, shape)
     if (panel.area.h >= rows) return null
 
-    return "panel $number: a ${panel.shape.word} ${panel.area.w} cells wide needs at least $rows rows at the design's angle; make it at least $rows high or narrower"
+    return "panel $number: a ${panel.shape.word} ${panel.area.w} cells wide needs at least $rows rows at the " +
+        "design's angle; make it at least $rows high or narrower"
 }

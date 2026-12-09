@@ -38,7 +38,8 @@ internal fun Area.holds(other: Area) = x <= other.x && y <= other.y && right >= 
  * True when the panel is a plain opaque block of a color that has text on it: a rect or a rounded panel at full
  * opacity that is not the secondary color.
  */
-internal fun Panel.isPlain(): Boolean = (shape == PanelShape.RECT || shape == PanelShape.ROUNDED) && opacity == MAX_OPACITY && color != Role.SECONDARY
+internal fun Panel.isPlain(): Boolean =
+    (shape == PanelShape.RECT || shape == PanelShape.ROUNDED) && opacity == MAX_OPACITY && color != Role.SECONDARY
 
 /**
  * True when the area is one the bounds rule accepts for a panel: every number in its range and at least one cell of it

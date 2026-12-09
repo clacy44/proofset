@@ -77,7 +77,11 @@ fun campaignMeter(
                     val words = layers.filter { (it is Layer.Text || it is Layer.Cta) && it.slot in slots }
                     val top = words.minOfOrNull { it.y }
                     val bottom = words.maxOfOrNull { it.y + it.height }
-                    val rows = if (top == null || bottom == null) 0.0 else (bottom - top) / (format.height / GRID.toDouble())
+                    val rows = if (top == null || bottom == null) {
+                        0.0
+                    } else {
+                        (bottom - top) / (format.height / GRID.toDouble())
+                    }
                     val headlineText = layers.filterIsInstance<Layer.Text>().firstOrNull { it.slot == "headline" }
                     val headline = headlineText?.fontSize ?: 0.0
 

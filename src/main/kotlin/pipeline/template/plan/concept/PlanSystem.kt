@@ -233,7 +233,10 @@ fun systemProblems(plan: LayoutPlan, concept: PlanConcept, specs: List<SystemSpe
         clauses.dropLast(1).joinToString(", ") + ", and " + clauses.last()
     }
 
-    return listOf("system ${spec.id}: this candidate is the \"${spec.id}\" system and the answer is missing ${missing.joinToSentence()}; $list, as in the system's plan.")
+    return listOf(
+        "system ${spec.id}: this candidate is the \"${spec.id}\" system and the answer is missing " +
+            "${missing.joinToSentence()}; $list, as in the system's plan."
+    )
 }
 
 private fun List<String>.joinToSentence(): String =

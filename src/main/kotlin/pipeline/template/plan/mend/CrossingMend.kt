@@ -179,7 +179,12 @@ private fun trimmed(shape: AspectClass, layout: ShapeLayout, number: Int, settle
 
         val replaced = layout.panels.mapIndexed { index, other -> if (index == number - 1) changed else other }
         val candidate = layout.copy(panels = replaced)
-        val how = if (trimOk) "its ${cut.edge.name.lowercase()} edge is moved in by ${cells(cut.cells)}" else "it is moved ${cells(cut.cells)} away from them, because trimming it would leave nothing of it or break its band rule"
+        val how = if (trimOk) {
+            "its ${cut.edge.name.lowercase()} edge is moved in by ${cells(cut.cells)}"
+        } else {
+            "it is moved ${cells(cut.cells)} away from them, because trimming it would leave nothing of it or break " +
+                "its band rule"
+        }
         val made = Made(
             candidate,
             "${shape.word}: panel $number crossed the words by ${cells(cut.cells)}; $how.",

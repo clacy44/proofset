@@ -224,7 +224,9 @@ private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: Str
     return when (descriptor.kind) {
         StructureKind.CLASS -> if (element is JsonObject) objectMisfit(element, descriptor, path) else wrong
         StructureKind.LIST -> if (element is JsonArray) {
-            element.indices.firstNotNullOfOrNull { misfit(element[it], descriptor.getElementDescriptor(0), "$path[$it]") }
+            element.indices.firstNotNullOfOrNull {
+                misfit(element[it], descriptor.getElementDescriptor(0), "$path[$it]")
+            }
         } else wrong
         SerialKind.ENUM -> when {
             element !is JsonPrimitive || !element.isString -> wrong
@@ -236,7 +238,8 @@ private fun misfit(element: JsonElement, descriptor: SerialDescriptor, path: Str
         PrimitiveKind.INT -> when {
             element !is JsonPrimitive || element.isString || element.content in listOf("true", "false") -> wrong
             !intText.matches(element.content) ->
-                "${where(path)} is ${shown(element.content)}; write a whole number in digits only, with no fraction, exponent, plus sign or leading zero"
+                "${where(path)} is ${shown(element.content)}; write a whole number in digits only, with no fraction, " +
+                    "exponent, plus sign or leading zero"
             element.content.toIntOrNull() == null -> "${where(path)} is outside the range of a whole number"
             else -> null
         }

@@ -104,9 +104,10 @@ private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout
 /**
  * [drawn], the family's banner in the plan's colors, with the plan's [devices] for the banner of [shape]: the family's
  * own accent decoration (a stripe, a sun and its halo; the shapes of the family's [base] that are not in its ground's
- * color) taken out when familyDecor is drop, the devices added after what is left, the look of the plan's button
- * for the landscape ([planCtaLook]) and the badge the devices ask for. No box of the words, the picture or the logo moves. The engine leaves out a device that would meet the
- * copy, the logo, the badge or the product when it builds the banner (LayoutEngine.kt).
+ * color) taken out when familyDecor is drop, the devices added after what is left, the look of the plan's button for
+ * the landscape ([planCtaLook]) and the badge the devices ask for. No box of the words, the picture or the logo moves.
+ * The engine leaves out a device that would meet the copy, the logo, the badge or the product when it builds the banner
+ * (LayoutEngine.kt).
  */
 private fun withDevices(
     drawn: ClassLayout,

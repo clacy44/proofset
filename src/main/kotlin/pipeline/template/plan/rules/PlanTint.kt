@@ -29,11 +29,11 @@ internal fun tintExtremes(tint: Color, amount: Int): TintExtremes {
 }
 
 /**
- * Why words laid on a tinted photograph of [document] cannot be read on it: for every visible text that meets the box of a
- * tinted picture, the words must reach the contrast their size and weight need ([neededContrast]) against the tint over
- * black and against the tint over white, the worst cases of any photograph. A tint that is too light under light words,
- * or too dark under dark ones, or a mid tint under either, is told with the two ratios it has. One sentence for each
- * text and tinted picture.
+ * Why words laid on a tinted photograph of [document] cannot be read on it: for every visible text that meets the box
+ * of a tinted picture, the words must reach the contrast their size and weight need ([neededContrast]) against the tint
+ * over black and against the tint over white, the worst cases of any photograph. A tint that is too light under light
+ * words, or too dark under dark ones, or a mid tint under either, is told with the two ratios it has. One sentence for
+ * each text and tinted picture.
  */
 internal fun tintGroundProblems(document: CreativeDocument, renderContext: RenderContext): List<String> {
     val pictures = document.layers

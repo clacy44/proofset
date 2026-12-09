@@ -131,7 +131,9 @@ private fun plainDecorShapes(number: Int, panel: Panel, shape: AspectClass, line
                 stroke = stroke
             )
         )
-        panel.shape == PanelShape.RECT_OUTLINE -> listOf(spec.copy(shape = ShapeKind.RECT, fill = null, stroke = stroke))
+        panel.shape == PanelShape.RECT_OUTLINE -> {
+            listOf(spec.copy(shape = ShapeKind.RECT, fill = null, stroke = stroke))
+        }
         panel.shape.isOutline -> listOf(spec.copy(points = decorPoints(panel, shape), fill = null, stroke = stroke))
         else -> listOf(spec.copy(points = decorPoints(panel, shape)))
     }

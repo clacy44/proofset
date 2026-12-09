@@ -11,8 +11,9 @@ import java.awt.Color
 /**
  * The accent a text layer is written with: [spec]'s line, in the first of its colors that stands out against
  * [AccentSpec.on] by the rule the review applies to every word (WCAG ratio, [neededContrast]) at the size and weight
- * the layer is written at, and that is not [words], the color the words themselves have; null
- * when none does, and the text is drawn in one color. Nothing is refused. A color the brand cannot resolve counts as not standing out; this never throws.
+ * the layer is written at, and that is not [words], the color the words themselves have; null when none does, and the
+ * text is drawn in one color. Nothing is refused. A color the brand cannot resolve counts as not standing out; this
+ * never throws.
  */
 internal fun headlineAccent(
     spec: AccentSpec,

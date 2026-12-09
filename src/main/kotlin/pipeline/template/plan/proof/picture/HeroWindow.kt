@@ -194,12 +194,12 @@ internal fun heroMeasures(window: HeroWindow?, packShots: List<LabeledFacts>): L
 }
 
 /**
- * What one pack shot's product comes to in [heroWindow] when the window is drawn with [crop]. [alone] is true when the campaign
- * has one pack shot, which the sentences then call "the product". With [sampled] false the points that are sampled over
- * the product are not (what hides it, and what covers it, are 0): the measures that are arithmetic on the product's box
- * are all the same, and the fit asks for them often. [lines] true (with [sampled]) also finds the line of the window's
- * [HeroWindow.lines] that crosses the product ([lineCrossing]), which takes the area of a stroked outline: the picture
- * rules ask for it once per built document, the fit never does.
+ * What one pack shot's product comes to in [heroWindow] when the window is drawn with [crop]. [alone] is true when the
+ * campaign has one pack shot, which the sentences then call "the product". With [sampled] false the points that are
+ * sampled over the product are not (what hides it, and what covers it, are 0): the measures that are arithmetic on the
+ * product's box are all the same, and the fit asks for them often. [lines] true (with [sampled]) also finds the line of
+ * the window's [HeroWindow.lines] that crosses the product ([lineCrossing]), which takes the area of a stroked outline:
+ * the picture rules ask for it once per built document, the fit never does.
  */
 internal fun measureHero(
     heroWindow: HeroWindow,
@@ -257,8 +257,8 @@ internal fun measureHero(
 }
 
 /**
- * The name of the first line of [window] whose stroke, as the renderer draws it, meets the visible part of the product drawn
- * in [drawn] inside [PICTURE_LINE_INSET]; null when none does.
+ * The name of the first line of [window] whose stroke, as the renderer draws it, meets the visible part of the product
+ * drawn in [drawn] inside [PICTURE_LINE_INSET]; null when none does.
  */
 private fun lineCrossing(window: HeroWindow, drawn: Box): String? {
     val seen = window.view?.let { intersection(drawn, it) } ?: return null

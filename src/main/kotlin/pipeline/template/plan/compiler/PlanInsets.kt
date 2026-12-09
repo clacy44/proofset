@@ -41,10 +41,11 @@ internal data class Insets(
  * mark excepted (a mark keeps off the words by construction, so its edge
  *     is no reason to pad them); or
  * (d) an edge of another area of words (the text column, the legal line or a button's own area) that faces it in the
- * same way: the two areas touch, and each moves its own
- *     side in, so that the copy of the one is a fifth of a cell from the edge and of the other another fifth, and the studio's spacing rule never finds them 6 px apart.
- *     The legal line is the exception above and below: it sits on the foot of the artboard and holds the smallest type, and a neighbor above it is padded at its own foot, so the
- *     legal line keeps its own top and bottom (beside a neighbor it still moves its left and right in). Padding both would shrink the color rows the worked plans keep clear (WorkedExamplePlansTest).
+ * same way: the two areas touch, and each moves its own side in, so that the copy of the one is a fifth of a cell from
+ * the edge and of the other another fifth, and the studio's spacing rule never finds them 6 px apart. The legal line is
+ * the exception above and below: it sits on the foot of the artboard and holds the smallest type, and a neighbor above
+ * it is padded at its own foot, so the legal line keeps its own top and bottom (beside a neighbor it still moves its
+ * left and right in). Padding both would shrink the color rows the worked plans keep clear (WorkedExamplePlansTest).
  */
 internal fun areaInsets(layout: ShapeLayout, area: Area): Insets {
     val under = panelUnder(layout, area)

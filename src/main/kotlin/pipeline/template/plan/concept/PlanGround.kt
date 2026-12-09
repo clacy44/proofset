@@ -19,7 +19,13 @@ enum class PlanGround(val word: String) {
 
 /** The ground each family takes first, then the others. A candidate whose campaign has no photograph is given flat. */
 internal val groundPreference = mapOf(
-    PlanType.ARCH to listOf(PlanGround.WINDOWED, PlanGround.FLAT, PlanGround.SPLIT, PlanGround.TINTED, PlanGround.FADED),
+    PlanType.ARCH to listOf(
+        PlanGround.WINDOWED,
+        PlanGround.FLAT,
+        PlanGround.SPLIT,
+        PlanGround.TINTED,
+        PlanGround.FADED
+    ),
     PlanType.DIAGONAL to listOf(
         PlanGround.SPLIT,
         PlanGround.TINTED,
@@ -27,7 +33,13 @@ internal val groundPreference = mapOf(
         PlanGround.FADED,
         PlanGround.WINDOWED
     ),
-    PlanType.ORBIT to listOf(PlanGround.WINDOWED, PlanGround.FLAT, PlanGround.TINTED, PlanGround.SPLIT, PlanGround.FADED),
+    PlanType.ORBIT to listOf(
+        PlanGround.WINDOWED,
+        PlanGround.FLAT,
+        PlanGround.TINTED,
+        PlanGround.SPLIT,
+        PlanGround.FADED
+    ),
     PlanType.FULLBLEED to listOf(
         PlanGround.FADED,
         PlanGround.TINTED,
@@ -105,15 +117,29 @@ internal fun Area.sharedCells(other: Area): Int {
     return columns * rows
 }
 
-internal fun Area.contains(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
+internal fun Area.contains(other: Area) =
+    x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
 
 /** What the model is told of a ground, in plain words. */
 internal fun groundSentence(ground: PlanGround): String = when (ground) {
     PlanGround.FLAT -> "flat: the photograph covers at most half of the artboard, in square, portrait and landscape."
-    PlanGround.TINTED -> "tinted: the photograph covers $LARGE_PICTURE_CELLS or more of the $ARTBOARD_CELLS cells, and a rect panel over it at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1} lies on at least half of it, or its tone is \"tinted\", in square, portrait and landscape."
-    PlanGround.FADED -> "faded: the photograph covers $LARGE_PICTURE_CELLS or more of the $ARTBOARD_CELLS cells, and a fade over it holds the text area, in square, portrait and landscape."
-    PlanGround.SPLIT -> "split: the photograph spans the full height or the full width of the artboard and covers 40 to 70 percent of it, and the words sit on the background or on an opaque panel, in square, portrait and landscape."
-    PlanGround.WINDOWED -> "windowed: the photograph is in a window with a mask of ${windowMasks.joinToString(", ") { it.maskWord() }}, and the words sit on the background, in square, portrait and landscape."
+    PlanGround.TINTED -> {
+        "tinted: the photograph covers $LARGE_PICTURE_CELLS or more of the $ARTBOARD_CELLS cells, and a rect panel " +
+            "over it at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1} lies on at least half of it, or its tone is " +
+            "\"tinted\", in square, portrait and landscape."
+    }
+    PlanGround.FADED -> {
+        "faded: the photograph covers $LARGE_PICTURE_CELLS or more of the $ARTBOARD_CELLS cells, and a fade over it " +
+            "holds the text area, in square, portrait and landscape."
+    }
+    PlanGround.SPLIT -> {
+        "split: the photograph spans the full height or the full width of the artboard and covers 40 to 70 percent " +
+            "of it, and the words sit on the background or on an opaque panel, in square, portrait and landscape."
+    }
+    PlanGround.WINDOWED -> {
+        "windowed: the photograph is in a window with a mask of ${windowMasks.joinToString(", ") { it.maskWord() }}, " +
+            "and the words sit on the background, in square, portrait and landscape."
+    }
 }
 
 /** The first of [preference] that no earlier candidate has taken, or the first of all when every one is taken. */

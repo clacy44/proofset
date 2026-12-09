@@ -117,7 +117,8 @@ internal fun cutPromptValue(text: String) = text.trim().take(MAX_PROMPT_VALUE)
 
 private fun quoted(text: String) = json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(cutPromptValue(text)))
 
-private fun cells(shape: AspectClass, table: Map<AspectClass, Cells>) = table.getValue(shape).let { "${it.cols} by ${it.rows}" }
+private fun cells(shape: AspectClass, table: Map<AspectClass, Cells>) =
+    table.getValue(shape).let { "${it.cols} by ${it.rows}" }
 
 /**
  * The standing instructions: the role, the grid, every field with its allowed values, the rules the checks apply,
@@ -550,10 +551,11 @@ private fun shapeNames(): String = planShapes.joinToString { "\"" + it.word + "\
 /** A share as a whole number of percent. */
 private fun pct(share: Double): Int = (share * 100).roundToInt()
 
-private fun logoSizes(size: LogoSize) = planShapes.joinToString(", ") { it.word + " " + largestLogoCells(it, size).toString() }
+private fun logoSizes(size: LogoSize) =
+    planShapes.joinToString(", ") { it.word + " " + largestLogoCells(it, size).toString() }
 
 /**
- * What the model is told of the two leans and the eight texture marks, one line each after the decoration lines
+ * What the model is told of the two leans and the nine texture marks, one line each after the decoration lines
  * (PlanDecor.kt), in the order of the words. The rules are in PlanRules.kt and MarkShapes.kt: a lean follows the band
  * rules, and a mark is drawn only where it keeps off the words, the button, the badge, the logo's corner and, when
  * drawn over the picture, the photograph, so a mark is never a reason to refuse a plan.

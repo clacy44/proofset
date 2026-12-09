@@ -574,7 +574,9 @@ internal class LayoutBuilder(
             }
 
         fun place(start: Double, length: Double, size: Double, from: Double?, extent: Double?): Double = when {
-            from == null || extent == null || (from < start + length && from + extent > start) -> start + (length - size) / 2
+            from == null || extent == null || (from < start + length && from + extent > start) -> {
+                start + (length - size) / 2
+            }
             from + extent <= start -> start
             else -> start + length - size
         }

@@ -42,8 +42,8 @@ sealed interface ItemFit {
     ) : ItemFit
 
     /**
-     * Why an item does not fit; [describe] runs only when the answer is used, because the fit tries many sizes. The numbers
-     * are in px along the axis that failed.
+     * Why an item does not fit; [describe] runs only when the answer is used, because the fit tries many sizes. The
+     * numbers are in px along the axis that failed.
      */
     class Misfit(describe: () -> MisfitDetail) : ItemFit {
         private val detail by lazy(describe)
@@ -77,10 +77,10 @@ class FitItem(
     val yields: Boolean = false,
     /**
      * How far above its usual maximum this item may be set: [maxSize] is [walkBase] times [headroom], and 1.0 (every
-     * item of a built-in family) means none. The walk of [StackColumn.shrinkTogether] starts at the headroom and steps down by
-     * [SCALE_STEP] to 1.0, where it is the walk of an item with none, so that every size such an item could be set at
-     * without the headroom is still tried, in the same order after the larger ones: what fitted before fits now at a
-     * size at least as large.
+     * item of a built-in family) means none. The walk of [StackColumn.shrinkTogether] starts at the headroom and steps
+     * down by [SCALE_STEP] to 1.0, where it is the walk of an item with none, so that every size such an item could be
+     * set at without the headroom is still tried, in the same order after the larger ones: what fitted before fits now
+     * at a size at least as large.
      */
     val headroom: Double = 1.0,
     val measure: (size: Double) -> ItemFit
@@ -91,7 +91,8 @@ class FitItem(
      */
     internal val walkBase: Double get() = maxSize / headroom
 
-    internal fun isFinite() = gapBefore.isFinite() && minSize.isFinite() && maxSize.isFinite() && squeezeFloor.isFinite()
+    internal fun isFinite() =
+        gapBefore.isFinite() && minSize.isFinite() && maxSize.isFinite() && squeezeFloor.isFinite()
 
     /** The same item with a lower minimum: what a squeeze changes. */
     internal fun withMinimum(size: Double) = FitItem(

@@ -21,7 +21,9 @@ private val builtInPlans: Map<String, LayoutPlan> by lazy {
 
         val plan = when (val decoded = decodePlan(text)) {
             is PlanResult.Ok -> decoded.value
-            is PlanResult.Refused -> error("the built-in plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            is PlanResult.Refused -> {
+                error("the built-in plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            }
         }
         if (plan.type.name.lowercase() != id) {
             error("the built-in plan $path is of the family ${plan.type.name.lowercase()}, not $id")
@@ -43,7 +45,9 @@ internal fun readWorkedPlans(read: (String) -> String?): Map<PlanType, LayoutPla
 
         val plan = when (val decoded = decodePlan(text)) {
             is PlanResult.Ok -> decoded.value
-            is PlanResult.Refused -> error("the worked plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            is PlanResult.Refused -> {
+                error("the worked plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            }
         }
         if (plan.type != type) {
             error("the worked plan $path is of the family ${planTypeWord(plan.type)}, not ${planTypeWord(type)}")
@@ -70,7 +74,9 @@ internal fun readSystemPlans(ids: List<String> = systemPlanIds, read: (String) -
 
         when (val decoded = decodePlan(text)) {
             is PlanResult.Ok -> decoded.value
-            is PlanResult.Refused -> error("the system plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            is PlanResult.Refused -> {
+                error("the system plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            }
         }
     }
 

@@ -187,8 +187,13 @@ internal class ShapeFiller(
         val text = layout.text.area
         val picture = layout.picture?.area
         val columnsOverlap = { other: Area -> legal.x < other.right && other.x < legal.right }
-        val between = picture != null && columnsOverlap(text) && columnsOverlap(picture) &&
-            ((legal.y >= text.bottom && legal.bottom <= picture.y) || (legal.y >= picture.bottom && legal.bottom <= text.y))
+        val between = picture != null &&
+            columnsOverlap(text) &&
+            columnsOverlap(picture) &&
+            (
+                (legal.y >= text.bottom && legal.bottom <= picture.y) ||
+                    (legal.y >= picture.bottom && legal.bottom <= text.y)
+            )
         val below = legal.y >= text.bottom
         if (!between && !below) return
 
@@ -201,7 +206,12 @@ internal class ShapeFiller(
             y != legal.y && isFree(there, layout.legal.area) && logo?.shares(there) != true
         }
         if (free.isEmpty()) {
-            refusals += FillRefusal(shape, FillStep.LEGAL, "no row at the frame's edge is free of the picture, the words, the button, the badge and the logo's corner")
+            refusals += FillRefusal(
+                shape,
+                FillStep.LEGAL,
+                "no row at the frame's edge is free of the picture, the words, the button, the badge and the logo's " +
+                    "corner"
+            )
             return
         }
 
@@ -285,7 +295,12 @@ internal class ShapeFiller(
                 val badgeOnGap = layout.badge?.area?.shares(gap) == true
                 val followed = cut.followed(layout.legal.area, text).takeIf { !buttonOnGap && !badgeOnGap }
                 if (followed == null) {
-                    refusals += FillRefusal(shape, FillStep.TRIM, "the legal line, the button or the badge lies between the words and the picture, so the rows the words do not use cannot go to the picture")
+                    refusals += FillRefusal(
+                        shape,
+                        FillStep.TRIM,
+                        "the legal line, the button or the badge lies between the words and the picture, so the rows " +
+                            "the words do not use cannot go to the picture"
+                    )
                     return
                 }
 
@@ -347,7 +362,13 @@ internal class ShapeFiller(
      * The panels with the ground of the words kept under [moved]: grown on the far side to hold it, and with [trimNear]
      * cut by [k] from the side of the picture where it hugged the words.
      */
-    private fun slidPanels(cut: Facing, text: Area, moved: Area, k: Int, trimNear: Boolean): List<Panel> = layout.panels.map { panel ->
+    private fun slidPanels(
+        cut: Facing,
+        text: Area,
+        moved: Area,
+        k: Int,
+        trimNear: Boolean
+    ): List<Panel> = layout.panels.map { panel ->
         val shapedAsGround = panel.shape == PanelShape.RECT || panel.shape == PanelShape.ROUNDED
         val ground = shapedAsGround && panel.opacity == MAX_OPACITY && panel.color != Role.SECONDARY
         if (!ground || !panel.area.holdsAll(text)) return@map panel
@@ -386,7 +407,12 @@ internal class ShapeFiller(
         val strip = cut.stripOf(panel.area)
         val others = listOfNotNull(layout.legal.area, layout.button.area, layout.badge?.area)
         if (others.any { it.shares(strip) }) {
-            refusals += FillRefusal(shape, FillStep.TRIM, "a panel that is the ground of the words also holds the legal line, the button or the badge, so it is not cut with the words")
+            refusals += FillRefusal(
+                shape,
+                FillStep.TRIM,
+                "a panel that is the ground of the words also holds the legal line, the button or the badge, so it " +
+                    "is not cut with the words"
+            )
             return@map panel
         }
 
@@ -432,7 +458,12 @@ internal class ShapeFiller(
             val oneSide = Side.entries.mapNotNull { picture.area.grownInto(room, setOf(it)) }
             val steps = listOfNotNull(everySide) + oneSide
             if (steps.isEmpty()) {
-                refusals += FillRefusal(shape, FillStep.PICTURE, "no free room beside the picture: the words, the legal line, the button or the badge lie next to it, or it reaches the edges")
+                refusals += FillRefusal(
+                    shape,
+                    FillStep.PICTURE,
+                    "no free room beside the picture: the words, the legal line, the button or the badge lie next to " +
+                        "it, or it reaches the edges"
+                )
                 return
             }
 

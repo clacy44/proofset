@@ -182,7 +182,9 @@ private fun straddleProblems(where: String, layout: ShapeLayout, area: Area?): L
 
     return when {
         area == null -> listOf("$where button: a straddling button needs an area of its own; give it one")
-        picture == null -> listOf("$where button: it straddles the picture, and this shape has none; write straddle false")
+        picture == null -> {
+            listOf("$where button: it straddles the picture, and this shape has none; write straddle false")
+        }
         !area.shares(picture) ->
             listOf(
                 "$where button: it straddles the picture and lies wholly on the ground; " +
@@ -198,4 +200,5 @@ private fun straddleProblems(where: String, layout: ShapeLayout, area: Area?): L
 }
 
 /** Whether [other] lies wholly inside this area. */
-private fun Area.containsWhole(other: Area) = x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h
+private fun Area.containsWhole(other: Area) =
+    x <= other.x && y <= other.y && x + w >= other.x + other.w && y + h >= other.y + other.h

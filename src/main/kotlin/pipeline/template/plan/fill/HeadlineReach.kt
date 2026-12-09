@@ -210,7 +210,8 @@ internal fun headlineReaches(accepted: AcceptedPlan, shape: AspectClass, meter: 
  * The size at which the headline of [shape] falls shortest of its target (the lowest ratio), or null where no size is
  * read.
  */
-internal fun worstHeadline(accepted: AcceptedPlan, shape: AspectClass, meter: WordsMeter): HeadlineReach? = headlineReaches(accepted, shape, meter).minByOrNull { it.ratio }
+internal fun worstHeadline(accepted: AcceptedPlan, shape: AspectClass, meter: WordsMeter): HeadlineReach? =
+    headlineReaches(accepted, shape, meter).minByOrNull { it.ratio }
 
 /**
  * The sentence that tells the model what [reach] came to: the size the headline is set at, the size this copy can be,
@@ -219,7 +220,8 @@ internal fun worstHeadline(accepted: AcceptedPlan, shape: AspectClass, meter: Wo
 internal fun smallHeadlineSentence(reach: HeadlineReach): String {
     val reference = checkNotNull(referenceWords[reach.shape])
     return "${reach.shape.word}: ${headlineFigures(reach)}; " +
-        "make the words area at least ${reference.cols} columns wide and ${reference.rows} rows high, by putting the picture above, below or behind the words (on a panel) instead of beside them in a narrow column."
+        "make the words area at least ${reference.cols} columns wide and ${reference.rows} rows high, by putting the " +
+        "picture above, below or behind the words (on a panel) instead of beside them in a narrow column."
 }
 
 /**
@@ -228,14 +230,16 @@ internal fun smallHeadlineSentence(reach: HeadlineReach): String {
  */
 internal fun logoHeadlineSentence(reach: HeadlineReach, rows: Int): String {
     val noun = if (rows == 1) "row" else "rows"
-    return "${reach.shape.word}: ${headlineFigures(reach)}; the logo takes the top $rows $noun of the words area, which leaves the headline no room under it: " +
+    return "${reach.shape.word}: ${headlineFigures(reach)}; the logo takes the top $rows $noun of the words area, " +
+        "which leaves the headline no room under it: " +
         "start the words below the logo, or give the area $rows more ${noun}."
 }
 
 private fun headlineFigures(reach: HeadlineReach): String {
     fun share(pixels: Double) = "%.1f".format(Locale.ROOT, 100 * pixels / reach.shortSide)
 
-    return "the headline is set at ${share(reach.have)}% of the short side at the ${reach.key.substringBefore('/')} size, and this copy can be set at ${share(reach.target)}%"
+    return "the headline is set at ${share(reach.have)}% of the short side at the ${reach.key.substringBefore('/')} " +
+        "size, and this copy can be set at ${share(reach.target)}%"
 }
 
 /**

@@ -37,7 +37,9 @@ internal fun withTypeSet(layout: ClassLayout, typeSet: TypeSet, shape: AspectCla
     return layout.copy(
         shapes = layout.shapes.map { it.withLines(style) },
         hero = hero,
-        stacks = layout.stacks.map { stack -> stack.copy(items = stack.items.map { it.withType(style, factor, shape) }) }
+        stacks = layout.stacks.map { stack ->
+            stack.copy(items = stack.items.map { it.withType(style, factor, shape) })
+        }
     )
 }
 

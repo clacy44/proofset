@@ -698,7 +698,7 @@ class PlanSliverRuleTest {
 
     /**
      * A filled rect of [color] in a document 200 points on a side; [slot] says whether it is a small shape of a mark
-     * (PlanMarks.kt) or a panel of the plan.
+     * (MarkShapes.kt) or a panel of the plan.
      */
     private fun block(slot: String, x: Double, y: Double, w: Double, h: Double, color: String = "#445566") =
         shapeLayer(slot, ShapeKind.RECT, x, y, w, h, fill = solid(color)).copy(slot = slot)

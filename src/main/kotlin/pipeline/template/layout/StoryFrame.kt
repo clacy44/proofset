@@ -219,7 +219,12 @@ private fun fadeTails(fade: Layer.Shape, onTop: Boolean, onBottom: Boolean, fram
  * The rectangles that carry a polygon's straight edge on the virtual top (when [onTop]) or bottom ([onBottom]) out to
  * the frame's edge, in the polygon's fill, before the polygon.
  */
-private fun polygonBleeds(polygon: Layer.Shape, onTop: Boolean, onBottom: Boolean, frame: Double): List<Layer> = buildList {
+private fun polygonBleeds(
+    polygon: Layer.Shape,
+    onTop: Boolean,
+    onBottom: Boolean,
+    frame: Double
+): List<Layer> = buildList {
     fun edge(atTop: Boolean): Layer.Shape? {
         val ends = polygon.points.filter { if (atTop) it.y <= EDGE_SHARE else it.y >= 1.0 - EDGE_SHARE }
         if (ends.size < 2) return null

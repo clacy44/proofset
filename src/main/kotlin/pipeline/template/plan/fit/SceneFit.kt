@@ -33,7 +33,8 @@ private fun paddedFacts(facts: PictureFacts): PictureFacts {
  * [scenes] with each located subject padded by [SCENE_BOX_MARGIN], as [sceneFit] and [bestFit] ask whether it is in
  * view.
  */
-internal fun paddedScenes(scenes: List<LabeledFacts>): List<LabeledFacts> = scenes.map { LabeledFacts(it.label, it.asset, paddedFacts(it.facts)) }
+internal fun paddedScenes(scenes: List<LabeledFacts>): List<LabeledFacts> =
+    scenes.map { LabeledFacts(it.label, it.asset, paddedFacts(it.facts)) }
 
 /**
  * Every focus word, [own] first and then nearest first by the distance between the crops they make, and in the order of

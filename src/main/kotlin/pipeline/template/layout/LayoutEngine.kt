@@ -91,10 +91,10 @@ fun buildDocument(
  * The share of its size the headline must keep in a build with a larger picture, against the build without it. The
  * references' strips set the headline's capital height at .20 to .45 of the strip's height and the made designs' is .25
  * to .30 today, so 85 percent of today stays inside that range. Measured on the example brands, both languages: at 1.0
- * the picture reaches the
- * target share (a quarter of the width on a strip, three tenths on a wide banner) in 26 of 32 builds at 728 by 90, 24 of 32 at 970 by 250, 22 of 32 at 600 by 200 and 24 of 32 at 1920 by 640;
- * at 0.8 in every one of those; at 0.85 in every one but the six builds of MigaSol's Spanish headlines at 728 by 90,
- * which stop at 20 percent.
+ * the picture reaches the target share (a quarter of the width on a strip, three tenths on a wide banner) in 26 of 32
+ * builds at 728 by 90, 24 of 32 at 970 by 250, 22 of 32 at 600 by 200 and 24 of 32 at 1920 by 640; at 0.8 in every one
+ * of those; at 0.85 in every one but the six builds of MigaSol's Spanish headlines at 728 by 90, which stop at 20
+ * percent.
  */
 internal const val BANNER_HEADLINE_KEEP = 0.85
 

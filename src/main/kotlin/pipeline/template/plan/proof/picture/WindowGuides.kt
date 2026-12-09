@@ -149,9 +149,9 @@ private fun rangeSentence(shape: AspectClass, range: ClosedFloatingPointRange<Do
 
 /**
  * For a repair after a refusal at the picture stage: the range sentence ([windowGuide]) of every shape that one of
- * [problems] names (each begins with its shape's word),
- * for every pack shot or product on its own backdrop among [pictures], worked out over every size of [formats]; the sentence of a campaign with several of them begins
- * with the name of the product it is about.
+ * [problems] names (each begins with its shape's word), for every pack shot or product on its own backdrop among
+ * [pictures], worked out over every size of [formats]; the sentence of a campaign with several of them begins with the
+ * name of the product it is about.
  */
 fun windowRangeSentences(
     pictures: List<LabeledFacts>,

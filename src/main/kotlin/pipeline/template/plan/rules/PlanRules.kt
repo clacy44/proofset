@@ -86,7 +86,9 @@ private fun nameProblems(plan: LayoutPlan): List<String> = buildList {
 
 /** A control character, or the separator of a line or a paragraph. */
 private fun Int.breaksLine() = Character.getType(this).let {
-    it == Character.CONTROL.toInt() || it == Character.LINE_SEPARATOR.toInt() || it == Character.PARAGRAPH_SEPARATOR.toInt()
+    it == Character.CONTROL.toInt() ||
+        it == Character.LINE_SEPARATOR.toInt() ||
+        it == Character.PARAGRAPH_SEPARATOR.toInt()
 }
 
 /**
@@ -94,7 +96,10 @@ private fun Int.breaksLine() = Character.getType(this).let {
  * of a surrogate pair.
  */
 private fun Int.isHidden() = Character.getType(this).let {
-    it == Character.FORMAT.toInt() || it == Character.PRIVATE_USE.toInt() || it == Character.SURROGATE.toInt() || it == Character.UNASSIGNED.toInt()
+    it == Character.FORMAT.toInt() ||
+        it == Character.PRIVATE_USE.toInt() ||
+        it == Character.SURROGATE.toInt() ||
+        it == Character.UNASSIGNED.toInt()
 }
 
 private fun MutableList<String>.number(
@@ -154,7 +159,10 @@ private fun MutableList<String>.areaBounds(where: String, what: String, area: Ar
         val cols = visibleLength(area.x, area.w)
         val rows = visibleLength(area.y, area.h)
         if (cols < limits.visibleCols || rows < limits.visibleRows) {
-            add("$at: only $cols by $rows cells of it are on the artboard; at least ${limits.visibleCols} by ${limits.visibleRows} must be")
+            add(
+                "$at: only $cols by $rows cells of it are on the artboard; at least ${limits.visibleCols} by " +
+                    "${limits.visibleRows} must be"
+            )
         }
     }
 }
@@ -253,7 +261,8 @@ private fun minimumProblems(where: String, shape: AspectClass, layout: ShapeLayo
     layout.button.area?.let { check("button area", it, checkNotNull(minimumButtonArea[shape])) }
 }
 
-internal fun Area.shares(other: Area) = x < other.x + other.w && other.x < x + w && y < other.y + other.h && other.y < y + h
+internal fun Area.shares(other: Area) =
+    x < other.x + other.w && other.x < x + w && y < other.y + other.h && other.y < y + h
 
 private fun separationProblems(where: String, layout: ShapeLayout): List<String> = buildList {
     val named = buildList {

@@ -100,7 +100,8 @@ private val logoRegions: Map<Triple<PlanType, AspectClass, PlanLogo>, Area> by l
  * both ends of it, rounded out to whole cells. The engine sets the logo inside that box whatever its own shape is. Null
  * when the family has no such shape.
  */
-internal fun logoCells(type: PlanType, shape: AspectClass, logo: PlanLogo): Area? = logoRegions[Triple(type, shape, logo)]
+internal fun logoCells(type: PlanType, shape: AspectClass, logo: PlanLogo): Area? =
+    logoRegions[Triple(type, shape, logo)]
 
 /**
  * The most columns and rows any family, corner and size [size] gives the logo in [shape]; what the instructions tell
@@ -123,7 +124,12 @@ private fun LogoCorner.sentenceWord() = name.lowercase().replace('_', ' ')
  * under the logo, so a column whose last row is the logo's has no room left and the size fails. The legal area is not
  * held to it, because the engine leaves an optional legal line out and the proof says so when the brief requires one.
  */
-internal fun logoProblems(where: String, type: PlanType, shape: AspectClass, layout: ShapeLayout): List<String> = buildList {
+internal fun logoProblems(
+    where: String,
+    type: PlanType,
+    shape: AspectClass,
+    layout: ShapeLayout
+): List<String> = buildList {
     val region = logoCells(type, shape, layout.logo) ?: return@buildList
 
     val named = buildList {

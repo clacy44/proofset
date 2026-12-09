@@ -58,10 +58,10 @@ internal fun typeSetPreference(motif: PlanMotif, round: Int): List<TypeSet> {
 
 /**
  * The type set of each candidate of [round], whose motifs are [motifs] in candidate order and whose type sets are
- * [offered]: the first of the candidate's own preference
- * ([typeSetPreference], kept to what is offered) that no earlier candidate has, and that is not the set the candidate with the same number had in the round before ([before]);
- * where that leaves nothing, a set no earlier candidate has, then one that differs from [before], then the first of the
- * list. With one set offered, every candidate has it.
+ * [offered]: the first of the candidate's own preference ([typeSetPreference], kept to what is offered) that no earlier
+ * candidate has, and that is not the set the candidate with the same number had in the round before ([before]); where
+ * that leaves nothing, a set no earlier candidate has, then one that differs from [before], then the first of the list.
+ * With one set offered, every candidate has it.
  */
 private fun typeSetsOfRound(
     motifs: List<PlanMotif>,
