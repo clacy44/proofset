@@ -18,7 +18,6 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.encodeShape
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
 import io.github.clacy44.creative.pipeline.template.plan.fit.smallestWindowSentences
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
-import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureProblems
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.windowRangeSentences
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import io.github.clacy44.creative.studio.StudioApp
@@ -48,10 +47,8 @@ import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import io.github.clacy44.creative.studio.serverLog
 import java.util.Locale
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

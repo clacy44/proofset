@@ -61,7 +61,6 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.panelAreaLimits
 import io.github.clacy44.creative.pipeline.template.plan.rules.pictureAreaLimits
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import java.awt.Color
-import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive

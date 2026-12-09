@@ -329,7 +329,7 @@ class KeyLeakTest {
         assertTrue("[link removed]" in kept, kept)
         assertTrue(kept.length <= 300 && kept.none { it.isISOControl() }, kept)
         assertLayoutJobClean(app, client.getText("/api/jobs/${job.id}"), job)
-        val answer = studioJson.parseToJsonElement(Files.readString(answerFiles(app).single())) as JsonObject
+        val answer = studioJson.parseToJsonElement(withContext(Dispatchers.IO) { Files.readString(answerFiles(app).single()) }) as JsonObject
         assertEquals(kept, answer.str("schemaRefusal"))
         assertEquals("jsonOnly", answer.str("schemaMode"))
         assertEquals(emptyList(), filesHolding(app, "generativelanguage.example"))

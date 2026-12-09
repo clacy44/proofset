@@ -129,7 +129,7 @@ private class FakeTranslator(override val model: String) : Translator {
 }
 
 /** The reply of a model listing that accepts the key. */
-fun listingFor(key: ProviderKey): KeyReply = KeyReply(200, listed = true)
+fun listingFor(): KeyReply = KeyReply(200, listed = true)
 
 /** What the real probe of [key] makes of [reply], told by a server of this machine. */
 fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatchers.IO) {
@@ -143,7 +143,7 @@ fun probeOf(key: ProviderKey, reply: HttpReply): KeyReply = runBlocking(Dispatch
 
 /**
  * A studio over a key store on its own settings file, whose provider factories never build a real client: each records
- * the key it was given in [recorder] and returns a fake. [probe] is the store's scripted check, and [probed] holds
+ * the key it was given in [recorder] and returns a fake. probe is the store's scripted check, and [probed] holds
  * every (provider, key) it was asked about. Nothing here reaches a provider.
  */
 class KeyedStudio(
@@ -172,7 +172,7 @@ fun keyedStudio(
     dir: Path,
     environment: Map<String, String> = emptyMap(),
     settingsFile: Path = dir.resolve("settings").resolve(".env"),
-    probe: (suspend (ProviderKey, String) -> KeyReply)? = { key, _ -> listingFor(key) },
+    probe: (suspend (ProviderKey, String) -> KeyReply)? = { _, _ -> listingFor() },
     renderer: Boolean = false,
     examples: Path = examplesFolder,
     workspace: Workspace? = null,

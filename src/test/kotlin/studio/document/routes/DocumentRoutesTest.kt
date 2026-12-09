@@ -69,8 +69,8 @@ class DocumentRoutesTest {
         put("fill", buildJsonObject { put("type", "solid"); put("color", "#FF0000") })
     }
 
-    private fun group(id: String): JsonObject = buildJsonObject {
-        put("type", "group"); put("id", id); put("name", id); put("x", 0.0); put("y", 0.0); put("width", 1.0); put(
+    private fun group(): JsonObject = buildJsonObject {
+        put("type", "group"); put("id", "g1"); put("name", "g1"); put("x", 0.0); put("y", 0.0); put("width", 1.0); put(
             "height",
             1.0
         )
@@ -357,7 +357,7 @@ class DocumentRoutesTest {
         val relabeled = view.document().changingLayer("cta") { it.withText("text", "Find a store near you today") }
         val longer = relabeled.withLayers(
             relabeled.layers() + listOf(
-                group("g1"),
+                group(),
                 shape("s1", 10.0, 20.0, 100.0, 50.0).with("groupId" to JsonPrimitive("g1")),
                 shape("s2", 300.0, 400.0, 80.0, 60.0).with("groupId" to JsonPrimitive("g1"))
             )

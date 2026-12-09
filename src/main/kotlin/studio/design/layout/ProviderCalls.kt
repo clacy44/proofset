@@ -32,7 +32,6 @@ import io.github.clacy44.creative.studio.picture.providerFailureMessage
 import io.github.clacy44.creative.studio.serverLog
 import java.io.IOException
 import java.util.Locale
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObjectBuilder
