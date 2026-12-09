@@ -39,11 +39,30 @@ internal class Edges(
 }
 
 internal fun edgesOf(facts: PictureFacts, subject: Frac, window: Box, view: Box?, crop: Crop, product: Box?): Edges {
-    val drawn = product ?: drawnSubject(facts, subject, window, coverSource(facts.width.toDouble(), facts.height.toDouble(), window, crop))
+    val drawn = product ?: drawnSubject(
+        facts = facts,
+        subject = subject,
+        window = window,
+        source = coverSource(
+            iw = facts.width.toDouble(),
+            ih = facts.height.toDouble(),
+            box = window,
+            crop = crop
+        )
+    )
     val left = if (view == null) 1.0 else ((view.x - drawn.x) / drawn.width).coerceIn(0.0, 1.0)
-    val right = if (view == null) 0.0 else ((drawn.x + drawn.width - (view.x + view.width)) / drawn.width).coerceIn(0.0, 1.0)
+    val right = if (view == null) {
+        0.0
+    } else {
+        ((drawn.x + drawn.width - (view.x + view.width)) / drawn.width).coerceIn(0.0, 1.0)
+    }
     val top = if (view == null) 1.0 else ((view.y - drawn.y) / drawn.height).coerceIn(0.0, 1.0)
-    val bottom = if (view == null) 0.0 else ((drawn.y + drawn.height - (view.y + view.height)) / drawn.height).coerceIn(0.0, 1.0)
+    val bottom = if (view == null) {
+        0.0
+    } else {
+        ((drawn.y + drawn.height - (view.y + view.height)) / drawn.height).coerceIn(0.0, 1.0)
+    }
+
     return Edges(drawn, listOf(left, right, top, bottom))
 }
 
@@ -64,7 +83,7 @@ internal fun gapsOf(drawn: Box, window: Box, artboard: Box): List<Triple<String,
         (window.y + window.height - drawn.y - drawn.height) / window.height,
         window.y + window.height < artboard.y + artboard.height - EDGE_TOLERANCE
     )
-).filter { it.third }
+).filter { (_, _, shown) -> shown }
 
 internal fun maskWord(kind: ShapeKind): String = when (kind) {
     ShapeKind.ARCH -> "arch"
@@ -77,10 +96,21 @@ internal fun intersection(a: Box, b: Box): Box? {
     val y0 = max(a.y, b.y)
     val x1 = min(a.x + a.width, b.x + b.width)
     val y1 = min(a.y + a.height, b.y + b.height)
-    return if (x1 > x0 && y1 > y0) Box(x0, y0, x1 - x0, y1 - y0) else null
+
+    return if (x1 > x0 && y1 > y0) {
+        Box(
+            x = x0,
+            y = y0,
+            width = x1 - x0,
+            height = y1 - y0
+        )
+    } else {
+        null
+    }
 }
 
-internal fun Box.contains(point: Point2D): Boolean = point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height
+internal fun Box.contains(point: Point2D): Boolean =
+    point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height
 
 internal fun samplePoints(rect: Box): List<Point2D> =
     (0 until PICTURE_SAMPLES).flatMap { i ->
@@ -102,7 +132,12 @@ internal fun covers(layer: Layer): Boolean = when (layer) {
 internal fun outlineOf(layer: Layer): Shape {
     val box = boxOf(layer)
     val shape: Shape = when (layer) {
-        is Layer.Shape -> shapePath(layer.shape, box, layer.cornerRadius, layer.points)
+        is Layer.Shape -> shapePath(
+            kind = layer.shape,
+            box = box,
+            cornerRadius = layer.cornerRadius,
+            points = layer.points
+        )
         // A circle badge shows only its inscribed circle; every other badge fills its box.
         is Layer.Badge if layer.shape == BadgeShape.CIRCLE -> {
             val side = min(box.width, box.height)
@@ -111,7 +146,9 @@ internal fun outlineOf(layer: Layer): Shape {
 
         else -> Rectangle2D.Double(box.x, box.y, box.width, box.height)
     }
+
     if (layer.rotation == 0.0) return shape
+
     return AffineTransform
         .getRotateInstance(Math.toRadians(layer.rotation), box.x + box.width / 2, box.y + box.height / 2)
         .createTransformedShape(shape)
@@ -128,16 +165,23 @@ internal fun opacityAt(fill: Fill, box: Box, point: Point2D): Double = when (fil
         val dx = cos(angle)
         val dy = sin(angle)
         val length = abs(box.width * dx) + abs(box.height * dy)
-        val t = if (length == 0.0) 0.0 else (((point.x - (box.x + box.width / 2)) * dx + (point.y - (box.y + box.height / 2)) * dy) / length + 0.5).coerceIn(0.0, 1.0)
+        val along = (point.x - (box.x + box.width / 2)) * dx + (point.y - (box.y + box.height / 2)) * dy
+        val position = if (length == 0.0) 0.0 else (along / length + 0.5).coerceIn(0.0, 1.0)
         val stops = fill.stops
-        val after = stops.indexOfFirst { it.offset >= t }
+        val after = stops.indexOfFirst { it.offset >= position }
         when {
             after == 0 -> stops.first().opacity
             after < 0 -> stops.last().opacity
             else -> {
-                val a = stops[after - 1]
-                val b = stops[after]
-                if (b.offset <= a.offset) b.opacity else a.opacity + (b.opacity - a.opacity) * (t - a.offset) / (b.offset - a.offset)
+                val lower = stops[after - 1]
+                val upper = stops[after]
+                if (upper.offset <= lower.offset) {
+                    upper.opacity
+                } else {
+                    val rise = upper.opacity - lower.opacity
+                    val run = upper.offset - lower.offset
+                    lower.opacity + rise * (position - lower.offset) / run
+                }
             }
         }
     }
@@ -145,7 +189,9 @@ internal fun opacityAt(fill: Fill, box: Box, point: Point2D): Double = when (fil
 
 internal fun hides(layer: Layer, point: Point2D): Boolean {
     if (!outlineOf(layer).contains(point)) return false
+
     val fill = (layer as? Layer.Shape)?.fill ?: return true
+
     return opacityAt(fill, boxOf(layer), point) * layer.opacity >= MIN_COVER_OPACITY / 100.0
 }
 
@@ -175,10 +221,16 @@ internal fun objectOf(name: String): String = if (name.any { it.isDigit() }) nam
 internal fun cellsOf(from: Double, to: Double, length: Double): String {
     val first = floor(from / length * GRID + 1e-9).toInt().coerceIn(0, GRID - 1)
     val last = (ceil(to / length * GRID - 1e-9).toInt() - 1).coerceIn(first, GRID - 1)
+
     return "$first to $last"
 }
 
 /** Where the product lies as a sentence says it: "which lies in columns 7 to 10 and rows 3 to 10 (counted from 0)". */
-internal fun liesIn(measure: HeroMeasure): String =
-    "which lies in columns ${cellsOf(measure.drawn.x, measure.drawn.x + measure.drawn.width, measure.artboard.width)} and rows " +
-        "${cellsOf(measure.drawn.y - measure.artboard.y, measure.drawn.y - measure.artboard.y + measure.drawn.height, measure.artboard.height)} (counted from 0)"
+internal fun liesIn(measure: HeroMeasure): String {
+    val drawn = measure.drawn
+    val artboard = measure.artboard
+    val columns = cellsOf(drawn.x, drawn.x + drawn.width, artboard.width)
+    val rows = cellsOf(drawn.y - artboard.y, drawn.y - artboard.y + drawn.height, artboard.height)
+
+    return "which lies in columns $columns and rows $rows (counted from 0)"
+}

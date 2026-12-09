@@ -69,7 +69,8 @@ const val PICTURE_LINE_INSET = 0.02
  * The least share of the artboard the product is drawn at in [shape]: [PICTURE_MIN_SIZE], or [PICTURE_MIN_SIZE_NARROW]
  * in the tall and skyscraper shapes.
  */
-internal fun sizeFloor(shape: AspectClass): Double = if (shape == AspectClass.TALL || shape == AspectClass.SKYSCRAPER) PICTURE_MIN_SIZE_NARROW else PICTURE_MIN_SIZE
+internal fun sizeFloor(shape: AspectClass): Double =
+    if (shape == AspectClass.TALL || shape == AspectClass.SKYSCRAPER) PICTURE_MIN_SIZE_NARROW else PICTURE_MIN_SIZE
 
 /** The points sampled along each side of the product when counting what hides it. */
 const val PICTURE_SAMPLES = 24
@@ -157,9 +158,13 @@ internal fun pictureFindings(
         measured.buttons.mapNotNullTo(this) { buttonFinding(it) }
         addAll(cutFindings(measured.cuts))
         addAll(sliverFindings(measured.slivers))
-        measured.wordsLines.groupBy { it.shape }.values.mapNotNullTo(this) { wordsLineFinding(it.maxBy { m -> m.cells }) }
+        measured.wordsLines
+            .groupBy { it.shape }
+            .values
+            .mapNotNullTo(this) { wordsLineFinding(it.maxBy { m -> m.cells }) }
     }
     val seen = mutableSetOf<Triple<AspectClass, Kind, String?>>()
+
     return found
         .filter { seen.add(Triple(it.shape, it.kind, it.label)) }
         .sortedWith(compareBy({ planShapes.indexOf(it.shape) }, { it.kind.ordinal }))
@@ -180,6 +185,7 @@ internal fun <T> firstOfEachShape(items: List<T>, shapeOf: (T) -> AspectClass, m
         }
         round++
     }
+
     return items.filterIndexed { index, _ -> index in picked }
 }
 
@@ -213,17 +219,49 @@ internal fun measurePictureRules(
     val cuts = mutableListOf<CutMeasure>()
     val slivers = mutableListOf<SliverMeasure>()
     val wordsLines = mutableListOf<WordsLineMeasure>()
-    for (shape in planShapes) for (format in formats.filter { layoutClassOf(template, it) == shape }) {
-        val document = builtFor(template, format, content.copy(hero = hero), tokens, fonts) ?: continue
-        val where = "${format.name} ${format.width}x${format.height}"
-        val window = heroWindowOf(document, shape, where, layoutArtboardOf(template, format))
-        heroes += heroMeasures(window, packShots)
-        bands += bandMeasure(document, shape, where)
-        buttons += buttonMeasures(document, shape, where, tokens)
-        cuts += cutMeasures(document, shape, where)
-        slivers += sliverMeasures(document, window, tokens, shape, where)
-        wordsLines += wordsLineMeasures(document, shape, where, tokens)
+
+    for (shape in planShapes) {
+        for (format in formats.filter { layoutClassOf(template, it) == shape }) {
+            val document = builtFor(
+                template = template,
+                format = format,
+                content = content.copy(hero = hero),
+                tokens = tokens,
+                fonts = fonts
+            ) ?: continue
+            val where = "${format.name} ${format.width}x${format.height}"
+            val window = heroWindowOf(
+                document = document,
+                shape = shape,
+                where = where,
+                artboard = layoutArtboardOf(template, format)
+            )
+
+            heroes += heroMeasures(window, packShots)
+            bands += bandMeasure(document, shape, where)
+            buttons += buttonMeasures(
+                document = document,
+                shape = shape,
+                where = where,
+                tokens = tokens
+            )
+            cuts += cutMeasures(document, shape, where)
+            slivers += sliverMeasures(
+                document = document,
+                window = window,
+                tokens = tokens,
+                shape = shape,
+                where = where
+            )
+            wordsLines += wordsLineMeasures(
+                document = document,
+                shape = shape,
+                where = where,
+                tokens = tokens
+            )
+        }
     }
+
     return Measured(heroes, bands, buttons, cuts, slivers, wordsLines)
 }
 
@@ -241,11 +279,16 @@ internal fun builtFor(
     null // the proof says that the engine stopped; this check has nothing to measure
 }
 
-internal fun boxOf(layer: Layer) = Box(layer.x, layer.y, layer.width, layer.height)
+internal fun boxOf(layer: Layer) = Box(
+    x = layer.x,
+    y = layer.y,
+    width = layer.width,
+    height = layer.height
+)
 
 internal fun artboardOf(document: CreativeDocument) = Box(
-    0.0,
-    0.0,
-    document.artboard.width.toDouble(),
-    document.artboard.height.toDouble()
+    x = 0.0,
+    y = 0.0,
+    width = document.artboard.width.toDouble(),
+    height = document.artboard.height.toDouble()
 )

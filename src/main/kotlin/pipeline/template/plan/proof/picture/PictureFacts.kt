@@ -89,7 +89,8 @@ data class PictureFacts(
 val PictureFacts.located: Boolean get() = kind == PictureKind.SCENE && subject != null
 
 /** True for a pack shot or a product on its own backdrop, with its exact subject. */
-internal val PictureFacts.measured: Boolean get() = (kind == PictureKind.PACK_SHOT || kind == PictureKind.PRODUCT) && subject != null
+internal val PictureFacts.measured: Boolean
+    get() = (kind == PictureKind.PACK_SHOT || kind == PictureKind.PRODUCT) && subject != null
 
 /**
  * The scene of [this] photograph with [box] as the product's place in it; the facts of a pack shot are never changed.
@@ -120,6 +121,7 @@ fun measurePicture(image: BufferedImage): PictureFacts {
     val pixels = IntArray(w * h)
     scan.getRGB(0, 0, w, h, pixels, 0, w)
     val colors = Array(w * h) { whiteBlended(pixels[it]) }
+
     val bandCols = max(PICTURE_BORDER_MIN, ceil(PICTURE_BORDER_SHARE * w).toInt())
     val bandRows = max(PICTURE_BORDER_MIN, ceil(PICTURE_BORDER_SHARE * h).toInt())
     val inBand = { x: Int, y: Int -> x < bandCols || x >= w - bandCols || y < bandRows || y >= h - bandRows }
@@ -127,23 +129,38 @@ fun measurePicture(image: BufferedImage): PictureFacts {
     val ground = Color(median(band.map { it[0] }), median(band.map { it[1] }), median(band.map { it[2] }))
     val far = BooleanArray(w * h) { distance(colors[it], ground) > PICTURE_FOREGROUND_DISTANCE }
     val plain = band.count { distance(it, ground) <= PICTURE_FOREGROUND_DISTANCE } >= PICTURE_PLAIN_SHARE * band.size
-    val scene = PictureFacts(image.width, image.height, PictureKind.SCENE, null, null)
+    val scene = PictureFacts(
+        width = image.width,
+        height = image.height,
+        kind = PictureKind.SCENE,
+        subject = null,
+        ground = null
+    )
     if (!plain) return scene
-    val rough = occupied(far, w, 0 until w, 0 until h, PICTURE_OCCUPIED_SHARE)
+
+    val rough = occupied(
+        far = far,
+        w = w,
+        xs = 0 until w,
+        ys = 0 until h,
+        share = PICTURE_OCCUPIED_SHARE
+    )
     if (rough.columns.isEmpty() || rough.rows.isEmpty()) return scene
+
     val (cols, rows) = occupied(
-        far,
-        w,
-        rough.columns.first()..rough.columns.last(),
-        rough.rows.first()..rough.rows.last(),
-        PICTURE_BODY_SHARE
+        far = far,
+        w = w,
+        xs = rough.columns.first()..rough.columns.last(),
+        ys = rough.rows.first()..rough.rows.last(),
+        share = PICTURE_BODY_SHARE
     )
     if (rows.isEmpty() || cols.isEmpty()) return scene
+
     val subject = Frac(
-        cols.first().toDouble() / w,
-        rows.first().toDouble() / h,
-        (cols.last() + 1 - cols.first()).toDouble() / w,
-        (rows.last() + 1 - rows.first()).toDouble() / h
+        x = cols.first().toDouble() / w,
+        y = rows.first().toDouble() / h,
+        w = (cols.last() + 1 - cols.first()).toDouble() / w,
+        h = (rows.last() + 1 - rows.first()).toDouble() / h
     )
     val touched = listOf(
         cols.first() < bandCols,
@@ -153,7 +170,14 @@ fun measurePicture(image: BufferedImage): PictureFacts {
     ).count { it }
     val area = subject.w * subject.h
     if (area !in PICTURE_MIN_AREA..PICTURE_MAX_AREA || touched > PICTURE_MAX_TOUCHED) return scene
-    return PictureFacts(image.width, image.height, PictureKind.PACK_SHOT, subject, ground)
+
+    return PictureFacts(
+        width = image.width,
+        height = image.height,
+        kind = PictureKind.PACK_SHOT,
+        subject = subject,
+        ground = ground
+    )
 }
 
 /** The [columns] and [rows] of a window that hold foreground. */
@@ -173,8 +197,10 @@ private fun occupied(
     ys: IntRange,
     share: Double
 ): OccupiedCells {
-    val cols = xs.filter { x -> ys.count { y -> far[y * w + x] } >= max(PICTURE_OCCUPIED_MIN.toDouble(), share * ys.count()) }
-    val rows = ys.filter { y -> xs.count { x -> far[y * w + x] } >= max(PICTURE_OCCUPIED_MIN.toDouble(), share * xs.count()) }
+    val colsNeeded = max(PICTURE_OCCUPIED_MIN.toDouble(), share * ys.count())
+    val cols = xs.filter { x -> ys.count { y -> far[y * w + x] } >= colsNeeded }
+    val rowsNeeded = max(PICTURE_OCCUPIED_MIN.toDouble(), share * xs.count())
+    val rows = ys.filter { y -> xs.count { x -> far[y * w + x] } >= rowsNeeded }
 
     return OccupiedCells(cols, rows)
 }
@@ -182,14 +208,19 @@ private fun occupied(
 private fun scanCopy(image: BufferedImage): BufferedImage {
     val longest = max(image.width, image.height)
     if (longest <= PICTURE_SCAN_SIDE) return image
+
     val factor = PICTURE_SCAN_SIDE.toDouble() / longest
-    return reduceTo(image, max(1, (image.width * factor).roundToInt()), max(1, (image.height * factor).roundToInt()))
+    val width = max(1, (image.width * factor).roundToInt())
+    val height = max(1, (image.height * factor).roundToInt())
+
+    return reduceTo(image, width, height)
 }
 
 /** The red, green and blue of an ARGB pixel laid over white. */
 private fun whiteBlended(argb: Int): IntArray {
     val alpha = (argb ushr 24) / 255.0
     fun over(channel: Int) = (channel * alpha + 255 * (1 - alpha)).roundToInt()
+
     return intArrayOf(over((argb shr 16) and 0xFF), over((argb shr 8) and 0xFF), over(argb and 0xFF))
 }
 
@@ -199,10 +230,10 @@ private fun distance(color: IntArray, ground: Color): Int =
     maxOf(abs(color[0] - ground.red), abs(color[1] - ground.green), abs(color[2] - ground.blue))
 
 internal fun luminance(color: Color): Double {
-    fun channel(value: Int): Double = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(
-        2.4
-    )
+    fun channel(value: Int): Double = (value / 255.0).let {
+        if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4)
     }
+
     return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
 }
 
@@ -212,5 +243,11 @@ internal fun drawnSubject(facts: PictureFacts, subject: Frac, window: Box, sourc
     val ratio = window.width / source.width
     val x = window.x + (subject.x * facts.width - source.x) * ratio
     val y = window.y + (subject.y * facts.height - source.y) * ratio
-    return Box(x, y, subject.w * facts.width * ratio, subject.h * facts.height * ratio)
+
+    return Box(
+        x = x,
+        y = y,
+        width = subject.w * facts.width * ratio,
+        height = subject.h * facts.height * ratio
+    )
 }

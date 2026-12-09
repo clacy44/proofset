@@ -32,8 +32,17 @@ import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
  * square, portrait and landscape.
  */
 internal fun axisProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buildList {
-    concept.motif?.let { motif -> for (shape in planShapes) plan.layouts[shape]?.let { addAll(motifProblems(shape, it, motif)) } }
-    concept.ground?.let { ground -> for (shape in roomyShapes) plan.layouts[shape]?.let { addAll(groundProblems(shape, it, ground)) } }
+    concept.motif?.let { motif ->
+        for (shape in planShapes) {
+            plan.layouts[shape]?.let { addAll(motifProblems(shape, it, motif)) }
+        }
+    }
+
+    concept.ground?.let { ground ->
+        for (shape in roomyShapes) {
+            plan.layouts[shape]?.let { addAll(groundProblems(shape, it, ground)) }
+        }
+    }
 }
 
 /**
@@ -48,7 +57,10 @@ internal fun axisProblems(plan: LayoutPlan, concept: PlanConcept): List<String> 
  * and a decoration that is a little off is no reason to refuse a design and ask again.
  */
 fun directionProblems(plan: LayoutPlan, concept: PlanConcept): List<String> =
-    concept.ground?.takeIf { groundIsChecked(concept) }?.let { groundDirectionProblems(plan, it) } ?: emptyList()
+    concept.ground
+        ?.takeIf { groundIsChecked(concept) }
+        ?.let { groundDirectionProblems(plan, it) }
+        ?: emptyList()
 
 /**
  * Why [plan] does not have [ground] in square, portrait and landscape, by the cheap and certain facts of
@@ -79,31 +91,63 @@ private fun groundDirection(shape: AspectClass, layout: ShapeLayout, ground: Pla
     val cells = layout.picture?.area?.cellsOnArtboard() ?: 0
     val where = groundWhere(shape)
     val own = groundOwn(ground)
+
     when (ground) {
-        PlanGround.FLAT -> if (cells > DIRECTION_FLAT_MAX_CELLS) add("$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells; this ground asks for at most $FLAT_MAX_CELLS, and the studio refuses above $DIRECTION_FLAT_MAX_CELLS")
-        PlanGround.TINTED, PlanGround.FADED -> if (cells < DIRECTION_LARGE_MIN_CELLS) add("$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells; this ground asks for $LARGE_PICTURE_CELLS or more, and the studio refuses below $DIRECTION_LARGE_MIN_CELLS")
-        else if (ground == PlanGround.FADED && layout.picture?.tone == PictureTone.TINTED) add("$where: $own; the photograph is toned \"tinted\", which is the tinted ground, and a faded one asks for a fade")
+        PlanGround.FLAT -> if (cells > DIRECTION_FLAT_MAX_CELLS) {
+            add(
+                "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells; " +
+                    "this ground asks for at most $FLAT_MAX_CELLS, " +
+                    "and the studio refuses above $DIRECTION_FLAT_MAX_CELLS"
+            )
+        }
+        PlanGround.TINTED, PlanGround.FADED -> {
+            if (cells < DIRECTION_LARGE_MIN_CELLS) {
+                add(
+                    "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells; " +
+                        "this ground asks for $LARGE_PICTURE_CELLS or more, " +
+                        "and the studio refuses below $DIRECTION_LARGE_MIN_CELLS"
+                )
+            } else if (ground == PlanGround.FADED && layout.picture?.tone == PictureTone.TINTED) {
+                add(
+                    "$where: $own; the photograph is toned \"tinted\", which is the tinted ground, " +
+                        "and a faded one asks for a fade"
+                )
+            }
+        }
         PlanGround.SPLIT, PlanGround.WINDOWED -> addAll(groundBasics(shape, layout, ground))
     }
 }
 
 private fun motifProblems(shape: AspectClass, layout: ShapeLayout, motif: PlanMotif): List<String> = buildList {
     val where = "${shape.word} motif"
-    val own = layout.panels.count { motif in motifsOf(it.shape) } + if (motif == PlanMotif.FRAMES && layout.picture?.mask == PictureMask.FRAMED) 1 else 0
+    val framedPicture = motif == PlanMotif.FRAMES && layout.picture?.mask == PictureMask.FRAMED
+    val own = layout.panels.count { motif in motifsOf(it.shape) } + if (framedPicture) 1 else 0
     val needed = when {
         motif == PlanMotif.QUIET -> 0
         motif == PlanMotif.FRAMES || shape !in roomyShapes -> 1
         else -> 2
     }
+
     if (own < needed) {
-        add("$where: this candidate's motif is ${motif.word}; the layout has $own of its panels and needs at least $needed; use ${wordsOfMotif(motif).joinToString(", ")}${if (motif == PlanMotif.FRAMES) " or the framed picture mask" else ""}")
+        val words = wordsOfMotif(motif).joinToString(", ")
+        val orMask = if (motif == PlanMotif.FRAMES) " or the framed picture mask" else ""
+        add(
+            "$where: this candidate's motif is ${motif.word}; the layout has $own of its panels and needs at " +
+                "least $needed; use $words$orMask"
+        )
     }
+
     layout.panels.forEachIndexed { i, panel ->
         val belongs = motifsOf(panel.shape)
         if (belongs.isNotEmpty() && motif !in belongs && !panel.shape.isMark) {
-            add("$where: panel ${i + 1} is a ${panel.shape.word}, a word of ${belongs.joinToString(" and ") { it.word }}; this candidate's motif is ${motif.word}, so leave it out")
+            val belonging = belongs.joinToString(" and ") { it.word }
+            add(
+                "$where: panel ${i + 1} is a ${panel.shape.word}, a word of $belonging; " +
+                    "this candidate's motif is ${motif.word}, so leave it out"
+            )
         }
     }
+
     if (motif == PlanMotif.QUIET && layout.picture?.mask == PictureMask.FRAMED) {
         add(
             "$where: the picture mask is framed, a word of frames; this candidate's motif is quiet, so use another mask"
@@ -111,7 +155,8 @@ private fun motifProblems(shape: AspectClass, layout: ShapeLayout, motif: PlanMo
     }
 }
 
-private fun groundProblems(shape: AspectClass, layout: ShapeLayout, ground: PlanGround): List<String> = groundBasics(shape, layout, ground) + groundExtras(shape, layout, ground)
+private fun groundProblems(shape: AspectClass, layout: ShapeLayout, ground: PlanGround): List<String> =
+    groundBasics(shape, layout, ground) + groundExtras(shape, layout, ground)
 
 /** The words a ground is told by: the shape's word, and the sentence that says whose ground it is. */
 private fun groundWhere(shape: AspectClass) = "${shape.word} ground"
@@ -128,16 +173,33 @@ private fun groundBasics(shape: AspectClass, layout: ShapeLayout, ground: PlanGr
     val own = groundOwn(ground)
     val picture = layout.picture
     val cells = picture?.area?.cellsOnArtboard() ?: 0
+
     when (ground) {
-        PlanGround.FLAT -> if (cells > FLAT_MAX_CELLS) add("$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and at most $FLAT_MAX_CELLS are allowed")
-        PlanGround.TINTED, PlanGround.FADED -> if (cells < LARGE_PICTURE_CELLS) add("$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and at least $LARGE_PICTURE_CELLS are needed")
-        PlanGround.SPLIT -> {
-            val spans = picture != null && ((picture.area.y <= 0 && picture.area.y + picture.area.h >= GRID) || (picture.area.x <= 0 && picture.area.x + picture.area.w >= GRID))
-            if (!spans) add(
-                "$where: $own; the photograph does not span the full height or the full width of the artboard"
+        PlanGround.FLAT -> if (cells > FLAT_MAX_CELLS) {
+            add(
+                "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and at most $FLAT_MAX_CELLS are " +
+                    "allowed"
             )
         }
-        PlanGround.WINDOWED -> if (picture == null || picture.mask !in windowMasks) add("$where: $own; the photograph needs a window with a mask of ${windowMasks.joinToString(", ") { it.maskWord() }}")
+        PlanGround.TINTED, PlanGround.FADED -> if (cells < LARGE_PICTURE_CELLS) {
+            add(
+                "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and at least " +
+                    "$LARGE_PICTURE_CELLS are needed"
+            )
+        }
+        PlanGround.SPLIT -> {
+            val area = picture?.area
+            val spansHeight = area != null && area.y <= 0 && area.y + area.h >= GRID
+            val spansWidth = area != null && area.x <= 0 && area.x + area.w >= GRID
+            val spans = spansHeight || spansWidth
+            if (!spans) {
+                add("$where: $own; the photograph does not span the full height or the full width of the artboard")
+            }
+        }
+        PlanGround.WINDOWED -> if (picture == null || picture.mask !in windowMasks) {
+            val masks = windowMasks.joinToString(", ") { it.maskWord() }
+            add("$where: $own; the photograph needs a window with a mask of $masks")
+        }
     }
 }
 
@@ -151,29 +213,46 @@ private fun groundExtras(shape: AspectClass, layout: ShapeLayout, ground: PlanGr
     val picture = layout.picture
     val cells = picture?.area?.cellsOnArtboard() ?: 0
     val under = underArea(shape.word, "text area", layout, layout.text.area)
+
     when (ground) {
         PlanGround.FLAT -> {}
         PlanGround.TINTED -> {
             // The photograph itself may be toned in the background color ("tone": "tinted"): no panel then lies over
             // it, so none can cover the product.
-            val tint = picture != null && (picture.tone == PictureTone.TINTED ||
-                layout.panels.any { it.shape == PanelShape.RECT && it.overPicture && it.opacity in MIN_OPACITY until MIN_COVER_OPACITY && it.area.sharedCells(picture.area) * 2 >= cells })
-            if (!tint) add("$where: $own; no rect panel over the picture at opacity $MIN_OPACITY to ${MIN_COVER_OPACITY - 1} lies on at least half of it")
+            val toned = picture?.tone == PictureTone.TINTED
+            val covering = picture != null && layout.panels.any { panel ->
+                panel.shape == PanelShape.RECT && panel.overPicture &&
+                    panel.opacity in MIN_OPACITY until MIN_COVER_OPACITY &&
+                    panel.area.sharedCells(picture.area) * 2 >= cells
+            }
+            val tint = toned || covering
+            if (!tint) {
+                add(
+                    "$where: $own; no rect panel over the picture at opacity $MIN_OPACITY " +
+                        "to ${MIN_COVER_OPACITY - 1} lies on at least half of it"
+                )
+            }
         }
         PlanGround.FADED -> {
             val fade = layout.panels.any { it.shape.isFade && it.overPicture && it.area.contains(layout.text.area) }
             if (!fade) add("$where: $own; no fade over the picture holds the text area")
         }
         PlanGround.SPLIT -> {
-            if (cells * 100 < 40 * ARTBOARD_CELLS || cells * 100 > 70 * ARTBOARD_CELLS) add(
-                "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and 40 to 70 percent are needed"
-            )
-            if (under !is Under.Color) add(
-                "$where: $own; the words must sit on the background or on an opaque panel and not on the photograph"
-            )
+            if (cells * 100 < 40 * ARTBOARD_CELLS || cells * 100 > 70 * ARTBOARD_CELLS) {
+                add(
+                    "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and 40 to " +
+                        "70 percent are needed"
+                )
+            }
+            if (under !is Under.Color) {
+                add(
+                    "$where: $own; the words must sit on the background or on an opaque panel and " +
+                        "not on the photograph"
+                )
+            }
         }
-        PlanGround.WINDOWED -> if (under !is Under.Color || under.role != layout.background) add(
-            "$where: $own; the words must sit on the background"
-        )
+        PlanGround.WINDOWED -> if (under !is Under.Color || under.role != layout.background) {
+            add("$where: $own; the words must sit on the background")
+        }
     }
 }

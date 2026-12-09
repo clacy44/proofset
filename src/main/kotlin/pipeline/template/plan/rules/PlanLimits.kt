@@ -42,19 +42,33 @@ class AreaLimits(
 )
 
 /** Text, legal, button and badge areas lie wholly on the artboard. */
-val placedAreaLimits = AreaLimits(Limits(0, GRID - 1), Limits(0, GRID - 1), Limits(1, GRID), Limits(1, GRID), 1, 1)
+val placedAreaLimits = AreaLimits(
+    x = Limits(min = 0, max = GRID - 1),
+    y = Limits(min = 0, max = GRID - 1),
+    w = Limits(1, GRID),
+    h = Limits(1, GRID),
+    visibleCols = 1,
+    visibleRows = 1
+)
 
 /** The picture may run off the artboard, but at least 2 by 2 cells of it must be on it. */
-val pictureAreaLimits = AreaLimits(Limits(-3, GRID - 1), Limits(-3, GRID - 1), Limits(2, 18), Limits(2, 18), 2, 2)
+val pictureAreaLimits = AreaLimits(
+    x = Limits(-3, GRID - 1),
+    y = Limits(-3, GRID - 1),
+    w = Limits(2, 18),
+    h = Limits(2, 18),
+    visibleCols = 2,
+    visibleRows = 2
+)
 
 /** A panel may run off the artboard, but at least one cell of it must be on it. */
 val panelAreaLimits = AreaLimits(
-    Limits(-6, GRID - 1),
-    Limits(-6, GRID - 1),
-    Limits(1, 2 * GRID),
-    Limits(1, 2 * GRID),
-    1,
-    1
+    x = Limits(-6, GRID - 1),
+    y = Limits(-6, GRID - 1),
+    w = Limits(1, 2 * GRID),
+    h = Limits(1, 2 * GRID),
+    visibleCols = 1,
+    visibleRows = 1
 )
 
 /** A size in cells: [cols] twelfths of the width by [rows] twelfths of the height. */
@@ -79,10 +93,14 @@ val minimumTextArea: Map<AspectClass, Cells> = mapOf(
 )
 
 /** The smallest legal area of each shape. */
-val minimumLegalArea: Map<AspectClass, Cells> = planShapes.associateWith { if (it == AspectClass.SKYSCRAPER) Cells(12, 1) else Cells(4, 1) }
+val minimumLegalArea: Map<AspectClass, Cells> = planShapes.associateWith {
+    if (it == AspectClass.SKYSCRAPER) Cells(12, 1) else Cells(4, 1)
+}
 
 /** The smallest area of a button that has one of its own. */
-val minimumButtonArea: Map<AspectClass, Cells> = planShapes.associateWith { if (it == AspectClass.SKYSCRAPER) Cells(8, 1) else Cells(3, 1) }
+val minimumButtonArea: Map<AspectClass, Cells> = planShapes.associateWith {
+    if (it == AspectClass.SKYSCRAPER) Cells(8, 1) else Cells(3, 1)
+}
 
 /** The most of the picture's visible cells that the panels over it may cover, in percent. */
 const val MAX_PICTURE_COVER = 50

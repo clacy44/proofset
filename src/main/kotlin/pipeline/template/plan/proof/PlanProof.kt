@@ -81,7 +81,7 @@ class PlanProof(
     val engineErrors: List<String> = emptyList(),
     val campaignDropped: Int = 0,
     val campaignSqueezed: Int = 0,
-    val faults: List<ProofFault> = problems.map { ProofFault(null, it) }
+    val faults: List<ProofFault> = problems.map { ProofFault(shape = null, sentence = it) }
 ) {
     val passed: Boolean = problems.isEmpty()
 }
@@ -130,33 +130,60 @@ suspend fun proveTemplate(template: Template, campaign: ProofCampaign): PlanProo
         .map { "There is no copy for the language $it, so the layout cannot be proved in it" }
         .toMutableList()
     val languages = campaign.locales - missing.toSet()
-    for (format in formats) for (locale in languages) for (case in CopyCase.entries) {
-        ensureActive()
-        val campaignCopy = campaign.copy.getValue(locale).copy(hero = PROOF_HERO)
-        val content = if (case == CopyCase.CAMPAIGN) campaignCopy else limitCopy(campaignCopy)
-        val where = "${format.name} ${format.width}$TIMES${format.height} (${layoutClassOf(format).word}, $locale, ${case.word} copy)"
-        builds++
-        val found = buildAndMeasure(template, format, content, campaign, locale)
-        found.problems.forEach { builtFaults += BuildFault(format, locale, case, it) }
-        found.dropped.forEach { dropped++; if (case == CopyCase.CAMPAIGN) campaignDropped++; notes += "$where: $it" }
-        found.squeezed.forEach { squeezed++; if (case == CopyCase.CAMPAIGN) campaignSqueezed++; notes += "$where: $it" }
-        found.engineErrors.forEach { engineErrors += "$where: $it" }
+
+    for (format in formats) {
+        for (locale in languages) {
+            for (case in CopyCase.entries) {
+                ensureActive()
+
+                val campaignCopy = campaign.copy.getValue(locale).copy(hero = PROOF_HERO)
+                val content = if (case == CopyCase.CAMPAIGN) campaignCopy else limitCopy(campaignCopy)
+                val shapeWord = layoutClassOf(format).word
+                val size = "${format.name} ${format.width}$TIMES${format.height}"
+                val where = "$size ($shapeWord, $locale, ${case.word} copy)"
+                builds++
+                val found = buildAndMeasure(template, format, content, campaign, locale)
+                found.problems.forEach {
+                    builtFaults += BuildFault(
+                        format = format,
+                        locale = locale,
+                        case = case,
+                        reason = it
+                    )
+                }
+                found.dropped.forEach {
+                    dropped++
+                    if (case == CopyCase.CAMPAIGN) campaignDropped++
+                    notes += "$where: $it"
+                }
+                found.squeezed.forEach {
+                    squeezed++
+                    if (case == CopyCase.CAMPAIGN) campaignSqueezed++
+                    notes += "$where: $it"
+                }
+                found.engineErrors.forEach { engineErrors += "$where: $it" }
+            }
+        }
     }
+
     // A proof that built nothing has proved nothing: it must not pass.
-    if (builds == 0 && campaignFaults.isEmpty()) campaignFaults += "The campaign has no language to prove the layout in"
-    val faults = campaignFaults.map { ProofFault(null, it) } + mergedFaults(builtFaults, languages)
+    if (builds == 0 && campaignFaults.isEmpty()) {
+        campaignFaults += "The campaign has no language to prove the layout in"
+    }
+    val faults = campaignFaults.map { ProofFault(shape = null, sentence = it) } + mergedFaults(builtFaults, languages)
+
     PlanProof(
-        faults.map { it.sentence },
-        notesOf(notes),
-        builds,
-        formats.size,
-        languages.size,
-        dropped,
-        squeezed,
-        engineErrors.take(MAX_PROOF_NOTES),
-        campaignDropped,
-        campaignSqueezed,
-        faults
+        problems = faults.map { it.sentence },
+        notes = notesOf(notes),
+        builds = builds,
+        sizes = formats.size,
+        locales = languages.size,
+        dropped = dropped,
+        squeezed = squeezed,
+        engineErrors = engineErrors.take(MAX_PROOF_NOTES),
+        campaignDropped = campaignDropped,
+        campaignSqueezed = campaignSqueezed,
+        faults = faults
     )
 }
 
@@ -182,12 +209,20 @@ private fun mergedFaults(builtFaults: List<BuildFault>, languages: List<String>)
         val shape = layoutClassOf(format)
         val locales = languages.filter { locale -> group.any { it.locale == locale } }
         val cases = CopyCase.entries.filter { case -> group.any { it.case == case } }
-        val where = "${format.name} ${format.width}$TIMES${format.height} (${shape.word}, ${joinedWords(locales)}, ${joinedWords(cases.map { it.word })} copy)"
-        ProofFault(if (shape in planShapes) shape else AspectClass.LANDSCAPE, "$where: ${group.first().reason}")
+        val languageWords = joinedWords(locales)
+        val caseWords = joinedWords(cases.map { it.word })
+        val size = "${format.name} ${format.width}$TIMES${format.height}"
+        val where = "$size (${shape.word}, $languageWords, $caseWords copy)"
+
+        ProofFault(
+            shape = if (shape in planShapes) shape else AspectClass.LANDSCAPE,
+            sentence = "$where: ${group.first().reason}"
+        )
     }
 
 /** [words] as a list in a sentence: "en", "en and es-MX", "a, b and c". */
-private fun joinedWords(words: List<String>): String = if (words.size <= 1) words.joinToString() else words.dropLast(1).joinToString(", ") + " and " + words.last()
+private fun joinedWords(words: List<String>): String =
+    if (words.size <= 1) words.joinToString() else words.dropLast(1).joinToString(", ") + " and " + words.last()
 
 private class Found(
     val problems: List<String>,
@@ -208,38 +243,62 @@ private fun buildAndMeasure(
     campaign: ProofCampaign,
     locale: String
 ): Found = try {
-    when (val result = buildDocument(template, format, content, campaign.tokens, campaign.fonts)) {
-        is BuildResult.Failed -> Found(listOf("${result.failure.slot}: ${result.failure.reason}"), emptyList(), emptyList())
+    val result = buildDocument(
+        template = template,
+        format = format,
+        content = content,
+        tokens = campaign.tokens,
+        fonts = campaign.fonts
+    )
+
+    when (result) {
+        is BuildResult.Failed -> Found(
+            problems = listOf("${result.failure.slot}: ${result.failure.reason}"),
+            dropped = emptyList(),
+            squeezed = emptyList()
+        )
+
         is BuildResult.Built -> {
             val document = result.document
             val renderContext = RenderContext(
-                campaign.tokens,
-                campaign.fonts,
-                { null },
-                Locale.forLanguageTag(locale)
+                tokens = campaign.tokens,
+                fonts = campaign.fonts,
+                images = { null },
+                locale = Locale.forLanguageTag(locale)
             )
             val problems = mutableListOf<String>()
             validateDocument(document).forEach { problems += "the layout is not a valid document: $it" }
-            for (layer in document.layers) when (layer) {
-                is Layer.Text -> measureLayer(layer, renderContext).text?.let {
-                    if (it.overflow) problems += "${layer.id}: the text does not fit its box"
-                    if (it.missingGlyphs) problems += "${layer.id}: the font has no glyph for some of the words"
+
+            for (layer in document.layers) {
+                when (layer) {
+                    is Layer.Text -> measureLayer(layer, renderContext).text?.let {
+                        if (it.overflow) problems += "${layer.id}: the text does not fit its box"
+                        if (it.missingGlyphs) problems += "${layer.id}: the font has no glyph for some of the words"
+                    }
+
+                    is Layer.Cta -> measureLayer(layer, renderContext).text?.let {
+                        if (it.overflow) problems += "${layer.id}: the button label does not fit its button"
+                    }
+
+                    is Layer.Badge -> measureLayer(layer, renderContext).text?.let {
+                        if (it.overflow) problems += "badge: the badge words do not fit"
+                    }
+
+                    else -> {}
                 }
-                is Layer.Cta -> measureLayer(layer, renderContext).text?.let {
-                    if (it.overflow) problems += "${layer.id}: the button label does not fit its button"
-                }
-                is Layer.Badge -> measureLayer(layer, renderContext).text?.let {
-                    if (it.overflow) problems += "badge: the badge words do not fit"
-                }
-                else -> {}
             }
             overlapProblems(document, renderContext, format).forEach { problems += "copy too close: $it" }
             tintGroundProblems(document, renderContext).forEach { problems += it }
             val origin = checkNotNull(document.origin)
+
             Found(
-                problems,
-                origin.dropped.map { "${it.slot} is left out: ${it.reason}" },
-                origin.squeezed.map { "${it.slot} is squeezed to ${"%.1f".format(Locale.ROOT, it.size)} px, below its ${"%.1f".format(Locale.ROOT, it.minimum)} px minimum" }
+                problems = problems,
+                dropped = origin.dropped.map { "${it.slot} is left out: ${it.reason}" },
+                squeezed = origin.squeezed.map {
+                    val size = "%.1f".format(Locale.ROOT, it.size)
+                    val minimum = "%.1f".format(Locale.ROOT, it.minimum)
+                    "${it.slot} is squeezed to $size px, below its $minimum px minimum"
+                }
             )
         }
     }
@@ -247,9 +306,9 @@ private fun buildAndMeasure(
     throw e
 } catch (e: Exception) {
     Found(
-        listOf("the layout engine stopped before it could build this size"),
-        emptyList(),
-        emptyList(),
-        listOf("${e::class.qualifiedName}: ${e.message}")
+        problems = listOf("the layout engine stopped before it could build this size"),
+        dropped = emptyList(),
+        squeezed = emptyList(),
+        engineErrors = listOf("${e::class.qualifiedName}: ${e.message}")
     )
 }

@@ -65,34 +65,73 @@ internal fun sliverMeasures(
     where: String
 ): List<SliverMeasure> {
     val short = min(document.artboard.width, document.artboard.height)
-    val slants = document.layers.filterIsInstance<Layer.Shape>().filter { it.isSlant() }.map { nameOf(it) }.toSet()
-    return regionMap(document, window, tokens).filter { it.what in leftoverNames && it.thickness < SLIVER_MAX_THICKNESS }
-        .map { region -> SliverMeasure(shape, where, short, region, onSlant = region.between.any { it in slants }) }
+    val slants = document.layers
+        .filterIsInstance<Layer.Shape>()
+        .filter { it.isSlant() }
+        .map { nameOf(it) }
+        .toSet()
+
+    return regionMap(document, window, tokens)
+        .filter { it.what in leftoverNames && it.thickness < SLIVER_MAX_THICKNESS }
+        .map { region ->
+            SliverMeasure(
+                shape = shape,
+                where = where,
+                short = short,
+                region = region,
+                onSlant = region.between.any { it in slants }
+            )
+        }
 }
 
 /** Whether the layer is what a slantUp or a slantDown compiles to: a polygon with the points of [slantPoints]. */
-private fun Layer.Shape.isSlant(): Boolean = shape == ShapeKind.POLYGON && points.isNotEmpty() && points in listOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN).map { slantPoints(it) }
+private fun Layer.Shape.isSlant(): Boolean =
+    shape == ShapeKind.POLYGON &&
+        points.isNotEmpty() &&
+        points in listOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN).map { slantPoints(it) }
 
 /**
  * What a thin-strip sentence adds when a slantUp or a slantDown lies beside the strip: which edge such a shape slants,
  * and the shapes that end a block above the photograph.
  */
-private const val SLANT_HINT = "; a slantUp or slantDown slants only its top edge: for a block that lies above the photograph use cornerTopLeft or cornerTopRight instead, and for one below it lay the slant, or a cornerBottomLeft or cornerBottomRight, inside the photograph's last rows"
+private const val SLANT_HINT = "; a slantUp or slantDown slants only its top edge: " +
+    "for a block that lies above the photograph use cornerTopLeft or cornerTopRight instead, " +
+    "and for one below it lay the slant, or a cornerBottomLeft or cornerBottomRight, " +
+    "inside the photograph's last rows"
 
 /**
  * The finding of R6a for each shape: the thinnest of the thin leftovers that are [SLIVER_MIN_LENGTH] cells long or more
  * in the shape's sizes (the first size of a tie), with where it lies in the grid, what lies on either side of it and
  * the thickness, in pixels, at which it would no longer be thin.
  */
-internal fun sliverFindings(measures: List<SliverMeasure>): List<Finding> = measures.filter { it.length >= SLIVER_MIN_LENGTH }.groupBy { it.shape }.map { (shape, strips) ->
-    val thinnest = strips.minBy { it.thickness }
-    val region = thinnest.region
-    val sides = region.between + List(2 - region.between.size) { "the edge of the artboard" }
-    val rows = if (region.rows.first == region.rows.last) "row ${region.rows.first}" else "rows ${region.rows.first} to ${region.rows.last}"
-    val columns = if (region.columns.first == region.columns.last) "column ${region.columns.first}" else "columns ${region.columns.first} to ${region.columns.last}"
-    Finding(
-        Kind.SLIVER, shape, null,
-        "${shape.word} (${thinnest.where}): a strip of ${thinnest.what} ${(thinnest.thickness * thinnest.short).roundToInt()} px thin shows between ${sides[0]} and ${sides[1]} in $rows, $columns; " +
-            "close the gap or widen it to at least ${ceil(SLIVER_MAX_THICKNESS * thinnest.short).toInt()} px" + if (thinnest.onSlant) SLANT_HINT else ""
-    )
-}
+internal fun sliverFindings(measures: List<SliverMeasure>): List<Finding> =
+    measures
+        .filter { it.length >= SLIVER_MIN_LENGTH }
+        .groupBy { it.shape }
+        .map { (shape, strips) ->
+            val thinnest = strips.minBy { it.thickness }
+            val region = thinnest.region
+            val sides = region.between + List(2 - region.between.size) { "the edge of the artboard" }
+            val firstRow = region.rows.first
+            val lastRow = region.rows.last
+            val firstColumn = region.columns.first
+            val lastColumn = region.columns.last
+            val rows = if (firstRow == lastRow) "row $firstRow" else "rows $firstRow to $lastRow"
+            val columns = if (firstColumn == lastColumn) {
+                "column $firstColumn"
+            } else {
+                "columns $firstColumn to $lastColumn"
+            }
+            val thin = (thinnest.thickness * thinnest.short).roundToInt()
+            val wide = ceil(SLIVER_MAX_THICKNESS * thinnest.short).toInt()
+            val hint = if (thinnest.onSlant) SLANT_HINT else ""
+
+            Finding(
+                kind = Kind.SLIVER,
+                shape = shape,
+                label = null,
+                sentence = "${shape.word} (${thinnest.where}): a strip of ${thinnest.what} $thin px thin " +
+                    "shows between ${sides[0]} and ${sides[1]} in $rows, $columns; " +
+                    "close the gap or widen it to at least $wide px" + hint
+            )
+        }

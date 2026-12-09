@@ -21,7 +21,9 @@ private const val EXAMPLE_PLAN_RESOURCE = "/layouts/example-plan.json"
 
 /** The text of the example plan, as stored. */
 val examplePlanText: String by lazy {
-    LayoutPlan::class.java.getResourceAsStream(EXAMPLE_PLAN_RESOURCE)?.use { String(it.readAllBytes(), Charsets.UTF_8) }
+    LayoutPlan::class.java
+        .getResourceAsStream(EXAMPLE_PLAN_RESOURCE)
+        ?.use { String(it.readAllBytes(), Charsets.UTF_8) }
         ?: error("the example plan $EXAMPLE_PLAN_RESOURCE is missing from the resources")
 }
 
@@ -39,9 +41,13 @@ val examplePlan: LayoutPlan by lazy {
  * [decodePlan] reads it back to the same plan.
  */
 fun compactPlanText(plan: LayoutPlan): String = buildString {
-    appendLine("{\"name\":${json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(plan.name))},\"idea\":${json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(plan.idea))},\"type\":\"${planTypeWord(plan.type)}\",\"layouts\":{")
+    val name = json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(plan.name))
+    val idea = json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(plan.idea))
+    appendLine("{\"name\":$name,\"idea\":$idea,\"type\":\"${planTypeWord(plan.type)}\",\"layouts\":{")
+
     planShapes.forEachIndexed { i, shape ->
-        append("\"${shape.word}\":" + encodeShape(plan.layouts[shape] ?: error("the plan has no layout for the shape")))
+        val layout = plan.layouts[shape] ?: error("the plan has no layout for the shape")
+        append("\"${shape.word}\":" + encodeShape(layout))
         append(if (i == planShapes.lastIndex) "}" + planTail(plan) + "}" else ",\n")
     }
 }
@@ -50,7 +56,18 @@ fun compactPlanText(plan: LayoutPlan): String = buildString {
  * The plan-level keys after the layouts, as the plan writes them: the headline accent, the type set and the banners,
  * each only when it is not its default.
  */
-private fun planTail(plan: LayoutPlan): String =
-    (if (plan.headlineAccent == HeadlineAccent.NONE) "" else ",\"headlineAccent\":" + json.encodeToString(HeadlineAccent.serializer(), plan.headlineAccent)) +
-        (if (plan.typeSet == TypeSet.CLASSIC) "" else ",\"typeSet\":" + json.encodeToString(TypeSet.serializer(), plan.typeSet)) +
-        (plan.banners?.let { ",\"banners\":" + json.encodeToString(PlanBanners.serializer(), it) } ?: "")
+private fun planTail(plan: LayoutPlan): String {
+    val accent = if (plan.headlineAccent == HeadlineAccent.NONE) {
+        ""
+    } else {
+        ",\"headlineAccent\":" + json.encodeToString(HeadlineAccent.serializer(), plan.headlineAccent)
+    }
+    val typeSet = if (plan.typeSet == TypeSet.CLASSIC) {
+        ""
+    } else {
+        ",\"typeSet\":" + json.encodeToString(TypeSet.serializer(), plan.typeSet)
+    }
+    val banners = plan.banners?.let { ",\"banners\":" + json.encodeToString(PlanBanners.serializer(), it) } ?: ""
+
+    return accent + typeSet + banners
+}

@@ -39,41 +39,56 @@ private val shapeEnds: Map<AspectClass, List<Pair<Int, Int>>> = mapOf(
     AspectClass.LANDSCAPE to listOf(1300 to 1000, 2199 to 1000)
 )
 
-internal fun sizesOf(shape: AspectClass): List<Format> =
-    builtInFormats().filter { layoutClassOf(it) == shape } + shapeEnds.getValue(shape).map { (w, h) -> customFormat(w, h) }
+internal fun sizesOf(shape: AspectClass): List<Format> {
+    val presets = builtInFormats().filter { layoutClassOf(it) == shape }
+    val ends = shapeEnds.getValue(shape).map { (w, h) -> customFormat(w, h) }
+
+    return presets + ends
+}
 
 /** The cells a logo of every family, shape, corner and size takes; see [logoCells]. */
 private val logoRegions: Map<Triple<PlanType, AspectClass, PlanLogo>, Area> by lazy {
     buildMap {
-        for (type in PlanType.entries) for (shape in planShapes) {
-            val base = builtInTemplate(type.name.lowercase())?.layouts?.get(shape) ?: continue
-            val sizes = sizesOf(shape)
-            for (place in LogoCorner.entries) for (size in LogoSize.entries) {
-                val logo = PlanLogo(place, size)
-                val spec = logoBox(base, logo)
-                var x0 = GRID
-                var x1 = 0
-                var y0 = GRID
-                var y1 = 0
-                for (format in sizes) {
-                    val frame = frameOf(layoutFormatOf(format))
-                    // The engine shrinks the box to the logo's own shape inside it, at the side of its corner, so the
-                    // box holds every logo.
-                    val box = moveInside(frame.box(spec, aspect = null), frame.safe, null, spec.anchor)
-                    x0 = min(x0, floor(box.x / frame.width * GRID + CELL_TOLERANCE).toInt())
-                    x1 = max(x1, ceil((box.x + box.width) / frame.width * GRID - CELL_TOLERANCE).toInt())
-                    y0 = min(y0, floor(box.y / frame.height * GRID + CELL_TOLERANCE).toInt())
-                    y1 = max(y1, ceil((box.y + box.height) / frame.height * GRID - CELL_TOLERANCE).toInt())
+        for (type in PlanType.entries) {
+            for (shape in planShapes) {
+                val base = builtInTemplate(type.name.lowercase())?.layouts?.get(shape) ?: continue
+                val sizes = sizesOf(shape)
+
+                for (place in LogoCorner.entries) {
+                    for (size in LogoSize.entries) {
+                        val logo = PlanLogo(place, size)
+                        val spec = logoBox(base, logo)
+                        var x0 = GRID
+                        var x1 = 0
+                        var y0 = GRID
+                        var y1 = 0
+
+                        for (format in sizes) {
+                            val frame = frameOf(layoutFormatOf(format))
+
+                            // The engine shrinks the box to the logo's own shape inside it, at the side of its corner,
+                            // so the box holds every logo.
+                            val box = moveInside(
+                                box = frame.box(spec, aspect = null),
+                                area = frame.safe,
+                                aspect = null,
+                                anchor = spec.anchor
+                            )
+                            x0 = min(x0, floor(box.x / frame.width * GRID + CELL_TOLERANCE).toInt())
+                            x1 = max(x1, ceil((box.x + box.width) / frame.width * GRID - CELL_TOLERANCE).toInt())
+                            y0 = min(y0, floor(box.y / frame.height * GRID + CELL_TOLERANCE).toInt())
+                            y1 = max(y1, ceil((box.y + box.height) / frame.height * GRID - CELL_TOLERANCE).toInt())
+                        }
+
+                        val region = Area(
+                            x = x0.coerceIn(0, GRID - 1),
+                            y = y0.coerceIn(0, GRID - 1),
+                            w = (x1 - x0).coerceIn(1, GRID),
+                            h = (y1 - y0).coerceIn(1, GRID)
+                        )
+                        put(Triple(type, shape, logo), region)
+                    }
                 }
-                put(
-                    Triple(type, shape, logo),
-                    Area(
-                        x0.coerceIn(0, GRID - 1),
-                        y0.coerceIn(0, GRID - 1),
-                        (x1 - x0).coerceIn(1, GRID),
-                        (y1 - y0).coerceIn(1, GRID)
-                    )
-                )
             }
         }
     }
@@ -92,7 +107,11 @@ internal fun logoCells(type: PlanType, shape: AspectClass, logo: PlanLogo): Area
  * the model.
  */
 internal fun largestLogoCells(shape: AspectClass, size: LogoSize): Cells {
-    val regions = logoRegions.filter { it.key.second == shape && it.key.third.size == size }.values
+    val regions = logoRegions.filter { (key, _) ->
+        val (_, keyShape, keyLogo) = key
+        keyShape == shape && keyLogo.size == size
+    }.values
+
     return Cells(regions.maxOf { it.w }, regions.maxOf { it.h })
 }
 
@@ -106,15 +125,24 @@ private fun LogoCorner.sentenceWord() = name.lowercase().replace('_', ' ')
  */
 internal fun logoProblems(where: String, type: PlanType, shape: AspectClass, layout: ShapeLayout): List<String> = buildList {
     val region = logoCells(type, shape, layout.logo) ?: return@buildList
+
     val named = buildList {
         add("text area" to layout.text.area)
         layout.button.area?.let { add("button area" to it) }
     }
+
     for ((what, area) in named) {
         if (area.shares(region) && area.y + area.h <= region.y + region.h) {
+            val corner = layout.logo.place.sentenceWord()
+            val logoSize = layout.logo.size.name.lowercase()
+            val lastColumn = region.x + region.w - 1
+            val lastRow = region.y + region.h - 1
             add(
-                "$where $what and logo: the logo reaches the last row of the area, so the words would have no room under it; the ${layout.logo.place.sentenceWord()} logo at ${layout.logo.size.name.lowercase()} size takes " +
-                    "x ${region.x} to ${region.x + region.w - 1} and y ${region.y} to ${region.y + region.h - 1}; move the area off those cells or down past them, or move the logo"
+                "$where $what and logo: the logo reaches the last row of the area, " +
+                    "so the words would have no room under it; " +
+                    "the $corner logo at $logoSize size takes x ${region.x} to $lastColumn and y " +
+                    "${region.y} to $lastRow; move the area off those cells or down past them, " +
+                    "or move the logo"
             )
         }
     }

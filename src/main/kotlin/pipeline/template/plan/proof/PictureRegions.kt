@@ -88,8 +88,14 @@ private class Surface(
     /**
      * Whether the surface shows at [point]: the point is inside its outline and the fill there is not entirely clear.
      */
-    fun paintsAt(point: Point2D): Boolean =
-        bounds.contains(point) && outline.contains(point) && opacity * (fill?.let { opacityAt(it, box, point) } ?: 1.0) > 0.0
+    fun paintsAt(point: Point2D): Boolean {
+        val inside = bounds.contains(point) && outline.contains(point)
+        if (!inside) return false
+
+        val alpha = opacity * (fill?.let { opacityAt(it, box, point) } ?: 1.0)
+
+        return alpha > 0.0
+    }
 }
 
 /**
@@ -175,19 +181,51 @@ internal fun regionMap(document: CreativeDocument, window: HeroWindow?, tokens: 
     )
 
 private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: BrandTokens): List<Surface> {
-    val whole = Box(0.0, 0.0, document.artboard.width.toDouble(), document.artboard.height.toDouble())
+    val whole = Box(
+        x = 0.0,
+        y = 0.0,
+        width = document.artboard.width.toDouble(),
+        height = document.artboard.height.toDouble()
+    )
     val hero = document.layers.indexOfFirst { it is Layer.Image && it.slot in PICTURE_WINDOW_SLOTS && it.visible }
+
     return buildList {
         document.artboard.background?.let { ground ->
             val color = resolveColor(ground, tokens)
-            add(Surface("the background", if (color.alpha == 255) color.rgb else ground, Rectangle2D.Double(whole.x, whole.y, whole.width, whole.height), null, whole, 1.0, false))
+            val key = if (color.alpha == 255) color.rgb else ground
+            val outline = Rectangle2D.Double(whole.x, whole.y, whole.width, whole.height)
+            add(
+                Surface(
+                    name = "the background",
+                    key = key,
+                    outline = outline,
+                    fill = null,
+                    box = whole,
+                    opacity = 1.0,
+                    panel = false
+                )
+            )
         }
+
         document.layers.forEachIndexed { index, layer ->
             when {
                 !layer.visible -> Unit
                 layer is Layer.Shape && isMarkSlot(layer.slot) -> Unit
-                index == hero && window != null ->
-                    add(Surface("the photograph", layer, window.mask ?: Rectangle2D.Double(window.window.x, window.window.y, window.window.width, window.window.height), null, window.window, 1.0, false))
+                index == hero && window != null -> {
+                    val frame = window.window
+                    val outline = window.mask ?: Rectangle2D.Double(frame.x, frame.y, frame.width, frame.height)
+                    add(
+                        Surface(
+                            name = "the photograph",
+                            key = layer,
+                            outline = outline,
+                            fill = null,
+                            box = frame,
+                            opacity = 1.0,
+                            panel = false
+                        )
+                    )
+                }
                 layer is Layer.Shape && layer.fill != null && layer.opacity > 0.0 -> {
                     // Two fills of one flat color that are both opaque are one region, whatever layers they are: a
                     // slant in the background's color is part of the background.
@@ -195,13 +233,13 @@ private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: 
                     val name = if (layer.slot == "background") "the background" else nameOf(layer)
                     add(
                         Surface(
-                            name,
-                            flat?.rgb ?: layer,
-                            outlineOf(layer),
-                            layer.fill,
-                            boxOf(layer),
-                            layer.opacity,
-                            layer.slot != "background"
+                            name = name,
+                            key = flat?.rgb ?: layer,
+                            outline = outlineOf(layer),
+                            fill = layer.fill,
+                            box = boxOf(layer),
+                            opacity = layer.opacity,
+                            panel = layer.slot != "background"
                         )
                     )
                 }
@@ -220,6 +258,7 @@ private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: 
  */
 private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): List<Region> {
     if (surfaces.isEmpty()) return emptyList()
+
     val scale = min(1.0, PICTURE_MAP_SIDE / min(width, height))
     val cols = max(1, (width * scale).roundToInt())
     val rows = max(1, (height * scale).roundToInt())
@@ -234,8 +273,10 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
     val label = IntArray(cols * rows) { NO_REGION }
     val components = mutableListOf<Component>()
     val stack = IntArray(cols * rows)
+
     for (start in owner.indices) {
         if (label[start] != NO_REGION) continue
+
         val part = Component(surfaces.size, group(start))
         val id = components.size
         components += part
@@ -252,53 +293,91 @@ private fun regionsOf(surfaces: List<Surface>, width: Double, height: Double): L
             part.minY = min(part.minY, y)
             part.maxY = max(part.maxY, y)
             if (owner[cell] != NO_REGION) part.owned[owner[cell]]++
-            for (next in listOf(if (x > 0) cell - 1 else -1, if (x < cols - 1) cell + 1 else -1, if (y > 0) cell - cols else -1, if (y < rows - 1) cell + cols else -1)) {
+
+            val left = if (x > 0) cell - 1 else -1
+            val right = if (x < cols - 1) cell + 1 else -1
+            val above = if (y > 0) cell - cols else -1
+            val below = if (y < rows - 1) cell + cols else -1
+            for (next in listOf(left, right, above, below)) {
                 if (next < 0 || label[next] != NO_REGION || group(next) != part.group) continue
+
                 label[next] = id
                 stack[top++] = next
             }
         }
     }
+
     for (cell in owner.indices) {
-        for (next in listOf(if (cell % cols < cols - 1) cell + 1 else -1, if (cell / cols < rows - 1) cell + cols else -1)) {
+        val right = if (cell % cols < cols - 1) cell + 1 else -1
+        val below = if (cell / cols < rows - 1) cell + cols else -1
+        for (next in listOf(right, below)) {
             if (next < 0 || label[next] == label[cell]) continue
+
             if (owner[next] != NO_REGION) components[label[cell]].touching[owner[next]]++
             if (owner[cell] != NO_REGION) components[label[next]].touching[owner[cell]]++
         }
     }
+
     val short = min(width, height)
-    return components.withIndex().filter { (_, part) -> part.group != NO_REGION }.map { (id, part) ->
-        val deepest = deepestPoint(label, cols, id, part)
-        val own = part.owned.indices.maxByOrNull { part.owned[it] }!!
-        val next = part.touching.indices.asSequence().filter { part.touching[it] > 0 }.sortedByDescending { part.touching[it] }
-            .distinctBy { surfaces[it].name }.take(2).sorted().toList()
-        Region(
-            surfaces[own].name,
-            part.points,
-            part.points.toDouble() / (cols * rows),
-            (2 * deepest - 0.5) * unit / short,
-            cellRange(part.minY, part.maxY, rows),
-            cellRange(part.minX, part.maxX, cols),
-            next.map { surfaces[it].name },
-            if (surfaces[own].panel) surfaces[own].name else next.lastOrNull { surfaces[it].panel }?.let { surfaces[it].name },
-            max(
-                (part.maxX - part.minX + 1) * GRID.toDouble() / cols,
-                (part.maxY - part.minY + 1) * GRID.toDouble() / rows
+
+    return components
+        .withIndex()
+        .filter { (_, part) -> part.group != NO_REGION }
+        .map { (id, part) ->
+            val deepest = deepestPoint(label, cols, id, part)
+            val own = part.owned.indices.maxByOrNull { part.owned[it] }!!
+            val next = part.touching.indices
+                .asSequence()
+                .filter { part.touching[it] > 0 }
+                .sortedByDescending { part.touching[it] }
+                .distinctBy { surfaces[it].name }
+                .take(2)
+                .sorted()
+                .toList()
+            val panel = if (surfaces[own].panel) {
+                surfaces[own].name
+            } else {
+                next.lastOrNull { surfaces[it].panel }?.let { surfaces[it].name }
+            }
+
+            Region(
+                what = surfaces[own].name,
+                points = part.points,
+                share = part.points.toDouble() / (cols * rows),
+                thickness = (2 * deepest - 0.5) * unit / short,
+                rows = cellRange(part.minY, part.maxY, rows),
+                columns = cellRange(part.minX, part.maxX, cols),
+                between = next.map { surfaces[it].name },
+                panel = panel,
+                length = max(
+                    (part.maxX - part.minX + 1) * GRID.toDouble() / cols,
+                    (part.maxY - part.minY + 1) * GRID.toDouble() / rows
+                )
             )
-        )
-    }
+        }
 }
 
 /** The cells of the plan's grid that the sample points [first] to [last] of [count] lie in. */
-private fun cellRange(first: Int, last: Int, count: Int): IntRange = ((first + 0.5) * GRID / count).toInt()..((last + 0.5) * GRID / count).toInt()
+private fun cellRange(first: Int, last: Int, count: Int): IntRange {
+    val start = ((first + 0.5) * GRID / count).toInt()
+    val end = ((last + 0.5) * GRID / count).toInt()
+
+    return start..end
+}
 
 /** The distance, in points, from the deepest point of component [id] to the nearest point not in it. */
 private fun deepestPoint(label: IntArray, cols: Int, id: Int, part: Component): Double {
     val w = part.maxX - part.minX + 3
     val h = part.maxY - part.minY + 3
     val inside = BooleanArray(w * h)
-    for (y in part.minY..part.maxY) for (x in part.minX..part.maxX) inside[(y - part.minY + 1) * w + x - part.minX + 1] = label[y * cols + x] == id
+    for (y in part.minY..part.maxY) {
+        for (x in part.minX..part.maxX) {
+            inside[(y - part.minY + 1) * w + x - part.minX + 1] = label[y * cols + x] == id
+        }
+    }
+
     val squared = squaredDistances(inside, w, h)
+
     return sqrt(inside.indices.filter { inside[it] }.maxOf { squared[it] })
 }
 
@@ -323,6 +402,7 @@ private fun squaredDistances(inside: BooleanArray, w: Int, h: Int): DoubleArray 
         lowerEnvelope(line, w, out, parabolas, bounds)
         for (x in 0 until w) grid[y * w + x] = out[x]
     }
+
     return grid
 }
 
@@ -332,6 +412,7 @@ private fun squaredDistances(inside: BooleanArray, w: Int, h: Int): DoubleArray 
  */
 private fun lowerEnvelope(f: DoubleArray, n: Int, out: DoubleArray, parabolas: IntArray, bounds: DoubleArray) {
     fun crossing(q: Int, p: Int) = ((f[q] + q.toDouble() * q) - (f[p] + p.toDouble() * p)) / (2.0 * q - 2.0 * p)
+
     var k = 0
     parabolas[0] = 0
     bounds[0] = -FAR
@@ -364,35 +445,60 @@ private fun lowerEnvelope(f: DoubleArray, n: Int, out: DoubleArray, parabolas: I
  */
 internal fun cutMeasures(document: CreativeDocument, shape: AspectClass, where: String): List<CutMeasure> {
     val artboard = Rectangle2D.Double(0.0, 0.0, document.artboard.width.toDouble(), document.artboard.height.toDouble())
-    return document.layers.filterIsInstance<Layer.Shape>().filter { it.isDecoration() && it.shape != ShapeKind.ELLIPSE && it.shape != ShapeKind.ARCH && !(it.shape == ShapeKind.RECT && it.rotation == 0.0) }.map { layer ->
-        val outline = outlineOf(layer)
-        val bounds = outline.bounds2D
-        val total = areaOf(outline)
-        val on = if (artboard.contains(bounds)) total else areaOf(ShapeArea(outline).apply { intersect(ShapeArea(artboard)) })
-        val edges = listOf(bounds.minX < -0.5, bounds.maxX > artboard.width + 0.5, bounds.minY < -0.5, bounds.maxY > artboard.height + 0.5).count { it }
-        val share = if (total <= 0.0) 1.0 else min(1.0, on / total)
-        CutMeasure(
-            shape,
-            where,
-            nameOf(layer),
-            basisPoints(share) / 1e4,
-            edges,
-            on / (artboard.width * artboard.height) >= PICTURE_MIN_STUB_AREA
-        )
-    }
+
+    return document.layers
+        .filterIsInstance<Layer.Shape>()
+        .filter {
+            it.isDecoration() &&
+                it.shape != ShapeKind.ELLIPSE &&
+                it.shape != ShapeKind.ARCH &&
+                !(it.shape == ShapeKind.RECT && it.rotation == 0.0)
+        }
+        .map { layer ->
+            val outline = outlineOf(layer)
+            val bounds = outline.bounds2D
+            val total = areaOf(outline)
+            val on = if (artboard.contains(bounds)) {
+                total
+            } else {
+                areaOf(ShapeArea(outline).apply { intersect(ShapeArea(artboard)) })
+            }
+            val offLeft = bounds.minX < -0.5
+            val offRight = bounds.maxX > artboard.width + 0.5
+            val offTop = bounds.minY < -0.5
+            val offBottom = bounds.maxY > artboard.height + 0.5
+            val edges = listOf(offLeft, offRight, offTop, offBottom).count { it }
+            val share = if (total <= 0.0) 1.0 else min(1.0, on / total)
+
+            CutMeasure(
+                shape = shape,
+                where = where,
+                name = nameOf(layer),
+                share = basisPoints(share) / 1e4,
+                edges = edges,
+                visible = on / (artboard.width * artboard.height) >= PICTURE_MIN_STUB_AREA
+            )
+        }
 }
 
 /**
  * The finding of R6c for each shape: the stub ([isStub]) with the least of itself on the artboard in the shape's sizes
  * (the first size of a tie).
  */
-internal fun cutFindings(measures: List<CutMeasure>): List<Finding> = measures.groupBy { it.shape }.mapNotNull { (shape, cuts) ->
-    val least = cuts.filter { it.isStub() }.minWithOrNull(compareBy { it.percentOn }) ?: return@mapNotNull null
-    Finding(
-        Kind.STUB, shape, null,
-        "${shape.word} ${least.name} (${least.where}): only ${least.percentOn}% of it is on the artboard; keep an angular shape inside the artboard or remove it"
-    )
-}
+internal fun cutFindings(measures: List<CutMeasure>): List<Finding> =
+    measures.groupBy { it.shape }.mapNotNull { (shape, cuts) ->
+        val stubs = cuts.filter { it.isStub() }
+        val least = stubs.minWithOrNull(compareBy { it.percentOn }) ?: return@mapNotNull null
+
+        Finding(
+            kind = Kind.STUB,
+            shape = shape,
+            label = null,
+            sentence = "${shape.word} ${least.name} (${least.where}): " +
+                "only ${least.percentOn}% of it is on the artboard; " +
+                "keep an angular shape inside the artboard or remove it"
+        )
+    }
 
 /**
  * The area enclosed by [shape]: the shoelace sum over its outline, flattened; a hole winds the other way and takes its
@@ -406,6 +512,7 @@ private fun areaOf(shape: Shape): Double {
     var startY = 0.0
     var lastX = 0.0
     var lastY = 0.0
+
     while (!iterator.isDone) {
         when (iterator.currentSegment(c)) {
             PathIterator.SEG_MOVETO -> {
@@ -428,6 +535,8 @@ private fun areaOf(shape: Shape): Double {
         }
         iterator.next()
     }
+
     sum += lastX * startY - startX * lastY
+
     return abs(sum) / 2
 }

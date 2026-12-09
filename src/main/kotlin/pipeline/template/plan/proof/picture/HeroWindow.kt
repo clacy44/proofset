@@ -103,21 +103,26 @@ internal fun heroWindowOf(
     where: String,
     artboard: Box = artboardOf(document)
 ): HeroWindow? {
-    val hero = document.layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot in PICTURE_WINDOW_SLOTS && it.visible } ?: return null
+    val images = document.layers.filterIsInstance<Layer.Image>()
+    val hero = images.firstOrNull { it.slot in PICTURE_WINDOW_SLOTS && it.visible } ?: return null
     val window = boxOf(hero)
     val mask: Shape? = maskOutline(hero)
     val after = document.layers.drop(document.layers.indexOf(hero) + 1).filter { it.visible }
+
     return HeroWindow(
-        shape,
-        where,
-        window,
-        artboard,
-        mask,
-        hero.mask?.let { maskWord(it.shape) },
-        hero.crop,
-        after.filter { covers(it) },
-        after.filterIsInstance<Layer.Shape>().filter { isLine(it) },
-        after.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "product" }?.let { boxOf(it) }
+        shape = shape,
+        where = where,
+        window = window,
+        artboard = artboard,
+        mask = mask,
+        maskWord = hero.mask?.let { maskWord(it.shape) },
+        crop = hero.crop,
+        over = after.filter { covers(it) },
+        lines = after.filterIsInstance<Layer.Shape>().filter { isLine(it) },
+        product = after
+            .filterIsInstance<Layer.Image>()
+            .firstOrNull { it.slot == "product" }
+            ?.let { boxOf(it) }
     )
 }
 
@@ -135,22 +140,57 @@ internal fun heroWindowsOf(
     pictures: List<LabeledFacts>
 ): List<HeroWindow> {
     val hero = heroAssetOf(content, pictures)
+
     return formats.filter { layoutClassOf(template, it) == shape }.mapNotNull { format ->
-        builtFor(template, format, content.copy(hero = hero), tokens, fonts)?.let { heroWindowOf(it, shape, "${format.name} ${format.width}x${format.height}", layoutArtboardOf(template, format)) }
+        val where = "${format.name} ${format.width}x${format.height}"
+        val built = builtFor(
+            template = template,
+            format = format,
+            content = content.copy(hero = hero),
+            tokens = tokens,
+            fonts = fonts
+        )
+
+        built?.let {
+            heroWindowOf(
+                document = it,
+                shape = shape,
+                where = where,
+                artboard = layoutArtboardOf(template, format)
+            )
+        }
     }
 }
 
 /** The outline of the picture's mask in the artboard, or null for a picture with none. */
-internal fun maskOutline(picture: Layer.Image): Shape? = picture.mask?.let { shapePath(it.shape, boxOf(picture), it.cornerRadius, it.points) }
+internal fun maskOutline(picture: Layer.Image): Shape? = picture.mask?.let {
+    shapePath(
+        kind = it.shape,
+        box = boxOf(picture),
+        cornerRadius = it.cornerRadius,
+        points = it.points
+    )
+}
 
 /** Whether a layer draws a line and no surface: no fill, and a stroke that shows. */
-internal fun isLine(layer: Layer.Shape): Boolean = layer.fill == null && (layer.stroke?.width ?: 0.0) > 0.0 && layer.opacity > 0.0
+internal fun isLine(layer: Layer.Shape): Boolean =
+    layer.fill == null && (layer.stroke?.width ?: 0.0) > 0.0 && layer.opacity > 0.0
 
-internal fun heroAssetOf(content: CreativeContent, pictures: List<LabeledFacts>): String = pictures.firstOrNull()?.asset ?: content.hero ?: PROOF_HERO
+internal fun heroAssetOf(content: CreativeContent, pictures: List<LabeledFacts>): String =
+    pictures.firstOrNull()?.asset ?: content.hero ?: PROOF_HERO
 
 internal fun heroMeasures(window: HeroWindow?, packShots: List<LabeledFacts>): List<HeroMeasure> {
     if (window == null) return emptyList()
-    return packShots.map { measureHero(window, it, window.crop, packShots.size == 1, lines = true) }
+
+    return packShots.map {
+        measureHero(
+            heroWindow = window,
+            picture = it,
+            crop = window.crop,
+            alone = packShots.size == 1,
+            lines = true
+        )
+    }
 }
 
 /**
@@ -179,21 +219,40 @@ internal fun measureHero(
     val points = if (sampled) samplePoints(drawn) else emptyList()
     val inView = if (view == null) emptyList() else points.filter { view.contains(it) }
     val shown = if (heroWindow.mask == null) inView else inView.filter { heroWindow.mask.contains(it) }
-    val hiddenBy = heroWindow.over.associateWith { layer -> shown.filter { hides(layer, it) } }.filterValues { it.isNotEmpty() }
+    val hiddenBy = heroWindow.over
+        .associateWith { layer -> shown.filter { hides(layer, it) } }
+        .filterValues { it.isNotEmpty() }
     val top1 = hiddenBy.entries.maxByOrNull { it.value.size }
     val union = hiddenBy.values.flatten().toSet().size
+
     // A product with a cut to report is reported as cut; the margin is judged only when it is not, so a product that
     // runs a little past an edge is not let through.
-    val worst = if (edges.reportedCut) null else gapsOf(drawn, window, artboard).minByOrNull { it.second }
+    val worst = if (edges.reportedCut) null else gapsOf(drawn, window, artboard).minByOrNull { (_, gap, _) -> gap }
     val share = { count: Int -> if (points.isEmpty()) 0.0 else count.toDouble() / points.size }
+    val label = if (alone) null else picture.label
+    val name = if (alone) "the product" else picture.label
+
     return HeroMeasure(
-        heroWindow.shape, heroWindow.where, if (alone) null else picture.label, if (alone) "the product" else picture.label, drawn, artboard, heroWindow.maskWord,
-        left, right, top, bottom,
-        share(inView.size - shown.size), share(union),
-        top1?.key?.let { nameOf(it) }, share(top1?.value?.size ?: 0),
-        worst?.second, worst?.first, max(drawn.width / artboard.width, drawn.height / artboard.height),
-        picture.facts.kind == PictureKind.SCENE,
-        if (sampled && lines) lineCrossing(heroWindow, drawn) else null
+        shape = heroWindow.shape,
+        where = heroWindow.where,
+        label = label,
+        name = name,
+        drawn = drawn,
+        artboard = artboard,
+        maskWord = heroWindow.maskWord,
+        cutLeft = left,
+        cutRight = right,
+        cutTop = top,
+        cutBottom = bottom,
+        masked = share(inView.size - shown.size),
+        covered = share(union),
+        coveredBy = top1?.key?.let { nameOf(it) },
+        coveredByShare = share(top1?.value?.size ?: 0),
+        margin = worst?.let { (_, gap, _) -> gap },
+        marginSide = worst?.let { (side, _, _) -> side },
+        size = max(drawn.width / artboard.width, drawn.height / artboard.height),
+        scene = picture.facts.kind == PictureKind.SCENE,
+        crossedBy = if (sampled && lines) lineCrossing(heroWindow, drawn) else null
     )
 }
 
@@ -205,20 +264,28 @@ private fun lineCrossing(window: HeroWindow, drawn: Box): String? {
     val seen = window.view?.let { intersection(drawn, it) } ?: return null
     val core = ShapeArea(
         Rectangle2D.Double(
-            seen.x + PICTURE_LINE_INSET * seen.width, seen.y + PICTURE_LINE_INSET * seen.height,
-            seen.width * (1 - 2 * PICTURE_LINE_INSET), seen.height * (1 - 2 * PICTURE_LINE_INSET)
+            seen.x + PICTURE_LINE_INSET * seen.width,
+            seen.y + PICTURE_LINE_INSET * seen.height,
+            seen.width * (1 - 2 * PICTURE_LINE_INSET),
+            seen.height * (1 - 2 * PICTURE_LINE_INSET)
         )
     )
-    return window.lines.firstOrNull { layer -> ShapeArea(lineOutline(layer)).apply { intersect(core) }.isEmpty.not() }?.let { nameOf(it) }
+    val crossing = window.lines.firstOrNull { layer ->
+        ShapeArea(lineOutline(layer)).apply { intersect(core) }.isEmpty.not()
+    }
+
+    return crossing?.let { nameOf(it) }
 }
 
 /**
  * What a line draws: its outline, turned as the renderer turns it, with the width of its stroke laid over the outline's
  * edge as the renderer lays it.
  */
-internal fun lineOutline(layer: Layer.Shape): Shape = strokeOf(checkNotNull(layer.stroke)).createStrokedShape(
-    outlineOf(layer)
-)
+internal fun lineOutline(layer: Layer.Shape): Shape {
+    val stroke = strokeOf(checkNotNull(layer.stroke))
+
+    return stroke.createStrokedShape(outlineOf(layer))
+}
 
 /**
  * The findings of one measured window. A pack shot's product is judged for all five: the cut, the mask, the cover, the
@@ -229,62 +296,127 @@ internal fun lineOutline(layer: Layer.Shape): Shape = strokeOf(checkNotNull(laye
 internal fun heroFindings(measure: HeroMeasure): List<Finding> = buildList {
     val shape = measure.shape
     val name = measure.name
+
     if (measure.cut > PICTURE_MAX_CUT) {
-        val sides = listOf("left" to measure.cutLeft, "right" to measure.cutRight, "top" to measure.cutTop, "bottom" to measure.cutBottom)
-            .filter { it.second > SIDE_REPORTED }
-            .map { it.first }
+        val cuts = listOf(
+            "left" to measure.cutLeft,
+            "right" to measure.cutRight,
+            "top" to measure.cutTop,
+            "bottom" to measure.cutBottom
+        )
+        val sides = cuts
+            .filter { (_, cut) -> cut > SIDE_REPORTED }
+            .map { (side, _) -> side }
         val vertical = measure.cutHigh >= measure.cutWide
-        val focus = if (vertical) (if (measure.cutTop > measure.cutBottom) "top" else "bottom") else (if (measure.cutLeft > measure.cutRight) "left" else "right")
+        val focus = when {
+            vertical && measure.cutTop > measure.cutBottom -> "top"
+            vertical -> "bottom"
+            measure.cutLeft > measure.cutRight -> "left"
+            else -> "right"
+        }
+        val cutSides = sides.joinToString(" and ").ifEmpty { focus }
+        val extent = if (vertical) "height" else "width"
+        val growth = if (vertical) "taller" else "wider"
+
         // The studio sets zoom and focus of a pack shot's window (PlanFit.kt), and every measure here is of a pack
         // shot: what the model can change is the window.
-        add(Finding(
-            Kind.CUT, shape, measure.label,
-            "${shape.word} picture (${measure.where}): $name is cut at the ${sides.joinToString(" and ").ifEmpty { focus }} (${percent(measure.cut)}% of its " +
-                "${if (vertical) "height" else "width"} is out of view); make the window ${if (vertical) "taller" else "wider"}"
-        ))
+        add(
+            Finding(
+                kind = Kind.CUT,
+                shape = shape,
+                label = measure.label,
+                sentence = "${shape.word} picture (${measure.where}): " +
+                    "$name is cut at the $cutSides (${percent(measure.cut)}% of its $extent is out of " +
+                    "view); make the window $growth"
+            )
+        )
     }
+
     if (measure.masked > PICTURE_MAX_MASKED) {
-        add(Finding(
-            Kind.MASK, shape, measure.label,
-            "${shape.word} picture (${measure.where}): the ${measure.maskWord} window hides ${percent(measure.masked)}% of $name at its edges; use a window with no mask or make the window larger"
-        ))
+        add(
+            Finding(
+                kind = Kind.MASK,
+                shape = shape,
+                label = measure.label,
+                sentence = "${shape.word} picture (${measure.where}): " +
+                    "the ${measure.maskWord} window hides ${percent(measure.masked)}% of $name at its " +
+                    "edges; use a window with no mask or make the window larger"
+            )
+        )
     }
+
     if (measure.covered > PICTURE_MAX_COVERED) {
         val by = checkNotNull(measure.coveredBy)
         val named = objectOf(by)
         val lies = liesIn(measure)
-        add(Finding(
-            Kind.COVER, shape, measure.label,
-            if (measure.coveredByShare > PICTURE_MAX_COVERED || measure.coveredByShare >= measure.covered * 0.9) {
-                "${shape.word} $by (${measure.where}): it covers ${percent(measure.coveredByShare)}% of $name, $lies; move $named off the product or move the window"
-            } else {
-                "${shape.word} $by (${measure.where}): it and other layers over the picture cover ${percent(measure.covered)}% of $name, $lies; move $named and the others off the product or move the window"
-            }
-        ))
+        val alone = measure.coveredByShare > PICTURE_MAX_COVERED || measure.coveredByShare >= measure.covered * 0.9
+        val sentence = if (alone) {
+            "${shape.word} $by (${measure.where}): it covers ${percent(measure.coveredByShare)}% " +
+                "of $name, $lies; move $named off the product or move the window"
+        } else {
+            "${shape.word} $by (${measure.where}): it and other layers over the picture cover " +
+                "${percent(measure.covered)}% of $name, $lies; " +
+                "move $named and the others off the product or move the window"
+        }
+        add(
+            Finding(
+                kind = Kind.COVER,
+                shape = shape,
+                label = measure.label,
+                sentence = sentence
+            )
+        )
     }
+
     measure.crossedBy?.let { by ->
-        add(Finding(Kind.LINE, shape, measure.label, "${shape.word} $by (${measure.where}): its line crosses $name, ${liesIn(measure)}; move ${objectOf(by)} off the product or move the window"))
+        add(
+            Finding(
+                kind = Kind.LINE,
+                shape = shape,
+                label = measure.label,
+                sentence = "${shape.word} $by (${measure.where}): its line crosses $name, ${liesIn(measure)}; " +
+                    "move ${objectOf(by)} off the product or move the window"
+            )
+        )
     }
+
     if (measure.scene) return@buildList
+
     val margin = measure.margin
     if (margin != null && margin < PICTURE_MIN_MARGIN) {
         val sideways = measure.marginSide == "left" || measure.marginSide == "right"
         val extent = if (sideways) "width" else "height"
         val relation = if (margin < 0) {
-            "runs ${"%.1f".format(Locale.ROOT, -margin * 100)}% of the window's $extent past its ${measure.marginSide} edge"
+            val past = "%.1f".format(Locale.ROOT, -margin * 100)
+            "runs $past% of the window's $extent past its ${measure.marginSide} edge"
         } else {
-            "comes within ${"%.1f".format(Locale.ROOT, margin * 100)}% of the window's $extent of its ${measure.marginSide} edge"
+            val within = "%.1f".format(Locale.ROOT, margin * 100)
+            "comes within $within% of the window's $extent of its ${measure.marginSide} edge"
         }
-        add(Finding(
-            Kind.MARGIN, shape, measure.label,
-            "${shape.word} picture (${measure.where}): $name $relation; keep at least ${percent(PICTURE_MIN_MARGIN)}% clear by making the window ${if (sideways) "wider" else "taller"}"
-        ))
+        val widening = if (sideways) "wider" else "taller"
+        add(
+            Finding(
+                kind = Kind.MARGIN,
+                shape = shape,
+                label = measure.label,
+                sentence = "${shape.word} picture (${measure.where}): $name $relation; " +
+                    "keep at least ${percent(PICTURE_MIN_MARGIN)}% clear by making the window $widening"
+            )
+        )
     }
+
     val least = sizeFloor(shape)
     if (measure.size < least) {
-        add(Finding(
-            Kind.SIZE, shape, measure.label,
-            "${shape.word} picture (${measure.where}): $name is drawn at ${"%.1f".format(Locale.ROOT, measure.size * 100)}% of the artboard; it needs at least ${percent(least)}%; make the window larger"
-        ))
+        val drawnPercent = "%.1f".format(Locale.ROOT, measure.size * 100)
+        add(
+            Finding(
+                kind = Kind.SIZE,
+                shape = shape,
+                label = measure.label,
+                sentence = "${shape.word} picture (${measure.where}): " +
+                    "$name is drawn at $drawnPercent% of the artboard; " +
+                    "it needs at least ${percent(least)}%; make the window larger"
+            )
+        )
     }
 }
