@@ -59,6 +59,11 @@ internal fun List<CheckOutcome>.orPass(check: String, message: String): List<Che
     ifEmpty { listOf(pass(check, message)) }
 
 // A check that had nothing to measure says so, and never passes: PASS would claim a measurement that was not made.
-internal fun notChecked(check: String, reason: String, layerId: String? = null) = CheckOutcome(check, Status.NOT_CHECKED, reason, layerId)
+internal fun notChecked(check: String, reason: String, layerId: String? = null) = CheckOutcome(
+    check = check,
+    status = Status.NOT_CHECKED,
+    message = reason,
+    layerId = layerId
+)
 
 internal fun label(layer: Layer): String = "\"${layer.name}\""

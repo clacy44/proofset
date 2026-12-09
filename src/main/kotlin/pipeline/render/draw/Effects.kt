@@ -21,10 +21,29 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
     if (radius > 0) {
         val scratch = FloatArray(max(w, h))
         repeat(BLUR_PASSES) {
-            for (y in 0 until h) boxBlur(alpha, y * w, 1, w, radius, scratch)
-            for (x in 0 until w) boxBlur(alpha, x, w, h, radius, scratch)
+            for (y in 0 until h) {
+                boxBlur(
+                    a = alpha,
+                    start = y * w,
+                    stride = 1,
+                    n = w,
+                    r = radius,
+                    scratch = scratch
+                )
+            }
+            for (x in 0 until w) {
+                boxBlur(
+                    a = alpha,
+                    start = x,
+                    stride = w,
+                    n = h,
+                    r = radius,
+                    scratch = scratch
+                )
+            }
         }
     }
+
     val dx = (shadow.dx * scale).roundToInt()
     val dy = (shadow.dy * scale).roundToInt()
     val rgb = shadow.color.rgb and 0xFFFFFF
@@ -36,8 +55,10 @@ internal fun shadowOf(content: BufferedImage, shadow: ShadowSpec, scale: Double)
             out[y * w + x] = ((a * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or rgb
         }
     }
+
     val result = BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB)
     result.setRGB(0, 0, w, h, out, 0, w)
+
     return result
 }
 
@@ -49,6 +70,7 @@ private fun boxBlur(a: FloatArray, start: Int, stride: Int, n: Int, r: Int, scra
     val inverse = 1f / (2 * r + 1)
     var sum = 0f
     for (i in 0..min(r, n - 1)) sum += a[start + i * stride]
+
     for (x in 0 until n) {
         scratch[x] = sum * inverse
         val entering = x + r + 1
@@ -56,5 +78,6 @@ private fun boxBlur(a: FloatArray, start: Int, stride: Int, n: Int, r: Int, scra
         if (entering < n) sum += a[start + entering * stride]
         if (leaving >= 0) sum -= a[start + leaving * stride]
     }
+
     for (x in 0 until n) a[start + x * stride] = scratch[x]
 }

@@ -22,27 +22,45 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
         it is Layer.Text && (it.slot == "headline" || it.link == LinkField.HEADLINE) && it.text.isNotBlank()
     }
     val hasLogo = input.shown.any { it is Layer.Logo }
+
     // The brief's mark lives in the document's origin: the layout engine keeps the line, a person's editing can still hide or delete it.
     // A layer is the legal line by its slot or its link, as the headline is, and has to have words.
     val legalMissing = input.document.origin?.legalRequired == true &&
         input.shown.none { it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL) && it.text.isNotBlank() }
     val hasPicture = input.shown.any { it is Layer.Image && it.asset.isNotBlank() }
+
     return buildList {
         if (!hasHeadline) add(CheckOutcome("required_content", Status.BLOCKING, "The creative has no visible headline: add one or show the hidden layer."))
         if (!hasLogo) add(CheckOutcome("required_content", Status.BLOCKING, "The creative has no visible logo: add the logo lockup or show the hidden layer."))
         if (legalMissing) {
+            val legalLayer = input.document.layers.firstOrNull {
+                it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL)
+            }
             add(
                 CheckOutcome(
-                    "required_content", Status.BLOCKING,
-                    "The brief marks the legal line required and this creative does not show it: show the hidden layer or add the line back.",
-                    input.document.layers.firstOrNull { it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL) }?.id,
-                ),
+                    check = "required_content",
+                    status = Status.BLOCKING,
+                    message = "The brief marks the legal line required and this creative does not show it: " +
+                        "show the hidden layer or add the line back.",
+                    layerId = legalLayer?.id
+                )
             )
         }
+
         // A text-only creative can be intended, so this warns and does not block; a picture that could not be loaded is missing_image.
         if (!hasPicture) {
-            val emptyHero = input.document.layers.firstOrNull { it is Layer.Image && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) && it.asset.isBlank() }
-            add(CheckOutcome("required_content", Status.WARNING, "The creative shows no picture: add one, or approve it as it is if that is intended.", emptyHero?.id))
+            val emptyHero = input.document.layers.firstOrNull {
+                it is Layer.Image && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) &&
+                    it.asset.isBlank()
+            }
+            add(
+                CheckOutcome(
+                    check = "required_content",
+                    status = Status.WARNING,
+                    message = "The creative shows no picture: add one, or approve it as it is if that is intended.",
+                    layerId = emptyHero?.id
+                )
+            )
         }
     }.orPass("required_content", "A headline, a logo and a picture are present.")
 }
@@ -53,10 +71,13 @@ internal fun missingImages(input: CheckInput): List<CheckOutcome> = input.shown.
         is Layer.Logo -> logoRef(layer, input.renderContext)?.let { input.renderContext.images.image(it) } == null
         else -> false
     }
+
     if (!missing) null
     else CheckOutcome(
-        "missing_image", Status.BLOCKING,
-        "The picture for ${label(layer)} could not be loaded: choose another image or upload the file again.", layer.id,
+        check = "missing_image",
+        status = Status.BLOCKING,
+        message = "The picture for ${label(layer)} could not be loaded: choose another image or upload the file again.",
+        layerId = layer.id
     )
 }.orPass("missing_image", "Every picture loaded.")
 
@@ -66,16 +87,22 @@ private fun logoRef(layer: Layer.Logo, renderContext: RenderContext): String? =
 internal fun missingGlyphs(input: CheckInput): List<CheckOutcome> = input.copyLayers.mapNotNull { layer ->
     if (input.metrics(layer)?.text?.missingGlyphs != true) null
     else CheckOutcome(
-        "missing_glyphs", Status.BLOCKING,
-        "The font of ${label(layer)} cannot draw every character in it: choose a font that has them or change the text.", layer.id,
+        check = "missing_glyphs",
+        status = Status.BLOCKING,
+        message = "The font of ${label(layer)} cannot draw every character in it: " +
+            "choose a font that has them or change the text.",
+        layerId = layer.id
     )
 }.orPass("missing_glyphs", "Every character can be drawn.")
 
 internal fun fontFallback(input: CheckInput): List<CheckOutcome> = input.copyLayers.mapNotNull { layer ->
     if (input.metrics(layer)?.text?.fontFallback != true) null
     else CheckOutcome(
-        "font_fallback", Status.WARNING,
-        "The font of ${label(layer)} is not installed, so Inter was used instead: choose one of the brand's fonts.", layer.id,
+        check = "font_fallback",
+        status = Status.WARNING,
+        message = "The font of ${label(layer)} is not installed, so Inter was used instead: " +
+            "choose one of the brand's fonts.",
+        layerId = layer.id
     )
 }.orPass("font_fallback", "Every font was found.")
 
@@ -87,31 +114,57 @@ internal val copyLinks = setOf(LinkField.EYEBROW, LinkField.HEADLINE, LinkField.
 internal fun safeArea(input: CheckInput): List<CheckOutcome> {
     val artboard = input.document.artboard
     val s = artboard.safeArea
-    val inset = Box(s.left, s.top, artboard.width - s.left - s.right, artboard.height - s.top - s.bottom)
-    return input.shown.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Logo || it is Layer.Badge }.mapNotNull { layer ->
-        val m = input.metrics(layer) ?: return@mapNotNull null
-        if (m.bounds.width <= 0.0 || m.bounds.height <= 0.0) return@mapNotNull null
-        val t = turnedBounds(m.bounds, layer)
-        fun leaves(limit: Box, by: Double) = t.x < limit.x - by || t.y < limit.y - by ||
-            t.x + t.width > limit.x + limit.width + by || t.y + t.height > limit.y + limit.height + by
-        val whole = Box(0.0, 0.0, artboard.width.toDouble(), artboard.height.toDouble())
-        when {
-            leaves(whole, EDGE_TOLERANCE_PX) -> CheckOutcome(
-                "safe_area", Status.BLOCKING,
-                "${label(layer)} extends past the edge of the artboard: move it inside.", layer.id,
+    val inset = Box(
+        x = s.left,
+        y = s.top,
+        width = artboard.width - s.left - s.right,
+        height = artboard.height - s.top - s.bottom
+    )
+
+    return input.shown
+        .filter { it is Layer.Text || it is Layer.Cta || it is Layer.Logo || it is Layer.Badge }
+        .mapNotNull { layer ->
+            val m = input.metrics(layer) ?: return@mapNotNull null
+            if (m.bounds.width <= 0.0 || m.bounds.height <= 0.0) return@mapNotNull null
+
+            val t = turnedBounds(m.bounds, layer)
+            fun leaves(limit: Box, by: Double) = t.x < limit.x - by || t.y < limit.y - by ||
+                t.x + t.width > limit.x + limit.width + by || t.y + t.height > limit.y + limit.height + by
+            val whole = Box(
+                x = 0.0,
+                y = 0.0,
+                width = artboard.width.toDouble(),
+                height = artboard.height.toDouble()
             )
-            leaves(inset, EDGE_TOLERANCE_PX) -> CheckOutcome(
-                "safe_area", Status.WARNING,
-                "${label(layer)} is outside the safe area: move it inward, or accept that a platform may cover it.", layer.id,
-            )
-            else -> null
+
+            when {
+                leaves(whole, EDGE_TOLERANCE_PX) -> CheckOutcome(
+                    check = "safe_area",
+                    status = Status.BLOCKING,
+                    message = "${label(layer)} extends past the edge of the artboard: move it inside.",
+                    layerId = layer.id
+                )
+                leaves(inset, EDGE_TOLERANCE_PX) -> CheckOutcome(
+                    check = "safe_area",
+                    status = Status.WARNING,
+                    message = "${label(layer)} is outside the safe area: move it inward, " +
+                        "or accept that a platform may cover it.",
+                    layerId = layer.id
+                )
+                else -> null
+            }
         }
-    }.orPass("safe_area", "Copy and logo are inside the safe area.")
+        .orPass("safe_area", "Copy and logo are inside the safe area.")
 }
 
 // ---- what the layout left out
 
 internal fun layoutDropped(input: CheckInput): List<CheckOutcome> =
     input.document.origin?.dropped.orEmpty().map { dropped ->
-        CheckOutcome("layout_dropped", Status.INFO, "${slotSentenceName(dropped.slot).capitalized()} was left out: ${dropped.reason}.", dropped.slot)
+        CheckOutcome(
+            check = "layout_dropped",
+            status = Status.INFO,
+            message = "${slotSentenceName(dropped.slot).capitalized()} was left out: ${dropped.reason}.",
+            layerId = dropped.slot
+        )
     }.orPass("layout_dropped", "Nothing was left out of the layout.")

@@ -17,6 +17,7 @@ import java.awt.geom.Point2D
 import java.awt.geom.RoundRectangle2D
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -37,12 +38,18 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
     val cx = box.x + box.width / 2
     val cy = box.y + box.height / 2
     val d = min(box.width, box.height)
-    fun centered(w: Double, h: Double) = Box(cx - w / 2, cy - h / 2, w, h)
+    fun centered(w: Double, h: Double) = Box(
+        x = cx - w / 2,
+        y = cy - h / 2,
+        width = w,
+        height = h
+    )
+
     return when (shape) {
-        BadgeShape.CIRCLE -> BadgeGeometry(
-            Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d),
-            centered(d / sqrt(2.0) * 0.96, d / sqrt(2.0) * 0.96)
-        )
+        BadgeShape.CIRCLE -> {
+            val side = d / sqrt(2.0) * 0.96
+            BadgeGeometry(Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d), centered(side, side))
+        }
         BadgeShape.BURST -> {
             val outer = d / 2
             val corners = (0 until BURST_POINTS * 2).map { i ->
@@ -50,10 +57,8 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
                 val angle = -PI / 2 + i * PI / BURST_POINTS
                 Point2D.Double(cx + radius * cos(angle), cy + radius * sin(angle))
             }
-            BadgeGeometry(
-                polygon(corners),
-                centered(outer * BURST_DEPTH * sqrt(2.0) * 0.96, outer * BURST_DEPTH * sqrt(2.0) * 0.96)
-            )
+            val side = outer * BURST_DEPTH * sqrt(2.0) * 0.96
+            BadgeGeometry(polygon(corners), centered(side, side))
         }
         BadgeShape.PILL -> BadgeGeometry(
             RoundRectangle2D.Double(box.x, box.y, box.width, box.height, box.height, box.height),
@@ -63,9 +68,12 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
             // A banner with a swallowtail notch at each end.
             val notch = box.height * 0.22
             val corners = listOf(
-                Point2D.Double(box.x, box.y), Point2D.Double(box.x + box.width, box.y),
-                Point2D.Double(box.x + box.width - notch, cy), Point2D.Double(box.x + box.width, box.y + box.height),
-                Point2D.Double(box.x, box.y + box.height), Point2D.Double(box.x + notch, cy)
+                Point2D.Double(box.x, box.y),
+                Point2D.Double(box.x + box.width, box.y),
+                Point2D.Double(box.x + box.width - notch, cy),
+                Point2D.Double(box.x + box.width, box.y + box.height),
+                Point2D.Double(box.x, box.y + box.height),
+                Point2D.Double(box.x + notch, cy)
             )
             BadgeGeometry(polygon(corners), centered(max(1.0, box.width - 2.4 * notch), box.height * 0.62))
         }
@@ -82,41 +90,73 @@ internal fun planBadge(layer: Layer.Badge, renderContext: RenderContext): LayerP
 
     // The largest size, from fontSize down, at which every line fits the inner box's width and the block its height.
     fun fits(size: Double): Boolean {
-        val widest = lines.maxOfOrNull { oneLine(it, font, size, 0.0).width } ?: 0.0
+        val widest = lines.maxOfOrNull { line ->
+            oneLine(
+                text = line,
+                font = font,
+                size = size,
+                letterSpacing = 0.0
+            ).width
+        } ?: 0.0
         val block = (lines.size - 1) * size * LINE_PITCH + capHeight(font, size)
+
         return widest <= inner.width && block <= inner.height
     }
+
     var size = layer.fontSize
     if (!fits(size)) {
         var low = SMALLEST_SIZE.coerceAtMost(size)
         var high = size
         repeat(12) {
-            val mid = kotlin.math.floor((low + high) / 2 * 100) / 100
+            val mid = floor((low + high) / 2 * 100) / 100
             if (fits(mid)) low = mid else high = mid
         }
         size = low
     }
+
     val pitch = size * LINE_PITCH
     val cap = capHeight(font, size)
     val top = inner.y + inner.height / 2 - ((lines.size - 1) * pitch + cap) / 2 + cap
     val baselines = lines.indices.map { top + it * pitch }
-    val laid = lines.map { oneLine(it, font, size, 0.0) }
+    val laid = lines.map {
+        oneLine(
+            text = it,
+            font = font,
+            size = size,
+            letterSpacing = 0.0
+        )
+    }
+
     val fill = paintOf(layer.fill, box, renderContext)
     val textColor = resolveColor(layer.textColor, renderContext.tokens)
-    val metrics = metricsFor(
-        layer, box.grow(strokeReach(layer.stroke)), null,
-        TextMetrics(
-            fontSize = size, lines = lines.size, contentHeight = (lines.size - 1) * pitch + cap, baselines = baselines,
-            lineWidths = laid.map { it.width },
-            overflow = !fits(size),
-            missingGlyphs = lines.any { font.canDisplayUpTo(it) != -1 },
-            fontFallback = resolved.fallback
-        )
+    val textMetrics = TextMetrics(
+        fontSize = size,
+        lines = lines.size,
+        contentHeight = (lines.size - 1) * pitch + cap,
+        baselines = baselines,
+        lineWidths = laid.map { it.width },
+        overflow = !fits(size),
+        missingGlyphs = lines.any { font.canDisplayUpTo(it) != -1 },
+        fontFallback = resolved.fallback
     )
-    return LayerPlan(metrics, null) { g, _ ->
+    val metrics = metricsFor(
+        layer = layer,
+        bounds = box.grow(strokeReach(layer.stroke)),
+        shadow = null,
+        text = textMetrics
+    )
+
+    return LayerPlan(metrics = metrics, shadow = null) { g, _ ->
         g.paint = fill
         g.fill(geometry.outline)
-        layer.stroke?.let { drawStroke(g, geometry.outline, it, renderContext) }
+        layer.stroke?.let {
+            drawStroke(
+                g = g,
+                path = geometry.outline,
+                stroke = it,
+                renderContext = renderContext
+            )
+        }
         g.color = textColor
         laid.forEachIndexed { i, line ->
             line.layout.draw(g, (inner.x + (inner.width - line.width) / 2).toFloat(), baselines[i].toFloat())

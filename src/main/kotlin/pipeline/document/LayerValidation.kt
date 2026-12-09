@@ -33,6 +33,7 @@ private fun MutableList<String>.nonNegative(where: String, what: String, value: 
 
 private fun MutableList<String>.checkStroke(where: String, stroke: Stroke?) {
     stroke ?: return
+
     checkColor("$where stroke", stroke.color)
     nonNegative(where, "stroke width", stroke.width)
 }
@@ -45,9 +46,16 @@ private fun MutableList<String>.checkTone(where: String, tone: ImageTone) {
 
 private fun MutableList<String>.checkShadow(where: String, shadow: Shadow?) {
     shadow ?: return
+
     checkColor("$where shadow", shadow.color)
     nonNegative(where, "shadow blur", shadow.blur)
-    range(where, "shadow opacity", shadow.opacity, 0.0, 1.0)
+    range(
+        where = where,
+        what = "shadow opacity",
+        value = shadow.opacity,
+        min = 0.0,
+        max = 1.0
+    )
 }
 
 private fun MutableList<String>.checkFill(where: String, fill: Fill?) {
@@ -59,8 +67,20 @@ private fun MutableList<String>.checkFill(where: String, fill: Fill?) {
             if (!fill.angle.isFinite()) add("$where: gradient angle must be a number")
             fill.stops.forEachIndexed { i, stop ->
                 checkColor("$where gradient stop ${i + 1}", stop.color)
-                range(where, "gradient stop ${i + 1} offset", stop.offset, 0.0, 1.0)
-                range(where, "gradient stop ${i + 1} opacity", stop.opacity, 0.0, 1.0)
+                range(
+                    where = where,
+                    what = "gradient stop ${i + 1} offset",
+                    value = stop.offset,
+                    min = 0.0,
+                    max = 1.0
+                )
+                range(
+                    where = where,
+                    what = "gradient stop ${i + 1} opacity",
+                    value = stop.opacity,
+                    min = 0.0,
+                    max = 1.0
+                )
                 if (i > 0 && stop.offset < fill.stops[i - 1].offset) add("$where: gradient stop offsets must ascend")
             }
         }
@@ -69,6 +89,7 @@ private fun MutableList<String>.checkFill(where: String, fill: Fill?) {
 
 private fun MutableList<String>.checkPoints(where: String, shape: ShapeKind, points: List<Point>) {
     if (shape != ShapeKind.POLYGON) return
+
     if (points.size !in 3..16) add("$where: a polygon needs 3 to 16 points, but has ${points.size}")
     if (points.any { !it.x.isFinite() || !it.y.isFinite() || it.x !in 0.0..1.0 || it.y !in 0.0..1.0 }) {
         add("$where: polygon points are relative to the box and must be 0 to 1")
@@ -94,20 +115,39 @@ private fun MutableList<String>.checkLength(
 /** Problems with one layer: the common box, opacity and rotation, then whatever its own type adds. */
 internal fun MutableList<String>.checkLayer(layer: Layer) {
     val w = "layer \"${layer.id}\""
+
     if (!layer.x.isFinite() || !layer.y.isFinite()) add("$w: x and y must be numbers")
     positive(w, "width", layer.width)
     positive(w, "height", layer.height)
-    range(w, "opacity", layer.opacity, 0.0, 1.0)
+    range(
+        where = w,
+        what = "opacity",
+        value = layer.opacity,
+        min = 0.0,
+        max = 1.0
+    )
     if (!layer.rotation.isFinite() || layer.rotation <= -180.0 || layer.rotation > 180.0) {
         add("$w: rotation must be above -180 and at most 180 degrees, but is ${layer.rotation}")
     }
+
     when (layer) {
         is Layer.Text -> {
-            checkLength(w, "text", layer.text, 500)
+            checkLength(
+                where = w,
+                what = "text",
+                text = layer.text,
+                max = 500
+            )
             checkFont(w, layer.font)
             positive(w, "fontSize", layer.fontSize)
             positive(w, "lineHeight", layer.lineHeight)
-            range(w, "letterSpacing", layer.letterSpacing, -0.1, 0.5)
+            range(
+                where = w,
+                what = "letterSpacing",
+                value = layer.letterSpacing,
+                min = -0.1,
+                max = 0.5
+            )
             checkColor(w, layer.color)
             layer.fit?.let {
                 positive(w, "fit.minSize", it.minSize)
@@ -131,9 +171,27 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
         }
         is Layer.Image -> {
             if (layer.asset.isBlank()) add("$w: asset must not be blank")
-            range(w, "crop focusX", layer.crop.focusX, 0.0, 1.0)
-            range(w, "crop focusY", layer.crop.focusY, 0.0, 1.0)
-            range(w, "crop zoom", layer.crop.zoom, 1.0, 8.0)
+            range(
+                where = w,
+                what = "crop focusX",
+                value = layer.crop.focusX,
+                min = 0.0,
+                max = 1.0
+            )
+            range(
+                where = w,
+                what = "crop focusY",
+                value = layer.crop.focusY,
+                min = 0.0,
+                max = 1.0
+            )
+            range(
+                where = w,
+                what = "crop zoom",
+                value = layer.crop.zoom,
+                min = 1.0,
+                max = 8.0
+            )
             layer.mask?.let {
                 nonNegative(w, "mask cornerRadius", it.cornerRadius)
                 checkPoints("$w mask", it.shape, it.points)
@@ -144,7 +202,13 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
         }
         is Layer.Logo -> if (layer.asset != null && layer.asset.isBlank()) add("$w: asset must not be blank when set")
         is Layer.Cta -> {
-            checkLength(w, "text", layer.text, 40, oneLine = true)
+            checkLength(
+                where = w,
+                what = "text",
+                text = layer.text,
+                max = 40,
+                oneLine = true
+            )
             checkFont(w, layer.font)
             positive(w, "fontSize", layer.fontSize)
             checkColor(w, layer.textColor)
@@ -153,12 +217,25 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             nonNegative(w, "cornerRadius", layer.cornerRadius)
             nonNegative(w, "paddingX", layer.paddingX)
             nonNegative(w, "paddingY", layer.paddingY)
-            range(w, "letterSpacing", layer.letterSpacing, -0.1, 0.5)
+            range(
+                where = w,
+                what = "letterSpacing",
+                value = layer.letterSpacing,
+                min = -0.1,
+                max = 0.5
+            )
             checkShadow(w, layer.shadow)
         }
         is Layer.Badge -> {
             if (layer.lines.size !in 1..3) add("$w: a badge has 1 to 3 lines, but has ${layer.lines.size}")
-            layer.lines.forEachIndexed { i, line -> checkLength(w, "badge line ${i + 1}", line, 24) }
+            layer.lines.forEachIndexed { i, line ->
+                checkLength(
+                    where = w,
+                    what = "badge line ${i + 1}",
+                    text = line,
+                    max = 24
+                )
+            }
             checkFont(w, layer.font)
             positive(w, "fontSize", layer.fontSize)
             checkColor(w, layer.textColor)

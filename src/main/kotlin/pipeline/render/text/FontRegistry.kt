@@ -37,9 +37,11 @@ class FontRegistry {
             else -> ref
         }
         val italic = ref.italic || named.italic
-        pick(named.family, ref.weight, italic)?.let { return ResolvedFont(it, false) }
-        pick(FALLBACK_FAMILY, ref.weight, italic)?.let { return ResolvedFont(it, true) }
-        return ResolvedFont(Font(Font.SANS_SERIF, Font.PLAIN, 1), true)
+
+        pick(named.family, ref.weight, italic)?.let { return ResolvedFont(font = it, fallback = false) }
+        pick(FALLBACK_FAMILY, ref.weight, italic)?.let { return ResolvedFont(font = it, fallback = true) }
+
+        return ResolvedFont(font = Font(Font.SANS_SERIF, Font.PLAIN, 1), fallback = true)
     }
 
     /**
@@ -51,19 +53,34 @@ class FontRegistry {
     fun snapWeight(family: String, weight: Int, italic: Boolean = false): Int {
         val list = findFamily(family) ?: findFamily(FALLBACK_FAMILY) ?: return weight
         val styled = list.filter { it.italic == italic }.ifEmpty { list }
+
         return nearestWeight(styled.map { it.weight }, weight) ?: weight
     }
 
     /** For GET /api/fonts. */
     @Synchronized
     fun families(): List<FontFamilyInfo> =
-        entries.map { (family, list) -> FontFamilyInfo(family, list.map { it.weight }.distinct().sorted(), sources[family] ?: "bundled") }
+        entries.map { (family, list) ->
+            val weights = list
+                .map { it.weight }
+                .distinct()
+                .sorted()
+            FontFamilyInfo(family, weights, sources[family] ?: "bundled")
+        }
 
     /**
      * Registers the kit's own font file as family "brand" (weight 600) when its brand.json names no typography (D.3).
      */
     fun registerBrandFont(kit: BrandKit) {
-        if (kit.brand.typography == null) register(BRAND_FAMILY, 600, false, kit.font, "brand")
+        if (kit.brand.typography == null) {
+            register(
+                family = BRAND_FAMILY,
+                weight = 600,
+                italic = false,
+                font = kit.font,
+                source = "brand"
+            )
+        }
     }
 
     private fun findFamily(family: String): MutableList<Entry>? =
@@ -71,8 +88,10 @@ class FontRegistry {
 
     private fun pick(family: String, weight: Int, italic: Boolean): Font? {
         val list = findFamily(family) ?: return null
+
         val styled = list.filter { it.italic == italic }.ifEmpty { list }
         val nearest = nearestWeight(styled.map { it.weight }, weight)
+
         return styled.firstOrNull { it.weight == nearest }?.font
     }
 

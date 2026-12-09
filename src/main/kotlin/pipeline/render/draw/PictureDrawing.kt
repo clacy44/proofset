@@ -35,23 +35,28 @@ private val reductions = WeakHashMap<BufferedImage, MutableList<BufferedImage>>(
 private fun reducedFor(image: BufferedImage, ratio: Double): BufferedImage {
     val levels = if (ratio < 2.0) 0 else (ln(ratio) / ln(2.0)).toInt()
     if (levels == 0) return image
+
     synchronized(reductions) {
         val chain = reductions.getOrPut(image) { mutableListOf() }
         while (chain.size < levels) {
             val previous = chain.lastOrNull() ?: image
             if (previous.width <= 1 || previous.height <= 1) break
+
             chain += reduceTo(previous, (previous.width + 1) / 2, (previous.height + 1) / 2)
         }
+
         return chain.getOrNull(levels - 1) ?: chain.lastOrNull() ?: image
     }
 }
 
 internal fun reduceTo(image: BufferedImage, width: Int, height: Int): BufferedImage {
     var current = image
+
     // Halve at most by two per step; a bigger single step skips pixels.
     while (current.width / 2 > width || current.height / 2 > height) {
         current = reduceStep(current, max(width, current.width / 2), max(height, current.height / 2))
     }
+
     return reduceStep(current, width, height)
 }
 
@@ -62,6 +67,7 @@ private fun reduceStep(image: BufferedImage, width: Int, height: Int): BufferedI
     g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
     g.drawImage(image, 0, 0, width, height, null)
     g.dispose()
+
     return out
 }
 
@@ -83,6 +89,7 @@ internal fun drawPicture(
     val source = reducedFor(image, ratio)
     val fx = image.width.toDouble() / source.width
     val fy = image.height.toDouble() / source.height
+
     val at = AffineTransform()
     at.translate(dest.x, dest.y)
     at.scale(dest.width / sw, dest.height / sh)
@@ -95,9 +102,11 @@ internal fun drawPicture(
 internal fun drawHatch(g: Graphics2D, box: Box) {
     val saved = g.clip
     val savedStroke = g.stroke
+
     g.clip(Rectangle2D.Double(box.x, box.y, box.width, box.height))
     g.color = HATCH_BACKGROUND
     g.fill(Rectangle2D.Double(box.x, box.y, box.width, box.height))
+
     g.color = HATCH_LINE
     g.stroke = BasicStroke(max(1.5f, (min(box.width, box.height) / 150).toFloat()))
     var offset = -box.height
@@ -105,6 +114,7 @@ internal fun drawHatch(g: Graphics2D, box: Box) {
         g.draw(Line2D.Double(box.x + offset, box.y + box.height, box.x + offset + box.height, box.y))
         offset += HATCH_SPACING
     }
+
     g.stroke = savedStroke
     g.clip = saved
 }
@@ -140,6 +150,13 @@ internal fun drawThroughMask(g: Graphics2D, box: Box, mask: Shape, scale: Double
     cut.composite = AlphaComposite.DstIn
     cut.drawImage(coverage, 0, 0, null)
     cut.dispose()
-    blit(g, layer, x0 / scale, y0 / scale, scale)
+
+    blit(
+        g = g,
+        image = layer,
+        originX = x0 / scale,
+        originY = y0 / scale,
+        scale = scale
+    )
 }
 

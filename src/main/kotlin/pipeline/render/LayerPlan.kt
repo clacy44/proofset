@@ -36,42 +36,82 @@ internal class LayerPlan(
     val paint: (Graphics2D, Double) -> Unit
 )
 
-internal fun layerBox(layer: Layer) = Box(layer.x, layer.y, layer.width, layer.height)
+internal fun layerBox(layer: Layer) = Box(
+    x = layer.x,
+    y = layer.y,
+    width = layer.width,
+    height = layer.height
+)
 
 internal fun Box.union(other: Box): Box {
     val x0 = min(x, other.x)
     val y0 = min(y, other.y)
-    return Box(x0, y0, max(x + width, other.x + other.width) - x0, max(y + height, other.y + other.height) - y0)
+    val right = max(x + width, other.x + other.width)
+    val bottom = max(y + height, other.y + other.height)
+
+    return Box(
+        x = x0,
+        y = y0,
+        width = right - x0,
+        height = bottom - y0
+    )
 }
 
-internal fun Box.grow(by: Double) = Box(x - by, y - by, width + 2 * by, height + 2 * by)
+internal fun Box.grow(by: Double) = Box(
+    x = x - by,
+    y = y - by,
+    width = width + 2 * by,
+    height = height + 2 * by
+)
 
 private fun Box.roundedOut(): Box {
     val x0 = floor(x)
     val y0 = floor(y)
-    return Box(x0, y0, ceil(x + width) - x0, ceil(y + height) - y0)
+
+    return Box(
+        x = x0,
+        y = y0,
+        width = ceil(x + width) - x0,
+        height = ceil(y + height) - y0
+    )
 }
 
 internal fun shadowSpec(shadow: Shadow?, renderContext: RenderContext): ShadowSpec? = shadow?.let {
     val base = resolveColor(it.color, renderContext.tokens)
     val alpha = (base.alpha * it.opacity.coerceIn(0.0, 1.0)).toInt()
-    ShadowSpec(Color(base.red, base.green, base.blue, alpha), it.dx, it.dy, it.blur.coerceAtLeast(0.0))
+    ShadowSpec(
+        color = Color(base.red, base.green, base.blue, alpha),
+        dx = it.dx,
+        dy = it.dy,
+        blur = it.blur.coerceAtLeast(0.0)
+    )
 }
 
 /** Metrics for a layer whose drawn area is [bounds]; the sprite also covers the box and the shadow. */
 internal fun metricsFor(layer: Layer, bounds: Box, shadow: ShadowSpec?, text: TextMetrics? = null): LayerMetrics {
     var area = bounds.union(layerBox(layer))
     if (shadow != null) {
-        area = area.union(
-            Box(bounds.x + shadow.dx, bounds.y + shadow.dy, bounds.width, bounds.height).grow(shadow.blur)
+        val shadowBox = Box(
+            x = bounds.x + shadow.dx,
+            y = bounds.y + shadow.dy,
+            width = bounds.width,
+            height = bounds.height
         )
+        area = area.union(shadowBox.grow(shadow.blur))
     }
-    return LayerMetrics(layer.id, bounds, area.roundedOut(), text)
+
+    return LayerMetrics(
+        id = layer.id,
+        bounds = bounds,
+        sprite = area.roundedOut(),
+        text = text
+    )
 }
 
 internal fun createGraphics(image: BufferedImage): Graphics2D {
     val g = image.createGraphics()
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+
     // grayscale, not LCD
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
     g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON)
@@ -79,6 +119,7 @@ internal fun createGraphics(image: BufferedImage): Graphics2D {
     g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
     g.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY)
+
     return g
 }
 
@@ -95,12 +136,15 @@ internal fun spriteImage(plan: LayerPlan, scale: Double): BufferedImage {
     g.translate(-sprite.x, -sprite.y)
     plan.paint(g, scale)
     g.dispose()
+
     val shadow = plan.shadow ?: return content
+
     val result = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
     val rg = createGraphics(result)
     rg.drawImage(shadowOf(content, shadow, scale), 0, 0, null)
     rg.drawImage(content, 0, 0, null)
     rg.dispose()
+
     return result
 }
 
@@ -117,15 +161,21 @@ internal fun blit(
     opacity: Double = 1.0
 ) {
     val previous = g.composite
-    if (opacity < 1.0) g.composite = AlphaComposite.getInstance(
-        AlphaComposite.SRC_OVER,
-        opacity.toFloat().coerceIn(0f, 1f)
-    )
+    if (opacity < 1.0) {
+        g.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacity.toFloat().coerceIn(0f, 1f))
+    }
+
     val hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION)
-    if (isPixelAligned(g.transform, originX, originY, scale)) g.setRenderingHint(
-        RenderingHints.KEY_INTERPOLATION,
-        RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
+    val aligned = isPixelAligned(
+        transform = g.transform,
+        originX = originX,
+        originY = originY,
+        scale = scale
     )
+    if (aligned) {
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+    }
+
     g.drawImage(image, AffineTransform(1.0 / scale, 0.0, 0.0, 1.0 / scale, originX, originY), null)
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint)
     g.composite = previous
@@ -135,6 +185,8 @@ internal fun blit(
 private fun isPixelAligned(transform: AffineTransform, originX: Double, originY: Double, scale: Double): Boolean {
     if (abs(transform.shearX) > 1e-9 || abs(transform.shearY) > 1e-9) return false
     if (abs(transform.scaleX - scale) > 1e-9 || abs(transform.scaleY - scale) > 1e-9) return false
+
     val device = transform.transform(Point2D.Double(originX, originY), null)
+
     return abs(device.x - round(device.x)) < 1e-6 && abs(device.y - round(device.y)) < 1e-6
 }

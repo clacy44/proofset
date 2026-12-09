@@ -46,7 +46,12 @@ fun brandChecks(
     logo: BufferedImage = brand.logo,
     ground: BufferedImage? = null
 ): List<CheckResult> = listOf(
-    logoPresent(image, logoBox, logo, ground),
+    logoPresent(
+        image = image,
+        box = logoBox,
+        logo = logo,
+        ground = ground
+    ),
     brandColorUsed(image, brand)
 )
 
@@ -56,11 +61,10 @@ private fun logoPresent(
     logo: BufferedImage,
     ground: BufferedImage?
 ): CheckResult {
-    if (box == null || box.width <= 0.0 || box.height <= 0.0) return CheckResult(
-        "logo_present",
-        false,
-        "the creative has no logo to compare"
-    )
+    if (box == null || box.width <= 0.0 || box.height <= 0.0) {
+        return CheckResult(name = "logo_present", passed = false, detail = "the creative has no logo to compare")
+    }
+
     // The brand's logo drawn the way the renderer draws a logo layer, into a patch that covers the box to whole pixels.
     // Scaling it to whole pixels instead would sample differently from the picture, and a small, sharp logo would fail
     // by that alone.
@@ -68,34 +72,75 @@ private fun logoPresent(
     val y0 = floor(box.y).toInt()
     val width = ceil(box.maxX).toInt() - x0
     val height = ceil(box.maxY).toInt() - y0
-    val inBox = Box(box.x - x0, box.y - y0, box.width, box.height)
+    val inBox = Box(
+        x = box.x - x0,
+        y = box.y - y0,
+        width = box.width,
+        height = box.height
+    )
+
     // The logo alone says which pixels are the logo's; the same logo over the ground says what they should look like.
-    val alone = logoPatch(width, height, null, 0, 0, logo, inBox)
-    val expected = if (ground == null) alone else logoPatch(width, height, ground, x0, y0, logo, inBox)
+    val alone = logoPatch(
+        width = width,
+        height = height,
+        ground = null,
+        x0 = 0,
+        y0 = 0,
+        logo = logo,
+        box = inBox
+    )
+    val expected = if (ground == null) {
+        alone
+    } else {
+        logoPatch(
+            width = width,
+            height = height,
+            ground = ground,
+            x0 = x0,
+            y0 = y0,
+            logo = logo,
+            box = inBox
+        )
+    }
+
     var total = 0L
     var pixels = 0
     for (y in 0 until expected.height) {
         val iy = y0 + y
         if (iy < 0 || iy >= image.height) continue
+
         for (x in 0 until expected.width) {
             val ix = x0 + x
             if (ix < 0 || ix >= image.width) continue
+
             if (alone.getRGB(x, y) ushr 24 > LOGO_OPAQUE_ALPHA) {
                 total += channelDifference(expected.getRGB(x, y), image.getRGB(ix, iy))
                 pixels++
             }
         }
     }
-    if (pixels == 0) return CheckResult("logo_present", false, "the logo has no opaque pixels to compare")
+    if (pixels == 0) {
+        return CheckResult(name = "logo_present", passed = false, detail = "the logo has no opaque pixels to compare")
+    }
+
     val mean = total.toDouble() / (pixels * 3)
     val matches = mean <= LOGO_MAX_DIFFERENCE
+
+    // A pass says what is true in plain words; the measured sentence is kept for a failure, and the numbers stay in
+    // measured and limit.
+    val detail = if (matches) {
+        "the logo matches the brand kit"
+    } else {
+        "logo differs by ${mean.format(decimals = 1)} per color channel " +
+            "(allows ${LOGO_MAX_DIFFERENCE.format(decimals = 1)})"
+    }
+
     return CheckResult(
-        "logo_present",
-        matches,
-        // A pass says what is true in plain words; the measured sentence is kept for a failure, and the numbers stay in
-        // measured and limit.
-        if (matches) "the logo matches the brand kit" else "logo differs by ${mean.format(1)} per color channel (allows ${LOGO_MAX_DIFFERENCE.format(1)})",
-        measured = mean.format(1), limit = LOGO_MAX_DIFFERENCE.format(1)
+        name = "logo_present",
+        passed = matches,
+        detail = detail,
+        measured = mean.format(decimals = 1),
+        limit = LOGO_MAX_DIFFERENCE.format(decimals = 1)
     )
 }
 
@@ -114,34 +159,60 @@ private fun logoPatch(
 ): BufferedImage {
     val patch = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
     if (ground != null) {
-        for (y in 0 until height) for (x in 0 until width) {
-            val gx = x0 + x
-            val gy = y0 + y
-            if (gx in 0 until ground.width && gy in 0 until ground.height) patch.setRGB(x, y, ground.getRGB(gx, gy))
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                val gx = x0 + x
+                val gy = y0 + y
+                if (gx in 0 until ground.width && gy in 0 until ground.height) patch.setRGB(x, y, ground.getRGB(gx, gy))
+            }
         }
     }
+
     val g = createGraphics(patch)
-    drawPicture(g, logo, 0.0, 0.0, logo.width.toDouble(), logo.height.toDouble(), box, 1.0)
+    drawPicture(
+        g = g,
+        image = logo,
+        sx = 0.0,
+        sy = 0.0,
+        sw = logo.width.toDouble(),
+        sh = logo.height.toDouble(),
+        dest = box,
+        scale = 1.0
+    )
     g.dispose()
+
     return patch
 }
 
 private fun brandColorUsed(image: BufferedImage, brand: BrandKit): CheckResult {
     val width = image.width
     val height = image.height
+
     // One bulk read: a getRGB call per pixel would dominate a run of sixty creatives.
     val pixels = image.getRGB(0, 0, width, height, null, 0, width)
     val accent = brand.accentColor.rgb
     var matching = 0L
-    for (pixel in pixels) if (isNear(pixel, accent)) matching++
+    for (pixel in pixels) {
+        if (isNear(pixel, accent)) matching++
+    }
+
     val percent = matching * 100.0 / (width.toLong() * height)
     val used = percent >= ACCENT_MIN_PERCENT
+
+    // Two decimals here: the limit is 0.02, which one decimal would print as 0.0.
+    val detail = if (used) {
+        "the brand's accent color is used"
+    } else {
+        "accent color covers ${percent.format(decimals = 2)} percent of the image " +
+            "(needs ${ACCENT_MIN_PERCENT.format(decimals = 2)})"
+    }
+
     return CheckResult(
-        "brand_color_used",
-        used,
-        // Two decimals here: the limit is 0.02, which one decimal would print as 0.0.
-        if (used) "the brand's accent color is used" else "accent color covers ${percent.format(2)} percent of the image (needs ${ACCENT_MIN_PERCENT.format(2)})",
-        measured = percent.format(2), limit = ACCENT_MIN_PERCENT.format(2)
+        name = "brand_color_used",
+        passed = used,
+        detail = detail,
+        measured = percent.format(decimals = 2),
+        limit = ACCENT_MIN_PERCENT.format(decimals = 2)
     )
 }
 

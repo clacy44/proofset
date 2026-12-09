@@ -23,6 +23,7 @@ internal fun neededContrast(sizePx: Double, weight: Int): Double =
 /** The WCAG contrast ratio of two colors, from 1 (identical) to 21 (black on white). */
 internal fun contrastRatio(a: Color, b: Color): Double {
     val (lighter, darker) = listOf(relativeLuminance(a), relativeLuminance(b)).sortedDescending()
+
     return (lighter + 0.05) / (darker + 0.05)
 }
 
@@ -32,5 +33,6 @@ internal fun relativeLuminance(color: Color): Double {
         val c = channel / 255.0
         return if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
     }
+
     return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
 }

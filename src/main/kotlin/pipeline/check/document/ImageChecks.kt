@@ -15,31 +15,46 @@ private const val UPSCALE_WARNING = 1.5
 internal fun imageResolution(input: CheckInput): List<CheckOutcome> {
     val pictures = input.shown.filterIsInstance<Layer.Image>()
     if (pictures.isEmpty()) return listOf(notChecked("image_resolution", "The creative has no picture to measure, so resolution was not checked."))
+
     return pictures.flatMap { imageResolutionOf(input, it) }.orPass("image_resolution", "Every picture has enough pixels.")
 }
 
 private fun imageResolutionOf(input: CheckInput, layer: Layer.Image): List<CheckOutcome> = listOfNotNull(run {
-    val image = input.renderContext.images.image(layer.asset)
-        // The picture is reported as missing_image; here it is only said that its resolution could not be measured.
-        ?: return@run notChecked("image_resolution", "The picture in ${label(layer)} did not load, so its resolution was not checked.", layer.id)
+    val loaded = input.renderContext.images.image(layer.asset)
+    // The picture is reported as missing_image; here it is only said that its resolution could not be measured.
+    val image = loaded ?: return@run notChecked(
+        "image_resolution",
+        "The picture in ${label(layer)} did not load, so its resolution was not checked.",
+        layer.id
+    )
     val iw = image.width.toDouble()
     val ih = image.height.toDouble()
+
     // Drawn pixels per source pixel: how much the picture is enlarged.
     val enlargement = when (layer.fit) {
         ImageFit.COVER -> max(layer.width / iw, layer.height / ih) * layer.crop.zoom.coerceAtLeast(1.0)
         ImageFit.CONTAIN -> min(layer.width / iw, layer.height / ih)
     }
-    val measured = "${enlargement.format(2)}x"
+    val measured = "${enlargement.format(decimals = 2)}x"
+
     when {
         enlargement > UPSCALE_WARNING -> CheckOutcome(
-            "image_resolution", Status.WARNING,
-            "The picture in ${label(layer)} is enlarged ${enlargement.format()} times and will look soft: use a larger image.", layer.id,
-            measured = measured, limit = "${UPSCALE_WARNING.format()}x",
+            check = "image_resolution",
+            status = Status.WARNING,
+            message = "The picture in ${label(layer)} is enlarged ${enlargement.format()} times and will look soft: " +
+                "use a larger image.",
+            layerId = layer.id,
+            measured = measured,
+            limit = "${UPSCALE_WARNING.format()}x"
         )
         enlargement > 1.0 -> CheckOutcome(
-            "image_resolution", Status.INFO,
-            "The picture in ${label(layer)} is enlarged ${enlargement.format()} times: acceptable, but a larger image would be sharper.", layer.id,
-            measured = measured, limit = "1.0x",
+            check = "image_resolution",
+            status = Status.INFO,
+            message = "The picture in ${label(layer)} is enlarged ${enlargement.format()} times: " +
+                "acceptable, but a larger image would be sharper.",
+            layerId = layer.id,
+            measured = measured,
+            limit = "1.0x"
         )
         else -> null
     }

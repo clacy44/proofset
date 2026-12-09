@@ -22,9 +22,12 @@ internal data class ResolvedTone(
  */
 internal fun resolveTone(tone: ImageTone, tokens: BrandTokens): ResolvedTone? = when (tone.mode) {
     ToneMode.NONE -> null
-    ToneMode.TINTED if tone.tint != null -> ResolvedTone(ToneMode.TINTED, resolveColor(tone.tint, tokens).rgb and 0xFFFFFF, tone.amount.coerceIn(0, 100))
-    ToneMode.DEEP -> ResolvedTone(ToneMode.DEEP, 0, 0)
-    else -> ResolvedTone(ToneMode.MONO, 0, 0)
+    ToneMode.TINTED if tone.tint != null -> {
+        val tint = resolveColor(tone.tint, tokens).rgb and 0xFFFFFF
+        ResolvedTone(mode = ToneMode.TINTED, tint = tint, amount = tone.amount.coerceIn(0, 100))
+    }
+    ToneMode.DEEP -> ResolvedTone(mode = ToneMode.DEEP, tint = 0, amount = 0)
+    else -> ResolvedTone(mode = ToneMode.MONO, tint = 0, amount = 0)
 }
 
 /**
@@ -56,6 +59,7 @@ private val tonedCopies = WeakHashMap<BufferedImage, MutableMap<ResolvedTone, Bu
  */
 internal fun toned(image: BufferedImage, tone: ResolvedTone?): BufferedImage {
     if (tone == null) return image
+
     synchronized(tonedCopies) {
         return tonedCopies.getOrPut(image) { mutableMapOf() }.getOrPut(tone) { tonedCopy(image, tone) }
     }
@@ -69,6 +73,7 @@ private fun tonedCopy(image: BufferedImage, tone: ResolvedTone): BufferedImage {
     val share = if (tone.mode == ToneMode.TINTED) tone.amount else 0
     val deep = tone.mode == ToneMode.DEEP
     fun toward(gray: Int, tint: Int): Int = (gray * (100 - share) + tint * share + 50) / 100
+
     val row = IntArray(image.width)
     for (y in 0 until image.height) {
         image.getRGB(0, y, image.width, 1, row, 0, image.width)
@@ -80,5 +85,6 @@ private fun tonedCopy(image: BufferedImage, tone: ResolvedTone): BufferedImage {
         }
         out.setRGB(0, y, image.width, 1, row, 0, image.width)
     }
+
     return out
 }

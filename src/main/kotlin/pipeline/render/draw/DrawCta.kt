@@ -49,8 +49,16 @@ internal fun capHeight(font: Font, size: Double): Double =
 private fun iconSlot(icon: CtaIcon, size: Double) = if (icon == CtaIcon.NONE) 0.0 else (ICON_GAP + ICON_WIDTH) * size
 
 /** Label plus icon at [size]: what the button's content needs between its paddings. */
-private fun contentWidth(label: String, font: Font, layer: Layer.Cta, size: Double) =
-    oneLine(label, font, size, layer.letterSpacing).width + iconSlot(layer.icon, size)
+private fun contentWidth(label: String, font: Font, layer: Layer.Cta, size: Double): Double {
+    val line = oneLine(
+        text = label,
+        font = font,
+        size = size,
+        letterSpacing = layer.letterSpacing
+    )
+
+    return line.width + iconSlot(layer.icon, size)
+}
 
 /** The [width] and [height], in px, a hugging button wants. */
 data class HugSize(
@@ -65,7 +73,13 @@ data class HugSize(
 fun ctaHugSize(layer: Layer.Cta, renderContext: RenderContext): HugSize {
     val font = renderContext.fonts.resolve(layer.font, renderContext.tokens).font
     val label = applyTransform(layer.text, layer.transform, renderContext.locale)
-    val width = contentWidth(label, font, layer, layer.fontSize) + 2 * layer.paddingX
+    val labelWidth = contentWidth(
+        label = label,
+        font = font,
+        layer = layer,
+        size = layer.fontSize
+    )
+    val width = labelWidth + 2 * layer.paddingX
     val height = HUG_LINE * layer.fontSize + 2 * layer.paddingY
 
     return HugSize(width, height)
@@ -76,59 +90,86 @@ internal fun planCta(layer: Layer.Cta, renderContext: RenderContext): LayerPlan 
     val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
     val font = resolved.font
     val label = applyTransform(layer.text, layer.transform, renderContext.locale)
+
     // A fixed box shrinks the label, down to 0.6 of the size, until label and icon fit between the paddings.
     var size = layer.fontSize
     val room = box.width - 2 * layer.paddingX
     if (!layer.hug) {
         repeat(3) {
-            val needed = contentWidth(label, font, layer, size)
-            if (needed > room && size > layer.fontSize * SHRINK_FLOOR) size = max(
-                layer.fontSize * SHRINK_FLOOR,
-                size * room / needed
+            val needed = contentWidth(
+                label = label,
+                font = font,
+                layer = layer,
+                size = size
             )
+            val shrinkable = needed > room && size > layer.fontSize * SHRINK_FLOOR
+            if (shrinkable) size = max(layer.fontSize * SHRINK_FLOOR, size * room / needed)
         }
     }
-    val line = oneLine(label, font, size, layer.letterSpacing)
+
+    val line = oneLine(
+        text = label,
+        font = font,
+        size = size,
+        letterSpacing = layer.letterSpacing
+    )
     val content = line.width + iconSlot(layer.icon, size)
     val cap = capHeight(font, size)
     val baseline = box.y + box.height / 2 + cap / 2
     val left = box.x + (box.width - content) / 2
-    val pill: Shape = RoundRectangle2D.Double(
-        box.x,
-        box.y,
-        box.width,
-        box.height,
-        2 * min(layer.cornerRadius, min(box.width, box.height) / 2),
-        2 * min(layer.cornerRadius, min(box.width, box.height) / 2)
-    )
+    val arc = 2 * min(layer.cornerRadius, min(box.width, box.height) / 2)
+    val pill: Shape = RoundRectangle2D.Double(box.x, box.y, box.width, box.height, arc, arc)
+
     val shadow = shadowSpec(layer.shadow, renderContext)
     val fill = layer.fill?.let { paintOf(it, box, renderContext) }
     val textColor = resolveColor(layer.textColor, renderContext.tokens)
-    val metrics = metricsFor(
-        layer, box.grow(strokeReach(layer.stroke)), shadow,
-        TextMetrics(
-            fontSize = size, lines = 1, contentHeight = HUG_LINE * size, baselines = listOf(baseline),
-            lineWidths = listOf(content),
-            overflow = content > room + 0.5 || cap > box.height,
-            missingGlyphs = font.canDisplayUpTo(label) != -1,
-            fontFallback = resolved.fallback
-        )
+    val textMetrics = TextMetrics(
+        fontSize = size,
+        lines = 1,
+        contentHeight = HUG_LINE * size,
+        baselines = listOf(baseline),
+        lineWidths = listOf(content),
+        overflow = content > room + 0.5 || cap > box.height,
+        missingGlyphs = font.canDisplayUpTo(label) != -1,
+        fontFallback = resolved.fallback
     )
+    val metrics = metricsFor(
+        layer = layer,
+        bounds = box.grow(strokeReach(layer.stroke)),
+        shadow = shadow,
+        text = textMetrics
+    )
+
     return LayerPlan(metrics, shadow) { g, _ ->
         if (fill != null) {
             g.paint = fill
             g.fill(pill)
         }
-        layer.stroke?.let { drawStroke(g, pill, it, renderContext) }
+
+        layer.stroke?.let {
+            drawStroke(
+                g = g,
+                path = pill,
+                stroke = it,
+                renderContext = renderContext
+            )
+        }
         g.color = textColor
         line.layout.draw(g, left.toFloat(), baseline.toFloat())
-        drawIcon(g, layer.icon, left + line.width + ICON_GAP * size, baseline - cap / 2, size)
+        drawIcon(
+            g = g,
+            icon = layer.icon,
+            x = left + line.width + ICON_GAP * size,
+            cy = baseline - cap / 2,
+            size = size
+        )
     }
 }
 
 /** The vector glyph after the label: an arrow or a chevron, 0.6 em wide, centered on [cy]. */
 private fun drawIcon(g: Graphics2D, icon: CtaIcon, x: Double, cy: Double, size: Double) {
     if (icon == CtaIcon.NONE) return
+
     val width = ICON_WIDTH * size
     g.stroke = BasicStroke(max(1.0, 0.1 * size).toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
     val path = Path2D.Double()
@@ -147,5 +188,6 @@ private fun drawIcon(g: Graphics2D, icon: CtaIcon, x: Double, cy: Double, size: 
             path.lineTo(mid - 0.11 * size, cy + 0.22 * size)
         }
     }
+
     g.draw(path)
 }

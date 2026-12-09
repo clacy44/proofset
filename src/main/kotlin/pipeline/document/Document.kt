@@ -90,9 +90,16 @@ fun legacyDropKind(reason: String): DropKind = when {
 }
 
 private val slotSentenceNames = mapOf(
-    "eyebrow" to "the eyebrow", "headline" to "the headline", "subheadline" to "the subheadline", "cta" to "the button label",
-    "legal" to "the legal line", "badge" to "the badge", "hero" to "the hero image", "logo" to "the logo",
-    "backdrop" to "the backdrop", "product" to "the product picture",
+    "eyebrow" to "the eyebrow",
+    "headline" to "the headline",
+    "subheadline" to "the subheadline",
+    "cta" to "the button label",
+    "legal" to "the legal line",
+    "badge" to "the badge",
+    "hero" to "the hero image",
+    "logo" to "the logo",
+    "backdrop" to "the backdrop",
+    "product" to "the product picture"
 )
 
 /**
@@ -113,7 +120,10 @@ val PICTURE_WINDOW_SLOTS = setOf("hero", "backdrop")
 fun CreativeDocument.withLegacyDropKinds(): CreativeDocument {
     val dropped = origin?.dropped ?: return this
     if (dropped.none { it.kind == null }) return this
-    return copy(origin = origin.copy(dropped = dropped.map { it.copy(kind = it.kind ?: legacyDropKind(it.reason)) }))
+
+    val withKinds = dropped.map { it.copy(kind = it.kind ?: legacyDropKind(it.reason)) }
+
+    return copy(origin = origin.copy(dropped = withKinds))
 }
 
 /** A required slot (the headline, the call to action) that stays in the creative but at [size] px, where its layout asks for at least [minimum] px. */

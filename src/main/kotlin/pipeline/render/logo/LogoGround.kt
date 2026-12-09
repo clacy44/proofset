@@ -25,10 +25,19 @@ private const val HIDES_BELOW = 0.999
  */
 internal fun flatGroundsUnder(below: List<Layer>, box: Box, tokens: BrandTokens): List<Color>? {
     val grounds = LinkedHashMap<Int, Color>()
-    for (fy in sampleRows) for (fx in sampleColumns) {
-        val ground = groundAt(below, box.x + box.width * fx, box.y + box.height * fy, tokens) ?: return null
-        grounds[ground.rgb] = ground
+    for (fy in sampleRows) {
+        for (fx in sampleColumns) {
+            val sampled = groundAt(
+                layers = below,
+                x = box.x + box.width * fx,
+                y = box.y + box.height * fy,
+                tokens = tokens
+            )
+            val ground = sampled ?: return null
+            grounds[ground.rgb] = ground
+        }
     }
+
     return grounds.values.toList()
 }
 
@@ -37,12 +46,17 @@ private fun groundAt(layers: List<Layer>, x: Double, y: Double, tokens: BrandTok
     var ground: Color? = null
     for (layer in layers) {
         if (!layer.visible || layer.opacity <= 0.0) continue
+
         when (layer) {
             is Layer.Shape -> if (covers(layer, x, y)) ground = under(layer, ground, tokens)
-            is Layer.Image -> if (x >= layer.x && x <= layer.x + layer.width && y >= layer.y && y <= layer.y + layer.height) ground = null
+            is Layer.Image -> {
+                val inside = x >= layer.x && x <= layer.x + layer.width && y >= layer.y && y <= layer.y + layer.height
+                if (inside) ground = null
+            }
             else -> {}
         }
     }
+
     return ground
 }
 
@@ -68,12 +82,25 @@ private fun mixed(top: Color, bottom: Color, alpha: Double) = Color(
 
 /** Whether the point lies inside the shape, which may be turned about its center. */
 private fun covers(layer: Layer.Shape, x: Double, y: Double): Boolean {
-    val box = Box(layer.x, layer.y, layer.width, layer.height)
+    val box = Box(
+        x = layer.x,
+        y = layer.y,
+        width = layer.width,
+        height = layer.height
+    )
     val point = Point2D.Double(x, y)
     if (layer.rotation != 0.0) {
         AffineTransform
             .getRotateInstance(Math.toRadians(-layer.rotation), box.x + box.width / 2, box.y + box.height / 2)
             .transform(point, point)
     }
-    return shapePath(layer.shape, box, layer.cornerRadius, layer.points).contains(point.x, point.y)
+
+    val outline = shapePath(
+        kind = layer.shape,
+        box = box,
+        cornerRadius = layer.cornerRadius,
+        points = layer.points
+    )
+
+    return outline.contains(point.x, point.y)
 }

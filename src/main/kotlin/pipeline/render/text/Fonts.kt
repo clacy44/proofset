@@ -1,6 +1,7 @@
 package io.github.clacy44.creative.pipeline.render.text
 
 import java.awt.Font
+import kotlin.math.abs
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -24,7 +25,7 @@ fun FontRegistry.brandFamilies(): List<FontFamilyInfo> = families().filter { it.
 
 /** The weight in [available] nearest to [wanted]; on a tie the heavier one; null when [available] is empty. */
 internal fun nearestWeight(available: Collection<Int>, wanted: Int): Int? =
-    available.minWithOrNull(compareBy<Int> { kotlin.math.abs(it - wanted) }.thenByDescending { it })
+    available.minWithOrNull(compareBy<Int> { abs(it - wanted) }.thenByDescending { it })
 
 data class ResolvedFont(
     val font: Font,
@@ -64,7 +65,10 @@ private val bundledManifest: List<ManifestEntry> by lazy {
 // Loaded once per process: reading the fifteen TrueType files of fonts.json is the slow part, a registry over them is
 // cheap.
 private val bundledFaces: List<BundledFont> by lazy {
-    bundledManifest.map { entry -> BundledFont(entry, resourceStream(entry.file).use { Font.createFont(Font.TRUETYPE_FONT, it) }) }
+    bundledManifest.map { entry ->
+        val font = resourceStream(entry.file).use { Font.createFont(Font.TRUETYPE_FONT, it) }
+        BundledFont(entry, font)
+    }
 }
 
 /**
@@ -73,7 +77,11 @@ private val bundledFaces: List<BundledFont> by lazy {
  * a weight the family has.
  */
 fun bundledFontFile(family: String, weight: Int, italic: Boolean = false): ByteArray? {
-    val entry = bundledManifest.firstOrNull { it.family.equals(family, ignoreCase = true) && it.weight == weight && it.italic == italic } ?: return null
+    val match = bundledManifest.firstOrNull {
+        it.family.equals(family, ignoreCase = true) && it.weight == weight && it.italic == italic
+    }
+    val entry = match ?: return null
+
     return resourceStream(entry.file).use { it.readBytes() }
 }
 
@@ -85,5 +93,13 @@ private fun resourceStream(name: String) =
  * add to it.
  */
 fun bundledFonts(): FontRegistry = FontRegistry().also { registry ->
-    bundledFaces.forEach { registry.register(it.entry.family, it.entry.weight, it.entry.italic, it.font, "bundled") }
+    bundledFaces.forEach { face ->
+        registry.register(
+            family = face.entry.family,
+            weight = face.entry.weight,
+            italic = face.entry.italic,
+            font = face.font,
+            source = "bundled"
+        )
+    }
 }

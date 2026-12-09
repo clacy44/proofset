@@ -43,6 +43,7 @@ fun reviewCreative(
     val input = CheckInput(document, rendered, background, renderContext)
     val checks = documentChecks(input).groupBy { it.check }
     fun of(check: String) = checks[check].orEmpty()
+
     return buildList {
         addAll(legalOutcomes(input, brand))
         addAll(of("required_content"))
@@ -52,18 +53,21 @@ fun reviewCreative(
         addAll(of("text_overflow"))
         addAll(of("copy_spacing"))
         addAll(of("safe_area"))
+
         val pixels = brandChecks(
-            rendered.image,
-            logoBox(input),
-            brand,
-            logoImage(input, brand),
-            groundUnderLogo(input, rendered, renderContext)
+            image = rendered.image,
+            logoBox = logoBox(input),
+            brand = brand,
+            logo = logoImage(input, brand),
+            ground = groundUnderLogo(input, rendered, renderContext)
         )
         addAll(logoPresent(input, pixels))
         addAll(of("text_contrast"))
         addAll(of("logo_min_size"))
         addAll(of("logo_readable"))
-        addAll(pixels.filter { it.name == "brand_color_used" }.map { it.toOutcome(Status.WARNING, "Add the brand's accent color to the design, for example on the button.") })
+
+        val accentAdvice = "Add the brand's accent color to the design, for example on the button."
+        addAll(pixels.filter { it.name == "brand_color_used" }.map { it.toOutcome(Status.WARNING, accentAdvice) })
         addAll(of("font_fallback"))
         addAll(of("image_resolution"))
         addAll(of("layout_dropped"))
@@ -73,12 +77,18 @@ fun reviewCreative(
     }
 }
 
-private fun CheckResult.toOutcome(failure: Status, advice: String, layerId: String? = null) = CheckOutcome(
-    check = name,
-    status = if (passed) Status.PASS else failure,
-    message = if (passed) detail.replaceFirstChar { it.uppercase() } + "." else "${detail.replaceFirstChar { it.uppercase() }}: $advice",
-    layerId = layerId, measured = measured, limit = limit
-)
+private fun CheckResult.toOutcome(failure: Status, advice: String, layerId: String? = null): CheckOutcome {
+    val sentence = detail.replaceFirstChar { it.uppercase() }
+
+    return CheckOutcome(
+        check = name,
+        status = if (passed) Status.PASS else failure,
+        message = if (passed) "$sentence." else "$sentence: $advice",
+        layerId = layerId,
+        measured = measured,
+        limit = limit
+    )
+}
 
 private fun layerText(layer: Layer): String? = when (layer) {
     is Layer.Text -> layer.text
@@ -89,12 +99,16 @@ private fun layerText(layer: Layer): String? = when (layer) {
 
 private fun legalOutcomes(input: CheckInput, brand: BrandKit): List<CheckOutcome> {
     val locale = input.document.origin?.locale ?: input.renderContext.locale.toLanguageTag()
+
     return input.copyLayers.flatMap { layer ->
         val text = layerText(layer) ?: return@flatMap emptyList()
+
         legalCheck(mapOf(locale to text), brand.brand).map { flag ->
             CheckOutcome(
-                "legal_prohibited_word", Status.BLOCKING,
-                "${label(layer)} contains the prohibited word \"${flag.word}\": reword it.", layer.id,
+                check = "legal_prohibited_word",
+                status = Status.BLOCKING,
+                message = "${label(layer)} contains the prohibited word \"${flag.word}\": reword it.",
+                layerId = layer.id,
                 measured = flag.word
             )
         }
@@ -102,16 +116,24 @@ private fun legalOutcomes(input: CheckInput, brand: BrandKit): List<CheckOutcome
 }
 
 private fun placeholderOutcomes(input: CheckInput, facts: CreativeFacts): List<CheckOutcome> =
-    input.shown.filterIsInstance<Layer.Image>().filter { it.asset in facts.placeholderAssets }.map { layer ->
-        CheckOutcome(
-            "placeholder_image", Status.BLOCKING,
-            "${if (layer.slot == "hero") "The hero" else label(layer)} is a stand-in: replace it before approving.", layer.id
-        )
-    }.ifEmpty { listOf(CheckOutcome("placeholder_image", Status.PASS, "No stand-in pictures.")) }
+    input.shown
+        .filterIsInstance<Layer.Image>()
+        .filter { it.asset in facts.placeholderAssets }
+        .map { layer ->
+            val name = if (layer.slot == "hero") "The hero" else label(layer)
+            CheckOutcome(
+                check = "placeholder_image",
+                status = Status.BLOCKING,
+                message = "$name is a stand-in: replace it before approving.",
+                layerId = layer.id
+            )
+        }
+        .ifEmpty { listOf(CheckOutcome("placeholder_image", Status.PASS, "No stand-in pictures.")) }
 
 private fun logoBox(input: CheckInput): Rectangle2D? {
     val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull() ?: return null
     val drawn = input.metrics(logo)?.bounds ?: return null
+
     return Rectangle2D.Double(drawn.x, drawn.y, drawn.width, drawn.height)
 }
 
@@ -123,7 +145,14 @@ private fun logoBox(input: CheckInput): Rectangle2D? {
 private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, renderContext: RenderContext): BufferedImage? {
     val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull() ?: return null
     val scale = rendered.image.width.toDouble() / input.document.artboard.width
-    return renderDocument(input.document, renderContext, scale, hide = setOf(logo.id)).image
+    val withoutLogo = renderDocument(
+        document = input.document,
+        renderContext = renderContext,
+        scale = scale,
+        hide = setOf(logo.id)
+    )
+
+    return withoutLogo.image
 }
 
 /**
@@ -132,6 +161,7 @@ private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, rende
  */
 private fun logoImage(input: CheckInput, brand: BrandKit): BufferedImage {
     val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull() ?: return brand.logo
+
     return if (logo.asset == null) brand.logos[logo.variant] ?: brand.logo else brand.logo
 }
 
@@ -140,17 +170,28 @@ private fun logoImage(input: CheckInput, brand: BrandKit): BufferedImage {
  * would be wrong.
  */
 private fun logoPresent(input: CheckInput, pixels: List<CheckResult>): List<CheckOutcome> {
-    val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull()
-        ?: return listOf(CheckOutcome("logo_present", Status.NOT_CHECKED, "There is no visible logo to compare; see required_content."))
+    val firstLogo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull()
+    val logo = firstLogo ?: return listOf(
+        CheckOutcome(
+            "logo_present",
+            Status.NOT_CHECKED,
+            "There is no visible logo to compare; see required_content."
+        )
+    )
     if (logo.rotation != 0.0 || input.effectiveOpacity(logo) < 1.0) {
         return listOf(
             CheckOutcome(
-                "logo_present", Status.NOT_CHECKED,
-                "The logo is turned or see-through, so its pixels are not compared with the brand's logo: a person should look.", logo.id
+                check = "logo_present",
+                status = Status.NOT_CHECKED,
+                message = "The logo is turned or see-through, so its pixels are not compared with the brand's logo: " +
+                    "a person should look.",
+                layerId = logo.id
             )
         )
     }
+
     val result = pixels.single { it.name == "logo_present" }
+
     return listOf(
         result.toOutcome(
             Status.BLOCKING,
@@ -166,30 +207,38 @@ private fun machineTranslation(input: CheckInput, facts: CreativeFacts): List<Ch
     // fail.
     return input.shown.filter { it.id in facts.machineTranslated }.map {
         CheckOutcome(
-            "machine_translated",
-            Status.INFO,
-            "${label(it)} was machine-translated: have someone who reads the language check it.",
-            it.id
+            check = "machine_translated",
+            status = Status.INFO,
+            message = "${label(it)} was machine-translated: have someone who reads the language check it.",
+            layerId = it.id
         )
     }
 }
 
 private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<CheckOutcome> {
     val generated = input.shown.filterIsInstance<Layer.Image>().filter { it.asset in facts.generatedAssets }
+
     return generated.flatMap { layer ->
         buildList {
             if (layer.asset in facts.generatedFromReference) {
                 add(
                     CheckOutcome(
-                        "product_fidelity", Status.NOT_CHECKED,
-                        "${label(layer)} was generated from a reference photo, and nothing compares the pack with the photo: a person must look.", layer.id
+                        check = "product_fidelity",
+                        status = Status.NOT_CHECKED,
+                        message = "${label(layer)} was generated from a reference photo, " +
+                            "and nothing compares the pack with the photo: a person must look.",
+                        layerId = layer.id
                     )
                 )
             }
+
             add(
                 CheckOutcome(
-                    "generated_lettering", Status.NOT_CHECKED,
-                    "${label(layer)} is a generated picture: lettering inside it is not checked, so look for stray or misspelled words.", layer.id
+                    check = "generated_lettering",
+                    status = Status.NOT_CHECKED,
+                    message = "${label(layer)} is a generated picture: " +
+                        "lettering inside it is not checked, so look for stray or misspelled words.",
+                    layerId = layer.id
                 )
             )
         }

@@ -13,6 +13,7 @@ import io.github.clacy44.creative.pipeline.render.logo.flatGroundsUnder
 import io.github.clacy44.creative.pipeline.render.logo.worstSeenShare
 import java.awt.Color
 import java.awt.image.BufferedImage
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -27,13 +28,19 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
     if (logos.none { input.metrics(it) != null }) {
         return listOf(notChecked("logo_min_size", "The creative has no visible logo to measure, so its size was not checked; see required_content."))
     }
+
     return logos.mapNotNull { layer ->
         val drawn = input.metrics(layer)?.bounds ?: return@mapNotNull null
+
         if (drawn.height >= limit) null
         else CheckOutcome(
-            "logo_min_size", Status.WARNING,
-            "The logo is ${drawn.height.format()} px tall and should be at least ${limit.format()} px: make it larger.", layer.id,
-            measured = "${drawn.height.format()} px", limit = "${limit.format()} px",
+            check = "logo_min_size",
+            status = Status.WARNING,
+            message = "The logo is ${drawn.height.format()} px tall and should be at least ${limit.format()} px: " +
+                "make it larger.",
+            layerId = layer.id,
+            measured = "${drawn.height.format()} px",
+            limit = "${limit.format()} px"
         )
     }.orPass("logo_min_size", "The logo is large enough to read.")
 }
@@ -48,18 +55,27 @@ internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
     val tokens = input.renderContext.tokens
     val measured = input.shown.filterIsInstance<Layer.Logo>().mapNotNull { layer ->
         if (layer.asset != null) return@mapNotNull null
-        val ink = tokens.logoInks[if (layer.variant in tokens.logos) layer.variant else LogoVariant.PRIMARY] ?: return@mapNotNull null
+
+        val variant = if (layer.variant in tokens.logos) layer.variant else LogoVariant.PRIMARY
+        val ink = tokens.logoInks[variant] ?: return@mapNotNull null
         val drawn = input.metrics(layer)?.bounds ?: return@mapNotNull null
-        val grounds = flatGroundsUnder(input.shown.takeWhile { it !== layer }, drawn, tokens) ?: return@mapNotNull null
+        val below = input.shown.takeWhile { it !== layer }
+        val grounds = flatGroundsUnder(below, drawn, tokens) ?: return@mapNotNull null
+
         layer to worstSeenShare(ink, grounds)
     }
     val unreadable = measured.filter { (_, seen) -> seen < MIN_SEEN_SHARE }.map { (layer, seen) ->
         CheckOutcome(
-            "logo_readable", Status.WARNING,
-            "The logo is drawn in nearly the same color as what it sits on, so most of it cannot be seen: put it on a plate, use a logo version that shows, or change the color behind it.",
-            layer.id, measured = "${(seen * 100).format(0)} percent of the logo shows", limit = "more than ${(MIN_SEEN_SHARE * 100).format(0)} percent",
+            check = "logo_readable",
+            status = Status.WARNING,
+            message = "The logo is drawn in nearly the same color as what it sits on, so most of it cannot be seen: " +
+                "put it on a plate, use a logo version that shows, or change the color behind it.",
+            layerId = layer.id,
+            measured = "${(seen * 100).format(decimals = 0)} percent of the logo shows",
+            limit = "more than ${(MIN_SEEN_SHARE * 100).format(decimals = 0)} percent"
         )
     }
+
     return if (measured.isEmpty()) emptyList() else unreadable.orPass("logo_readable", "The logo can be read on what it sits on.")
 }
 
@@ -69,9 +85,10 @@ internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
 internal fun meanColor(image: BufferedImage, box: Box): Color? {
     val x0 = max(0, floor(box.x).toInt())
     val y0 = max(0, floor(box.y).toInt())
-    val x1 = min(image.width, kotlin.math.ceil(box.x + box.width).toInt())
-    val y1 = min(image.height, kotlin.math.ceil(box.y + box.height).toInt())
+    val x1 = min(image.width, ceil(box.x + box.width).toInt())
+    val y1 = min(image.height, ceil(box.y + box.height).toInt())
     if (x1 <= x0 || y1 <= y0) return null
+
     val pixels = image.getRGB(x0, y0, x1 - x0, y1 - y0, null, 0, x1 - x0)
     var red = 0L
     var green = 0L
@@ -79,12 +96,14 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
     var count = 0
     for (pixel in pixels) {
         if (pixel ushr 24 == 0) continue
+
         red += pixel shr 16 and 0xFF
         green += pixel shr 8 and 0xFF
         blue += pixel and 0xFF
         count++
     }
     if (count == 0) return null
+
     return Color((red / count).toInt(), (green / count).toInt(), (blue / count).toInt())
 }
 
@@ -94,8 +113,17 @@ internal fun fillColor(fill: Fill?, input: CheckInput): Color? = when (fill) {
     null -> null
     is Fill.Solid -> resolveColor(fill.color, input.renderContext.tokens).takeIf { it.alpha > 0 }
     // A gradient has no single color; its stops averaged give the one the text is judged against.
-    is Fill.Linear -> fill.stops.filter { it.opacity > 0.0 }.map { resolveColor(it.color, input.renderContext.tokens) }.filter { it.alpha > 0 }
-        .takeIf { it.isNotEmpty() }?.let { colors ->
-            Color(colors.sumOf { it.red } / colors.size, colors.sumOf { it.green } / colors.size, colors.sumOf { it.blue } / colors.size)
+    is Fill.Linear -> {
+        val visible = fill.stops
+            .filter { it.opacity > 0.0 }
+            .map { resolveColor(it.color, input.renderContext.tokens) }
+            .filter { it.alpha > 0 }
+
+        visible.takeIf { it.isNotEmpty() }?.let { colors ->
+            val red = colors.sumOf { it.red } / colors.size
+            val green = colors.sumOf { it.green } / colors.size
+            val blue = colors.sumOf { it.blue } / colors.size
+            Color(red, green, blue)
         }
+    }
 }

@@ -27,6 +27,7 @@ fun decodeDocument(text: String): CreativeDocument {
     if (schema !in 1..DOCUMENT_SCHEMA) {
         throw SerializationException("document schema $schema is not supported (this version reads 1 to $DOCUMENT_SCHEMA)")
     }
+
     return documentJson.decodeFromJsonElement(CreativeDocument.serializer(), tree.jsonObject)
 }
 
@@ -39,6 +40,7 @@ fun validateDocument(document: CreativeDocument): List<String> = buildList {
     if (a.width !in 16..4096) add("artboard width must be 16 to 4096 px, but is ${a.width}")
     if (a.height !in 16..4096) add("artboard height must be 16 to 4096 px, but is ${a.height}")
     a.background?.let { checkColor("artboard background", it) }
+
     val s = a.safeArea
     if (listOf(s.top, s.right, s.bottom, s.left).any { !it.isFinite() || it < 0 }) {
         add("artboard safeArea insets must be zero or more, but are ${s.top}, ${s.right}, ${s.bottom}, ${s.left}")
@@ -59,6 +61,7 @@ private fun MutableList<String>.checkGroups(layers: List<Layer>) {
     val groups = layers.filterIsInstance<Layer.Group>().associateBy { it.id }
     layers.forEachIndexed { index, layer ->
         val gid = layer.groupId ?: return@forEachIndexed
+
         if (layer is Layer.Group) add("group \"${layer.id}\" must not be inside another group (groups do not nest)")
         else if (gid !in groups) add("layer \"${layer.id}\" has groupId \"$gid\", which is not a group in this document")
         else if (index == 0 || (layers[index - 1].groupId != gid && layers[index - 1].id != gid)) {

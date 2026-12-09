@@ -9,6 +9,7 @@ import java.awt.font.TextAttribute
 import java.awt.font.TextLayout
 import java.text.BreakIterator
 import java.util.Locale
+import kotlin.math.floor
 
 /** Fractional metrics and antialiasing, as the renderer draws; shared so measuring and drawing agree to the pixel. */
 internal val textRenderContext = FontRenderContext(null, true, true)
@@ -88,15 +89,28 @@ fun fitText(
     letterSpacing: Double = 0.0,
     locale: Locale = Locale.ROOT
 ): LaidOutText? {
-    fun at(size: Double): LaidOutText? = layoutText(text, font, size, width, letterSpacing, maxLines, locale)
-        ?.takeIf { height == null || it.lines.size * size * lineHeight <= height + HEIGHT_TOLERANCE }
+    fun at(size: Double): LaidOutText? {
+        val laid = layoutText(
+            text = text,
+            font = font,
+            size = size,
+            maxWidth = width,
+            letterSpacing = letterSpacing,
+            maxLines = maxLines,
+            locale = locale
+        )
+
+        return laid?.takeIf { height == null || it.lines.size * size * lineHeight <= height + HEIGHT_TOLERANCE }
+    }
+
     val high = maxOf(maxSize, minSize)
     at(high)?.let { return it }
     var fits = at(minSize) ?: return null
+
     var low = minSize
     var upper = high
     repeat(FIT_ITERATIONS) {
-        val mid = kotlin.math.floor((low + upper) / 2 * 100) / 100 // whole hundredths: stable sizes, no jitter
+        val mid = floor((low + upper) / 2 * 100) / 100 // whole hundredths: stable sizes, no jitter
         val laid = at(mid)
         if (laid != null) {
             fits = laid
@@ -105,6 +119,7 @@ fun fitText(
             upper = mid
         }
     }
+
     return fits
 }
 
@@ -128,7 +143,18 @@ fun measureText(
     transform: TextTransform = TextTransform.NONE
 ): TextExtent? {
     val font = renderContext.fonts.resolve(fontRef, renderContext.tokens).font
-    val laid = layoutText(applyTransform(text, transform, renderContext.locale), font, size, width, letterSpacing, maxLines, renderContext.locale) ?: return null
+    val transformed = applyTransform(text, transform, renderContext.locale)
+    val candidate = layoutText(
+        text = transformed,
+        font = font,
+        size = size,
+        maxWidth = width,
+        letterSpacing = letterSpacing,
+        maxLines = maxLines,
+        locale = renderContext.locale
+    )
+    val laid = candidate ?: return null
+
     return TextExtent(laid.lines.size, laid.widest, laid.lines.size * size * lineHeight)
 }
 
@@ -153,32 +179,37 @@ internal fun breakLines(
     val lines = mutableListOf<TextLine>()
     for (paragraph in text.split('\n')) {
         if (paragraph.isEmpty()) {
-            lines += TextLine(TextLayout(" ", styled, textRenderContext), 0.0)
+            lines += TextLine(layout = TextLayout(" ", styled, textRenderContext), width = 0.0)
             continue
         }
+
         val offsets = segmentOffsets(paragraph, locale)
         val segments = offsets.zipWithNext { a, b -> TextLayout(paragraph.substring(a, b), styled, textRenderContext) }
         var first = 0
         while (first < segments.size) {
             var end = first
             var used = 0.0
+
             // Whole segments (word and the space after it) accumulate; the last one counts without its trailing space.
             while (end < segments.size && (end == first || used + segments[end].visibleAdvance - trailing <= maxWidth)) {
                 used += segments[end].advance
                 end++
             }
             var layout = TextLayout(paragraph.substring(offsets[first], offsets[end]), styled, textRenderContext)
+
             // The sum ignores kerning across a space; if the real line is wider, give its last word to the next line.
             while (end - first > 1 && layout.visibleAdvance - trailing > maxWidth) {
                 end--
                 layout = TextLayout(paragraph.substring(offsets[first], offsets[end]), styled, textRenderContext)
             }
+
             val width = (layout.visibleAdvance - trailing).coerceAtLeast(0.0)
             if (width > maxWidth + 0.01) tooWide = true
             lines += TextLine(layout, width)
             first = end
         }
     }
+
     return LaidOutText(lines, size, tooWide)
 }
 
@@ -190,6 +221,8 @@ private fun segmentOffsets(paragraph: String, locale: Locale): List<Int> {
         offsets += next
         next = breaks.next()
     }
+
     if (offsets.last() != paragraph.length) offsets += paragraph.length
+
     return offsets
 }

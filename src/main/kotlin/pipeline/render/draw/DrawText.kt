@@ -70,6 +70,7 @@ internal fun place(
             HAlign.RIGHT -> box.x + box.width - it.width
         }
     }
+
     return Placement(baselines, lefts, contentHeight)
 }
 
@@ -79,8 +80,10 @@ internal fun inkBounds(laid: LaidOutText, placement: Placement, spread: Double):
     var y0 = Double.MAX_VALUE
     var x1 = -Double.MAX_VALUE
     var y1 = -Double.MAX_VALUE
+
     laid.lines.forEachIndexed { i, line ->
         if (line.width <= 0.0) return@forEachIndexed
+
         val ink = line.layout.bounds
         x0 = min(x0, placement.lefts[i] + ink.minX)
         x1 = max(x1, placement.lefts[i] + ink.maxX)
@@ -88,8 +91,15 @@ internal fun inkBounds(laid: LaidOutText, placement: Placement, spread: Double):
         y1 = max(y1, placement.baselines[i] + ink.maxY)
     }
     if (x0 > x1) return null
+
     val pad = spread + INK_PAD
-    return Box(x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad)
+
+    return Box(
+        x = x0 - pad,
+        y = y0 - pad,
+        width = x1 - x0 + 2 * pad,
+        height = y1 - y0 + 2 * pad
+    )
 }
 
 /**
@@ -100,34 +110,53 @@ internal fun planText(layer: Layer.Text, renderContext: RenderContext): LayerPla
     val box = layerBox(layer)
     val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
     val text = applyTransform(layer.text, layer.transform, renderContext.locale)
+
     val fit = layer.fit
     val allowed = listOfNotNull(fit?.maxLines, layer.maxLines).minOrNull()
-    val laid = chooseLayout(text, resolved.font, layer, box, allowed, renderContext.locale)
+    val laid = chooseLayout(
+        text = text,
+        font = resolved.font,
+        layer = layer,
+        box = box,
+        allowed = allowed,
+        locale = renderContext.locale
+    )
     val font = fontBox(resolved.font, laid.size, layer.letterSpacing)
-    val placement = place(laid, box, layer.lineHeight, layer.align, layer.verticalAlign, font)
-    val overflow = laid.wordTooWide || (allowed != null && laid.lines.size > allowed) ||
-        placement.contentHeight > box.height + HEIGHT_TOLERANCE
+    val placement = place(
+        laid = laid,
+        box = box,
+        lineHeight = layer.lineHeight,
+        align = layer.align,
+        vertical = layer.verticalAlign,
+        font = font
+    )
+
+    val tooManyLines = allowed != null && laid.lines.size > allowed
+    val tooTall = placement.contentHeight > box.height + HEIGHT_TOLERANCE
+    val overflow = laid.wordTooWide || tooManyLines || tooTall
     val outline = layer.outline?.takeIf { it.width > 0.0 }
     val spread = outline?.width ?: 0.0
     val ink = inkBounds(laid, placement, spread)
+
     val shadow = shadowSpec(layer.shadow, renderContext)
     val fill = resolveColor(layer.color, renderContext.tokens)
     val accentAt = layer.accent?.let { accent -> accentLineIndex(laid.lines.map { line -> line.width }, accent.line) }
     val accentFill = layer.accent?.takeIf { accentAt != null }?.let { resolveColor(it.color, renderContext.tokens) }
     val outlineColor = outline?.let { resolveColor(it.color, renderContext.tokens) }
-    val metrics = metricsFor(
-        layer, ink ?: Box(box.x, box.y, 0.0, 0.0), shadow,
-        TextMetrics(
-            fontSize = laid.size,
-            lines = laid.lines.size,
-            contentHeight = placement.contentHeight,
-            baselines = placement.baselines,
-            lineWidths = laid.lines.map { it.width },
-            overflow = overflow,
-            missingGlyphs = resolved.font.canDisplayUpTo(text.replace("\n", "")) != -1,
-            fontFallback = resolved.fallback
-        )
+
+    val bounds = ink ?: Box(x = box.x, y = box.y, width = 0.0, height = 0.0)
+    val textMetrics = TextMetrics(
+        fontSize = laid.size,
+        lines = laid.lines.size,
+        contentHeight = placement.contentHeight,
+        baselines = placement.baselines,
+        lineWidths = laid.lines.map { it.width },
+        overflow = overflow,
+        missingGlyphs = resolved.font.canDisplayUpTo(text.replace("\n", "")) != -1,
+        fontFallback = resolved.fallback
     )
+    val metrics = metricsFor(layer = layer, bounds = bounds, shadow = shadow, text = textMetrics)
+
     return LayerPlan(metrics, shadow) { g, _ ->
         if (outline != null && outlineColor != null) {
             // The stroke is centered on the glyph edge and the fill covers its inner half, so twice the width shows
@@ -135,13 +164,13 @@ internal fun planText(layer: Layer.Text, renderContext: RenderContext): LayerPla
             g.color = outlineColor
             g.stroke = BasicStroke((outline.width * 2).toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
             laid.lines.forEachIndexed { i, line ->
-                if (line.width > 0.0) g.draw(
-                    line.layout.getOutline(
-                        AffineTransform.getTranslateInstance(placement.lefts[i], placement.baselines[i])
-                    )
-                )
+                if (line.width > 0.0) {
+                    val origin = AffineTransform.getTranslateInstance(placement.lefts[i], placement.baselines[i])
+                    g.draw(line.layout.getOutline(origin))
+                }
             }
         }
+
         g.color = fill
         laid.lines.forEachIndexed { i, line ->
             if (line.width > 0.0) {
@@ -159,6 +188,7 @@ internal fun planText(layer: Layer.Text, renderContext: RenderContext): LayerPla
 internal fun accentLineIndex(widths: List<Double>, line: AccentLine): Int? {
     val worded = widths.indices.filter { widths[it] > 0.0 }
     if (worded.size < 2) return null
+
     return if (line == AccentLine.FIRST) worded.first() else worded.last()
 }
 
@@ -170,22 +200,37 @@ private fun chooseLayout(
     allowed: Int?,
     locale: Locale
 ): LaidOutText {
-    val fit = layer.fit ?: return breakLines(text, font, layer.fontSize, box.width, layer.letterSpacing, locale)
-    val minSize = min(fit.minSize, fit.maxSize)
-    return fitText(
-        text,
-        font,
-        fit.maxSize,
-        minSize,
-        box.width,
-        allowed,
-        box.height,
-        layer.lineHeight,
-        layer.letterSpacing,
-        locale
+    val fit = layer.fit ?: return breakLines(
+        text = text,
+        font = font,
+        size = layer.fontSize,
+        maxWidth = box.width,
+        letterSpacing = layer.letterSpacing,
+        locale = locale
     )
-        // Nothing fits: draw at the smallest size, as the contract says text is never clipped, and let overflow report
-        // it.
-        ?: breakLines(text, font, minSize, box.width, layer.letterSpacing, locale)
+    val minSize = min(fit.minSize, fit.maxSize)
+    val fitted = fitText(
+        text = text,
+        font = font,
+        maxSize = fit.maxSize,
+        minSize = minSize,
+        width = box.width,
+        maxLines = allowed,
+        height = box.height,
+        lineHeight = layer.lineHeight,
+        letterSpacing = layer.letterSpacing,
+        locale = locale
+    )
+
+    // Nothing fits: draw at the smallest size, as the contract says text is never clipped, and let overflow report
+    // it.
+    return fitted ?: breakLines(
+        text = text,
+        font = font,
+        size = minSize,
+        maxWidth = box.width,
+        letterSpacing = layer.letterSpacing,
+        locale = locale
+    )
 }
 

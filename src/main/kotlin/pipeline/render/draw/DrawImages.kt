@@ -44,9 +44,11 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
     fun get(key: String, load: () -> BufferedImage?): BufferedImage? {
         entries[key]?.let { return it }
         val image = load()?.let { limitSize(it) } ?: return null
+
         entries[key] = image
         pixels += image.width.toLong() * image.height
         evict(keep = key)
+
         return image
     }
 
@@ -67,6 +69,7 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
         while (pixels > maxPixels && iterator.hasNext()) {
             val (key, image) = iterator.next()
             if (key == keep) continue
+
             iterator.remove()
             pixels -= image.width.toLong() * image.height
         }
@@ -85,8 +88,12 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
         fun limitSize(image: BufferedImage): BufferedImage {
             val longest = max(image.width, image.height)
             if (longest <= MAX_SIDE) return image
+
             val factor = MAX_SIDE.toDouble() / longest
-            return reduceTo(image, max(1, (image.width * factor).toInt()), max(1, (image.height * factor).toInt()))
+            val width = max(1, (image.width * factor).toInt())
+            val height = max(1, (image.height * factor).toInt())
+
+            return reduceTo(image, width, height)
         }
     }
 }
@@ -96,18 +103,39 @@ private fun isIntegral(box: Box, scale: Double): Boolean =
 
 internal fun planImage(layer: Layer.Image, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
-    val mask = layer.mask?.let { shapePath(it.shape, box, it.cornerRadius, it.points) }
+    val mask = layer.mask?.let {
+        shapePath(
+            kind = it.shape,
+            box = box,
+            cornerRadius = it.cornerRadius,
+            points = it.points
+        )
+    }
     val edge: Shape = mask ?: Rectangle2D.Double(box.x, box.y, box.width, box.height)
+
     // The shadow is cast by what the picture draws (spriteImage takes its silhouette from the painted alpha): a CONTAIN
     // picture's own transparency, or the mask or the box where the picture fills them.
     val shadow = shadowSpec(layer.shadow, renderContext)
     val metrics = metricsFor(layer, box.grow(strokeReach(layer.stroke)), shadow)
     val tone = resolveTone(layer.tone, renderContext.tokens)
+
     return LayerPlan(metrics, shadow) { g, scale ->
         val image = renderContext.images.image(layer.asset)
         val content: (Graphics2D) -> Unit = { target ->
-            if (image == null) drawHatch(target, box) else drawFitted(target, image, layer, box, scale, tone)
+            if (image == null) {
+                drawHatch(target, box)
+            } else {
+                drawFitted(
+                    g = target,
+                    source = image,
+                    layer = layer,
+                    box = box,
+                    scale = scale,
+                    tone = tone
+                )
+            }
         }
+
         // A cover image on whole device pixels needs no mask; anything else goes through one so its edge is
         // antialiased.
         if (mask == null && layer.fit == ImageFit.COVER && layer.rotation == 0.0 && isIntegral(box, scale)) {
@@ -116,9 +144,23 @@ internal fun planImage(layer: Layer.Image, renderContext: RenderContext): LayerP
             content(g)
             g.clip = saved
         } else {
-            drawThroughMask(g, box, edge, scale, content)
+            drawThroughMask(
+                g = g,
+                box = box,
+                mask = edge,
+                scale = scale,
+                content = content
+            )
         }
-        layer.stroke?.let { drawStroke(g, edge, it, renderContext) }
+
+        layer.stroke?.let {
+            drawStroke(
+                g = g,
+                path = edge,
+                stroke = it,
+                renderContext = renderContext
+            )
+        }
     }
 }
 
@@ -136,10 +178,36 @@ private fun drawFitted(
     val ih = image.height.toDouble()
     when (layer.fit) {
         ImageFit.COVER -> {
-            val part = coverSource(iw, ih, box, layer.crop)
-            drawPicture(g, image, part.x, part.y, part.width, part.height, box, scale)
+            val part = coverSource(
+                iw = iw,
+                ih = ih,
+                box = box,
+                crop = layer.crop
+            )
+            drawPicture(
+                g = g,
+                image = image,
+                sx = part.x,
+                sy = part.y,
+                sw = part.width,
+                sh = part.height,
+                dest = box,
+                scale = scale
+            )
         }
-        ImageFit.CONTAIN -> drawPicture(g, image, 0.0, 0.0, iw, ih, contained(iw / ih, box, HAlign.CENTER), scale)
+        ImageFit.CONTAIN -> {
+            val dest = contained(iw / ih, box, HAlign.CENTER)
+            drawPicture(
+                g = g,
+                image = image,
+                sx = 0.0,
+                sy = 0.0,
+                sw = iw,
+                sh = ih,
+                dest = dest,
+                scale = scale
+            )
+        }
     }
 }
 
@@ -155,7 +223,13 @@ internal fun coverSource(iw: Double, ih: Double, box: Box, crop: Crop): Box {
     val sh = box.height / ratio
     val sx = (crop.focusX * iw - sw / 2).coerceIn(0.0, max(0.0, iw - sw))
     val sy = (crop.focusY * ih - sh / 2).coerceIn(0.0, max(0.0, ih - sh))
-    return Box(sx, sy, sw, sh)
+
+    return Box(
+        x = sx,
+        y = sy,
+        width = sw,
+        height = sh
+    )
 }
 
 /** The largest box of aspect [aspect] inside [box], placed by [align] horizontally and centered vertically. */
@@ -167,22 +241,45 @@ internal fun contained(aspect: Double, box: Box, align: HAlign): Box {
         HAlign.CENTER -> box.x + (box.width - w) / 2
         HAlign.RIGHT -> box.x + box.width - w
     }
-    return Box(x, box.y + (box.height - h) / 2, w, h)
+
+    return Box(
+        x = x,
+        y = box.y + (box.height - h) / 2,
+        width = w,
+        height = h
+    )
 }
 
 internal fun planLogo(layer: Layer.Logo, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
-    val ref = layer.asset ?: (renderContext.tokens.logos[layer.variant] ?: renderContext.tokens.logos[LogoVariant.PRIMARY])
+    val tokens = renderContext.tokens
+    val variantRef = tokens.logos[layer.variant] ?: tokens.logos[LogoVariant.PRIMARY]
+    val ref = layer.asset ?: variantRef
     val image = ref?.let { renderContext.images.image(it) }
     val aspect = when {
         image != null -> image.width.toDouble() / image.height
-        layer.asset == null -> renderContext.tokens.logoAspects[layer.variant] ?: renderContext.tokens.logoAspects[LogoVariant.PRIMARY]
+        layer.asset == null -> tokens.logoAspects[layer.variant] ?: tokens.logoAspects[LogoVariant.PRIMARY]
         else -> null
     }
+
     // What is drawn is the logo's own rectangle inside the box; a missing logo draws the hatch over the whole box.
     val drawn = if (aspect != null) contained(aspect, box, layer.align) else box
-    return LayerPlan(metricsFor(layer, drawn, null), null) { g, scale ->
-        if (image == null) drawHatch(g, box)
-        else drawPicture(g, image, 0.0, 0.0, image.width.toDouble(), image.height.toDouble(), drawn, scale)
+    val metrics = metricsFor(layer = layer, bounds = drawn, shadow = null)
+
+    return LayerPlan(metrics = metrics, shadow = null) { g, scale ->
+        if (image == null) {
+            drawHatch(g, box)
+        } else {
+            drawPicture(
+                g = g,
+                image = image,
+                sx = 0.0,
+                sy = 0.0,
+                sw = image.width.toDouble(),
+                sh = image.height.toDouble(),
+                dest = drawn,
+                scale = scale
+            )
+        }
     }
 }

@@ -47,23 +47,32 @@ fun logoInkOf(image: BufferedImage): LogoInk? {
     val step = max(1, ceil(sqrt(image.width.toDouble() * image.height / MAX_INK_PIXELS)).toInt())
     val sums = HashMap<Int, LongArray>() // bucket -> red, green, blue, count
     var opaque = 0L
-    for (y in 0 until image.height step step) for (x in 0 until image.width step step) {
-        val argb = image.getRGB(x, y)
-        if (argb ushr 24 < OPAQUE_ALPHA) continue
-        val r = argb shr 16 and 0xFF
-        val g = argb shr 8 and 0xFF
-        val b = argb and 0xFF
-        val sum = sums.getOrPut(((r shr BUCKET_SHIFT) shl 8) or ((g shr BUCKET_SHIFT) shl 4) or (b shr BUCKET_SHIFT)) { LongArray(4) }
-        sum[0] += r.toLong()
-        sum[1] += g.toLong()
-        sum[2] += b.toLong()
-        sum[3]++
-        opaque++
+    for (y in 0 until image.height step step) {
+        for (x in 0 until image.width step step) {
+            val argb = image.getRGB(x, y)
+            if (argb ushr 24 < OPAQUE_ALPHA) continue
+
+            val r = argb shr 16 and 0xFF
+            val g = argb shr 8 and 0xFF
+            val b = argb and 0xFF
+            val bucket = ((r shr BUCKET_SHIFT) shl 8) or ((g shr BUCKET_SHIFT) shl 4) or (b shr BUCKET_SHIFT)
+            val sum = sums.getOrPut(bucket) { LongArray(4) }
+            sum[0] += r.toLong()
+            sum[1] += g.toLong()
+            sum[2] += b.toLong()
+            sum[3]++
+            opaque++
+        }
     }
     if (opaque == 0L) return null
+
     val largest = sums.values.sortedByDescending { it[3] }.take(MAX_INK_COLORS)
     val kept = largest.sumOf { it[3] }.toDouble()
-    val shares = largest.map { InkShare(Color((it[0] / it[3]).toInt(), (it[1] / it[3]).toInt(), (it[2] / it[3]).toInt()), it[3] / kept) }
+    val shares = largest.map {
+        val color = Color((it[0] / it[3]).toInt(), (it[1] / it[3]).toInt(), (it[2] / it[3]).toInt())
+        InkShare(color, it[3] / kept)
+    }
+
     return LogoInk(shares, ringOpacity(image) >= CARRIES_GROUND_RING)
 }
 
@@ -75,14 +84,16 @@ private fun ringOpacity(image: BufferedImage): Double {
         ring++
         if (image.getRGB(x, y) ushr 24 >= OPAQUE_ALPHA) opaque++
     }
+
     for (x in 0 until image.width) {
-        look(x, 0)
+        look(x = x, y = 0)
         look(x, image.height - 1)
     }
     for (y in 1 until image.height - 1) {
-        look(0, y)
+        look(x = 0, y = y)
         look(image.width - 1, y)
     }
+
     return opaque.toDouble() / ring
 }
 

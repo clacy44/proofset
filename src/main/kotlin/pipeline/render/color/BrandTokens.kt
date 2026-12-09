@@ -58,10 +58,11 @@ private const val HEAVIEST_WEIGHT = 900
 /**
  * [templateWeight] moved by [shift] (the brand's weight minus the reference weight of the face), kept within 100..900.
  */
-fun shiftedWeight(templateWeight: Int, shift: Int): Int = (templateWeight + shift).coerceIn(
-    LIGHTEST_WEIGHT,
-    HEAVIEST_WEIGHT
-)
+fun shiftedWeight(templateWeight: Int, shift: Int): Int {
+    val shifted = templateWeight + shift
+
+    return shifted.coerceIn(LIGHTEST_WEIGHT, HEAVIEST_WEIGHT)
+}
 
 /**
  * The weight a layout writes into a layer whose template asks for [templateWeight] in [family]. For "brand:display" and
@@ -78,6 +79,7 @@ internal fun brandedWeight(family: String, templateWeight: Int, tokens: BrandTok
         else -> return templateWeight
     }
     val shift = if (named.family == BRAND_FAMILY) 0 else named.weight - reference
+
     return fonts.snapWeight(named.family, shiftedWeight(templateWeight, shift), named.italic)
 }
 
@@ -89,23 +91,28 @@ fun brandTokens(kit: BrandKit, logoRefs: Map<LogoVariant, String> = defaultLogoR
     val accent = kit.accentColor
     val onPrimary = kit.textColor
     val given = kit.brand.colors
-    val primary = given?.let { parseHexColor(it.primary) } ?: hsl(hueOf(accent), 0.55, 0.18)
+    val hue = hueOf(accent)
+    val primary = given?.let { parseHexColor(it.primary) } ?: hsl(hue = hue, saturation = 0.55, lightness = 0.18)
     val ink = given?.let { parseHexColor(it.ink) } ?: primary
+    val secondary = given?.let { parseHexColor(it.secondary) } ?: hsl(hue = hue, saturation = 0.60, lightness = 0.40)
+    val surface = given?.let { parseHexColor(it.surface) } ?: hsl(hue = hue, saturation = 0.35, lightness = 0.95)
     val colors = linkedMapOf(
         "primary" to primary,
-        "secondary" to (given?.let { parseHexColor(it.secondary) } ?: hsl(hueOf(accent), 0.60, 0.40)),
+        "secondary" to secondary,
         "accent" to accent,
-        "surface" to (given?.let { parseHexColor(it.surface) } ?: hsl(hueOf(accent), 0.35, 0.95)),
+        "surface" to surface,
         "ink" to ink,
         "onPrimary" to onPrimary,
         "onAccent" to (given?.let { parseHexColor(it.onAccent) } ?: moreContrasting(accent, ink))
     )
+
     // The kit's own font file is registered as family "brand" by FontRegistry.registerBrandFont when no typography is
     // given.
     val typography = kit.brand.typography
-    val brandFont = FontRef(BRAND_FAMILY, 600)
+    val brandFont = FontRef(family = BRAND_FAMILY, weight = 600)
     val others = kit.logos.keys.filter { it != LogoVariant.PRIMARY }
     val variants = listOf(LogoVariant.PRIMARY) + others
+
     return BrandTokens(
         colors = colors,
         display = typography?.display ?: brandFont,
@@ -134,11 +141,14 @@ fun resolveColor(ref: ColorRef, tokens: BrandTokens): Color {
     if (ref.startsWith("brand:")) {
         val name = ref.removePrefix("brand:")
         require(name in tokenNames) { "unknown brand color \"$ref\"; use one of " + tokenNames.joinToString { "brand:$it" } }
+
         return tokens.colors[name] ?: throw IllegalArgumentException("the brand has no color \"$name\"")
     }
+
     require(hexRef.matches(ref)) { "color \"$ref\" must be #RRGGBB, #RRGGBBAA or brand:<token>" }
     val rgb = ref.substring(1, 7).toInt(16)
     val alpha = if (ref.length == 9) ref.substring(7, 9).toInt(16) else 255
+
     return Color(rgb shr 16 and 0xFF, rgb shr 8 and 0xFF, rgb and 0xFF, alpha)
 }
 
@@ -159,6 +169,7 @@ private fun hsl(hue: Double, saturation: Double, lightness: Double): Color {
     }
     val m = lightness - c / 2
     fun channel(v: Double) = ((v + m) * 255).toInt().coerceIn(0, 255)
+
     return Color(channel(r), channel(g), channel(b))
 }
 
