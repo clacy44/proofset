@@ -138,7 +138,7 @@ class PicturesFirstCancelTest {
         assertEquals(before, app.campaigns.require(GOLDEN), "the campaign was not changed")
         assertTrue(job.events.none { it.type == "creativeDone" || (it.type == "stageStarted" && it.stage == "composeAndCheck") })
         assertEquals(emptyList(), app.documents.keys(GOLDEN), "no creative was imported")
-        waitUntil("the production is no longer designing") { !app.pipelineRunner.isDesigning(GOLDEN) }
+        waitUntil("the production is no longer designing") { !app.designRegistry.isDesigning(GOLDEN) }
 
         val asked = scripted.calls.get()
         gate.complete(Unit)
@@ -176,8 +176,8 @@ class PicturesFirstCancelTest {
             app.assets.all().none { it.provenance.pipelineKey?.startsWith("$PACK_SHOT_PRODUCT/generated-") == true }
         )
         assertEquals(before, app.campaigns.require(GOLDEN))
-        waitUntil("the production is no longer designing") { !app.pipelineRunner.isDesigning(GOLDEN) }
-        assertFalse(app.pipelineRunner.isDesigning(GOLDEN))
+        waitUntil("the production is no longer designing") { !app.designRegistry.isDesigning(GOLDEN) }
+        assertFalse(app.designRegistry.isDesigning(GOLDEN))
     }
 
     @Test

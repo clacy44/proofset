@@ -1,10 +1,8 @@
 package io.github.clacy44.creative.studio.design
 
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.campaign.model.Campaign
-import io.github.clacy44.creative.studio.design.layout.layoutModelId
-import io.github.clacy44.creative.studio.design.layout.layoutUnavailableNote
+import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.design.library.MAX_SHOWN_IDEA
 import io.github.clacy44.creative.studio.design.library.MAX_SHOWN_WORD
 import io.github.clacy44.creative.studio.design.model.CampaignDesignView
@@ -16,11 +14,14 @@ import io.github.clacy44.creative.studio.design.model.LayoutSource
 import io.github.clacy44.creative.studio.design.model.NextDesign
 import io.github.clacy44.creative.studio.design.model.ProductionDesign
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
+import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.design.store.MAX_MADE_LAYOUTS
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.design.store.shortText
+import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.JobStatus
+import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.studioJson
 import kotlinx.serialization.SerializationException
 
@@ -41,94 +42,103 @@ internal fun fallbackMessage(reason: FallbackReason, providerSentence: String?, 
     FallbackReason.CHANGED -> "The campaign's design or its new designs changed while the model was designing, so none was used. The creatives use $phrase."
 }
 
-/** The design [id] as a person sees it for a campaign of [brandId], or a stand-in that says it is not there. */
-internal fun StudioApp.labelOf(brandId: String, id: String): DesignInfo =
-    describeDesign(brandId, id) ?: DesignInfo(id, DesignSource.MISSING, "A design", "", problem = "There is no such design.")
-
 private fun LayoutSource.asDesignSource() = if (this == LayoutSource.MODEL) DesignSource.MODEL else DesignSource.FILE
 
-/**
- * The design [id] as the API describes it for a campaign of [brandId]: a standard design, or a made one of that brand
- * (one that cannot be read is described with its problem). Null for an id that names no design, and for a made design
- * that is not there or is another brand's: no answer says that it exists elsewhere.
- */
-fun StudioApp.describeDesign(brandId: String, id: String): DesignInfo? {
-    builtInTemplate(id)?.let { return DesignInfo(id, DesignSource.STANDARD, it.name, it.description) }
-    if (!isMadeLayoutId(id)) return null
-    return when (val found = layouts.lookup(id)) {
-        LayoutLookup.Missing -> null
-        is LayoutLookup.Unreadable -> {
-            val layout = found.layout
-            if (layout != null && layout.provenance.brandId != brandId) return null
-            // Nothing is repeated whole from a file that cannot be used: its words are cut short.
-            DesignInfo(
-                id,
-                layout?.source?.asDesignSource() ?: DesignSource.FILE,
-                found.name ?: "A design",
-                layout?.let { shortText(it.idea, MAX_SHOWN_IDEA) }.orEmpty(),
-                layout?.status,
-                layout?.provenance?.provider?.let { shortText(it, MAX_SHOWN_WORD) },
-                layout?.provenance?.model?.let { shortText(it, MAX_SHOWN_WORD) },
-                layout?.provenance?.createdAt?.let { shortText(it, MAX_SHOWN_WORD) },
-                problem = found.problem
-            )
-        }
-        is LayoutLookup.Found -> {
-            val layout = found.layout
-            if (layout.provenance.brandId != brandId) return null
-            val family = found.accepted.plan.type.name.lowercase()
-            DesignInfo(
-                id,
-                layout.source.asDesignSource(),
-                found.accepted.plan.name,
-                found.accepted.plan.idea,
-                layout.status,
-                layout.provenance.provider,
-                layout.provenance.model,
-                layout.provenance.createdAt,
-                layout.provenance.jobId,
-                layout.provenance.direction,
-                family,
-                builtInTemplate(family)?.name
-            )
-        }
-    }
-}
+/** Describes the designs for the API: one design, the design of a campaign, and what its last production used. */
+internal class DesignDescriptions(
+    private val layouts: LayoutStore,
+    private val jobRunner: JobRunner,
+    private val designSteps: DesignSteps,
+    private val campaignViews: CampaignViews,
+    private val providerService: ProviderService
+) {
+    /** The design [id] as a person sees it for a campaign of [brandId], or a stand-in that says it is not there. */
+    fun labelOf(brandId: String, id: String): DesignInfo =
+        describeDesign(brandId, id) ?: DesignInfo(id, DesignSource.MISSING, "A design", "", problem = "There is no such design.")
 
-/**
- * GET .../design: who designs [campaign], whether the model could be asked now, what the next production would do and what the
- * last one did.
- */
-internal fun StudioApp.campaignDesign(campaign: Campaign): CampaignDesignView {
-    val model = layoutModelId(this)
-    val step = designStepFor(campaign, DesignChoice.AUTO)
-    val next = when (step) {
-        DesignStep.Standard -> NextDesign.STANDARD
-        DesignStep.Keep -> NextDesign.KEEP
-        is DesignStep.Fallback -> NextDesign.FALLBACK
-        is DesignStep.Ask -> NextDesign.DESIGN
-    }
-    return CampaignDesignView(
-        campaign.id, campaign.designMode, campaign.designDirection, writerAvailable = model != null, writerModel = model,
-        unavailableNote = if (model == null) layoutUnavailableNote(this) else null,
-        legalRequired = campaignViews.marksLegalRequired(campaign),
-        next = next, nextReason = (step as? DesignStep.Fallback)?.reason, current = labelOf(campaign.brandId, campaign.templateId), lastProduction = lastProductionDesign(campaign.id)
-    )
-}
-
-/** The newest production of [campaignId] that succeeded and whose result has a design block. */
-private fun StudioApp.lastProductionDesign(campaignId: String): LastProductionDesign? =
-    jobRunner.forCampaign(campaignId).filter { it.kind == JobKind.PRODUCE && it.status == JobStatus.SUCCEEDED }.firstNotNullOfOrNull { job ->
-        val block = job.result?.get("design") ?: return@firstNotNullOfOrNull null
-        try {
-            LastProductionDesign(
-                job.id,
-                job.finishedAt,
-                studioJson.decodeFromJsonElement(ProductionDesign.serializer(), block)
-            )
-        } catch (_: SerializationException) {
-            null
-        } catch (_: IllegalArgumentException) {
-            null
+    /**
+     * The design [id] as the API describes it for a campaign of [brandId]: a standard design, or a made one of that brand
+     * (one that cannot be read is described with its problem). Null for an id that names no design, and for a made design
+     * that is not there or is another brand's: no answer says that it exists elsewhere.
+     */
+    fun describeDesign(brandId: String, id: String): DesignInfo? {
+        builtInTemplate(id)?.let { return DesignInfo(id, DesignSource.STANDARD, it.name, it.description) }
+        if (!isMadeLayoutId(id)) return null
+        return when (val found = layouts.lookup(id)) {
+            LayoutLookup.Missing -> null
+            is LayoutLookup.Unreadable -> {
+                val layout = found.layout
+                if (layout != null && layout.provenance.brandId != brandId) return null
+                // Nothing is repeated whole from a file that cannot be used: its words are cut short.
+                DesignInfo(
+                    id,
+                    layout?.source?.asDesignSource() ?: DesignSource.FILE,
+                    found.name ?: "A design",
+                    layout?.let { shortText(it.idea, MAX_SHOWN_IDEA) }.orEmpty(),
+                    layout?.status,
+                    layout?.provenance?.provider?.let { shortText(it, MAX_SHOWN_WORD) },
+                    layout?.provenance?.model?.let { shortText(it, MAX_SHOWN_WORD) },
+                    layout?.provenance?.createdAt?.let { shortText(it, MAX_SHOWN_WORD) },
+                    problem = found.problem
+                )
+            }
+            is LayoutLookup.Found -> {
+                val layout = found.layout
+                if (layout.provenance.brandId != brandId) return null
+                val family = found.accepted.plan.type.name.lowercase()
+                DesignInfo(
+                    id,
+                    layout.source.asDesignSource(),
+                    found.accepted.plan.name,
+                    found.accepted.plan.idea,
+                    layout.status,
+                    layout.provenance.provider,
+                    layout.provenance.model,
+                    layout.provenance.createdAt,
+                    layout.provenance.jobId,
+                    layout.provenance.direction,
+                    family,
+                    builtInTemplate(family)?.name
+                )
+            }
         }
     }
+
+    /**
+     * GET .../design: who designs [campaign], whether the model could be asked now, what the next production would do and what the
+     * last one did.
+     */
+    fun campaignDesign(campaign: Campaign): CampaignDesignView {
+        val model = providerService.layoutModelId()
+        val step = designSteps.designStepFor(campaign, DesignChoice.AUTO)
+        val next = when (step) {
+            DesignStep.Standard -> NextDesign.STANDARD
+            DesignStep.Keep -> NextDesign.KEEP
+            is DesignStep.Fallback -> NextDesign.FALLBACK
+            is DesignStep.Ask -> NextDesign.DESIGN
+        }
+        return CampaignDesignView(
+            campaign.id, campaign.designMode, campaign.designDirection, writerAvailable = model != null, writerModel = model,
+            unavailableNote = if (model == null) providerService.layoutUnavailableNote() else null,
+            legalRequired = campaignViews.marksLegalRequired(campaign),
+            next = next, nextReason = (step as? DesignStep.Fallback)?.reason, current = labelOf(campaign.brandId, campaign.templateId), lastProduction = lastProductionDesign(campaign.id)
+        )
+    }
+
+    /** The newest production of [campaignId] that succeeded and whose result has a design block. */
+    private fun lastProductionDesign(campaignId: String): LastProductionDesign? =
+        jobRunner.forCampaign(campaignId).filter { it.kind == JobKind.PRODUCE && it.status == JobStatus.SUCCEEDED }.firstNotNullOfOrNull { job ->
+            val block = job.result?.get("design") ?: return@firstNotNullOfOrNull null
+            try {
+                LastProductionDesign(
+                    job.id,
+                    job.finishedAt,
+                    studioJson.decodeFromJsonElement(ProductionDesign.serializer(), block)
+                )
+            } catch (_: SerializationException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+}

@@ -940,12 +940,12 @@ class DesignStageTest {
         val before = app.campaigns.require(GOLDEN)
         val jobId = client.startedProduction(GOLDEN)
         waitFor { app.jobRunner.find(jobId)?.events?.any { it.type == "layoutSaved" } == true }
-        assertTrue(app.pipelineRunner.isDesigning(GOLDEN))
+        assertTrue(app.designRegistry.isDesigning(GOLDEN))
         assertEquals(HttpStatusCode.OK, client.postJson("/api/jobs/$jobId/cancel", "").status)
         val job = app.awaitJob(jobId)
         release.complete(Unit)
         assertEquals(JobStatus.CANCELLED, job.status)
-        waitFor { !app.pipelineRunner.isDesigning(GOLDEN) }
+        waitFor { !app.designRegistry.isDesigning(GOLDEN) }
         assertEquals(before, app.campaigns.require(GOLDEN), "the campaign was not changed")
         val ids = app.layouts.ids()
         assertTrue(ids.isNotEmpty())
@@ -1029,7 +1029,7 @@ class DesignStageTest {
         val production = client.startedProduction(GOLDEN)
         assertEquals(JobStatus.QUEUED, app.jobRunner.find(production)!!.status)
         assertTrue(
-            app.pipelineRunner.isDesigning(GOLDEN),
+            app.designRegistry.isDesigning(GOLDEN),
             "a production that will ask for a design is designing from the moment it is queued"
         )
         val refused = assertError(
@@ -1050,7 +1050,7 @@ class DesignStageTest {
         assertEquals(HttpStatusCode.OK, client.postJson("/api/jobs/$production/cancel", "").status)
         assertEquals(JobStatus.CANCELLED, app.awaitJob(production).status)
         assertFalse(
-            app.pipelineRunner.isDesigning(GOLDEN),
+            app.designRegistry.isDesigning(GOLDEN),
             "a production that ended before it started is not designing"
         )
         val layouts = client.startLayouts(GOLDEN, "{\"count\":1}")
@@ -1071,7 +1071,7 @@ class DesignStageTest {
         application { studioModule(app) }
         app.asAi(GOLDEN)
         val production = client.startedProduction(GOLDEN)
-        waitFor { app.pipelineRunner.isDesigning(GOLDEN) }
+        waitFor { app.designRegistry.isDesigning(GOLDEN) }
         val refused = assertError(
             client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"),
             HttpStatusCode.Conflict,
@@ -1085,7 +1085,7 @@ class DesignStageTest {
         release.complete(Unit)
         val job = app.awaitJob(production)
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
-        waitFor { !app.pipelineRunner.isDesigning(GOLDEN) }
+        waitFor { !app.designRegistry.isDesigning(GOLDEN) }
         assertEquals(3, scripted.calls.get(), "neither refused request asked the model")
     }
 }

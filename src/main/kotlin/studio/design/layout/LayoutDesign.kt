@@ -13,6 +13,7 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.provedTypeSets
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
+import io.github.clacy44.creative.pipeline.template.plan.concept.SystemSpec
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
 import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.concept.startedSentence
@@ -25,18 +26,20 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.PlanProof
 import io.github.clacy44.creative.pipeline.template.plan.proof.ProofCampaign
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.notFound
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.design.BRIEF_HOLDS_KEY_SENTENCE
 import io.github.clacy44.creative.studio.design.DesignAsk
 import io.github.clacy44.creative.studio.design.DesignDue
+import io.github.clacy44.creative.studio.design.DesignRegistry
+import io.github.clacy44.creative.studio.design.DesignSteps
 import io.github.clacy44.creative.studio.design.SavedDesign
-import io.github.clacy44.creative.studio.design.briefHoldsKey
 import io.github.clacy44.creative.studio.design.dueByClock
 import io.github.clacy44.creative.studio.design.library.LAYOUT_LIMIT_SENTENCE
+import io.github.clacy44.creative.studio.design.library.LayoutLibrary
 import io.github.clacy44.creative.studio.design.library.unreadable
 import io.github.clacy44.creative.studio.design.look.LOOK_NOT_LOOKED
 import io.github.clacy44.creative.studio.design.look.LOOK_STOPPED
@@ -48,12 +51,16 @@ import io.github.clacy44.creative.studio.design.model.LayoutProvenance
 import io.github.clacy44.creative.studio.design.model.LayoutSource
 import io.github.clacy44.creative.studio.design.picture.DesignPictures
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
+import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.job.JobFailure
+import io.github.clacy44.creative.studio.job.JobRunner
 import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.job.model.isActive
+import io.github.clacy44.creative.studio.job.store.JobStore
+import io.github.clacy44.creative.studio.keys.ProviderService
 import io.github.clacy44.creative.studio.keys.holdsKey
 import io.github.clacy44.creative.studio.keys.parseProvider
 import io.github.clacy44.creative.studio.keys.redactSecrets
@@ -169,19 +176,6 @@ internal fun planDigest(plan: LayoutPlan): String =
 private const val CANDIDATE_STARTED = "candidateStarted"
 
 /**
- * The round of a job of [campaignId]: how many earlier jobs of the campaign started a candidate with a concept,
- * whatever their end state (a revision starts none), so that a later request of a campaign is asked for the next
- * concepts in the cycle and not the same ones again (conceptsFor). Told once for a job. [self] is the job's own id
- * where it already exists (a production), and is not counted. A job that is still running is read as it is now, not as
- * its file was last written; a file that cannot be read is no job.
- */
-internal fun StudioApp.designRound(campaignId: String, self: String? = null): Int =
-    jobs.readableForCampaign(campaignId).count { job ->
-        val current = (if (job.status.isActive) jobRunner.find(job.id) else null) ?: job
-        job.id != self && current.events.any { it.type == CANDIDATE_STARTED }
-    }
-
-/**
  * Layouts made by a model: a DESIGN_LAYOUT job that asks the provider for one to three layout plans, all of a job's
  * candidates at once and at most four calls for each (the second to fourth, repairs, only after a refusal that could be
  * mended; a production stops asking [FIRST_DESIGN_GRACE] after its first saved design or [PRODUCTION_DESIGN_BUDGET]
@@ -197,11 +191,30 @@ internal fun StudioApp.designRound(campaignId: String, self: String? = null): In
  * it judged it with a layoutMended event (before its layoutSaved or its layoutRefused, with no further call); every
  * answer is kept in layouts/answers/ with what came of it.
  */
-class LayoutDesign(private val app: StudioApp) {
+class LayoutDesign internal constructor(
+    private val campaigns: CampaignStore,
+    private val layouts: LayoutStore,
+    private val jobs: JobStore,
+    private val jobRunner: JobRunner,
+    private val layoutLibrary: LayoutLibrary,
+    private val designRegistry: DesignRegistry,
+    private val providerService: ProviderService,
+    private val layoutContexts: LayoutContexts,
+    private val designSteps: DesignSteps,
+    private val designPictures: DesignPictures,
+    private val systemSpecs: List<SystemSpec>
+) {
     private val lock = Any()
-    internal val calls = ProviderCalls(app.providerService, app.layouts)
-    internal val judge = LayoutJudge(app, this)
-    private val repair = LayoutRepair(app, this, judge, calls)
+    internal val calls = ProviderCalls(providerService, layouts)
+    internal val judge = LayoutJudge(providerService, layoutLibrary, this)
+    private val repair = LayoutRepair(
+        secretSource = providerService,
+        designPictures = designPictures,
+        layouts = layouts,
+        design = this,
+        judge = judge,
+        calls = calls
+    )
 
     /** How long a production's design stage asks; a test may shorten it. */
     internal var designBudget: Duration = PRODUCTION_DESIGN_BUDGET
@@ -238,51 +251,64 @@ class LayoutDesign(private val app: StudioApp) {
         val count = request.count ?: if (request.fromLayoutId != null) REVISION_COUNT else DEFAULT_LAYOUT_COUNT
         val direction = checkRequest(request, count)
         // A layout to revise is of the campaign's brand: another brand's answers as an id that does not exist.
-        val source = request.fromLayoutId?.let { revisionSource(it, app.campaigns.require(campaignId).brandId) }
+        val source = request.fromLayoutId?.let { revisionSource(it, campaigns.require(campaignId).brandId) }
         // Said after the layout is known to be one of this brand's, so that a layout of another brand is not told apart
         // from one that is not there.
         if (source != null && direction == null) throw badRequest(
             "The \"direction\" must say what to change when a layout is revised."
         )
-        val context = app.layoutContexts.layoutContext(campaignId)
+        val context = layoutContexts.layoutContext(campaignId)
         if (context.legalRequired) throw legalRequiredRefusal()
         // Told once for the job, before the key check: the check builds the requests of this round, and the candidates
         // are made in it.
-        val round = app.designRound(campaignId)
-        if (app.briefHoldsKey(context, direction, round, count)) throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
+        val round = designRound(campaignId)
+        if (designSteps.briefHoldsKey(context, direction, round, count)) throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
         val provider = request.provider?.let { parseProvider(it) }
         if (provider != null && provider != GeneratorName.GEMINI) throw badRequest(
             "Layouts are written by gemini only; \"${provider.flag}\" cannot write them yet."
         )
-        val writer = app.layoutWriterFor()
-        app.layoutLibrary.requireRoom()
+        val writer = providerService.layoutWriterFor()
+        layoutLibrary.requireRoom()
         val plan = DesignPlan(
-            context,
-            writer,
-            count,
-            direction,
-            request,
-            source,
-            app.subjectLocatorFor(),
-            app.designLookerFor(),
-            layoutLookMode(app),
-            round,
-            systems = app.designSystemSpecs
+            context = context,
+            writer = writer,
+            count = count,
+            direction = direction,
+            request = request,
+            source = source,
+            locator = providerService.subjectLocatorFor(),
+            looker = providerService.designLookerFor(),
+            lookMode = providerService.layoutLookMode(),
+            round = round,
+            systems = systemSpecs
         )
         // The job keeps the request as it was checked: the count filled in, the direction trimmed (and left out when
         // blank), not as it was sent.
         val asJson = studioJson.encodeToJsonElement(GenerateLayoutsRequest.serializer(), request.copy(count = count, direction = direction)) as JsonObject
         synchronized(lock) {
-            if (app.jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT }) {
+            if (jobRunner.active(campaignId).any { it.kind == JobKind.DESIGN_LAYOUT }) {
                 throw conflict("conflict", "Layouts are already being made for this campaign.")
             }
-            if (app.pipelineRunner.isDesigning(campaignId)) throw conflict(
+            if (designRegistry.isDesigning(campaignId)) throw conflict(
                 "conflict",
                 "The production of this campaign is making its design. Wait for it to finish, or cancel it."
             )
-            return app.jobRunner.submit(JobKind.DESIGN_LAYOUT, campaignId, asJson) { jobContext -> design(jobContext, plan) }
+            return jobRunner.submit(JobKind.DESIGN_LAYOUT, campaignId, asJson) { jobContext -> design(jobContext, plan) }
         }
     }
+
+    /**
+     * The round of a job of [campaignId]: how many earlier jobs of the campaign started a candidate with a concept,
+     * whatever their end state (a revision starts none), so that a later request of a campaign is asked for the next
+     * concepts in the cycle and not the same ones again (conceptsFor). Told once for a job. [self] is the job's own id
+     * where it already exists (a production), and is not counted. A job that is still running is read as it is now, not as
+     * its file was last written; a file that cannot be read is no job.
+     */
+    internal fun designRound(campaignId: String, self: String? = null): Int =
+        jobs.readableForCampaign(campaignId).count { job ->
+            val current = (if (job.status.isActive) jobRunner.find(job.id) else null) ?: job
+            job.id != self && current.events.any { it.type == CANDIDATE_STARTED }
+        }
 
     /** The direction as it will be sent (trimmed; null when blank), after the request's own mistakes are refused. */
     private fun checkRequest(request: GenerateLayoutsRequest, count: Int): String? {
@@ -293,7 +319,7 @@ class LayoutDesign(private val app: StudioApp) {
         if (direction != null) {
             // The direction is kept in the job and in every layout made from it, and is sent to the provider: no key
             // goes into it. The rule is the gate's own (holdsKey), so a hyphenated phrase with no digit is a direction.
-            when (directionFault(direction, app.secretValues())) {
+            when (directionFault(direction, providerService.secretValues())) {
                 DirectionFault.TOO_LONG -> throw badRequest(
                     "The \"direction\" must be at most $MAX_DIRECTION_LENGTH characters, but has ${direction.length}."
                 )
@@ -306,7 +332,7 @@ class LayoutDesign(private val app: StudioApp) {
         }
         request.fromLayoutId?.let { id ->
             if (!isMadeLayoutId(id)) throw badRequest("The \"fromLayoutId\" is not the id of a made layout.")
-            if (app.layouts.lookup(id) == LayoutLookup.Missing) throw noLayout(id)
+            if (layouts.lookup(id) == LayoutLookup.Missing) throw noLayout(id)
         }
         return direction
     }
@@ -317,14 +343,14 @@ class LayoutDesign(private val app: StudioApp) {
      * The plan of the layout [id] to revise, of any status, for a campaign of [brandId]: another brand's is none, and a
      * file that cannot be read is the 422 every route gives.
      */
-    private fun revisionSource(id: String, brandId: String): LayoutPlan = when (val found = app.layouts.lookup(id)) {
+    private fun revisionSource(id: String, brandId: String): LayoutPlan = when (val found = layouts.lookup(id)) {
         LayoutLookup.Missing -> throw noLayout(id)
         is LayoutLookup.Unreadable -> throw if (found.layout != null && found.layout.provenance.brandId != brandId) noLayout(id) else unreadable(found)
         is LayoutLookup.Found -> when {
             found.layout.provenance.brandId != brandId -> throw noLayout(id)
             // The plan goes to the model in the request, and a design stored before the present key was configured may
             // hold it: the brief's own refusal.
-            holdsKey(found.layout.plan.toString(), app.secretValues()) -> throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
+            holdsKey(found.layout.plan.toString(), providerService.secretValues()) -> throw badRequest(BRIEF_HOLDS_KEY_SENTENCE)
             else -> found.accepted.plan
         }
     }
@@ -343,7 +369,13 @@ class LayoutDesign(private val app: StudioApp) {
         // A production's clock starts once the photographs are read and located and the type sets are tried on the
         // campaign's words: neither is the model's designing.
         if (timed) {
-            plan.look.get { app.designPictures.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
+            plan.look.get {
+                designPictures.designLook(
+                    plan.context,
+                    providerService.layoutPicturesOn(),
+                    calls.locating(jobContext, plan)
+                )
+            }
             plan.base?.let { plan.typeSets = fittingSets(it, plan) }
         }
         return coroutineScope {
@@ -383,10 +415,10 @@ class LayoutDesign(private val app: StudioApp) {
             GenerateLayoutsRequest(MAX_LAYOUT_COUNT, direction),
             locator = locator,
             looker = looker,
-            lookMode = layoutLookMode(app),
+            lookMode = providerService.layoutLookMode(),
             round = round,
             base = base,
-            systems = app.designSystemSpecs
+            systems = systemSpecs
         )
         val outcomes = ask(jobContext, plan, timed = true)
         val saved = outcomes.filterIsInstance<Outcome.Saved>().map { SavedDesign(it.layoutId, it.index, it.name, it.dropped, it.squeezed) }
@@ -454,10 +486,16 @@ class LayoutDesign(private val app: StudioApp) {
      * call: the candidate ends as not made, with the provider's sentence.
      */
     private suspend fun candidate(jobContext: JobContext, plan: DesignPlan, index: Int): Outcome {
-        val id = app.layouts.newId()
+        val id = layouts.newId()
         // The photographs are read once for the job, by the first candidate that needs them: a scene's product is
         // located then (once for each photograph), before any call.
-        val look = plan.look.get { app.designPictures.designLook(plan.context, layoutPicturesOn(app), calls.locating(jobContext, plan)) }
+        val look = plan.look.get {
+            designPictures.designLook(
+                plan.context,
+                providerService.layoutPicturesOn(),
+                calls.locating(jobContext, plan)
+            )
+        }
         // A revision has no concept: it keeps what the layout it changes has. A new design is asked for its own family
         // and its own ground.
         val concepts = if (plan.source == null) conceptsFor(plan.count, look.kind, plan.context.proof.tokens, plan.round, plan.typeSets, plan.systems) else emptyList()
@@ -616,7 +654,7 @@ class LayoutDesign(private val app: StudioApp) {
             emphasis = concept?.id,
             attempts = chosen.attempts, createdAt = nowIso(), look = chosen.look
         )
-        val saved = app.layoutLibrary.saveCandidate(id, chosen.accepted, chosen.proof, LayoutSource.MODEL, provenance)
+        val saved = layoutLibrary.saveCandidate(id, chosen.accepted, chosen.proof, LayoutSource.MODEL, provenance)
         if (saved == null) {
             jobContext.emit("warning", "Layout $index passed, but the most made layouts are stored and none can be removed to make room: every one of them is used by a campaign, belongs to a job that is still running, or cannot be read.", "ask", buildJsonObject { put("index", index) })
             return Outcome.Unsaved
@@ -651,7 +689,7 @@ class LayoutDesign(private val app: StudioApp) {
      * "mends" holds each with the shape it was made in (null for the name) and its kind.
      */
     private fun mendedEvent(jobContext: JobContext, index: Int, attempt: Int, layoutId: String?, mends: List<Mend>) {
-        val secrets = app.secretValues()
+        val secrets = providerService.secretValues()
         val sentences = mends.map { redactSecrets(it.sentence, secrets) }
         jobContext.emit(
             "layoutMended",

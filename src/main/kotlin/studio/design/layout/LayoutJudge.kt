@@ -29,7 +29,7 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureFi
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.directionProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
-import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.design.library.LayoutLibrary
 import io.github.clacy44.creative.studio.design.look.Fault
 import io.github.clacy44.creative.studio.design.look.faultsOf
 import io.github.clacy44.creative.studio.design.look.keepShapes
@@ -38,6 +38,7 @@ import io.github.clacy44.creative.studio.design.look.rulesFaults
 import io.github.clacy44.creative.studio.design.look.spreadFaults
 import io.github.clacy44.creative.studio.design.picture.DesignLook
 import io.github.clacy44.creative.studio.job.JobContext
+import io.github.clacy44.creative.studio.keys.SecretSource
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.buildJsonObject
@@ -60,12 +61,13 @@ private const val SAME_AS_EXAMPLE_SENTENCE = "The model returned the studio's ow
  * judging its pictures, down to a refusal or an accepted plan.
  */
 class LayoutJudge(
-    private val app: StudioApp,
+    private val secretSource: SecretSource,
+    private val layoutLibrary: LayoutLibrary,
     private val design: LayoutDesign
 ) {
     /** [problems] with every configured secret removed, at most [limit] of them. */
     private fun cleaned(problems: List<String>, limit: Int = STAGE_REASONS): List<String> {
-        val secrets = app.secretValues()
+        val secrets = secretSource.secretValues()
         return problems.map { redactSecrets(it, secrets) }.take(limit)
     }
 
@@ -87,7 +89,7 @@ class LayoutJudge(
         look: DesignLook? = null,
         previous: Kept? = null
     ): Judged {
-        val secrets = app.secretValues()
+        val secrets = secretSource.secretValues()
         val text = when (reply) {
             is LayoutDeclined -> return Judged(
                 "declined",
@@ -178,7 +180,7 @@ class LayoutJudge(
         look: DesignLook?,
         mendPicturesAllowed: Boolean
     ): Judged {
-        if (answerRepeatsKey(encodePlan(corrected), app.secretValues())) {
+        if (answerRepeatsKey(encodePlan(corrected), secretSource.secretValues())) {
             return Judged(
                 "rules",
                 "refusedByRules",
@@ -231,7 +233,7 @@ class LayoutJudge(
         }
         val allMends = mends + filledMends
         val proof = proving?.let { proveAnswer(jobContext, plan, index, it) }
-        val secrets = app.secretValues()
+        val secrets = secretSource.secretValues()
         val faults = buildList {
             addAll(ruleFaults)
             addAll(conceptFaults)
@@ -374,7 +376,7 @@ class LayoutJudge(
             "prove",
             buildJsonObject { put("index", index); put("sizes", sizes) }
         )
-        return app.layoutLibrary.prove(accepted, plan.context)
+        return layoutLibrary.prove(accepted, plan.context)
     }
 
     /**

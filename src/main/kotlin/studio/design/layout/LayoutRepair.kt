@@ -20,7 +20,6 @@ import io.github.clacy44.creative.pipeline.template.plan.fit.smallestWindowSente
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.windowRangeSentences
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
-import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.design.look.LOOK_CLEAN
 import io.github.clacy44.creative.studio.design.look.LOOK_KEPT
 import io.github.clacy44.creative.studio.design.look.LOOK_MENDED
@@ -42,7 +41,10 @@ import io.github.clacy44.creative.studio.design.model.LayoutAnswerFile
 import io.github.clacy44.creative.studio.design.model.LayoutLookRecord
 import io.github.clacy44.creative.studio.design.model.LookFaultRecord
 import io.github.clacy44.creative.studio.design.picture.DesignLook
+import io.github.clacy44.creative.studio.design.picture.DesignPictures
+import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.job.JobContext
+import io.github.clacy44.creative.studio.keys.SecretSource
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import io.github.clacy44.creative.studio.serverLog
 import java.util.Locale
@@ -57,7 +59,9 @@ import kotlinx.serialization.json.put
  * repair that the look may ask for.
  */
 class LayoutRepair(
-    private val app: StudioApp,
+    private val secretSource: SecretSource,
+    private val designPictures: DesignPictures,
+    private val layouts: LayoutStore,
     private val design: LayoutDesign,
     private val judge: LayoutJudge,
     private val calls: ProviderCalls
@@ -80,11 +84,11 @@ class LayoutRepair(
         val named = result.pictureProblems.filter { it in shown }
         val windows = if (named.isNotEmpty()) smallestWindowSentences(look.labeled, named, design.formatsOf(plan)) else emptyList()
         val ranges = if (named.isNotEmpty()) windowRangeSentences(look.labeled, named, design.formatsOf(plan)) else emptyList()
-        val text = redactSecrets(encodePlan(corrected).take(MAX_PLAN_TEXT), app.secretValues())
+        val text = redactSecrets(encodePlan(corrected).take(MAX_PLAN_TEXT), secretSource.secretValues())
         return RepairBrief(
             first,
             text,
-            result.mends.map { it.copy(sentence = redactSecrets(it.sentence, app.secretValues())) },
+            result.mends.map { it.copy(sentence = redactSecrets(it.sentence, secretSource.secretValues())) },
             result.kept,
             result.faults,
             result.fitted,
@@ -126,7 +130,7 @@ class LayoutRepair(
         if (plan.rateLimited != null) return notLooked("limited")
         jobContext.ensureActive()
         val renders = try {
-            app.designPictures.lookRenders(plan.context, passed.accepted, hero, sent)
+            designPictures.lookRenders(plan.context, passed.accepted, hero, sent)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -167,7 +171,7 @@ class LayoutRepair(
         val named = planShapes.filter { shape -> found.any { it.render.shape == shape } }
         val prompt = lookRepairText(
             first,
-            redactSecrets(encodePlan(passed.accepted.plan).take(MAX_PLAN_TEXT), app.secretValues()),
+            redactSecrets(encodePlan(passed.accepted.plan).take(MAX_PLAN_TEXT), secretSource.secretValues()),
             sentences,
             fitted,
             named.map { it.word }
@@ -322,8 +326,8 @@ class LayoutRepair(
             is LookRateLimited -> "limited"
         }
         val problems = if (result is LookFound) seen.map { lookRepairSentence(it.fault, renders[it.picture - 1].shape, renders[it.picture - 1].size) } else listOfNotNull(failure)
-        val secrets = app.secretValues()
-        app.layouts.writeAnswer(
+        val secrets = secretSource.secretValues()
+        layouts.writeAnswer(
             jobContext.jobId, index, attempt,
             LayoutAnswerFile(
                 LOOK_PROMPT_VERSION,
@@ -363,7 +367,7 @@ class LayoutRepair(
             lookFormats().size
         )
         jobContext.emit(
-            "layoutLooked", redactSecrets(message, app.secretValues()), "ask",
+            "layoutLooked", redactSecrets(message, secretSource.secretValues()), "ask",
             buildJsonObject {
                 put("index", index); put("outcome", outcome)
                 put("faults", JsonArray(faults.map { buildJsonObject { put("fault", it.fault.word); put("shape", it.render.shape.word); put("size", it.render.format.id) } }))

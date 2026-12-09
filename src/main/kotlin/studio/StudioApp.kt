@@ -22,8 +22,13 @@ import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.routes.CatalogSources
 import io.github.clacy44.creative.studio.catalog.routes.defaultCatalogSources
 import io.github.clacy44.creative.studio.catalog.store.FormatStore
+import io.github.clacy44.creative.studio.design.DesignDescriptions
+import io.github.clacy44.creative.studio.design.DesignRegistry
+import io.github.clacy44.creative.studio.design.DesignStage
+import io.github.clacy44.creative.studio.design.DesignSteps
 import io.github.clacy44.creative.studio.design.layout.LayoutContexts
 import io.github.clacy44.creative.studio.design.layout.LayoutDesign
+import io.github.clacy44.creative.studio.design.layout.LayoutRoom
 import io.github.clacy44.creative.studio.design.library.LayoutChoice
 import io.github.clacy44.creative.studio.design.library.LayoutLibrary
 import io.github.clacy44.creative.studio.design.picture.DesignPictures
@@ -263,20 +268,64 @@ class StudioApp(
         }
     }
 
-    /**
-     * E.2 and F.4: a production run of a campaign through the pipeline's own prepareRun and finishRun (Pipeline.kt), as
-     * a job.
-     */
-    val pipelineRunner = PipelineRunner(this)
-
-    /** H.1: N hero image candidates from a provider, as a job. */
-    val heroGeneration = HeroGeneration(campaigns, brands, assets, jobRunner, providerService)
+    /** What it takes to store one more made layout: whether there is a place, and which design may be removed. */
+    private val layoutRoom = LayoutRoom(
+        layouts = layouts,
+        campaigns = campaigns,
+        documents = documents,
+        jobRunner = jobRunner
+    )
 
     /** The made layouts: their catalog, and the import, accept, reject and delete of the routes. */
-    val layoutLibrary = LayoutLibrary(this)
+    val layoutLibrary = LayoutLibrary(
+        layouts = layouts,
+        campaigns = campaigns,
+        brands = brands,
+        campaignViews = campaignViews,
+        layoutContexts = layoutContexts,
+        room = layoutRoom,
+        secretSource = providerService,
+        machinePaths = machinePaths,
+        locks = workspace
+    )
+
+    /** What a production does about the design of its campaign, decided before its job is queued. */
+    internal val designSteps = DesignSteps(
+        brands = brands,
+        layouts = layouts,
+        layoutLibrary = layoutLibrary,
+        layoutChoice = layoutChoice,
+        campaignViews = campaignViews,
+        providerService = providerService,
+        systemSpecs = designSystemSpecs
+    )
+
+    /** The designs as the API describes them. */
+    internal val designDescriptions = DesignDescriptions(
+        layouts = layouts,
+        jobRunner = jobRunner,
+        designSteps = designSteps,
+        campaignViews = campaignViews,
+        providerService = providerService
+    )
+
+    /** The campaigns whose design a production is making now, which no job that writes layouts may be queued beside. */
+    val designRegistry = DesignRegistry(jobRunner)
 
     /** Layouts written by a model, as a job. */
-    val layoutDesign = LayoutDesign(this)
+    val layoutDesign = LayoutDesign(
+        campaigns = campaigns,
+        layouts = layouts,
+        jobs = jobs,
+        jobRunner = jobRunner,
+        layoutLibrary = layoutLibrary,
+        designRegistry = designRegistry,
+        providerService = providerService,
+        layoutContexts = layoutContexts,
+        designSteps = designSteps,
+        designPictures = designPictures,
+        systemSpecs = designSystemSpecs
+    )
 
     /** D.5: reviews of the saved revision of a creative, and approvals. */
     val reviewService = ReviewService(
@@ -290,6 +339,43 @@ class StudioApp(
         renderContexts = renderContexts,
         assets = assets
     )
+
+    /** The design stage of a production: what the model is asked, what is adopted, and what stands in when none is. */
+    internal val designStage = DesignStage(
+        layoutDesign = layoutDesign,
+        layoutLibrary = layoutLibrary,
+        hooks = hooks,
+        campaigns = campaigns,
+        locks = workspace,
+        secretSource = providerService,
+        designDescriptions = designDescriptions,
+        designSteps = designSteps,
+        layoutContexts = layoutContexts,
+        layoutChoice = layoutChoice,
+        campaignViews = campaignViews
+    )
+
+    /**
+     * E.2 and F.4: a production run of a campaign through the pipeline's own prepareRun and finishRun (Pipeline.kt), as
+     * a job.
+     */
+    val pipelineRunner = PipelineRunner(
+        campaigns = campaigns,
+        formats = formats,
+        assets = assets,
+        renderContexts = renderContexts,
+        jobRunner = jobRunner,
+        providerService = providerService,
+        layoutChoice = layoutChoice,
+        designSteps = designSteps,
+        designStage = designStage,
+        designRegistry = designRegistry,
+        productionImport = productionImport,
+        reviewService = reviewService
+    )
+
+    /** H.1: N hero image candidates from a provider, as a job. */
+    val heroGeneration = HeroGeneration(campaigns, brands, assets, jobRunner, providerService)
 
     /** Forwards to [ProviderService.generatorFor]. */
     fun generatorFor(name: GeneratorName?): ImageGenerator = providerService.generatorFor(name)

@@ -6,14 +6,19 @@ import io.github.clacy44.creative.pipeline.generate.SubjectLocator
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
-import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.StudioHooks
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.DesignMode
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
+import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
+import io.github.clacy44.creative.studio.design.layout.LayoutContexts
+import io.github.clacy44.creative.studio.design.layout.LayoutDesign
 import io.github.clacy44.creative.studio.design.layout.MAX_LAYOUT_COUNT
-import io.github.clacy44.creative.studio.design.layout.designRound
 import io.github.clacy44.creative.studio.design.library.AdoptResult
+import io.github.clacy44.creative.studio.design.library.LayoutChoice
+import io.github.clacy44.creative.studio.design.library.LayoutLibrary
 import io.github.clacy44.creative.studio.design.model.DesignOutcome
 import io.github.clacy44.creative.studio.design.model.DesignSource
 import io.github.clacy44.creative.studio.design.model.FallbackReason
@@ -22,9 +27,11 @@ import io.github.clacy44.creative.studio.design.store.isMadeLayoutId
 import io.github.clacy44.creative.studio.design.store.shortText
 import io.github.clacy44.creative.studio.job.JobContext
 import io.github.clacy44.creative.studio.job.JobFailure
+import io.github.clacy44.creative.studio.keys.SecretSource
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import io.github.clacy44.creative.studio.serverLog
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.github.clacy44.creative.studio.workspace.nowIso
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -59,74 +66,6 @@ internal class DesignRun(
     val design: ProductionDesign?
 )
 
-/**
- * The design stage of a production of [campaign], which runs before the pipeline's creatives in the production's own job [jobContext]
- * (for [DesignStep.Ask], after its pictures: [photographs] are the ones it generated or found, by product id).
- * [template] is the one the production was checked with: the campaign's own for [DesignStep.Standard] and
- * [DesignStep.Keep], the fallback's for the others. A standard campaign and a kept design emit nothing (a kept one adds
- * its block to the result). [writer] is set for [DesignStep.Ask] only. A fallback never fails the job.
- */
-internal suspend fun StudioApp.runDesignStage(
-    jobContext: JobContext,
-    campaign: Campaign,
-    step: DesignStep,
-    template: Template,
-    writer: LayoutWriter?,
-    photographs: Map<String, String> = emptyMap(),
-    locator: SubjectLocator? = null,
-    looker: DesignLooker? = null
-): DesignRun = when (step) {
-    DesignStep.Standard -> DesignRun(campaign, template, null)
-    DesignStep.Keep -> {
-        val info = withContext(Dispatchers.IO) { labelOf(campaign.brandId, campaign.templateId) }
-        DesignRun(campaign, template, ProductionDesign(DesignOutcome.KEPT, campaign.templateId, info.name, info.source))
-    }
-    is DesignStep.Fallback -> {
-        started(jobContext, null)
-        step.unusable?.let { unusable(jobContext, campaign, it) }
-        fallBack(jobContext, campaign, step.fallbackId, template, step.reason, null, step.note, emptyList())
-    }
-    is DesignStep.Ask -> {
-        try {
-            started(jobContext, writer)
-            step.unusable?.let { unusable(jobContext, campaign, it) }
-            ask(
-                jobContext,
-                campaign,
-                step,
-                template,
-                checkNotNull(writer) { "a design is asked for with no writer" },
-                photographs,
-                locator,
-                looker
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: JobFailure) {
-            throw e
-        } catch (e: Exception) {
-            // The standard design was available all along: an exception the stage does not know is no reason to build
-            // nothing. Only its class and its stack are logged, never its message, which may hold what a request or a
-            // file said.
-            serverLog.error(
-                "The design stage stopped with an unexpected {}; the creatives use the standard design.\n  at {}",
-                e.javaClass.name,
-                e.stackTrace.take(LOGGED_FRAMES).joinToString("\n  at ")
-            )
-            fallBack(
-                jobContext,
-                campaign,
-                step.fallbackId,
-                template,
-                FallbackReason.CALLS_FAILED,
-                STAGE_FAILED_SENTENCE,
-                null,
-                emptyList()
-            )
-        }
-    }
-}
-
 private fun started(jobContext: JobContext, writer: LayoutWriter?) = jobContext.emit(
     "stageStarted", "Designing the creatives from the brief and the brand kit.", "design",
     buildJsonObject {
@@ -142,143 +81,6 @@ private fun unusable(jobContext: JobContext, campaign: Campaign, sentence: Strin
         "design",
         buildJsonObject { put("reason", "unusable"); put("templateId", campaign.templateId) }
     )
-
-private suspend fun StudioApp.ask(
-    jobContext: JobContext,
-    campaign: Campaign,
-    step: DesignStep.Ask,
-    template: Template,
-    writer: LayoutWriter,
-    photographs: Map<String, String>,
-    locator: SubjectLocator?,
-    looker: DesignLooker?
-): DesignRun {
-    val context = layoutContexts.layoutContext(campaign.id, photographs)
-    // Told once for the job, before the key check: the check builds the requests of this round, and the candidates are
-    // made in it.
-    val round = designRound(campaign.id, jobContext.jobId)
-    if (briefHoldsKey(context, step.direction, round)) return fallBack(
-        jobContext,
-        campaign,
-        step.fallbackId,
-        template,
-        FallbackReason.KEY_IN_BRIEF,
-        null,
-        null,
-        emptyList()
-    )
-    val asked = layoutDesign.askForProduction(
-        jobContext,
-        context,
-        writer,
-        locator,
-        looker,
-        step.direction,
-        round,
-        builtInTemplate(step.fallbackId)
-    )
-    jobContext.ensureActive()
-    val candidates = asked.saved.sortedBy { it.index }.map { it.layoutId }
-    for (design in chooseDesign(asked.saved)) {
-        when (val adopted = layoutLibrary.adoptForCampaign(campaign.id, design.layoutId, campaign.templateId)) {
-            is AdoptResult.Adopted -> {
-                // Outside the locks: the campaign's creatives follow its design (Propagation).
-                hooks.campaignSaved(adopted.before, adopted.after)
-                return made(jobContext, campaign, adopted.after, design, asked.saved.size, asked.stopped, candidates, writer)
-            }
-            is AdoptResult.CampaignChanged -> {
-                val current = adopted.current
-                // The legal line was marked required while the model was designing: the design is the same, and the
-                // reason is the line's.
-                val legal = current.templateId == campaign.templateId &&
-                    current.designMode == DesignMode.AI &&
-                    campaignViews.marksLegalRequired(current)
-                return changed(jobContext, campaign, current, step.fallbackId, template, if (legal) FallbackReason.LEGAL_REQUIRED else FallbackReason.CHANGED, candidates)
-            }
-            AdoptResult.LayoutGone -> {}
-        }
-    }
-    if (asked.saved.isNotEmpty()) {
-        val current = campaigns.require(campaign.id)
-        // Every design that passed is gone, and the campaign is as it was asked: its own design may be the one that
-        // cannot be used, and the fallback replaces it.
-        if (current.templateId == campaign.templateId) return fallBack(
-            jobContext,
-            campaign,
-            step.fallbackId,
-            template,
-            FallbackReason.CHANGED,
-            null,
-            null,
-            candidates
-        )
-        return changed(jobContext, campaign, current, step.fallbackId, template, FallbackReason.CHANGED, candidates)
-    }
-    return provenFallBack(
-        jobContext,
-        campaign,
-        step,
-        template,
-        context,
-        checkNotNull(asked.reason) { "no design was saved and no reason was given" },
-        asked.sentence,
-        candidates
-    )
-}
-
-/**
- * No design by the model passed, so the creatives use a standard design, and one that has been proved on this campaign:
- * the campaign's own ([DesignStep.Ask.fallbackId]) when it passes the proof at every size, else the first of the
- * others, in catalog order, that does, and the message says which and why. When none passes, or when the design to
- * fall back to is a made one (it was proved when it was adopted), the creatives use the campaign's own design as they
- * always did. A creative follows the campaign's stored design, so another standard design that is used becomes the
- * campaign's design, as a standard design that replaces one that cannot be used does.
- */
-private suspend fun StudioApp.provenFallBack(
-    jobContext: JobContext,
-    campaign: Campaign,
-    step: DesignStep.Ask,
-    template: Template,
-    context: LayoutContext,
-    reason: FallbackReason,
-    providerSentence: String?,
-    candidates: List<String>
-): DesignRun {
-    val own = step.fallbackId
-    if (builtInTemplate(own) == null) return fallBack(jobContext, campaign, own, template, reason, providerSentence, null, candidates)
-    val failed = mutableListOf<Pair<String, String>>()
-    for (standard in listOf(own) + builtInTemplates().map { it.id }.filter { it != own }) {
-        jobContext.ensureActive()
-        val tried = checkNotNull(builtInTemplate(standard)) { "a standard design of the catalog" }
-        val proof = try {
-            layoutDesign.standardProver(tried, context.proof)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Only the kind of failure is logged: the message of an unexpected exception may hold what a file or a
-            // request said.
-            serverLog.error(
-                "The proof of the standard design {} stopped with an unexpected {}.",
-                standard,
-                e.javaClass.name
-            )
-            null
-        }
-        if (proof?.passed == true) return fallBack(jobContext, campaign, standard, tried, reason, providerSentence, null, candidates, provedSentence(own, standard, failed))
-        failed += standard to redactSecrets(proof?.problems?.firstOrNull() ?: "the proof could not be run", secretValues())
-    }
-    return fallBack(
-        jobContext,
-        campaign,
-        own,
-        template,
-        reason,
-        providerSentence,
-        null,
-        candidates,
-        provedSentence(own, null, failed)
-    )
-}
 
 /**
  * What a fallback says of the proof of the standard designs: nothing when the campaign's own design [own] passed; which
@@ -296,123 +98,344 @@ private fun provedSentence(own: String, used: String?, failed: List<Pair<String,
 /** The most characters of one design's first problem in the sentence that says why it was not used. */
 private const val MAX_PROVED_PROBLEM = 120
 
-private suspend fun StudioApp.made(
-    jobContext: JobContext,
-    campaign: Campaign,
-    after: Campaign,
-    design: SavedDesign,
-    passed: Int,
-    stopped: Int,
-    candidates: List<String>,
-    writer: LayoutWriter
-): DesignRun {
-    val provider = writer.id.replaceFirstChar { it.uppercase() }
-    val message = if (passed > 1) {
-        "The creatives use ${design.name}, the design by $provider that leaves out and squeezes the least of the $passed that passed."
-    } else if (stopped > 0) {
-        "The creatives use ${design.name}, the first design by $provider that passed the checks."
-    } else {
-        "The creatives use ${design.name}, the one design by $provider that passed the checks."
-    }
-    jobContext.emit(
-        "stageFinished", message, "design",
-        buildJsonObject {
-            put("outcome", "made"); put("templateId", design.layoutId); put("name", design.name); put(
-                "index",
-                design.index
-            )
-            put("candidates", JsonArray(candidates.map { JsonPrimitive(it) })); put("provider", writer.id); put(
-                "model",
-                writer.model
-            )
-            put("dropped", design.dropped); put("squeezed", design.squeezed)
-        }
-    )
-    return DesignRun(
-        campaign.copy(templateId = design.layoutId), withContext(Dispatchers.IO) { layoutChoice.templateChosenFor(after, design.layoutId) },
-        ProductionDesign(DesignOutcome.MADE, design.layoutId, design.name, DesignSource.MODEL, candidates, design.index)
-    )
-}
-
-/**
- * The campaign was changed while the model was designing: nothing is adopted, and the creatives use the design it has
- * now, or [fallbackId] (built with [template]) when the design it has now cannot be used. A fallback never fails the
- * job.
- */
-private suspend fun StudioApp.changed(
-    jobContext: JobContext,
-    campaign: Campaign,
-    current: Campaign,
-    fallbackId: String,
-    template: Template,
-    reason: FallbackReason,
-    candidates: List<String>
-): DesignRun {
-    val own = try {
-        withContext(Dispatchers.IO) { layoutChoice.templateChosenFor(current, current.templateId) }
-    } catch (_: ApiException) {
-        null
-    }
-    return if (own != null) fallBack(jobContext, campaign, current.templateId, own, reason, null, null, candidates) else fallBack(jobContext, campaign, fallbackId, template, reason, null, null, candidates)
-}
-
-/**
- * The creatives use [usedId] and the result says why no design was made. A made design of the campaign that can no
- * longer be used ([usedId] is not its template) is replaced by [usedId] in the campaign itself, so that what is stored
- * is what is built; so is a standard design that was chosen because the campaign's own failed the proof ([proved] says
- * why, and is added to the message).
- */
-private suspend fun StudioApp.fallBack(
-    jobContext: JobContext,
-    campaign: Campaign,
-    usedId: String,
-    template: Template,
-    reason: FallbackReason,
-    providerSentence: String?,
-    note: String?,
-    candidates: List<String>,
-    proved: String? = null
-): DesignRun {
-    val info = withContext(Dispatchers.IO) { labelOf(campaign.brandId, usedId) }
-    val message = fallbackMessage(reason, providerSentence, info.phrase()) + (proved?.let { " $it" } ?: "")
-    jobContext.emit(
-        "warning", message, "design",
-        buildJsonObject { put("reason", reasonName(reason)); put("templateId", usedId); note?.let { put("note", it) } }
-    )
-    if (usedId != campaign.templateId && (isMadeLayoutId(campaign.templateId) || proved != null)) replaceDesign(campaign, usedId)
-    jobContext.emit(
-        "stageFinished", "The creatives use ${info.phrase()}.", "design",
-        buildJsonObject {
-            put("outcome", "fallback"); put("reason", reasonName(reason)); put("templateId", usedId); put(
-                "name",
-                info.name
-            )
-            put("candidates", JsonArray(candidates.map { JsonPrimitive(it) }))
-        }
-    )
-    return DesignRun(
-        campaign.copy(templateId = usedId),
-        template,
-        ProductionDesign(DesignOutcome.FALLBACK, usedId, info.name, info.source, candidates, null, reason, message)
-    )
-}
-
 /** The wire name of [reason], which the serializer holds. */
 private fun reasonName(reason: FallbackReason): String = studioJson
     .encodeToJsonElement(FallbackReason.serializer(), reason)
     .let { (it as JsonPrimitive).content }
 
-/**
- * Writes [standardId] as the design of [campaign] when its made design is still the one that cannot be used, under the
- * campaign's lock, and tells the hook outside it.
- */
-private suspend fun StudioApp.replaceDesign(campaign: Campaign, standardId: String) {
-    val changed = workspace.withCampaignLock(campaign.id) {
-        val current = campaigns.require(campaign.id)
-        if (current.templateId != campaign.templateId) return@withCampaignLock null
-        val next = current.copy(templateId = standardId, revision = current.revision + 1, updatedAt = nowIso())
-        campaigns.write(next)
-        current to next
+/** Runs the design stage of a production: what the model is asked, what is adopted, and what stands in when none is. */
+internal class DesignStage(
+    private val layoutDesign: LayoutDesign,
+    private val layoutLibrary: LayoutLibrary,
+    private val hooks: StudioHooks,
+    private val campaigns: CampaignStore,
+    private val locks: CampaignLocks,
+    private val secretSource: SecretSource,
+    private val designDescriptions: DesignDescriptions,
+    private val designSteps: DesignSteps,
+    private val layoutContexts: LayoutContexts,
+    private val layoutChoice: LayoutChoice,
+    private val campaignViews: CampaignViews
+) {
+    /**
+     * The design stage of a production of [campaign], which runs before the pipeline's creatives in the production's own job [jobContext]
+     * (for [DesignStep.Ask], after its pictures: [photographs] are the ones it generated or found, by product id).
+     * [template] is the one the production was checked with: the campaign's own for [DesignStep.Standard] and
+     * [DesignStep.Keep], the fallback's for the others. A standard campaign and a kept design emit nothing (a kept one adds
+     * its block to the result). [writer] is set for [DesignStep.Ask] only. A fallback never fails the job.
+     */
+    suspend fun runDesignStage(
+        jobContext: JobContext,
+        campaign: Campaign,
+        step: DesignStep,
+        template: Template,
+        writer: LayoutWriter?,
+        photographs: Map<String, String> = emptyMap(),
+        locator: SubjectLocator? = null,
+        looker: DesignLooker? = null
+    ): DesignRun = when (step) {
+        DesignStep.Standard -> DesignRun(campaign, template, null)
+        DesignStep.Keep -> {
+            val info = withContext(Dispatchers.IO) { designDescriptions.labelOf(campaign.brandId, campaign.templateId) }
+            DesignRun(campaign, template, ProductionDesign(DesignOutcome.KEPT, campaign.templateId, info.name, info.source))
+        }
+        is DesignStep.Fallback -> {
+            started(jobContext, null)
+            step.unusable?.let { unusable(jobContext, campaign, it) }
+            fallBack(jobContext, campaign, step.fallbackId, template, step.reason, null, step.note, emptyList())
+        }
+        is DesignStep.Ask -> {
+            try {
+                started(jobContext, writer)
+                step.unusable?.let { unusable(jobContext, campaign, it) }
+                ask(
+                    jobContext,
+                    campaign,
+                    step,
+                    template,
+                    checkNotNull(writer) { "a design is asked for with no writer" },
+                    photographs,
+                    locator,
+                    looker
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: JobFailure) {
+                throw e
+            } catch (e: Exception) {
+                // The standard design was available all along: an exception the stage does not know is no reason to build
+                // nothing. Only its class and its stack are logged, never its message, which may hold what a request or a
+                // file said.
+                serverLog.error(
+                    "The design stage stopped with an unexpected {}; the creatives use the standard design.\n  at {}",
+                    e.javaClass.name,
+                    e.stackTrace.take(LOGGED_FRAMES).joinToString("\n  at ")
+                )
+                fallBack(
+                    jobContext,
+                    campaign,
+                    step.fallbackId,
+                    template,
+                    FallbackReason.CALLS_FAILED,
+                    STAGE_FAILED_SENTENCE,
+                    null,
+                    emptyList()
+                )
+            }
+        }
     }
-    changed?.let { (before, after) -> hooks.campaignSaved(before, after) }
+
+    private suspend fun ask(
+        jobContext: JobContext,
+        campaign: Campaign,
+        step: DesignStep.Ask,
+        template: Template,
+        writer: LayoutWriter,
+        photographs: Map<String, String>,
+        locator: SubjectLocator?,
+        looker: DesignLooker?
+    ): DesignRun {
+        val context = layoutContexts.layoutContext(campaign.id, photographs)
+        // Told once for the job, before the key check: the check builds the requests of this round, and the candidates are
+        // made in it.
+        val round = layoutDesign.designRound(campaign.id, jobContext.jobId)
+        if (designSteps.briefHoldsKey(context, step.direction, round)) return fallBack(
+            jobContext,
+            campaign,
+            step.fallbackId,
+            template,
+            FallbackReason.KEY_IN_BRIEF,
+            null,
+            null,
+            emptyList()
+        )
+        val asked = layoutDesign.askForProduction(
+            jobContext,
+            context,
+            writer,
+            locator,
+            looker,
+            step.direction,
+            round,
+            builtInTemplate(step.fallbackId)
+        )
+        jobContext.ensureActive()
+        val candidates = asked.saved.sortedBy { it.index }.map { it.layoutId }
+        for (design in chooseDesign(asked.saved)) {
+            when (val adopted = layoutLibrary.adoptForCampaign(campaign.id, design.layoutId, campaign.templateId)) {
+                is AdoptResult.Adopted -> {
+                    // Outside the locks: the campaign's creatives follow its design (Propagation).
+                    hooks.campaignSaved(adopted.before, adopted.after)
+                    return made(jobContext, campaign, adopted.after, design, asked.saved.size, asked.stopped, candidates, writer)
+                }
+                is AdoptResult.CampaignChanged -> {
+                    val current = adopted.current
+                    // The legal line was marked required while the model was designing: the design is the same, and the
+                    // reason is the line's.
+                    val legal = current.templateId == campaign.templateId &&
+                        current.designMode == DesignMode.AI &&
+                        campaignViews.marksLegalRequired(current)
+                    return changed(jobContext, campaign, current, step.fallbackId, template, if (legal) FallbackReason.LEGAL_REQUIRED else FallbackReason.CHANGED, candidates)
+                }
+                AdoptResult.LayoutGone -> {}
+            }
+        }
+        if (asked.saved.isNotEmpty()) {
+            val current = campaigns.require(campaign.id)
+            // Every design that passed is gone, and the campaign is as it was asked: its own design may be the one that
+            // cannot be used, and the fallback replaces it.
+            if (current.templateId == campaign.templateId) return fallBack(
+                jobContext,
+                campaign,
+                step.fallbackId,
+                template,
+                FallbackReason.CHANGED,
+                null,
+                null,
+                candidates
+            )
+            return changed(jobContext, campaign, current, step.fallbackId, template, FallbackReason.CHANGED, candidates)
+        }
+        return provenFallBack(
+            jobContext,
+            campaign,
+            step,
+            template,
+            context,
+            checkNotNull(asked.reason) { "no design was saved and no reason was given" },
+            asked.sentence,
+            candidates
+        )
+    }
+
+    /**
+     * No design by the model passed, so the creatives use a standard design, and one that has been proved on this campaign:
+     * the campaign's own ([DesignStep.Ask.fallbackId]) when it passes the proof at every size, else the first of the
+     * others, in catalog order, that does, and the message says which and why. When none passes, or when the design to
+     * fall back to is a made one (it was proved when it was adopted), the creatives use the campaign's own design as they
+     * always did. A creative follows the campaign's stored design, so another standard design that is used becomes the
+     * campaign's design, as a standard design that replaces one that cannot be used does.
+     */
+    private suspend fun provenFallBack(
+        jobContext: JobContext,
+        campaign: Campaign,
+        step: DesignStep.Ask,
+        template: Template,
+        context: LayoutContext,
+        reason: FallbackReason,
+        providerSentence: String?,
+        candidates: List<String>
+    ): DesignRun {
+        val own = step.fallbackId
+        if (builtInTemplate(own) == null) return fallBack(jobContext, campaign, own, template, reason, providerSentence, null, candidates)
+        val failed = mutableListOf<Pair<String, String>>()
+        for (standard in listOf(own) + builtInTemplates().map { it.id }.filter { it != own }) {
+            jobContext.ensureActive()
+            val tried = checkNotNull(builtInTemplate(standard)) { "a standard design of the catalog" }
+            val proof = try {
+                layoutDesign.standardProver(tried, context.proof)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Only the kind of failure is logged: the message of an unexpected exception may hold what a file or a
+                // request said.
+                serverLog.error(
+                    "The proof of the standard design {} stopped with an unexpected {}.",
+                    standard,
+                    e.javaClass.name
+                )
+                null
+            }
+            if (proof?.passed == true) return fallBack(jobContext, campaign, standard, tried, reason, providerSentence, null, candidates, provedSentence(own, standard, failed))
+            val problem = proof?.problems?.firstOrNull() ?: "the proof could not be run"
+            failed += standard to redactSecrets(problem, secretSource.secretValues())
+        }
+        return fallBack(
+            jobContext,
+            campaign,
+            own,
+            template,
+            reason,
+            providerSentence,
+            null,
+            candidates,
+            provedSentence(own, null, failed)
+        )
+    }
+
+    private suspend fun made(
+        jobContext: JobContext,
+        campaign: Campaign,
+        after: Campaign,
+        design: SavedDesign,
+        passed: Int,
+        stopped: Int,
+        candidates: List<String>,
+        writer: LayoutWriter
+    ): DesignRun {
+        val provider = writer.id.replaceFirstChar { it.uppercase() }
+        val message = if (passed > 1) {
+            "The creatives use ${design.name}, the design by $provider that leaves out and squeezes the least of the $passed that passed."
+        } else if (stopped > 0) {
+            "The creatives use ${design.name}, the first design by $provider that passed the checks."
+        } else {
+            "The creatives use ${design.name}, the one design by $provider that passed the checks."
+        }
+        jobContext.emit(
+            "stageFinished", message, "design",
+            buildJsonObject {
+                put("outcome", "made"); put("templateId", design.layoutId); put("name", design.name); put(
+                    "index",
+                    design.index
+                )
+                put("candidates", JsonArray(candidates.map { JsonPrimitive(it) })); put("provider", writer.id); put(
+                    "model",
+                    writer.model
+                )
+                put("dropped", design.dropped); put("squeezed", design.squeezed)
+            }
+        )
+        return DesignRun(
+            campaign.copy(templateId = design.layoutId), withContext(Dispatchers.IO) { layoutChoice.templateChosenFor(after, design.layoutId) },
+            ProductionDesign(DesignOutcome.MADE, design.layoutId, design.name, DesignSource.MODEL, candidates, design.index)
+        )
+    }
+
+    /**
+     * The campaign was changed while the model was designing: nothing is adopted, and the creatives use the design it has
+     * now, or [fallbackId] (built with [template]) when the design it has now cannot be used. A fallback never fails the
+     * job.
+     */
+    private suspend fun changed(
+        jobContext: JobContext,
+        campaign: Campaign,
+        current: Campaign,
+        fallbackId: String,
+        template: Template,
+        reason: FallbackReason,
+        candidates: List<String>
+    ): DesignRun {
+        val own = try {
+            withContext(Dispatchers.IO) { layoutChoice.templateChosenFor(current, current.templateId) }
+        } catch (_: ApiException) {
+            null
+        }
+        return if (own != null) fallBack(jobContext, campaign, current.templateId, own, reason, null, null, candidates) else fallBack(jobContext, campaign, fallbackId, template, reason, null, null, candidates)
+    }
+
+    /**
+     * The creatives use [usedId] and the result says why no design was made. A made design of the campaign that can no
+     * longer be used ([usedId] is not its template) is replaced by [usedId] in the campaign itself, so that what is stored
+     * is what is built; so is a standard design that was chosen because the campaign's own failed the proof ([proved] says
+     * why, and is added to the message).
+     */
+    private suspend fun fallBack(
+        jobContext: JobContext,
+        campaign: Campaign,
+        usedId: String,
+        template: Template,
+        reason: FallbackReason,
+        providerSentence: String?,
+        note: String?,
+        candidates: List<String>,
+        proved: String? = null
+    ): DesignRun {
+        val info = withContext(Dispatchers.IO) { designDescriptions.labelOf(campaign.brandId, usedId) }
+        val message = fallbackMessage(reason, providerSentence, info.phrase()) + (proved?.let { " $it" } ?: "")
+        jobContext.emit(
+            "warning", message, "design",
+            buildJsonObject { put("reason", reasonName(reason)); put("templateId", usedId); note?.let { put("note", it) } }
+        )
+        if (usedId != campaign.templateId && (isMadeLayoutId(campaign.templateId) || proved != null)) replaceDesign(campaign, usedId)
+        jobContext.emit(
+            "stageFinished", "The creatives use ${info.phrase()}.", "design",
+            buildJsonObject {
+                put("outcome", "fallback"); put("reason", reasonName(reason)); put("templateId", usedId); put(
+                    "name",
+                    info.name
+                )
+                put("candidates", JsonArray(candidates.map { JsonPrimitive(it) }))
+            }
+        )
+        return DesignRun(
+            campaign.copy(templateId = usedId),
+            template,
+            ProductionDesign(DesignOutcome.FALLBACK, usedId, info.name, info.source, candidates, null, reason, message)
+        )
+    }
+
+    /**
+     * Writes [standardId] as the design of [campaign] when its made design is still the one that cannot be used, under the
+     * campaign's lock, and tells the hook outside it.
+     */
+    private suspend fun replaceDesign(campaign: Campaign, standardId: String) {
+        val changed = locks.withCampaignLock(campaign.id) {
+            val current = campaigns.require(campaign.id)
+            if (current.templateId != campaign.templateId) return@withCampaignLock null
+            val next = current.copy(templateId = standardId, revision = current.revision + 1, updatedAt = nowIso())
+            campaigns.write(next)
+            current to next
+        }
+        changed?.let { (before, after) -> hooks.campaignSaved(before, after) }
+    }
 }

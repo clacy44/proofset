@@ -7,17 +7,21 @@ import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.proof.PlanProof
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
-import io.github.clacy44.creative.studio.StudioApp
+import io.github.clacy44.creative.studio.MachinePaths
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.conflict
 import io.github.clacy44.creative.studio.api.detailsOf
 import io.github.clacy44.creative.studio.api.invalid
 import io.github.clacy44.creative.studio.api.notFound
+import io.github.clacy44.creative.studio.brand.store.BrandStore
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.DesignMode
+import io.github.clacy44.creative.studio.campaign.store.CampaignStore
+import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.model.TemplateInfo
 import io.github.clacy44.creative.studio.catalog.model.TemplateSource
 import io.github.clacy44.creative.studio.design.layout.LayoutContext
+import io.github.clacy44.creative.studio.design.layout.LayoutContexts
 import io.github.clacy44.creative.studio.design.layout.LayoutRoom
 import io.github.clacy44.creative.studio.design.layout.RemovedDesign
 import io.github.clacy44.creative.studio.design.layout.gateLayout
@@ -31,15 +35,18 @@ import io.github.clacy44.creative.studio.design.model.LayoutStatus
 import io.github.clacy44.creative.studio.design.model.MadeLayout
 import io.github.clacy44.creative.studio.design.model.MadeLayoutView
 import io.github.clacy44.creative.studio.design.store.LayoutLookup
+import io.github.clacy44.creative.studio.design.store.LayoutStore
 import io.github.clacy44.creative.studio.design.store.Reproof
 import io.github.clacy44.creative.studio.design.store.shortText
 import io.github.clacy44.creative.studio.design.store.staleLayoutProblem
 import io.github.clacy44.creative.studio.design.store.templateDigest
+import io.github.clacy44.creative.studio.keys.SecretSource
 import io.github.clacy44.creative.studio.keys.holdsKey
 import io.github.clacy44.creative.studio.keys.redactSecrets
 import io.github.clacy44.creative.studio.render.StudioRenderContexts
 import io.github.clacy44.creative.studio.serverLog
 import io.github.clacy44.creative.studio.studioJson
+import io.github.clacy44.creative.studio.workspace.CampaignLocks
 import io.github.clacy44.creative.studio.workspace.UnsafePathException
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.HttpStatusCode
@@ -119,27 +126,31 @@ internal sealed interface AdoptResult {
  * reject, delete). A layout comes in through [gateLayout] and the proof and nowhere else; it is saved as a candidate,
  * and a person decides. A plan is never edited: a changed layout is a new one.
  */
-class LayoutLibrary(private val app: StudioApp) {
+class LayoutLibrary internal constructor(
+    private val layouts: LayoutStore,
+    private val campaigns: CampaignStore,
+    private val brands: BrandStore,
+    private val campaignViews: CampaignViews,
+    private val layoutContexts: LayoutContexts,
+    private val room: LayoutRoom,
+    private val secretSource: SecretSource,
+    private val machinePaths: MachinePaths,
+    private val locks: CampaignLocks
+) {
     private val proofs = Semaphore(PROOFS_AT_ONCE)
-    private val room = LayoutRoom(
-        layouts = app.layouts,
-        campaigns = app.campaigns,
-        documents = app.documents,
-        jobRunner = app.jobRunner
-    )
 
     /** Taking an accepted design of another brand into a campaign (LayoutReuse.kt). */
     val reuse = LayoutReuse(
-        campaigns = app.campaigns,
-        layouts = app.layouts,
-        brands = app.brands,
+        campaigns = campaigns,
+        layouts = layouts,
+        brands = brands,
         library = this
     )
 
     init {
         // Every made design is looked up through the store, so the store is given the way to prove one again: nothing
         // that uses a design can miss it.
-        app.layouts.reprover = ::reprove
+        layouts.reprover = ::reprove
     }
 
     /**
@@ -173,17 +184,17 @@ class LayoutLibrary(private val app: StudioApp) {
         val brandId = layout.provenance.brandId
         try {
             when {
-                !exists { app.campaigns.exists(campaignId) } -> return@runBlocking stale(
+                !exists { campaigns.exists(campaignId) } -> return@runBlocking stale(
                     "the campaign it was made for no longer exists"
                 )
-                !exists { app.brands.exists(brandId) } -> return@runBlocking stale(
+                !exists { brands.exists(brandId) } -> return@runBlocking stale(
                     "the brand kit it was made for no longer exists"
                 )
             }
-            if (holdsKey(layout.plan.toString(), app.secretValues())) return@runBlocking stale(
+            if (holdsKey(layout.plan.toString(), secretSource.secretValues())) return@runBlocking stale(
                 "its text holds something that looks like a secret key"
             )
-            val context = app.layoutContexts.layoutContext(campaignId)
+            val context = layoutContexts.layoutContext(campaignId)
             if (context.brandId != brandId) return@runBlocking stale(
                 "the campaign it was made for now belongs to another brand"
             )
@@ -215,7 +226,7 @@ class LayoutLibrary(private val app: StudioApp) {
             withContext(Dispatchers.Default) { proveTemplate(accepted.template, context.proof) }
         }
         // The engine's own errors are for this log and for nobody else: no sentence a person reads quotes them.
-        proof.engineErrors.forEach { serverLog.warn("The layout engine stopped while a layout was proved: {}", app.scrubPaths(clean(it))) }
+        proof.engineErrors.forEach { serverLog.warn("The layout engine stopped while a layout was proved: {}", machinePaths.hide(clean(it))) }
         return proof
     }
 
@@ -238,10 +249,10 @@ class LayoutLibrary(private val app: StudioApp) {
      * the design removed to make room.
      */
     internal suspend fun importPlan(campaignId: String, plan: JsonObject, from: MadeLayout?): MadeLayoutView {
-        val context = app.layoutContexts.layoutContext(campaignId)
+        val context = layoutContexts.layoutContext(campaignId)
         requireRoom()
-        val id = app.layouts.newId()
-        val accepted = when (val gated = gateLayout(plan.toString(), id, app.secretValues())) {
+        val id = layouts.newId()
+        val accepted = when (val gated = gateLayout(plan.toString(), id, secretSource.secretValues())) {
             is PlanResult.Ok -> gated.value
             is PlanResult.Refused -> throw layoutRefused(gated.problems.map(::clean))
         }
@@ -279,14 +290,14 @@ class LayoutLibrary(private val app: StudioApp) {
         provenance: LayoutProvenance,
         status: LayoutStatus = LayoutStatus.CANDIDATE,
         keep: Set<String> = emptySet()
-    ): SavedCandidate? = app.workspace.withCampaignLock(LAYOUTS_LOCK) {
+    ): SavedCandidate? = locks.withCampaignLock(LAYOUTS_LOCK) {
         val removed = room.makeRoom(keep) ?: return@withCampaignLock null
         val layout = MadeLayout(
             id = id, name = accepted.plan.name, idea = accepted.plan.idea, status = status,
             plan = studioJson.parseToJsonElement(encodePlan(accepted.plan)) as JsonObject, source = source, provenance = provenance,
             proof = proofRecord(proof, accepted), decidedAt = if (status == LayoutStatus.CANDIDATE) null else nowIso()
         )
-        app.layouts.write(layout)
+        layouts.write(layout)
         SavedCandidate(layout, removed)
     }
 
@@ -303,21 +314,21 @@ class LayoutLibrary(private val app: StudioApp) {
 
     private fun limitReached() = conflict("layout_limit", LAYOUT_LIMIT_SENTENCE)
 
-    private fun clean(text: String) = redactSecrets(text, app.secretValues())
+    private fun clean(text: String) = redactSecrets(text, secretSource.secretValues())
 
     /**
      * GET /api/layouts: the layouts made for [campaignId] when given, with [status] when given, newest first. A file
      * that cannot be read is listed with its problem.
      */
     fun list(campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> = list(
-        app.layouts.ids(),
+        layouts.ids(),
         campaignId,
         status
     )
 
     /** [list] over the given [ids]: one whose file has gone since the ids were read is left out. */
     internal fun list(ids: List<String>, campaignId: String?, status: LayoutStatus?): List<MadeLayoutView> =
-        ids.map { app.layouts.lookup(it) }.filter { found ->
+        ids.map { layouts.lookup(it) }.filter { found ->
             val layout = when (found) {
                 is LayoutLookup.Found -> found.layout
                 is LayoutLookup.Unreadable -> found.layout
@@ -332,8 +343,8 @@ class LayoutLibrary(private val app: StudioApp) {
      * The accepted layouts made for [brandId] as the catalog lists them beside the standard designs: a layout belongs
      * to the brand it was made for.
      */
-    fun acceptedTemplates(brandId: String): List<TemplateInfo> = app.layouts.ids().mapNotNull { id ->
-        (app.layouts.lookup(id) as? LayoutLookup.Found)
+    fun acceptedTemplates(brandId: String): List<TemplateInfo> = layouts.ids().mapNotNull { id ->
+        (layouts.lookup(id) as? LayoutLookup.Found)
             ?.takeIf { it.layout.status == LayoutStatus.ACCEPTED && it.layout.provenance.brandId == brandId }
             ?.let {
                 val family = it.accepted.plan.type.name.lowercase()
@@ -364,24 +375,24 @@ class LayoutLibrary(private val app: StudioApp) {
         layoutId: String,
         expectedTemplateId: String
     ): AdoptResult =
-        app.workspace.withCampaignLock(campaignId) {
-            app.workspace.withCampaignLock(LAYOUTS_LOCK) {
-                val current = app.campaigns.require(campaignId)
+        locks.withCampaignLock(campaignId) {
+            locks.withCampaignLock(LAYOUTS_LOCK) {
+                val current = campaigns.require(campaignId)
                 if (
                     current.templateId != expectedTemplateId ||
                     current.designMode != DesignMode.AI ||
-                    app.campaignViews.marksLegalRequired(current)
+                    campaignViews.marksLegalRequired(current)
                 ) {
                     return@withCampaignLock AdoptResult.CampaignChanged(current)
                 }
-                val found = withContext(Dispatchers.IO) { app.layouts.lookup(layoutId) } as? LayoutLookup.Found
+                val found = withContext(Dispatchers.IO) { layouts.lookup(layoutId) } as? LayoutLookup.Found
                     ?: return@withCampaignLock AdoptResult.LayoutGone
                 if (found.layout.status == LayoutStatus.REJECTED || found.layout.provenance.brandId != current.brandId) return@withCampaignLock AdoptResult.LayoutGone
-                if (found.layout.status != LayoutStatus.ACCEPTED) app.layouts.write(
+                if (found.layout.status != LayoutStatus.ACCEPTED) layouts.write(
                     found.layout.copy(status = LayoutStatus.ACCEPTED, decidedAt = nowIso())
                 )
                 val next = current.copy(templateId = layoutId, revision = current.revision + 1, updatedAt = nowIso())
-                app.campaigns.write(next)
+                campaigns.write(next)
                 AdoptResult.Adopted(current, next)
             }
         }
@@ -403,26 +414,26 @@ class LayoutLibrary(private val app: StudioApp) {
     }
 
     /** DELETE: the file goes; 409 in_use as for a reject. */
-    suspend fun delete(id: String) = app.workspace.withCampaignLock(LAYOUTS_LOCK) {
-        if (app.layouts.lookup(id) == LayoutLookup.Missing) throw notFound("There is no such layout.")
+    suspend fun delete(id: String) = locks.withCampaignLock(LAYOUTS_LOCK) {
+        if (layouts.lookup(id) == LayoutLookup.Missing) throw notFound("There is no such layout.")
         requireUnused(id)
-        app.layouts.delete(id)
+        layouts.delete(id)
     }
 
-    private suspend fun decide(id: String, change: (MadeLayout) -> MadeLayout): MadeLayoutView = app.workspace.withCampaignLock(LAYOUTS_LOCK) {
-        val found = when (val looked = app.layouts.lookup(id)) {
+    private suspend fun decide(id: String, change: (MadeLayout) -> MadeLayout): MadeLayoutView = locks.withCampaignLock(LAYOUTS_LOCK) {
+        val found = when (val looked = layouts.lookup(id)) {
             LayoutLookup.Missing -> throw notFound("There is no such layout.")
             is LayoutLookup.Unreadable -> throw unreadable(looked)
             is LayoutLookup.Found -> looked
         }
         val changed = change(found.layout)
-        if (changed != found.layout) app.layouts.write(changed)
-        view(app.layouts.lookup(id))
+        if (changed != found.layout) layouts.write(changed)
+        view(layouts.lookup(id))
     }
 
     /** 409 in_use, naming the campaigns, when a campaign's layout is [id] or a creative of one was switched to it. */
     private fun requireUnused(id: String) {
-        val users = app.campaigns.all().filter { campaign ->
+        val users = campaigns.all().filter { campaign ->
             campaign.templateId == id || id in room.overriddenDesigns(campaign)
         }
         if (users.isEmpty()) return

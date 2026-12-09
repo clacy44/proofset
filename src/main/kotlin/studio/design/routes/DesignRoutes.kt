@@ -4,8 +4,6 @@ import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.notFound
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
-import io.github.clacy44.creative.studio.design.campaignDesign
-import io.github.clacy44.creative.studio.design.describeDesign
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -18,13 +16,13 @@ import io.ktor.server.routing.route
  */
 fun Route.designRoutes(app: StudioApp) {
     route("/campaigns/{campaignId}") {
-        get("/design") { call.respond(app.campaignDesign(app.campaigns.require(call.slug("campaignId")))) }
+        get("/design") { call.respond(app.designDescriptions.campaignDesign(app.campaigns.require(call.slug("campaignId")))) }
 
         // 404 for a design that is not there and for another brand's: nothing says that it exists elsewhere.
         get("/designs/{templateId}") {
             val campaign = app.campaigns.require(call.slug("campaignId"))
             val id = requireSlug("templateId", call.parameters["templateId"])
-            call.respond(app.describeDesign(campaign.brandId, id) ?: throw notFound("There is no such design."))
+            call.respond(app.designDescriptions.describeDesign(campaign.brandId, id) ?: throw notFound("There is no such design."))
         }
     }
 }

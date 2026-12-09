@@ -33,7 +33,6 @@ import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.design.BRIEF_HOLDS_KEY_SENTENCE
 import io.github.clacy44.creative.studio.design.asAi
-import io.github.clacy44.creative.studio.design.briefHoldsKey
 import io.github.clacy44.creative.studio.design.conceptAnswers
 import io.github.clacy44.creative.studio.design.designApp
 import io.github.clacy44.creative.studio.design.library.LAYOUT_LIMIT_SENTENCE
@@ -383,15 +382,15 @@ class LayoutDesignTest {
         val scripted = ScriptedGemini { _, input, _ -> recordedFor(input, "good-arch-and-sun-fitted-to-the-pack-shot") }
         val app = layoutApp(dir, scripted)
         application { studioModule(app) }
-        assertEquals(0, app.designRound(GOLDEN), "no job yet")
+        assertEquals(0, app.layoutDesign.designRound(GOLDEN), "no job yet")
         val first = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
-        assertEquals(1, app.designRound(GOLDEN))
+        assertEquals(1, app.layoutDesign.designRound(GOLDEN))
         withContext(Dispatchers.IO) { Files.writeString(app.workspace.jobFile("job-broken"), "{") }
         // The positive control: the listing that reads every file stops at the broken one.
         assertFailsWith<SerializationException> { app.jobs.forCampaign(GOLDEN) }
         assertEquals(listOf(first.id), app.jobs.readableForCampaign(GOLDEN).map { it.id })
-        assertEquals(1, app.designRound(GOLDEN), "the broken file is no job and does not stop the count")
-        assertEquals(0, app.designRound(GOLDEN, first.id), "the job's own id is not counted")
+        assertEquals(1, app.layoutDesign.designRound(GOLDEN), "the broken file is no job and does not stop the count")
+        assertEquals(0, app.layoutDesign.designRound(GOLDEN, first.id), "the job's own id is not counted")
     }
 
     /**
@@ -423,9 +422,9 @@ class LayoutDesignTest {
         application { studioModule(app) }
         // The function itself: the same brief and the same key, in round 0 and in round 1.
         val context = app.layoutContexts.layoutContext(GOLDEN)
-        assertFalse(app.briefHoldsKey(context, null, 0), "round 0 does not hold the key")
-        assertFalse(app.briefHoldsKey(context, null, 0, 1))
-        assertTrue(app.briefHoldsKey(context, null, 1), "round 1 does")
+        assertFalse(app.designSteps.briefHoldsKey(context, null, 0), "round 0 does not hold the key")
+        assertFalse(app.designSteps.briefHoldsKey(context, null, 0, 1))
+        assertTrue(app.designSteps.briefHoldsKey(context, null, 1), "round 1 does")
 
         val first = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":3}"))
         assertEquals(JobStatus.SUCCEEDED, first.status, first.error)
