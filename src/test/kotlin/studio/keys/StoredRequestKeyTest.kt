@@ -72,7 +72,7 @@ class StoredRequestKeyTest {
         val runner = JobRunner(
             JobStore(app.workspace),
             CoroutineScope(jobs + Dispatchers.Default),
-            scrub = { redactConfigured(it, app.secretValues()) }
+            scrub = { redactConfigured(it, app.providerService.secretValues()) }
         )
         val request = buildJsonObject { put("note", "kept as typed: $KEY_ONE, and more"); put("count", 2) }
         val queued = runner.submit(JobKind.GENERATE_HERO, GOLDEN, request) { null }

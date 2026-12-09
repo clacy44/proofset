@@ -148,7 +148,12 @@ class KeyChangeDuringJobTest {
         assertEquals(HttpStatusCode.OK, client.delete("/api/settings/keys/gemini").status)
         assertEquals(HttpStatusCode.OK, client.delete("/api/settings/keys/openai").status)
         val note = "Not available: add a Gemini key in Settings."
-        for (build in listOf<() -> Unit>({ app.generatorFor(GeneratorName.GEMINI) }, { app.layoutWriterFor() }, { app.translatorFor() })) {
+        val builds = listOf<() -> Unit>(
+            { app.providerService.generatorFor(GeneratorName.GEMINI) },
+            { app.providerService.layoutWriterFor() },
+            { app.providerService.translatorFor() }
+        )
+        for (build in builds) {
             val refusal = assertFailsWith<ApiException> { build() }
             assertEquals(HttpStatusCode.Conflict, refusal.status)
             assertEquals("provider_unavailable", refusal.code)
@@ -156,13 +161,13 @@ class KeyChangeDuringJobTest {
         }
         assertEquals(
             "Not available: add an OpenAI key in Settings.",
-            assertFailsWith<ApiException> { app.generatorFor(GeneratorName.OPENAI) }.message
+            assertFailsWith<ApiException> { app.providerService.generatorFor(GeneratorName.OPENAI) }.message
         )
-        assertNull(app.subjectLocatorFor())
-        assertNull(app.designLookerFor())
+        assertNull(app.providerService.subjectLocatorFor())
+        assertNull(app.providerService.designLookerFor())
         assertEquals(emptyList(), studio.recorder.all(), "nothing was built")
         // The window between the check and the read: the build's own read of a map that no longer has the key.
-        val gone = assertFailsWith<ApiException> { app.keyIn(emptyMap(), ProviderKey.GEMINI) }
+        val gone = assertFailsWith<ApiException> { app.providerService.keyIn(emptyMap(), ProviderKey.GEMINI) }
         assertEquals("provider_unavailable", gone.code)
         assertEquals(note, gone.message)
     }
@@ -181,7 +186,14 @@ class KeyChangeDuringJobTest {
             val building = List(3) {
                 launch(Dispatchers.Default) {
                     repeat(1500) {
-                        for (build in listOf<() -> Unit>({ app.layoutWriterFor() }, { app.generatorFor(null) }, { app.translatorFor() }, { app.subjectLocatorFor() }, { app.designLookerFor() })) {
+                        val builds = listOf<() -> Unit>(
+                            { app.providerService.layoutWriterFor() },
+                            { app.providerService.generatorFor(null) },
+                            { app.providerService.translatorFor() },
+                            { app.providerService.subjectLocatorFor() },
+                            { app.providerService.designLookerFor() }
+                        )
+                        for (build in builds) {
                             try {
                                 build()
                             } catch (e: ApiException) {
@@ -194,6 +206,6 @@ class KeyChangeDuringJobTest {
             joinAll(changing, *building.toTypedArray())
         }
         assertTrue(studio.recorder.all().all { it == KEY_ONE || it == KEY_TWO }, "every build was given a whole key")
-        assertEquals(setOf(KEY_ONE, KEY_TWO), app.secretValues().toSet())
+        assertEquals(setOf(KEY_ONE, KEY_TWO), app.providerService.secretValues().toSet())
     }
 }

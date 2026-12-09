@@ -2,7 +2,6 @@ package io.github.clacy44.creative.studio.keys
 
 import io.github.clacy44.creative.pipeline.generate.GEMINI_KEY_SETTING
 import io.github.clacy44.creative.pipeline.generate.OPENAI_KEY_SETTING
-import io.github.clacy44.creative.studio.StudioApp
 
 /**
  * The providers whose keys the settings can hold: [id] names one in the routes, [label] in sentences, [setting] in the
@@ -43,18 +42,8 @@ fun keyProblem(value: String): String? = when {
     else -> null
 }
 
-/** Forwards to [ProviderService.addKeyHint]. */
-fun addKeyHint(app: StudioApp): String = app.providerService.addKeyHint()
-
-/** Forwards to [ProviderService.keyIn]. */
-internal fun StudioApp.keyIn(settings: Map<String, String>, key: ProviderKey): String =
-    providerService.keyIn(settings, key)
-
 /** Why the studio cannot change keys: a [code] for the client and the [sentence] of it. */
 class KeyLock(
     val code: String,
     val sentence: String
 )
-
-/** Forwards to [ProviderService.keyLockOf]. */
-fun keyLockOf(app: StudioApp): KeyLock? = app.providerService.keyLockOf(app.workspace.root, app.config)

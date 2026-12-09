@@ -27,17 +27,17 @@ class ProviderChoiceTest {
         // A key with a space is non-blank and not usable: the list says Gemini is not available, so the run does not
         // pick it.
         val spaced = app("GEMINI_API_KEY" to "a key with spaces")
-        assertEquals(false, providers(spaced).first { it.id == "gemini" }.available)
-        assertEquals("placeholder", spaced.generatorFor(null).id)
+        assertEquals(false, spaced.providerService.providers().first { it.id == "gemini" }.available)
+        assertEquals("placeholder", spaced.providerService.generatorFor(null).id)
         // Gemini's key unusable and OpenAI's usable: OpenAI.
         val second = app("GEMINI_API_KEY" to "a key with spaces", "OPENAI_API_KEY" to "sk-made-up-key-for-a-test")
-        assertEquals("openai", second.generatorFor(null).id)
+        assertEquals("openai", second.providerService.generatorFor(null).id)
         // Both usable: Gemini first, as the list orders them.
         val both = app(
             "GEMINI_API_KEY" to "AIza-made-up-key-for-a-test",
             "OPENAI_API_KEY" to "sk-made-up-key-for-a-test"
         )
-        assertEquals("gemini", both.generatorFor(null).id)
-        assertEquals("placeholder", app().generatorFor(null).id)
+        assertEquals("gemini", both.providerService.generatorFor(null).id)
+        assertEquals("placeholder", app().providerService.generatorFor(null).id)
     }
 }

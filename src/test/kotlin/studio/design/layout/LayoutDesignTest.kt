@@ -1283,7 +1283,7 @@ class LayoutDesignTest {
             folder = "bad"
         )
         application { studioModule(plain) }
-        fun layoutModelOf(app: StudioApp) = runBlocking { layoutModelId(app) }
+        fun layoutModelOf(app: StudioApp) = runBlocking { app.providerService.layoutModelId() }
         assertEquals(DEFAULT_GEMINI_LAYOUT_MODEL, layoutModelOf(plain))
         assertEquals("gemini-test-1", layoutModelOf(named))
         assertNull(layoutModelOf(bad))
@@ -1294,12 +1294,12 @@ class LayoutDesignTest {
             .first { it.str("id") == "gemini" }
         assertEquals(DEFAULT_GEMINI_LAYOUT_MODEL, gemini.str("layoutModel"))
         assertEquals(true, gemini.getValue("available").jsonPrimitive.content.toBoolean())
-        val failure = runCatching { bad.layoutWriterFor() }.exceptionOrNull()
+        val failure = runCatching { bad.providerService.layoutWriterFor() }.exceptionOrNull()
         assertEquals(
             "The setting GEMINI_LAYOUT_MODEL is not a model name: use lower-case letters, digits, dots and hyphens, 64 characters at most.",
             (failure as ApiException).message
         )
-        assertEquals("gemini-test-1", named.layoutWriterFor().model)
+        assertEquals("gemini-test-1", named.providerService.layoutWriterFor().model)
     }
 
     @Test
@@ -1312,17 +1312,18 @@ class LayoutDesignTest {
         val high = layoutApp(dir, none, extra = mapOf("GEMINI_LAYOUT_THINKING" to "high"), folder = "high")
         val minimal = layoutApp(dir, none, extra = mapOf("GEMINI_LAYOUT_THINKING" to "minimal"), folder = "minimal")
         application { studioModule(minimal) }
-        assertEquals("medium", plain.layoutWriterFor().thinkingLevel)
-        assertEquals("medium", blank.layoutWriterFor().thinkingLevel)
-        assertEquals("high", high.layoutWriterFor().thinkingLevel)
+        assertEquals("medium", plain.providerService.layoutWriterFor().thinkingLevel)
+        assertEquals("medium", blank.providerService.layoutWriterFor().thinkingLevel)
+        assertEquals("high", high.providerService.layoutWriterFor().thinkingLevel)
         for (level in listOf("low", "xhigh")) assertEquals(
             level,
             layoutApp(dir, none, extra = mapOf("GEMINI_LAYOUT_THINKING" to level), folder = level)
-                .layoutWriterFor()
+                .providerService.layoutWriterFor()
                 .thinkingLevel
         )
         val sentence = "The setting GEMINI_LAYOUT_THINKING must be one of low, medium, high or xhigh."
-        assertEquals(sentence, (runCatching { minimal.layoutWriterFor() }.exceptionOrNull() as ApiException).message)
+        val refusal = runCatching { minimal.providerService.layoutWriterFor() }.exceptionOrNull() as ApiException
+        assertEquals(sentence, refusal.message)
         assertEquals(sentence, assertError(client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{}"), HttpStatusCode.Conflict, "provider_unavailable").str("message"))
         assertEquals(0, none.calls.get())
         assertEquals(emptyList(), answers(minimal))

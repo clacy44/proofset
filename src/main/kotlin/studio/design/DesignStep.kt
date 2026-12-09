@@ -116,7 +116,7 @@ internal class DesignSteps(
     private val layoutChoice: LayoutChoice,
     private val campaignViews: CampaignViews,
     private val providerService: ProviderService,
-    private val systemSpecs: List<SystemSpec>
+    private val systemSpecs: () -> List<SystemSpec>
 ) {
     /**
      * The 400 for a design direction of a campaign that now fails the rule it was stored under (a key configured later,
@@ -165,7 +165,7 @@ internal class DesignSteps(
                     kind = kind,
                     tokens = context.proof.tokens,
                     round = round,
-                    systems = systemSpecs
+                    systems = systemSpecs()
                 )
 
                 concepts.withIndex().any { (i, concept) ->

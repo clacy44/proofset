@@ -12,7 +12,6 @@ import io.github.clacy44.creative.studio.StudioConfig
 import io.github.clacy44.creative.studio.StudioTestApplication
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.examplesFolder
-import io.github.clacy44.creative.studio.keys.providers
 import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FAKE_KEY
@@ -186,7 +185,7 @@ class TranslateRoutesTest {
             "provider_unavailable"
         )
         assertEquals("Not available: set GEMINI_API_KEY in the .env file and restart the studio.", error.str("message"))
-        assertEquals(error.str("message"), providers(app).first { it.id == "gemini" }.note)
+        assertEquals(error.str("message"), app.providerService.providers().first { it.id == "gemini" }.note)
         assertTrue(asked.isEmpty() && models.isEmpty())
     }
 

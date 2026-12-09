@@ -208,7 +208,7 @@ class LayoutDesign internal constructor(
     private val layoutContexts: LayoutContexts,
     private val designSteps: DesignSteps,
     private val designPictures: DesignPictures,
-    private val systemSpecs: List<SystemSpec>
+    private val systemSpecs: () -> List<SystemSpec>
 ) {
     private val lock = Any()
     internal val calls = ProviderCalls(providerService, layouts)
@@ -293,7 +293,7 @@ class LayoutDesign internal constructor(
             looker = providerService.designLookerFor(),
             lookMode = providerService.layoutLookMode(),
             round = round,
-            systems = systemSpecs
+            systems = systemSpecs()
         )
 
         // The job keeps the request as it was checked: the count filled in, the direction trimmed (and left out when
@@ -460,7 +460,7 @@ class LayoutDesign internal constructor(
             lookMode = providerService.layoutLookMode(),
             round = round,
             base = base,
-            systems = systemSpecs
+            systems = systemSpecs()
         )
 
         val outcomes = ask(jobContext, plan, timed = true)

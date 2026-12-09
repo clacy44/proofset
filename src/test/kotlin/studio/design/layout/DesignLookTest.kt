@@ -272,7 +272,7 @@ class DesignLookTest {
         val script = LookScript()
         assertEquals(
             LookMode.ON,
-            layoutLookMode(lookApp(dir.resolve("default"), script.gemini, mode = null)),
+            lookApp(dir.resolve("default"), script.gemini, mode = null).providerService.layoutLookMode(),
             "the default, named"
         )
         for ((word, mode) in listOf(
@@ -290,13 +290,9 @@ class DesignLookTest {
             "recording" to LookMode.OFF,
             "0" to LookMode.OFF
         )) {
-            assertEquals(
-                mode,
-                layoutLookMode(
-                    lookApp(dir.resolve("w-${word.length}-${mode.name}-${word.hashCode()}"), script.gemini, mode = word)
-                ),
-                "the word '$word'"
-            )
+            val folder = dir.resolve("w-${word.length}-${mode.name}-${word.hashCode()}")
+            val app = lookApp(folder, script.gemini, mode = word)
+            assertEquals(mode, app.providerService.layoutLookMode(), "the word '$word'")
         }
     }
 
@@ -304,10 +300,18 @@ class DesignLookTest {
     fun `a looker exists only where a layout writer does, so there is none without a key, none for a model name that cannot be sent, none for a studio built with no factory, none with the look off or a word that is not a mode`() {
         val script = LookScript()
         val built = AtomicInteger()
-        assertNull(lookApp(dir.resolve("none"), script.gemini, key = null, lookers = built).designLookerFor())
-        assertNull(lookApp(dir.resolve("model"), script.gemini, extra = mapOf("GEMINI_LAYOUT_MODEL" to "Not A Model!"), lookers = built).designLookerFor())
-        assertNull(layoutApp(dir.resolve("factory"), script.gemini, extra = mapOf(LAYOUT_LOOK_SETTING to "on")).designLookerFor(), "no factory, no looker, whatever the key and the setting")
-        for (word in listOf("off", "OFF", "yes", "maybe")) assertNull(lookApp(dir.resolve("off-$word"), script.gemini, mode = word, lookers = built).designLookerFor(), word)
+        val noKey = lookApp(dir.resolve("none"), script.gemini, key = null, lookers = built)
+        assertNull(noKey.providerService.designLookerFor())
+        val notAModel = mapOf("GEMINI_LAYOUT_MODEL" to "Not A Model!")
+        val badModel = lookApp(dir.resolve("model"), script.gemini, extra = notAModel, lookers = built)
+        assertNull(badModel.providerService.designLookerFor())
+        val lookOn = mapOf(LAYOUT_LOOK_SETTING to "on")
+        val noFactory = layoutApp(dir.resolve("factory"), script.gemini, extra = lookOn)
+        assertNull(noFactory.providerService.designLookerFor(), "no factory, no looker, whatever the key and the setting")
+        for (word in listOf("off", "OFF", "yes", "maybe")) {
+            val offApp = lookApp(dir.resolve("off-$word"), script.gemini, mode = word, lookers = built)
+            assertNull(offApp.providerService.designLookerFor(), word)
+        }
         assertEquals(0, built.get(), "none of these built a looker")
 
         for (word in listOf("on", "record")) {
@@ -318,7 +322,7 @@ class DesignLookTest {
                     mode = word,
                     extra = mapOf("GEMINI_LAYOUT_MODEL" to "gemini-test-2"),
                     lookers = built
-                ).designLookerFor(),
+                ).providerService.designLookerFor(),
                 word
             )
             assertEquals("gemini-test-2", looker.model, "the layout writer's model setting")

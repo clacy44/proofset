@@ -435,7 +435,7 @@ class SceneLocationTest {
             val app = locateApp(dir.resolve("stopped-$stopped"), writing("x"), locate)
             val reported = AtomicInteger()
             val locating = PictureLocating(
-                checkNotNull(app.subjectLocatorFor()),
+                checkNotNull(app.providerService.subjectLocatorFor()),
                 { reported.incrementAndGet() },
                 { stopped }
             )
@@ -452,7 +452,7 @@ class SceneLocationTest {
     fun `a locator exists only where a layout writer does, so there is none without a key, none for a model name that cannot be sent and none for a studio built with no factory`() = testApplication {
         val built = AtomicInteger()
         val noKey = locateApp(dir.resolve("none"), writing("x"), seededLocate(), key = null, built = built)
-        assertNull(noKey.subjectLocatorFor())
+        assertNull(noKey.providerService.subjectLocatorFor())
         val badModel = locateApp(
             dir.resolve("model"),
             writing("x"),
@@ -460,10 +460,10 @@ class SceneLocationTest {
             extra = mapOf("GEMINI_LAYOUT_MODEL" to "Not A Model!"),
             built = built
         )
-        assertNull(badModel.subjectLocatorFor())
+        assertNull(badModel.providerService.subjectLocatorFor())
         assertEquals(0, built.get())
         val withNone = layoutApp(dir.resolve("factory"), writing("x"))
-        assertNull(withNone.subjectLocatorFor(), "no factory, no locator, whatever the key")
+        assertNull(withNone.providerService.subjectLocatorFor(), "no factory, no locator, whatever the key")
 
         val keyed = locateApp(
             dir.resolve("keyed"),
@@ -472,7 +472,7 @@ class SceneLocationTest {
             extra = mapOf("GEMINI_LAYOUT_MODEL" to "gemini-test-2"),
             built = built
         )
-        val locator = assertNotNull(keyed.subjectLocatorFor())
+        val locator = assertNotNull(keyed.providerService.subjectLocatorFor())
         assertEquals(1, built.get())
         assertEquals("gemini-test-2", locator.model, "the layout writer's model setting")
         assertEquals("low", locator.thinkingLevel)
@@ -497,7 +497,7 @@ class SceneLocationTest {
             StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, examplesFolder), mapOf("GEMINI_API_KEY" to FAKE_KEY),
             subjectLocatorFactory = { _, model, holdsKey -> given = holdsKey; GeminiSubjectLocator(model, holdsKey, client = FakeProvider.of { HttpReply(500, "{}") }.textClient()) }
         )
-        assertNotNull(app.subjectLocatorFor())
+        assertNotNull(app.providerService.subjectLocatorFor())
         val holds = checkNotNull(given)
         assertTrue(holds("the name $FAKE_KEY"))
         assertTrue(holds("sk-ab12cd34"))

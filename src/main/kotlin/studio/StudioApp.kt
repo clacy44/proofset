@@ -16,7 +16,9 @@ import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.studio.asset.store.AssetStore
 import io.github.clacy44.creative.studio.asset.store.AssetUsage
+import io.github.clacy44.creative.studio.brand.BrandKits
 import io.github.clacy44.creative.studio.brand.store.BrandStore
+import io.github.clacy44.creative.studio.campaign.CampaignChecks
 import io.github.clacy44.creative.studio.campaign.store.CampaignStore
 import io.github.clacy44.creative.studio.campaign.store.CampaignViews
 import io.github.clacy44.creative.studio.catalog.routes.CatalogSources
@@ -59,7 +61,6 @@ import io.github.clacy44.creative.studio.workspace.Workspace
 import io.github.clacy44.creative.studio.workspace.duringStart
 import io.github.clacy44.creative.studio.workspace.fillFromBucket
 import io.github.clacy44.creative.studio.workspace.openWorkspace
-import kotlinx.coroutines.CoroutineScope
 
 /**
  * The wiring of the running studio: the workspace and its stores and, as later lanes add them, the job runner and
@@ -236,7 +237,9 @@ class StudioApp(
      * passes through the scrub of the folders of this machine and then the removal of the configured keys, so that no
      * event, result or error holds a key whoever emitted it.
      */
-    val jobRunner = workspace.duringStart { JobRunner(jobs, scrub = { scrubPaths(redactConfigured(it, secretValues())) }) }
+    val jobRunner = workspace.duringStart {
+        JobRunner(jobs, scrub = { scrubPaths(redactConfigured(it, providerService.secretValues())) })
+    }
 
     /** G.4 exports: images, manifest and ZIP, as a job on [jobRunner]. */
     val exporter = Exporter(
@@ -301,7 +304,7 @@ class StudioApp(
         layoutChoice = layoutChoice,
         campaignViews = campaignViews,
         providerService = providerService,
-        systemSpecs = designSystemSpecs
+        systemSpecs = { designSystemSpecs }
     )
 
     /** The designs as the API describes them. */
@@ -328,7 +331,7 @@ class StudioApp(
         layoutContexts = layoutContexts,
         designSteps = designSteps,
         designPictures = designPictures,
-        systemSpecs = designSystemSpecs
+        systemSpecs = { designSystemSpecs }
     )
 
     /** D.5: reviews of the saved revision of a creative, and approvals. */
@@ -381,40 +384,29 @@ class StudioApp(
     /** H.1: N hero image candidates from a provider, as a job. */
     val heroGeneration = HeroGeneration(campaigns, brands, assets, jobRunner, providerService)
 
-    /** Forwards to [ProviderService.generatorFor]. */
-    fun generatorFor(name: GeneratorName?): ImageGenerator = providerService.generatorFor(name)
+    /** The checks and writes of a brand kit save. */
+    val brandKits = BrandKits(
+        assets = assets,
+        catalog = catalog,
+        config = config,
+        formats = formats,
+        brands = brands,
+        workspace = workspace,
+        campaigns = campaigns,
+        campaignViews = campaignViews
+    )
 
-    /** Forwards to [ProviderService.layoutWriterFor]. */
-    fun layoutWriterFor(): LayoutWriter = providerService.layoutWriterFor()
-
-    /** Forwards to [ProviderService.subjectLocatorFor]. */
-    fun subjectLocatorFor(): SubjectLocator? = providerService.subjectLocatorFor()
-
-    /** Forwards to [ProviderService.translatorFor]. */
-    fun translatorFor(): Translator = providerService.translatorFor()
-
-    /** Forwards to [ProviderService.designLookerFor]. */
-    fun designLookerFor(): DesignLooker? = providerService.designLookerFor()
-
-    /** Forwards to [ComputeGate.computing]. */
-    suspend fun <T> computing(campaignId: String, block: suspend CoroutineScope.() -> T): T =
-        computeGate.computing(campaignId, block)
-
-    /** Forwards to [ComputeGate.warmKit]. */
-    suspend fun warmKit(campaignId: String) = computeGate.warmKit(campaignId)
-
-    /** Forwards to [ProviderService.hasRealProvider]. */
-    fun hasRealProvider(): Boolean = providerService.hasRealProvider()
+    /** The checks of a campaign before it is saved. */
+    val campaignChecks = CampaignChecks(
+        campaignViews = campaignViews,
+        brands = brands,
+        formats = formats,
+        catalog = catalog,
+        layoutLibrary = layoutLibrary,
+        assets = assets,
+        providerService = providerService
+    )
 
     /** [text] without the folders of this machine. */
     fun scrubPaths(text: String): String = machinePaths.hide(text)
-
-    /** Forwards to [ProviderService.secretValues]. */
-    fun secretValues(): List<String> = providerService.secretValues()
-
-    /** Forwards to [ProviderService.settingsNow]. */
-    internal fun settingsNow(): Map<String, String> = providerService.settingsNow()
-
-    /** Forwards to [ProviderService.setting]. */
-    fun setting(name: String): String? = providerService.setting(name)
 }

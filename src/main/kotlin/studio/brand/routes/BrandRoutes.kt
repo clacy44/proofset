@@ -17,8 +17,6 @@ import io.github.clacy44.creative.studio.api.requireAssetId
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slug
 import io.github.clacy44.creative.studio.asset.image.ImageGate
-import io.github.clacy44.creative.studio.brand.checkedBrand
-import io.github.clacy44.creative.studio.brand.impactOf
 import io.github.clacy44.creative.studio.brand.lookOf
 import io.github.clacy44.creative.studio.brand.model.BrandInput
 import io.github.clacy44.creative.studio.brand.model.BrandKitMeta
@@ -28,11 +26,8 @@ import io.github.clacy44.creative.studio.brand.model.CreateBrandRequest
 import io.github.clacy44.creative.studio.brand.model.PaletteSuggestion
 import io.github.clacy44.creative.studio.brand.model.UpdateBrandRequest
 import io.github.clacy44.creative.studio.brand.model.seal
-import io.github.clacy44.creative.studio.brand.planSave
-import io.github.clacy44.creative.studio.brand.saveBrand
 import io.github.clacy44.creative.studio.brand.store.newInstance
 import io.github.clacy44.creative.studio.brand.store.suggestPalette
-import io.github.clacy44.creative.studio.brand.unchanged
 import io.github.clacy44.creative.studio.workspace.nowIso
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respond
@@ -129,8 +124,7 @@ fun Route.brandRoutes(app: StudioApp) {
                 }
 
                 withContext(Dispatchers.IO) {
-                    saveBrand(
-                        app = app,
+                    app.brandKits.saveBrand(
                         id = id,
                         input = request.brand,
                         meta = meta,
@@ -154,7 +148,7 @@ fun Route.brandRoutes(app: StudioApp) {
                 var storedLook: BrandLook? = null
 
                 val saved = app.workspace.withCampaignLock(brandLockName(id)) {
-                    val plan = planSave(app, id, request)
+                    val plan = app.brandKits.planSave(id, request)
                     before = plan.current
 
                     // A save that changes nothing writes nothing: every save moves the revision, and a save that
@@ -162,8 +156,7 @@ fun Route.brandRoutes(app: StudioApp) {
                     // review of the brand, so a kit sent back as it was read must not do that (documents follow the
                     // same rule).
                     val identical = withContext(Dispatchers.IO) {
-                        unchanged(
-                            app = app,
+                        app.brandKits.unchanged(
                             id = id,
                             input = request.brand,
                             meta = plan.meta,
@@ -175,8 +168,7 @@ fun Route.brandRoutes(app: StudioApp) {
                     storedCopy = plan.stored?.adCopy
                     storedLook = plan.stored?.let(::lookOf)
                     withContext(Dispatchers.IO) {
-                        saveBrand(
-                            app = app,
+                        app.brandKits.saveBrand(
                             id = id,
                             input = request.brand,
                             meta = plan.meta,
@@ -210,10 +202,9 @@ fun Route.brandRoutes(app: StudioApp) {
                 val request = call.receiveBody<UpdateBrandRequest>()
 
                 val check = app.workspace.withCampaignLock(brandLockName(id)) {
-                    val plan = planSave(app, id, request)
+                    val plan = app.brandKits.planSave(id, request)
                     val identical = withContext(Dispatchers.IO) {
-                        unchanged(
-                            app = app,
+                        app.brandKits.unchanged(
                             id = id,
                             input = request.brand,
                             meta = plan.meta,
@@ -223,8 +214,7 @@ fun Route.brandRoutes(app: StudioApp) {
                     if (identical) return@withCampaignLock BrandSaveCheck(resets = false, campaigns = emptyList())
 
                     withContext(Dispatchers.IO) {
-                        checkedBrand(
-                            app = app,
+                        app.brandKits.checkedBrand(
                             id = id,
                             input = request.brand,
                             meta = plan.meta,
@@ -234,7 +224,7 @@ fun Route.brandRoutes(app: StudioApp) {
 
                     BrandSaveCheck(
                         resets = plan.resets,
-                        campaigns = if (plan.resets) impactOf(app, id) else emptyList()
+                        campaigns = if (plan.resets) app.brandKits.impactOf(id) else emptyList()
                     )
                 }
 

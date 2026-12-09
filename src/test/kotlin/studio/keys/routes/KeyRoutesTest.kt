@@ -17,7 +17,6 @@ import io.github.clacy44.creative.studio.keys.KeyStore
 import io.github.clacy44.creative.studio.keys.KeyedStudio
 import io.github.clacy44.creative.studio.keys.ProviderKey
 import io.github.clacy44.creative.studio.keys.assertNoPiece
-import io.github.clacy44.creative.studio.keys.keyLockOf
 import io.github.clacy44.creative.studio.keys.keyedStudio
 import io.github.clacy44.creative.studio.keys.probeOf
 import io.github.clacy44.creative.studio.keys.settingsFileWith
@@ -125,32 +124,32 @@ class KeyRoutesTest {
         val studio = keyedStudio(dir)
         val app = studio.app
         application { studioModule(app) }
-        assertFalse(app.hasRealProvider())
+        assertFalse(app.providerService.hasRealProvider())
         val saved = client.putJson("/api/settings/keys/gemini", body(KEY_ONE))
         assertEquals("no-store", saved.headers[HttpHeaders.CacheControl])
         val view = saved.ok()
         assertEquals("file", view.str("source"))
         assertEquals(1, view["version"]!!.jsonPrimitive.content.toInt())
         assertNoPiece(view.toString(), "the answer", KEY_ONE)
-        assertTrue(app.hasRealProvider())
+        assertTrue(app.providerService.hasRealProvider())
         assertTrue(client.get("/api/providers").bodyAsText().contains("\"id\":\"gemini\",\"available\":true"))
-        app.generatorFor(null)
+        app.providerService.generatorFor(null)
         assertEquals(listOf(KEY_ONE), studio.recorder.generators.filterNotNull())
-        app.layoutWriterFor()
+        app.providerService.layoutWriterFor()
         assertEquals(listOf(KEY_ONE), studio.recorder.writers)
-        app.translatorFor()
+        app.providerService.translatorFor()
         assertEquals(listOf(KEY_ONE), studio.recorder.translators)
         assertEquals("GEMINI_API_KEY=$KEY_ONE\n", withContext(Dispatchers.IO) { Files.readString(settings) })
         client.putJson("/api/settings/keys/gemini", body(KEY_TWO)).ok()
-        app.generatorFor(null)
+        app.providerService.generatorFor(null)
         assertEquals(listOf(KEY_ONE, KEY_TWO), studio.recorder.generators.filterNotNull())
         client.delete("/api/settings/keys/gemini").ok().let { assertFalse(it["configured"]!!.jsonPrimitive.boolean) }
-        assertFalse(app.hasRealProvider())
+        assertFalse(app.providerService.hasRealProvider())
         assertTrue(client.get("/api/providers").bodyAsText().contains("\"id\":\"gemini\",\"available\":false"))
         assertEquals("", withContext(Dispatchers.IO) { Files.readString(settings) })
         assertEquals(
             setOf(KEY_ONE, KEY_TWO),
-            app.secretValues().toSet(),
+            app.providerService.secretValues().toSet(),
             "a replaced and a removed key are both still cleaned from messages"
         )
     }
@@ -352,7 +351,7 @@ class KeyRoutesTest {
         )
         assertError(client.delete("/api/settings/keys/gemini"), HttpStatusCode.Conflict, "keys_fixed")
         assertError(client.post("/api/settings/keys/gemini/check"), HttpStatusCode.Conflict, "provider_unavailable").also { assertEquals("This studio was not set up to check keys.", it.str("message")) }
-        assertFalse(app.secretValues().contains(KEY_TWO))
+        assertFalse(app.providerService.secretValues().contains(KEY_TWO))
     }
 
     /**
@@ -450,7 +449,8 @@ class KeyRoutesTest {
     @Test
     fun `the settings file is not under the workspace, the examples or the web folder of an ordinary studio`() {
         val studio = keyedStudio(dir)
-        assertNull(keyLockOf(studio.app), "the usual place is not locked")
+        val app = studio.app
+        assertNull(app.providerService.keyLockOf(app.workspace.root, app.config), "the usual place is not locked")
     }
 
     @Test

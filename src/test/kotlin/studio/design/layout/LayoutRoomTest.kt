@@ -403,7 +403,8 @@ class LayoutRoomTest {
     // Two writers at once.
 
     private suspend fun prepared(app: StudioApp): Pair<AcceptedPlan, PlanProof> {
-        val gated = gateLayout(recordedText("good-split-window"), app.layouts.newId(), app.secretValues())
+        val secrets = app.providerService.secretValues()
+        val gated = gateLayout(recordedText("good-split-window"), app.layouts.newId(), secrets)
         val accepted = (gated as PlanResult.Ok).value
         return accepted to app.layoutLibrary.prove(accepted, app.layoutContexts.layoutContext(GOLDEN))
     }

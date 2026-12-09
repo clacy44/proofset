@@ -11,7 +11,7 @@ class ProviderNotesTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun notes(app: StudioApp) = providers(app).associate { it.id to it.note }
+    private fun notes(app: StudioApp) = app.providerService.providers().associate { it.id to it.note }
 
     @Test
     fun `a studio with a key store points at Settings, and one without keeps the sentences that are true for it`() {
@@ -56,11 +56,11 @@ class ProviderNotesTest {
     fun `the sentence that says no picture can be made points at Settings only where there is a store`() {
         assertEquals(
             "Upload a photo, or add a provider key in Settings.",
-            addKeyHint(keyedStudio(dir.resolve("f")).app)
+            keyedStudio(dir.resolve("f")).app.providerService.addKeyHint()
         )
         assertEquals(
             "Upload a photo, or add a provider key and restart the studio.",
-            addKeyHint(testApp(dir.resolve("g")))
+            testApp(dir.resolve("g")).providerService.addKeyHint()
         )
     }
 }

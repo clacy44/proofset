@@ -19,8 +19,6 @@ import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.revisionConflictOf
 import io.github.clacy44.creative.studio.api.slug
 import io.github.clacy44.creative.studio.api.withBrandLock
-import io.github.clacy44.creative.studio.campaign.checkCampaign
-import io.github.clacy44.creative.studio.campaign.checkLegalLine
 import io.github.clacy44.creative.studio.campaign.model.BriefFields
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.CreateCampaignRequest
@@ -143,7 +141,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                     // A made layout is checked and the campaign written under the layouts lock too, so it cannot be
                     // rejected between the two.
                     app.workspace.withLayoutChoice(campaign.templateId) {
-                        checkCampaign(app, campaign)
+                        app.campaignChecks.checkCampaign(campaign)
                         app.brands.requireBrand(campaign.brandId)
                         if (app.campaigns.exists(id)) {
                             throw conflict("conflict", "A campaign with the id \"$id\" already exists.")
@@ -192,7 +190,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                 updatedAt = now
             )
 
-            checkCampaign(app, campaign)
+            app.campaignChecks.checkCampaign(campaign)
             app.workspace.withBrandLock(campaign.brandId) {
                 app.workspace.withCampaignLock(campaign.id) {
                     app.brands.requireBrand(campaign.brandId)
@@ -253,7 +251,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                     // A made layout is checked and the campaign written under the layouts lock too, so it cannot be
                     // rejected between the two.
                     app.workspace.withLayoutChoice(next.templateId) {
-                        checkCampaign(app, next)
+                        app.campaignChecks.checkCampaign(next)
                         app.campaigns.write(next)
                         writeBriefFile(next, app.workspace)
                     }
@@ -319,7 +317,7 @@ fun Route.campaignRoutes(app: StudioApp) {
                             if (isMadeLayoutId(copy.templateId)) {
                                 val accepted = app.layoutLibrary.acceptedTemplates(source.brandId).map { it.id }
                                 if (copy.templateId !in accepted) refuseUnknownTemplate(copy.templateId)
-                                checkLegalLine(app, copy)
+                                app.campaignChecks.checkLegalLine(copy)
                             }
                             if (app.campaigns.exists(newId)) {
                                 throw conflict("conflict", "A campaign with the id \"$newId\" already exists.")

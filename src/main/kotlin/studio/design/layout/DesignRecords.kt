@@ -45,12 +45,12 @@ internal class DesignPlan(
     val source: LayoutPlan? = null,
     /**
      * What finds where a product is in a scene photograph, or null where there is none: a job has one only where it has
-     * a writer (StudioApp.subjectLocatorFor).
+     * a writer (ProviderService.subjectLocatorFor).
      */
     val locator: SubjectLocator? = null,
     /**
      * What looks at a design that passed every check before it is saved, or null where there is none: a job has one
-     * only where it has a writer (StudioApp.designLookerFor).
+     * only where it has a writer (ProviderService.designLookerFor).
      */
     val looker: DesignLooker? = null,
     /**
