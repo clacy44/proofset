@@ -1,9 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -22,8 +19,7 @@ import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.exampleLocales
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.encodeTemplate
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import io.github.clacy44.creative.pipeline.template.splitExamples
@@ -51,7 +47,7 @@ import org.junit.jupiter.api.Tag
 class BannerShareTest {
     private fun accepted(id: String): AcceptedPlan {
         val result = acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id")
-        return assertIs<PlanOk<AcceptedPlan>>(result, id + (if (result is PlanRefused) ": " + result.problems.joinToString(" | ") else "")).value
+        return assertIs<PlanResult.Ok<AcceptedPlan>>(result, id + (if (result is PlanResult.Refused) ": " + result.problems.joinToString(" | ") else "")).value
     }
 
     private fun Template.withoutBannerPicture() = copy(
@@ -69,14 +65,14 @@ class BannerShareTest {
     )
     private val small = listOf(format(320, 50), format(320, 100))
 
-    private fun Built.headline(): Double = document.layers
-        .filterIsInstance<TextLayer>()
+    private fun BuildResult.Built.headline(): Double = document.layers
+        .filterIsInstance<Layer.Text>()
         .first { it.slot == "headline" }
         .fontSize
 
-    private fun Built.backdrop(): ImageLayer = document.layers.filterIsInstance<ImageLayer>().first { it.slot == "backdrop" }
+    private fun BuildResult.Built.backdrop(): Layer.Image = document.layers.filterIsInstance<Layer.Image>().first { it.slot == "backdrop" }
 
-    private fun Built.product(): ImageLayer = document.layers.filterIsInstance<ImageLayer>().first { it.slot == "product" }
+    private fun BuildResult.Built.product(): Layer.Image = document.layers.filterIsInstance<Layer.Image>().first { it.slot == "product" }
 
     /**
      * Every build of every system plan at [formats]: the template as compiled and the same template with the larger
@@ -84,18 +80,18 @@ class BannerShareTest {
      */
     private fun forEachBuild(
         formats: List<Format>,
-        check: (label: String, format: Format, example: SplitExample, locale: String, with: Built, without: Built) -> Unit
+        check: (label: String, format: Format, example: SplitExample, locale: String, with: BuildResult.Built, without: BuildResult.Built) -> Unit
     ) {
         for (id in systemPlanIds) {
             val template = accepted(id).template
             val plain = template.withoutBannerPicture()
             for (example in splitExamples) for (locale in exampleLocales) for (format in formats) {
                 val label = "$id ${example.brand.id}/${example.product.id} $locale ${format.width}x${format.height}"
-                val with = assertIs<Built>(
+                val with = assertIs<BuildResult.Built>(
                     buildDocument(template, format, example.content(locale), example.brand.tokens, exampleFonts),
                     label
                 )
-                val without = assertIs<Built>(
+                val without = assertIs<BuildResult.Built>(
                     buildDocument(plain, format, example.content(locale), example.brand.tokens, exampleFonts),
                     "$label without"
                 )
@@ -182,15 +178,15 @@ class BannerShareTest {
 
     /** The devices of [built] that meet the product or a piece of copy (its ink), as sentences. */
     private fun devicesMeeting(
-        built: Built,
+        built: BuildResult.Built,
         renderContext: RenderContext
     ): List<String> {
         val doc = built.document
         val product = built.product().let { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
-        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, renderContext)
+        val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta }.map { layer -> measureLayer(layer, renderContext)
             .bounds
             .let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
-        return doc.layers.filterIsInstance<ShapeLayer>().filter { isBannerSlot(it.slot) }.flatMap { layer ->
+        return doc.layers.filterIsInstance<Layer.Shape>().filter { isBannerSlot(it.slot) }.flatMap { layer ->
             val outline = shapePath(
                 layer.shape,
                 Box(layer.x, layer.y, layer.width, layer.height),
@@ -219,7 +215,7 @@ class BannerShareTest {
             val frame = Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble())
             if (!window.contains(product) || !frame.contains(product)) found += "$label: the product is outside its window or the frame"
             val ctx = example.context(locale)
-            val copy = doc.layers.filter { it is TextLayer || it is CtaLayer }.map { layer -> measureLayer(layer, ctx)
+            val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta }.map { layer -> measureLayer(layer, ctx)
                 .bounds
                 .let { Rectangle2D.Double(it.x, it.y, it.width, it.height) } }
             // A build whose share search found nothing wider keeps the family's window and its copy over the slanted
@@ -243,8 +239,8 @@ class BannerShareTest {
         val shares = splitExamples
             .flatMap { example -> exampleLocales.map { locale -> example.content(locale) to example } }
             .map { (content, example) ->
-                val first = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as Built
-                val again = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as Built
+                val first = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as BuildResult.Built
+                val again = buildDocument(template, format, content, example.brand.tokens, exampleFonts) as BuildResult.Built
                 assertEquals(first.backdrop().width, again.backdrop().width)
                 first.backdrop().width
             }
@@ -287,7 +283,7 @@ class BannerShareTest {
         )
         // The window is the family's, whole: a banner of a made design also keeps its product out of the band by the
         // picture's inner edge, which the plain template does not.
-        val windowOf = { b: BuildResult -> (b as Built).document.layers.filterIsInstance<ImageLayer>().first { it.slot == "backdrop" } }
+        val windowOf = { b: BuildResult -> (b as BuildResult.Built).document.layers.filterIsInstance<Layer.Image>().first { it.slot == "backdrop" } }
         assertEquals(windowOf(unchanged), windowOf(built), "a family's own share is never reduced")
     }
 }

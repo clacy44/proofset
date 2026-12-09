@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.rules
 
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
@@ -167,7 +167,7 @@ class PlanBannerRulesTest {
     fun `a plan with a refused device is refused by the whole acceptance, with the same sentence`() {
         val result = acceptPlan(encodePlan(planWith(wide = BannerDevices(List(5) { panel() }))), "banner-refused")
         assertTrue(
-            (result as PlanRefused).problems.contains("banners wide panels: has 5; use at most 4"),
+            (result as PlanResult.Refused).problems.contains("banners wide panels: has 5; use at most 4"),
             result.toString()
         )
     }

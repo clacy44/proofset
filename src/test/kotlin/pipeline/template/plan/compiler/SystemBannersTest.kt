@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -10,12 +10,11 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.exampleLocales
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.Panel
 import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
@@ -48,7 +47,7 @@ import org.junit.jupiter.api.Tag
 class SystemBannersTest {
     private fun accepted(id: String): AcceptedPlan {
         val result = acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id")
-        return assertIs<PlanOk<AcceptedPlan>>(result, id + (if (result is PlanRefused) ": " + result.problems.joinToString(" | ") else "")).value
+        return assertIs<PlanResult.Ok<AcceptedPlan>>(result, id + (if (result is PlanResult.Refused) ": " + result.problems.joinToString(" | ") else "")).value
     }
 
     private val bannerSizes = builtInFormats().filter { aspectClassOf(it) == AspectClass.WIDE || aspectClassOf(it) == AspectClass.STRIP }
@@ -83,14 +82,14 @@ class SystemBannersTest {
     private fun coveringProduct(template: Template): List<String> {
         val covered = mutableListOf<String>()
         for (example in splitExamples) for (format in builtInFormats()) {
-            val built = buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts) as? Built ?: continue
+            val built = buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts) as? BuildResult.Built ?: continue
             val layers = built.document.layers
             val product = layers.indexOfFirst { it.slot == "product" }
             if (product < 0) continue
             val box = Rectangle2D.Double(layers[product].x, layers[product].y, layers[product].width, layers[product].height)
             layers.asSequence()
                 .drop(product + 1)
-                .filterIsInstance<ShapeLayer>()
+                .filterIsInstance<Layer.Shape>()
                 .filter {
                     it.visible && (it.slot?.startsWith("panel-") == true || it.slot?.startsWith("banner-") == true)
                 }
@@ -128,8 +127,8 @@ class SystemBannersTest {
         val over = Panel(PanelShape.RECT, Area(0, 0, 12, 12), Role.INK, 100, true)
         val plan = planShapes.fold(checkNotNull(systemPlan("red-geometric"))) { acc, shape -> acc.withShape(shape) { it.copy(panels = it.panels.take(MAX_PANELS - 1) + over) } }
         val compiledPlan = compilePlan(plan, "cover-control")
-        assertEquals(emptyList(), (compiledPlan as? PlanRefused)?.problems.orEmpty(), "the control plan compiles")
-        val found = coveringProduct((compiledPlan as PlanOk).value)
+        assertEquals(emptyList(), (compiledPlan as? PlanResult.Refused)?.problems.orEmpty(), "the control plan compiles")
+        val found = coveringProduct((compiledPlan as PlanResult.Ok).value)
         assertTrue(found.isNotEmpty(), "positive control: a full panel over the picture is found")
         // The control panel is the last of its shape's panels, and the shape with the most panels (up to the cap)
         // numbers it highest.
@@ -143,7 +142,7 @@ class SystemBannersTest {
         for (id in systemPlanIds) {
             val template = accepted(id).template
             for (example in splitExamples) for (format in bannerSizes) {
-                val built = assertIs<Built>(
+                val built = assertIs<BuildResult.Built>(
                     buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts),
                     "$id ${example.brand.id}/${example.product.id} ${format.id}"
                 )
@@ -158,7 +157,7 @@ class SystemBannersTest {
         for (id in systemPlanIds) {
             val template = accepted(id).template
             for (brand in exampleBrands) for (format in bannerSizes) {
-                val built = assertIs<Built>(
+                val built = assertIs<BuildResult.Built>(
                     buildDocument(
                         template,
                         format,

@@ -12,7 +12,7 @@ private val sampleText: String =
     TextAccentDocumentTest::class.java.getResource("/documents/b5-migasol-social-square-es-mx.json")!!.readText()
 
 private fun headline(accent: TextAccent?) =
-    TextLayer(
+    Layer.Text(
         id = "headline",
         name = "Headline",
         x = 0.0,
@@ -38,7 +38,7 @@ class TextAccentDocumentTest {
         val encoded = encodeDocument(first)
         assertFalse("\"accent\":" in encoded, "an accent key in a document without an accent")
         assertEquals(first, decodeDocument(encoded))
-        assertTrue(first.layers.filterIsInstance<TextLayer>().all { it.accent == null })
+        assertTrue(first.layers.filterIsInstance<Layer.Text>().all { it.accent == null })
     }
 
     @Test

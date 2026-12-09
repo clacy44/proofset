@@ -38,8 +38,7 @@ import io.github.clacy44.creative.studio.job.model.Job
 import io.github.clacy44.creative.studio.job.model.JobKind
 import io.github.clacy44.creative.studio.keys.holdsKey
 import io.github.clacy44.creative.studio.keys.parseProvider
-import io.github.clacy44.creative.studio.picture.cutout.CutOut
-import io.github.clacy44.creative.studio.picture.cutout.NotCut
+import io.github.clacy44.creative.studio.picture.cutout.CutOutcome
 import io.github.clacy44.creative.studio.picture.cutout.cutOutOriginal
 import io.github.clacy44.creative.studio.picture.cutout.cutoutPicture
 import io.github.clacy44.creative.studio.picture.model.GenerateHeroRequest
@@ -408,8 +407,8 @@ class HeroGeneration(private val app: StudioApp) {
     ): String {
         val keyed = if (plan.purpose == Purpose.PRODUCT) {
             when (val outcome = withContext(Dispatchers.IO) { cutOutOriginal(bytes) }) {
-                is CutOut -> outcome
-                is NotCut -> throw cannotCutOut(outcome.sentence)
+                is CutOutcome.CutOut -> outcome
+                is CutOutcome.NotCut -> throw cannotCutOut(outcome.sentence)
             }
         } else {
             null

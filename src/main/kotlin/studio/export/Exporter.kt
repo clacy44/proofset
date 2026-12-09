@@ -2,7 +2,7 @@ package io.github.clacy44.creative.studio.export
 
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
@@ -144,7 +144,7 @@ class Exporter(private val app: StudioApp) {
                 beforeDrawing(key)
                 val outcome = exportOne(campaign, key, jpeg, request.selection, snapshot, dir, uploads)
                 when (outcome) {
-                    is Written -> {
+                    is Outcome.Written -> {
                         items += outcome.item
                         jobContext.emit(
                             "creativeDone", "Exported $key.", "export",
@@ -157,7 +157,7 @@ class Exporter(private val app: StudioApp) {
                             }
                         )
                     }
-                    is NotWritten -> {
+                    is Outcome.NotWritten -> {
                         skipped += ExportSkipped(key.toString(), outcome.reason)
                         jobContext.emit(
                             "creativeFailed",
@@ -212,9 +212,11 @@ class Exporter(private val app: StudioApp) {
         }
     }
 
-    private sealed interface Outcome
-    private class Written(val item: ManifestItem) : Outcome
-    private class NotWritten(val reason: String) : Outcome
+    private sealed interface Outcome {
+        class Written(val item: ManifestItem) : Outcome
+
+        class NotWritten(val reason: String) : Outcome
+    }
 
     /**
      * What one creative is, read together: its saved document, what it is now, and the review and approval stored for
@@ -234,10 +236,10 @@ class Exporter(private val app: StudioApp) {
         // The brand kit is taken here, once, and its revision is what the approval is judged against; the drawing below
         // uses this same
         // object, so a brand kit saved after this point (it takes a different lock) cannot make a picture that the approval does not cover.
-        val brand = try { app.renderContexts.forBrand(campaign.brandId) } catch (_: ApiException) { return Snapshot(stamped.first, null, null, null, null) }
-        val state = CreativeState(stamped.first.revision, stamped.second.sha256, brand.stamp)
+        val brand = try { app.renderContexts.forBrand(campaign.brandId) } catch (_: ApiException) { return Snapshot(stamped.document, null, null, null, null) }
+        val state = CreativeState(stamped.document.revision, stamped.stamp.sha256, brand.stamp)
         return Snapshot(
-            stamped.first,
+            stamped.document,
             state,
             app.reviews.approvals(campaign.id)[key.toString()],
             app.reviews.readReview(campaign.id, key),
@@ -264,25 +266,25 @@ class Exporter(private val app: StudioApp) {
         dir: Path,
         uploads: UploadBatch
     ): Outcome {
-        val document = snapshot.document ?: return NotWritten("The creative was deleted before it could be exported.")
-        val brand = snapshot.brand ?: return NotWritten("Its brand kit cannot be used to draw.")
+        val document = snapshot.document ?: return Outcome.NotWritten("The creative was deleted before it could be exported.")
+        val brand = snapshot.brand ?: return Outcome.NotWritten("Its brand kit cannot be used to draw.")
         val approved = snapshot.approval.countsFor(snapshot.state)
         if (selection == ExportSelection.APPROVED && !approved) {
-            return NotWritten(
+            return Outcome.NotWritten(
                 "It was changed after it was approved, or its brand kit was, so its approval no longer counts."
             )
         }
         val (name, bytes) = try {
             withContext(Dispatchers.Default) { app.renderService.exportCreative(campaign, key, document, jpeg, brand) }
         } catch (e: ApiException) {
-            return NotWritten(app.scrubPaths(e.message ?: "It could not be drawn."))
+            return Outcome.NotWritten(app.scrubPaths(e.message ?: "It could not be drawn."))
         }
         val path = exportRelativePath(key, document.artboard.width, document.artboard.height, name)
         // The write suspends for room in the upload queue, and with no bucket it is the file write itself.
         uploads.write(dir.resolve(path), bytes)
         val hero = withContext(Dispatchers.IO) { heroOf(document) }
         val review = snapshot.review?.takeIf { it.countsFor(snapshot.state) }
-        return Written(
+        return Outcome.Written(
             ManifestItem(
                 key = key.toString(), file = path, revision = document.revision, worst = review?.worst ?: Status.NOT_CHECKED,
                 approved = approved, bytes = bytes.size.toLong(),
@@ -293,7 +295,7 @@ class Exporter(private val app: StudioApp) {
     }
 
     private fun heroOf(document: CreativeDocument): ManifestHero? {
-        val pictures = document.layers.filterIsInstance<ImageLayer>()
+        val pictures = document.layers.filterIsInstance<Layer.Image>()
         val layer = pictures.firstOrNull { it.slot == "product" } ?: pictures.firstOrNull { it.slot == "hero" } ?: return null
         val asset = app.assets.get(layer.asset) ?: return ManifestHero(layer.asset)
         return ManifestHero(asset.id, asset.name, asset.file.sha256, asset.provenance)

@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.template.exampleBrands
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
@@ -44,9 +44,9 @@ class SystemPlansTest {
     @Test
     fun `every system plan decodes with the strict reader, is found by its id and is written the way the plan writes itself`() {
         for (id in systemPlanIds) {
-            val plan = assertIs<PlanOk<LayoutPlan>>(decodePlan(textOf(id)), id).value
+            val plan = assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(textOf(id)), id).value
             assertEquals(plan, systemPlan(id), id)
-            assertEquals(plan, assertIs<PlanOk<LayoutPlan>>(decodePlan(encodePlan(plan)), id).value, id)
+            assertEquals(plan, assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(encodePlan(plan)), id).value, id)
             assertTrue(
                 plan.idea.isNotBlank() && plan.idea.length <= ASKED_IDEA_LENGTH,
                 "$id idea has ${plan.idea.length} characters"
@@ -70,7 +70,7 @@ class SystemPlansTest {
     @Test
     fun `every system plan passes every check of the plan, compiles and passes the proof for both example brands in every language`() = runBlocking {
         for (id in systemPlanIds) {
-            val accepted = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(textOf(id), "system-$id"), id).value
+            val accepted = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(textOf(id), "system-$id"), id).value
             assertEquals(emptyList(), checkPlan(accepted.plan), id)
             for (brand in exampleBrands) assertEquals(
                 emptyList(),

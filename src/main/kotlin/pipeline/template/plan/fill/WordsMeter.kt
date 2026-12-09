@@ -1,15 +1,13 @@
 package io.github.clacy44.creative.pipeline.template.plan.fill
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutArtboardOf
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
@@ -72,21 +70,21 @@ fun campaignMeter(
         copy.map { (locale, content) ->
             val key = "${format.id}/$locale"
             when (val built = buildDocument(template, format, content, tokens, fonts)) {
-                is Built -> {
+                is BuildResult.Built -> {
                     val layers = built.document.layers
-                    val words = layers.filter { (it is TextLayer || it is CtaLayer) && it.slot in slots }
+                    val words = layers.filter { (it is Layer.Text || it is Layer.Cta) && it.slot in slots }
                     val top = words.minOfOrNull { it.y }
                     val bottom = words.maxOfOrNull { it.y + it.height }
                     val rows = if (top == null || bottom == null) 0.0 else (bottom - top) / (format.height / GRID.toDouble())
-                    val headline = layers.filterIsInstance<TextLayer>().firstOrNull { it.slot == "headline" }?.fontSize ?: 0.0
+                    val headline = layers.filterIsInstance<Layer.Text>().firstOrNull { it.slot == "headline" }?.fontSize ?: 0.0
                     val origin = built.document.origin
                     val leftOut = origin?.dropped?.map { "left out ${it.slot}" }.orEmpty() + origin?.squeezed?.map { "squeezed ${it.slot}" }.orEmpty()
-                    val images = layers.filterIsInstance<ImageLayer>()
+                    val images = layers.filterIsInstance<Layer.Image>()
                     val product = images.filter { it.slot == "product" }
                     val drawn = product.ifEmpty { images.filter { it.slot == "hero" || it.slot == "backdrop" } }
                     val seen = drawn.sumOf { (minOf(it.x + it.width, format.width.toDouble()) - maxOf(it.x, 0.0)).coerceAtLeast(0.0) * (minOf(it.y + it.height, format.height.toDouble()) - maxOf(it.y, 0.0)).coerceAtLeast(0.0) }
                     val cut = if (measured.isEmpty() || content.product != null) 0.0 else {
-                        val shown = if (content.hero == measured.first().asset) built.document else (buildDocument(template, format, content.copy(hero = measured.first().asset), tokens, fonts) as? Built)?.document
+                        val shown = if (content.hero == measured.first().asset) built.document else (buildDocument(template, format, content.copy(hero = measured.first().asset), tokens, fonts) as? BuildResult.Built)?.document
                         val window = shown?.let { heroWindowOf(it, shape, key, layoutArtboardOf(template, format)) }
                         if (window == null) 0.0 else measured.maxOf { measureHero(window, it, window.crop, measured.size == 1, sampled = false).cut }
                     }

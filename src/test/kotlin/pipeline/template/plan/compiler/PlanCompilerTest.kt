@@ -12,7 +12,7 @@ import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.decodeTemplate
 import io.github.clacy44.creative.pipeline.template.parseLength
 import io.github.clacy44.creative.pipeline.template.plan.assertOwnWithPicture
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.EyebrowCase
 import io.github.clacy44.creative.pipeline.template.plan.model.FillRole
@@ -316,12 +316,12 @@ class PlanCompilerTest {
                 square = basePlan.layouts.square.copy(background = Role.SECONDARY, panels = emptyList())
             )
         )
-        val refused = assertIs<PlanRefused>(compilePlan(onSecondary, "made-test"))
+        val refused = assertIs<PlanResult.Refused>(compilePlan(onSecondary, "made-test"))
         assertEquals("square text area: the background behind it is secondary, which has no text color; use primary, accent, surface or ink", refused.problems.first())
-        val badId = assertIs<PlanRefused>(compilePlan(basePlan, "Not An Id"))
+        val badId = assertIs<PlanResult.Refused>(compilePlan(basePlan, "Not An Id"))
         assertEquals(listOf("compile: template id \"Not An Id\" must be lowercase letters and digits joined by single hyphens"), badId.problems)
         val outOfRange = basePlan.withShape(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = Area(Int.MAX_VALUE, Int.MIN_VALUE, Int.MAX_VALUE, Int.MIN_VALUE))) }
-        val outOfBounds = assertIs<PlanRefused>(compilePlan(outOfRange, "made-test"))
+        val outOfBounds = assertIs<PlanResult.Refused>(compilePlan(outOfRange, "made-test"))
         assertTrue(
             outOfBounds.problems.first().startsWith("compile: made-test/square stack \"main\" x: "),
             outOfBounds.problems.first()

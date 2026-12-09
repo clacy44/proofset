@@ -7,11 +7,10 @@ import io.github.clacy44.creative.pipeline.generate.LayoutNone
 import io.github.clacy44.creative.pipeline.generate.LayoutReply
 import io.github.clacy44.creative.pipeline.generate.LayoutText
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
@@ -21,6 +20,7 @@ import io.github.clacy44.creative.pipeline.template.plan.concept.systemProblems
 import io.github.clacy44.creative.pipeline.template.plan.concept.workedPlanFor
 import io.github.clacy44.creative.pipeline.template.plan.fill.campaignMeter
 import io.github.clacy44.creative.pipeline.template.plan.fit.fitPlan
+import io.github.clacy44.creative.pipeline.template.plan.mend.CorrectedPlan
 import io.github.clacy44.creative.pipeline.template.plan.mend.Mend
 import io.github.clacy44.creative.pipeline.template.plan.mend.MendedPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
@@ -105,11 +105,11 @@ class LayoutJudge(
             is LayoutText -> reply.text
         }
         val gated = gateLayout(text, id, secrets)
-        val answer = (decodePlan(text) as? PlanOk)?.value
-        if (answer == null || (gated is PlanRefused && answerRepeatsKey(text, secrets))) {
+        val answer = (decodePlan(text) as? PlanResult.Ok)?.value
+        if (answer == null || (gated is PlanResult.Refused && answerRepeatsKey(text, secrets))) {
             // An answer that repeats a key is not sent back to the provider in a repair.
             val problems = cleaned(
-                (gated as? PlanRefused)?.problems.orEmpty().ifEmpty { listOf("The answer is not a plan.") }
+                (gated as? PlanResult.Refused)?.problems.orEmpty().ifEmpty { listOf("The answer is not a plan.") }
             )
             val read = answer != null
             return Judged(
@@ -125,12 +125,12 @@ class LayoutJudge(
      * [plan] with the studio's corrections of the written rules, and what they were; the plan as it is when a
      * correction stops, which is no reason to refuse it.
      */
-    private fun mended(plan: LayoutPlan): Pair<LayoutPlan, List<Mend>> = try {
+    private fun mended(plan: LayoutPlan): CorrectedPlan = try {
         design.corrections.plan(plan)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
-        plan to emptyList()
+        CorrectedPlan(plan = plan, mends = emptyList())
     }
 
     /**
@@ -195,10 +195,10 @@ class LayoutJudge(
         } catch (_: Exception) {
             null
         }
-        val accepted = (compiled as? PlanOk)?.let { AcceptedPlan(corrected, it.value) }
+        val accepted = (compiled as? PlanResult.Ok)?.let { AcceptedPlan(corrected, it.value) }
         val ruleFaults = buildList {
             addAll(rules)
-            faultsOf((compiled as? PlanRefused)?.problems.orEmpty()).filterTo(this) { fault -> rules.none { it.sentence == fault.sentence } }
+            faultsOf((compiled as? PlanResult.Refused)?.problems.orEmpty()).filterTo(this) { fault -> rules.none { it.sentence == fault.sentence } }
             addAll(listOfNotNull(Fault(null, "The plan could not be turned into a template.").takeIf { compiled == null }))
         }
         if (accepted != null && ruleFaults.isEmpty()) sameAsKnown(plan, concept, accepted)?.let { return it.copy(mends = mends, corrected = corrected) }
@@ -218,8 +218,8 @@ class LayoutJudge(
             // The fill (PlanFill.kt) mends the size of what the plan has, once the written rules and the concept have
             // nothing to say; it stands only when it adds no fault.
             val filled = if (clean) filledJudgment(plan, accepted, look, concept, conceptFaults) else null
-            val judged = filled?.first ?: if (clean) judgePictures(plan, accepted, look) else judgedPictures(plan, accepted, look)
-            filledMends = filled?.second.orEmpty()
+            val judged = filled?.judgment ?: if (clean) judgePictures(plan, accepted, look) else judgedPictures(plan, accepted, look)
+            filledMends = filled?.mends.orEmpty()
             picturesRan = judged != null
             judged?.let { proving = it.accepted; fitted = it.fitted; pictureFaults = faultsOf(it.problems) }
             // Only the designer asks what a plan leaves empty (never checkPlan, so a stored plan still passes): the
@@ -288,6 +288,12 @@ class LayoutJudge(
         )
     }
 
+    /** The picture judgment of a plan after the fill, and the shapes the fill changed, told as [mends]. */
+    private data class FilledJudgment(
+        val judgment: PictureJudgment,
+        val mends: List<Mend>
+    )
+
     /**
      * [accepted] filled (PlanFill.kt) and judged by the picture rules again, with the shapes the fill changed told as
      * mends; null when the fill changes nothing, when the concept, the direction or the system finds a fault in the
@@ -300,7 +306,7 @@ class LayoutJudge(
         look: DesignLook,
         concept: PlanConcept?,
         conceptFaults: List<Fault>
-    ): Pair<PictureJudgment, List<Mend>>? = try {
+    ): FilledJudgment? = try {
         val proofOf0 = plan.context.proof
         val filled = design.corrections.fill(
             accepted,
@@ -337,7 +343,7 @@ class LayoutJudge(
             // A size that has to leave out a line, or squeeze one, that it kept before the fill is a worse plan,
             // whatever the picture rules say.
             val leftOut = leftOutOf(accepted.template, formats, plan)
-            if (faultsBefore.containsAll(faultsAfter) && leftOut.containsAll(leftOutOf(judged.accepted.template, formats, plan))) judged to filled.mends else null
+            if (faultsBefore.containsAll(faultsAfter) && leftOut.containsAll(leftOutOf(judged.accepted.template, formats, plan))) FilledJudgment(judged, filled.mends) else null
         }
     } catch (e: CancellationException) {
         throw e
@@ -353,7 +359,7 @@ class LayoutJudge(
         val proofOf = plan.context.proof
         return formats.flatMap { format ->
             when (val built = buildDocument(template, format, plan.context.marketContent, proofOf.tokens, proofOf.fonts)) {
-                is Built -> built.document.origin?.let { origin -> origin.dropped.map { "${format.id} left out ${it.slot}" } + origin.squeezed.map { "${format.id} squeezed ${it.slot}" } }.orEmpty()
+                is BuildResult.Built -> built.document.origin?.let { origin -> origin.dropped.map { "${format.id} left out ${it.slot}" } + origin.squeezed.map { "${format.id} squeezed ${it.slot}" } }.orEmpty()
                 else -> listOf("${format.id} does not build")
             }
         }.toSet()

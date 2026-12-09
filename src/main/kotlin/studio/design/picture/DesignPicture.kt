@@ -158,10 +158,10 @@ suspend fun StudioApp.designLook(context: LayoutContext, send: Boolean, locating
         val split = assets.splitPictures(campaign, product.id)
         val chosen = campaign.media[product.id]?.heroAssetId?.let(assets::get)?.takeIf { !it.provenance.placeholder }
         val asset = chosen ?: context.photographs[product.id]?.let(assets::get)?.takeIf { !it.provenance.placeholder }
-        val assetId = split?.first?.asset ?: asset?.id
+        val assetId = split?.product?.asset ?: asset?.id
         val image = when {
             assetId == null || pictures.size >= MAX_PROMPT_PICTURES -> null
-            split != null -> splitCanvas(brand.images, split.first, split.second)
+            split != null -> splitCanvas(brand.images, split.product, split.backdropId)
             else -> brand.images.image(assetId)
         }
         if (assetId == null || image == null) {
@@ -181,8 +181,8 @@ suspend fun StudioApp.designLook(context: LayoutContext, send: Boolean, locating
         // The product alone is known, so the model is never asked where it is.
         val box = if (locating != null && prompt != null && split == null && measured.kind == PictureKind.SCENE) locatedBox(locating, number, product, prompt.bytes, located) else null
         val facts = when {
-            split != null && measured.kind == PictureKind.PACK_SHOT -> measured.copy(subject = subjectOf(split.first))
-            split != null -> PictureFacts(measured.width, measured.height, PictureKind.PRODUCT, subjectOf(split.first), null)
+            split != null && measured.kind == PictureKind.PACK_SHOT -> measured.copy(subject = subjectOf(split.product))
+            split != null -> PictureFacts(measured.width, measured.height, PictureKind.PRODUCT, subjectOf(split.product), null)
             else -> box?.let { measured.locatedAt(it) } ?: measured
         }
         val picture = DesignPicture(number, assetId, facts, prompt, formats)
@@ -228,8 +228,8 @@ internal fun splitCanvas(images: ImageSource, cut: ProductCut, backdropId: Strin
  */
 internal fun StudioApp.lookImages(campaign: Campaign, hero: DesignPicture, images: ImageSource): ImageSource {
     val productId = campaign.brief.products.getOrNull(hero.number - 1)?.id ?: return images
-    val split = assets.splitPictures(campaign, productId)?.takeIf { it.first.asset == hero.assetId } ?: return images
-    val composite = splitCanvas(images, split.first, split.second) ?: return images
+    val split = assets.splitPictures(campaign, productId)?.takeIf { it.product.asset == hero.assetId } ?: return images
+    val composite = splitCanvas(images, split.product, split.backdropId) ?: return images
     return ImageSource { ref -> if (ref == hero.assetId) composite else images.image(ref) }
 }
 

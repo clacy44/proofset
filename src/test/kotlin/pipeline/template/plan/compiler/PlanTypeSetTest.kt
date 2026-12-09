@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.TextTransform
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -13,7 +13,7 @@ import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.galleryBrands
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.parseLength
@@ -281,11 +281,11 @@ class PlanTypeSetTest {
         val contents = galleryBrands.map { Triple(it.id, it.tokens) { it.content(it.productIds.first(), "en") } } +
             exampleBrands.map { brand -> Triple(brand.id, brand.tokens) { brand.content(brand.products.first(), "en") } }
         for ((id, tokens, content) in contents) for (typeSet in TypeSet.entries) for (format in formats) {
-            val built = assertIs<Built>(
+            val built = assertIs<BuildResult.Built>(
                 buildDocument(compiled(plan("arch", typeSet)), format, content(), tokens, exampleFonts),
                 "$id ${typeSet.name} ${format.id}"
             )
-            for (layer in built.document.layers.filterIsInstance<TextLayer>()) {
+            for (layer in built.document.layers.filterIsInstance<Layer.Text>()) {
                 val family = when (layer.font.family) { "brand:display" -> tokens.display.family; "brand:text" -> tokens.text.family; else -> layer.font.family }
                 val weights = exampleFonts.families().firstOrNull { it.family.equals(family, ignoreCase = true) }?.weights ?: continue
                 assertTrue(layer.font.weight in weights, "$id ${typeSet.name} ${format.id} ${layer.id}: weight ${layer.font.weight} of $family, which has $weights")

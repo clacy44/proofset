@@ -58,13 +58,13 @@ class RequiredLegalLineTest {
         val refusedWhereFourBuild = mutableListOf<String>()
         var checked = 0
         for (format in presetFormats) for (brand in exampleBrands) for (copy in listOf("example", "limit")) {
-            val fourBuild = firstFour.all { results.getValue(key(it, format, brand.id, copy)) is Built }
+            val fourBuild = firstFour.all { results.getValue(key(it, format, brand.id, copy)) is BuildResult.Built }
             if (!fourBuild) continue
             for (id in others) {
                 checked++
                 when (val result = results.getValue(key(id, format, brand.id, copy))) {
-                    is Failed -> refusedWhereFourBuild += "${key(id, format, brand.id, copy)}: ${result.failure.slot}: ${result.failure.reason}"
-                    is Built -> {
+                    is BuildResult.Failed -> refusedWhereFourBuild += "${key(id, format, brand.id, copy)}: ${result.failure.slot}: ${result.failure.reason}"
+                    is BuildResult.Built -> {
                         val origin = result.document.origin!!
                         assertTrue(
                             origin.legalRequired,
@@ -91,7 +91,7 @@ class RequiredLegalLineTest {
         val missing = mutableListOf<String>()
         for (template in builtInTemplates()) for (format in presetFormats.filter { it.id in roomy }) for (brand in exampleBrands) {
             val built = results.getValue(key(template.id, format, brand.id, "example"))
-            if (built !is Built) missing += "${key(template.id, format, brand.id, "example")}: ${(built as Failed).failure.reason}"
+            if (built !is BuildResult.Built) missing += "${key(template.id, format, brand.id, "example")}: ${(built as BuildResult.Failed).failure.reason}"
         }
         assertEquals(emptyList<String>(), missing, "a required legal line that a roomy format cannot place")
     }

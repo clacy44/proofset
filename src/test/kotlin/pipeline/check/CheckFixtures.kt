@@ -1,9 +1,7 @@
 package io.github.clacy44.creative.pipeline.check
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.RenderContext
@@ -12,7 +10,7 @@ import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.template.ExampleBrand
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 
@@ -34,12 +32,12 @@ internal fun builtCreative(
     val format = builtInFormats().single { it.id == formatId }
     val content = brand.content(brand.products[product], locale).let { if (withBadge) it else it.copy(badge = emptyList()) }
     val built = buildDocument(builtInTemplate(templateId)!!, format, content, brand.tokens, exampleFonts)
-    return BuiltCreative((built as Built).document, brand.context(locale), brand)
+    return BuiltCreative((built as BuildResult.Built).document, brand.context(locale), brand)
 }
 
 /** The ad as it ships and the same ad with every copy layer hidden, which is the pair the review takes. */
 internal fun renderPair(document: CreativeDocument, renderContext: RenderContext): Pair<RenderedDocument, RenderedDocument> {
-    val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+    val copy = document.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
     return renderDocument(document, renderContext, 1.0) to renderDocument(document, renderContext, 1.0, copy)
 }
 

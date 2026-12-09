@@ -168,11 +168,11 @@ private fun groundExtras(shape: AspectClass, layout: ShapeLayout, ground: PlanGr
             if (cells * 100 < 40 * ARTBOARD_CELLS || cells * 100 > 70 * ARTBOARD_CELLS) add(
                 "$where: $own; the photograph covers $cells of $ARTBOARD_CELLS cells and 40 to 70 percent are needed"
             )
-            if (under !is UnderColor) add(
+            if (under !is Under.Color) add(
                 "$where: $own; the words must sit on the background or on an opaque panel and not on the photograph"
             )
         }
-        PlanGround.WINDOWED -> if (under !is UnderColor || under.role != layout.background) add(
+        PlanGround.WINDOWED -> if (under !is Under.Color || under.role != layout.background) add(
             "$where: $own; the words must sit on the background"
         )
     }

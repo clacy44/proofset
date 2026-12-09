@@ -84,12 +84,12 @@ class DocumentStore(private val ws: Workspace) {
     }
 
     /** The document with its [DocStamp], from one read of the file, so the two always describe the same bytes. */
-    fun readStamped(campaignId: String, key: DocKey): Pair<CreativeDocument, DocStamp>? {
+    fun readStamped(campaignId: String, key: DocKey): StampedDocument? {
         val file = ws.documentFile(campaignId, key.productId, key.formatId, key.locale)
         if (!Files.isRegularFile(file)) return null
         val bytes = Files.readAllBytes(file)
         val document = decodeDocument(String(bytes, Charsets.UTF_8))
-        return document to DocStamp(document.revision, sha256Hex(bytes))
+        return StampedDocument(document, DocStamp(document.revision, sha256Hex(bytes)))
     }
 
     /** The stored revision, read without decoding the layers; null when there is no such document. */

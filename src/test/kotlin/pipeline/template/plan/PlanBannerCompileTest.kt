@@ -5,8 +5,7 @@ import io.github.clacy44.creative.pipeline.document.style.CtaIcon
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.bannerLayout
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
@@ -245,8 +244,8 @@ class PlanBannerCompileTest {
             val plan = planOf(family, PlanBanners(devices, devices))
             assertEquals(emptyList(), checkPlan(plan), family)
             val result = compilePlan(plan, "made-test")
-            assertEquals(emptyList(), (result as? PlanRefused)?.problems ?: emptyList(), family)
-            assertEquals(emptyList(), templateProblems((result as PlanOk).value), family)
+            assertEquals(emptyList(), (result as? PlanResult.Refused)?.problems ?: emptyList(), family)
+            assertEquals(emptyList(), templateProblems((result as PlanResult.Ok).value), family)
         }
     }
 }

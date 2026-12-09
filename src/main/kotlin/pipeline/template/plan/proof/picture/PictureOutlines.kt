@@ -1,17 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof.picture
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.Crop
 import io.github.clacy44.creative.pipeline.document.style.Fill
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.draw.coverSource
 import io.github.clacy44.creative.pipeline.render.draw.shapePath
@@ -100,8 +93,8 @@ internal fun samplePoints(rect: Box): List<Point2D> =
     }
 
 internal fun covers(layer: Layer): Boolean = when (layer) {
-    is ShapeLayer -> layer.fill != null && layer.opacity >= MIN_COVER_OPACITY / 100.0
-    is BadgeLayer, is LogoLayer, is TextLayer, is CtaLayer -> true
+    is Layer.Shape -> layer.fill != null && layer.opacity >= MIN_COVER_OPACITY / 100.0
+    is Layer.Badge, is Layer.Logo, is Layer.Text, is Layer.Cta -> true
     else -> false
 }
 
@@ -109,9 +102,9 @@ internal fun covers(layer: Layer): Boolean = when (layer) {
 internal fun outlineOf(layer: Layer): Shape {
     val box = boxOf(layer)
     val shape: Shape = when (layer) {
-        is ShapeLayer -> shapePath(layer.shape, box, layer.cornerRadius, layer.points)
+        is Layer.Shape -> shapePath(layer.shape, box, layer.cornerRadius, layer.points)
         // A circle badge shows only its inscribed circle; every other badge fills its box.
-        is BadgeLayer if layer.shape == BadgeShape.CIRCLE -> {
+        is Layer.Badge if layer.shape == BadgeShape.CIRCLE -> {
             val side = min(box.width, box.height)
             Ellipse2D.Double(box.x + (box.width - side) / 2, box.y + (box.height - side) / 2, side, side)
         }
@@ -129,8 +122,8 @@ internal fun outlineOf(layer: Layer): Shape {
  * along its line, laid as the renderer lays it.
  */
 internal fun opacityAt(fill: Fill, box: Box, point: Point2D): Double = when (fill) {
-    is SolidFill -> 1.0
-    is LinearFill -> {
+    is Fill.Solid -> 1.0
+    is Fill.Linear -> {
         val angle = Math.toRadians(fill.angle)
         val dx = cos(angle)
         val dy = sin(angle)
@@ -152,7 +145,7 @@ internal fun opacityAt(fill: Fill, box: Box, point: Point2D): Double = when (fil
 
 internal fun hides(layer: Layer, point: Point2D): Boolean {
     if (!outlineOf(layer).contains(point)) return false
-    val fill = (layer as? ShapeLayer)?.fill ?: return true
+    val fill = (layer as? Layer.Shape)?.fill ?: return true
     return opacityAt(fill, boxOf(layer), point) * layer.opacity >= MIN_COVER_OPACITY / 100.0
 }
 
@@ -167,9 +160,9 @@ private val arcSlotSuffix = Regex("-arc\\d+$")
  * called by the panel.
  */
 internal fun nameOf(layer: Layer): String = when (layer) {
-    is CtaLayer -> "button"
-    is BadgeLayer -> "badge"
-    is LogoLayer -> "logo"
+    is Layer.Cta -> "button"
+    is Layer.Badge -> "badge"
+    is Layer.Logo -> "logo"
     else -> (layer.slot ?: layer.id).replace(arcSlotSuffix, "").replace('-', ' ')
 }
 

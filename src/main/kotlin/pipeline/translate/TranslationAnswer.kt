@@ -59,13 +59,13 @@ private fun refusedBy(answer: JsonObject): AnswerReading {
 internal fun checkField(field: CopyField, element: JsonElement?, request: TranslationRequest): FieldOutcome {
     val lines = when (val read = linesOf(field, element)) {
         is Lines.Read -> read.lines
-        is Lines.Bad -> return FieldFailed(read.problem)
+        is Lines.Bad -> return FieldOutcome.Failed(read.problem)
     }
     val problem = lines.firstNotNullOfOrNull { lineProblem(field, it) }
         ?: lines.size.takeIf { it > field.lines }?.let { "It had $it lines, and at most ${field.lines} fit." }
         ?: nameProblem(request.source.getValue(field).joinToString(" "), lines.joinToString(" "), request.namesToKeep)
         ?: avoidProblem(lines, request.wordsToAvoid)
-    return if (problem == null) FieldWritten(lines) else FieldFailed(problem)
+    return if (problem == null) FieldOutcome.Written(lines) else FieldOutcome.Failed(problem)
 }
 
 private sealed interface Lines {

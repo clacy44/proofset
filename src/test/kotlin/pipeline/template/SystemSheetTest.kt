@@ -5,13 +5,11 @@ import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds
 import java.awt.image.BufferedImage
 import java.nio.file.Files
@@ -54,8 +52,8 @@ class SystemSheetTest {
 
     private fun tilesOf(template: Template, content: CreativeContent, context: RenderContext): List<SheetTile> = builtInFormats().map { format ->
         when (val result = buildDocument(template, format, withBadgeWhereHeld(template, format, content), context.tokens, exampleFonts)) {
-            is Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
-            is Built -> SheetTile(
+            is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
+            is BuildResult.Built -> SheetTile(
                 format,
                 renderDocument(result.document, context, 1.0).image,
                 result.document.origin?.dropped?.joinToString { "left out: ${it.slot}" }.orEmpty()
@@ -100,7 +98,7 @@ class SystemSheetTest {
         assumeTrue(System.getProperty("proofset.sheets") != null, "set -Dproofset.sheets=1 to write the system sheets")
         Files.createDirectories(out)
         for (id in systemPlanIds) {
-            val template = assertIs<PlanOk<AcceptedPlan>>(
+            val template = assertIs<PlanResult.Ok<AcceptedPlan>>(
                 acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id"),
                 id
             ).value.template
@@ -133,7 +131,7 @@ class SystemSheetTest {
                 continue
             }
             when (result) {
-                is PlanOk<AcceptedPlan> -> {
+                is PlanResult.Ok<AcceptedPlan> -> {
                     try {
                         writeSheets(name, result.value.template, brands)
                         println("proofset.plans: $name drawn for ${brands.joinToString { it.id }}")
@@ -141,7 +139,7 @@ class SystemSheetTest {
                         println("proofset.plans: $name is skipped, it could not be drawn: ${e::class.simpleName} ${e.message}")
                     }
                 }
-                is PlanRefused -> println("proofset.plans: $name is skipped, it is not a plan the studio accepts: ${result.problems.joinToString(" | ")}")
+                is PlanResult.Refused -> println("proofset.plans: $name is skipped, it is not a plan the studio accepts: ${result.problems.joinToString(" | ")}")
             }
         }
     }

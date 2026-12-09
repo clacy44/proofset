@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.studio.production
 
 import io.github.clacy44.creative.pipeline.check.Status
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.studio.assertError
 import io.github.clacy44.creative.studio.asset.model.AssetStatus
 import io.github.clacy44.creative.studio.changingLayer
@@ -223,7 +223,7 @@ class PipelineRunnerTest {
         val hero = app.documents
             .read(summer, DocKey.parse("citrus-sparkling-water/social-square/en")!!)!!
             .layers
-            .filterIsInstance<ImageLayer>()
+            .filterIsInstance<Layer.Image>()
             .single { it.slot == "hero" }
         assertEquals(made.id, hero.asset, "the document shows the asset, not a path inside the run")
         assertTrue(app.reviews.readReview(summer, DocKey.parse("citrus-sparkling-water/social-square/en")!!)!!.outcomes.any { it.check == "generated_lettering" }, "a generated picture is flagged for a person to look at")

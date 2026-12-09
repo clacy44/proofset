@@ -6,12 +6,12 @@ import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
@@ -64,7 +64,7 @@ class PlanBadgeWidthTest {
         val brand = exampleBrands.first()
         for (shape in planShapes - AspectClass.SKYSCRAPER) for (columns in listOf(11, GRID)) {
             val plan = fullWidthBadge(shape, columns)
-            val template = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(encodePlan(plan), "made-wide-badge")).value.template
+            val template = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(encodePlan(plan), "made-wide-badge")).value.template
             for (format in builtInFormats() + oddSizes) {
                 val result = buildDocument(
                     template,
@@ -73,7 +73,7 @@ class PlanBadgeWidthTest {
                     brand.tokens,
                     exampleFonts
                 )
-                assertIs<Built>(result, "${shape.name.lowercase()} $columns columns, ${format.id}: $result")
+                assertIs<BuildResult.Built>(result, "${shape.name.lowercase()} $columns columns, ${format.id}: $result")
             }
         }
     }

@@ -1,22 +1,17 @@
 package io.github.clacy44.creative.studio.design.look
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.template.CreativeContent
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.prompt.MAX_PROMPT_VALUE
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PlanBrief
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PlanProduct
@@ -76,7 +71,7 @@ class LayoutLookRenderTest {
         val app = layoutApp(dir, ScriptedGemini { _, _, _ -> error("a render sends nothing") })
         val context = app.layoutContext(GOLDEN)
         val hero = app.designLook(context, send = true).pictures.first()
-        val accepted = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(recordedText(plan), "made-test")).value
+        val accepted = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(recordedText(plan), "made-test")).value
         World(
             context,
             hero,
@@ -163,10 +158,10 @@ class LayoutLookRenderTest {
         // The equality proves nothing for a layer a size does not draw: the subheadline and the legal text are in the
         // document built for each of the three sizes.
         for (format in lookFormats()) {
-            val built = assertIs<Built>(
+            val built = assertIs<BuildResult.Built>(
                 buildDocument(w.accepted.template, format, one.copy(hero = w.hero.assetId), w.tokens, w.fonts)
             ).document
-            val texts = built.layers.filterIsInstance<TextLayer>().filter { it.slot == "subheadline" || it.slot == "legal" }.associate { it.slot to it.text }
+            val texts = built.layers.filterIsInstance<Layer.Text>().filter { it.slot == "subheadline" || it.slot == "legal" }.associate { it.slot to it.text }
             assertEquals(
                 mapOf<String?, String>("subheadline" to one.subheadline!!, "legal" to one.legal!!),
                 texts,
@@ -219,11 +214,11 @@ class LayoutLookRenderTest {
     fun `a logo and a word that was not sent are drawn as the gray box #9E9E9E, which a pixel of the render shows, and the sent headline is not gray`() {
         val w = world()
         val tall = lookFormats().first()
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(w.accepted.template, tall, w.base.copy(hero = w.hero.assetId), w.tokens, w.fonts)
         ).document
-        val logo = built.layers.filterIsInstance<LogoLayer>().first()
-        val headline = built.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }
+        val logo = built.layers.filterIsInstance<Layer.Logo>().first()
+        val headline = built.layers.filterIsInstance<Layer.Text>().first { it.slot == "headline" }
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / tall.height
         fun pixel(render: LookRender, x: Double, y: Double) = decode(render).getRGB((x * scale).toInt(), (y * scale).toInt()) and 0xFFFFFF
         val unsent = w.render(w.base.copy(headline = "A headline that was never sent"), SentWords(emptySet(), emptySet())).first()
@@ -287,7 +282,7 @@ class LayoutLookRenderTest {
         val w = world()
         val tall = lookFormats().first()
         val badge = listOf("NEW", "SALE", "HOT")
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(
                 w.accepted.template,
                 tall,
@@ -296,15 +291,15 @@ class LayoutLookRenderTest {
                 w.fonts
             )
         ).document
-        val badgeLayer = built.layers.filterIsInstance<BadgeLayer>().single()
+        val badgeLayer = built.layers.filterIsInstance<Layer.Badge>().single()
         assertEquals(badge, badgeLayer.lines)
         fun layersWith(sent: SentWords) = standIns(built, sent, w.hero.assetId).layers.first { it.id == badgeLayer.id }
-        assertIs<BadgeLayer>(layersWith(SentWords(emptySet(), setOf("new", "sale", "hot"))), "all three sent: drawn")
-        val gray = assertIs<ShapeLayer>(
+        assertIs<Layer.Badge>(layersWith(SentWords(emptySet(), setOf("new", "sale", "hot"))), "all three sent: drawn")
+        val gray = assertIs<Layer.Shape>(
             layersWith(SentWords(emptySet(), setOf("new", "sale"))),
             "the third was not sent: gray"
         )
-        assertEquals(SolidFill("#9E9E9E"), gray.fill)
+        assertEquals(Fill.Solid("#9E9E9E"), gray.fill)
         assertEquals(
             listOf(badgeLayer.x, badgeLayer.y, badgeLayer.width, badgeLayer.height, badgeLayer.rotation),
             listOf(gray.x, gray.y, gray.width, gray.height, gray.rotation)
@@ -381,7 +376,7 @@ class LayoutLookRenderTest {
     fun `every layer that is not sent keeps its place, id, box, rotation, visibility and group as a gray box, and the hero photograph is kept`() {
         val w = world()
         val tall = lookFormats().first()
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(
                 w.accepted.template,
                 tall,
@@ -390,7 +385,7 @@ class LayoutLookRenderTest {
                 w.fonts
             )
         ).document
-        val other = ImageLayer(
+        val other = Layer.Image(
             id = "other-photo",
             name = "Other",
             x = 10.0,
@@ -403,10 +398,10 @@ class LayoutLookRenderTest {
         val drawn = standIns(doc, SentWords(emptySet(), emptySet()), w.hero.assetId)
         assertEquals(doc.layers.map { it.id }, drawn.layers.map { it.id }, "same layers in the same places")
         for ((before, after) in doc.layers.zip(drawn.layers)) {
-            val replaced = before is LogoLayer || before is TextLayer || before is CtaLayer || before is BadgeLayer || (before is ImageLayer && before.asset != w.hero.assetId)
+            val replaced = before is Layer.Logo || before is Layer.Text || before is Layer.Cta || before is Layer.Badge || (before is Layer.Image && before.asset != w.hero.assetId)
             if (replaced) {
-                val gray = assertIs<ShapeLayer>(after, before.id)
-                assertEquals(SolidFill("#9E9E9E"), gray.fill, before.id)
+                val gray = assertIs<Layer.Shape>(after, before.id)
+                assertEquals(Fill.Solid("#9E9E9E"), gray.fill, before.id)
                 assertEquals(null, gray.stroke)
                 assertEquals(1.0, gray.opacity)
                 assertEquals(
@@ -426,7 +421,7 @@ class LayoutLookRenderTest {
                 assertEquals(before, after, before.id)
             }
         }
-        assertTrue(drawn.layers.filterIsInstance<ImageLayer>().single().asset == w.hero.assetId)
-        assertTrue(drawn.layers.none { it is LogoLayer || it is TextLayer || it is CtaLayer || it is BadgeLayer })
+        assertTrue(drawn.layers.filterIsInstance<Layer.Image>().single().asset == w.hero.assetId)
+        assertTrue(drawn.layers.none { it is Layer.Logo || it is Layer.Text || it is Layer.Cta || it is Layer.Badge })
     }
 }

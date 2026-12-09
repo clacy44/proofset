@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler.decor
 
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
@@ -10,7 +9,7 @@ import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.migasol
@@ -263,10 +262,10 @@ class PlanDecorTest {
      */
     private fun angleOf(plan: LayoutPlan, format: Format, from: Int): Double {
         val template = compiled(plan)
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(template, format, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts)
         )
-        val layer = built.document.layers.filterIsInstance<ShapeLayer>().first { it.slot == "panel-1" }
+        val layer = built.document.layers.filterIsInstance<Layer.Shape>().first { it.slot == "panel-1" }
         val a = layer.points[from]
         val b = layer.points[1]
         return Math.toDegrees(atan2((a.y - b.y) * layer.height, (b.x - a.x) * layer.width))
@@ -781,8 +780,8 @@ class PlanDecorTest {
         for (shape in planShapes) {
             val plan = basePlan.withShape(shape) { it.copy(panels = listOf(Panel(PanelShape.ARCS, Area(6, 0, 6, 2), Role.ACCENT, 100, true))) }
             for (format in builtInFormats().filter { layoutClassOf(it) == shape }) {
-                val built = assertIs<Built>(buildDocument(compiled(plan), format, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
-                val layers = built.document.layers.filterIsInstance<ShapeLayer>().filter { it.slot?.startsWith("panel-1") == true }
+                val built = assertIs<BuildResult.Built>(buildDocument(compiled(plan), format, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
+                val layers = built.document.layers.filterIsInstance<Layer.Shape>().filter { it.slot?.startsWith("panel-1") == true }
                 assertEquals(3, layers.size, "${shape.word} ${format.name}")
                 val centers = layers.map { (it.x + it.width / 2) to (it.y + it.height / 2) }
                 for (c in centers) {
@@ -843,7 +842,7 @@ class PlanDecorTest {
     fun `on a built document the border of a framed picture is sixteen thousandths of the shorter side plus 2 pixels, in every size, and the other masks have the borders they had`() {
         val plan = basePlan.withShape(AspectClass.SQUARE) { it.copy(background = Role.ACCENT, panels = emptyList(), button = it.button.copy(color = FillRole.PRIMARY), picture = it.picture!!.copy(mask = PictureMask.FRAMED)) }
         for (format in builtInFormats().filter { aspectClassOf(it) == AspectClass.SQUARE }) {
-            val built = assertIs<Built>(
+            val built = assertIs<BuildResult.Built>(
                 buildDocument(
                     compiled(plan),
                     format,
@@ -852,13 +851,13 @@ class PlanDecorTest {
                     exampleFonts
                 )
             )
-            val hero = built.document.layers.filterIsInstance<ImageLayer>().single { it.slot == "hero" }
+            val hero = built.document.layers.filterIsInstance<Layer.Image>().single { it.slot == "hero" }
             assertEquals(null, hero.mask, format.name)
             assertEquals(0.016 * minOf(format.width, format.height) + 2, hero.stroke!!.width, 0.01, format.name)
         }
         val plain = basePlan.withShape(AspectClass.SQUARE) { it.copy(picture = it.picture!!.copy(mask = PictureMask.NONE)) }
-        val built = assertIs<Built>(buildDocument(compiled(plain), builtInFormats().first { aspectClassOf(it) == AspectClass.SQUARE }, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
-        assertEquals(null, built.document.layers.filterIsInstance<ImageLayer>().single { it.slot == "hero" }.stroke)
+        val built = assertIs<BuildResult.Built>(buildDocument(compiled(plain), builtInFormats().first { aspectClassOf(it) == AspectClass.SQUARE }, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts))
+        assertEquals(null, built.document.layers.filterIsInstance<Layer.Image>().single { it.slot == "hero" }.stroke)
     }
 
     @Test

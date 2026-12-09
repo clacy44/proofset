@@ -17,7 +17,7 @@ import io.github.clacy44.creative.pipeline.template.ExampleBrand
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
@@ -326,7 +326,7 @@ class PlanSliverRuleTest {
         val format = builtInFormats().first { it.name == "Half-page" }
         val content = proofCampaignOf(migasol).copy.getValue("en")
         val pictures = rulePictures()
-        val document: CreativeDocument = assertIs<Built>(
+        val document: CreativeDocument = assertIs<BuildResult.Built>(
             buildDocument(template, format, content.copy(hero = pictures.first().asset), tokens, exampleFonts)
         ).document
         val window = heroWindowsOf(template, AspectClass.TALL, listOf(format), content, tokens, exampleFonts, pictures).single()

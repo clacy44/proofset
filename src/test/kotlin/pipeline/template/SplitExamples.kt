@@ -4,7 +4,7 @@ import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.template.product.ProductCut
 import io.github.clacy44.creative.studio.asset.model.CutoutFacts
-import io.github.clacy44.creative.studio.picture.cutout.CutOut
+import io.github.clacy44.creative.studio.picture.cutout.CutOutcome
 import io.github.clacy44.creative.studio.picture.cutout.cutOutOriginal
 import java.awt.image.BufferedImage
 import java.nio.file.Files
@@ -23,7 +23,7 @@ internal class SplitExample(
     val product: ExampleProduct
 ) {
     private val folder: Path = Path.of("examples/${brand.id}/assets/${product.id}")
-    private val cut: CutOut = checkNotNull(cutOutOriginal(Files.readAllBytes(folder.resolve("cutout.png"))) as? CutOut) { "${folder.resolve("cutout.png")} cannot be cut" }
+    private val cut: CutOutcome.CutOut = checkNotNull(cutOutOriginal(Files.readAllBytes(folder.resolve("cutout.png"))) as? CutOutcome.CutOut) { "${folder.resolve("cutout.png")} cannot be cut" }
     private val backdrop: BufferedImage = ImageIO.read(
         listOf("backdrop.jpg", "backdrop.png").map { folder.resolve(it) }.first { Files.isRegularFile(it) }.toFile()
     )

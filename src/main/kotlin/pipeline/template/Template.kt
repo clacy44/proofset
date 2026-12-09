@@ -5,9 +5,9 @@ import io.github.clacy44.creative.pipeline.document.style.AccentLine
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.ColorRef
 import io.github.clacy44.creative.pipeline.document.style.CtaIcon
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.ImageTone
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.Mask
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.style.TextTransform
@@ -101,7 +101,7 @@ data class ShapeSpec(
 @Serializable
 data class FillSpec(
     val color: ColorRef? = null,
-    val gradient: LinearFill? = null
+    val gradient: Fill.Linear? = null
 )
 
 @Serializable

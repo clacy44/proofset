@@ -1,16 +1,7 @@
 package io.github.clacy44.creative.studio.production
 
-import io.github.clacy44.creative.pipeline.events.CreativeDone
-import io.github.clacy44.creative.pipeline.events.CreativeFailed
-import io.github.clacy44.creative.pipeline.events.HeroFailed
-import io.github.clacy44.creative.pipeline.events.HeroResolved
-import io.github.clacy44.creative.pipeline.events.HeroStarted
-import io.github.clacy44.creative.pipeline.events.LegalFlagged
 import io.github.clacy44.creative.pipeline.events.PipelineEvent
-import io.github.clacy44.creative.pipeline.events.RunWarning
 import io.github.clacy44.creative.pipeline.events.Stage
-import io.github.clacy44.creative.pipeline.events.StageFinished
-import io.github.clacy44.creative.pipeline.events.StageStarted
 import io.github.clacy44.creative.pipeline.hero.HeroSource
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.campaign.model.Campaign
@@ -88,22 +79,22 @@ fun forwardPipelineEvent(
     val data = JsonObject(tree.filterKeys { it != "type" })
     val type = (tree["type"] as JsonPrimitive).content
     return when (e) {
-        is StageStarted -> ForwardedEvent(type, e.stage.wireName(), e.stage.sentence(), data)
-        is StageFinished -> ForwardedEvent(type, e.stage.wireName(), "${e.stage.done()} (${e.ms} ms).", data)
-        is HeroStarted -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "Looking for the hero picture of ${product(e.productId)} (${e.shape}).", data)
-        is HeroResolved -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "The hero picture of ${product(e.productId)} (${e.shape}) is ${e.source.sentence(heroOrigin(e.productId))} (${e.ms} ms).", data)
-        is HeroFailed -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "No hero picture for ${product(e.productId)} (${e.shape}): ${e.message}", data)
-        is CreativeDone -> ForwardedEvent(
+        is PipelineEvent.StageStarted -> ForwardedEvent(type, e.stage.wireName(), e.stage.sentence(), data)
+        is PipelineEvent.StageFinished -> ForwardedEvent(type, e.stage.wireName(), "${e.stage.done()} (${e.ms} ms).", data)
+        is PipelineEvent.HeroStarted -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "Looking for the hero picture of ${product(e.productId)} (${e.shape}).", data)
+        is PipelineEvent.HeroResolved -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "The hero picture of ${product(e.productId)} (${e.shape}) is ${e.source.sentence(heroOrigin(e.productId))} (${e.ms} ms).", data)
+        is PipelineEvent.HeroFailed -> ForwardedEvent(type, Stage.RESOLVE_HEROES.wireName(), "No hero picture for ${product(e.productId)} (${e.shape}): ${e.message}", data)
+        is PipelineEvent.CreativeDone -> ForwardedEvent(
             type, Stage.COMPOSE_AND_CHECK.wireName(), "${creative(e.productId, e.formatId, e.locale)} is done.",
             buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } }
         )
-        is CreativeFailed -> ForwardedEvent(
+        is PipelineEvent.CreativeFailed -> ForwardedEvent(
             type,
             Stage.COMPOSE_AND_CHECK.wireName(),
             "${creative(e.productId, e.formatId, e.locale)} could not be created: ${e.reason}",
             buildJsonObject { put("key", "${e.productId}/${e.formatId}/${e.locale}"); data.forEach { (k, v) -> put(k, v) } }
         )
-        is RunWarning -> studioWarning(e.message, campaign).let { said ->
+        is PipelineEvent.RunWarning -> studioWarning(e.message, campaign).let { said ->
             ForwardedEvent(
                 type,
                 null,
@@ -111,7 +102,7 @@ fun forwardPipelineEvent(
                 buildJsonObject { data.forEach { (k, v) -> if (k != "message") put(k, v) }; put("message", said) }
             )
         }
-        is LegalFlagged -> ForwardedEvent(
+        is PipelineEvent.LegalFlagged -> ForwardedEvent(
             type,
             Stage.LEGAL_CHECK.wireName(),
             e.flag.message.let { "The ${e.flag.locale} copy contains the prohibited word \"${e.flag.word}\": $it" },

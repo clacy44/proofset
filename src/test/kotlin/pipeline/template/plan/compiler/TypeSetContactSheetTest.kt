@@ -9,8 +9,7 @@ import io.github.clacy44.creative.pipeline.template.contactSheet
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.exampleLocales
 import io.github.clacy44.creative.pipeline.template.larkwell
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.writeFlat
@@ -61,8 +60,8 @@ class TypeSetContactSheetTest {
             val sections = larkwell.products.map { product ->
                 val tiles = formats.map { format ->
                     when (val result = buildDocument(template, format, larkwell.content(product, locale), larkwell.tokens, exampleFonts)) {
-                        is Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}").also { failed += "$name ${product.id} ${format.id}: ${result.failure.reason}" }
-                        is Built -> {
+                        is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}").also { failed += "$name ${product.id} ${format.id}: ${result.failure.reason}" }
+                        is BuildResult.Built -> {
                             val origin = checkNotNull(result.document.origin)
                             val note = listOfNotNull(
                                 origin.dropped.joinToString { it.slot }.takeIf { it.isNotEmpty() }?.let { "left out: $it" },

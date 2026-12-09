@@ -3,11 +3,11 @@ package io.github.clacy44.creative.pipeline.template.layout
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import kotlinx.serialization.Serializable
 
-sealed interface BuildResult
+sealed interface BuildResult {
+    data class Built(val document: CreativeDocument) : BuildResult
 
-data class Built(val document: CreativeDocument) : BuildResult
-
-data class Failed(val failure: LayoutFailure) : BuildResult
+    data class Failed(val failure: LayoutFailure) : BuildResult
+}
 
 @Serializable
 data class LayoutFailure(

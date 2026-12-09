@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.production
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
 import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.format.AspectClass
@@ -73,8 +73,8 @@ class TextAccentProductionTest {
         return DocKey("hot-cake-mix", format, "es-MX")
     }
 
-    private fun headlineOf(app: StudioApp, key: DocKey): TextLayer =
-        app.documentService.readDocument(GOLDEN, key)!!.layers.filterIsInstance<TextLayer>().single { it.slot == "headline" }
+    private fun headlineOf(app: StudioApp, key: DocKey): Layer.Text =
+        app.documentService.readDocument(GOLDEN, key)!!.layers.filterIsInstance<Layer.Text>().single { it.slot == "headline" }
 
     @Test
     fun `a plan that asks for the last line is kept with its word, and every creative made with it draws the line in the color its ground allows`() = testApplication {

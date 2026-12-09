@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.BadgeSpec
 import io.github.clacy44.creative.pipeline.template.BoxSpec
@@ -26,7 +26,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
 import io.github.clacy44.creative.pipeline.template.plan.model.PlanBanners
 import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 
 /**
@@ -60,7 +60,7 @@ internal fun PlanBanners?.devicesOf(shape: AspectClass): BannerDevices? = when (
 
 /** The family's own banner in the plan's colors: what [bannerLayout] draws when the plan adds no devices. */
 private fun familyBanner(base: ClassLayout, landscape: ShapeLayout): ClassLayout {
-    val ground = (underArea("landscape", "text area", landscape, landscape.text.area) as? UnderColor)?.role ?: return base
+    val ground = (underArea("landscape", "text area", landscape, landscape.text.area) as? Under.Color)?.role ?: return base
     // A button with an area of its own is checked only against what lies under that area (PlanRules.kt:242-246), so its
     // color may be the ground of the words.
     val button = offGround(landscape.button.color.toRole(), ground)
@@ -146,7 +146,7 @@ private fun ShapeSpec.recolored(color: (String) -> String) = copy(
     stroke = stroke?.let { StrokeSpec(color(it.color), it.width) }
 )
 
-private fun LinearFill.recolored(color: (String) -> String) = copy(
+private fun Fill.Linear.recolored(color: (String) -> String) = copy(
     stops = stops.map { GradientStop(it.offset, color(it.color), it.opacity) }
 )
 

@@ -49,11 +49,11 @@ class GalleryContactSheetTest {
                 val name = "${template.id}-${brand.id}"
                 val tiles = formats.map { format ->
                     when (val result = buildDocument(template, format, brand.content(brand.productIds.first(), locale), brand.tokens, exampleFonts)) {
-                        is Failed -> {
+                        is BuildResult.Failed -> {
                             failed += "$name ${format.id}: ${result.failure.reason}"
                             SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
                         }
-                        is Built -> SheetTile(format, renderDocument(result.document, context, 1.0).image, "")
+                        is BuildResult.Built -> SheetTile(format, renderDocument(result.document, context, 1.0).image, "")
                     }
                 }
                 val path = out.resolve("$name.png")

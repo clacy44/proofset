@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.encodeDocument
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
 import io.github.clacy44.creative.pipeline.document.style.TextAccent
@@ -14,7 +14,7 @@ import io.github.clacy44.creative.pipeline.render.color.contrastRatio
 import io.github.clacy44.creative.pipeline.render.color.neededContrast
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.renderDocument
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
 import io.github.clacy44.creative.pipeline.template.plan.proof.proveTemplate
@@ -63,13 +63,13 @@ private fun formatOf(width: Int, height: Int): Format = builtInFormats().firstOr
 
 private fun build(template: Template, format: Format, brand: ExampleBrand = migasol): CreativeDocument {
     val content = campaignContent(brand, CopyVariant.STUDIO, briefOf(brand).products.first(), "en")
-    return (buildDocument(template, format, content, brand.tokens, exampleFonts) as Built).document
+    return (buildDocument(template, format, content, brand.tokens, exampleFonts) as BuildResult.Built).document
 }
 
-private fun headlineOf(document: CreativeDocument) = document.layers.filterIsInstance<TextLayer>().single { it.slot == "headline" }
+private fun headlineOf(document: CreativeDocument) = document.layers.filterIsInstance<Layer.Text>().single { it.slot == "headline" }
 
 private fun withoutAccent(document: CreativeDocument) =
-    document.copy(layers = document.layers.map { if (it is TextLayer) it.copy(accent = null) else it })
+    document.copy(layers = document.layers.map { if (it is Layer.Text) it.copy(accent = null) else it })
 
 class HeadlineAccentTest {
     private val sizes = listOf(formatOf(1080, 1920), formatOf(1080, 1080), formatOf(300, 600))

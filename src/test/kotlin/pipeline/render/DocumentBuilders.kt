@@ -1,16 +1,10 @@
 package io.github.clacy44.creative.pipeline.render
 
 import io.github.clacy44.creative.pipeline.document.Artboard
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.Point
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.Crop
 import io.github.clacy44.creative.pipeline.document.style.CtaIcon
@@ -22,7 +16,6 @@ import io.github.clacy44.creative.pipeline.document.style.ImageTone
 import io.github.clacy44.creative.pipeline.document.style.Mask
 import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.document.style.TextFit
 import io.github.clacy44.creative.pipeline.document.style.TextTransform
@@ -31,7 +24,7 @@ import io.github.clacy44.creative.pipeline.document.style.VAlign
 // Short builders for tests and the gallery: every layer property that matters has a parameter, the rest takes the
 // default.
 
-internal fun solid(color: String): Fill = SolidFill(color)
+internal fun solid(color: String): Fill = Fill.Solid(color)
 
 internal fun doc(width: Int, height: Int, vararg layers: Layer, background: String? = null) =
     CreativeDocument(
@@ -63,7 +56,7 @@ internal fun textLayer(
     opacity: Double = 1.0,
     groupId: String? = null,
     visible: Boolean = true
-) = TextLayer(
+) = Layer.Text(
     id = id,
     name = id,
     x = x,
@@ -103,7 +96,7 @@ internal fun shapeLayer(
     rotation: Double = 0.0,
     opacity: Double = 1.0,
     groupId: String? = null
-) = ShapeLayer(
+) = Layer.Shape(
     id = id,
     name = id,
     x = x,
@@ -135,7 +128,7 @@ internal fun imageLayer(
     opacity: Double = 1.0,
     shadow: Shadow? = null,
     tone: ImageTone = ImageTone()
-) = ImageLayer(
+) = Layer.Image(
     id = id,
     name = id,
     x = x,
@@ -172,7 +165,7 @@ internal fun ctaLayer(
     paddingX: Double = size * 1.4,
     shadow: Shadow? = null,
     transform: TextTransform = TextTransform.NONE
-) = CtaLayer(
+) = Layer.Cta(
     id = id,
     name = id,
     x = x,
@@ -209,7 +202,7 @@ internal fun badgeLayer(
     rotation: Double = 0.0,
     family: String = "Outfit",
     weight: Int = 800
-) = BadgeLayer(
+) = Layer.Badge(
     id = id,
     name = id,
     x = x,
@@ -235,4 +228,4 @@ internal fun groupLayer(
     opacity: Double = 1.0,
     visible: Boolean = true
 ) =
-    GroupLayer(id = id, name = id, x = x, y = y, width = width, height = height, opacity = opacity, visible = visible)
+    Layer.Group(id = id, name = id, x = x, y = y, width = width, height = height, opacity = opacity, visible = visible)

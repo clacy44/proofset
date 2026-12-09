@@ -8,7 +8,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_OPACITY
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 
 /**
@@ -94,11 +94,11 @@ private fun Area.sharesColumns(other: Area) = x < other.right && other.x < right
  * in turn differently from the answer and see which one the answer follows.
  */
 private fun panelUnder(layout: ShapeLayout, area: Area): Panel? {
-    val role = (underArea("", "", layout, area) as? UnderColor)?.role ?: return null
+    val role = (underArea("", "", layout, area) as? Under.Color)?.role ?: return null
     val other = if (role == Role.PRIMARY) Role.ACCENT else Role.PRIMARY
     return layout.panels.withIndex().firstOrNull { (i, _) ->
         val recolored = layout.copy(panels = layout.panels.mapIndexed { j, panel -> if (j == i) panel.copy(color = other) else panel })
-        (underArea("", "", recolored, area) as? UnderColor)?.role == other
+        (underArea("", "", recolored, area) as? Under.Color)?.role == other
     }?.value
 }
 

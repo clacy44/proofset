@@ -56,10 +56,10 @@ fun validateDocument(document: CreativeDocument): List<String> = buildList {
 
 /** Groups do not nest, a groupId names a group, and a group's members follow it directly with nothing between them. */
 private fun MutableList<String>.checkGroups(layers: List<Layer>) {
-    val groups = layers.filterIsInstance<GroupLayer>().associateBy { it.id }
+    val groups = layers.filterIsInstance<Layer.Group>().associateBy { it.id }
     layers.forEachIndexed { index, layer ->
         val gid = layer.groupId ?: return@forEachIndexed
-        if (layer is GroupLayer) add("group \"${layer.id}\" must not be inside another group (groups do not nest)")
+        if (layer is Layer.Group) add("group \"${layer.id}\" must not be inside another group (groups do not nest)")
         else if (gid !in groups) add("layer \"${layer.id}\" has groupId \"$gid\", which is not a group in this document")
         else if (index == 0 || (layers[index - 1].groupId != gid && layers[index - 1].id != gid)) {
             add("layer \"${layer.id}\" is not next to the other members of group \"$gid\" (members must be contiguous, directly after the group)")

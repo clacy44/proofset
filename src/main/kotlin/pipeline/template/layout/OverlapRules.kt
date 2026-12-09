@@ -1,10 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.RenderContext
@@ -60,9 +57,9 @@ private class Piece(
 internal fun overlapProblems(document: CreativeDocument, renderContext: RenderContext, format: Format): List<String> {
     val pieces = document.layers.mapNotNull { layer ->
         when (layer) {
-            is TextLayer, is CtaLayer -> Piece(layer.id, measureLayer(layer, renderContext).bounds, false)
-            is LogoLayer -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), false)
-            is BadgeLayer -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), true)
+            is Layer.Text, is Layer.Cta -> Piece(layer.id, measureLayer(layer, renderContext).bounds, false)
+            is Layer.Logo -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), false)
+            is Layer.Badge -> Piece(layer.id, Box(layer.x, layer.y, layer.width, layer.height), true)
             else -> null
         }
     }

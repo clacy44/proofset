@@ -105,8 +105,8 @@ class CustomSizeSweepTest {
             val content = brand.content(brand.products.first(), "en")
             for ((copy, words) in listOf("example" to content, "limit" to limitCopy(content))) {
                 when (val result = buildDocument(template, format, words, brand.tokens, exampleFonts)) {
-                    is Built -> built++
-                    is Failed -> refused["${template.id} ${format.width}x${format.height} ${brand.id} $copy"] = result.failure
+                    is BuildResult.Built -> built++
+                    is BuildResult.Failed -> refused["${template.id} ${format.width}x${format.height} ${brand.id} $copy"] = result.failure
                 }
             }
         }

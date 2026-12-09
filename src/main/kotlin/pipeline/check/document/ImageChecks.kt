@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.check.document
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.check.format
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ImageFit
 import kotlin.math.max
 import kotlin.math.min
@@ -13,12 +13,12 @@ private const val UPSCALE_WARNING = 1.5
 // ---- image resolution
 
 internal fun imageResolution(input: CheckInput): List<CheckOutcome> {
-    val pictures = input.shown.filterIsInstance<ImageLayer>()
+    val pictures = input.shown.filterIsInstance<Layer.Image>()
     if (pictures.isEmpty()) return listOf(notChecked("image_resolution", "The creative has no picture to measure, so resolution was not checked."))
     return pictures.flatMap { imageResolutionOf(input, it) }.orPass("image_resolution", "Every picture has enough pixels.")
 }
 
-private fun imageResolutionOf(input: CheckInput, layer: ImageLayer): List<CheckOutcome> = listOfNotNull(run {
+private fun imageResolutionOf(input: CheckInput, layer: Layer.Image): List<CheckOutcome> = listOfNotNull(run {
     val image = input.renderContext.images.image(layer.asset)
         // The picture is reported as missing_image; here it is only said that its resolution could not be measured.
         ?: return@run notChecked("image_resolution", "The picture in ${label(layer)} did not load, so its resolution was not checked.", layer.id)

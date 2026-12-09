@@ -1,11 +1,9 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.Point
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.document.style.Fill
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.LayerPlan
@@ -75,8 +73,8 @@ private fun archPath(box: Box): Shape {
  * left to right, 90 = top to bottom).
  */
 internal fun paintOf(fill: Fill, box: Box, renderContext: RenderContext): Paint = when (fill) {
-    is SolidFill -> resolveColor(fill.color, renderContext.tokens)
-    is LinearFill -> {
+    is Fill.Solid -> resolveColor(fill.color, renderContext.tokens)
+    is Fill.Linear -> {
         val angle = Math.toRadians(fill.angle)
         val dx = cos(angle)
         val dy = sin(angle)
@@ -127,7 +125,7 @@ internal fun drawStroke(g: Graphics2D, path: Shape, stroke: Stroke, renderContex
 
 internal fun strokeReach(stroke: Stroke?): Double = if (stroke == null || stroke.width <= 0.0) 0.0 else stroke.width / 2 * MITER_REACH
 
-internal fun planShape(layer: ShapeLayer, renderContext: RenderContext): LayerPlan {
+internal fun planShape(layer: Layer.Shape, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val path = shapePath(layer.shape, box, layer.cornerRadius, layer.points)
     // A layer with neither fill nor stroke draws nothing; its box still selects it in the editor.

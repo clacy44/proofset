@@ -2,17 +2,9 @@ package io.github.clacy44.creative.studio.translate.routes
 
 import io.github.clacy44.creative.pipeline.generate.LayoutCallFacts
 import io.github.clacy44.creative.pipeline.translate.CopyField
-import io.github.clacy44.creative.pipeline.translate.FieldFailed
 import io.github.clacy44.creative.pipeline.translate.FieldOutcome
-import io.github.clacy44.creative.pipeline.translate.FieldWritten
-import io.github.clacy44.creative.pipeline.translate.TranslationDeclined
-import io.github.clacy44.creative.pipeline.translate.TranslationFailed
-import io.github.clacy44.creative.pipeline.translate.TranslationRateLimited
 import io.github.clacy44.creative.pipeline.translate.TranslationRequest
 import io.github.clacy44.creative.pipeline.translate.TranslationResult
-import io.github.clacy44.creative.pipeline.translate.TranslationTimedOut
-import io.github.clacy44.creative.pipeline.translate.TranslationUnusable
-import io.github.clacy44.creative.pipeline.translate.TranslationWritten
 import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.studio.DEFAULT_PORT
 import io.github.clacy44.creative.studio.StudioApp
@@ -70,7 +62,7 @@ class TranslateRoutesTest {
         vararg fields: Pair<CopyField, FieldOutcome>,
         facts: LayoutCallFacts = LayoutCallFacts(inputTokens = 420, outputTokens = 80, totalTokens = 500)
     ) =
-        TranslationWritten(linkedMapOf(*fields), 3200.milliseconds, facts)
+        TranslationResult.Written(linkedMapOf(*fields), 3200.milliseconds, facts)
 
     private fun app(
         settings: Map<String, String> = mapOf("GEMINI_API_KEY" to FAKE_KEY),
@@ -95,9 +87,9 @@ class TranslateRoutesTest {
         "source":{"headline":"$headline","eyebrow":"","cta":"$cta","badge":$badge}$extra}"""
 
     private val aWritten = written(
-        CopyField.HEADLINE to FieldWritten(listOf("Dale un toque dorado a tus mañanas")),
-        CopyField.CTA to FieldFailed("It had 19 characters, and the limit is 18."),
-        CopyField.BADGE to FieldWritten(listOf("Nuevo", "Ya en tiendas"))
+        CopyField.HEADLINE to FieldOutcome.Written(listOf("Dale un toque dorado a tus mañanas")),
+        CopyField.CTA to FieldOutcome.Failed("It had 19 characters, and the limit is 18."),
+        CopyField.BADGE to FieldOutcome.Written(listOf("Nuevo", "Ya en tiendas"))
     )
 
     // The answer of a written call.
@@ -137,7 +129,7 @@ class TranslateRoutesTest {
     @Test
     fun `a reply with no usage answers none`() = testApplication {
         val app = app()
-        answer = { written(CopyField.HEADLINE to FieldWritten(listOf("Hola")), facts = LayoutCallFacts()) }
+        answer = { written(CopyField.HEADLINE to FieldOutcome.Written(listOf("Hola")), facts = LayoutCallFacts()) }
         application { studioModule(app) }
         val json = client.postJson("/api/translations", body()).bodyAsText().obj()
         assertTrue("usage" !in json.keys)
@@ -235,7 +227,7 @@ class TranslateRoutesTest {
 
     @Test
     fun `a model that will not write says so in its own words, with what to do`() = testApplication {
-        val message = refusal(TranslationDeclined("The legal line makes a medical claim.", 900.milliseconds), HttpStatusCode.UnprocessableEntity, "translation_declined")
+        val message = refusal(TranslationResult.Declined("The legal line makes a medical claim.", 900.milliseconds), HttpStatusCode.UnprocessableEntity, "translation_declined")
         assertEquals("Gemini would not write these words: The legal line makes a medical claim. Change the words, or write them yourself.", message)
     }
 
@@ -245,7 +237,7 @@ class TranslateRoutesTest {
             assertEquals(
                 "Gemini would not write these words. Change the words, or write them yourself.",
                 refusal(
-                    TranslationDeclined(null, 1.seconds),
+                    TranslationResult.Declined(null, 1.seconds),
                     HttpStatusCode.UnprocessableEntity,
                     "translation_declined"
                 )
@@ -253,7 +245,7 @@ class TranslateRoutesTest {
         }
         testApplication {
             val message = refusal(
-                TranslationDeclined("My key is " + FAKE_KEY + " ok", 1.seconds),
+                TranslationResult.Declined("My key is " + FAKE_KEY + " ok", 1.seconds),
                 HttpStatusCode.UnprocessableEntity,
                 "translation_declined"
             )
@@ -264,14 +256,14 @@ class TranslateRoutesTest {
 
     @Test
     fun `a 429 is its own sentence with its status`() = testApplication {
-        val message = refusal(TranslationRateLimited(1.seconds), HttpStatusCode.TooManyRequests, "rate_limited")
+        val message = refusal(TranslationResult.RateLimited(1.seconds), HttpStatusCode.TooManyRequests, "rate_limited")
         assertEquals("Gemini is limiting this account right now (HTTP 429). Wait a minute, then try again.", message)
     }
 
     @Test
     fun `a timeout names how long was waited`() = testApplication {
         val message = refusal(
-            TranslationTimedOut(60.seconds, 60.seconds),
+            TranslationResult.TimedOut(60.seconds, 60.seconds),
             HttpStatusCode.GatewayTimeout,
             "provider_timeout"
         )
@@ -284,7 +276,7 @@ class TranslateRoutesTest {
             assertEquals(
                 "Gemini returned HTTP 503. Nothing was written; try again.",
                 refusal(
-                    TranslationFailed("Gemini returned HTTP 503", 1.seconds),
+                    TranslationResult.Failed("Gemini returned HTTP 503", 1.seconds),
                     HttpStatusCode.BadGateway,
                     "provider_failed"
                 )
@@ -294,7 +286,7 @@ class TranslateRoutesTest {
             assertEquals(
                 "Gemini's answer could not be used: the answer was cut off before its end. Nothing was written; try again.",
                 refusal(
-                    TranslationUnusable("The answer was cut off before its end.", 1.seconds),
+                    TranslationResult.Unusable("The answer was cut off before its end.", 1.seconds),
                     HttpStatusCode.BadGateway,
                     "provider_failed"
                 )
@@ -305,7 +297,7 @@ class TranslateRoutesTest {
     @Test
     fun `a field whose words hold the key is left out like a field that failed a check`() = testApplication {
         val app = app()
-        answer = { written(CopyField.HEADLINE to FieldWritten(listOf("Hola " + FAKE_KEY)), CopyField.CTA to FieldWritten(listOf("Ir"))) }
+        answer = { written(CopyField.HEADLINE to FieldOutcome.Written(listOf("Hola " + FAKE_KEY)), CopyField.CTA to FieldOutcome.Written(listOf("Ir"))) }
         application { studioModule(app) }
         val fields = client.postJson("/api/translations", body()).bodyAsText().obj().getValue("fields").jsonObject
         assertEquals(

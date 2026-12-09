@@ -89,7 +89,7 @@ class CampaignViews(
         val chosen = media?.heroAssetId?.let(assets::get)
         // A product shown as a product and a backdrop has its picture in the cut-out, whether or not a photograph was
         // ever chosen for it.
-        val asset = chosen?.takeIf { !it.provenance.placeholder } ?: assets.splitPictures(media)?.let { assets.get(it.first.asset) } ?: chosen ?: return HeroState.NONE
+        val asset = chosen?.takeIf { !it.provenance.placeholder } ?: assets.splitPictures(media)?.let { assets.get(it.product.asset) } ?: chosen ?: return HeroState.NONE
         return when {
             asset.provenance.placeholder -> HeroState.STAND_IN
             asset.provenance.origin == AssetOrigin.GENERATED -> HeroState.GENERATED
@@ -98,7 +98,7 @@ class CampaignViews(
     }
 
     /** The counts of [campaign] as they are now (what its status and band are made from). */
-    fun counts(campaign: Campaign): Counts = progress(campaign, emptyList()).first
+    fun counts(campaign: Campaign): Counts = progress(campaign, emptyList()).counts
 
     fun summary(campaign: Campaign): CampaignSummary {
         val (counts, status) = progress(campaign, briefIssues(campaign))
@@ -136,7 +136,13 @@ class CampaignViews(
         fallback
     }
 
-    private fun progress(campaign: Campaign, problems: List<InputProblem>): Pair<Counts, CampaignStatus> {
+    /** The [counts] of a campaign's creatives and the [status] they come to. */
+    private data class Progress(
+        val counts: Counts,
+        val status: CampaignStatus
+    )
+
+    private fun progress(campaign: Campaign, problems: List<InputProblem>): Progress {
         val expected = expectedKeys(campaign)
         val failures = documents.failures(campaign.id)
         val approvals = reviews.approvals(campaign.id)
@@ -172,6 +178,7 @@ class CampaignViews(
             expected.isNotEmpty() && approved == expected.size -> CampaignStatus.APPROVED
             else -> CampaignStatus.IN_PRODUCTION
         }
-        return counts to status
+
+        return Progress(counts, status)
     }
 }

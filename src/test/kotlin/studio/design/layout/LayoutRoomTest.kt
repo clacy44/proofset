@@ -4,7 +4,7 @@ import io.github.clacy44.creative.pipeline.storage.ObjectStoreException
 import io.github.clacy44.creative.pipeline.storage.StoreProblem
 import io.github.clacy44.creative.pipeline.storage.impl.MemoryObjectStore
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.proof.PlanProof
 import io.github.clacy44.creative.studio.DEFAULT_PORT
@@ -395,7 +395,7 @@ class LayoutRoomTest {
 
     private suspend fun prepared(app: StudioApp): Pair<AcceptedPlan, PlanProof> {
         val gated = gateLayout(recordedText("good-split-window"), app.layouts.newId(), app.secretValues())
-        val accepted = (gated as PlanOk).value
+        val accepted = (gated as PlanResult.Ok).value
         return accepted to app.layoutLibrary.prove(accepted, app.layoutContext(GOLDEN))
     }
 

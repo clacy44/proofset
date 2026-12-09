@@ -158,7 +158,14 @@ class LiveJob internal constructor(
         return true
     }
 
-    internal fun read(after: Int): Triple<List<JobEvent>, JobStatus, Int> = synchronized(lock) {
-        Triple(events.filter { it.seq > after }, status, version.value)
+    /** The events a reader has not seen yet, with the job's [status] and [version] at the time of the read. */
+    internal data class JobUpdate(
+        val events: List<JobEvent>,
+        val status: JobStatus,
+        val version: Int
+    )
+
+    internal fun read(after: Int): JobUpdate = synchronized(lock) {
+        JobUpdate(events.filter { it.seq > after }, status, version.value)
     }
 }

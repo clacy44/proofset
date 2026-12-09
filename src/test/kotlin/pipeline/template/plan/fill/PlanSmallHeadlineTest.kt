@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.template.SplitExample
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
 import io.github.clacy44.creative.pipeline.template.plan.compiler.readPlan
@@ -231,7 +231,7 @@ class PlanSmallHeadlineTest {
                     // The copy for measuring: the words alone in the larger area (the picture and the panels would lie
                     // under them), which is what the repair sentence asks the model for.
                     val enlarged = plan.copy(layouts = plan.layouts.with(shape, layout.copy(picture = null, panels = emptyList(), text = layout.text.copy(area = wide), button = layout.button.copy(straddle = false))))
-                    val made = (compilePlan(enlarged, accepted.template.id) as? PlanOk)?.let { AcceptedPlan(enlarged, it.value) }
+                    val made = (compilePlan(enlarged, accepted.template.id) as? PlanResult.Ok)?.let { AcceptedPlan(enlarged, it.value) }
                     assertNotNull(made, "$name ${shape.word}: the enlarged copy compiles")
                     assertTrue(holdsReference(enlarged, shape), "$name ${shape.word}: $wide holds $reference")
                     assertEquals(

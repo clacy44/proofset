@@ -35,6 +35,7 @@ import io.github.clacy44.creative.studio.obj
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FakeGenerator
+import io.github.clacy44.creative.studio.production.ProductOnBackdrop
 import io.github.clacy44.creative.studio.production.awaitJob
 import io.github.clacy44.creative.studio.production.providerApp
 import io.github.clacy44.creative.studio.production.splitPictures
@@ -179,7 +180,7 @@ class SplitMediaTest {
             plain.provenance.note
         )
         assertEquals(
-            ProductCut(cutout.id, CANVAS, CANVAS, CUT_X, CUT_Y, CUT_WIDTH, CUT_HEIGHT) to plain.id,
+            ProductOnBackdrop(ProductCut(cutout.id, CANVAS, CANVAS, CUT_X, CUT_Y, CUT_WIDTH, CUT_HEIGHT), plain.id),
             app.assets.splitPictures(app.campaigns.require(GOLDEN), HOT_CAKE_MIX)
         )
         assertEquals(1, saved.size, "one save, so one rebuild of the creatives")

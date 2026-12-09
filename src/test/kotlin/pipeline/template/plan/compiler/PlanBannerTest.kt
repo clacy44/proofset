@@ -1,11 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -13,7 +9,7 @@ import io.github.clacy44.creative.pipeline.template.ClassLayout
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.larkwell
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.limitCopy
 import io.github.clacy44.creative.pipeline.template.migasol
@@ -310,28 +306,28 @@ class PlanBannerTest {
             for (brand in listOf(migasol, larkwell)) for (locale in listOf("en", "es-MX")) for (format in formats) {
                 val copy = limitCopy(brand.content(brand.products.first(), locale).copy(hero = "hero/proof"))
                 val where = "$family ${ground.name.lowercase()} ${button.name.lowercase()} ${brand.id} $locale ${format.id}"
-                val document = assertIs<Built>(buildDocument(template, format, copy, brand.tokens, exampleFonts), where).document
+                val document = assertIs<BuildResult.Built>(buildDocument(template, format, copy, brand.tokens, exampleFonts), where).document
                 builds++
                 for (layer in document.layers) when (layer) {
-                    is TextLayer -> if (layer.slot != null) assertEquals(
+                    is Layer.Text -> if (layer.slot != null) assertEquals(
                         textOn(ground),
                         layer.color,
                         "$where ${layer.id}"
                     )
-                    is CtaLayer -> {
+                    is Layer.Cta -> {
                         assertEquals(textOn(button.toRole()), layer.textColor, "$where ${layer.id} label")
                         assertEquals(
                             brandRef(button.toRole()),
-                            (layer.fill as SolidFill).color,
+                            (layer.fill as Fill.Solid).color,
                             "$where ${layer.id} fill"
                         )
                     }
-                    is BadgeLayer -> assertEquals(
-                        (layer.fill as SolidFill).color.let { textOn(roleOf(it)) },
+                    is Layer.Badge -> assertEquals(
+                        (layer.fill as Fill.Solid).color.let { textOn(roleOf(it)) },
                         layer.textColor,
                         "$where ${layer.id}"
                     )
-                    is ShapeLayer -> assertTrue(
+                    is Layer.Shape -> assertTrue(
                         layer.colors().all { it == brandRef(ground) || it == brandRef(button.toRole()) },
                         "$where ${layer.id}"
                     )
@@ -399,7 +395,7 @@ class PlanBannerTest {
             }
             for (brand in listOf(migasol, larkwell)) for (locale in listOf("en", "es-MX")) for (format in formats) {
                 val copy = limitCopy(brand.content(brand.products.first(), locale).copy(hero = "hero/proof"))
-                assertIs<Built>(
+                assertIs<BuildResult.Built>(
                     buildDocument(template, format, copy, brand.tokens, exampleFonts),
                     "$where ${brand.id} $locale ${format.id}"
                 )
@@ -425,10 +421,10 @@ class PlanBannerTest {
 
     private fun roleOf(color: String): Role = Role.entries.first { brandRef(it) == color }
 
-    private fun ShapeLayer.colors(): List<String> = buildList {
+    private fun Layer.Shape.colors(): List<String> = buildList {
         when (val f = fill) {
-            is SolidFill -> add(f.color)
-            is LinearFill -> f.stops.forEach { add(it.color) }
+            is Fill.Solid -> add(f.color)
+            is Fill.Linear -> f.stops.forEach { add(it.color) }
             null -> {}
         }
         stroke?.let { add(it.color) }

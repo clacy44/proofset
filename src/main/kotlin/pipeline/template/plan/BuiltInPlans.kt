@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
@@ -20,8 +19,8 @@ private val builtInPlans: Map<String, LayoutPlan> by lazy {
         val text = LayoutPlan::class.java.getResourceAsStream(path)?.use { String(it.readAllBytes(), Charsets.UTF_8) }
             ?: error("the built-in plan $path is missing from the resources")
         val plan = when (val decoded = decodePlan(text)) {
-            is PlanOk -> decoded.value
-            is PlanRefused -> error("the built-in plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            is PlanResult.Ok -> decoded.value
+            is PlanResult.Refused -> error("the built-in plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
         }
         if (plan.type.name.lowercase() != id) error(
             "the built-in plan $path is of the family ${plan.type.name.lowercase()}, not $id"
@@ -40,8 +39,8 @@ internal fun readWorkedPlans(read: (String) -> String?): Map<PlanType, LayoutPla
         val path = "/layouts/worked/${planTypeWord(type)}.json"
         val text = read(path) ?: return@mapNotNull null
         val plan = when (val decoded = decodePlan(text)) {
-            is PlanOk -> decoded.value
-            is PlanRefused -> error("the worked plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            is PlanResult.Ok -> decoded.value
+            is PlanResult.Refused -> error("the worked plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
         }
         if (plan.type != type) error(
             "the worked plan $path is of the family ${planTypeWord(plan.type)}, not ${planTypeWord(type)}"
@@ -65,8 +64,8 @@ internal fun readSystemPlans(ids: List<String> = systemPlanIds, read: (String) -
         val path = "/layouts/systems/$id.json"
         val text = read(path) ?: error("the system plan $path is missing from the resources")
         when (val decoded = decodePlan(text)) {
-            is PlanOk -> decoded.value
-            is PlanRefused -> error("the system plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
+            is PlanResult.Ok -> decoded.value
+            is PlanResult.Refused -> error("the system plan $path cannot be read: ${decoded.problems.joinToString(" ")}")
         }
     }
 

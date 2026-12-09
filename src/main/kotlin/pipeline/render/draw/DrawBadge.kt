@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.LayerPlan
@@ -72,7 +72,7 @@ private fun geometry(shape: BadgeShape, box: Box): BadgeGeometry {
     }
 }
 
-internal fun planBadge(layer: BadgeLayer, renderContext: RenderContext): LayerPlan {
+internal fun planBadge(layer: Layer.Badge, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
     val font = resolved.font

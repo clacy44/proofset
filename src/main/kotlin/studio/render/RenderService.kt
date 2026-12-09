@@ -2,7 +2,6 @@ package io.github.clacy44.creative.studio.render
 
 import io.github.clacy44.creative.pipeline.document.Artboard
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.GroupLayer
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.documentJson
 import io.github.clacy44.creative.pipeline.document.validateDocument
@@ -12,8 +11,7 @@ import io.github.clacy44.creative.pipeline.render.TextMetrics
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.render.renderLayer
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.invalid
@@ -62,6 +60,12 @@ private class CachedSprite(
     val metricsHeader: String
 )
 
+/** A creative drawn for export: the [fileName] to give it and its [bytes]. */
+data class ExportedFile(
+    val fileName: String,
+    val bytes: ByteArray
+)
+
 /** Pictures of documents and layers: render.png, the download, the editor's sprites (D.4) and the layout preview. */
 class RenderService(private val app: StudioApp) {
     private val sprites = ByteLru<CachedSprite>(SPRITE_CACHE_BYTES) { it.png.size.toLong() }
@@ -90,7 +94,7 @@ class RenderService(private val app: StudioApp) {
     }
 
     /** G.4: the creative at export size from the saved revision; the file name and the bytes. */
-    suspend fun download(campaignId: String, key: DocKey, jpeg: Boolean): Pair<String, ByteArray> = app.computing(
+    suspend fun download(campaignId: String, key: DocKey, jpeg: Boolean): ExportedFile = app.computing(
         campaignId
     ) {
         val campaign = app.campaigns.require(campaignId)
@@ -108,10 +112,12 @@ class RenderService(private val app: StudioApp) {
         document: CreativeDocument,
         jpeg: Boolean,
         brand: BrandRender? = null
-    ): Pair<String, ByteArray> {
+    ): ExportedFile {
         val image = drawn(document, key, 1.0, brand ?: app.renderContexts.forBrand(campaign.brandId))
         val bytes = if (jpeg) encodeJpeg(image) else encodePng(image)
-        return exportFileName(campaign.id, key, document.artboard.width, document.artboard.height, jpeg) to bytes
+        val fileName = exportFileName(campaign.id, key, document.artboard.width, document.artboard.height, jpeg)
+
+        return ExportedFile(fileName, bytes)
     }
 
     /**
@@ -134,12 +140,12 @@ class RenderService(private val app: StudioApp) {
         val result = when {
             current?.origin != null -> app.rebuiltDocument(c, key, current, templateId, allowCandidate = true)
             else -> app.freshDocument(c, key, templateId ?: c.templateId, allowCandidate = true).let { fresh ->
-                if (fresh is Built) Built(normalize(fresh.document, app.renderContexts.forBrand(c.brandId).context(key.locale))) else fresh
+                if (fresh is BuildResult.Built) BuildResult.Built(normalize(fresh.document, app.renderContexts.forBrand(c.brandId).context(key.locale))) else fresh
             }
         }
         when (result) {
-            is Failed -> throw layoutFailure(result.failure)
-            is Built -> {
+            is BuildResult.Failed -> throw layoutFailure(result.failure)
+            is BuildResult.Built -> {
                 val brand = app.renderContexts.forBrand(c.brandId)
                 encodePng(drawn(result.document, key, scale, brand), fast = true)
             }
@@ -166,7 +172,7 @@ class RenderService(private val app: StudioApp) {
         val started = System.nanoTime()
         val campaign = app.campaigns.require(campaignId)
         checkLayerAlone(request.layer, request)
-        if (request.layer is GroupLayer) return@computing null
+        if (request.layer is Layer.Group) return@computing null
         val brand = app.renderContexts.forBrand(campaign.brandId)
         val cacheKey = spriteKey(request, campaign.brandId, brand.stamp)
         sprites.get(cacheKey)?.let {
@@ -186,7 +192,7 @@ class RenderService(private val app: StudioApp) {
     private fun checkLayerAlone(layer: Layer, request: RenderLayerRequest) {
         // A member of a group is checked beside a stand-in for the group, because a groupId must name a group of the
         // document.
-        val stand = layer.groupId?.let { GroupLayer(id = it, name = it, x = 0.0, y = 0.0, width = 1.0, height = 1.0) }
+        val stand = layer.groupId?.let { Layer.Group(id = it, name = it, x = 0.0, y = 0.0, width = 1.0, height = 1.0) }
         val problems = validateDocument(
             CreativeDocument(artboard = request.artboard, layers = listOfNotNull(stand, layer))
         )

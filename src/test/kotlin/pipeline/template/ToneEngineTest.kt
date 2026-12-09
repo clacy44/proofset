@@ -1,14 +1,14 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ImageTone
 import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.builtInFormats
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
@@ -25,13 +25,13 @@ class ToneEngineTest {
 
     private fun template(tone: PictureTone): Template {
         val plan = basePlan.withShape(AspectClass.SQUARE) { it.copy(picture = checkNotNull(it.picture).copy(tone = tone)) }
-        return assertIs<PlanOk<Template>>(compilePlan(plan, "made-tone")).value
+        return assertIs<PlanResult.Ok<Template>>(compilePlan(plan, "made-tone")).value
     }
 
     private fun build(template: Template, content: CreativeContent): CreativeDocument =
-        buildDocument(template, format, content, migasol.tokens, exampleFonts).let { assertIs<Built>(it).document }
+        buildDocument(template, format, content, migasol.tokens, exampleFonts).let { assertIs<BuildResult.Built>(it).document }
 
-    private fun CreativeDocument.picture(id: String): ImageLayer = layers.filterIsInstance<ImageLayer>().single { it.id == id }
+    private fun CreativeDocument.picture(id: String): Layer.Image = layers.filterIsInstance<Layer.Image>().single { it.id == id }
 
     private val content = migasol.content(migasol.products[0], "en")
 

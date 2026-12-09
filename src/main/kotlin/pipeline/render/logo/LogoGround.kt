@@ -1,10 +1,7 @@
 package io.github.clacy44.creative.pipeline.render.logo
 
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
@@ -41,8 +38,8 @@ private fun groundAt(layers: List<Layer>, x: Double, y: Double, tokens: BrandTok
     for (layer in layers) {
         if (!layer.visible || layer.opacity <= 0.0) continue
         when (layer) {
-            is ShapeLayer -> if (covers(layer, x, y)) ground = under(layer, ground, tokens)
-            is ImageLayer -> if (x >= layer.x && x <= layer.x + layer.width && y >= layer.y && y <= layer.y + layer.height) ground = null
+            is Layer.Shape -> if (covers(layer, x, y)) ground = under(layer, ground, tokens)
+            is Layer.Image -> if (x >= layer.x && x <= layer.x + layer.width && y >= layer.y && y <= layer.y + layer.height) ground = null
             else -> {}
         }
     }
@@ -53,13 +50,13 @@ private fun groundAt(layers: List<Layer>, x: Double, y: Double, tokens: BrandTok
  * The color at a point after [layer]'s fill is drawn over [below]; null when the fill is a gradient, or lets through a
  * ground that is not known.
  */
-private fun under(layer: ShapeLayer, below: Color?, tokens: BrandTokens): Color? = when (val fill = layer.fill) {
-    is SolidFill -> {
+private fun under(layer: Layer.Shape, below: Color?, tokens: BrandTokens): Color? = when (val fill = layer.fill) {
+    is Fill.Solid -> {
         val color = resolveColor(fill.color, tokens)
         val alpha = color.alpha / 255.0 * layer.opacity
         if (alpha >= HIDES_BELOW) Color(color.red, color.green, color.blue) else below?.let { mixed(color, it, alpha) }
     }
-    is LinearFill -> null
+    is Fill.Linear -> null
     null -> below
 }
 
@@ -70,7 +67,7 @@ private fun mixed(top: Color, bottom: Color, alpha: Double) = Color(
 )
 
 /** Whether the point lies inside the shape, which may be turned about its center. */
-private fun covers(layer: ShapeLayer, x: Double, y: Double): Boolean {
+private fun covers(layer: Layer.Shape, x: Double, y: Double): Boolean {
     val box = Box(layer.x, layer.y, layer.width, layer.height)
     val point = Point2D.Double(x, y)
     if (layer.rotation != 0.0) {

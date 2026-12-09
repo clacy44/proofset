@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.design.library
 
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureFocus
@@ -493,7 +493,7 @@ class LayoutPictureRulesTest {
         val found = app.layouts.lookup(layoutId) as LayoutLookup.Found
         val picture = checkNotNull(found.accepted.plan.layouts.portrait.picture)
         assertEquals(PictureFocus.BOTTOM to 130, picture.focus to picture.zoom)
-        assertEquals(PictureFocus.BOTTOM to 100, checkNotNull(assertIs<PlanOk<LayoutPlan>>(decodePlan(liveBatchText(liveBatch.getValue(3)))).value.layouts.portrait.picture).let { it.focus to it.zoom }, "the answer said bottom and 100")
+        assertEquals(PictureFocus.BOTTOM to 100, checkNotNull(assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(liveBatchText(liveBatch.getValue(3)))).value.layouts.portrait.picture).let { it.focus to it.zoom }, "the answer said bottom and 100")
     }
 
     @Test

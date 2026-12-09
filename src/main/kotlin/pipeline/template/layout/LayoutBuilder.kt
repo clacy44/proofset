@@ -1,26 +1,21 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
 import io.github.clacy44.creative.pipeline.document.Artboard
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.Origin
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.document.SqueezedSlot
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.Crop
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.ImageFit
 import io.github.clacy44.creative.pipeline.document.style.LinkField
 import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -109,22 +104,22 @@ internal class LayoutBuilder(
     fun run(): BuildResult {
         val shape = aspectClassOf(format.width, format.height)
         val layout = template.layouts[shape]
-            ?: return Failed(failure("template", "template \"${template.id}\" has no layout for ${shape.name.lowercase()} formats"))
+            ?: return BuildResult.Failed(failure("template", "template \"${template.id}\" has no layout for ${shape.name.lowercase()} formats"))
         return try {
             val laid = if (bannerShare == null) layout else layout.withBannerShare(bannerShare, frame, shape, layout.stacks.firstNotNullOfOrNull { stack -> buttonWidthOf(stack) })
-                ?: return Failed(failure("template", "this layout has no picture on the right to widen"))
-            Built(build(laid))
+                ?: return BuildResult.Failed(failure("template", "this layout has no picture on the right to widen"))
+            BuildResult.Built(build(laid))
         } catch (e: LayoutAbort) {
-            Failed(e.failure)
+            BuildResult.Failed(e.failure)
         } catch (e: LengthException) {
-            Failed(failure("template", e.message ?: "a length in the template is not valid"))
+            BuildResult.Failed(failure("template", e.message ?: "a length in the template is not valid"))
         } catch (_: IllegalArgumentException) {
-            Failed(failure("template", "a box in the layout cannot be placed at this size"))
+            BuildResult.Failed(failure("template", "a box in the layout cannot be placed at this size"))
         }
     }
 
     fun build(layout: ClassLayout): CreativeDocument {
-        layers += ShapeLayer(
+        layers += Layer.Shape(
             id = "background",
             name = "Background",
             slot = "background",
@@ -133,7 +128,7 @@ internal class LayoutBuilder(
             width = frame.width,
             height = frame.height,
             shape = ShapeKind.RECT,
-            fill = SolidFill(layout.background)
+            fill = Fill.Solid(layout.background)
         )
         layout.shapes.filter { !it.aboveHero }.forEach { layers += shapeLayer(it) }
         layers += pictureLayers(layout)
@@ -169,30 +164,30 @@ internal class LayoutBuilder(
      * layout builds.
      */
     private fun dropBannerDevices() {
-        if (layers.none { it is ShapeLayer && isBannerSlot(it.slot) }) return
+        if (layers.none { it is Layer.Shape && isBannerSlot(it.slot) }) return
         val room = CLEARANCE * frame.u
         // With a larger picture the copy is also held to its ink, which a brush script reaches past its line box with.
-        val ink = if (bannerShare == null) emptyList() else layers.filter { it is TextLayer || it is CtaLayer }.map { measureLayer(it, renderContext).bounds }
+        val ink = if (bannerShare == null) emptyList() else layers.filter { it is Layer.Text || it is Layer.Cta }.map { measureLayer(it, renderContext).bounds }
         val others = buildList {
             addAll(this@LayoutBuilder.copyBoxes)
             addAll(ink)
             this@LayoutBuilder.layers.mapNotNullTo(this) { layer ->
                 when (layer) {
-                    is BadgeLayer -> turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation)
-                    is ImageLayer if layer.slot == "product" -> Box(layer.x, layer.y, layer.width, layer.height)
-                    is ShapeLayer if layer.slot == "logo-plate" -> Box(layer.x, layer.y, layer.width, layer.height)
+                    is Layer.Badge -> turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation)
+                    is Layer.Image if layer.slot == "product" -> Box(layer.x, layer.y, layer.width, layer.height)
+                    is Layer.Shape if layer.slot == "logo-plate" -> Box(layer.x, layer.y, layer.width, layer.height)
                     else -> null
                 }
             }
         }
         val grown = others.map { Box(it.x - room, it.y - room, it.width + 2 * room, it.height + 2 * room) }
         layers.removeAll { layer ->
-            layer is ShapeLayer && isBannerSlot(layer.slot) && grown.any { meets(layer, it) }
+            layer is Layer.Shape && isBannerSlot(layer.slot) && grown.any { meets(layer, it) }
         }
     }
 
     /** Whether the outline of [layer] shares any area with [box]. */
-    private fun meets(layer: ShapeLayer, box: Box): Boolean {
+    private fun meets(layer: Layer.Shape, box: Box): Boolean {
         val outline = shapePath(
             layer.shape,
             Box(layer.x, layer.y, layer.width, layer.height),
@@ -205,13 +200,13 @@ internal class LayoutBuilder(
         return !shared.isEmpty
     }
 
-    private fun shapeLayer(spec: ShapeSpec): ShapeLayer {
+    private fun shapeLayer(spec: ShapeSpec): Layer.Shape {
         val box = frame.box(spec.box)
         if (box.width <= 0.0 || box.height <= 0.0) abort(
             spec.slot,
             "the decoration \"${spec.slot}\" has no area at ${format.width} x ${format.height}"
         )
-        return ShapeLayer(
+        return Layer.Shape(
             id = spec.slot,
             name = spec.name,
             slot = spec.slot,
@@ -223,7 +218,7 @@ internal class LayoutBuilder(
             shape = spec.shape,
             cornerRadius = spec.cornerRadius?.let { frame.length(it) } ?: 0.0,
             points = spec.points,
-            fill = spec.fill?.let { it.color?.let { color -> SolidFill(color) } ?: it.gradient },
+            fill = spec.fill?.let { it.color?.let { color -> Fill.Solid(color) } ?: it.gradient },
             stroke = spec.stroke?.let { Stroke(it.color, frame.length(it.width)) }
         )
     }
@@ -232,7 +227,7 @@ internal class LayoutBuilder(
      * The picture layers of the hero's place: the Backdrop and the Product when the content holds both, else the hero
      * as always.
      */
-    private fun pictureLayers(layout: ClassLayout): List<ImageLayer> {
+    private fun pictureLayers(layout: ClassLayout): List<Layer.Image> {
         val spec = layout.hero ?: return emptyList()
         val cut = content.product
         val backdrop = content.backdrop
@@ -243,7 +238,7 @@ internal class LayoutBuilder(
      * The template's window holding the backdrop, with the product alone directly above it, placed where it stood in
      * its picture (see [placeProduct]).
      */
-    private fun splitLayers(spec: HeroSpec, cut: ProductCut, backdrop: String): List<ImageLayer> {
+    private fun splitLayers(spec: HeroSpec, cut: ProductCut, backdrop: String): List<Layer.Image> {
         val window = frame.box(spec.box)
         if (window.width <= 0.0 || window.height <= 0.0) abort(
             "hero",
@@ -257,7 +252,7 @@ internal class LayoutBuilder(
         val room = if (bannerShare == null) Box(0.0, 0.0, frame.width, frame.height) else Box(window.x + PRODUCT_EDGE_BAND * frame.width, 0.0, window.width - PRODUCT_EDGE_BAND * frame.width, frame.height)
         val place = placeProduct(window, crop, spec.mask, cut, room)
         return listOf(
-            ImageLayer(
+            Layer.Image(
                 id = "backdrop",
                 name = "Backdrop",
                 slot = "backdrop",
@@ -272,7 +267,7 @@ internal class LayoutBuilder(
                 stroke = spec.stroke?.let { Stroke(it.color, frame.length(it.width)) },
                 tone = spec.tone
             ),
-            ImageLayer(
+            Layer.Image(
                 id = "product",
                 name = "Product",
                 slot = "product",
@@ -297,7 +292,7 @@ internal class LayoutBuilder(
         PRODUCT_SHADOW_OPACITY
     )
 
-    private fun heroLayer(layout: ClassLayout): ImageLayer? {
+    private fun heroLayer(layout: ClassLayout): Layer.Image? {
         val spec = layout.hero ?: return null
         val asset = content.hero
         if (asset == null) {
@@ -309,7 +304,7 @@ internal class LayoutBuilder(
             "hero",
             "the hero window has no area at ${format.width} x ${format.height}"
         )
-        return ImageLayer(
+        return Layer.Image(
             id = "hero",
             name = "Hero",
             slot = "hero",
@@ -326,7 +321,7 @@ internal class LayoutBuilder(
         )
     }
 
-    private fun badgeLayer(spec: BadgeSpec): BadgeLayer? {
+    private fun badgeLayer(spec: BadgeSpec): Layer.Badge? {
         val lines = content.badge.map { it.trim() }.filter { it.isNotEmpty() }.take(3)
         if (lines.isEmpty()) return null
         if (lines.any { it.length > 24 }) {
@@ -347,7 +342,7 @@ internal class LayoutBuilder(
             return null
         }
         val size = badgeType(spec)
-        val badge = BadgeLayer(
+        val badge = Layer.Badge(
             id = "badge",
             name = "Promotional badge",
             slot = "badge",
@@ -362,7 +357,7 @@ internal class LayoutBuilder(
             font = fontRef(spec.font, spec.weight),
             fontSize = size,
             textColor = spec.textColor,
-            fill = SolidFill(spec.fill)
+            fill = Fill.Solid(spec.fill)
         )
         // The renderer sets a badge's words smaller to fit; when they do not fit even at its smallest size the badge is
         // left out (the review would warn).
@@ -382,8 +377,8 @@ internal class LayoutBuilder(
     private fun badgeType(spec: BadgeSpec): Double {
         val own = max(sizeFloors.getValue("badge"), frame.length(spec.maxSize))
         if (!(spec.hug && spec.shape == BadgeShape.PILL)) return own
-        val button = layers.filterIsInstance<CtaLayer>().firstOrNull()?.fontSize?.let { it * PILL_OF_BUTTON }
-        val sub = layers.filterIsInstance<TextLayer>().firstOrNull { it.slot == "subheadline" }?.fontSize?.let { it * PILL_OF_SUBHEADLINE }
+        val button = layers.filterIsInstance<Layer.Cta>().firstOrNull()?.fontSize?.let { it * PILL_OF_BUTTON }
+        val sub = layers.filterIsInstance<Layer.Text>().firstOrNull { it.slot == "subheadline" }?.fontSize?.let { it * PILL_OF_SUBHEADLINE }
         val cap = button ?: sub ?: return own
         return min(own, max(sizeFloors.getValue("badge"), cap))
     }
@@ -396,7 +391,7 @@ internal class LayoutBuilder(
      * lies on the photograph is centered in its area).
      */
     private fun hugBox(spec: BadgeSpec, area: Box, lines: List<String>): Box {
-        val trial = BadgeLayer(
+        val trial = Layer.Badge(
             id = "badge",
             name = "Promotional badge",
             slot = "badge",
@@ -411,14 +406,14 @@ internal class LayoutBuilder(
             font = fontRef(spec.font, spec.weight),
             fontSize = badgeType(spec),
             textColor = spec.textColor,
-            fill = SolidFill(spec.fill)
+            fill = Fill.Solid(spec.fill)
         )
         val words = planBadge(trial, renderContext).metrics.text ?: return area
         if (words.overflow || words.lineWidths.isEmpty()) return area
         val height = min(area.height, HUG_HEIGHT * words.contentHeight)
         val width = min(area.width, words.lineWidths.max() + HUG_PADDING * height)
         val picture = layers
-            .filterIsInstance<ImageLayer>()
+            .filterIsInstance<Layer.Image>()
             .firstOrNull { it.slot == "hero" || it.slot == "backdrop" }
             ?.let { Box(it.x, it.y, it.width, it.height) }
         fun place(start: Double, length: Double, size: Double, from: Double?, extent: Double?): Double = when {

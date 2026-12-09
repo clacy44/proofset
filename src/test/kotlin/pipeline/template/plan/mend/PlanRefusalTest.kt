@@ -2,8 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan.mend
 
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.MAX_PLAN_TEXT
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.goodPlanFiles
 import io.github.clacy44.creative.pipeline.template.plan.compiler.planText
@@ -35,7 +34,7 @@ class PlanRefusalTest {
         return with("layouts" to layouts.with(shape to change(layouts.getValue(shape) as JsonObject)))
     }
 
-    private fun refusal(text: String): List<String> = assertIs<PlanRefused>(
+    private fun refusal(text: String): List<String> = assertIs<PlanResult.Refused>(
         acceptPlan(text, "made-test"),
         text.take(80)
     ).problems
@@ -56,8 +55,8 @@ class PlanRefusalTest {
     fun `an answer of exactly the limit is read`() {
         val padded = example.toString() + " ".repeat(MAX_PLAN_TEXT - example.toString().length)
         assertEquals(MAX_PLAN_TEXT, padded.length)
-        assertIs<PlanOk<*>>(decodePlan(padded))
-        assertIs<PlanRefused>(decodePlan(padded + " "))
+        assertIs<PlanResult.Ok<*>>(decodePlan(padded))
+        assertIs<PlanResult.Refused>(decodePlan(padded + " "))
     }
 
     @Test
@@ -178,9 +177,9 @@ class PlanRefusalTest {
     @Test
     fun `one fence is taken off an answer, and nothing else is cleaned up`() {
         val text = example.toString()
-        for (fenced in listOf("```json\n$text\n```", "```\n$text\n```", "  ```JSON \r\n$text\r\n```  \n")) assertIs<PlanOk<*>>(decodePlan(fenced), fenced.take(20))
+        for (fenced in listOf("```json\n$text\n```", "```\n$text\n```", "  ```JSON \r\n$text\r\n```  \n")) assertIs<PlanResult.Ok<*>>(decodePlan(fenced), fenced.take(20))
         for (messy in listOf("Here is the plan:\n$text", "$text\nHope that helps!", "```json\n```json\n$text\n```\n```", "{$text}")) {
-            assertIs<PlanRefused>(decodePlan(messy), messy.take(20))
+            assertIs<PlanResult.Refused>(decodePlan(messy), messy.take(20))
         }
     }
 
@@ -194,8 +193,8 @@ class PlanRefusalTest {
 
     @Test
     fun `the refusals never give a plan or a template`() {
-        assertIs<PlanRefused>(decodePlan("x".repeat(MAX_PLAN_TEXT + 1)))
-        assertIs<PlanRefused>(acceptPlan("{}", "made-test"))
-        assertIs<PlanRefused>(acceptPlan(example.with("name" to JsonPrimitive("..")).toString(), "made-test"))
+        assertIs<PlanResult.Refused>(decodePlan("x".repeat(MAX_PLAN_TEXT + 1)))
+        assertIs<PlanResult.Refused>(acceptPlan("{}", "made-test"))
+        assertIs<PlanResult.Refused>(acceptPlan(example.with("name" to JsonPrimitive("..")).toString(), "made-test"))
     }
 }

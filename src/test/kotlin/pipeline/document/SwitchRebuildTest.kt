@@ -1,9 +1,9 @@
 package io.github.clacy44.creative.pipeline.document
 
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,7 +19,7 @@ class SwitchRebuildTest {
 
     private fun origin(templateId: String) = Origin(templateId, "social-square", "p", "en")
 
-    private fun shape(slot: String, x: Double = 0.0, fill: String = "#112233", groupId: String? = null) = ShapeLayer(
+    private fun shape(slot: String, x: Double = 0.0, fill: String = "#112233", groupId: String? = null) = Layer.Shape(
         id = slot,
         name = slot,
         slot = slot,
@@ -29,10 +29,10 @@ class SwitchRebuildTest {
         width = 100.0,
         height = 100.0,
         shape = ShapeKind.ELLIPSE,
-        fill = SolidFill(fill)
+        fill = Fill.Solid(fill)
     )
 
-    private fun hero(x: Double = 0.0, asset: String = "assets/first") = ImageLayer(
+    private fun hero(x: Double = 0.0, asset: String = "assets/first") = Layer.Image(
         id = "hero",
         name = "hero",
         slot = "hero",
@@ -43,7 +43,7 @@ class SwitchRebuildTest {
         asset = asset
     )
 
-    private fun headline(x: Double = 0.0, text: String = "Words", groupId: String? = null) = TextLayer(
+    private fun headline(x: Double = 0.0, text: String = "Words", groupId: String? = null) = Layer.Text(
         id = "headline",
         name = "headline",
         slot = "headline",
@@ -58,7 +58,7 @@ class SwitchRebuildTest {
         color = "#000000"
     )
 
-    private fun badge() = BadgeLayer(
+    private fun badge() = Layer.Badge(
         id = "badge",
         name = "badge",
         slot = "badge",
@@ -71,10 +71,10 @@ class SwitchRebuildTest {
         font = FontRef("Inter", 800),
         fontSize = 20.0,
         textColor = "#FFFFFF",
-        fill = SolidFill("#FF0000")
+        fill = Fill.Solid("#FF0000")
     )
 
-    private fun own(id: String, groupId: String? = null) = ShapeLayer(
+    private fun own(id: String, groupId: String? = null) = Layer.Shape(
         id = id,
         name = id,
         groupId = groupId,
@@ -83,10 +83,10 @@ class SwitchRebuildTest {
         width = 20.0,
         height = 20.0,
         shape = ShapeKind.RECT,
-        fill = SolidFill("#FF00FF")
+        fill = Fill.Solid("#FF00FF")
     )
 
-    private fun group(id: String) = GroupLayer(id = id, name = id, x = 0.0, y = 0.0, width = 100.0, height = 100.0)
+    private fun group(id: String) = Layer.Group(id = id, name = id, x = 0.0, y = 0.0, width = 100.0, height = 100.0)
 
     private fun document(templateId: String, vararg layers: Layer, removed: Set<String> = emptySet()) =
         CreativeDocument(
@@ -125,7 +125,7 @@ class SwitchRebuildTest {
 
     private fun CreativeDocument.with(id: String, change: (Layer) -> Layer) = copy(layers = layers.map { if (it.id == id) change(it) else it })
 
-    private fun Layer.asText(): TextLayer = this as TextLayer
+    private fun Layer.asText(): Layer.Text = this as Layer.Text
 
     private fun assertValid(document: CreativeDocument) = assertEquals(emptyList(), validateDocument(document))
 
@@ -157,7 +157,7 @@ class SwitchRebuildTest {
 
     @Test
     fun `a hand-moved headline keeps its words but not its position on a switch, and keeps both when all is asked for`() {
-        val moved = under().with("headline") { (it as TextLayer).copy(x = 333.0, text = "My own words", overrides = setOf("x", "text")) }
+        val moved = under().with("headline") { (it as Layer.Text).copy(x = 333.0, text = "My own words", overrides = setOf("x", "text")) }
         val switched = mergeRebuild(over(), moved)
         assertEquals("My own words", switched.layer("headline").asText().text)
         assertEquals(90.0, switched.layer("headline").asText().x, 1e-9, "the position of the new design")
@@ -186,19 +186,19 @@ class SwitchRebuildTest {
 
     @Test
     fun `a picture and the other content overrides carry over a switch, a position of the picture does not, and a slot that changed type takes the fresh layer`() {
-        val edited = under().with("hero") { (it as ImageLayer).copy(x = 12.0, asset = "assets/mine", overrides = setOf("x", "asset")) }
-            .with("badge") { (it as BadgeLayer).copy(lines = listOf("SALE"), overrides = setOf("lines")) }
-            .with("panel-1") { (it as ShapeLayer).copy(x = 5.0, overrides = setOf("x")) }
+        val edited = under().with("hero") { (it as Layer.Image).copy(x = 12.0, asset = "assets/mine", overrides = setOf("x", "asset")) }
+            .with("badge") { (it as Layer.Badge).copy(lines = listOf("SALE"), overrides = setOf("lines")) }
+            .with("panel-1") { (it as Layer.Shape).copy(x = 5.0, overrides = setOf("x")) }
         val switched = mergeRebuild(over(), edited)
-        assertEquals("assets/mine", (switched.layer("hero") as ImageLayer).asset)
+        assertEquals("assets/mine", (switched.layer("hero") as Layer.Image).asset)
         assertEquals(60.0, switched.layer("hero").x, 1e-9)
-        assertEquals(listOf("SALE"), (switched.layer("badge") as BadgeLayer).lines)
+        assertEquals(listOf("SALE"), (switched.layer("badge") as Layer.Badge).lines)
         assertEquals(50.0, switched.layer("panel-1").x, 1e-9)
         assertEquals(emptySet(), switched.layer("panel-1").overrides)
         assertValid(switched)
 
         val retyped = over().copy(layers = over().layers.map { if (it.id == "panel-2") hero().copy(id = "panel-2", name = "panel-2", slot = "panel-2") else it })
-        assertEquals(retyped.layer("panel-2"), mergeRebuild(retyped, edited.with("panel-2") { (it as ShapeLayer).copy(x = 9.0, overrides = setOf("x")) }).layer("panel-2"))
+        assertEquals(retyped.layer("panel-2"), mergeRebuild(retyped, edited.with("panel-2") { (it as Layer.Shape).copy(x = 9.0, overrides = setOf("x")) }).layer("panel-2"))
     }
 
     @Test
@@ -436,7 +436,7 @@ class SwitchRebuildTest {
         assertValid(switched)
         assertEquals(1, switched.layers.count { it.id == "panel-3" })
         assertEquals("panel-3", switched.layers.first { it.id == "panel-3" }.slot)
-        assertEquals("panel-3-2", switched.layers.first { it.slot == null && it !is GroupLayer }.id)
+        assertEquals("panel-3-2", switched.layers.first { it.slot == null && it !is Layer.Group }.id)
     }
 
     @Test
@@ -467,8 +467,8 @@ class SwitchRebuildTest {
     @Test
     fun `a slot layer the person hid stays hidden on a switch, and a hidden panel comes back with the design`() {
         val hidden = under()
-            .with("headline") { (it as TextLayer).copy(visible = false, x = 5.0, overrides = setOf("visible", "x")) }
-            .with("panel-1") { (it as ShapeLayer).copy(visible = false, overrides = setOf("visible")) }
+            .with("headline") { (it as Layer.Text).copy(visible = false, x = 5.0, overrides = setOf("visible", "x")) }
+            .with("panel-1") { (it as Layer.Shape).copy(visible = false, overrides = setOf("visible")) }
         val switched = mergeRebuild(over(), hidden)
         assertFalse(switched.layer("headline").visible)
         assertEquals(90.0, switched.layer("headline").asText().x, 1e-9, "the position is the new design's")
@@ -481,14 +481,14 @@ class SwitchRebuildTest {
     @Test
     fun `keeping every override on a switch keeps the other hand edits and takes the fresh order`() {
         val moved = under()
-            .with("headline") { (it as TextLayer).copy(x = 333.0, overrides = setOf("x")) }
-            .with("badge") { (it as BadgeLayer).copy(fill = SolidFill("#00FF00"), overrides = setOf("fill")) }
-        val reset = moved.with("badge") { (it as BadgeLayer).copy(overrides = emptySet()) }
+            .with("headline") { (it as Layer.Text).copy(x = 333.0, overrides = setOf("x")) }
+            .with("badge") { (it as Layer.Badge).copy(fill = Fill.Solid("#00FF00"), overrides = setOf("fill")) }
+        val reset = moved.with("badge") { (it as Layer.Badge).copy(overrides = emptySet()) }
         val merged = mergeRebuild(over(), reset, keepAll = true)
         assertEquals(333.0, merged.layer("headline").asText().x, 1e-9)
         assertEquals(
-            SolidFill("#FF0000"),
-            (merged.layer("badge") as BadgeLayer).fill,
+            Fill.Solid("#FF0000"),
+            (merged.layer("badge") as Layer.Badge).fill,
             "the badge color is the design's once its override is cleared"
         )
         assertEquals(listOf("background", "panel-1", "hero", "panel-2", "headline", "badge"), merged.ids())

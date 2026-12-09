@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.Crop
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.ImageFit
@@ -95,7 +94,7 @@ class DecodedImageCache(private val maxPixels: Long = 96_000_000) {
 private fun isIntegral(box: Box, scale: Double): Boolean =
     listOf(box.x, box.y, box.x + box.width, box.y + box.height).all { abs(it * scale - round(it * scale)) < 1e-6 }
 
-internal fun planImage(layer: ImageLayer, renderContext: RenderContext): LayerPlan {
+internal fun planImage(layer: Layer.Image, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val mask = layer.mask?.let { shapePath(it.shape, box, it.cornerRadius, it.points) }
     val edge: Shape = mask ?: Rectangle2D.Double(box.x, box.y, box.width, box.height)
@@ -127,7 +126,7 @@ internal fun planImage(layer: ImageLayer, renderContext: RenderContext): LayerPl
 private fun drawFitted(
     g: Graphics2D,
     source: BufferedImage,
-    layer: ImageLayer,
+    layer: Layer.Image,
     box: Box,
     scale: Double,
     tone: ResolvedTone?
@@ -171,7 +170,7 @@ internal fun contained(aspect: Double, box: Box, align: HAlign): Box {
     return Box(x, box.y + (box.height - h) / 2, w, h)
 }
 
-internal fun planLogo(layer: LogoLayer, renderContext: RenderContext): LayerPlan {
+internal fun planLogo(layer: Layer.Logo, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val ref = layer.asset ?: (renderContext.tokens.logos[layer.variant] ?: renderContext.tokens.logos[LogoVariant.PRIMARY])
     val image = ref?.let { renderContext.images.image(it) }

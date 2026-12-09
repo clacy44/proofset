@@ -1,14 +1,9 @@
 package io.github.clacy44.creative.pipeline.template.product
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
+import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.render.Box
@@ -66,8 +61,8 @@ private const val OBSTACLE_OPACITY = 0.25
  * when it meets the product.
  */
 internal fun LayoutBuilder.placeProductClear() {
-    val backdrop = layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "backdrop" } ?: return
-    val product = layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "product" } ?: return
+    val backdrop = layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "backdrop" } ?: return
+    val product = layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "product" } ?: return
     val cut = content.product ?: return
     val window = Box(backdrop.x, backdrop.y, backdrop.width, backdrop.height)
     val artboard = Box(0.0, 0.0, frame.width, frame.height)
@@ -94,7 +89,7 @@ internal fun LayoutBuilder.placeProductClear() {
 /** In a banner of a made design a badge that meets the product [at] is left out, as a picture too small for both is. */
 private fun LayoutBuilder.dropBadgeUnder(madeBanner: Boolean, at: Box) {
     if (!madeBanner) return
-    val badge = layers.filterIsInstance<BadgeLayer>().firstOrNull() ?: return
+    val badge = layers.filterIsInstance<Layer.Badge>().firstOrNull() ?: return
     if (turned(Box(badge.x, badge.y, badge.width, badge.height), badge.rotation).overlaps(at)) {
         layers.remove(badge)
         dropped += DroppedSlot("badge", "would cover the product", DropKind.NO_ROOM)
@@ -103,7 +98,7 @@ private fun LayoutBuilder.dropBadgeUnder(madeBanner: Boolean, at: Box) {
 
 private fun LayoutBuilder.clearBox(
     window: Box,
-    backdrop: ImageLayer,
+    backdrop: Layer.Image,
     artboard: Box,
     room: Box,
     cut: ProductCut,
@@ -173,11 +168,11 @@ private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List
     val grow = CLEARANCE * frame.u
     val boxes = buildList {
         addAll(this@obstacles.copyBoxes)
-        this@obstacles.layers.filter { it is TextLayer || it is CtaLayer }.mapTo(this) { Box(it.x, it.y, it.width, it.height) }
+        this@obstacles.layers.filter { it is Layer.Text || it is Layer.Cta }.mapTo(this) { Box(it.x, it.y, it.width, it.height) }
         this@obstacles.layers.mapNotNullTo(this) { layer ->
             when (layer) {
-                is BadgeLayer -> if (withBadge) turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation) else null
-                is LogoLayer -> Box(layer.x, layer.y, layer.width, layer.height)
+                is Layer.Badge -> if (withBadge) turned(Box(layer.x, layer.y, layer.width, layer.height), layer.rotation) else null
+                is Layer.Logo -> Box(layer.x, layer.y, layer.width, layer.height)
                 else -> null
             }
         }
@@ -186,12 +181,12 @@ private fun LayoutBuilder.obstacles(pictureIndex: Int, withBadge: Boolean): List
         .map { OutlineArea(Rectangle2D.Double(it.x - grow, it.y - grow, it.width + 2 * grow, it.height + 2 * grow)) }
         .toMutableList()
     for (layer in layers.drop(pictureIndex + 1)) {
-        if (layer !is ShapeLayer || !layer.visible || isBannerSlot(layer.slot)) continue
+        if (layer !is Layer.Shape || !layer.visible || isBannerSlot(layer.slot)) continue
         val outline = outlineOf(layer)
         val fill = layer.fill
         val line = layer.stroke?.takeIf { fill == null && it.width > 0.0 && layer.opacity > 0.0 }
         when {
-            fill is SolidFill && layer.opacity >= OBSTACLE_OPACITY -> areas += grown(outline, 2 * grow, true)
+            fill is Fill.Solid && layer.opacity >= OBSTACLE_OPACITY -> areas += grown(outline, 2 * grow, true)
             line != null -> areas += grown(outline, line.width + 2 * grow, false)
         }
     }
@@ -205,7 +200,7 @@ private fun grown(outline: Shape, width: Double, filled: Boolean): OutlineArea {
 }
 
 /** The outline of [layer] as it is drawn, turned about its center. */
-private fun outlineOf(layer: ShapeLayer): Shape {
+private fun outlineOf(layer: Layer.Shape): Shape {
     val box = Box(layer.x, layer.y, layer.width, layer.height)
     val shape = shapePath(layer.shape, box, layer.cornerRadius, layer.points)
     if (layer.rotation == 0.0) return shape

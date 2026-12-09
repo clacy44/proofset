@@ -1,12 +1,12 @@
 package io.github.clacy44.creative.pipeline.template.plan.codec
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.localesOf
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
  * The round button that straddles the picture (Button.straddle, ButtonShape.CIRCLE), as the calm round system draws it.
  */
 class PlanStraddleTest {
-    private val calm: LayoutPlan by lazy { assertIs<PlanOk<LayoutPlan>>(
+    private val calm: LayoutPlan by lazy { assertIs<PlanResult.Ok<LayoutPlan>>(
         decodePlan(planText("src/main/resources/layouts/systems/calm-round.json"))
     ).value }
 
@@ -109,13 +109,13 @@ class PlanStraddleTest {
         val text = encodePlan(plain)
         assertEquals(4, Regex("\"straddle\":true").findAll(text).count(), "four shapes still write it")
         assertEquals(4, Regex("straddle").findAll(text).count(), "the shape that does not has no key")
-        assertEquals(plain, assertIs<PlanOk<LayoutPlan>>(decodePlan(text)).value)
-        assertEquals(false, assertIs<PlanOk<LayoutPlan>>(decodePlan(text)).value.layouts.square.button.straddle)
+        assertEquals(plain, assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(text)).value)
+        assertEquals(false, assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(text)).value.layouts.square.button.straddle)
     }
 
     @Test
     fun `the round button keeps an aspect of one at every size of the presets, in both languages of both example brands`() {
-        val template = assertIs<PlanOk<AcceptedPlan>>(
+        val template = assertIs<PlanResult.Ok<AcceptedPlan>>(
             acceptPlan(planText("src/main/resources/layouts/systems/calm-round.json"), "system-calm-round")
         ).value.template
         var checked = 0
@@ -125,11 +125,11 @@ class PlanStraddleTest {
                 val class_ = aspectClassOf(format)
                 // the banner sizes fall back to the family's own layout
                 if (class_ == AspectClass.WIDE || class_ == AspectClass.STRIP) continue
-                val doc = assertIs<Built>(
+                val doc = assertIs<BuildResult.Built>(
                     buildDocument(template, format, content, brand.tokens, exampleFonts),
                     "${brand.id} $locale ${format.id}"
                 ).document
-                val cta = doc.layers.filterIsInstance<CtaLayer>().single { it.visible }
+                val cta = doc.layers.filterIsInstance<Layer.Cta>().single { it.visible }
                 assertTrue(
                     abs(cta.width - cta.height) < 0.5,
                     "${brand.id} $locale ${format.id}: the button is ${cta.width} by ${cta.height}"

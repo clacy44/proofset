@@ -80,6 +80,12 @@ private fun cellWindows(
         )
     }
 
+/** The size of a window in cells: [columns] by [rows]. */
+private data class WindowCells(
+    val columns: Int,
+    val rows: Int
+)
+
 /**
  * The fewest cells, and then the smallest long side and the fewest columns, of a window with the outline of [frame] in
  * [shape] that the fit draws the product of [facts] in at the size floor ([sizeFloor]) or more, in every size of
@@ -92,11 +98,11 @@ private fun smallestWindow(
     shape: AspectClass,
     frame: Frame,
     formats: List<Format>
-): Pair<Int, Int>? {
+): WindowCells? {
     val picture = listOf(LabeledFacts("the product", "", facts))
     val floor = sizeFloor(shape)
-    val windows = (2..GRID).flatMap { cols -> (2..GRID).map { rows -> cols to rows } }
-        .sortedWith(compareBy({ it.first * it.second }, { max(it.first, it.second) }, { it.first }))
+    val windows = (2..GRID).flatMap { cols -> (2..GRID).map { rows -> WindowCells(cols, rows) } }
+        .sortedWith(compareBy({ it.columns * it.rows }, { max(it.columns, it.rows) }, { it.columns }))
     return windows.firstOrNull { (cols, rows) -> bestFit(
         cellWindows(formats, shape, cols, rows, frame),
         picture,
@@ -118,9 +124,9 @@ fun smallestWindowSentence(facts: PictureFacts, shape: AspectClass, formats: Lis
     if (reached.isEmpty()) return null
     val groups = reached.groupBy({ it.second }, { it.first.phrase })
     val parts = if (groups.size == 1 && reached.size == Frame.entries.size) {
-        listOf("${groups.keys.single().first} by ${groups.keys.single().second} with or without a mask")
+        listOf("${groups.keys.single().columns} by ${groups.keys.single().rows} with or without a mask")
     } else {
-        groups.map { (size, phrases) -> "${size.first} by ${size.second} with ${phrases.joinToString(" or ")}" }
+        groups.map { (size, phrases) -> "${size.columns} by ${size.rows} with ${phrases.joinToString(" or ")}" }
     }
     val list = if (parts.size == 1) parts.single() else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
     val missing = found.filter { it.second == null }.joinToString(" or ") { it.first.phrase }

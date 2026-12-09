@@ -2,7 +2,7 @@ package io.github.clacy44.creative.studio.design.layout
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.fill.FilledPlan
@@ -44,7 +44,7 @@ class LayoutFillTest {
     @TempDir
     lateinit var dir: Path
 
-    private val goodArch: LayoutPlan get() = (decodePlan(recordedText("good-arch-golden")) as PlanOk<LayoutPlan>).value
+    private val goodArch: LayoutPlan get() = (decodePlan(recordedText("good-arch-golden")) as PlanResult.Ok<LayoutPlan>).value
 
     private fun storedPlan(app: StudioApp, job: Job): LayoutPlan =
         (app.layouts.lookup(job.events("layoutSaved").single().data!!.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found).accepted.plan

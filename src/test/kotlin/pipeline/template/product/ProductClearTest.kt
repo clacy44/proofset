@@ -1,12 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.product
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.Point
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.Mask
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.Format
@@ -22,7 +17,7 @@ import io.github.clacy44.creative.pipeline.template.SplitExample
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.splitExamples
 import java.awt.geom.Area
@@ -71,7 +66,7 @@ class ProductClearTest {
         return base.copy(layouts = base.layouts + (shape to layout.copy(hero = hero, shapes = listOf(cut), stacks = stacks)))
     }
 
-    private fun build(template: Template, format: Format, example: SplitExample = splitExamples.first()): Built {
+    private fun build(template: Template, format: Format, example: SplitExample = splitExamples.first()): BuildResult.Built {
         val content = example.content("en").copy(badge = listOf("NEW"))
         return assertIs(
             buildDocument(template, format, content, example.brand.tokens, exampleFonts),
@@ -84,12 +79,12 @@ class ProductClearTest {
         return value
     }
 
-    private fun Built.layer(slot: String): ImageLayer = document.layers.filterIsInstance<ImageLayer>().first { it.slot == slot }
+    private fun BuildResult.Built.layer(slot: String): Layer.Image = document.layers.filterIsInstance<Layer.Image>().first { it.slot == slot }
 
     private fun Box.area(): Area = Area(Rectangle2D.Double(x, y, width, height))
 
-    private fun Built.cutArea(): Area = document.layers
-        .filterIsInstance<ShapeLayer>()
+    private fun BuildResult.Built.cutArea(): Area = document.layers
+        .filterIsInstance<Layer.Shape>()
         .first { it.slot == "cut" }
         .let {
             Area(shapePath(it.shape, Box(it.x, it.y, it.width, it.height), it.cornerRadius, it.points))
@@ -139,8 +134,8 @@ class ProductClearTest {
             val label = "${format.id} ${if (mask == null) "rectangle" else "ellipse"}"
             val others = built.document.layers.mapNotNull { layer ->
                 when (layer) {
-                    is TextLayer, is CtaLayer -> measureLayer(layer, context).bounds
-                    is BadgeLayer, is LogoLayer -> Box(layer.x, layer.y, layer.width, layer.height)
+                    is Layer.Text, is Layer.Cta -> measureLayer(layer, context).bounds
+                    is Layer.Badge, is Layer.Logo -> Box(layer.x, layer.y, layer.width, layer.height)
                     else -> null
                 }
             }

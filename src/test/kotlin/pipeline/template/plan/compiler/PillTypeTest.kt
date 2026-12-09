@@ -1,13 +1,12 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.Badge
@@ -49,7 +48,7 @@ class PillTypeTest {
 
     private fun types(style: BadgeStyle, width: Int, height: Int): Pair<Double, Double> {
         val format = builtInFormats().first { it.width == width && it.height == height }
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(
                 template(style),
                 format,
@@ -59,8 +58,8 @@ class PillTypeTest {
             )
         )
         val context = brand.context("en")
-        val badge = checkNotNull(built.document.layers.filterIsInstance<BadgeLayer>().singleOrNull()) { "no badge at $width x $height: ${built.document.origin?.dropped}" }
-        val cta = checkNotNull(built.document.layers.filterIsInstance<CtaLayer>().singleOrNull()) { "no button at $width x $height" }
+        val badge = checkNotNull(built.document.layers.filterIsInstance<Layer.Badge>().singleOrNull()) { "no badge at $width x $height: ${built.document.origin?.dropped}" }
+        val cta = checkNotNull(built.document.layers.filterIsInstance<Layer.Cta>().singleOrNull()) { "no button at $width x $height" }
         return Pair(
             checkNotNull(measureLayer(badge, context).text).fontSize,
             checkNotNull(measureLayer(cta, context).text).fontSize

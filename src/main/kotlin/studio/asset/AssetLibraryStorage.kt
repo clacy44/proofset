@@ -115,7 +115,7 @@ class AssetLibraryStorage(
      * its backdrop stands in and the run asks the provider for none; a stand-in hero is no hero.
      */
     private fun heroOf(media: ProductMedia): Asset? =
-        media.heroAssetId?.let(store::get)?.takeIf { !it.provenance.placeholder } ?: store.splitPictures(media)?.second?.let(store::get)
+        media.heroAssetId?.let(store::get)?.takeIf { !it.provenance.placeholder } ?: store.splitPictures(media)?.backdropId?.let(store::get)
 
     private fun assetFor(key: String): Asset? {
         chosenName.matchEntire(key)?.let { m ->

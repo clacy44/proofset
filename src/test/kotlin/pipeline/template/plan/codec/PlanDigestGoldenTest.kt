@@ -101,8 +101,8 @@ class PlanDigestGoldenTest {
     @Test
     fun `every plan on file compiles to the same bytes and the same digest as before the new words`() {
         for ((file, expected) in pinned) {
-            val plan = (decodePlan(planTextOf(file)) as PlanOk).value
-            val template = (compilePlan(plan, "made-test") as PlanOk).value
+            val plan = (decodePlan(planTextOf(file)) as PlanResult.Ok).value
+            val template = (compilePlan(plan, "made-test") as PlanResult.Ok).value
             assertEquals(expected.first, sha256(encodeTemplate(template)), "$file bytes")
             assertEquals(expected.second, templateDigest(template), "$file digest")
         }

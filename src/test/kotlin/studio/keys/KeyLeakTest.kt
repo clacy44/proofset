@@ -6,8 +6,7 @@ import ch.qos.logback.classic.spi.IThrowableProxy
 import ch.qos.logback.core.read.ListAppender
 import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
@@ -767,10 +766,10 @@ class KeyLeakTest {
         assertTrue(escaped in answer)
         val sentence = "The text holds something that looks like a secret key, so it was not read."
         // Without the configured key the same text is a plan: only the key makes the gate refuse it.
-        assertIs<PlanOk<*>>(gateLayout(answer, "layout-unescaped-control", emptyList()))
+        assertIs<PlanResult.Ok<*>>(gateLayout(answer, "layout-unescaped-control", emptyList()))
         assertEquals(
             listOf(sentence),
-            assertIs<PlanRefused>(gateLayout(answer, "layout-escaped", listOf(secret))).problems
+            assertIs<PlanResult.Refused>(gateLayout(answer, "layout-escaped", listOf(secret))).problems
         )
         val scripted = ScriptedGemini { _, _, _ -> modelReply(answer) }
         val app = layoutApp(dir, scripted, key = secret)
@@ -829,7 +828,7 @@ class KeyLeakTest {
         val escaped = escapedIdeaAnswer()
         val answer = escaped.substring(0, escaped.lastIndexOf('}')) + ",\"extra\":1" + escaped.substring(escaped.lastIndexOf('}'))
         assertFalse(secret in answer, "the answer as written does not hold the key")
-        assertFalse(decodePlan(answer) is PlanOk<*>, "the strict reader refuses the answer")
+        assertFalse(decodePlan(answer) is PlanResult.Ok<*>, "the strict reader refuses the answer")
         val scripted = ScriptedGemini { _, _, _ -> modelReply(answer) }
         val app = layoutApp(dir, scripted, key = secret)
         application { studioModule(app) }
@@ -851,7 +850,7 @@ class KeyLeakTest {
         // What a cut-off leaves: the text stops before the plan is closed, so it is not a plan and only its escapes can
         // show the key.
         val answer = whole.substring(0, whole.lastIndexOf('}'))
-        assertTrue(secret !in answer && decodePlan(answer) !is PlanOk<*>, "the cut-off text is no plan and does not hold the key as written")
+        assertTrue(secret !in answer && decodePlan(answer) !is PlanResult.Ok<*>, "the cut-off text is no plan and does not hold the key as written")
         val scripted = ScriptedGemini { call, _, _ -> if (call == 1) modelReply(answer, status = "incomplete") else okRecorded("good-split-window") }
         val app = layoutApp(dir, scripted, key = secret)
         application { studioModule(app) }

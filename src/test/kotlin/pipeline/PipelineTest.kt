@@ -1,18 +1,11 @@
 package io.github.clacy44.creative.pipeline
 
 import io.github.clacy44.creative.pipeline.check.Status
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.decodeDocument
 import io.github.clacy44.creative.pipeline.document.validateDocument
-import io.github.clacy44.creative.pipeline.events.CreativeDone
-import io.github.clacy44.creative.pipeline.events.CreativeFailed
-import io.github.clacy44.creative.pipeline.events.HeroResolved
-import io.github.clacy44.creative.pipeline.events.HeroStarted
-import io.github.clacy44.creative.pipeline.events.LegalFlagged
 import io.github.clacy44.creative.pipeline.events.PipelineEvent
 import io.github.clacy44.creative.pipeline.events.Stage
-import io.github.clacy44.creative.pipeline.events.StageFinished
-import io.github.clacy44.creative.pipeline.events.StageStarted
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.format.customFormat
@@ -213,8 +206,8 @@ class PipelineTest {
         assertEquals(2, generator.prompts.size)
         assertEquals(listOf(AspectRatio.SQUARE, AspectRatio.SQUARE), generator.shapes.toList())
         assertEquals(setOf("1:1"), report.creatives.map { it.heroShape }.toSet())
-        assertEquals(listOf("1:1", "1:1"), events.filterIsInstance<HeroStarted>().map { it.shape })
-        assertEquals(listOf("1:1", "1:1"), events.filterIsInstance<HeroResolved>().map { it.shape })
+        assertEquals(listOf("1:1", "1:1"), events.filterIsInstance<PipelineEvent.HeroStarted>().map { it.shape })
+        assertEquals(listOf("1:1", "1:1"), events.filterIsInstance<PipelineEvent.HeroResolved>().map { it.shape })
     }
 
     @Test
@@ -607,10 +600,10 @@ class PipelineTest {
         assertEquals(emptyList(), report.failures)
         assertEquals(emptyList(), report.layoutFailures)
         assertEquals(8, report.creatives.size)
-        assertEquals(8, events.filterIsInstance<CreativeDone>().size)
+        assertEquals(8, events.filterIsInstance<PipelineEvent.CreativeDone>().size)
         val squeezed = events
             .asSequence()
-            .filterIsInstance<CreativeDone>()
+            .filterIsInstance<PipelineEvent.CreativeDone>()
             .mapNotNull { it.document?.origin }
             .filter { it.squeezed.isNotEmpty() }
             .toList()
@@ -643,8 +636,8 @@ class PipelineTest {
         assertEquals(6, report.layoutFailures.size)
         assertTrue(report.layoutFailures.all { it.slot == "headline" && it.locale == "en" })
         assertEquals(6, report.failures.size)
-        assertEquals(6, events.filterIsInstance<CreativeFailed>().size)
-        assertEquals(6, events.filterIsInstance<CreativeDone>().size)
+        assertEquals(6, events.filterIsInstance<PipelineEvent.CreativeFailed>().size)
+        assertEquals(6, events.filterIsInstance<PipelineEvent.CreativeDone>().size)
     }
 
     @Test
@@ -664,18 +657,18 @@ class PipelineTest {
                 )
             )
         }
-        val stages = events.filterIsInstance<StageStarted>().map { it.stage }
+        val stages = events.filterIsInstance<PipelineEvent.StageStarted>().map { it.stage }
         assertEquals(Stage.entries, stages)
-        assertEquals(Stage.entries, events.filterIsInstance<StageFinished>().map { it.stage })
-        assertEquals(2, events.filterIsInstance<HeroStarted>().size)
-        val resolved = events.filterIsInstance<HeroResolved>()
+        assertEquals(Stage.entries, events.filterIsInstance<PipelineEvent.StageFinished>().map { it.stage })
+        assertEquals(2, events.filterIsInstance<PipelineEvent.HeroStarted>().size)
+        val resolved = events.filterIsInstance<PipelineEvent.HeroResolved>()
         assertEquals(2, resolved.size)
         assertTrue(resolved.all { it.source == HeroSource.GENERATED_NOW && it.key != null && it.shape == "1:1" })
-        val done = events.filterIsInstance<CreativeDone>()
+        val done = events.filterIsInstance<PipelineEvent.CreativeDone>()
         assertEquals(report.creatives.map { it.file }.toSet(), done.map { it.file }.toSet())
         assertTrue(done.all { it.document != null })
         // A hero starts before it resolves.
-        assertTrue(events.indexOfFirst { it is HeroStarted } < events.indexOfFirst { it is HeroResolved })
+        assertTrue(events.indexOfFirst { it is PipelineEvent.HeroStarted } < events.indexOfFirst { it is PipelineEvent.HeroResolved })
     }
 
     @Test
@@ -696,9 +689,9 @@ class PipelineTest {
                 )
             )
         }
-        assertEquals(1, events.filterIsInstance<LegalFlagged>().size)
+        assertEquals(1, events.filterIsInstance<PipelineEvent.LegalFlagged>().size)
         assertTrue(generator.prompts.isEmpty())
-        assertTrue(events.none { it is HeroStarted || it is CreativeDone })
+        assertTrue(events.none { it is PipelineEvent.HeroStarted || it is PipelineEvent.CreativeDone })
     }
 
     private fun customContent(cta: String?, legal: String?, eyebrow: String? = null) = ContentSource { product: Product, locale: String, message: LocalizedMessage ->
@@ -763,7 +756,7 @@ class PipelineTest {
         )
         assertEquals(
             "asset-${report.creatives.first().product}",
-            (doc.layers.single { it.id == "hero" } as ImageLayer).asset
+            (doc.layers.single { it.id == "hero" } as Layer.Image).asset
         )
     }
 

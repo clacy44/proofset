@@ -1,16 +1,14 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.DropKind
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.slotSentenceName
 import io.github.clacy44.creative.pipeline.document.style.CtaIcon
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.LinkField
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.document.style.TextFit
 import io.github.clacy44.creative.pipeline.document.style.VAlign
@@ -147,7 +145,7 @@ internal fun LayoutBuilder.buttonWidthOf(stack: StackSpec): Double? {
     val item = stack.items.firstOrNull { it.slot == "cta" } ?: return null
     val text = contentFor("cta") ?: return null
     val entry = entryFor(item, text)
-    return ctaHugSize(ctaFor(entry, stack, entry.maxSize, frame.width), renderContext).first
+    return ctaHugSize(ctaFor(entry, stack, entry.maxSize, frame.width), renderContext).width
 }
 
 /**
@@ -167,8 +165,8 @@ internal fun LayoutBuilder.stackLayers(stack: StackSpec, layout: ClassLayout): L
         content.legalRequired,
         CLEARANCE * frame.u
     )
-    if (fit is StackFailed) abort(fit.slot, fit.reason, fit.neededPx, fit.availablePx)
-    fit as StackFitted
+    if (fit is StackFit.Failed) abort(fit.slot, fit.reason, fit.neededPx, fit.availablePx)
+    fit as StackFit.Fitted
     dropped += fit.dropped
     squeezed += fit.squeezed
     return fit.items.map { placed ->
@@ -233,9 +231,9 @@ private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): Fit
             val w = if (circle) max(hugW, hugH) else hugW
             val h = if (circle) w else hugH
             if (w <= room + 0.01) {
-                ItemFits(w, h)
+                ItemFit.Fits(w, h)
             } else {
-                ItemMisfit { Misfit("the button label needs ${w.roundToInt()} px at ${size.roundToInt()} px; this column allows ${room.roundToInt()} px", w, room) }
+                ItemFit.Misfit { Misfit("the button label needs ${w.roundToInt()} px at ${size.roundToInt()} px; this column allows ${room.roundToInt()} px", w, room) }
             }
         }
     }
@@ -258,7 +256,7 @@ private fun LayoutBuilder.fitItem(entry: Entry, stack: StackSpec, box: Box): Fit
         if (extent != null) {
             inkFits(entry, stack, box.width, size, extent.width, extent.height, max(style.maxLines, extent.lines))
         } else {
-            ItemMisfit { whyNotText(entry, size, box.width) }
+            ItemFit.Misfit { whyNotText(entry, size, box.width) }
         }
     }
 }
@@ -276,9 +274,9 @@ private fun LayoutBuilder.inkFits(
     extentWidth: Double,
     extentHeight: Double,
     lines: Int
-): ItemFits {
+): ItemFit.Fits {
     val ink = measureLayer(textLayerAt(entry, stack, 0.0, 0.0, width, extentHeight, size, lines), renderContext).bounds
-    return ItemFits(extentWidth, extentHeight, -ink.y, ink.y + ink.height - extentHeight)
+    return ItemFit.Fits(extentWidth, extentHeight, -ink.y, ink.y + ink.height - extentHeight)
 }
 
 private fun LayoutBuilder.whyNotText(entry: Entry, size: Double, width: Double): Misfit {
@@ -329,7 +327,7 @@ private fun LayoutBuilder.textLayer(
     box: Box,
     y: Double,
     placed: PlacedItem
-): TextLayer {
+): Layer.Text {
     val style = entry.item.style
     copyBoxes += Box(extentX(stack.align, box, placed.width), y, placed.width, placed.height)
     // A squeezed text may run to more lines than the template's own limit; the layer says so, or the renderer would cut
@@ -366,10 +364,10 @@ private fun LayoutBuilder.textLayerAt(
     height: Double,
     size: Double,
     lines: Int
-): TextLayer {
+): Layer.Text {
     val slot = entry.item.slot
     val style = entry.item.style
-    return TextLayer(
+    return Layer.Text(
         id = slot, name = layerNames.getValue(slot), slot = slot, link = links.getValue(slot),
         x = x, y = y, width = width, height = height,
         text = entry.text, font = entry.font, fontSize = size,
@@ -391,11 +389,11 @@ private fun LayoutBuilder.textLayerAt(
  * Only a label already squeezed to its floor gets its padding cut to 30 percent as the very last step, so that the
  * longest copy still gets a button.
  */
-private fun LayoutBuilder.ctaFor(entry: Entry, stack: StackSpec, size: Double, width: Double): CtaLayer {
+private fun LayoutBuilder.ctaFor(entry: Entry, stack: StackSpec, size: Double, width: Double): Layer.Cta {
     val circle = isCircle(entry)
     // What a button needs of the room [width] is its width, and for a circle its diameter: the larger of the two sides
     // it hugs.
-    fun needed(layer: CtaLayer) = ctaHugSize(layer, renderContext).let { (w, h) -> if (circle) max(w, h) else w }
+    fun needed(layer: Layer.Cta) = ctaHugSize(layer, renderContext).let { (w, h) -> if (circle) max(w, h) else w }
     val full = ctaPrototype(entry, stack, size)
     if (needed(full) <= width + 0.01) return full
     val bare = full.copy(icon = CtaIcon.NONE)
@@ -418,7 +416,7 @@ private fun LayoutBuilder.ctaPrototype(
     size: Double,
     x: Double = 0.0,
     y: Double = 0.0
-): CtaLayer {
+): Layer.Cta {
     val spec = entry.item.cta ?: abort("cta", "the template gives the button no style")
     val style = entry.item.style
     val scale = size / entry.maxSize
@@ -426,7 +424,7 @@ private fun LayoutBuilder.ctaPrototype(
     // A circle has the same air on every side of its label, so that it is not wider than it needs to be.
     val padY = frame.length(spec.padY) * scale
     val padX = if (circle) padY else frame.length(spec.padX) * scale
-    return CtaLayer(
+    return Layer.Cta(
         id = "cta",
         name = layerNames.getValue("cta"),
         slot = "cta",
@@ -439,14 +437,14 @@ private fun LayoutBuilder.ctaPrototype(
         font = entry.font,
         fontSize = size,
         textColor = spec.textColor,
-        fill = SolidFill(spec.fill),
+        fill = Fill.Solid(spec.fill),
         stroke = spec.stroke?.let { Stroke(it.color, frame.length(it.width)) },
         cornerRadius = if (spec.radius == "pill" || circle) 0.0 else frame.length(spec.radius), paddingX = padX, paddingY = padY,
         icon = spec.icon, letterSpacing = style.letterSpacing, transform = style.transform, hug = true, anchor = stack.align
     )
 }
 
-private fun LayoutBuilder.ctaLayer(entry: Entry, stack: StackSpec, box: Box, y: Double, placed: PlacedItem): CtaLayer {
+private fun LayoutBuilder.ctaLayer(entry: Entry, stack: StackSpec, box: Box, y: Double, placed: PlacedItem): Layer.Cta {
     val x = extentX(stack.align, box, placed.width)
     val circle = isCircle(entry)
     val proto = ctaFor(entry, stack, placed.size, if (circle) min(box.width, box.height) else box.width).copy(x = x, y = y)

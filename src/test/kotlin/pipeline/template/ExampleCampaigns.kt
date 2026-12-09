@@ -3,10 +3,8 @@ package io.github.clacy44.creative.pipeline.template
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.CreativeFacts
 import io.github.clacy44.creative.pipeline.check.reviewCreative
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.localize.localizedMessages
 import io.github.clacy44.creative.pipeline.model.Brief
@@ -15,7 +13,7 @@ import io.github.clacy44.creative.pipeline.model.loadBrief
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.renderDocument
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import java.awt.Color
 import java.awt.image.BufferedImage
@@ -109,11 +107,11 @@ internal fun reviewedCreative(
     content: CreativeContent,
     images: ImageSource = brand.images
 ): ReviewedCreative? {
-    val built = buildDocument(template, format, content, brand.tokens, exampleFonts) as? Built ?: return null
+    val built = buildDocument(template, format, content, brand.tokens, exampleFonts) as? BuildResult.Built ?: return null
     val doc = built.document
     val ctx = RenderContext(brand.tokens, exampleFonts, images, Locale.forLanguageTag(content.locale))
     val rendered = renderDocument(doc, ctx, 1.0)
-    val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+    val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
     val background = renderDocument(doc, ctx, 1.0, copy)
     return ReviewedCreative(
         doc,

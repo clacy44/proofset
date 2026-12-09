@@ -9,7 +9,7 @@ import io.github.clacy44.creative.pipeline.template.briefOf
 import io.github.clacy44.creative.pipeline.template.campaignContent
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.localesOf
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
@@ -34,7 +34,7 @@ internal val goodPlanFiles = listOf(
 
 internal fun planText(file: String): String = Files.readString(Path.of(file))
 
-internal fun readPlan(file: String): LayoutPlan = assertIs<PlanOk<LayoutPlan>>(decodePlan(planText(file)), file).value
+internal fun readPlan(file: String): LayoutPlan = assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(planText(file)), file).value
 
 /** The example plan, which is the one the tests change one thing in. */
 internal val basePlan: LayoutPlan by lazy { readPlan(goodPlanFiles.first()) }
@@ -51,7 +51,7 @@ internal fun LayoutPlan.withShape(shape: AspectClass, change: (ShapeLayout) -> S
     })
 }
 
-internal fun compiled(plan: LayoutPlan, id: String = "made-test"): Template = assertIs<PlanOk<Template>>(
+internal fun compiled(plan: LayoutPlan, id: String = "made-test"): Template = assertIs<PlanResult.Ok<Template>>(
     compilePlan(plan, id)
 ).value
 

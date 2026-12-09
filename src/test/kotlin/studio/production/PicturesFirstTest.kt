@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.production
 
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.Crop
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureFocus
@@ -66,7 +66,7 @@ private fun Produced.look(): Look {
 /** The crop and the asset of the hero layer of each portrait creative of the first product, by its key. */
 private fun Produced.heroCrops(): Map<String, Pair<Crop, String>> =
     app.documents.keys(GOLDEN).filter { it.productId == PACK_SHOT_PRODUCT && it.formatId == "social-portrait" }.sortedBy { it.toString() }.associate { key ->
-        val hero = app.documents.read(GOLDEN, key)!!.layers.filterIsInstance<ImageLayer>().first { it.slot == "hero" }
+        val hero = app.documents.read(GOLDEN, key)!!.layers.filterIsInstance<Layer.Image>().first { it.slot == "hero" }
         key.toString() to (hero.crop to hero.asset)
     }
 

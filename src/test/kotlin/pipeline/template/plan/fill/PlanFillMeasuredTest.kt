@@ -8,7 +8,7 @@ import io.github.clacy44.creative.pipeline.template.SplitExample
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
 import io.github.clacy44.creative.pipeline.template.plan.compiler.readPlan
@@ -99,7 +99,7 @@ class PlanFillMeasuredTest {
         for ((name, plan) in measuredPlans) {
             val once = fillPlan(acceptedOf(plan), meter)
             assertEquals(emptyList(), checkPlan(once.accepted.plan), name)
-            assertNotNull(compilePlan(once.accepted.plan, "made-measured").takeIf { it is PlanOk }, name)
+            assertNotNull(compilePlan(once.accepted.plan, "made-measured").takeIf { it is PlanResult.Ok }, name)
             val twice = fillPlan(once.accepted, meter)
             assertEquals(emptyList(), twice.shapes, "$name: a second fill changed ${twice.mends}")
             assertEquals(once.accepted.plan, twice.accepted.plan, name)

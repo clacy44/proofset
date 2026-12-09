@@ -1,11 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.RenderContext
@@ -16,13 +12,12 @@ import io.github.clacy44.creative.pipeline.template.SheetTile
 import io.github.clacy44.creative.pipeline.template.contactSheet
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.turned
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.MAX_LAYOUT_SHAPES
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMark
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMarkSlot
@@ -127,7 +122,7 @@ class PlanMarksFixtureTest {
 
     @Test
     fun `the fixture is accepted by the studio's reader and passes the proof for both example campaigns, in every language`() = runBlocking {
-        val accepted = assertIs<PlanOk<AcceptedPlan>>(acceptPlan(planText(MARKS_PLAN), "worked-marks-every-word")).value
+        val accepted = assertIs<PlanResult.Ok<AcceptedPlan>>(acceptPlan(planText(MARKS_PLAN), "worked-marks-every-word")).value
         for (brand in exampleBrands) assertEquals(
             emptyList(),
             proveTemplate(accepted.template, proofCampaignOf(brand)).problems,
@@ -171,8 +166,8 @@ class PlanMarksFixtureTest {
         val extra = mutableListOf<String>()
         for (brand in exampleBrands) for ((locale, copy) in proofCampaignOf(brand).copy) for (format in builtInFormats().filter { it.id in markFormatIds }) {
             val label = "${brand.id} $locale ${format.id}"
-            val built = assertIs<Built>(buildDocument(template, format, copy, brand.tokens, exampleFonts), label)
-            val plain = assertIs<Built>(buildDocument(bare, format, copy, brand.tokens, exampleFonts), label)
+            val built = assertIs<BuildResult.Built>(buildDocument(template, format, copy, brand.tokens, exampleFonts), label)
+            val plain = assertIs<BuildResult.Built>(buildDocument(bare, format, copy, brand.tokens, exampleFonts), label)
             val origin = checkNotNull(built.document.origin)
             val plainOrigin = checkNotNull(plain.document.origin)
             assertEquals(plainOrigin.dropped.map { it.slot }, origin.dropped.map { it.slot }, "$label leaves out")
@@ -211,12 +206,12 @@ class PlanMarksFixtureTest {
      * button, the logo or the badge's turned box.
      */
     private fun marksOnTheWords(label: String, document: CreativeDocument): List<String> {
-        val marks = document.layers.filterIsInstance<ShapeLayer>().filter { isMarkSlot(it.slot) }
+        val marks = document.layers.filterIsInstance<Layer.Shape>().filter { isMarkSlot(it.slot) }
         val named = document.layers.mapNotNull { layer ->
             val box = Box(layer.x, layer.y, layer.width, layer.height)
             when (layer) {
-                is TextLayer, is CtaLayer, is LogoLayer -> layer.id to box
-                is BadgeLayer -> layer.id to turned(box, layer.rotation)
+                is Layer.Text, is Layer.Cta, is Layer.Logo -> layer.id to box
+                is Layer.Badge -> layer.id to turned(box, layer.rotation)
                 else -> null
             }
         }
@@ -233,12 +228,12 @@ class PlanMarksFixtureTest {
         val problems = mutableListOf<String>()
         for (brand in exampleBrands) for (locale in listOf("en", "es-MX")) for (product in brand.products) for (format in builtInFormats()) {
             val label = "${brand.id} ${product.id} $locale ${format.id}"
-            val built = assertIs<Built>(
+            val built = assertIs<BuildResult.Built>(
                 buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts),
                 label
             )
-            marks += built.document.layers.count { it is ShapeLayer && isMarkSlot(it.slot) }
-            badges += built.document.layers.count { it is BadgeLayer }
+            marks += built.document.layers.count { it is Layer.Shape && isMarkSlot(it.slot) }
+            badges += built.document.layers.count { it is Layer.Badge }
             problems += marksOnTheWords(label, built.document)
         }
         println("MEASURED checked $marks marks and $badges badges in the documents of the fixture")
@@ -257,8 +252,8 @@ class PlanMarksFixtureTest {
             val sections = brand.products.map { product ->
                 SheetSection(product.name, builtInFormats().map { format ->
                     when (val result = buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts)) {
-                        is Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
-                        is Built -> SheetTile(format, renderDocument(result.document, context, 1.0).image.also { image ->
+                        is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
+                        is BuildResult.Built -> SheetTile(format, renderDocument(result.document, context, 1.0).image.also { image ->
                             if (locale == "en") writeFlat(
                                 out.resolve("full/${brand.id}-${product.id}-${format.id}.png"),
                                 image

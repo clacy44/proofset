@@ -3,9 +3,7 @@ package io.github.clacy44.creative.pipeline.template.layout
 import io.github.clacy44.creative.pipeline.check.CreativeFacts
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.check.reviewCreative
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
@@ -54,14 +52,14 @@ class GalleryLayoutTest {
         for (brand in galleryBrands) for (template in builtInTemplates()) for (format in defaultFormats) for (locale in brand.locales) for (product in brand.productIds) {
             val name = "${brand.id} ${template.id} ${format.id} $locale $product"
             when (val result = buildDocument(template, format, copyOf(brand.content(product, locale)), brand.tokens, exampleFonts)) {
-                is Built -> {
+                is BuildResult.Built -> {
                     built++
                     // Only the logo's spacing is asserted here; GalleryEveryBuildTest asserts every pair of copy.
                     overlapProblems(result.document, brand.context(locale), format)
                         .filter { logoPiece.containsMatchIn(it) }
                         .forEach { overlaps += "$name: $it" }
                 }
-                is Failed -> refused += "$name: ${result.failure.slot}: ${result.failure.reason}"
+                is BuildResult.Failed -> refused += "$name: ${result.failure.slot}: ${result.failure.reason}"
             }
         }
         return Sweep(built, refused, overlaps)
@@ -122,9 +120,9 @@ class GalleryLayoutTest {
         content: CreativeContent,
         tokens: BrandTokens
     ): Boolean? {
-        val doc = (buildDocument(template, format, content, tokens, exampleFonts) as? Built)?.document ?: return null
+        val doc = (buildDocument(template, format, content, tokens, exampleFonts) as? BuildResult.Built)?.document ?: return null
         val ctx = RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(content.locale))
-        val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+        val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
         val outcomes = reviewCreative(
             doc,
             renderDocument(doc, ctx, 1.0),
@@ -143,9 +141,9 @@ class GalleryLayoutTest {
         var plated = 0
         for (brand in galleryBrands) for (template in builtInTemplates()) for (format in defaultFormats) {
             val locale = brand.locales.first()
-            val doc = (buildDocument(template, format, brand.content(brand.productIds.first(), locale), brand.tokens, exampleFonts) as Built).document
+            val doc = (buildDocument(template, format, brand.content(brand.productIds.first(), locale), brand.tokens, exampleFonts) as BuildResult.Built).document
             val ctx = brand.context(locale)
-            val copy = doc.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+            val copy = doc.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
             val outcomes = reviewCreative(
                 doc,
                 renderDocument(doc, ctx, 1.0),

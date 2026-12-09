@@ -399,11 +399,11 @@ internal class ShapeFiller(
             val picture = layout.picture ?: return
             val text = layout.text.area
             val byPicture = stepToward(picture.area, text) ?: return
-            if (isFree(byPicture.second, picture.area) && takeFirst(listOf(layout.copy(picture = picture.copy(area = byPicture.first))), FillStep.MEET, check = onlyIfNoWorse)) return@repeat
+            if (isFree(byPicture.strip, picture.area) && takeFirst(listOf(layout.copy(picture = picture.copy(area = byPicture.larger))), FillStep.MEET, check = onlyIfNoWorse)) return@repeat
             // The measured fill gave these rows back to the picture on purpose, so the words do not take them again.
             if (meter != null) return
             val byWords = stepToward(text, picture.area)
-            val taken = byWords != null && isFree(byWords.second, layout.text.area) && takeFirst(listOf(layout.copy(text = layout.text.copy(area = byWords.first))), FillStep.MEET)
+            val taken = byWords != null && isFree(byWords.strip, layout.text.area) && takeFirst(listOf(layout.copy(text = layout.text.copy(area = byWords.larger))), FillStep.MEET)
             if (!taken) return
         }
     }

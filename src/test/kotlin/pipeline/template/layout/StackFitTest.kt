@@ -18,9 +18,9 @@ class StackFitTest {
         gap: Double = 0.0,
         lineHeight: Double = 1.0
     ) =
-        FitItem(slot, gap, min, max) { size -> ItemFits(size * 5, size * lineHeight * lines) }
+        FitItem(slot, gap, min, max) { size -> ItemFit.Fits(size * 5, size * lineHeight * lines) }
 
-    private fun fitted(result: StackFit): StackFitted = assertIs<StackFitted>(result)
+    private fun fitted(result: StackFit): StackFit.Fitted = assertIs<StackFit.Fitted>(result)
 
     @Test
     fun `items that fit at full size are placed at full size and nothing is dropped`() {
@@ -79,7 +79,7 @@ class StackFitTest {
     @Test
     fun `a required slot that does not fit fails, naming the item that falls shortest`() {
         val items = listOf(item("headline", 40.0, 80.0, lines = 3), item("cta", 10.0, 20.0))
-        val result = assertIs<StackFailed>(fitStack(300.0, 100.0, items, listOf("subheadline"), VAlign.TOP))
+        val result = assertIs<StackFit.Failed>(fitStack(300.0, 100.0, items, listOf("subheadline"), VAlign.TOP))
         assertEquals("headline", result.slot)
         assertEquals(130.0, result.neededPx!!, 0.001)
         assertEquals(100.0, result.availablePx!!, 0.001)
@@ -88,8 +88,8 @@ class StackFitTest {
 
     @Test
     fun `an item that cannot be set at all fails with its own reason when it cannot be dropped`() {
-        val wide = FitItem("headline", 0.0, 10.0, 40.0) { ItemMisfit { Misfit("a word of the headline is 400 px wide; this column is 300 px wide", 400.0, 300.0) } }
-        val result = assertIs<StackFailed>(fitStack(300.0, 500.0, listOf(wide, item("cta", 10.0, 20.0)), listOf("subheadline"), VAlign.TOP))
+        val wide = FitItem("headline", 0.0, 10.0, 40.0) { ItemFit.Misfit { Misfit("a word of the headline is 400 px wide; this column is 300 px wide", 400.0, 300.0) } }
+        val result = assertIs<StackFit.Failed>(fitStack(300.0, 500.0, listOf(wide, item("cta", 10.0, 20.0)), listOf("subheadline"), VAlign.TOP))
         assertEquals("headline", result.slot)
         assertEquals("a word of the headline is 400 px wide; this column is 300 px wide", result.reason)
         assertEquals(400.0, result.neededPx!!, 0.0)
@@ -97,7 +97,7 @@ class StackFitTest {
 
     @Test
     fun `an optional item that cannot be set is dropped rather than failing the stack`() {
-        val wide = FitItem("eyebrow", 0.0, 10.0, 20.0) { ItemMisfit { Misfit("too wide", 400.0, 300.0) } }
+        val wide = FitItem("eyebrow", 0.0, 10.0, 20.0) { ItemFit.Misfit { Misfit("too wide", 400.0, 300.0) } }
         val result = fitted(
             fitStack(300.0, 200.0, listOf(wide, item("headline", 20.0, 40.0)), listOf("eyebrow"), VAlign.TOP)
         )
@@ -110,7 +110,7 @@ class StackFitTest {
         val items = listOf(item("legal", 30.0, 30.0, lines = 2))
         val order = listOf("legal")
         assertEquals(listOf("legal"), fitted(fitStack(300.0, 40.0, items, order, VAlign.TOP)).dropped.map { it.slot })
-        val required = assertIs<StackFailed>(fitStack(300.0, 40.0, items, order, VAlign.TOP, legalRequired = true))
+        val required = assertIs<StackFit.Failed>(fitStack(300.0, 40.0, items, order, VAlign.TOP, legalRequired = true))
         assertEquals("legal", required.slot)
     }
 
@@ -145,7 +145,7 @@ class StackFitTest {
      */
     private fun button(floor: Double) = FitItem("cta", 0.0, 10.0, 20.0, floor) { size ->
         val width = size * 12
-        if (width <= 100.0) ItemFits(width, size) else ItemMisfit { Misfit("the button label needs ${width.toInt()} px", width, 100.0) }
+        if (width <= 100.0) ItemFit.Fits(width, size) else ItemFit.Misfit { Misfit("the button label needs ${width.toInt()} px", width, 100.0) }
     }
 
     @Test
@@ -169,14 +169,14 @@ class StackFitTest {
 
     @Test
     fun `a squeeze stops at the floor and the stack then fails naming the item`() {
-        val failed = assertIs<StackFailed>(fitStack(100.0, 200.0, listOf(button(floor = 9.0)), emptyList(), VAlign.TOP))
+        val failed = assertIs<StackFit.Failed>(fitStack(100.0, 200.0, listOf(button(floor = 9.0)), emptyList(), VAlign.TOP))
         assertEquals("cta", failed.slot)
     }
 
     @Test
     fun `with nothing left to drop the headline shrinks below its minimum before the stack fails`() {
         // The headline needs 30 px of height at its 30 px minimum and 15 px at its 15 px floor; the column has 20 px.
-        val headline = FitItem("headline", 0.0, 30.0, 60.0, 15.0) { size -> ItemFits(size * 5, size) }
+        val headline = FitItem("headline", 0.0, 30.0, 60.0, 15.0) { size -> ItemFit.Fits(size * 5, size) }
         val result = fitted(fitStack(300.0, 20.0, listOf(headline), emptyList(), VAlign.TOP))
         assertEquals(20.0, result.items.single().size, 0.51)
         assertEquals(listOf("headline"), result.squeezed.map { it.slot })
@@ -184,14 +184,14 @@ class StackFitTest {
 
     @Test
     fun `an item with no squeeze floor is never squeezed`() {
-        val failed = assertIs<StackFailed>(
+        val failed = assertIs<StackFit.Failed>(
             fitStack(300.0, 20.0, listOf(item("headline", 30.0, 60.0)), emptyList(), VAlign.TOP)
         )
         assertEquals("headline", failed.slot)
     }
 
     /** A one-line item that yields: [height] px tall at any size, after a gap of 4 px. */
-    private fun legal(height: Double) = FitItem("legal", 4.0, 8.0, 8.0, 8.0, yields = true) { ItemFits(100.0, height) }
+    private fun legal(height: Double) = FitItem("legal", 4.0, 8.0, 8.0, 8.0, yields = true) { ItemFit.Fits(100.0, height) }
 
     @Test
     fun `an item that yields is kept when it costs the others nothing`() {
@@ -248,7 +248,7 @@ class StackFitTest {
      * (negative: stays inside).
      */
     private fun inked(slot: String, above: Double, below: Double, gap: Double = 0.0, height: Double = 10.0) =
-        FitItem(slot, gap, 10.0, 10.0) { ItemFits(100.0, height, above, below) }
+        FitItem(slot, gap, 10.0, 10.0) { ItemFit.Fits(100.0, height, above, below) }
 
     @Test
     fun `a gap is widened so neighboring inks keep the clearance, and never narrowed`() {
@@ -295,8 +295,8 @@ class StackFitTest {
         )
         // Items that can shrink do so until the widened gap fits too.
         val shrinking = listOf(
-            FitItem("a", 0.0, 5.0, 20.0) { size -> ItemFits(100.0, size, 0.0, 4.0) },
-            FitItem("b", 2.0, 5.0, 20.0) { size -> ItemFits(100.0, size, 3.0, 0.0) }
+            FitItem("a", 0.0, 5.0, 20.0) { size -> ItemFit.Fits(100.0, size, 0.0, 4.0) },
+            FitItem("b", 2.0, 5.0, 20.0) { size -> ItemFit.Fits(100.0, size, 3.0, 0.0) }
         )
         val shrunk = fitted(fitStack(300.0, 40.0, shrinking, emptyList(), VAlign.TOP, clearance = 2.0))
         val last = shrunk.items.last()
@@ -319,18 +319,18 @@ class StackFitTest {
 
     @Test
     fun `fitting ends, with a failure that names the slot, when a size is not finite or so large that taking steps from it changes nothing`() {
-        val measure: (Double) -> ItemFit = { size -> ItemFits(size * 5, size) }
+        val measure: (Double) -> ItemFit = { size -> ItemFit.Fits(size * 5, size) }
         for (size in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
-            val failed = assertIs<StackFailed>(endsWithin { fitStack(300.0, 200.0, listOf(FitItem("headline", 0.0, 20.0, size, measure = measure)), emptyList(), VAlign.TOP) }, size.toString())
+            val failed = assertIs<StackFit.Failed>(endsWithin { fitStack(300.0, 200.0, listOf(FitItem("headline", 0.0, 20.0, size, measure = measure)), emptyList(), VAlign.TOP) }, size.toString())
             assertEquals("headline", failed.slot)
             assertTrue("not finite" in failed.reason, failed.reason)
         }
         // A required item that cannot be set at any size above 100 px but has a minimum of 1e300: half a pixel off
         // 1e300 is 1e300 again.
-        val misfit: (Double) -> ItemFit = { size -> if (size > 100.0) ItemMisfit { Misfit("too wide") } else ItemFits(size, size) }
+        val misfit: (Double) -> ItemFit = { size -> if (size > 100.0) ItemFit.Misfit { Misfit("too wide") } else ItemFit.Fits(size, size) }
         val huge = FitItem("cta", 0.0, 1e300, 1e300, 8.0, measure = misfit)
-        assertIs<StackFailed>(endsWithin { fitStack(300.0, 200.0, listOf(huge), emptyList(), VAlign.TOP) })
+        assertIs<StackFit.Failed>(endsWithin { fitStack(300.0, 200.0, listOf(huge), emptyList(), VAlign.TOP) })
         val tall = FitItem("headline", 0.0, 1e300, 1e300, 8.0, measure = measure)
-        assertIs<StackFailed>(endsWithin { fitStack(300.0, 200.0, listOf(tall), emptyList(), VAlign.TOP) })
+        assertIs<StackFit.Failed>(endsWithin { fitStack(300.0, 200.0, listOf(tall), emptyList(), VAlign.TOP) })
     }
 }

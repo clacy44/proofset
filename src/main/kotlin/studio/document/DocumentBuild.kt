@@ -1,17 +1,13 @@
 package io.github.clacy44.creative.studio.document
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.contentOverrides
 import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.localize.localizedMessages
 import io.github.clacy44.creative.pipeline.model.isWindowsDeviceName
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.layout.BuildResult
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
@@ -54,14 +50,14 @@ suspend fun StudioApp.freshDocument(
     // A product shown as a product and a backdrop needs no photograph; its backdrop stands in the hero's place, as it
     // does in a production run.
     val split = assets.splitPictures(campaign, product.id)
-    val content = campaignContent(campaign, product, key.locale, message, brand.kit.brand.adCopy).copy(hero = campaign.media[product.id]?.heroAssetId ?: split?.second).withSplit(split)
+    val content = campaignContent(campaign, product, key.locale, message, brand.kit.brand.adCopy).copy(hero = campaign.media[product.id]?.heroAssetId ?: split?.backdropId).withSplit(split)
     return buildDocument(template, format, if (words == null) content else content.withWordsOf(words), brand.tokens, brand.fonts)
 }
 
 /** The text of a layer that has words of its own: a text or a button. */
 internal fun Layer.words(): String? = when (this) {
-    is TextLayer -> text
-    is CtaLayer -> text
+    is Layer.Text -> text
+    is Layer.Cta -> text
     else -> null
 }
 
@@ -104,7 +100,7 @@ suspend fun StudioApp.restackedDocument(campaign: Campaign, key: DocKey, documen
     } catch (_: ApiException) {
         return document
     }
-    if (fresh !is Built) return document
+    if (fresh !is BuildResult.Built) return document
     val merged = mergeRebuild(fresh.document, document)
     return normalize(
         merged.copy(origin = merged.origin?.copy(templateOverridden = origin.templateOverridden)),
@@ -146,8 +142,8 @@ fun StudioApp.canonicalLocale(campaign: Campaign, asked: String): String {
 /** A first build: the template's output, normalized. */
 suspend fun StudioApp.newDocument(campaign: Campaign, key: DocKey): BuildResult =
     when (val fresh = freshDocument(campaign, key, campaign.templateId)) {
-        is Failed -> fresh
-        is Built -> Built(normalize(fresh.document, renderContexts.forBrand(campaign.brandId).context(key.locale)))
+        is BuildResult.Failed -> fresh
+        is BuildResult.Built -> BuildResult.Built(normalize(fresh.document, renderContexts.forBrand(campaign.brandId).context(key.locale)))
     }
 
 /**
@@ -184,11 +180,11 @@ suspend fun StudioApp.rebuiltDocument(
     val design = templateId ?: own ?: campaign.templateId
     // The columns are laid out for the words the creative draws; when they do not fit that way, for the campaign's, and
     // the review says that the person's do not.
-    val fresh = freshDocument(campaign, key, design, allowCandidate, words = current).takeIf { it is Built } ?: freshDocument(campaign, key, design, allowCandidate)
-    if (fresh !is Built) return fresh
+    val fresh = freshDocument(campaign, key, design, allowCandidate, words = current).takeIf { it is BuildResult.Built } ?: freshDocument(campaign, key, design, allowCandidate)
+    if (fresh !is BuildResult.Built) return fresh
     val base = current.copy(removedSlots = current.removedSlots - restore).let { if (keep == KeepOverrides.CONTENT) withContentOverridesOnly(it) else it }
     val merged = mergeRebuild(fresh.document, base, keepAll = keep == KeepOverrides.ALL)
     val chosen = templateId != null || own != null
     val result = merged.copy(origin = merged.origin?.copy(templateOverridden = chosen))
-    return Built(normalize(result, renderContexts.forBrand(campaign.brandId).context(key.locale)))
+    return BuildResult.Built(normalize(result, renderContexts.forBrand(campaign.brandId).context(key.locale)))
 }

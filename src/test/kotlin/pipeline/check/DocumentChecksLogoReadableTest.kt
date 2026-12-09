@@ -3,9 +3,8 @@ package io.github.clacy44.creative.pipeline.check
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
@@ -26,7 +25,7 @@ private val coffee: GalleryBrand by lazy { galleryBrands.single { it.id == "embe
 private const val PRIMARY_PANEL = "#3B2417"
 private const val SURFACE_PANEL = "#F4EBDD"
 
-private fun logo() = LogoLayer(id = "logo", name = "Logo", x = 40.0, y = 40.0, width = 160.0, height = 40.0)
+private fun logo() = Layer.Logo(id = "logo", name = "Logo", x = 40.0, y = 40.0, width = 160.0, height = 40.0)
 
 private fun backdrop(color: String) = shapeLayer(
     "background",
@@ -100,7 +99,7 @@ class DocumentChecksLogoReadableTest {
             0.0,
             480.0,
             320.0,
-            fill = LinearFill(90.0, listOf(GradientStop(0.0, PRIMARY_PANEL), GradientStop(1.0, SURFACE_PANEL)))
+            fill = Fill.Linear(90.0, listOf(GradientStop(0.0, PRIMARY_PANEL), GradientStop(1.0, SURFACE_PANEL)))
         )
         assertTrue(readable(on(backdrop(PRIMARY_PANEL), gradient, logo())).isEmpty())
     }

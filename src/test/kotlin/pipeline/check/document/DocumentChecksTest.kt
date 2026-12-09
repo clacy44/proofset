@@ -10,14 +10,12 @@ import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.DroppedSlot
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.document.Origin
 import io.github.clacy44.creative.pipeline.document.SqueezedSlot
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.CtaIcon
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.LinkField
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.render.badgeLayer
@@ -55,7 +53,7 @@ private fun headline(
     )
 
 private fun logo(x: Double = 40.0, y: Double = 200.0, w: Double = 120.0, h: Double = 60.0) =
-    LogoLayer(id = "logo", name = "Logo", x = x, y = y, width = w, height = h)
+    Layer.Logo(id = "logo", name = "Logo", x = x, y = y, width = w, height = h)
 
 private fun picture(asset: String = "hero-asset") = imageLayer("hero", asset, 300.0, 20.0, 150.0, 150.0).copy(
     slot = "hero"
@@ -154,7 +152,7 @@ class DocumentChecksTest {
 
     @Test
     fun `a gradient fill is judged by the mean of its stops`() {
-        val gradient = LinearFill(
+        val gradient = Fill.Linear(
             0.0,
             listOf(
                 GradientStop(0.0, "#000000"),
@@ -201,9 +199,9 @@ class DocumentChecksTest {
     private fun subline(y: Double, text: String = "Small treats for long summer days.") =
         textLayer("subheadline", text, 40.0, y, 400.0, 40.0, 20.0, color = "#FFFFFF").copy(slot = "subheadline")
 
-    private fun inkBottom(layer: TextLayer) = measureLayer(layer, migasolContext()).bounds.let { it.y + it.height }
+    private fun inkBottom(layer: Layer.Text) = measureLayer(layer, migasolContext()).bounds.let { it.y + it.height }
 
-    private fun inkTop(layer: TextLayer) = measureLayer(layer, migasolContext()).bounds.y
+    private fun inkTop(layer: Layer.Text) = measureLayer(layer, migasolContext()).bounds.y
 
     @Test
     fun `copy_spacing blocks two pieces of copy that overlap, naming the lower one`() {
@@ -235,7 +233,7 @@ class DocumentChecksTest {
     fun `a built-in creative passes copy_spacing and blocks once its headline is three times as long`() {
         val built = builtCreative(larkwell, "social-square", "en", withBadge = false)
         assertEquals(Status.PASS, review(built.document, built.renderContext, larkwell.kit).of("copy_spacing").single().status)
-        val headline = built.document.layers.first { it.slot == "headline" } as TextLayer
+        val headline = built.document.layers.first { it.slot == "headline" } as Layer.Text
         val longer = built.document.copy(layers = built.document.layers.map { if (it === headline) headline.copy(text = (headline.text + " ").repeat(3).trim()) else it })
         val outcomes = review(longer, built.renderContext, larkwell.kit).of("copy_spacing")
         assertTrue(outcomes.isNotEmpty() && outcomes.all { it.status == Status.BLOCKING }, outcomes.toString())

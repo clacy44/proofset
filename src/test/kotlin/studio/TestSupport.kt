@@ -4,8 +4,8 @@ import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.Artboard
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Insets
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.model.BrandKit
@@ -185,7 +185,7 @@ suspend fun HttpClient.putJson(url: String, body: String): HttpResponse = put(ur
 fun documentReferencing(assetId: String): CreativeDocument = CreativeDocument(
     artboard = Artboard(1080, 1080, null, Insets(64.8, 64.8, 64.8, 64.8)),
     layers = listOf(
-        ImageLayer(id = "hero", name = "Hero", x = 0.0, y = 0.0, width = 1080.0, height = 1080.0, asset = assetId)
+        Layer.Image(id = "hero", name = "Hero", x = 0.0, y = 0.0, width = 1080.0, height = 1080.0, asset = assetId)
     )
 )
 

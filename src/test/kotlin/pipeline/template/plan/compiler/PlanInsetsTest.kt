@@ -5,7 +5,7 @@ import io.github.clacy44.creative.pipeline.template.BoxSpec
 import io.github.clacy44.creative.pipeline.template.StackSpec
 import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.template.migasol
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.MARK_WORDS
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
@@ -359,7 +359,7 @@ class PlanInsetsTest {
             .jsonObject
             .getValue("answer")
             .jsonPrimitive.content
-        return assertIs<PlanOk<LayoutPlan>>(decodePlan(text), name).value
+        return assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(text), name).value
     }
 
     // Before the padding of words that touch words, the proof found the call to action and the legal line 6.4 px apart

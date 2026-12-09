@@ -1,8 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
@@ -59,9 +57,9 @@ private fun templateBox(template: Template, format: Format, aspect: Double): Box
     return moveInside(frame.box(spec, aspect), frame.safe, aspect, spec.anchor)
 }
 
-private fun Built.logo() = document.layers.filterIsInstance<LogoLayer>().single()
+private fun BuildResult.Built.logo() = document.layers.filterIsInstance<Layer.Logo>().single()
 
-private fun LogoLayer.box() = Box(x, y, width, height)
+private fun Layer.Logo.box() = Box(x, y, width, height)
 
 /**
  * Every layer box of the example brands on every standard design at every default size, as the engine laid them out
@@ -99,8 +97,8 @@ class LogoFloorTest {
             if (old.height < FLOOR) continue
             fitted++
             when (val result = build(template, format, tokensWithLogo(aspect))) {
-                is Built -> if (result.logo().box() != old || result.logo().variant != LogoVariant.PRIMARY) moved += "${template.id} ${format.id} $aspect"
-                is Failed -> if (result.failure.slot == "logo") moved += "${template.id} ${format.id} $aspect refused: ${result.failure.reason}"
+                is BuildResult.Built -> if (result.logo().box() != old || result.logo().variant != LogoVariant.PRIMARY) moved += "${template.id} ${format.id} $aspect"
+                is BuildResult.Failed -> if (result.failure.slot == "logo") moved += "${template.id} ${format.id} $aspect refused: ${result.failure.reason}"
             }
         }
         assertTrue(fitted > 200, "the property is tried on many sizes, not a few: $fitted")
@@ -114,12 +112,12 @@ class LogoFloorTest {
             val old = templateBox(template, format, 6.0)
             if (old.height >= FLOOR) continue
             val result = build(template, format, tokensWithLogo(6.0))
-            if (result is Failed) {
+            if (result is BuildResult.Failed) {
                 assertNotEquals("logo", result.failure.slot, "${template.id} ${format.id}: ${result.failure.reason}")
                 continue
             }
             widened++
-            val logo = assertIs<Built>(result).logo()
+            val logo = assertIs<BuildResult.Built>(result).logo()
             assertEquals(FLOOR, logo.height, 1e-6, "${template.id} ${format.id}")
             assertEquals(LogoVariant.PRIMARY, logo.variant)
             assertEquals(6.0, logo.width / logo.height, 1e-6, "the logo keeps its shape")
@@ -134,10 +132,10 @@ class LogoFloorTest {
     fun `the copy is laid out around a widened logo and never on it`() {
         val template = builtInTemplate("diagonal")!!
         val format = defaultFormats.single { it.id == "leaderboard" }
-        val built = assertIs<Built>(build(template, format, tokensWithLogo(6.0)))
+        val built = assertIs<BuildResult.Built>(build(template, format, tokensWithLogo(6.0)))
         val logo = built.logo().box()
         val ctx = migasol.context("en")
-        val copy = built.document.layers.filter { it is TextLayer || it is CtaLayer }
+        val copy = built.document.layers.filter { it is Layer.Text || it is Layer.Cta }
         assertTrue(copy.isNotEmpty())
         for (layer in copy) {
             val drawn = measureLayer(layer, ctx).bounds
@@ -151,11 +149,11 @@ class LogoFloorTest {
         for (format in defaultFormats) {
             if (templateBox(template, format, 6.0).height >= FLOOR) continue
             val result = build(template, format, tokensWithLogo(6.0, mark = true))
-            if (result is Failed) continue
-            assertEquals(LogoVariant.MARK, assertIs<Built>(result).logo().variant, format.id)
+            if (result is BuildResult.Failed) continue
+            assertEquals(LogoVariant.MARK, assertIs<BuildResult.Built>(result).logo().variant, format.id)
         }
         val fits = build(template, defaultFormats.single { it.id == "social-square" }, tokensWithLogo(6.0, mark = true))
-        assertEquals(LogoVariant.PRIMARY, assertIs<Built>(fits).logo().variant, "a primary logo that fits stays")
+        assertEquals(LogoVariant.PRIMARY, assertIs<BuildResult.Built>(fits).logo().variant, "a primary logo that fits stays")
     }
 
     @Test
@@ -163,7 +161,7 @@ class LogoFloorTest {
         val template = builtInTemplate("diagonal")!!
         val format = defaultFormats.single { it.id == "mobile-banner" }
         val old = templateBox(template, format, 200.0)
-        val failed = assertIs<Failed>(build(template, format, tokensWithLogo(200.0)))
+        val failed = assertIs<BuildResult.Failed>(build(template, format, tokensWithLogo(200.0)))
         assertEquals("logo", failed.failure.slot)
         assertEquals(
             "the logo would be ${old.height.roundToInt()} px tall; the minimum is 16 px",
@@ -177,7 +175,7 @@ class LogoFloorTest {
     fun `a widened logo that leaves the copy too little room is set against the top of its box`() {
         val brand = galleryBrands.single { it.id == "zoomy-loops" }
         val format = defaultFormats.single { it.id == "large-mobile-banner" }
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(
                 builtInTemplate("diagonal")!!,
                 format,
@@ -192,14 +190,14 @@ class LogoFloorTest {
     }
 
     /** The built layer of the slot [slot]. */
-    private fun Built.text(slot: String) = document.layers.filterIsInstance<TextLayer>().single { it.slot == slot }
+    private fun BuildResult.Built.text(slot: String) = document.layers.filterIsInstance<Layer.Text>().single { it.slot == slot }
 
     @Test
     fun `a widened logo whose copy fits neither under it nor under it raised has the copy beside it`() {
         val brand = galleryBrands.single { it.id == "strideon" }
         val format = defaultFormats.single { it.id == "mobile-banner" }
         val content = limitCopy(brand.content(brand.productIds.first(), "en"))
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(builtInTemplate("diagonal")!!, format, content, brand.tokens, exampleFonts)
         )
         val logo = built.logo()
@@ -223,7 +221,7 @@ class LogoFloorTest {
         val brand = galleryBrands.single { it.id == "happy-haystack" }
         val content = limitCopy(brand.content(brand.productIds.first(), "en"))
         val strip = defaultFormats.single { it.id == "mobile-banner" }
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(builtInTemplate("diagonal")!!, strip, content, brand.tokens, exampleFonts)
         )
         val headline = built.text("headline")
@@ -234,7 +232,7 @@ class LogoFloorTest {
         assertTrue("headline" in built.document.origin?.squeezed.orEmpty().map { it.slot }, "the squeeze is reported")
         assertEquals(emptyList<String>(), overlapProblems(built.document, brand.context("en"), strip))
         val leaderboard = defaultFormats.single { it.id == "leaderboard" }
-        val wide = assertIs<Built>(
+        val wide = assertIs<BuildResult.Built>(
             buildDocument(builtInTemplate("diagonal")!!, leaderboard, content, brand.tokens, exampleFonts)
         )
         assertTrue(
@@ -244,7 +242,7 @@ class LogoFloorTest {
         val wideClass = customFormat(150, 50)
         assertEquals(AspectClass.WIDE, aspectClassOf(wideClass))
         val narrow = buildDocument(builtInTemplate("diagonal")!!, wideClass, content, brand.tokens, exampleFonts)
-        if (narrow is Built) assertTrue(
+        if (narrow is BuildResult.Built) assertTrue(
             narrow.text("headline").fontSize >= 10.0,
             "a wide class format under 60 px tall keeps the 10 px minimum: ${narrow.text("headline").fontSize}"
         )

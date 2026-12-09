@@ -7,7 +7,7 @@ import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.exampleLocales
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptProblems
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
@@ -78,7 +78,7 @@ class SystemChecksTest {
         }
 
     private fun accepted(id: String): AcceptedPlan =
-        assertIs<PlanOk<AcceptedPlan>>(
+        assertIs<PlanResult.Ok<AcceptedPlan>>(
             acceptPlan(Files.readString(Path.of("src/main/resources/layouts/systems/$id.json")), "system-$id"),
             id
         ).value

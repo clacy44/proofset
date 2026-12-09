@@ -1,14 +1,14 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof.picture
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
@@ -97,7 +97,7 @@ class PlanWordsLineRuleTest {
     private fun squareDocument(plan: LayoutPlan): CreativeDocument {
         val format = builtInFormats().first { it.name == "Square social" }
         val content = proofCampaignOf(migasol).copy.getValue("en").copy(hero = "hero/hot-cake-mix")
-        return (buildDocument(compiled(plan), format, content, migasol.tokens, exampleFonts) as Built).document
+        return (buildDocument(compiled(plan), format, content, migasol.tokens, exampleFonts) as BuildResult.Built).document
     }
 
     @Test
@@ -112,7 +112,7 @@ class PlanWordsLineRuleTest {
         assertTrue(measured.single().cells >= PICTURE_MAX_WORDS_LINE, measured.single().cells.toString())
         // A plan cannot put the words on a see-through panel (checkPlan refuses it), so the panel of the document is
         // made see-through after it is built, as an edit would.
-        val seeThrough = document.copy(layers = document.layers.map { if (it is ShapeLayer && it.slot == "panel-1") it.copy(opacity = 0.6) else it })
+        val seeThrough = document.copy(layers = document.layers.map { if (it is Layer.Shape && it.slot == "panel-1") it.copy(opacity = 0.6) else it })
         assertEquals(emptyList(), wordsLineMeasures(seeThrough, AspectClass.SQUARE, "Square social 1080x1080", migasol.tokens), "the panel of the words at 60 percent")
         val aside = outlinePlan.withShape(AspectClass.SQUARE) { shape ->
             shape.copy(panels = shape.panels.map { if (it.shape == PanelShape.RECT) it.copy(area = Area(7, 2, 5, 9)) else it })
@@ -154,7 +154,7 @@ class PlanWordsLineRuleTest {
             "one measure for the three circles"
         )
         val outerOnly = document.copy(
-            layers = document.layers.filterNot { it is ShapeLayer && it.slot in setOf("panel-4-arc2", "panel-4-arc3") }
+            layers = document.layers.filterNot { it is Layer.Shape && it.slot in setOf("panel-4-arc2", "panel-4-arc3") }
         )
         val outer = wordsLineMeasures(outerOnly, AspectClass.SQUARE, "Square social 1080x1080", migasol.tokens).single().cells
         println("MEASURED outer circle alone: $outer")
@@ -172,7 +172,7 @@ class PlanWordsLineRuleTest {
         // One cell square, in the lower part of the panel (rows 2 to 11 of the square shape), under the words' area
         // (rows 3 to 9) and clear of it.
         val inside = document.copy(layers = document.layers.map {
-            if (it is ShapeLayer && it.slot == "panel-4") {
+            if (it is Layer.Shape && it.slot == "panel-4") {
                 it.copy(
                     shape = ShapeKind.RECT,
                     points = emptyList(),

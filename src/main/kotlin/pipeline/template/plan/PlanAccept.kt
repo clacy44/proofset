@@ -1,8 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan
 
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
@@ -22,13 +20,13 @@ class AcceptedPlan(
  */
 fun acceptPlan(text: String, id: String): PlanResult<AcceptedPlan> {
     val plan = when (val decoded = decodePlan(text)) {
-        is PlanOk -> decoded.value
-        is PlanRefused -> return decoded
+        is PlanResult.Ok -> decoded.value
+        is PlanResult.Refused -> return decoded
     }
     val problems = checkPlan(plan)
-    if (problems.isNotEmpty()) return PlanRefused(problems)
+    if (problems.isNotEmpty()) return PlanResult.Refused(problems)
     return when (val compiled = compilePlan(plan, id)) {
-        is PlanOk -> PlanOk(AcceptedPlan(plan, compiled.value))
-        is PlanRefused -> compiled
+        is PlanResult.Ok -> PlanResult.Ok(AcceptedPlan(plan, compiled.value))
+        is PlanResult.Refused -> compiled
     }
 }

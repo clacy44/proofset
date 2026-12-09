@@ -11,7 +11,7 @@ import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
@@ -97,7 +97,7 @@ private fun answerPlanOf(file: Path): LayoutPlan? {
         .jsonObject["answer"]
         ?.jsonPrimitive
         ?.content }.getOrNull() ?: return null
-    return (decodePlan(answer) as? PlanOk)?.value
+    return (decodePlan(answer) as? PlanResult.Ok)?.value
 }
 
 /**
@@ -123,12 +123,12 @@ internal fun designsOnFile(): List<DesignOnFile> {
     planFamilyIds.forEach { id -> checkNotNull(builtInPlan(id)).let { designs += DesignOnFile("built-in plan $id", compiled(it), it) } }
     goodPlanFiles.forEach { file -> readPlan(file).let { designs += DesignOnFile(file, compiled(it), it) } }
     for (file in jsonFilesIn("src/test/resources/layout-plans") + jsonFilesIn("src/test/resources/layout-live-batch")) {
-        val plan = (decodePlan(Files.readString(file)) as? PlanOk)?.value ?: continue
-        (compilePlan(plan, "made-test") as? PlanOk)?.let { designs += DesignOnFile(file.toString().replace('\\', '/'), it.value, plan) }
+        val plan = (decodePlan(Files.readString(file)) as? PlanResult.Ok)?.value ?: continue
+        (compilePlan(plan, "made-test") as? PlanResult.Ok)?.let { designs += DesignOnFile(file.toString().replace('\\', '/'), it.value, plan) }
     }
     for (file in jsonFilesIn("src/test/resources/layout-answers")) {
         val plan = answerPlanOf(file) ?: continue
-        (compilePlan(plan, "made-test") as? PlanOk)?.let { designs += DesignOnFile(file.toString().replace('\\', '/'), it.value, plan) }
+        (compilePlan(plan, "made-test") as? PlanResult.Ok)?.let { designs += DesignOnFile(file.toString().replace('\\', '/'), it.value, plan) }
     }
     assertTrue(designs.size >= 30, "the designs on file are not found: ${designs.size}")
     return designs

@@ -3,7 +3,7 @@ package io.github.clacy44.creative.studio.design.layout
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanGround
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptProblems
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
@@ -72,7 +72,7 @@ class LayoutGoldenAnswersTest {
         val leftOut = mutableMapOf<String, Int>()
         for ((name, conceptFamily) in fixtures) {
             val text = recordedText(name)
-            val accepted = (acceptPlan(text, "golden-$name") as? PlanOk)?.value ?: error("$name is not a plan the studio reads")
+            val accepted = (acceptPlan(text, "golden-$name") as? PlanResult.Ok)?.value ?: error("$name is not a plan the studio reads")
             val family = planTypeWord(accepted.plan.type)
             assertEquals(conceptFamily, family, name)
             assertNotEquals(

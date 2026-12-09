@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.template.ExampleBrand
@@ -23,12 +22,12 @@ internal val logoFloorGolden: Path = Path.of("src/test/resources/logo-floor/exam
 private fun Double.box() = String.format(Locale.ROOT, "%.3f", this)
 
 private fun describe(layer: Layer): String =
-    "${layer.id}@${layer.x.box()},${layer.y.box()},${layer.width.box()},${layer.height.box()}" + ((layer as? LogoLayer)?.let { ":${it.variant}" } ?: "")
+    "${layer.id}@${layer.x.box()},${layer.y.box()},${layer.width.box()},${layer.height.box()}" + ((layer as? Layer.Logo)?.let { ":${it.variant}" } ?: "")
 
 /** One line for one build: where it was built and every layer's box in layer order, or the reason it was refused. */
 internal fun snapshotLine(where: String, result: BuildResult): String = when (result) {
-    is Built -> "$where | " + result.document.layers.joinToString(" ") { describe(it) }
-    is Failed -> "$where | REFUSED ${result.failure.slot}: ${result.failure.reason}"
+    is BuildResult.Built -> "$where | " + result.document.layers.joinToString(" ") { describe(it) }
+    is BuildResult.Failed -> "$where | REFUSED ${result.failure.slot}: ${result.failure.reason}"
 }
 
 /**

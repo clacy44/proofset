@@ -1,9 +1,7 @@
 package io.github.clacy44.creative.pipeline.check
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.ImageSource
 import io.github.clacy44.creative.pipeline.render.RenderContext
@@ -11,7 +9,7 @@ import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.galleryBrands
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import java.awt.image.BufferedImage
 import java.util.Locale
@@ -47,12 +45,12 @@ class LogoPresentGroundTest {
             brand.tokens,
             exampleFonts
         )
-        return (built as Built).document to brand.context(locale)
+        return (built as BuildResult.Built).document to brand.context(locale)
     }
 
     private fun logoPresent(document: CreativeDocument, renderContext: RenderContext, brandId: String): CheckOutcome {
         val brand = galleryBrands.first { it.id == brandId }
-        val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+        val copy = document.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
         val outcomes = reviewCreative(
             document,
             renderDocument(document, renderContext, 1.0),

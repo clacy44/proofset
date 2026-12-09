@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan.fill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
 import io.github.clacy44.creative.pipeline.template.plan.compiler.goodPlanFiles
@@ -86,7 +86,7 @@ class PlanFillTest {
         for ((name, plan) in allPlans) {
             val filled = fillPlan(acceptedOf(plan))
             assertEquals(emptyList(), checkPlan(filled.accepted.plan), name)
-            assertNotNull(compilePlan(filled.accepted.plan, "made-fill").takeIf { it is PlanOk }, name)
+            assertNotNull(compilePlan(filled.accepted.plan, "made-fill").takeIf { it is PlanResult.Ok }, name)
         }
     }
 

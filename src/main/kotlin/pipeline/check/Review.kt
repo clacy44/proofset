@@ -3,13 +3,8 @@ package io.github.clacy44.creative.pipeline.check
 import io.github.clacy44.creative.pipeline.check.document.CheckInput
 import io.github.clacy44.creative.pipeline.check.document.documentChecks
 import io.github.clacy44.creative.pipeline.check.document.label
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.model.BrandKit
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.RenderedDocument
@@ -19,7 +14,7 @@ import java.awt.image.BufferedImage
 
 /**
  * What the run knows about a creative's pictures and words that the document alone does not say. Image references are
- * the strings in image layers' [ImageLayer.asset]; layer ids are the document's.
+ * the strings in image layers' [Layer.Image.asset]; layer ids are the document's.
  */
 data class CreativeFacts(
     val placeholderAssets: Set<String> = emptySet(), // image refs that are placeholder output
@@ -86,9 +81,9 @@ private fun CheckResult.toOutcome(failure: Status, advice: String, layerId: Stri
 )
 
 private fun layerText(layer: Layer): String? = when (layer) {
-    is TextLayer -> layer.text
-    is CtaLayer -> layer.text
-    is BadgeLayer -> layer.lines.joinToString(" ")
+    is Layer.Text -> layer.text
+    is Layer.Cta -> layer.text
+    is Layer.Badge -> layer.lines.joinToString(" ")
     else -> null
 }
 
@@ -107,7 +102,7 @@ private fun legalOutcomes(input: CheckInput, brand: BrandKit): List<CheckOutcome
 }
 
 private fun placeholderOutcomes(input: CheckInput, facts: CreativeFacts): List<CheckOutcome> =
-    input.shown.filterIsInstance<ImageLayer>().filter { it.asset in facts.placeholderAssets }.map { layer ->
+    input.shown.filterIsInstance<Layer.Image>().filter { it.asset in facts.placeholderAssets }.map { layer ->
         CheckOutcome(
             "placeholder_image", Status.BLOCKING,
             "${if (layer.slot == "hero") "The hero" else label(layer)} is a stand-in: replace it before approving.", layer.id
@@ -115,7 +110,7 @@ private fun placeholderOutcomes(input: CheckInput, facts: CreativeFacts): List<C
     }.ifEmpty { listOf(CheckOutcome("placeholder_image", Status.PASS, "No stand-in pictures.")) }
 
 private fun logoBox(input: CheckInput): Rectangle2D? {
-    val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull() ?: return null
+    val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull() ?: return null
     val drawn = input.metrics(logo)?.bounds ?: return null
     return Rectangle2D.Double(drawn.x, drawn.y, drawn.width, drawn.height)
 }
@@ -126,7 +121,7 @@ private fun logoBox(input: CheckInput): Rectangle2D? {
  * logo.
  */
 private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, renderContext: RenderContext): BufferedImage? {
-    val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull() ?: return null
+    val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull() ?: return null
     val scale = rendered.image.width.toDouble() / input.document.artboard.width
     return renderDocument(input.document, renderContext, scale, hide = setOf(logo.id)).image
 }
@@ -136,7 +131,7 @@ private fun groundUnderLogo(input: CheckInput, rendered: RenderedDocument, rende
  * to find; the primary logo for a layer with a file of its own.
  */
 private fun logoImage(input: CheckInput, brand: BrandKit): BufferedImage {
-    val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull() ?: return brand.logo
+    val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull() ?: return brand.logo
     return if (logo.asset == null) brand.logos[logo.variant] ?: brand.logo else brand.logo
 }
 
@@ -145,7 +140,7 @@ private fun logoImage(input: CheckInput, brand: BrandKit): BufferedImage {
  * would be wrong.
  */
 private fun logoPresent(input: CheckInput, pixels: List<CheckResult>): List<CheckOutcome> {
-    val logo = input.shown.filterIsInstance<LogoLayer>().firstOrNull()
+    val logo = input.shown.filterIsInstance<Layer.Logo>().firstOrNull()
         ?: return listOf(CheckOutcome("logo_present", Status.NOT_CHECKED, "There is no visible logo to compare; see required_content."))
     if (logo.rotation != 0.0 || input.effectiveOpacity(logo) < 1.0) {
         return listOf(
@@ -180,7 +175,7 @@ private fun machineTranslation(input: CheckInput, facts: CreativeFacts): List<Ch
 }
 
 private fun generatedPicture(input: CheckInput, facts: CreativeFacts): List<CheckOutcome> {
-    val generated = input.shown.filterIsInstance<ImageLayer>().filter { it.asset in facts.generatedAssets }
+    val generated = input.shown.filterIsInstance<Layer.Image>().filter { it.asset in facts.generatedAssets }
     return generated.flatMap { layer ->
         buildList {
             if (layer.asset in facts.generatedFromReference) {

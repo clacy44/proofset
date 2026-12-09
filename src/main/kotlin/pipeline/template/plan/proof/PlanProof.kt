@@ -1,8 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
@@ -13,8 +11,7 @@ import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
@@ -212,8 +209,8 @@ private fun buildAndMeasure(
     locale: String
 ): Found = try {
     when (val result = buildDocument(template, format, content, campaign.tokens, campaign.fonts)) {
-        is Failed -> Found(listOf("${result.failure.slot}: ${result.failure.reason}"), emptyList(), emptyList())
-        is Built -> {
+        is BuildResult.Failed -> Found(listOf("${result.failure.slot}: ${result.failure.reason}"), emptyList(), emptyList())
+        is BuildResult.Built -> {
             val document = result.document
             val renderContext = RenderContext(
                 campaign.tokens,
@@ -224,14 +221,14 @@ private fun buildAndMeasure(
             val problems = mutableListOf<String>()
             validateDocument(document).forEach { problems += "the layout is not a valid document: $it" }
             for (layer in document.layers) when (layer) {
-                is TextLayer -> measureLayer(layer, renderContext).text?.let {
+                is Layer.Text -> measureLayer(layer, renderContext).text?.let {
                     if (it.overflow) problems += "${layer.id}: the text does not fit its box"
                     if (it.missingGlyphs) problems += "${layer.id}: the font has no glyph for some of the words"
                 }
-                is CtaLayer -> measureLayer(layer, renderContext).text?.let {
+                is Layer.Cta -> measureLayer(layer, renderContext).text?.let {
                     if (it.overflow) problems += "${layer.id}: the button label does not fit its button"
                 }
-                is BadgeLayer -> measureLayer(layer, renderContext).text?.let {
+                is Layer.Badge -> measureLayer(layer, renderContext).text?.let {
                     if (it.overflow) problems += "badge: the badge words do not fit"
                 }
                 else -> {}

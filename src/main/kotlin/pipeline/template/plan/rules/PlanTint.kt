@@ -1,8 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.rules
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ToneMode
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
@@ -11,15 +10,21 @@ import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import java.awt.Color
 import java.util.Locale
 
+/** The color of a tinted photograph's tint over a black photograph ([overBlack]) and over a white one ([overWhite]). */
+internal data class TintExtremes(
+    val overBlack: Color,
+    val overWhite: Color
+)
+
 /**
  * The two colors a tinted photograph can be at its extremes: its tint color over a black photograph and over a white
  * one. A tinted picture is drawn in grays moved towards the tint by [amount] percent (render/ImageTone.kt), so every
  * point of it lies between these two, and words that read against both read against the whole photograph.
  */
-internal fun tintExtremes(tint: Color, amount: Int): Pair<Color, Color> {
+internal fun tintExtremes(tint: Color, amount: Int): TintExtremes {
     fun at(gray: Int, channel: Int) = (gray * (100 - amount) + channel * amount + 50) / 100
     fun over(gray: Int) = Color(at(gray, tint.red), at(gray, tint.green), at(gray, tint.blue))
-    return over(0) to over(255)
+    return TintExtremes(over(0), over(255))
 }
 
 /**
@@ -30,9 +35,9 @@ internal fun tintExtremes(tint: Color, amount: Int): Pair<Color, Color> {
  * text and tinted picture.
  */
 internal fun tintGroundProblems(document: CreativeDocument, renderContext: RenderContext): List<String> {
-    val pictures = document.layers.filterIsInstance<ImageLayer>().filter { it.visible && it.tone.mode == ToneMode.TINTED && it.tone.tint != null }
+    val pictures = document.layers.filterIsInstance<Layer.Image>().filter { it.visible && it.tone.mode == ToneMode.TINTED && it.tone.tint != null }
     if (pictures.isEmpty()) return emptyList()
-    return document.layers.filterIsInstance<TextLayer>().filter { it.visible }.flatMap { text ->
+    return document.layers.filterIsInstance<Layer.Text>().filter { it.visible }.flatMap { text ->
         pictures.filter { it.meets(text) }.mapNotNull { picture ->
             val (overBlack, overWhite) = tintExtremes(
                 resolveColor(checkNotNull(picture.tone.tint), renderContext.tokens),
@@ -51,5 +56,5 @@ internal fun tintGroundProblems(document: CreativeDocument, renderContext: Rende
 private fun ratio(value: Double): String = String.format(Locale.ROOT, "%.1f", value)
 
 /** Whether the box of this picture and the box of [text] share any area. */
-private fun ImageLayer.meets(text: TextLayer): Boolean =
+private fun Layer.Image.meets(text: Layer.Text): Boolean =
     x < text.x + text.width && text.x < x + width && y < text.y + text.height && text.y < y + height

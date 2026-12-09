@@ -18,8 +18,6 @@ import io.github.clacy44.creative.pipeline.template.StrokeSpec
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.parseLength
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
 import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.decorShapes
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.isDecor
@@ -36,8 +34,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.TextAlign
 import io.github.clacy44.creative.pipeline.template.plan.model.TextValign
 import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderProblem
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.rules.onGroundSide
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
@@ -83,7 +80,7 @@ internal class Refusal(val sentence: String) : Exception(sentence)
  * is refused with a sentence rather than an exception.
  */
 fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
-    val base = builtInTemplate(plan.type.name.lowercase()) ?: return PlanRefused(listOf("compile: there is no built-in family \"${plan.type.name.lowercase()}\" to build on"))
+    val base = builtInTemplate(plan.type.name.lowercase()) ?: return PlanResult.Refused(listOf("compile: there is no built-in family \"${plan.type.name.lowercase()}\" to build on"))
     val template = try {
         val layouts = AspectClass.entries.associateWith { shape ->
             val layout = plan.layouts[shape]
@@ -103,16 +100,16 @@ fun compilePlan(plan: LayoutPlan, id: String): PlanResult<Template> {
             virtualFrame = true
         )
     } catch (e: Refusal) {
-        return PlanRefused(listOf(e.sentence))
+        return PlanResult.Refused(listOf(e.sentence))
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        return PlanRefused(
+        return PlanResult.Refused(
             listOf("compile: the plan could not be turned into a template (${e.message ?: e::class.simpleName})")
         )
     }
     val problems = templateProblems(template)
-    return if (problems.isEmpty()) PlanOk(template) else PlanRefused(problems.map { "compile: $it" })
+    return if (problems.isEmpty()) PlanResult.Ok(template) else PlanResult.Refused(problems.map { "compile: $it" })
 }
 
 private fun compileShape(
@@ -175,8 +172,8 @@ private fun compileShape(
 
 private fun underColor(where: String, what: String, layout: ShapeLayout, area: Area): Role =
     when (val under = underArea(where, what, layout, area)) {
-        is UnderColor -> under.role
-        is UnderProblem -> throw Refusal(under.sentence)
+        is Under.Color -> under.role
+        is Under.Problem -> throw Refusal(under.sentence)
     }
 
 internal fun brand(role: Role) = "brand:${role.name.lowercase()}"

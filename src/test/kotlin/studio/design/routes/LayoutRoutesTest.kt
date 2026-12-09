@@ -3,7 +3,7 @@ package io.github.clacy44.creative.studio.design.routes
 import io.github.clacy44.creative.pipeline.template.builtInTemplateIds
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.PLAN_NESTING_PROBLEM
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.SQUARE_ES_PATH
 import io.github.clacy44.creative.studio.StudioApp
@@ -277,7 +277,7 @@ class LayoutRoutesTest {
         application { studioModule(app) }
         val arch = recordedText("good-arch-and-sun")
         // The rules accept it: only the proof, which builds the campaign's own size too, refuses it.
-        assertTrue(acceptPlan(arch, "made-aaaaaaaa") is PlanOk)
+        assertTrue(acceptPlan(arch, "made-aaaaaaaa") is PlanResult.Ok)
         val refused = assertError(client.import(arch), HttpStatusCode.UnprocessableEntity, "layout_refused")
         assertEquals("This layout was refused.", refused.str("message"))
         val problems = problemsOf(refused)
@@ -533,7 +533,7 @@ class LayoutRoutesTest {
         val changed = original.replaceRange(edge.groups[1]!!.range, "90")
         assertNotEquals(original, changed, "one panel's opacity was changed from 100 to 90")
         val plan = studioJson.parseToJsonElement(changed).jsonObject.getValue("plan").toString()
-        assertTrue(acceptPlan(plan, id) is PlanOk, "the rules still accept the changed plan")
+        assertTrue(acceptPlan(plan, id) is PlanResult.Ok, "the rules still accept the changed plan")
         withContext(Dispatchers.IO) { Files.writeString(file, changed) }
         val refused = assertError(
             client.get("$preview&templateId=$id&scale=0.25"),

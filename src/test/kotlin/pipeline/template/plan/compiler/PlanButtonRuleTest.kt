@@ -4,8 +4,8 @@ import io.github.clacy44.creative.pipeline.document.Artboard
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.format.AspectClass
@@ -191,7 +191,7 @@ class PlanButtonRuleTest {
             400.0,
             400.0,
             300.0,
-            fill = LinearFill(0.0, listOf(GradientStop(0.0, ink, 1.0), GradientStop(1.0, ink, 0.0)))
+            fill = Fill.Linear(0.0, listOf(GradientStop(0.0, ink, 1.0), GradientStop(1.0, ink, 0.0)))
         )
         assertEquals(emptyList(), measures(ground(), fade, button()), "under a fade the color is not one color")
         assertEquals(

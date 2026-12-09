@@ -3,8 +3,7 @@ package io.github.clacy44.creative.studio.design.store
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.jsonNestingExceeds
 import io.github.clacy44.creative.pipeline.utils.sha256Hex
 import io.github.clacy44.creative.studio.design.model.LayoutAnswerFile
@@ -297,10 +296,10 @@ class LayoutStore(private val ws: Workspace) {
             )
         )
         val accepted = when (val gated = acceptPlan(layout.plan.toString(), id)) {
-            is PlanRefused -> return Read(
+            is PlanResult.Refused -> return Read(
                 LayoutLookup.Unreadable(id, name, staleLayoutProblem(gated.problems.first()), layout)
             )
-            is PlanOk -> gated.value
+            is PlanResult.Ok -> gated.value
         }
         val digest = templateDigest(accepted.template)
         if (layout.proof.templateDigest == digest) return Read(LayoutLookup.Found(layout, accepted))

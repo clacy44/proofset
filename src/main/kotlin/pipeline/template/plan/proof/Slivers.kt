@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
@@ -65,13 +65,13 @@ internal fun sliverMeasures(
     where: String
 ): List<SliverMeasure> {
     val short = min(document.artboard.width, document.artboard.height)
-    val slants = document.layers.filterIsInstance<ShapeLayer>().filter { it.isSlant() }.map { nameOf(it) }.toSet()
+    val slants = document.layers.filterIsInstance<Layer.Shape>().filter { it.isSlant() }.map { nameOf(it) }.toSet()
     return regionMap(document, window, tokens).filter { it.what in leftoverNames && it.thickness < SLIVER_MAX_THICKNESS }
         .map { region -> SliverMeasure(shape, where, short, region, onSlant = region.between.any { it in slants }) }
 }
 
 /** Whether the layer is what a slantUp or a slantDown compiles to: a polygon with the points of [slantPoints]. */
-private fun ShapeLayer.isSlant(): Boolean = shape == ShapeKind.POLYGON && points.isNotEmpty() && points in listOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN).map { slantPoints(it) }
+private fun Layer.Shape.isSlant(): Boolean = shape == ShapeKind.POLYGON && points.isNotEmpty() && points in listOf(PanelShape.SLANT_UP, PanelShape.SLANT_DOWN).map { slantPoints(it) }
 
 /**
  * What a thin-strip sentence adds when a slantUp or a slantDown lies beside the strip: which edge such a shape slants,

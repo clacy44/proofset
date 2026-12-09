@@ -19,74 +19,74 @@ enum class Stage {
 
 /** What a run reports as it goes; the studio forwards these as job events. */
 @Serializable
-sealed interface PipelineEvent
+sealed interface PipelineEvent {
+    @Serializable
+    @SerialName("stageStarted")
+    data class StageStarted(val stage: Stage) : PipelineEvent
 
-@Serializable
-@SerialName("stageStarted")
-data class StageStarted(val stage: Stage) : PipelineEvent
+    @Serializable
+    @SerialName("stageFinished")
+    data class StageFinished(
+        val stage: Stage,
+        val ms: Long
+    ) : PipelineEvent
 
-@Serializable
-@SerialName("stageFinished")
-data class StageFinished(
-    val stage: Stage,
-    val ms: Long
-) : PipelineEvent
+    /** Fires before the asset-library lookup, so the prompt is known whatever the source turns out to be. */
+    @Serializable
+    @SerialName("heroStarted")
+    data class HeroStarted(
+        val productId: String,
+        val shape: String,
+        val generator: String,
+        val prompt: String,
+        val withReference: Boolean
+    ) : PipelineEvent
 
-/** Fires before the asset-library lookup, so the prompt is known whatever the source turns out to be. */
-@Serializable
-@SerialName("heroStarted")
-data class HeroStarted(
-    val productId: String,
-    val shape: String,
-    val generator: String,
-    val prompt: String,
-    val withReference: Boolean
-) : PipelineEvent
+    @Serializable
+    @SerialName("heroResolved")
+    data class HeroResolved(
+        val productId: String,
+        val shape: String,
+        val source: HeroSource,
+        val fromReference: Boolean,
+        val key: String?,
+        val ms: Long
+    ) : PipelineEvent
 
-@Serializable
-@SerialName("heroResolved")
-data class HeroResolved(
-    val productId: String,
-    val shape: String,
-    val source: HeroSource,
-    val fromReference: Boolean,
-    val key: String?,
-    val ms: Long
-) : PipelineEvent
+    @Serializable
+    @SerialName("heroFailed")
+    data class HeroFailed(
+        val productId: String,
+        val shape: String,
+        val message: String
+    ) : PipelineEvent
 
-@Serializable
-@SerialName("heroFailed")
-data class HeroFailed(
-    val productId: String,
-    val shape: String,
-    val message: String
-) : PipelineEvent
+    /** [document] is handed over in memory and never serialized. */
+    @Serializable
+    @SerialName("creativeDone")
+    data class CreativeDone(
+        val productId: String,
+        val formatId: String,
+        val locale: String,
+        val file: String,
+        val worst: Status,
+        @Transient val document: CreativeDocument? = null
+    ) : PipelineEvent
 
-/** [document] is handed over in memory and never serialized. */
-@Serializable
-@SerialName("creativeDone")
-data class CreativeDone(
-    val productId: String,
-    val formatId: String,
-    val locale: String,
-    val file: String,
-    val worst: Status,
-    @Transient val document: CreativeDocument? = null
-) : PipelineEvent
+    @Serializable
+    @SerialName("creativeFailed")
+    data class CreativeFailed(
+        val productId: String,
+        val formatId: String,
+        val locale: String,
+        val reason: String
+    ) : PipelineEvent
 
-@Serializable
-@SerialName("creativeFailed")
-data class CreativeFailed(
-    val productId: String,
-    val formatId: String,
-    val locale: String,
-    val reason: String
-) : PipelineEvent
+    @Serializable
+    @SerialName("warning")
+    data class RunWarning(val message: String) : PipelineEvent
 
-@Serializable
-@SerialName("warning")
-data class RunWarning(val message: String) : PipelineEvent
-
-@Serializable
-@SerialName("legalFlag")
-data class LegalFlagged(val flag: LegalFlag) : PipelineEvent
+    @Serializable
+    @SerialName("legalFlag")
+    data class LegalFlagged(val flag: LegalFlag) : PipelineEvent
+}

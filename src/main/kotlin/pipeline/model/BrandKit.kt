@@ -42,8 +42,14 @@ fun loadBrandKit(brandText: String, folder: Path): BrandKit = loadKitText(brandT
 private val extraLogoNames: Map<String, LogoVariant> =
     LogoVariant.entries.filter { it != LogoVariant.PRIMARY }.associateBy { it.name.lowercase() }
 
+/** The logo [images] a brand.json names, and the [problems] of the ones that cannot be used. */
+internal data class LoadedLogos(
+    val images: Map<LogoVariant, BufferedImage>,
+    val problems: List<InputProblem>
+)
+
 /** Reads the logo variants brand.json names, beside it, and lists the ones that cannot be used. */
-internal fun loadLogoVariants(brand: Brand, folder: Path): Pair<Map<LogoVariant, BufferedImage>, List<InputProblem>> {
+internal fun loadLogoVariants(brand: Brand, folder: Path): LoadedLogos {
     val problems = mutableListOf<InputProblem>()
     val logos = linkedMapOf<LogoVariant, BufferedImage>()
     brand.logos.forEach { (name, file) ->
@@ -73,7 +79,8 @@ internal fun loadLogoVariants(brand: Brand, folder: Path): Pair<Map<LogoVariant,
             logos[variant] = image
         }
     }
-    return logos to problems
+
+    return LoadedLogos(logos, problems)
 }
 
 internal fun parseBrandText(text: String): Brand =

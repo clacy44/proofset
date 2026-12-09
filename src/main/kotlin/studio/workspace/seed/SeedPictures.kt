@@ -8,8 +8,7 @@ import io.github.clacy44.creative.studio.asset.model.AssetKind
 import io.github.clacy44.creative.studio.asset.model.AssetOrigin
 import io.github.clacy44.creative.studio.asset.model.Provenance
 import io.github.clacy44.creative.studio.asset.store.AssetDraft
-import io.github.clacy44.creative.studio.picture.cutout.CutOut
-import io.github.clacy44.creative.studio.picture.cutout.NotCut
+import io.github.clacy44.creative.studio.picture.cutout.CutOutcome
 import io.github.clacy44.creative.studio.picture.cutout.cutOutOriginal
 import io.github.clacy44.creative.studio.picture.cutout.cutoutPicture
 import io.github.clacy44.creative.studio.picture.cutout.derivedProvenance
@@ -99,8 +98,8 @@ internal fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<
         }
     }
     val cut = when (val outcome = cutOutOriginal(Files.readAllBytes(cutoutFile))) {
-        is CutOut -> outcome
-        is NotCut -> throw SeedException(
+        is CutOutcome.CutOut -> outcome
+        is CutOutcome.NotCut -> throw SeedException(
             "$where/${cutoutFile.fileName} cannot be used as the product alone: ${outcome.sentence}"
         )
     }
@@ -138,7 +137,7 @@ internal fun seedSplitFiles(app: StudioApp, product: ProductFolder, files: List<
  * cut out, or is already a cut-out: the product stays one photograph.
  */
 internal fun separateAtSeed(app: StudioApp, hero: Asset, product: Product, campaignId: String): SplitPictures? {
-    val cut = (cutOutOriginal(app.assets.readOriginal(hero)) as? CutOut) ?: return null
+    val cut = (cutOutOriginal(app.assets.readOriginal(hero)) as? CutOutcome.CutOut) ?: return null
     val plate = cut.platePicture(hero.file.mediaType) ?: return null
     val base = hero.file.name.substringBeforeLast('.', hero.file.name)
     val cutout = app.assets.create(

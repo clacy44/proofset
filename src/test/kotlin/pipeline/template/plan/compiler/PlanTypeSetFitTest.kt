@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -12,7 +11,7 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleLocales
 import io.github.clacy44.creative.pipeline.template.guaranteeFontCases
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.limitCopy
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
@@ -74,11 +73,11 @@ class PlanTypeSetFitTest {
             val tokens = font.tokens(brand)
             val content: CreativeContent = limitCopy(brand.content(brand.products[0], locale))
             val result = buildDocument(template, format, content, tokens, font.fonts)
-            if (result !is Built) { add("$where: does not build"); continue }
+            if (result !is BuildResult.Built) { add("$where: does not build"); continue }
             val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
             for (layer in result.document.layers) when (layer) {
-                is TextLayer -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
-                is CtaLayer -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
+                is Layer.Text -> measureLayer(layer, ctx).text?.let { if (it.overflow || it.missingGlyphs) add("$where: ${layer.id} does not fit") }
+                is Layer.Cta -> measureLayer(layer, ctx).text?.let { if (it.overflow) add("$where: the button label does not fit") }
                 else -> {}
             }
         }

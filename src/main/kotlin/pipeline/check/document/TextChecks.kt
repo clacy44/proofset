@@ -3,10 +3,7 @@ package io.github.clacy44.creative.pipeline.check.document
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.check.format
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.slotSentenceName
 import io.github.clacy44.creative.pipeline.document.style.ColorRef
 import io.github.clacy44.creative.pipeline.render.Box
@@ -70,7 +67,7 @@ internal fun textOverflow(input: CheckInput): List<CheckOutcome> {
  */
 internal fun copySpacing(input: CheckInput): List<CheckOutcome> {
     val u = min(input.document.artboard.width, input.document.artboard.height).toDouble()
-    val pieces = input.copyLayers.filter { (it is TextLayer || it is CtaLayer) && (it.slot in copySlots || it.link in copyLinks) }.mapNotNull { layer ->
+    val pieces = input.copyLayers.filter { (it is Layer.Text || it is Layer.Cta) && (it.slot in copySlots || it.link in copyLinks) }.mapNotNull { layer ->
         input.metrics(layer)?.bounds?.takeIf { it.width > 0.0 && it.height > 0.0 }?.let { layer to turnedBounds(it, layer) }
     }
     return buildList {
@@ -110,10 +107,10 @@ private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? 
     val m = input.metrics(layer) ?: return null
     val tokens = input.renderContext.tokens
     val (foreground: ColorRef, behind: Color?, weight: Int) = when (layer) {
-        is TextLayer -> Triple(layer.color, meanColor(input.background.image, m.bounds), layer.font.weight)
-        is CtaLayer -> Triple(layer.textColor, fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds), layer.font.weight)
+        is Layer.Text -> Triple(layer.color, meanColor(input.background.image, m.bounds), layer.font.weight)
+        is Layer.Cta -> Triple(layer.textColor, fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds), layer.font.weight)
         // A badge or button with no fill of its own sits on what is behind it, so it is measured against that.
-        is BadgeLayer -> Triple(layer.textColor, fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds), layer.font.weight)
+        is Layer.Badge -> Triple(layer.textColor, fillColor(layer.fill, input) ?: meanColor(input.background.image, m.bounds), layer.font.weight)
         else -> return null
     }
     val size = m.text?.fontSize ?: return null
@@ -136,7 +133,7 @@ private fun textContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? 
 
 /** The second outcome of a text whose accent line is drawn: the accent color against what the text sits on, by the rule the text itself is held to. */
 private fun accentContrastOutcome(input: CheckInput, layer: Layer): CheckOutcome? {
-    val accent = (layer as? TextLayer)?.accent ?: return null
+    val accent = (layer as? Layer.Text)?.accent ?: return null
     val m = input.metrics(layer) ?: return null
     val text = m.text ?: return null
     if (accentLineIndex(text.lineWidths, accent.line) == null) return null

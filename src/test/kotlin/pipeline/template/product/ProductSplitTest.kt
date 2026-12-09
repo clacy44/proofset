@@ -1,19 +1,16 @@
 package io.github.clacy44.creative.pipeline.template.product
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.encodeDocument
 import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.document.style.Crop
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.ImageFit
 import io.github.clacy44.creative.pipeline.document.style.LinkField
 import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.document.trackOverrides
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -28,8 +25,7 @@ import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.frameOf
 import io.github.clacy44.creative.pipeline.template.migasol
@@ -65,7 +61,7 @@ private fun build(template: String, formatId: String, content: CreativeContent):
         migasol.tokens,
         exampleFonts
     )
-        .let { (it as? Built)?.document ?: error("did not build: ${(it as Failed).failure}") }
+        .let { (it as? BuildResult.Built)?.document ?: error("did not build: ${(it as BuildResult.Failed).failure}") }
 
 private fun CreativeDocument.layer(id: String): Layer = layers.single { it.id == id }
 
@@ -139,7 +135,7 @@ class ProductSplitTest {
         val whole = build("arch", "social-square", content)
 
         // The Backdrop is the template's window: its box, crop, mask and stroke, holding the backdrop picture.
-        val backdrop = doc.layer("backdrop") as ImageLayer
+        val backdrop = doc.layer("backdrop") as Layer.Image
         val window = frameOf(format).box(spec.box)
         assertBox(window, backdrop.box(), what = "backdrop")
         assertEquals(Crop(spec.focusX, spec.focusY, spec.zoom), backdrop.crop)
@@ -161,7 +157,7 @@ class ProductSplitTest {
         // whatever it stood at in its photograph: the same box for two cut-outs of one shape, inside the room (the arch
         // on the artboard, shrunk to 0.94), and no more than a tenth short of the largest the room holds at that shape.
         val room = productRoom(window, spec.mask, Box(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))!!
-        val product = doc.layer("product") as ImageLayer
+        val product = doc.layer("product") as Layer.Image
         assertTrue(
             room.contains(product.x, product.y, product.width, product.height),
             "the carton is inside the room: ${product.box()}"
@@ -212,7 +208,7 @@ class ProductSplitTest {
         val outside = mutableListOf<String>()
         for (template in builtInTemplates()) for (format in builtInFormats()) {
             val layout = template.layouts.getValue(aspectClassOf(format.width, format.height))
-            val doc = (buildDocument(template, format, splitContent(oversized), migasol.tokens, exampleFonts) as? Built)?.document
+            val doc = (buildDocument(template, format, splitContent(oversized), migasol.tokens, exampleFonts) as? BuildResult.Built)?.document
                 ?: error("${template.id} ${format.id} did not build")
             if (layout.hero == null) {
                 assertTrue(
@@ -221,8 +217,8 @@ class ProductSplitTest {
                 )
                 continue
             }
-            val backdrop = doc.layer("backdrop") as ImageLayer
-            val product = doc.layer("product") as ImageLayer
+            val backdrop = doc.layer("backdrop") as Layer.Image
+            val product = doc.layer("product") as Layer.Image
             val outline = backdrop.mask?.let { shapePath(it.shape, backdrop.box(), it.cornerRadius, it.points) }
                 ?: Rectangle2D.Double(backdrop.x, backdrop.y, backdrop.width, backdrop.height)
             val room = Area(outline).apply { intersect(Area(Rectangle2D.Double(0.0, 0.0, format.width.toDouble(), format.height.toDouble()))) }
@@ -249,7 +245,7 @@ class ProductSplitTest {
      */
     private fun editedOnePhotograph(): Pair<CreativeDocument, List<Layer>> {
         val built = build("arch", "social-square", content)
-        val under = ShapeLayer(
+        val under = Layer.Shape(
             id = "own-under",
             name = "Under",
             x = 10.0,
@@ -257,9 +253,9 @@ class ProductSplitTest {
             width = 50.0,
             height = 50.0,
             shape = ShapeKind.RECT,
-            fill = SolidFill("#336699")
+            fill = Fill.Solid("#336699")
         )
-        val over = ShapeLayer(
+        val over = Layer.Shape(
             id = "own-over",
             name = "Over",
             x = 70.0,
@@ -267,13 +263,13 @@ class ProductSplitTest {
             width = 40.0,
             height = 40.0,
             shape = ShapeKind.ELLIPSE,
-            fill = SolidFill("#993366")
+            fill = Fill.Solid("#993366")
         )
         val withOwn = built.layers.toMutableList().apply {
             add(indexOfFirst { it.id == "hero" }, under)
             add(over)
         }
-        val moved = withOwn.map { if (it.id == "headline") (it as TextLayer).copy(x = it.x + 17.0, y = it.y + 9.0, text = "Moved words") else it }
+        val moved = withOwn.map { if (it.id == "headline") (it as Layer.Text).copy(x = it.x + 17.0, y = it.y + 9.0, text = "Moved words") else it }
         val saved = trackOverrides(built.copy(layers = withOwn), built.copy(layers = moved))
         return saved to listOf(under, over)
     }
@@ -293,8 +289,8 @@ class ProductSplitTest {
         assertTrue("own-under" in rebuilt.ids().subList(0, heroAt) && rebuilt.ids().indexOf("own-over") > heroAt + 1)
 
         own.forEach { assertEquals(it, rebuilt.layer(it.id)) }
-        val headline = rebuilt.layer("headline") as TextLayer
-        val before = saved.layer("headline") as TextLayer
+        val headline = rebuilt.layer("headline") as Layer.Text
+        val before = saved.layer("headline") as Layer.Text
         assertEquals(listOf(before.x, before.y, "Moved words"), listOf(headline.x, headline.y, headline.text))
         assertEquals(before.overrides, headline.overrides)
         assertEquals(emptyList(), validateDocument(rebuilt))
@@ -303,13 +299,13 @@ class ProductSplitTest {
     @Test
     fun `a split document keeps the person's box for the product through a new cut-out and the product itself through a new backdrop`() {
         val first = build("arch", "social-square", splitContent())
-        val product = first.layer("product") as ImageLayer
+        val product = first.layer("product") as Layer.Image
         val chosen = product.copy(x = 640.0, y = 500.0, width = 250.0, height = 250.0)
         val saved = trackOverrides(first, first.copy(layers = first.layers.map { if (it.id == "product") chosen else it }))
 
         // Another cut-out, as for every size: another picture with another shape and place in its canvas.
         val other = ProductCut("cutout/other", 800, 1000, 100, 120, 600, 300)
-        val recut = mergeRebuild(build("arch", "social-square", splitContent(other)), saved).layer("product") as ImageLayer
+        val recut = mergeRebuild(build("arch", "social-square", splitContent(other)), saved).layer("product") as Layer.Image
         assertBox(chosen.box(), recut.box(), what = "the person's box")
         assertEquals(other.asset, recut.asset)
         assertEquals(ImageFit.CONTAIN, recut.fit)
@@ -353,13 +349,13 @@ class ProductSplitTest {
             saved
         )
         assertEquals(saved.layer("product"), rebackdropped.layer("product"))
-        assertEquals("backdrop/other", (rebackdropped.layer("backdrop") as ImageLayer).asset)
+        assertEquals("backdrop/other", (rebackdropped.layer("backdrop") as Layer.Image).asset)
     }
 
     @Test
     fun `a split document rebuilt with one-photograph content puts the hero where the two stood`() {
         val first = build("arch", "social-square", splitContent())
-        val ownAbove = ShapeLayer(
+        val ownAbove = Layer.Shape(
             id = "own-above",
             name = "Above",
             x = 5.0,
@@ -367,7 +363,7 @@ class ProductSplitTest {
             width = 30.0,
             height = 30.0,
             shape = ShapeKind.RECT,
-            fill = SolidFill("#112233")
+            fill = Fill.Solid("#112233")
         )
         val withOwn = first.copy(
             layers = first.layers.toMutableList().apply { add(indexOfFirst { it.id == "product" } + 1, ownAbove) }
@@ -388,7 +384,7 @@ class ProductSplitTest {
     fun `a cut-out with transparency is drawn whole over the backdrop, which shows through its transparent part`() {
         val cut = ProductCut("cutout/block", 1000, 1000, 300, 150, 400, 700)
         val doc = build("arch", "social-square", splitContent(cut))
-        val product = doc.layer("product") as ImageLayer
+        val product = doc.layer("product") as Layer.Image
         val images = ImageSource { ref ->
             when (ref) {
                 cut.asset -> transparentWithBlock()
@@ -424,15 +420,15 @@ class ProductSplitTest {
     fun `the product has a soft shadow of the artboard's shorter side and the backdrop has none`() {
         for ((formatId, u) in listOf("social-square" to 1080.0, "story" to 1080.0, "leaderboard" to 90.0)) {
             val doc = build("arch", formatId, splitContent())
-            val product = doc.layer("product") as ImageLayer
+            val product = doc.layer("product") as Layer.Image
             val shadow = assertNotNull(product.shadow, "the product of $formatId has a shadow")
             assertEquals(Shadow("#000000", 0.0, u * 0.012, u * 0.03, 0.28), shadow, formatId)
-            assertNull((doc.layer("backdrop") as ImageLayer).shadow, "the backdrop of $formatId has none")
+            assertNull((doc.layer("backdrop") as Layer.Image).shadow, "the backdrop of $formatId has none")
             assertEquals(emptyList(), validateDocument(doc))
         }
         // The one-photograph build has no shadow anywhere, and writes no shadow field.
         assertTrue(
-            build("arch", "social-square", content).layers.filterIsInstance<ImageLayer>().none { it.shadow != null }
+            build("arch", "social-square", content).layers.filterIsInstance<Layer.Image>().none { it.shadow != null }
         )
         assertFalse("\"shadow\"" in encodeDocument(build("arch", "social-square", content)))
     }
@@ -440,35 +436,35 @@ class ProductSplitTest {
     @Test
     fun `a person's change to the product's shadow, or switching it off, stays through a rebuild, and an untouched shadow follows the build`() {
         val first = build("arch", "social-square", splitContent())
-        val product = first.layer("product") as ImageLayer
+        val product = first.layer("product") as Layer.Image
         fun saved(shadow: Shadow?) = trackOverrides(first, first.copy(layers = first.layers.map { if (it.id == "product") product.copy(shadow = shadow) else it }))
 
         val off = saved(null)
         assertEquals(setOf("shadow"), off.layer("product").overrides)
-        assertNull((mergeRebuild(first, off).layer("product") as ImageLayer).shadow, "switched off stays off")
-        assertNull((mergeRebuild(build("arch", "social-square", splitContent(backdrop = "backdrop/other")), off).layer("product") as ImageLayer).shadow)
+        assertNull((mergeRebuild(first, off).layer("product") as Layer.Image).shadow, "switched off stays off")
+        assertNull((mergeRebuild(build("arch", "social-square", splitContent(backdrop = "backdrop/other")), off).layer("product") as Layer.Image).shadow)
         val otherCut = ProductCut("cutout/other", 1000, 1000, 250, 200, 500, 600)
-        val recut = mergeRebuild(build("arch", "social-square", splitContent(otherCut)), off).layer("product") as ImageLayer
+        val recut = mergeRebuild(build("arch", "social-square", splitContent(otherCut)), off).layer("product") as Layer.Image
         assertEquals("cutout/other", recut.asset, "the new cut-out arrives")
         assertNull(recut.shadow, "switched off stays off with a new cut-out")
 
         val stronger = product.shadow!!.copy(opacity = 0.6, blur = 5.0)
         val changed = saved(stronger)
-        assertEquals(stronger, (mergeRebuild(first, changed).layer("product") as ImageLayer).shadow, "a changed shadow stays")
-        assertEquals(stronger, (mergeRebuild(build("arch", "social-square", splitContent(otherCut)), changed).layer("product") as ImageLayer).shadow, "a changed shadow stays with a new cut-out")
+        assertEquals(stronger, (mergeRebuild(first, changed).layer("product") as Layer.Image).shadow, "a changed shadow stays")
+        assertEquals(stronger, (mergeRebuild(build("arch", "social-square", splitContent(otherCut)), changed).layer("product") as Layer.Image).shadow, "a changed shadow stays with a new cut-out")
 
         // Nothing touched: no override, and a document stored before the shadow existed gets the build's shadow at the
         // next rebuild.
         val untouched = trackOverrides(first, first)
         assertEquals(emptySet(), untouched.layer("product").overrides)
         val before = first.copy(layers = first.layers.map { if (it.id == "product") product.copy(shadow = null) else it })
-        assertEquals(product.shadow, (mergeRebuild(first, before).layer("product") as ImageLayer).shadow)
+        assertEquals(product.shadow, (mergeRebuild(first, before).layer("product") as Layer.Image).shadow)
     }
 
     @Test
     fun `a design switch that also changes the picture keeps the person's layer above the product and a deleted picture deleted`() {
         val built = build("arch", "social-square", content)
-        val over = ShapeLayer(
+        val over = Layer.Shape(
             id = "own-over",
             name = "Over",
             x = 70.0,
@@ -476,7 +472,7 @@ class ProductSplitTest {
             width = 40.0,
             height = 40.0,
             shape = ShapeKind.ELLIPSE,
-            fill = SolidFill("#993366")
+            fill = Fill.Solid("#993366")
         )
         val withOver = built.copy(
             layers = built.layers.toMutableList().apply { add(indexOfFirst { it.id == "hero" } + 1, over) }
@@ -501,12 +497,12 @@ class ProductSplitTest {
     @Test
     fun `an asset override on the hero does not reach the backdrop, and deleting the whole picture is respected in both directions`() {
         val built = build("arch", "social-square", content)
-        val hero = built.layer("hero") as ImageLayer
+        val hero = built.layer("hero") as Layer.Image
 
         // (i) The person's own photograph in the hero is not the backdrop's picture.
         val replaced = trackOverrides(built, built.copy(layers = built.layers.map { if (it.id == "hero") hero.copy(asset = "photo/person") else it }))
-        assertTrue("asset" in (replaced.layer("hero") as ImageLayer).overrides)
-        val backdrop = mergeRebuild(build("arch", "social-square", splitContent()), replaced).layer("backdrop") as ImageLayer
+        assertTrue("asset" in (replaced.layer("hero") as Layer.Image).overrides)
+        val backdrop = mergeRebuild(build("arch", "social-square", splitContent()), replaced).layer("backdrop") as Layer.Image
         assertEquals(SPLIT_BACKDROP, backdrop.asset)
         assertEquals(emptySet(), backdrop.overrides)
 

@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.render
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import kotlin.system.measureNanoTime
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -9,7 +9,7 @@ class RenderTimingTest {
     @Test
     fun `rendering the B5 headline as a sprite takes under 60 ms at the median`() {
         val ctx = migasolContext()
-        val headline = b5Document().layers.filterIsInstance<TextLayer>().first { it.id == "headline" }
+        val headline = b5Document().layers.filterIsInstance<Layer.Text>().first { it.id == "headline" }
         repeat(30) { renderLayer(headline, ctx, 1.0) } // warm-up: font loading, JIT, glyph caches
         val times = List(50) { measureNanoTime { renderLayer(headline, ctx, 1.0) } / 1e6 }.sorted()
         val median = (times[24] + times[25]) / 2

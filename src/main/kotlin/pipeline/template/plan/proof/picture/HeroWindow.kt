@@ -1,10 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof.picture
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.PICTURE_WINDOW_SLOTS
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.document.style.Crop
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
@@ -87,7 +85,7 @@ internal class HeroWindow(
      * The lines drawn after the picture: shapes with a stroke and no fill, which [over] does not hold because they hide
      * nothing.
      */
-    val lines: List<ShapeLayer> = emptyList(),
+    val lines: List<Layer.Shape> = emptyList(),
     /**
      * The box of the Product layer when the document holds the picture as a backdrop and the product alone: the engine
      * places the product in the clear part of its window (ProductClear.kt), so that is where the rules judge it,
@@ -105,7 +103,7 @@ internal fun heroWindowOf(
     where: String,
     artboard: Box = artboardOf(document)
 ): HeroWindow? {
-    val hero = document.layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot in PICTURE_WINDOW_SLOTS && it.visible } ?: return null
+    val hero = document.layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot in PICTURE_WINDOW_SLOTS && it.visible } ?: return null
     val window = boxOf(hero)
     val mask: Shape? = maskOutline(hero)
     val after = document.layers.drop(document.layers.indexOf(hero) + 1).filter { it.visible }
@@ -118,8 +116,8 @@ internal fun heroWindowOf(
         hero.mask?.let { maskWord(it.shape) },
         hero.crop,
         after.filter { covers(it) },
-        after.filterIsInstance<ShapeLayer>().filter { isLine(it) },
-        after.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "product" }?.let { boxOf(it) }
+        after.filterIsInstance<Layer.Shape>().filter { isLine(it) },
+        after.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "product" }?.let { boxOf(it) }
     )
 }
 
@@ -143,10 +141,10 @@ internal fun heroWindowsOf(
 }
 
 /** The outline of the picture's mask in the artboard, or null for a picture with none. */
-internal fun maskOutline(picture: ImageLayer): Shape? = picture.mask?.let { shapePath(it.shape, boxOf(picture), it.cornerRadius, it.points) }
+internal fun maskOutline(picture: Layer.Image): Shape? = picture.mask?.let { shapePath(it.shape, boxOf(picture), it.cornerRadius, it.points) }
 
 /** Whether a layer draws a line and no surface: no fill, and a stroke that shows. */
-internal fun isLine(layer: ShapeLayer): Boolean = layer.fill == null && (layer.stroke?.width ?: 0.0) > 0.0 && layer.opacity > 0.0
+internal fun isLine(layer: Layer.Shape): Boolean = layer.fill == null && (layer.stroke?.width ?: 0.0) > 0.0 && layer.opacity > 0.0
 
 internal fun heroAssetOf(content: CreativeContent, pictures: List<LabeledFacts>): String = pictures.firstOrNull()?.asset ?: content.hero ?: PROOF_HERO
 
@@ -218,7 +216,7 @@ private fun lineCrossing(window: HeroWindow, drawn: Box): String? {
  * What a line draws: its outline, turned as the renderer turns it, with the width of its stroke laid over the outline's
  * edge as the renderer lays it.
  */
-internal fun lineOutline(layer: ShapeLayer): Shape = strokeOf(checkNotNull(layer.stroke)).createStrokedShape(
+internal fun lineOutline(layer: Layer.Shape): Shape = strokeOf(checkNotNull(layer.stroke)).createStrokedShape(
     outlineOf(layer)
 )
 

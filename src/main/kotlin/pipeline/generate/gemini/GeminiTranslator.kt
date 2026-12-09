@@ -5,14 +5,8 @@ import io.github.clacy44.creative.pipeline.generate.LayoutCallFacts
 import io.github.clacy44.creative.pipeline.generate.asQuotedLine
 import io.github.clacy44.creative.pipeline.translate.AnswerReading
 import io.github.clacy44.creative.pipeline.translate.CopyField
-import io.github.clacy44.creative.pipeline.translate.TranslationDeclined
-import io.github.clacy44.creative.pipeline.translate.TranslationFailed
-import io.github.clacy44.creative.pipeline.translate.TranslationRateLimited
 import io.github.clacy44.creative.pipeline.translate.TranslationRequest
 import io.github.clacy44.creative.pipeline.translate.TranslationResult
-import io.github.clacy44.creative.pipeline.translate.TranslationTimedOut
-import io.github.clacy44.creative.pipeline.translate.TranslationUnusable
-import io.github.clacy44.creative.pipeline.translate.TranslationWritten
 import io.github.clacy44.creative.pipeline.translate.Translator
 import io.github.clacy44.creative.pipeline.translate.readTranslation
 import io.github.clacy44.creative.pipeline.utils.onOneLine
@@ -142,13 +136,13 @@ class GeminiTranslator internal constructor(
         val elapsed = started.elapsedNow()
         return when (outcome) {
             is GeminiOutcome.Answer -> read(outcome.text, request, elapsed, outcome.facts)
-            is GeminiOutcome.CutOff -> TranslationUnusable(CUT_OFF_SENTENCE, elapsed, outcome.facts)
-            GeminiOutcome.TooLarge -> TranslationUnusable(TOO_LARGE_SENTENCE, elapsed)
-            is GeminiOutcome.RateLimited -> TranslationRateLimited(elapsed)
-            is GeminiOutcome.Failed -> TranslationFailed(outcome.summary, elapsed, outcome.facts)
-            is GeminiOutcome.TimedOut -> TranslationTimedOut(timeout, elapsed)
+            is GeminiOutcome.CutOff -> TranslationResult.Unusable(CUT_OFF_SENTENCE, elapsed, outcome.facts)
+            GeminiOutcome.TooLarge -> TranslationResult.Unusable(TOO_LARGE_SENTENCE, elapsed)
+            is GeminiOutcome.RateLimited -> TranslationResult.RateLimited(elapsed)
+            is GeminiOutcome.Failed -> TranslationResult.Failed(outcome.summary, elapsed, outcome.facts)
+            is GeminiOutcome.TimedOut -> TranslationResult.TimedOut(timeout, elapsed)
             is GeminiOutcome.NotAsked ->
-                TranslationFailed(outcome.summary ?: "$COULD_NOT_BE_ASKED.", elapsed)
+                TranslationResult.Failed(outcome.summary ?: "$COULD_NOT_BE_ASKED.", elapsed)
         }
     }
 
@@ -163,9 +157,9 @@ class GeminiTranslator internal constructor(
         facts: LayoutCallFacts
     ): TranslationResult =
         when (val reading = readTranslation(text, request)) {
-            is AnswerReading.Fields -> TranslationWritten(reading.fields, elapsed, facts)
-            is AnswerReading.Refused -> TranslationDeclined(reading.reason?.asQuotedLine(), elapsed, facts)
-            is AnswerReading.Unusable -> TranslationUnusable(reading.sentence, elapsed, facts)
+            is AnswerReading.Fields -> TranslationResult.Written(reading.fields, elapsed, facts)
+            is AnswerReading.Refused -> TranslationResult.Declined(reading.reason?.asQuotedLine(), elapsed, facts)
+            is AnswerReading.Unusable -> TranslationResult.Unusable(reading.sentence, elapsed, facts)
         }
 }
 

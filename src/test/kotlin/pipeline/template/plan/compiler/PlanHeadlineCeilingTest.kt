@@ -1,16 +1,16 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.concept.systemSpecs
 import io.github.clacy44.creative.pipeline.template.plan.fill.campaignMeter
 import io.github.clacy44.creative.pipeline.template.plan.fill.fillPlan
@@ -67,7 +67,7 @@ private val plansOnFile: List<Pair<String, LayoutPlan>> by lazy {
             runCatching { readPlan(file) }.getOrNull()?.let { file.substringAfter("resources/") to it }
         }
         systemSpecs.mapTo(this) { "system " + it.id to it.plan }
-    }.filter { (_, plan) -> compilePlan(plan, "headroom") is PlanOk }
+    }.filter { (_, plan) -> compilePlan(plan, "headroom") is PlanResult.Ok }
 }
 
 private val modelFixtureNames = setOf(
@@ -116,14 +116,14 @@ class PlanHeadlineCeilingTest {
                         val after = buildDocument(now, format, content, brand.tokens, exampleFonts)
                         val where = "$name $label ${brand.id} ${format.id}/$locale"
                         builds++
-                        if (before !is Built) continue
-                        if (after !is Built) { problems += "$where: built before, not now"; continue }
+                        if (before !is BuildResult.Built) continue
+                        if (after !is BuildResult.Built) { problems += "$where: built before, not now"; continue }
                         val was = before.document.layers
-                            .filterIsInstance<TextLayer>()
+                            .filterIsInstance<Layer.Text>()
                             .first { it.slot == "headline" }
                             .fontSize
                         val is_ = after.document.layers
-                            .filterIsInstance<TextLayer>()
+                            .filterIsInstance<Layer.Text>()
                             .first { it.slot == "headline" }
                             .fontSize
                         val leftBefore = before.document.origin?.dropped?.map { "left out " + it.slot }.orEmpty() + before.document.origin?.squeezed?.map { "squeezed " + it.slot }.orEmpty()

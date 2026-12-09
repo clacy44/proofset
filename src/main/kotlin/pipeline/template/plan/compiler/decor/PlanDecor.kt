@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler.decor
 
 import io.github.clacy44.creative.pipeline.document.Point
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.BoxSpec
@@ -125,7 +125,7 @@ private fun fade(panel: Panel): FillSpec {
     }
     val color = brand(panel.color)
     return FillSpec(
-        gradient = LinearFill(
+        gradient = Fill.Linear(
             angle,
             listOf(GradientStop(0.0, color, 1.0), GradientStop(0.5, color, 1.0), GradientStop(1.0, color, 0.0))
         )

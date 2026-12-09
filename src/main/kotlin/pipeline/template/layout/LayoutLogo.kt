@@ -1,13 +1,11 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.LinkField
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.logo.MIN_SEEN_SHARE
@@ -75,7 +73,7 @@ private class LogoPlace(
  * off a box grown by [SIDE_CLEARANCE] on both sides, which holds the spacing rule of the overlap check; the layer and
  * the plate keep the logo's own box.
  */
-internal fun LayoutBuilder.logoLayer(spec: BoxSpec): LogoLayer {
+internal fun LayoutBuilder.logoLayer(spec: BoxSpec): Layer.Logo {
     val first = floorPlace(spec)
     val place = if (readableOnGround(first)) first else readableVariant(spec, first) ?: first
     logoNeedsPlate = !readableOnGround(place)
@@ -97,7 +95,7 @@ internal fun LayoutBuilder.logoLayer(spec: BoxSpec): LogoLayer {
         Anchor.TOP_RIGHT, Anchor.RIGHT, Anchor.BOTTOM_RIGHT -> HAlign.RIGHT
         else -> HAlign.CENTER
     }
-    return LogoLayer(
+    return Layer.Logo(
         id = "logo",
         name = "Logo lockup",
         slot = "logo",
@@ -220,14 +218,14 @@ private fun LayoutBuilder.readableVariant(spec: BoxSpec, current: LogoPlace): Lo
  */
 internal fun LayoutBuilder.addLogoPlate(layout: ClassLayout) {
     if (!logoNeedsPlate) return
-    val index = layers.indexOfFirst { it is LogoLayer }
-    val logo = layers.getOrNull(index) as? LogoLayer ?: return
+    val index = layers.indexOfFirst { it is Layer.Logo }
+    val logo = layers.getOrNull(index) as? Layer.Logo ?: return
     val ink = tokens.logoInks[logo.variant] ?: return
     val color = plateColors.maxByOrNull { seenShare(ink, resolveColor(it, tokens)) } ?: return
     val box = plateBox(Box(logo.x, logo.y, logo.width, logo.height), neighborsOfLogo())
     layers.add(
         index,
-        ShapeLayer(
+        Layer.Shape(
             id = PLATE_ID,
             name = "Logo plate",
             slot = PLATE_ID,
@@ -237,14 +235,14 @@ internal fun LayoutBuilder.addLogoPlate(layout: ClassLayout) {
             height = box.height,
             shape = ShapeKind.RECT,
             cornerRadius = plateRadius(layout, box.width, box.height),
-            fill = SolidFill(color)
+            fill = Fill.Solid(color)
         )
     )
 }
 
 /** What the plate must not cover: every text and button box placed, and the badge. */
 private fun LayoutBuilder.neighborsOfLogo(): List<Box> =
-    copyBoxes.filter { it !== logoBox } + layers.filterIsInstance<BadgeLayer>().map { turned(Box(it.x, it.y, it.width, it.height), it.rotation) }
+    copyBoxes.filter { it !== logoBox } + layers.filterIsInstance<Layer.Badge>().map { turned(Box(it.x, it.y, it.width, it.height), it.rotation) }
 
 /**
  * The room a plate has round each side of the logo: the margin it wants, cut back to the artboard and to the nearest

@@ -1,12 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -21,8 +15,7 @@ import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.fill.campaignMeter
 import io.github.clacy44.creative.pipeline.template.plan.fill.fillPlan
@@ -116,8 +109,8 @@ class FillMeasureTest {
         for ((name, text) in plans) {
             val id = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
             when (val accepted = acceptPlan(text, id)) {
-                is PlanRefused -> rows += "$name\tREFUSED\t" + accepted.problems.joinToString(" | ")
-                is PlanOk -> {
+                is PlanResult.Refused -> rows += "$name\tREFUSED\t" + accepted.problems.joinToString(" | ")
+                is PlanResult.Ok -> {
                     val group = if (name in folderPlans) "model" else "system"
                     val filledBy = if (fillMode) examples.associateWith { example ->
                         val copy = listOf("en", "es-MX").associateWith { example.content(it) }
@@ -315,14 +308,14 @@ class FillMeasureTest {
         val shape = aspectClassOf(format)
         val lead = listOf(plan, brand, "${format.width}x${format.height}", shape.name.lowercase())
         val built = buildDocument(template, format, content, renderContext.tokens, exampleFonts)
-        if (built is Failed) return lead + "FAILED ${built.failure.slot}: ${built.failure.reason}"
-        val doc = (built as Built).document
+        if (built is BuildResult.Failed) return lead + "FAILED ${built.failure.slot}: ${built.failure.reason}"
+        val doc = (built as BuildResult.Built).document
         val frame = frameOf(format)
         val w = frame.width
         val h = frame.height
         val layout = template.layouts.getValue(shape)
         val layers = doc.layers
-        val texts = layers.filterIsInstance<TextLayer>()
+        val texts = layers.filterIsInstance<Layer.Text>()
         val head = texts.firstOrNull { it.slot == "headline" }
         val headItem = layout.stacks.flatMap { it.items }.first { it.slot == "headline" }
         val headMax = max(sizeFloors.getValue("headline"), frame.length(headItem.style.maxSize))
@@ -339,10 +332,10 @@ class FillMeasureTest {
             it.transform
         )?.lines }
         val main = layout.stacks.first { stack -> stack.items.any { it.slot == "headline" } }
-        val logo = layers.filterIsInstance<LogoLayer>().firstOrNull()?.let { Box(it.x, it.y, it.width, it.height) }
+        val logo = layers.filterIsInstance<Layer.Logo>().firstOrNull()?.let { Box(it.x, it.y, it.width, it.height) }
         val stackBox = intersect(frame.box(main.box), frame.safe)?.let { belowLogoLike(it, logo, frame.u) }
         val slots = main.items.map { it.slot }.toSet()
-        val inStack = layers.filter { it.slot in slots && (it is TextLayer || it is CtaLayer) }.sortedBy { it.y }
+        val inStack = layers.filter { it.slot in slots && (it is Layer.Text || it is Layer.Cta) }.sortedBy { it.y }
         val top = inStack.minOfOrNull { it.y }
         val bottom = inStack.maxOfOrNull { it.y + it.height }
         val used = if (top != null && bottom != null) bottom - top else null
@@ -351,22 +344,22 @@ class FillMeasureTest {
         val below = if (stackBox != null && bottom != null) stackBox.y + stackBox.height - bottom else null
         val between = if (used != null) used - inStack.sumOf { it.height } else null
         val window = layers
-            .filterIsInstance<ImageLayer>()
+            .filterIsInstance<Layer.Image>()
             .firstOrNull { it.slot == "backdrop" || it.slot == "hero" }
             ?.let { clip(Box(it.x, it.y, it.width, it.height), w, h) }
-        val product = layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "product" }
+        val product = layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "product" }
         val legal = texts.firstOrNull { it.slot == "legal" }
         val obstacles = layers.mapNotNull { obstacle(it, renderContext, w, h, devices = true) }
         val content0 = layers.mapNotNull { obstacle(it, renderContext, w, h, devices = false) }
         val legalStack = layout.stacks.firstOrNull { stack -> stack.items.any { it.slot == "legal" } && stack.items.none { it.slot == "headline" } }
         val legalBox = legalStack?.let { intersect(frame.box(it.box), frame.safe) }
         val legalWaste = if (legal != null && legalBox != null) (legalBox.height - legal.height) / h else null
-        val secondaries = inStack.filterIsInstance<TextLayer>().filter { it.slot != "headline" }
+        val secondaries = inStack.filterIsInstance<Layer.Text>().filter { it.slot != "headline" }
         val secAtMin = if (secondaries.isEmpty()) "-" else "${secondaries.count { s -> s.fit?.let { s.fontSize <= it.minSize + 0.01 } == true }}/${secondaries.size}"
-        val wordBoxes = layers.filter { it is TextLayer || it is CtaLayer }.mapNotNull { obstacle(it, renderContext, w, h, devices = false) }
+        val wordBoxes = layers.filter { it is Layer.Text || it is Layer.Cta }.mapNotNull { obstacle(it, renderContext, w, h, devices = false) }
         val wordsX0 = wordBoxes.minOfOrNull { it.x }?.div(w)
         val wordsX1 = wordBoxes.maxOfOrNull { it.x + it.width }?.div(w)
-        val badge = if (layers.any { it is BadgeLayer }) {
+        val badge = if (layers.any { it is Layer.Badge }) {
             "shown"
         } else {
             doc.origin?.dropped?.firstOrNull { it.slot == "badge" }?.reason ?: "none in content"
@@ -394,7 +387,7 @@ class FillMeasureTest {
             f(logo?.let { (it.x + it.width) / w }),
             f(product?.x?.div(w)),
             f(product?.width?.div(w)),
-            layers.count { it is ShapeLayer && isBannerSlot(it.slot) }.toString(),
+            layers.count { it is Layer.Shape && isBannerSlot(it.slot) }.toString(),
             f(used?.let { it / (h / 12) }, 3)
         )
     }
@@ -418,7 +411,7 @@ class FillMeasureTest {
      * only when it is a device (under a quarter of the frame).
      */
     private fun obstacle(layer: Layer, renderContext: RenderContext, w: Double, h: Double, devices: Boolean): Box? = when (layer) {
-        is TextLayer -> {
+        is Layer.Text -> {
             val ink = measureText(
                 layer.text,
                 layer.font,
@@ -437,8 +430,8 @@ class FillMeasureTest {
             }
             clip(Box(x, layer.y, ink, layer.height), w, h)
         }
-        is ShapeLayer -> if (devices && layer.slot != "background" && layer.width * layer.height < 0.25 * w * h) clip(Box(layer.x, layer.y, layer.width, layer.height), w, h) else null
-        is ImageLayer, is CtaLayer, is LogoLayer, is BadgeLayer -> clip(Box(layer.x, layer.y, layer.width, layer.height), w, h)
+        is Layer.Shape -> if (devices && layer.slot != "background" && layer.width * layer.height < 0.25 * w * h) clip(Box(layer.x, layer.y, layer.width, layer.height), w, h) else null
+        is Layer.Image, is Layer.Cta, is Layer.Logo, is Layer.Badge -> clip(Box(layer.x, layer.y, layer.width, layer.height), w, h)
         else -> null
     }
 

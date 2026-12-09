@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
@@ -12,14 +12,12 @@ import io.github.clacy44.creative.pipeline.template.contactSheet
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.larkwell
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.model.BadgeStyle
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
@@ -75,8 +73,8 @@ class FlashScriptPlanTest {
 
     /** The plan as the studio reads a model's answer; the sentences of a refusal are the failure message. */
     private fun accepted(): AcceptedPlan = when (val result = acceptPlan(planText(FLASH_SCRIPT_PLAN), "made-flash-script")) {
-        is PlanOk -> result.value
-        is PlanRefused -> error("the plan is refused: ${result.problems.joinToString(" | ")}")
+        is PlanResult.Ok -> result.value
+        is PlanResult.Refused -> error("the plan is refused: ${result.problems.joinToString(" | ")}")
     }
 
     @Test
@@ -127,9 +125,9 @@ class FlashScriptPlanTest {
             val context = RenderContext(brand.tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
             val tiles = builtInFormats().map { format ->
                 when (val result = buildDocument(template, format, offered(brand, locale), brand.tokens, exampleFonts)) {
-                    is Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
-                    is Built -> {
-                        val headline = result.document.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }
+                    is BuildResult.Failed -> SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
+                    is BuildResult.Built -> {
+                        val headline = result.document.layers.filterIsInstance<Layer.Text>().first { it.slot == "headline" }
                         assertEquals("Kaushan Script", headline.font.family, "${brand.id} ${format.id}")
                         val origin = checkNotNull(result.document.origin)
                         SheetTile(

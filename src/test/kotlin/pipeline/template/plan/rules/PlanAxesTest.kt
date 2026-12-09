@@ -2,7 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan.rules
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.migasol
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
@@ -276,7 +276,7 @@ class PlanAxesTest {
         assertEquals(PlanGround.WINDOWED, arch.ground)
         val reply = (object {}.javaClass.getResourceAsStream("/layout-answers/good-arch-golden.json") ?: error("no recorded answer")).use { String(it.readAllBytes(), Charsets.UTF_8) }
         val text = Json.parseToJsonElement(reply).jsonObject.getValue("steps").jsonArray.first().jsonObject.getValue("content").jsonArray.first().jsonObject.getValue("text").jsonPrimitive.content
-        val plan = (decodePlan(text) as PlanOk).value
+        val plan = (decodePlan(text) as PlanResult.Ok).value
         assertEquals(emptyList(), conceptProblems(plan, arch))
         assertEquals(emptyList(), axisProblems(plan, arch))
         val left = plan.copy(layouts = everywhere(plan) { it.copy(panels = listOf(panel(PanelShape.BAND_UP), panel(PanelShape.BAND_DOWN))) }.layouts)
@@ -303,7 +303,7 @@ class PlanAxesTest {
             .jsonObject
             .getValue("answer")
             .jsonPrimitive.content
-        return (decodePlan(text) as PlanOk).value
+        return (decodePlan(text) as PlanResult.Ok).value
     }
 
     @Test

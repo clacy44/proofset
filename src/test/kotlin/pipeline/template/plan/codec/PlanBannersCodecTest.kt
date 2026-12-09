@@ -32,9 +32,9 @@ class PlanBannersCodecTest {
     private val plain = BannerDevices(listOf(rule))
     private val full = BannerDevices(listOf(rule, dots), FamilyDecor.DROP, BannerButton.PLAN, BannerBadge.PILL)
 
-    private fun read(text: String): LayoutPlan = assertIs<PlanOk<LayoutPlan>>(decodePlan(text), text).value
+    private fun read(text: String): LayoutPlan = assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(text), text).value
 
-    private fun refusal(text: String): List<String> = assertIs<PlanRefused>(decodePlan(text), text).problems
+    private fun refusal(text: String): List<String> = assertIs<PlanResult.Refused>(decodePlan(text), text).problems
 
     /** The example plan as a JSON tree with [banners] set at the top, written as the model would write it. */
     private fun withBanners(banners: String): String {

@@ -31,7 +31,7 @@ class CutoutTest {
     @Test
     fun `the seeded pack shot is cut out whole, its cream face opaque, its ground and floor shadow gone, and the plate holds no product`() {
         val source = picture("examples/migasol/assets/hot-cake-mix/reference.png")
-        val result = assertIs<CutOut>(cutOut(source))
+        val result = assertIs<CutOutcome.CutOut>(cutOut(source))
         val facts = result.facts
         assertEquals(1254, facts.canvasWidth); assertEquals(1254, facts.canvasHeight)
         assertTrue(facts.x in 420..432 && facts.y in 355..366, "the carton stood at ${facts.x}, ${facts.y}")
@@ -72,7 +72,7 @@ class CutoutTest {
     fun `a light product on a key color keeps its whole edge`() {
         val image = flat(512, 512, 0x00B140)
         block(image, 196, 156, 120, 200, 0xFFFFFF)
-        val result = assertIs<CutOut>(cutOut(image))
+        val result = assertIs<CutOutcome.CutOut>(cutOut(image))
         assertEquals(194, result.facts.x); assertEquals(154, result.facts.y)
         assertEquals(124, result.cutout.width); assertEquals(204, result.cutout.height)
         assertEquals(255, result.cutout.alphaAt(2, 2)); assertEquals(255, result.cutout.alphaAt(121, 201))
@@ -82,18 +82,18 @@ class CutoutTest {
      * A 120 x 200 block on [key]: a 3 px rim of [rim], a body of [body], a lower band of [band] and a 20 x 20 orange
      * dot; cut out, with its trim offset 194, 154.
      */
-    private fun keyedBlock(key: Int, body: Int, rim: Int, band: Int): CutOut {
+    private fun keyedBlock(key: Int, body: Int, rim: Int, band: Int): CutOutcome.CutOut {
         val image = flat(512, 512, key)
         block(image, 196, 156, 120, 200, rim)
         block(image, 199, 159, 114, 194, body)
         block(image, 199, 321, 114, 32, band)
         block(image, 246, 230, 20, 20, 0xFF8C00)
-        return assertIs<CutOut>(cutOut(image))
+        return assertIs<CutOutcome.CutOut>(cutOut(image))
     }
 
-    private fun CutOut.pixel(x: Int, y: Int) = cutout.getRGB(x - facts.x, y - facts.y)
+    private fun CutOutcome.CutOut.pixel(x: Int, y: Int) = cutout.getRGB(x - facts.x, y - facts.y)
 
-    private fun CutOut.kept(): List<Int> = (0 until cutout.height)
+    private fun CutOutcome.CutOut.kept(): List<Int> = (0 until cutout.height)
         .flatMap { y -> (0 until cutout.width).map { x -> cutout.getRGB(x, y) } }
         .filter { (it ushr 24) > 0 }
 
@@ -213,7 +213,7 @@ class CutoutTest {
             block(image, 196, 156, 120, 200, 0xC87828)
             block(image, 316, 200, 60, 100, 0xC87828)
             block(image, 336, 220, 20, 60, key)
-            val result = assertIs<CutOut>(cutOut(image))
+            val result = assertIs<CutOutcome.CutOut>(cutOut(image))
             assertEquals(0, result.pixel(346, 250) ushr 24, "$name: the opening")
             assertEquals(0, result.pixel(337, 221) ushr 24, "$name: the corner of the opening")
             for ((x, y) in listOf(326 to 250, 366 to 250, 346 to 210, 346 to 290, 250 to 250, 330 to 205)) {
@@ -234,7 +234,7 @@ class CutoutTest {
             block(image, 196, 156, 120, 200, 0xC87828)
             block(image, 206, 190, 100, 40, whiteGlass)
             block(image, 206, 280, 100, 40, grayGlass)
-            val result = assertIs<CutOut>(cutOut(image))
+            val result = assertIs<CutOutcome.CutOut>(cutOut(image))
             val seen = listOf(whiteGlass, grayGlass).map { glass ->
                 val s = keyShare(glass, key)
                 val expected = 255 * (0.85 - s) / 0.35
@@ -264,13 +264,13 @@ class CutoutTest {
         val blueImage = flat(512, 512, 0x024DB1)
         block(blueImage, 196, 156, 120, 200, 0xC87828)
         block(blueImage, 230, 200, 30, 30, 0x285A64)
-        val teal = assertIs<CutOut>(cutOut(blueImage))
+        val teal = assertIs<CutOutcome.CutOut>(cutOut(blueImage))
         assertEquals(255, teal.pixel(245, 215) ushr 24)
         assertEquals(0x285A5A, teal.pixel(245, 215) and 0xFFFFFF, "blue is at most the larger of red and green")
         val magentaImage = flat(512, 512, 0xD00074)
         block(magentaImage, 196, 156, 120, 200, 0xC87828)
         block(magentaImage, 230, 200, 30, 30, 0x832C56)
-        val metal = assertIs<CutOut>(cutOut(magentaImage))
+        val metal = assertIs<CutOutcome.CutOut>(cutOut(magentaImage))
         assertEquals(255, metal.pixel(245, 215) ushr 24)
         assertEquals(0x382C2C, metal.pixel(245, 215) and 0xFFFFFF, "limited along the key's own red and blue lead")
     }
@@ -298,7 +298,7 @@ class CutoutTest {
         block(image, 316, 200, 60, 100, 0xC87828)
         block(image, 335, 219, 22, 62, mixed(key, 0xC87828, 0.5))
         block(image, 336, 220, 20, 60, key)
-        val result = assertIs<CutOut>(cutOut(image))
+        val result = assertIs<CutOutcome.CutOut>(cutOut(image))
         val at = result.pixel(335, 250)
         assertTrue((at ushr 24) in 120..136, "the rim inside the opening has alpha ${at ushr 24}")
         assertEquals(0xC87828, at and 0xFFFFFF, "the rim inside the opening has the product's color")
@@ -311,7 +311,7 @@ class CutoutTest {
         val image = flat(512, 512, key)
         block(image, 196, 156, 120, 200, 0xC87828)
         block(image, 196, 116, 120, 40, glass)
-        val result = assertIs<CutOut>(cutOut(image))
+        val result = assertIs<CutOutcome.CutOut>(cutOut(image))
         assertEquals(194, result.facts.x); assertEquals(114, result.facts.y)
         assertEquals(124, result.cutout.width); assertEquals(244, result.cutout.height)
         val expected = 255 * (0.85 - keyShare(glass, key)) / 0.35
@@ -326,7 +326,7 @@ class CutoutTest {
         block(image, 196, 156, 120, 200, 0xC87828)
         block(image, 196, 122, 120, 30, 0xC87828)
         block(image, 255, 152, 1, 4, mixed(key, 0xC87828, 0.6))
-        val result = assertIs<CutOut>(cutOut(image))
+        val result = assertIs<CutOutcome.CutOut>(cutOut(image))
         assertEquals(120, result.facts.y)
         assertEquals(238, result.cutout.height)
         assertEquals(255, result.pixel(256, 140) ushr 24)
@@ -340,7 +340,7 @@ class CutoutTest {
         block(image, 316, 200, 60, 100, 0xC87828)
         block(image, 336, 220, 20, 60, key)
         block(image, 344, 248, 3, 3, 0xC87828)
-        val result = assertIs<CutOut>(cutOut(image))
+        val result = assertIs<CutOutcome.CutOut>(cutOut(image))
         assertEquals(0, result.pixel(345, 249) ushr 24, "the speck in the opening")
         assertEquals(194, result.facts.x); assertEquals(154, result.facts.y)
         assertEquals(184, result.cutout.width); assertEquals(204, result.cutout.height)
@@ -348,7 +348,7 @@ class CutoutTest {
 
     @Test
     fun `a photograph with a scene is refused with the plain-ground sentence`() {
-        assertEquals(NotCut(NOT_PLAIN), cutOut(picture("examples/larkwell/assets/citrus-sparkling-water/hero.jpg")))
+        assertEquals(CutOutcome.NotCut(NOT_PLAIN), cutOut(picture("examples/larkwell/assets/citrus-sparkling-water/hero.jpg")))
     }
 
     @Test
@@ -356,7 +356,7 @@ class CutoutTest {
         val image = flat(400, 400, 0xC8BEAA)
         block(image, 60, 150, 100, 100, 0x1E3C78)
         block(image, 240, 150, 100, 100, 0x1E3C78)
-        assertEquals(NotCut(MANY_THINGS), cutOut(image))
+        assertEquals(CutOutcome.NotCut(MANY_THINGS), cutOut(image))
     }
 
     @Test
@@ -369,7 +369,7 @@ class CutoutTest {
             for (y in 0 until 400) image.setRGB(x, y, (level shl 16) or (level shl 8) or level)
         }
         block(image, 240, 120, 120, 160, 0x9D9D9D)
-        assertEquals(NotCut(EDGE_LOST), cutOut(image))
+        assertEquals(CutOutcome.NotCut(EDGE_LOST), cutOut(image))
     }
 
     @Test
@@ -379,7 +379,7 @@ class CutoutTest {
         g.color = Color(0xFF2200)
         g.fillRect(30, 20, 40, 30)
         g.dispose()
-        val result = assertIs<CutOut>(cutOut(image))
+        val result = assertIs<CutOutcome.CutOut>(cutOut(image))
         assertEquals(CutoutFacts(100, 100, 28, 18, null), result.facts)
         assertEquals(44, result.cutout.width); assertEquals(34, result.cutout.height)
         assertEquals(255, result.cutout.alphaAt(2, 2)); assertEquals(0, result.cutout.alphaAt(0, 0))

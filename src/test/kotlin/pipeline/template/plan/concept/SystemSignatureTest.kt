@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
@@ -243,7 +243,7 @@ class SystemSignatureTest {
         val formats = builtInFormats()
         var mendedAny = false
         for (spec in systemSpecs) {
-            val compiled = assertIs<PlanOk<Template>>(compilePlan(spec.plan, "system-${spec.id}"), spec.id)
+            val compiled = assertIs<PlanResult.Ok<Template>>(compilePlan(spec.plan, "system-${spec.id}"), spec.id)
             val accepted = fitPlan(
                 AcceptedPlan(spec.plan, compiled.value),
                 formats,

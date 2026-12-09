@@ -10,8 +10,6 @@ import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.document.withLegacyDropKinds
 import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.template.layout.BuildResult
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
 import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.badRequest
@@ -32,7 +30,7 @@ import io.github.clacy44.creative.studio.document.model.RebuildDocumentRequest
 import io.github.clacy44.creative.studio.document.model.RestoreOutcome
 import io.github.clacy44.creative.studio.document.model.SaveDocumentRequest
 import io.github.clacy44.creative.studio.document.store.DocKey
-import io.github.clacy44.creative.studio.document.store.DocStamp
+import io.github.clacy44.creative.studio.document.store.StampedDocument
 import io.github.clacy44.creative.studio.production.briefIssues
 import io.github.clacy44.creative.studio.review.brandStampOf
 import io.github.clacy44.creative.studio.review.countsFor
@@ -59,7 +57,7 @@ class DocumentService(private val app: StudioApp) {
     fun readDocument(campaignId: String, key: DocKey): CreativeDocument? = readable(key) { documents.read(campaignId, key) }
 
     /** The stored document with its stamp (revision and hash of its bytes), from one read; null when there is none. */
-    fun readStamped(campaignId: String, key: DocKey): Pair<CreativeDocument, DocStamp>? = readable(key) { documents.readStamped(campaignId, key) }
+    fun readStamped(campaignId: String, key: DocKey): StampedDocument? = readable(key) { documents.readStamped(campaignId, key) }
 
     private fun <T> readable(key: DocKey, read: () -> T): T = try {
         read()
@@ -225,11 +223,11 @@ class DocumentService(private val app: StudioApp) {
                     else -> withContext(Dispatchers.Default) { app.rebuiltDocument(campaign, key, current) }
                 }
                 when (result) {
-                    is Failed -> {
+                    is BuildResult.Failed -> {
                         failed += result.failure
                         withContext(Dispatchers.IO) { documents.setFailure(campaign.id, key, result.failure) }
                     }
-                    is Built -> {
+                    is BuildResult.Built -> {
                         withContext(Dispatchers.IO) {
                             store(campaign.id, key, current, result.document)
                             if (key.toString() in known) documents.setFailure(campaign.id, key, null)
@@ -333,8 +331,8 @@ class DocumentService(private val app: StudioApp) {
                     app.rebuiltDocument(c, key, current, request.templateId, request.restoreSlots.toSet(), request.keep)
                 }
                 when (result) {
-                    is Failed -> throw layoutFailure(result.failure)
-                    is Built -> withContext(Dispatchers.IO) {
+                    is BuildResult.Failed -> throw layoutFailure(result.failure)
+                    is BuildResult.Built -> withContext(Dispatchers.IO) {
                         if (key.toString() in documents.failures(campaignId)) documents.setFailure(
                             campaignId,
                             key,
@@ -380,7 +378,7 @@ class DocumentService(private val app: StudioApp) {
      */
     private suspend fun returnToTemplate(campaign: Campaign, key: DocKey, document: CreativeDocument): CreativeDocument =
         when (val fresh = app.freshDocument(campaign, key, document.origin?.takeIf { it.templateOverridden }?.templateId ?: campaign.templateId, words = document)) {
-            is Failed -> throw layoutFailure(fresh.failure)
-            is Built -> mergeRebuild(fresh.document, document, keepAll = true).let { it.copy(origin = it.origin?.copy(templateOverridden = document.origin?.templateOverridden == true)) }
+            is BuildResult.Failed -> throw layoutFailure(fresh.failure)
+            is BuildResult.Built -> mergeRebuild(fresh.document, document, keepAll = true).let { it.copy(origin = it.origin?.copy(templateOverridden = document.origin?.templateOverridden == true)) }
         }
 }

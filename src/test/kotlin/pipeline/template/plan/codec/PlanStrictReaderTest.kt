@@ -18,7 +18,7 @@ class PlanStrictReaderTest {
     private fun refused(from: String, to: String) {
         check(from in compact) { "anchor missing: $from" }
         val result = decodePlan(compact.replaceFirst(from, to))
-        val problems = assertIs<PlanRefused>(result, to).problems
+        val problems = assertIs<PlanResult.Refused>(result, to).problems
         assertTrue(problems.single().startsWith("Not valid layout data: "), problems.toString())
     }
 
@@ -38,7 +38,7 @@ class PlanStrictReaderTest {
 
     @Test
     fun `the words circle, ring, archOutlined and circleOutlined are read, and a word that only resembles one is refused`() {
-        fun decoded(from: String, to: String) = assertIs<PlanOk<LayoutPlan>>(decodePlan(compact.replaceFirst(from, to))).value
+        fun decoded(from: String, to: String) = assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(compact.replaceFirst(from, to))).value
         assertEquals(
             PanelShape.CIRCLE,
             decoded("\"shape\":\"rect\"", "\"shape\":\"circle\"").layouts.skyscraper.panels.first().shape
@@ -61,7 +61,7 @@ class PlanStrictReaderTest {
         )
         for (word in listOf("Circle", "circle ", "arch_outlined", "archoutlined", "round", "circleOutline")) {
             val result = decodePlan(compact.replaceFirst("\"mask\":\"none\"", "\"mask\":\"$word\""))
-            assertIs<PlanRefused>(result, word)
+            assertIs<PlanResult.Refused>(result, word)
         }
     }
 

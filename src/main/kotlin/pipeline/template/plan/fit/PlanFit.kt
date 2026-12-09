@@ -7,8 +7,7 @@ import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.Picture
@@ -109,15 +108,15 @@ private class Trial(
 internal fun bestFit(
     windows: List<HeroWindow>,
     pictures: List<LabeledFacts>,
-    own: Pair<PictureFocus, Int>?,
+    own: FocusZoom?,
     floor: Double,
     allowed: (PictureFocus, Int) -> Boolean = { _, _ -> true }
 ): FitChoice? {
     if (windows.isEmpty() || pictures.isEmpty()) return null
-    val grid = PictureFocus.entries.flatMap { focus -> (MIN_ZOOM..MAX_ZOOM step FIT_ZOOM_STEP).map { focus to it } }
+    val grid = PictureFocus.entries.flatMap { focus -> (MIN_ZOOM..MAX_ZOOM step FIT_ZOOM_STEP).map { FocusZoom(focus, it) } }
     val trials = (listOfNotNull(own) + grid).distinct().map { (focus, zoom) ->
         val crop = cropOf(focus, zoom)
-        Trial(focus, zoom, (focus to zoom) == own, windows.flatMap { w -> pictures.map { p -> Placed(w, p, measureHero(w, p, crop, alone = true, sampled = false)) } })
+        Trial(focus, zoom, FocusZoom(focus, zoom) == own, windows.flatMap { w -> pictures.map { p -> Placed(w, p, measureHero(w, p, crop, alone = true, sampled = false)) } })
     }.filter { trial -> trial.placed.all { it.measure.cut <= EPSILON } }.filter { allowed(it.focus, it.zoom) }
     fun winner(margin: Double, accepts: (Trial) -> Boolean): Trial? = trials.filter { trial -> trial.placed.all { (it.measure.margin ?: 1.0) >= margin - EPSILON } }
         .sortedWith(compareBy({ -(it.size * 1e9).roundToLong() }, { if (it.own) 0 else 1 }, { it.zoom }, { it.focus.ordinal }))
@@ -216,10 +215,10 @@ fun fitPlan(
     for (shape in planShapes) {
         val picture = accepted.plan.layouts[shape]?.picture ?: continue
         val windows = heroWindowsOf(accepted.template, shape, formats, content, tokens, fonts, pictures)
-        val own = picture.focus to picture.zoom
+        val own = FocusZoom(picture.focus, picture.zoom)
         if (scenes.isNotEmpty()) {
             val chosen = sceneFit(windows, scenes, own) ?: continue
-            if (chosen != own) changes[shape] = picture.copy(focus = chosen.first, zoom = chosen.second)
+            if (chosen != own) changes[shape] = picture.copy(focus = chosen.focus, zoom = chosen.zoom)
             continue
         }
         // A located scene is drawn in the same window with the same crop: only a pair that keeps its product whole and
@@ -235,8 +234,8 @@ fun fitPlan(
     if (changes.isEmpty()) return FittedPlan(accepted, emptyList())
     val plan = accepted.plan.withPictures(changes)
     return when (val compiled = compilePlan(plan, accepted.template.id)) {
-        is PlanOk -> FittedPlan(AcceptedPlan(plan, compiled.value), changes.keys.toList())
-        is PlanRefused -> FittedPlan(accepted, emptyList())
+        is PlanResult.Ok -> FittedPlan(AcceptedPlan(plan, compiled.value), changes.keys.toList())
+        is PlanResult.Refused -> FittedPlan(accepted, emptyList())
     }
 }
 

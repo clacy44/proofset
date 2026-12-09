@@ -1,9 +1,8 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.PICTURE_WINDOW_SLOTS
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
@@ -161,7 +160,7 @@ private class Component(
 }
 
 /** Whether a layer is a filled decoration: a shape with a fill that shows, which is not the background. */
-private fun ShapeLayer.isDecoration(): Boolean = visible && fill != null && slot != "background" && opacity > 0.0
+private fun Layer.Shape.isDecoration(): Boolean = visible && fill != null && slot != "background" && opacity > 0.0
 
 /**
  * The regions (R6a) of [document], whose map is built only when asked for: bottom to top, the artboard's background,
@@ -177,7 +176,7 @@ internal fun regionMap(document: CreativeDocument, window: HeroWindow?, tokens: 
 
 private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: BrandTokens): List<Surface> {
     val whole = Box(0.0, 0.0, document.artboard.width.toDouble(), document.artboard.height.toDouble())
-    val hero = document.layers.indexOfFirst { it is ImageLayer && it.slot in PICTURE_WINDOW_SLOTS && it.visible }
+    val hero = document.layers.indexOfFirst { it is Layer.Image && it.slot in PICTURE_WINDOW_SLOTS && it.visible }
     return buildList {
         document.artboard.background?.let { ground ->
             val color = resolveColor(ground, tokens)
@@ -186,10 +185,10 @@ private fun surfacesOf(document: CreativeDocument, window: HeroWindow?, tokens: 
         document.layers.forEachIndexed { index, layer ->
             when {
                 !layer.visible -> Unit
-                layer is ShapeLayer && isMarkSlot(layer.slot) -> Unit
+                layer is Layer.Shape && isMarkSlot(layer.slot) -> Unit
                 index == hero && window != null ->
                     add(Surface("the photograph", layer, window.mask ?: Rectangle2D.Double(window.window.x, window.window.y, window.window.width, window.window.height), null, window.window, 1.0, false))
-                layer is ShapeLayer && layer.fill != null && layer.opacity > 0.0 -> {
+                layer is Layer.Shape && layer.fill != null && layer.opacity > 0.0 -> {
                     // Two fills of one flat color that are both opaque are one region, whatever layers they are: a
                     // slant in the background's color is part of the background.
                     val flat = flatColor(layer.fill, tokens)?.takeIf { layer.opacity >= 1.0 }
@@ -365,7 +364,7 @@ private fun lowerEnvelope(f: DoubleArray, n: Int, out: DoubleArray, parabolas: I
  */
 internal fun cutMeasures(document: CreativeDocument, shape: AspectClass, where: String): List<CutMeasure> {
     val artboard = Rectangle2D.Double(0.0, 0.0, document.artboard.width.toDouble(), document.artboard.height.toDouble())
-    return document.layers.filterIsInstance<ShapeLayer>().filter { it.isDecoration() && it.shape != ShapeKind.ELLIPSE && it.shape != ShapeKind.ARCH && !(it.shape == ShapeKind.RECT && it.rotation == 0.0) }.map { layer ->
+    return document.layers.filterIsInstance<Layer.Shape>().filter { it.isDecoration() && it.shape != ShapeKind.ELLIPSE && it.shape != ShapeKind.ARCH && !(it.shape == ShapeKind.RECT && it.rotation == 0.0) }.map { layer ->
         val outline = outlineOf(layer)
         val bounds = outline.bounds2D
         val total = areaOf(outline)

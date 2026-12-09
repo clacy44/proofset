@@ -4,7 +4,7 @@ import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import java.awt.Color
@@ -137,7 +137,7 @@ class ExampleCampaignsReviewTest {
         for (template in builtInTemplates()) for (brand in exampleBrands) for (locale in localesOf(brand)) for (product in brand.products) for (format in formats) {
             for (words in wordsOf(brand, product, locale)) {
                 val content = words.second
-                val doc = (buildDocument(template, format, content, brand.tokens, exampleFonts) as? Built ?: continue).document
+                val doc = (buildDocument(template, format, content, brand.tokens, exampleFonts) as? BuildResult.Built ?: continue).document
                 val drawn = doc.layers.map { it.slot }.toSet()
                 val recorded = doc.origin?.dropped.orEmpty().associate { it.slot to it.reason }
                 val has = buildList {

@@ -9,7 +9,7 @@ import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutArtboardOf
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
@@ -234,7 +234,7 @@ internal fun builtFor(
     tokens: BrandTokens,
     fonts: FontRegistry
 ): CreativeDocument? = try {
-    (buildDocument(template, format, content, tokens, fonts) as? Built)?.document
+    (buildDocument(template, format, content, tokens, fonts) as? BuildResult.Built)?.document
 } catch (e: CancellationException) {
     throw e
 } catch (_: Exception) {

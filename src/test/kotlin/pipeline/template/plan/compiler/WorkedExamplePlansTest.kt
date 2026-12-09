@@ -6,12 +6,12 @@ import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.ExampleProduct
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
@@ -82,7 +82,7 @@ private val workedFormatIds = listOf(
 class WorkedExamplePlansTest {
     private val formats = builtInFormats()
 
-    private fun accepted(file: String) = assertIs<PlanOk<AcceptedPlan>>(
+    private fun accepted(file: String) = assertIs<PlanResult.Ok<AcceptedPlan>>(
         acceptPlan(planText(file), "worked-" + Path.of(file).fileName.toString().removeSuffix(".json")),
         file
     ).value
@@ -154,7 +154,7 @@ class WorkedExamplePlansTest {
                 val campaign = proofCampaignOf(brand)
                 assertEquals(emptyList(), proveTemplate(template, campaign).problems, "$file ${brand.id}")
                 for ((locale, copy) in campaign.copy) for (format in formats.filter { it.id in workedFormatIds }) {
-                    val built = assertIs<Built>(
+                    val built = assertIs<BuildResult.Built>(
                         buildDocument(template, format, copy, brand.tokens, exampleFonts),
                         "$file ${brand.id} $locale ${format.id}"
                     )

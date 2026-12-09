@@ -14,14 +14,12 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.exampleLocales
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import io.github.clacy44.creative.pipeline.template.limitCopy
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
@@ -222,12 +220,12 @@ class PlanGeneratorTest {
         val started = System.nanoTime()
         try {
             when (val result = buildDocument(template, format, content, brand.tokens, exampleFonts)) {
-                is Failed -> {
+                is BuildResult.Failed -> {
                     stats["built.failed"] = (stats["built.failed"] ?: 0) + 1
                     val key = "fail " + aspectClassOf(format).name + " " + result.failure.slot + ": " + result.failure.reason.replace(Regex("[0-9.]+"), "#").take(80)
                     stats[key] = (stats[key] ?: 0) + 1
                 }
-                is Built -> {
+                is BuildResult.Built -> {
                     stats["built.ok"] = (stats["built.ok"] ?: 0) + 1
                     val doc = result.document
                     val invalid = validateDocument(doc)
@@ -266,7 +264,7 @@ class PlanGeneratorTest {
         // The example plan with one change: the tall badge is a pill across the whole bottom row. It passes every
         // check.
         val plan = examplePlan.withShape(AspectClass.TALL) { it.copy(badge = Badge(Area(0, 11, 12, 1), BadgeStyle.PILL, FillRole.PRIMARY, 0)) }
-        val template = (acceptPlan(encodePlan(plan), "made-badge") as PlanOk).value.template
+        val template = (acceptPlan(encodePlan(plan), "made-badge") as PlanResult.Ok).value.template
         val brand = exampleBrands.first()
         for (format in builtInFormats()) buildDocument(
             template,
@@ -303,14 +301,14 @@ class PlanGeneratorTest {
             val accepted = try { acceptPlan(text, "made-fuzz") } catch (t: Throwable) { finding("THROW-accept", plan, "${t::class.qualifiedName}: ${t.message}"); continue }
             val checks = checkPlan(plan)
             when (accepted) {
-                is PlanRefused -> {
+                is PlanResult.Refused -> {
                     stats["plan.refused"] = (stats["plan.refused"] ?: 0) + 1
                     if (checks.isEmpty()) finding("CHECKS-PASS-BUT-REFUSED", plan, accepted.problems.toString())
                     // An unchecked plan must still never make the compiler throw.
                     try { compilePlan(plan, "made-fuzz") } catch (t: Throwable) { finding("THROW-compile-unchecked", plan, "${t::class.qualifiedName}: ${t.message}") }
                     continue
                 }
-                is PlanOk -> stats["plan.accepted"] = (stats["plan.accepted"] ?: 0) + 1
+                is PlanResult.Ok -> stats["plan.accepted"] = (stats["plan.accepted"] ?: 0) + 1
             }
             val template = accepted.value.template
             if (templateProblems(template).isNotEmpty()) finding(
@@ -319,12 +317,12 @@ class PlanGeneratorTest {
                 templateProblems(template).take(3).toString()
             )
             val again = compilePlan(plan, "made-fuzz")
-            if (again !is PlanOk || encodeTemplate(again.value) != encodeTemplate(template)) finding(
+            if (again !is PlanResult.Ok || encodeTemplate(again.value) != encodeTemplate(template)) finding(
                 "NOT-DETERMINISTIC",
                 plan,
                 ""
             )
-            if (decodePlan(text).let { it !is PlanOk || it.value != plan }) finding("ROUNDTRIP", plan, "")
+            if (decodePlan(text).let { it !is PlanResult.Ok || it.value != plan }) finding("ROUNDTRIP", plan, "")
             val variants = contents(n)
             val formats = if (n < 4) allFormats else List(6) { allFormats[r.nextInt(allFormats.size)] }
             val cases = if (n < 4) variants.indices.toList() else List(2) { r.nextInt(variants.size) }
@@ -412,7 +410,7 @@ class PlanGeneratorTest {
             val text = sb.toString()
             val t = System.nanoTime()
             try {
-                if (acceptPlan(text, "made-fuzz") is PlanOk) accepted++
+                if (acceptPlan(text, "made-fuzz") is PlanResult.Ok) accepted++
             } catch (e: Throwable) {
                 if (failures.size < 20) failures += "#$i ${e::class.qualifiedName}: ${e.message?.take(160)}"
             }

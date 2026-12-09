@@ -12,7 +12,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.Panel
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.MIN_COVER_OPACITY
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
@@ -80,7 +80,7 @@ private fun coveredCells(panel: Panel, picture: Area): Int =
 
 /** [layout] with its button drawn in the other color when it is drawn in the color it sits on. */
 internal fun mendButton(shape: AspectClass, layout: ShapeLayout, mends: MutableList<Mend>): ShapeLayout {
-    val under = underArea(shape.word, "button area", layout, layout.button.area ?: layout.text.area) as? UnderColor ?: return layout
+    val under = underArea(shape.word, "button area", layout, layout.button.area ?: layout.text.area) as? Under.Color ?: return layout
     val color = layout.button.color
     if (under.role.name != color.name) return layout
     val other = if (color == FillRole.PRIMARY) FillRole.ACCENT else FillRole.PRIMARY

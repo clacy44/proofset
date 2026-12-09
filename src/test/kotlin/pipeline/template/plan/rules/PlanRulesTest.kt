@@ -347,7 +347,7 @@ class PlanRulesTest {
             val layout = checkNotNull(basePlan.layouts[AspectClass.SQUARE])
             val marked = layout.copy(panels = layout.panels + Panel(word, layout.text.area, color, opacity, false))
             val under = underArea("square", "text area", marked, marked.text.area)
-            assertEquals(Role.PRIMARY, assertIs<UnderColor>(under, "${word.word} $opacity $color").role)
+            assertEquals(Role.PRIMARY, assertIs<Under.Color>(under, "${word.word} $opacity $color").role)
         }
     }
 

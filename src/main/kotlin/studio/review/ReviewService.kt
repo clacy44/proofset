@@ -5,11 +5,8 @@ import io.github.clacy44.creative.pipeline.check.CreativeFacts
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.check.reviewCreative
 import io.github.clacy44.creative.pipeline.check.worst
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.studio.StudioApp
@@ -243,7 +240,7 @@ class ReviewService(private val app: StudioApp) {
         val brand = app.renderContexts.forBrand(campaign.brandId)
         val renderContext = brand.context(key.locale)
         val rendered = renderDocument(document, renderContext, 1.0)
-        val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+        val copy = document.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
         val background = renderDocument(document, renderContext, 1.0, copy)
         val outcomes = reviewCreative(document, rendered, background, renderContext, brand.kit, factsOf(campaign, document))
         return ReviewResult(
@@ -264,7 +261,7 @@ class ReviewService(private val app: StudioApp) {
      * campaign marks as written by a model and not yet confirmed.
      */
     private fun factsOf(campaign: Campaign, document: CreativeDocument): CreativeFacts {
-        val provenance = document.layers.filterIsInstance<ImageLayer>().map { it.asset }.toSet().associateWith { app.assets
+        val provenance = document.layers.filterIsInstance<Layer.Image>().map { it.asset }.toSet().associateWith { app.assets
             .get(it)
             ?.provenance }
         val generated = provenance.filterValues { it != null && it.origin == AssetOrigin.GENERATED && !it.placeholder }

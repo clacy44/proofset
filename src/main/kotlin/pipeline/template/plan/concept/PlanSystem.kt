@@ -20,8 +20,7 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.picture.PICTURE_M
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_PICTURE_COVER
 import io.github.clacy44.creative.pipeline.template.plan.rules.MIN_COVER_OPACITY
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderProblem
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.groundDirectionProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
@@ -99,7 +98,7 @@ fun systemSpec(id: String, plan: LayoutPlan): SystemSpec {
     val tones = layouts.map { it.picture?.tone }.distinct()
     val landscape = plan.layouts.landscape
     val under = underArea("landscape", "text area", landscape, landscape.text.area)
-    val wordsOn = (under as? UnderColor)?.role ?: error("the system plan $id has no color under its words in landscape: ${(under as UnderProblem).sentence}")
+    val wordsOn = (under as? Under.Color)?.role ?: error("the system plan $id has no color under its words in landscape: ${(under as Under.Problem).sentence}")
     val devices = PanelShape.entries.filter { shape -> shape !in plainPanelWords && layouts.any { layout -> layout.panels.any { it.shape == shape } } }
     val words = devices.map { it.word }.toSet()
     val preference = motifPreference.getValue(plan.type)

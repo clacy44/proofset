@@ -3,11 +3,9 @@ package io.github.clacy44.creative.pipeline.check.document
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.check.format
-import io.github.clacy44.creative.pipeline.document.LogoLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.Fill
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.logo.MIN_SEEN_SHARE
@@ -25,7 +23,7 @@ private const val MIN_LOGO_HEIGHT_PX = 20.0
 internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
     val a = input.document.artboard
     val limit = max(MIN_LOGO_SIDE_FRACTION * min(a.width, a.height), MIN_LOGO_HEIGHT_PX)
-    val logos = input.shown.filterIsInstance<LogoLayer>()
+    val logos = input.shown.filterIsInstance<Layer.Logo>()
     if (logos.none { input.metrics(it) != null }) {
         return listOf(notChecked("logo_min_size", "The creative has no visible logo to measure, so its size was not checked; see required_content."))
     }
@@ -48,7 +46,7 @@ internal fun logoMinSize(input: CheckInput): List<CheckOutcome> {
  */
 internal fun logoReadable(input: CheckInput): List<CheckOutcome> {
     val tokens = input.renderContext.tokens
-    val measured = input.shown.filterIsInstance<LogoLayer>().mapNotNull { layer ->
+    val measured = input.shown.filterIsInstance<Layer.Logo>().mapNotNull { layer ->
         if (layer.asset != null) return@mapNotNull null
         val ink = tokens.logoInks[if (layer.variant in tokens.logos) layer.variant else LogoVariant.PRIMARY] ?: return@mapNotNull null
         val drawn = input.metrics(layer)?.bounds ?: return@mapNotNull null
@@ -94,9 +92,9 @@ internal fun meanColor(image: BufferedImage, box: Box): Color? {
 // is fully transparent. The caller then measures against the picture behind it.
 internal fun fillColor(fill: Fill?, input: CheckInput): Color? = when (fill) {
     null -> null
-    is SolidFill -> resolveColor(fill.color, input.renderContext.tokens).takeIf { it.alpha > 0 }
+    is Fill.Solid -> resolveColor(fill.color, input.renderContext.tokens).takeIf { it.alpha > 0 }
     // A gradient has no single color; its stops averaged give the one the text is judged against.
-    is LinearFill -> fill.stops.filter { it.opacity > 0.0 }.map { resolveColor(it.color, input.renderContext.tokens) }.filter { it.alpha > 0 }
+    is Fill.Linear -> fill.stops.filter { it.opacity > 0.0 }.map { resolveColor(it.color, input.renderContext.tokens) }.filter { it.alpha > 0 }
         .takeIf { it.isNotEmpty() }?.let { colors ->
             Color(colors.sumOf { it.red } / colors.size, colors.sumOf { it.green } / colors.size, colors.sumOf { it.blue } / colors.size)
         }

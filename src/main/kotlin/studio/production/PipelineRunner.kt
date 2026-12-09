@@ -4,9 +4,6 @@ import io.github.clacy44.creative.pipeline.PipelineConfig
 import io.github.clacy44.creative.pipeline.PreparedRun
 import io.github.clacy44.creative.pipeline.check.Status
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.events.CreativeDone
-import io.github.clacy44.creative.pipeline.events.CreativeFailed
-import io.github.clacy44.creative.pipeline.events.HeroStarted
 import io.github.clacy44.creative.pipeline.events.PipelineEvent
 import io.github.clacy44.creative.pipeline.finishRun
 import io.github.clacy44.creative.pipeline.format.Format
@@ -300,8 +297,8 @@ class PipelineRunner(private val app: StudioApp) {
         documents: ConcurrentHashMap<DocKey, CreativeDocument>
     ) {
         when (e) {
-            is HeroStarted -> prompts["${e.productId}|${e.shape}"] = e.prompt
-            is CreativeDone -> e.document?.let { documents[DocKey(e.productId, e.formatId, e.locale)] = it }
+            is PipelineEvent.HeroStarted -> prompts["${e.productId}|${e.shape}"] = e.prompt
+            is PipelineEvent.CreativeDone -> e.document?.let { documents[DocKey(e.productId, e.formatId, e.locale)] = it }
             else -> {}
         }
         val forwarded = forwardPipelineEvent(
@@ -311,7 +308,7 @@ class PipelineRunner(private val app: StudioApp) {
         ) { app.formats.find(it)?.name }
         jobContext.emit(forwarded.type, forwarded.message, forwarded.stage, forwarded.data)
         // The layout loop has no suspension point, so this is where a cancellation stops it.
-        if (e is CreativeDone || e is CreativeFailed) jobContext.ensureActive()
+        if (e is PipelineEvent.CreativeDone || e is PipelineEvent.CreativeFailed) jobContext.ensureActive()
     }
 
     private fun legalMessage(report: RunReport): String {

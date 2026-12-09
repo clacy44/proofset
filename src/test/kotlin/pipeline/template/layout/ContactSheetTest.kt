@@ -72,11 +72,11 @@ class ContactSheetTest {
                         val tiles = formats.map { format ->
                             val content = brand.content(product, locale)
                             when (val result = buildDocument(template, format, content, tokens, fonts)) {
-                                is Failed -> {
+                                is BuildResult.Failed -> {
                                     failed += "$name ${product.id} ${format.id}: ${result.failure.reason}"
                                     SheetTile(format, null, "cannot lay out: ${result.failure.reason}")
                                 }
-                                is Built -> {
+                                is BuildResult.Built -> {
                                     val image = renderDocument(result.document, context, 1.0).image
                                     if (fullSize) {
                                         writeFlat(out.resolve("full/$name-${product.id}-${format.id}.png"), image)

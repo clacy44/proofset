@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler.marks
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
@@ -13,10 +12,10 @@ import io.github.clacy44.creative.pipeline.template.ShapeSpec
 import io.github.clacy44.creative.pipeline.template.evaluateLength
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.turned
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
@@ -564,7 +563,7 @@ class PlanMarksTest {
             val template = compiled(plan)
             for (brand in exampleBrands) for (format in formats) {
                 val label = "${word.word} ${brand.id} ${format.id}"
-                val built = assertIs<Built>(
+                val built = assertIs<BuildResult.Built>(
                     buildDocument(
                         template,
                         format,
@@ -574,10 +573,10 @@ class PlanMarksTest {
                     ),
                     label
                 )
-                val badge = built.document.layers.filterIsInstance<BadgeLayer>().singleOrNull() ?: continue
+                val badge = built.document.layers.filterIsInstance<Layer.Badge>().singleOrNull() ?: continue
                 badges++
                 val covered = turned(Box(badge.x, badge.y, badge.width, badge.height), badge.rotation)
-                for (mark in built.document.layers.filterIsInstance<ShapeLayer>().filter { isMarkSlot(it.slot) }) {
+                for (mark in built.document.layers.filterIsInstance<Layer.Shape>().filter { isMarkSlot(it.slot) }) {
                     marks++
                     ensure(!overlapsBy(Box(mark.x, mark.y, mark.width, mark.height), covered)) { "$label: ${mark.slot} lies on the badge: ${mark.x} ${mark.y} ${mark.width} ${mark.height} against $covered" }
                 }
@@ -736,7 +735,7 @@ class PlanMarksTest {
         assertTrue(
             plain.shapes.isEmpty() && withMarks.shapes.isNotEmpty() && withMarks.shapes.all { isMarkSlot(it.slot) }
         )
-        assertIs<PlanOk<*>>(compilePlan(marked, "made-marks"))
+        assertIs<PlanResult.Ok<*>>(compilePlan(marked, "made-marks"))
     }
 
     @Test

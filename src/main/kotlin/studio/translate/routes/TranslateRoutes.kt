@@ -4,16 +4,9 @@ import io.github.clacy44.creative.pipeline.generate.LayoutCallFacts
 import io.github.clacy44.creative.pipeline.localize.BASE_LANGUAGE
 import io.github.clacy44.creative.pipeline.localize.isEnglish
 import io.github.clacy44.creative.pipeline.translate.CopyField
-import io.github.clacy44.creative.pipeline.translate.FieldFailed
-import io.github.clacy44.creative.pipeline.translate.FieldWritten
-import io.github.clacy44.creative.pipeline.translate.TranslationDeclined
-import io.github.clacy44.creative.pipeline.translate.TranslationFailed
-import io.github.clacy44.creative.pipeline.translate.TranslationRateLimited
+import io.github.clacy44.creative.pipeline.translate.FieldOutcome
 import io.github.clacy44.creative.pipeline.translate.TranslationRequest
 import io.github.clacy44.creative.pipeline.translate.TranslationResult
-import io.github.clacy44.creative.pipeline.translate.TranslationTimedOut
-import io.github.clacy44.creative.pipeline.translate.TranslationUnusable
-import io.github.clacy44.creative.pipeline.translate.TranslationWritten
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
 import io.github.clacy44.creative.studio.api.badRequest
@@ -133,7 +126,7 @@ private fun answerOf(
     model: String,
     result: TranslationResult
 ): TranslateResponse = when (result) {
-    is TranslationWritten -> TranslateResponse(
+    is TranslationResult.Written -> TranslateResponse(
         locale,
         provider,
         model,
@@ -141,36 +134,36 @@ private fun answerOf(
         fieldsOf(app, result),
         usageOf(result.facts)
     )
-    is TranslationDeclined -> throw ApiException(
+    is TranslationResult.Declined -> throw ApiException(
         HttpStatusCode.UnprocessableEntity, "translation_declined",
         "Gemini would not write these words" + (result.reason?.let { ": " + it.trimEnd('.') } ?: "") + ". Change the words, or write them yourself."
     )
-    is TranslationUnusable -> throw ApiException(
+    is TranslationResult.Unusable -> throw ApiException(
         HttpStatusCode.BadGateway, "provider_failed", "Gemini's answer could not be used: " + result.sentence.trimEnd('.').replaceFirstChar { it.lowercase() } + ". Nothing was written; try again."
     )
-    is TranslationRateLimited -> throw ApiException(
+    is TranslationResult.RateLimited -> throw ApiException(
         HttpStatusCode.TooManyRequests,
         "rate_limited",
         "Gemini is limiting this account right now (HTTP 429). Wait a minute, then try again."
     )
-    is TranslationTimedOut -> throw ApiException(
+    is TranslationResult.TimedOut -> throw ApiException(
         HttpStatusCode.GatewayTimeout, "provider_timeout", "Gemini did not answer in ${result.limit.inWholeSeconds} s. Nothing was written; try again."
     )
-    is TranslationFailed -> throw ApiException(HttpStatusCode.BadGateway, "provider_failed", result.sentence.trimEnd('.') + ". Nothing was written; try again.")
+    is TranslationResult.Failed -> throw ApiException(HttpStatusCode.BadGateway, "provider_failed", result.sentence.trimEnd('.') + ". Nothing was written; try again.")
 }
 
 /**
  * The outcome of each field, by the API's name for it: a field whose words hold a key is left out like any field that
  * failed a check.
  */
-private fun fieldsOf(app: StudioApp, result: TranslationWritten): Map<String, TranslatedField> = result.fields.entries.associate { (field, outcome) ->
+private fun fieldsOf(app: StudioApp, result: TranslationResult.Written): Map<String, TranslatedField> = result.fields.entries.associate { (field, outcome) ->
     field.key to when (outcome) {
-        is FieldWritten ->
+        is FieldOutcome.Written ->
             if (outcome.lines.any { holdsKey(it, app.secretValues()) }) TranslatedField(
                 problem = "It held something that looks like a secret key."
             )
             else TranslatedField(lines = outcome.lines)
-        is FieldFailed -> TranslatedField(problem = outcome.problem)
+        is FieldOutcome.Failed -> TranslatedField(problem = outcome.problem)
     }
 }
 

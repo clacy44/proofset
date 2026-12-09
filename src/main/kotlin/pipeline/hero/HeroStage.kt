@@ -1,8 +1,5 @@
 package io.github.clacy44.creative.pipeline.hero
 
-import io.github.clacy44.creative.pipeline.events.HeroFailed
-import io.github.clacy44.creative.pipeline.events.HeroResolved
-import io.github.clacy44.creative.pipeline.events.HeroStarted
 import io.github.clacy44.creative.pipeline.events.PipelineEvent
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
@@ -33,14 +30,16 @@ class HeroResults(
     val warnings: List<String>
 )
 
-private sealed interface HeroOutcome
-private class Resolved(
-    val product: Product,
-    val shape: AspectRatio,
-    val hero: Hero,
-    val referenceUnused: Boolean
-) : HeroOutcome
-private class Failed(val failure: String) : HeroOutcome
+private sealed interface HeroOutcome {
+    class Resolved(
+        val product: Product,
+        val shape: AspectRatio,
+        val hero: Hero,
+        val referenceUnused: Boolean
+    ) : HeroOutcome
+
+    class Failed(val failure: String) : HeroOutcome
+}
 
 /**
  * Stage 4 for the whole brief: one hero per product and generation shape, at most three at a time. This is the only
@@ -74,23 +73,23 @@ suspend fun resolveHeroes(
                 else -> PromptReference.NONE
             }
             val prompt = heroPrompt(product, brief, brand, shape, reference)
-            events(HeroStarted(product.id, shape.label, generator.id, prompt, reference != PromptReference.NONE))
+            events(PipelineEvent.HeroStarted(product.id, shape.label, generator.id, prompt, reference != PromptReference.NONE))
             val started = TimeSource.Monotonic.markNow()
             val hero = resolveHero(product, shape, prompt, assets, generator, withPhoto, logo.takeIf { withLogo })
             events(
-                HeroResolved(
+                PipelineEvent.HeroResolved(
                     product.id, shape.label, hero.source, hero.fromReference, hero.key,
                     started.elapsedNow().inWholeMilliseconds
                 )
             )
             val referenceUnused = hasReference && !generator.usesReference && hero.source != HeroSource.SUPPLIED
-            Resolved(product, shape, hero, referenceUnused)
+            HeroOutcome.Resolved(product, shape, hero, referenceUnused)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             val failure = "product ${product.id} (${shape.label}): ${e.message}"
-            events(HeroFailed(product.id, shape.label, e.message ?: e.toString()))
-            Failed(failure)
+            events(PipelineEvent.HeroFailed(product.id, shape.label, e.message ?: e.toString()))
+            HeroOutcome.Failed(failure)
         }
 
     val wanted = shapes?.toList() ?: brief.aspectRatios.map { generationShape(it, mode) }.distinct()
@@ -102,11 +101,11 @@ suspend fun resolveHeroes(
             wanted.map { shape -> async(Dispatchers.IO) { limit.withPermit { resolveOne(product, shape) } } }
         }.awaitAll()
     }
-    val heroes = outcomes.filterIsInstance<Resolved>().associate { (it.product.id to it.shape) to it.hero }
-    val failures = outcomes.filterIsInstance<Failed>().map { it.failure }
+    val heroes = outcomes.filterIsInstance<HeroOutcome.Resolved>().associate { (it.product.id to it.shape) to it.hero }
+    val failures = outcomes.filterIsInstance<HeroOutcome.Failed>().map { it.failure }
     // One warning per product, however many shapes it has.
     val warnings =
-        outcomes.asSequence().filterIsInstance<Resolved>().filter { it.referenceUnused }.map { it.product.id }.distinct()
+        outcomes.asSequence().filterIsInstance<HeroOutcome.Resolved>().filter { it.referenceUnused }.map { it.product.id }.distinct()
             .map { "product $it: the reference photo was not used, as the ${generator.id} generator cannot take one" }
             .toList()
     return HeroResults(heroes, failures, warnings)

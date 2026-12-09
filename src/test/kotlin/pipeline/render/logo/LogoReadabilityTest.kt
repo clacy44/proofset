@@ -1,8 +1,8 @@
 package io.github.clacy44.creative.pipeline.render.logo
 
 import io.github.clacy44.creative.pipeline.document.Point
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.render.Box
@@ -139,7 +139,7 @@ class LogoReadabilityTest {
         val page = shapeLayer("background", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0, fill = solid("#102030"))
         val gradient = shapeLayer(
             "fade", ShapeKind.RECT, 0.0, 0.0, 400.0, 300.0,
-            fill = LinearFill(90.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
+            fill = Fill.Linear(90.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
         )
         val picture = imageLayer("hero", "scene", 0.0, 0.0, 400.0, 300.0)
         val box = Box(20.0, 20.0, 100.0, 40.0)

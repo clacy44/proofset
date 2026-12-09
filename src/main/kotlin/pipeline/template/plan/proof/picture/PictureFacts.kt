@@ -130,12 +130,12 @@ fun measurePicture(image: BufferedImage): PictureFacts {
     val scene = PictureFacts(image.width, image.height, PictureKind.SCENE, null, null)
     if (!plain) return scene
     val rough = occupied(far, w, 0 until w, 0 until h, PICTURE_OCCUPIED_SHARE)
-    if (rough.first.isEmpty() || rough.second.isEmpty()) return scene
+    if (rough.columns.isEmpty() || rough.rows.isEmpty()) return scene
     val (cols, rows) = occupied(
         far,
         w,
-        rough.first.first()..rough.first.last(),
-        rough.second.first()..rough.second.last(),
+        rough.columns.first()..rough.columns.last(),
+        rough.rows.first()..rough.rows.last(),
         PICTURE_BODY_SHARE
     )
     if (rows.isEmpty() || cols.isEmpty()) return scene
@@ -156,6 +156,12 @@ fun measurePicture(image: BufferedImage): PictureFacts {
     return PictureFacts(image.width, image.height, PictureKind.PACK_SHOT, subject, ground)
 }
 
+/** The [columns] and [rows] of a window that hold foreground. */
+private data class OccupiedCells(
+    val columns: List<Int>,
+    val rows: List<Int>
+)
+
 /**
  * The columns and rows of the window [xs] by [ys] that hold at least [share] of its rows or columns, and at least
  * [PICTURE_OCCUPIED_MIN] pixels, of foreground.
@@ -166,10 +172,11 @@ private fun occupied(
     xs: IntRange,
     ys: IntRange,
     share: Double
-): Pair<List<Int>, List<Int>> {
+): OccupiedCells {
     val cols = xs.filter { x -> ys.count { y -> far[y * w + x] } >= max(PICTURE_OCCUPIED_MIN.toDouble(), share * ys.count()) }
     val rows = ys.filter { y -> xs.count { x -> far[y * w + x] } >= max(PICTURE_OCCUPIED_MIN.toDouble(), share * xs.count()) }
-    return cols to rows
+
+    return OccupiedCells(cols, rows)
 }
 
 private fun scanCopy(image: BufferedImage): BufferedImage {

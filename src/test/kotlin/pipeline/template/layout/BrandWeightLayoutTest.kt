@@ -1,10 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.mergeRebuild
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.trackOverrides
@@ -53,7 +50,7 @@ class BrandWeightLayoutTest {
     ): CreativeDocument {
         val tokens = if (pairing == null) brand.tokens else brand.under(pairing)
         val result = buildDocument(template, format, brand.content(brand.products[product], locale), tokens, exampleFonts)
-        return (result as? Built)?.document ?: error("${template.id} ${format.id} did not build: ${(result as Failed).failure}")
+        return (result as? BuildResult.Built)?.document ?: error("${template.id} ${format.id} did not build: ${(result as BuildResult.Failed).failure}")
     }
 
     /**
@@ -80,9 +77,9 @@ class BrandWeightLayoutTest {
     }
 
     private fun fontOf(layer: Layer): FontRef? = when (layer) {
-        is TextLayer -> layer.font
-        is CtaLayer -> layer.font
-        is BadgeLayer -> layer.font
+        is Layer.Text -> layer.font
+        is Layer.Cta -> layer.font
+        is Layer.Badge -> layer.font
         else -> null
     }
 
@@ -115,7 +112,7 @@ class BrandWeightLayoutTest {
     fun `a brand without typography is written in its one weight everywhere, and the same face is drawn`() {
         for (template in templates) for (format in formats) for (brand in exampleBrands) {
             val derived = DerivedFont(brand)
-            val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), derived.tokens, derived.fonts) as Built).document
+            val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), derived.tokens, derived.fonts) as BuildResult.Built).document
             for (layer in doc.layers) {
                 val font = fontOf(layer) ?: continue
                 val asked = templateFont(template, format, layer.slot!!)!!
@@ -192,8 +189,8 @@ class BrandWeightLayoutTest {
         val outfit = { weight: Int -> Pairing("Outfit $weight", FontRef("Outfit", weight), brand.tokens.text) }
         val heavy = build(arch, format, brand, outfit(800))
         val lighter = build(arch, format, brand, outfit(700))
-        val h800 = heavy.layers.first { it.id == "headline" } as TextLayer
-        val h700 = lighter.layers.first { it.id == "headline" } as TextLayer
+        val h800 = heavy.layers.first { it.id == "headline" } as Layer.Text
+        val h700 = lighter.layers.first { it.id == "headline" } as Layer.Text
         assertEquals(800, h800.font.weight)
         assertEquals(700, h700.font.weight)
         // The other layers did not move: the text face was left alone.
@@ -202,7 +199,7 @@ class BrandWeightLayoutTest {
         }
         // The same words at the same size in the two weights measure differently, and the engine fitted the one it
         // wrote.
-        val widest = { document: CreativeDocument, layer: TextLayer ->
+        val widest = { document: CreativeDocument, layer: Layer.Text ->
             val ctx = RenderContext(
                 if (document === heavy) brand.under(outfit(800)) else brand.under(outfit(700)),
                 exampleFonts,
@@ -229,7 +226,7 @@ class BrandWeightLayoutTest {
                 brand.images,
                 Locale.forLanguageTag("es-MX")
             )
-            for (layer in doc.layers) if (layer is TextLayer || layer is CtaLayer) {
+            for (layer in doc.layers) if (layer is Layer.Text || layer is Layer.Cta) {
                 val m = measureLayer(layer, ctx).text!!
                 assertTrue(!m.overflow, "[${pairing.name}] ${template.id} ${format.id} ${layer.id} overflows")
                 assertEquals(false, m.fontFallback, "[${pairing.name}] ${layer.id}")
@@ -264,7 +261,7 @@ class BrandWeightLayoutTest {
         val format = formats.first { it.id == "social-square" }
         val before = build(arch, format, migasol, null)
         val byHand = FontRef("Oswald", 700)
-        val edited = before.copy(layers = before.layers.map { if (it.id == "headline") (it as TextLayer).copy(font = byHand) else it })
+        val edited = before.copy(layers = before.layers.map { if (it.id == "headline") (it as Layer.Text).copy(font = byHand) else it })
         val saved = trackOverrides(before, edited)
         assertTrue("font" in saved.layers.first { it.id == "headline" }.overrides)
 

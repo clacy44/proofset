@@ -1,8 +1,7 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.format.builtInFormats
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import kotlin.test.Test
@@ -36,11 +35,11 @@ class GalleryEveryBuildTest {
         for (brand in galleryBrands) for (template in builtInTemplates()) for (format in everyDefaultFormat) for (locale in brand.locales) for (product in brand.productIds) {
             val where = "${brand.id} ${template.id} ${format.id} $locale $product"
             when (val result = buildDocument(template, format, copyOf(brand.content(product, locale)), brand.tokens, exampleFonts)) {
-                is Built -> {
+                is BuildResult.Built -> {
                     built++
                     overlapProblems(result.document, brand.context(locale), format).forEach { found += "$where: copy too close: $it" }
                 }
-                is Failed -> found += "$where: refused: ${result.failure.slot}: ${result.failure.reason}"
+                is BuildResult.Failed -> found += "$where: refused: ${result.failure.slot}: ${result.failure.reason}"
             }
         }
         return built to found

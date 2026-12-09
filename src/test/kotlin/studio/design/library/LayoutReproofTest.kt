@@ -1,8 +1,7 @@
 package io.github.clacy44.creative.studio.design.library
 
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.api.ApiException
@@ -158,7 +157,7 @@ class LayoutReproofTest {
         val changed = original.replaceRange(edge.groups[1]!!.range, "90")
         assertNotEquals(original, changed)
         val plan = studioJson.parseToJsonElement(changed).jsonObject.getValue("plan").toString()
-        val now = (acceptPlan(plan, id) as PlanOk).value.template
+        val now = (acceptPlan(plan, id) as PlanResult.Ok).value.template
         assertNotEquals(
             storedLayout(app, id).proof.templateDigest,
             templateDigest(now),
@@ -241,7 +240,7 @@ class LayoutReproofTest {
         val broken = original.replace(Regex("\"zoom\"\\s*:\\s*100"), "\"zoom\":9999")
         assertNotEquals(original, broken)
         Files.writeString(fileOf(app, id), broken)
-        val refusal = acceptPlan(storedLayout(app, id).plan.toString(), id) as PlanRefused
+        val refusal = acceptPlan(storedLayout(app, id).plan.toString(), id) as PlanResult.Refused
         val proofs = countProofs(app.layouts)
 
         val found = app.layouts.lookup(id)

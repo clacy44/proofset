@@ -44,23 +44,36 @@ fun campaignContent(
     )
 }
 
+/** The product alone, placed in the picture it was cut from, and the asset id of the backdrop it stands on. */
+data class ProductOnBackdrop(val product: ProductCut, val backdropId: String)
+
 /**
  * The product alone and its backdrop for [media]: the cut-out placed in the picture it was cut from, and the backdrop's
  * asset id. Non-null only when both ids are set, both assets exist and the cut-out has facts (a campaign is split only
  * when it has both pictures).
  */
-fun AssetStore.splitPictures(media: ProductMedia?): Pair<ProductCut, String>? {
+fun AssetStore.splitPictures(media: ProductMedia?): ProductOnBackdrop? {
     val cutout = media?.productAssetId?.let(::get) ?: return null
     val backdrop = media.backdropAssetId?.let(::get) ?: return null
     val facts = cutout.cutout ?: return null
-    return ProductCut(cutout.id, facts.canvasWidth, facts.canvasHeight, facts.x, facts.y, cutout.file.width, cutout.file.height) to backdrop.id
+    val product = ProductCut(
+        asset = cutout.id,
+        canvasWidth = facts.canvasWidth,
+        canvasHeight = facts.canvasHeight,
+        x = facts.x,
+        y = facts.y,
+        width = cutout.file.width,
+        height = cutout.file.height
+    )
+
+    return ProductOnBackdrop(product, backdrop.id)
 }
 
 /** [AssetStore.splitPictures] for the product [productId] of [campaign]. */
-fun AssetStore.splitPictures(campaign: Campaign, productId: String): Pair<ProductCut, String>? = splitPictures(
+fun AssetStore.splitPictures(campaign: Campaign, productId: String): ProductOnBackdrop? = splitPictures(
     campaign.media[productId]
 )
 
 /** [this] showing [split] as two pictures, the product alone over its backdrop, when there is one; otherwise [this]. */
-fun CreativeContent.withSplit(split: Pair<ProductCut, String>?): CreativeContent =
-    if (split == null) this else copy(product = split.first, backdrop = split.second)
+fun CreativeContent.withSplit(split: ProductOnBackdrop?): CreativeContent =
+    if (split == null) this else copy(product = split.product, backdrop = split.backdropId)

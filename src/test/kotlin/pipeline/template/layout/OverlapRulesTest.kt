@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.builtInTemplates
 import io.github.clacy44.creative.pipeline.template.exampleBrands
@@ -18,7 +17,7 @@ class OverlapRulesTest {
     fun `a gap is written with a decimal point whatever the language of the machine is`() {
         val brand = exampleBrands.first()
         val format = builtInFormats().first { it.id == "social-square" }
-        val built = assertIs<Built>(
+        val built = assertIs<BuildResult.Built>(
             buildDocument(
                 builtInTemplates().first(),
                 format,
@@ -27,9 +26,9 @@ class OverlapRulesTest {
                 exampleFonts
             )
         )
-        val headline = built.document.layers.filterIsInstance<TextLayer>().first { it.slot == "headline" }
+        val headline = built.document.layers.filterIsInstance<Layer.Text>().first { it.slot == "headline" }
         // The logo moved onto the headline: the two overlap.
-        val moved = built.document.copy(layers = built.document.layers.map { if (it is LogoLayer) it.copy(x = headline.x, y = headline.y) else it })
+        val moved = built.document.copy(layers = built.document.layers.map { if (it is Layer.Logo) it.copy(x = headline.x, y = headline.y) else it })
         val saved = Locale.getDefault()
         try {
             for (locale in listOf(Locale.US, Locale.GERMANY, Locale.FRANCE, Locale.forLanguageTag("ar-EG"))) {

@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.CtaIcon
 import io.github.clacy44.creative.pipeline.render.LayerPlan
 import io.github.clacy44.creative.pipeline.render.RenderContext
@@ -49,20 +49,29 @@ internal fun capHeight(font: Font, size: Double): Double =
 private fun iconSlot(icon: CtaIcon, size: Double) = if (icon == CtaIcon.NONE) 0.0 else (ICON_GAP + ICON_WIDTH) * size
 
 /** Label plus icon at [size]: what the button's content needs between its paddings. */
-private fun contentWidth(label: String, font: Font, layer: CtaLayer, size: Double) =
+private fun contentWidth(label: String, font: Font, layer: Layer.Cta, size: Double) =
     oneLine(label, font, size, layer.letterSpacing).width + iconSlot(layer.icon, size)
+
+/** The [width] and [height], in px, a hugging button wants. */
+data class HugSize(
+    val width: Double,
+    val height: Double
+)
 
 /**
  * The size a hugging button wants: label, icon and horizontal padding wide; 1.2 x font size plus vertical padding tall.
  * Pair of width and height in px.
  */
-fun ctaHugSize(layer: CtaLayer, renderContext: RenderContext): Pair<Double, Double> {
+fun ctaHugSize(layer: Layer.Cta, renderContext: RenderContext): HugSize {
     val font = renderContext.fonts.resolve(layer.font, renderContext.tokens).font
     val label = applyTransform(layer.text, layer.transform, renderContext.locale)
-    return (contentWidth(label, font, layer, layer.fontSize) + 2 * layer.paddingX) to (HUG_LINE * layer.fontSize + 2 * layer.paddingY)
+    val width = contentWidth(label, font, layer, layer.fontSize) + 2 * layer.paddingX
+    val height = HUG_LINE * layer.fontSize + 2 * layer.paddingY
+
+    return HugSize(width, height)
 }
 
-internal fun planCta(layer: CtaLayer, renderContext: RenderContext): LayerPlan {
+internal fun planCta(layer: Layer.Cta, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
     val font = resolved.font

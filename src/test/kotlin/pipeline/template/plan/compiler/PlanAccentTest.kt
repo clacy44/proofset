@@ -6,8 +6,7 @@ import io.github.clacy44.creative.pipeline.template.AccentSpec
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.decodeTemplate
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.planSchema
@@ -17,7 +16,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.prompt.compactPlanText
 import io.github.clacy44.creative.pipeline.template.plan.prompt.examplePlan
 import io.github.clacy44.creative.pipeline.template.plan.prompt.examplePlanText
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import io.github.clacy44.creative.studio.design.layout.planDigest
@@ -40,7 +39,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /** The plan's one optional word, the headline accent: how it is read, written, asked for in the schema and compiled. */
 class PlanAccentTest {
-    private fun plan(text: String): LayoutPlan = (decodePlan(text) as PlanOk).value
+    private fun plan(text: String): LayoutPlan = (decodePlan(text) as PlanResult.Ok).value
 
     private fun withKey(text: String, value: String): String =
         Json.encodeToString(
@@ -105,7 +104,7 @@ class PlanAccentTest {
     fun `a word that is not one of the three, a null and a number are refused with the sentences that name the three words`() {
         fun refusal(raw: String): List<String> {
             val tree = Json.parseToJsonElement(examplePlanText).jsonObject + ("headlineAccent" to Json.parseToJsonElement(raw))
-            return (decodePlan(Json.encodeToString(JsonObject.serializer(), JsonObject(tree))) as PlanRefused).problems
+            return (decodePlan(Json.encodeToString(JsonObject.serializer(), JsonObject(tree))) as PlanResult.Refused).problems
         }
         assertEquals(listOf("Not valid layout data: $.headlineAccent is \"middle\", which is not one of: none, firstLine, lastLine."), refusal("\"middle\""))
         assertEquals(listOf("Not valid layout data: $.headlineAccent must be one of the words none, firstLine, lastLine, not null."), refusal("null"))
@@ -153,7 +152,7 @@ class PlanAccentTest {
         assertFalse(sent.getValue("required").jsonArray.any { it.jsonPrimitive.content == "headlineAccent" })
     }
 
-    private fun compiled(plan: LayoutPlan): Template = (compilePlan(plan, "made-test") as PlanOk).value
+    private fun compiled(plan: LayoutPlan): Template = (compilePlan(plan, "made-test") as PlanResult.Ok).value
 
     @Test
     fun `a plan that asks for an accent gives every headline of every shape an accent spec, with the ground its words sit on, and no other item one`() {
@@ -179,7 +178,7 @@ class PlanAccentTest {
                 )
                 val shapeLayout = asked.layouts[shape]
                 if (shapeLayout != null) {
-                    val role = (underArea("x", "text area", shapeLayout, shapeLayout.text.area) as UnderColor).role
+                    val role = (underArea("x", "text area", shapeLayout, shapeLayout.text.area) as Under.Color).role
                     assertEquals(brand(role), expected.on, base.name + " " + shape)
                 }
             }

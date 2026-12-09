@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.Panel
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_PANELS
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderProblem
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.shares
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
@@ -20,7 +20,7 @@ private val crossesIt = Regex(": panel (\\d+) crosses it")
  * that touches it).
  */
 private fun crossings(shape: AspectClass, layout: ShapeLayout): List<Pair<WordArea, Int>> = wordAreas(layout).mapNotNull { word ->
-    val sentence = (underArea(shape.word, word.what, layout, word.area) as? UnderProblem)?.sentence ?: return@mapNotNull null
+    val sentence = (underArea(shape.word, word.what, layout, word.area) as? Under.Problem)?.sentence ?: return@mapNotNull null
     crossesIt.find(sentence)?.groupValues?.get(1)?.toInt()?.let { word to it }
 }
 

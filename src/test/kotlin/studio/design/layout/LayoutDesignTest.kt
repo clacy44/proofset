@@ -5,11 +5,12 @@ import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.gemini.DEFAULT_GEMINI_LAYOUT_MODEL
 import io.github.clacy44.creative.pipeline.generate.gemini.MAX_LAYOUT_REPLY_BYTES
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodeShape
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.mend.CorrectedPlan
 import io.github.clacy44.creative.pipeline.template.plan.mend.Mend
 import io.github.clacy44.creative.pipeline.template.plan.mend.MendKind
 import io.github.clacy44.creative.pipeline.template.plan.model.HeadlineAccent
@@ -1730,7 +1731,7 @@ class LayoutDesignTest {
      * The recorded plan the first candidate of a request for the seeded campaign is answered with when it is good: the
      * arch family, which passes every check.
      */
-    private val goodArch: LayoutPlan get() = (decodePlan(recordedText("good-arch-golden")) as PlanOk<LayoutPlan>).value
+    private val goodArch: LayoutPlan get() = (decodePlan(recordedText("good-arch-golden")) as PlanResult.Ok<LayoutPlan>).value
 
     /**
      * [goodArch] with the text areas of tall and portrait drawn smaller than the rules allow: a fault of the rules in
@@ -1750,7 +1751,7 @@ class LayoutDesignTest {
      * do.
      */
     private val noCorrections = Corrections(
-        plan = { it to emptyList() },
+        plan = { CorrectedPlan(plan = it, mends = emptyList()) },
         pictures = { _, _, _, _, _, _ -> null },
         fill = noFill,
         airy = noAiry,
@@ -1780,7 +1781,7 @@ class LayoutDesignTest {
             "portrait: the text area was made 10 wide, as the rules ask."
         )
         app.layoutDesign.corrections = Corrections(
-            plan = { plan -> plan.copy(layouts = plan.layouts.copy(tall = goodArch.layouts.tall, portrait = goodArch.layouts.portrait)) to listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentences[0]), Mend(AspectClass.PORTRAIT, MendKind.DECOR_CROSSES_WORDS, sentences[1])) },
+            plan = { plan -> CorrectedPlan(plan = plan.copy(layouts = plan.layouts.copy(tall = goodArch.layouts.tall, portrait = goodArch.layouts.portrait)), mends = listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentences[0]), Mend(AspectClass.PORTRAIT, MendKind.DECOR_CROSSES_WORDS, sentences[1]))) },
             fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline
         )
         application { studioModule(app) }
@@ -1892,7 +1893,7 @@ class LayoutDesignTest {
         val app = layoutApp(dir, scripted)
         // A correction that is made but leaves the answer refused: the studio tells it, shows the model the plan as
         // corrected, and asks only for what is left.
-        app.layoutDesign.corrections = Corrections(plan = { plan -> plan to if (plan == goodArch) emptyList() else listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentence)) }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
+        app.layoutDesign.corrections = Corrections(plan = { plan -> CorrectedPlan(plan = plan, mends = if (plan == goodArch) emptyList() else listOf(Mend(AspectClass.TALL, MendKind.DECOR_CROSSES_WORDS, sentence))) }, fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline)
         application { studioModule(app) }
         val job = app.awaitJob(client.startLayouts(GOLDEN, "{\"count\":1}"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -1969,7 +1970,7 @@ class LayoutDesignTest {
         val scripted = ScriptedGemini { _, _, _ -> reply(goodArch) }
         val app = layoutApp(dir, scripted, key = secret)
         app.layoutDesign.corrections = Corrections(
-            plan = { it.copy(idea = "x " + secret) to emptyList() },
+            plan = { CorrectedPlan(plan = it.copy(idea = "x " + secret), mends = emptyList()) },
             pictures = noCorrections.pictures,
             fill = noFill,
             airy = noAiry,

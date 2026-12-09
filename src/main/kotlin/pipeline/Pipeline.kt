@@ -4,20 +4,12 @@ import io.github.clacy44.creative.pipeline.check.CreativeFacts
 import io.github.clacy44.creative.pipeline.check.legalCheck
 import io.github.clacy44.creative.pipeline.check.reviewCreative
 import io.github.clacy44.creative.pipeline.check.worst
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.encodeDocument
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.document.validateDocument
-import io.github.clacy44.creative.pipeline.events.CreativeDone
-import io.github.clacy44.creative.pipeline.events.CreativeFailed
-import io.github.clacy44.creative.pipeline.events.LegalFlagged
 import io.github.clacy44.creative.pipeline.events.PipelineEvent
-import io.github.clacy44.creative.pipeline.events.RunWarning
 import io.github.clacy44.creative.pipeline.events.Stage
-import io.github.clacy44.creative.pipeline.events.StageFinished
-import io.github.clacy44.creative.pipeline.events.StageStarted
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.hero.Hero
 import io.github.clacy44.creative.pipeline.hero.HeroMode
@@ -46,8 +38,7 @@ import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.builtInTemplateIds
 import io.github.clacy44.creative.pipeline.template.heroShapeForFormat
 import io.github.clacy44.creative.pipeline.template.heroShapesNeeded
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import java.awt.image.BufferedImage
@@ -91,7 +82,7 @@ suspend fun prepareRun(brief: Brief, config: PipelineConfig): PreparedRun {
     }
     val flags = stage(events, Stage.LEGAL_CHECK) {
         contents.values.flatten().flatMap { content -> copyStrings(content).flatMap { legalCheck(mapOf(content.locale to it), config.brand.brand) } }
-            .distinct().onEach { events(LegalFlagged(it)) }
+            .distinct().onEach { events(PipelineEvent.LegalFlagged(it)) }
     }
     if (flags.isEmpty()) warnings += missingCopyWarnings(contents.values.flatten())
 
@@ -165,16 +156,16 @@ suspend fun finishRun(prepared: PreparedRun, template: Template = prepared.confi
         warnings = warnings,
         layoutFailures = layoutFailures,
     )
-    warnings.forEach { events(RunWarning(it)) }
+    warnings.forEach { events(PipelineEvent.RunWarning(it)) }
     stage(events, Stage.REPORT) { writeReport(report, config.output) }
     return report
 }
 
 /** Runs [block] as [stage], telling [events] when it starts and, with the time it took, when it finishes. */
 private suspend fun <T> stage(events: (PipelineEvent) -> Unit, stage: Stage, block: suspend () -> T): T {
-    events(StageStarted(stage))
+    events(PipelineEvent.StageStarted(stage))
     val (value, time) = measureTimedValue { block() }
-    events(StageFinished(stage, time.inWholeMilliseconds))
+    events(PipelineEvent.StageFinished(stage, time.inWholeMilliseconds))
     return value
 }
 
@@ -241,13 +232,13 @@ private fun makeCreative(
     fun fail(reason: String): CreativeReport? {
         val failure = "$where: $reason"
         failures += failure
-        config.events(CreativeFailed(product.id, format.id, locale, reason))
+        config.events(PipelineEvent.CreativeFailed(product.id, format.id, locale, reason))
         return null
     }
 
     val document = when (val built = buildDocument(config.template, format, content, config.tokens, config.fonts)) {
-        is Built -> built.document
-        is Failed -> {
+        is BuildResult.Built -> built.document
+        is BuildResult.Failed -> {
             layoutFailures += built.failure
             return fail(built.failure.reason)
         }
@@ -257,7 +248,7 @@ private fun makeCreative(
 
     val renderContext = RenderContext(config.tokens, config.fonts, images, Locale.forLanguageTag(locale))
     val rendered = renderDocument(document, renderContext, 1.0)
-    val copy = document.layers.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }.map { it.id }.toSet()
+    val copy = document.layers.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }.map { it.id }.toSet()
     val background = renderDocument(document, renderContext, 1.0, copy)
     val ref = content.hero
     val facts = CreativeFacts(
@@ -271,7 +262,7 @@ private fun makeCreative(
     val base = "${product.id}/${format.id}/$locale"
     config.output.write("$campaignId/$base.png", pngBytes(rendered))
     config.output.write("$campaignId/$base.json", encodeDocument(document).toByteArray(Charsets.UTF_8))
-    config.events(CreativeDone(product.id, format.id, locale, "$base.png", worst, document))
+    config.events(PipelineEvent.CreativeDone(product.id, format.id, locale, "$base.png", worst, document))
     return CreativeReport(
         product = product.id,
         format = format.id,

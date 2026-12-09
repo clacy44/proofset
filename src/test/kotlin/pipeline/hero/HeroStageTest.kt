@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.pipeline.hero
 
-import io.github.clacy44.creative.pipeline.events.HeroStarted
 import io.github.clacy44.creative.pipeline.events.PipelineEvent
 import io.github.clacy44.creative.pipeline.generate.ImageGenerator
 import io.github.clacy44.creative.pipeline.generate.ReferenceImage
@@ -83,8 +82,8 @@ class HeroStageTest {
     @Test
     fun `a product with no photo is generated from the logo and the logo prompt when the generator takes a reference`() {
         val generator = SpyGenerator(usesReference = true)
-        val started = CopyOnWriteArrayList<HeroStarted>()
-        val results = resolve(generator, logo) { if (it is HeroStarted) started += it }
+        val started = CopyOnWriteArrayList<PipelineEvent.HeroStarted>()
+        val results = resolve(generator, logo) { if (it is PipelineEvent.HeroStarted) started += it }
         assertEquals(listOf(expected(PromptReference.LOGO)), generator.prompts.toList())
         assertContentEquals(logo.bytes, generator.references.single()!!.bytes)
         assertEquals("image/png", generator.references.single()!!.mimeType)

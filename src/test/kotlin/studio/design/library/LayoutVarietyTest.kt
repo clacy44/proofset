@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.design.library
 
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.fit.enlargeToSizeFloor
@@ -60,7 +60,7 @@ class LayoutVarietyTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun plan(file: String): LayoutPlan = assertIs<PlanOk<LayoutPlan>>(
+    private fun plan(file: String): LayoutPlan = assertIs<PlanResult.Ok<LayoutPlan>>(
         decodePlan(Files.readString(Path.of(file)))
     ).value
 

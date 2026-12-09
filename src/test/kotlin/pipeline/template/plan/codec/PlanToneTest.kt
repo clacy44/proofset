@@ -37,7 +37,7 @@ import kotlinx.serialization.json.jsonPrimitive
 class PlanToneTest {
     private val base: LayoutPlan = basePlan
 
-    private fun read(text: String): LayoutPlan = assertIs<PlanOk<LayoutPlan>>(decodePlan(text), text).value
+    private fun read(text: String): LayoutPlan = assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(text), text).value
 
     private fun withTone(tone: PictureTone, shape: AspectClass = AspectClass.SQUARE): LayoutPlan = base.withShape(shape) { layout ->
         layout.copy(
@@ -80,7 +80,7 @@ class PlanToneTest {
     fun `a word that is not one of the four, a null and a number are refused with sentences that name the four words`() {
         fun refusal(raw: String): List<String> {
             val tree = Json.parseToJsonElement(planWithToneText(raw))
-            return (decodePlan(Json.encodeToString(JsonObject.serializer(), tree.jsonObject)) as PlanRefused).problems
+            return (decodePlan(Json.encodeToString(JsonObject.serializer(), tree.jsonObject)) as PlanResult.Refused).problems
         }
         assertEquals(listOf("Not valid layout data: $.layouts.square.picture.tone is \"sepia\", which is not one of: none, mono, tinted, deep."), refusal("\"sepia\""))
         assertEquals(listOf("Not valid layout data: $.layouts.square.picture.tone must be one of the words none, mono, tinted, deep, not null."), refusal("null"))

@@ -5,11 +5,11 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.limitCopy
 import io.github.clacy44.creative.pipeline.template.migasol
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
@@ -127,14 +127,14 @@ class PlanRobustnessTest {
         repeat(40) { n ->
             val plan = randomPlan()
             assertEquals(emptyList(), checkPlan(plan), "plan $n")
-            val template = assertIs<PlanOk<*>>(compilePlan(plan, "made-random"), "plan $n").value as Template
+            val template = assertIs<PlanResult.Ok<*>>(compilePlan(plan, "made-random"), "plan $n").value as Template
             assertEquals(emptyList(), templateProblems(template), "plan $n")
-            assertEquals(template, (compilePlan(plan, "made-random") as PlanOk<*>).value)
+            assertEquals(template, (compilePlan(plan, "made-random") as PlanResult.Ok<*>).value)
             for (format in formats) for (copy in listOf(false, true)) {
                 val base = migasol.content(migasol.products.first(), "en")
                 val content = if (copy) limitCopy(base) else base
                 when (val result = buildDocument(template, format, content, migasol.tokens, exampleFonts)) {
-                    is Built -> { built++; assertEquals(emptyList(), validateDocument(result.document), "plan $n ${format.id}") }
+                    is BuildResult.Built -> { built++; assertEquals(emptyList(), validateDocument(result.document), "plan $n ${format.id}") }
                     else -> failed++
                 }
             }

@@ -191,6 +191,12 @@ internal fun unchanged(
     return stored == input && meta.copy(revision = current.revision, sealRevision = current.sealRevision, updatedAt = current.updatedAt) == current
 }
 
+/** The [input] and the [logoAssets] of a brand kit save that reviews and approvals are sealed to. */
+private data class SealedPart(
+    val input: BrandInput,
+    val logoAssets: Map<LogoVariant, String>
+)
+
 /**
  * What reviews and approvals are sealed to, of a brand kit save: the part of the kit that drawing, layout or review
  * reads. The seal moves exactly when this differs between the request and what is stored. The name, the image style,
@@ -202,8 +208,8 @@ internal fun unchanged(
 private fun sealedPart(
     input: BrandInput,
     logoAssets: Map<LogoVariant, String>
-): Pair<BrandInput, Map<LogoVariant, String>> =
-    input.copy(name = "", imageStyle = "", promptTemplate = "", template = "", formats = emptyList()) to logoAssets
+): SealedPart =
+    SealedPart(input.copy(name = "", imageStyle = "", promptTemplate = "", template = "", formats = emptyList()), logoAssets)
 
 internal fun lookOf(input: BrandInput) = BrandLook(input.textColor, input.accentColor, input.colors, input.typography)
 

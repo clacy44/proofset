@@ -1,8 +1,7 @@
 package io.github.clacy44.creative.studio.design.layout
 
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.studio.GOLDEN
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.obj
@@ -66,8 +65,8 @@ class LayoutRealAnswersTest {
         for ((file, name) in recorded) {
             val text = answerText(file)
             when (val accepted = acceptPlan(text, "real-answer")) {
-                is PlanOk -> assertEquals(name, accepted.value.plan.name, file)
-                is PlanRefused -> error("$file was refused: " + accepted.problems)
+                is PlanResult.Ok -> assertEquals(name, accepted.value.plan.name, file)
+                is PlanResult.Refused -> error("$file was refused: " + accepted.problems)
             }
         }
     }

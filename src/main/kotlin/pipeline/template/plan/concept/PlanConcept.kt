@@ -8,7 +8,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.PlanType
 import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderColor
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.directionProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
@@ -197,7 +197,7 @@ fun conceptProblems(plan: LayoutPlan, concept: PlanConcept): List<String> = buil
     for (shape in planShapes) {
         val layout = plan.layouts[shape] ?: continue
         val under = underArea(shape.word, "text area", layout, layout.text.area)
-        if (under is UnderColor && under.role != concept.wordsOn) {
+        if (under is Under.Color && under.role != concept.wordsOn) {
             add("${shape.word} text area: the words sit on ${under.role.name.lowercase()}; in this candidate they sit on ${concept.wordsOn.name.lowercase()}")
         }
     }

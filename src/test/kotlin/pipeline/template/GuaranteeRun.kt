@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.validateDocument
 import io.github.clacy44.creative.pipeline.format.Format
@@ -11,8 +10,7 @@ import io.github.clacy44.creative.pipeline.render.measureLayer
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.render.text.brandFamilies
 import io.github.clacy44.creative.pipeline.render.text.bundledFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import java.util.Locale
@@ -111,18 +109,18 @@ internal fun runGuarantee(
             if (copy.guaranteed) attempts++
             val where = "${template.id} ${format.id} ${brand.id} $locale ${product.id} [${font.name}; ${copy.name}]"
             when (val result = buildDocument(template, format, copy.content(brand, product, locale), tokens, font.fonts)) {
-                is Failed -> (if (copy.guaranteed) failures else notGuaranteed).add("$where: ${result.failure.slot}: ${result.failure.reason}")
-                is Built -> {
+                is BuildResult.Failed -> (if (copy.guaranteed) failures else notGuaranteed).add("$where: ${result.failure.slot}: ${result.failure.reason}")
+                is BuildResult.Built -> {
                     if (copy.guaranteed) built++
                     val doc = result.document
                     validateDocument(doc).forEach { problems += "$where: invalid: $it" }
                     val ctx = RenderContext(tokens, font.fonts, brand.images, Locale.forLanguageTag(locale))
                     for (layer in doc.layers) when (layer) {
-                        is TextLayer -> measureLayer(layer, ctx).text!!.let {
+                        is Layer.Text -> measureLayer(layer, ctx).text!!.let {
                             if (it.overflow) problems += "$where: text ${layer.id} overflows its box"
                             if (it.missingGlyphs) problems += "$where: text ${layer.id} has glyphs the font cannot draw"
                         }
-                        is CtaLayer -> measureLayer(layer, ctx).text!!.let {
+                        is Layer.Cta -> measureLayer(layer, ctx).text!!.let {
                             if (it.overflow) problems += "$where: the button label does not fit its button"
                         }
                         else -> {}

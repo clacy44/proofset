@@ -2,11 +2,7 @@ package io.github.clacy44.creative.pipeline.check.document
 
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.slotSentenceName
 import io.github.clacy44.creative.pipeline.document.style.LinkField
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
@@ -23,14 +19,14 @@ private val emptyPictureLinks = setOf(LinkField.HERO, LinkField.BACKDROP, LinkFi
 
 internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
     val hasHeadline = input.shown.any {
-        it is TextLayer && (it.slot == "headline" || it.link == LinkField.HEADLINE) && it.text.isNotBlank()
+        it is Layer.Text && (it.slot == "headline" || it.link == LinkField.HEADLINE) && it.text.isNotBlank()
     }
-    val hasLogo = input.shown.any { it is LogoLayer }
+    val hasLogo = input.shown.any { it is Layer.Logo }
     // The brief's mark lives in the document's origin: the layout engine keeps the line, a person's editing can still hide or delete it.
     // A layer is the legal line by its slot or its link, as the headline is, and has to have words.
     val legalMissing = input.document.origin?.legalRequired == true &&
-        input.shown.none { it is TextLayer && (it.slot == "legal" || it.link == LinkField.LEGAL) && it.text.isNotBlank() }
-    val hasPicture = input.shown.any { it is ImageLayer && it.asset.isNotBlank() }
+        input.shown.none { it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL) && it.text.isNotBlank() }
+    val hasPicture = input.shown.any { it is Layer.Image && it.asset.isNotBlank() }
     return buildList {
         if (!hasHeadline) add(CheckOutcome("required_content", Status.BLOCKING, "The creative has no visible headline: add one or show the hidden layer."))
         if (!hasLogo) add(CheckOutcome("required_content", Status.BLOCKING, "The creative has no visible logo: add the logo lockup or show the hidden layer."))
@@ -39,13 +35,13 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
                 CheckOutcome(
                     "required_content", Status.BLOCKING,
                     "The brief marks the legal line required and this creative does not show it: show the hidden layer or add the line back.",
-                    input.document.layers.firstOrNull { it is TextLayer && (it.slot == "legal" || it.link == LinkField.LEGAL) }?.id,
+                    input.document.layers.firstOrNull { it is Layer.Text && (it.slot == "legal" || it.link == LinkField.LEGAL) }?.id,
                 ),
             )
         }
         // A text-only creative can be intended, so this warns and does not block; a picture that could not be loaded is missing_image.
         if (!hasPicture) {
-            val emptyHero = input.document.layers.firstOrNull { it is ImageLayer && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) && it.asset.isBlank() }
+            val emptyHero = input.document.layers.firstOrNull { it is Layer.Image && (it.slot in emptyPictureSlots || it.link in emptyPictureLinks) && it.asset.isBlank() }
             add(CheckOutcome("required_content", Status.WARNING, "The creative shows no picture: add one, or approve it as it is if that is intended.", emptyHero?.id))
         }
     }.orPass("required_content", "A headline, a logo and a picture are present.")
@@ -53,8 +49,8 @@ internal fun requiredContent(input: CheckInput): List<CheckOutcome> {
 
 internal fun missingImages(input: CheckInput): List<CheckOutcome> = input.shown.mapNotNull { layer ->
     val missing = when (layer) {
-        is ImageLayer -> input.renderContext.images.image(layer.asset) == null
-        is LogoLayer -> logoRef(layer, input.renderContext)?.let { input.renderContext.images.image(it) } == null
+        is Layer.Image -> input.renderContext.images.image(layer.asset) == null
+        is Layer.Logo -> logoRef(layer, input.renderContext)?.let { input.renderContext.images.image(it) } == null
         else -> false
     }
     if (!missing) null
@@ -64,7 +60,7 @@ internal fun missingImages(input: CheckInput): List<CheckOutcome> = input.shown.
     )
 }.orPass("missing_image", "Every picture loaded.")
 
-private fun logoRef(layer: LogoLayer, renderContext: RenderContext): String? =
+private fun logoRef(layer: Layer.Logo, renderContext: RenderContext): String? =
     layer.asset ?: renderContext.tokens.logos[layer.variant] ?: renderContext.tokens.logos[LogoVariant.PRIMARY]
 
 internal fun missingGlyphs(input: CheckInput): List<CheckOutcome> = input.copyLayers.mapNotNull { layer ->
@@ -92,7 +88,7 @@ internal fun safeArea(input: CheckInput): List<CheckOutcome> {
     val artboard = input.document.artboard
     val s = artboard.safeArea
     val inset = Box(s.left, s.top, artboard.width - s.left - s.right, artboard.height - s.top - s.bottom)
-    return input.shown.filter { it is TextLayer || it is CtaLayer || it is LogoLayer || it is BadgeLayer }.mapNotNull { layer ->
+    return input.shown.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Logo || it is Layer.Badge }.mapNotNull { layer ->
         val m = input.metrics(layer) ?: return@mapNotNull null
         if (m.bounds.width <= 0.0 || m.bounds.height <= 0.0) return@mapNotNull null
         val t = turnedBounds(m.bounds, layer)

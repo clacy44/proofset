@@ -1,14 +1,7 @@
 package io.github.clacy44.creative.studio.document
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.draw.ctaHugSize
@@ -29,8 +22,8 @@ private const val EPSILON = 1e-6
  * was.
  */
 private fun withHugWidths(layers: List<Layer>, renderContext: RenderContext): List<Layer> = layers.map { layer ->
-    if (layer !is CtaLayer || !layer.hug) return@map layer
-    val width = ctaHugSize(layer, renderContext).first
+    if (layer !is Layer.Cta || !layer.hug) return@map layer
+    val width = ctaHugSize(layer, renderContext).width
     if (abs(width - layer.width) < EPSILON) return@map layer
     val x = when (layer.anchor) {
         HAlign.LEFT -> layer.x
@@ -46,7 +39,7 @@ private fun withHugWidths(layers: List<Layer>, renderContext: RenderContext): Li
 private fun withGroupBoxes(layers: List<Layer>): List<Layer> {
     val members = layers.filter { it.groupId != null }.groupBy { it.groupId }
     return layers.map { layer ->
-        if (layer !is GroupLayer) return@map layer
+        if (layer !is Layer.Group) return@map layer
         val inside = members[layer.id] ?: return@map layer
         val left = inside.minOf { it.x }
         val top = inside.minOf { it.y }
@@ -63,11 +56,11 @@ private fun same(a: Double, b: Double) = abs(a - b) < EPSILON
  * The layer with its overrides replaced; one branch per layer type because the layers are a sealed set of data classes.
  */
 fun Layer.withOverrides(overrides: Set<String>): Layer = when (this) {
-    is TextLayer -> copy(overrides = overrides)
-    is ShapeLayer -> copy(overrides = overrides)
-    is ImageLayer -> copy(overrides = overrides)
-    is LogoLayer -> copy(overrides = overrides)
-    is CtaLayer -> copy(overrides = overrides)
-    is BadgeLayer -> copy(overrides = overrides)
-    is GroupLayer -> copy(overrides = overrides)
+    is Layer.Text -> copy(overrides = overrides)
+    is Layer.Shape -> copy(overrides = overrides)
+    is Layer.Image -> copy(overrides = overrides)
+    is Layer.Logo -> copy(overrides = overrides)
+    is Layer.Cta -> copy(overrides = overrides)
+    is Layer.Badge -> copy(overrides = overrides)
+    is Layer.Group -> copy(overrides = overrides)
 }

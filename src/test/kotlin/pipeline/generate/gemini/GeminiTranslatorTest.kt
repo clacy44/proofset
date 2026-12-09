@@ -4,16 +4,9 @@ import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.HoldingServer
 import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.translate.CopyField
-import io.github.clacy44.creative.pipeline.translate.FieldFailed
-import io.github.clacy44.creative.pipeline.translate.FieldWritten
-import io.github.clacy44.creative.pipeline.translate.TranslationDeclined
-import io.github.clacy44.creative.pipeline.translate.TranslationFailed
-import io.github.clacy44.creative.pipeline.translate.TranslationRateLimited
+import io.github.clacy44.creative.pipeline.translate.FieldOutcome
 import io.github.clacy44.creative.pipeline.translate.TranslationRequest
 import io.github.clacy44.creative.pipeline.translate.TranslationResult
-import io.github.clacy44.creative.pipeline.translate.TranslationTimedOut
-import io.github.clacy44.creative.pipeline.translate.TranslationUnusable
-import io.github.clacy44.creative.pipeline.translate.TranslationWritten
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -181,18 +174,18 @@ class GeminiTranslatorTest {
             reply(good, usage = """{"total_input_tokens": 420, "total_output_tokens": 80, "total_tokens": 500}"""),
             takes = 3200.milliseconds
         )
-        val written = assertIs<TranslationWritten>(translate(script))
+        val written = assertIs<TranslationResult.Written>(translate(script))
         assertEquals(3200.milliseconds, written.elapsed)
         assertEquals(420L, written.facts.inputTokens)
         assertEquals(80L, written.facts.outputTokens)
         assertNull(written.facts.thoughtTokens)
         assertEquals(500L, written.facts.totalTokens)
-        assertEquals(FieldWritten(listOf("Nuevo", "Ya en tiendas")), written.fields.getValue(CopyField.BADGE))
+        assertEquals(FieldOutcome.Written(listOf("Nuevo", "Ya en tiendas")), written.fields.getValue(CopyField.BADGE))
     }
 
     @Test
     fun `a reply with no usage has no counts, none is made up`() {
-        val written = assertIs<TranslationWritten>(translate(Script(reply(good))))
+        val written = assertIs<TranslationResult.Written>(translate(Script(reply(good))))
         assertNull(written.facts.inputTokens)
         assertNull(written.facts.outputTokens)
         assertNull(written.facts.totalTokens)
@@ -201,17 +194,17 @@ class GeminiTranslatorTest {
     @Test
     fun `each field is judged on its own, so a bad one does not cost the others`() {
         val answer = """{"headline": "${"x".repeat(41)}", "cta": "Busca tu tienda", "badge": ["Nuevo"]}"""
-        val written = assertIs<TranslationWritten>(translate(Script(reply(answer))))
+        val written = assertIs<TranslationResult.Written>(translate(Script(reply(answer))))
         assertEquals(
-            FieldFailed("It had 41 characters, and the limit is 40."),
+            FieldOutcome.Failed("It had 41 characters, and the limit is 40."),
             written.fields.getValue(CopyField.HEADLINE)
         )
-        assertTrue(written.fields.getValue(CopyField.CTA) is FieldWritten)
+        assertTrue(written.fields.getValue(CopyField.CTA) is FieldOutcome.Written)
     }
 
     @Test
     fun `a refusal is the model's sentence with its link removed`() {
-        val declined = assertIs<TranslationDeclined>(
+        val declined = assertIs<TranslationResult.Declined>(
             translate(
                 Script(
                     reply(
@@ -225,7 +218,7 @@ class GeminiTranslatorTest {
 
     @Test
     fun `an answer cut off, empty, or not in shape is unusable and says so, with the counts of the call`() {
-        val cut = assertIs<TranslationUnusable>(
+        val cut = assertIs<TranslationResult.Unusable>(
             translate(
                 Script(
                     reply("""{"headline": "Hola""", status = "incomplete", usage = """{"total_output_tokens": 8192}""")
@@ -234,14 +227,14 @@ class GeminiTranslatorTest {
         )
         assertEquals("The answer was cut off before its end.", cut.sentence)
         assertEquals(8192L, cut.facts.outputTokens)
-        assertEquals("The answer was empty.", assertIs<TranslationUnusable>(translate(Script(reply("")))).sentence)
+        assertEquals("The answer was empty.", assertIs<TranslationResult.Unusable>(translate(Script(reply("")))).sentence)
         assertEquals(
             "The answer was not JSON.",
-            assertIs<TranslationUnusable>(translate(Script(reply("Claro: hola")))).sentence
+            assertIs<TranslationResult.Unusable>(translate(Script(reply("Claro: hola")))).sentence
         )
         assertEquals(
             "The answer had a field that was not asked for.",
-            assertIs<TranslationUnusable>(translate(Script(reply("""{"slogan": "Hola"}""")))).sentence
+            assertIs<TranslationResult.Unusable>(translate(Script(reply("""{"slogan": "Hola"}""")))).sentence
         )
     }
 
@@ -250,14 +243,14 @@ class GeminiTranslatorTest {
     @Test
     fun `a 429 ends the call at once because the provider is limiting the account`() {
         val script = Script(HttpReply(429, """{"error": {"message": "Resource has been exhausted"}}"""))
-        assertIs<TranslationRateLimited>(translate(script))
+        assertIs<TranslationResult.RateLimited>(translate(script))
         assertEquals(1, script.bodies.size)
     }
 
     @Test
     fun `a server that keeps failing is a failed call with the status line and not the provider's own text, after three tries`() {
         val script = Script(HttpReply(503, """{"error": {"message": "The model is overloaded, call 555-0100"}}"""))
-        val failed = assertIs<TranslationFailed>(translate(script))
+        val failed = assertIs<TranslationResult.Failed>(translate(script))
         assertEquals("Gemini returned HTTP 503", failed.sentence)
         assertEquals(3, script.bodies.size)
     }
@@ -266,7 +259,7 @@ class GeminiTranslatorTest {
     fun `a call that does not reply at all is told as such`() {
         assertEquals(
             "Gemini did not reply",
-            assertIs<TranslationFailed>(translate(Script(HttpReply(0, "connection refused")))).sentence
+            assertIs<TranslationResult.Failed>(translate(Script(HttpReply(0, "connection refused")))).sentence
         )
     }
 
@@ -275,7 +268,7 @@ class GeminiTranslatorTest {
         val failed = runBlocking {
             GeminiTranslator("m", client = FakeProvider.replying(HttpReply(200, " ".repeat(MAX_LAYOUT_REPLY_BYTES + 1))).textClient()).translate(request)
         }
-        assertEquals("Gemini sent a reply that was too large.", assertIs<TranslationUnusable>(failed).sentence)
+        assertEquals("Gemini sent a reply that was too large.", assertIs<TranslationResult.Unusable>(failed).sentence)
     }
 
     @Test
@@ -283,7 +276,7 @@ class GeminiTranslatorTest {
         HoldingServer().use { server ->
             val started = TimeSource.Monotonic.markNow()
             val result = runBlocking { GeminiTranslator("m", timeout = 80.milliseconds, client = server.textClient()).translate(request) }
-            val timedOut = assertIs<TranslationTimedOut>(result)
+            val timedOut = assertIs<TranslationResult.TimedOut>(result)
             assertEquals(80.milliseconds, timedOut.limit)
             assertTrue(started.elapsedNow() < 20.seconds, "the call did not wait for the server")
             assertTrue(server.awaitLetGo(1, 5.seconds), "the connection was closed")
@@ -292,7 +285,7 @@ class GeminiTranslatorTest {
 
     @Test
     fun `a reply of a status that is not completed is a failed call told in one word`() {
-        val failed = assertIs<TranslationFailed>(translate(Script(reply("{}", status = "failed"))))
+        val failed = assertIs<TranslationResult.Failed>(translate(Script(reply("{}", status = "failed"))))
         assertEquals("Gemini returned status failed", failed.sentence)
     }
 }

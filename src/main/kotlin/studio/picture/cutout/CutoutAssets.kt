@@ -48,11 +48,11 @@ fun derivedProvenance(source: Asset, note: String): Provenance {
 }
 
 /** The cut-out as a PNG ready to become a library asset. */
-fun CutOut.cutoutPicture(): InspectedImage = inspectImage(encodePng(cutout))
+fun CutOutcome.CutOut.cutoutPicture(): InspectedImage = inspectImage(encodePng(cutout))
 
 /**
  * The plate in the media type of the picture it was made from ([sourceMediaType]), or null when the source was already
  * transparent.
  */
-fun CutOut.platePicture(sourceMediaType: String): InspectedImage? =
+fun CutOutcome.CutOut.platePicture(sourceMediaType: String): InspectedImage? =
     plate?.let { inspectImage(if (sourceMediaType == "image/png") encodePng(it) else encodeJpeg(it)) }

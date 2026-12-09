@@ -1,17 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.plan.proof.picture
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.document.style.ColorRef
 import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
@@ -108,9 +101,15 @@ internal fun bandFinding(m: BandMeasure): Finding? {
  * The color of [fill] when it is one flat color that shows as it is: a solid fill that is not see-through. Null for
  * no fill, a gradient and a see-through color.
  */
-internal fun flatColor(fill: Fill?, tokens: BrandTokens): Color? = (fill as? SolidFill)
+internal fun flatColor(fill: Fill?, tokens: BrandTokens): Color? = (fill as? Fill.Solid)
     ?.let { resolveColor(it.color, tokens) }
     ?.takeIf { it.alpha == 255 }
+
+/** What lies under a point: the sentence's [name] of it and its flat [color]. */
+private data class Ground(
+    val name: String,
+    val color: Color
+)
 
 /**
  * What lies under [point] among the [before] layers (drawn before it, bottom first) and the artboard's [background]:
@@ -124,25 +123,28 @@ private fun groundUnder(
     point: Point2D,
     background: ColorRef?,
     tokens: BrandTokens
-): Pair<String, Color>? {
+): Ground? {
     for (layer in before.asReversed()) {
         if (!layer.visible) continue
-        if (layer is ImageLayer) {
+        if (layer is Layer.Image) {
             if ((maskOutline(layer) ?: outlineOf(layer)).contains(point)) return null
             continue
         }
         if (!covers(layer) || !hides(layer, point)) {
             // A tint or a fade that does not hide what is below it still shows over it: the color under the point is
             // then a blend, and no one color is.
-            if (layer is ShapeLayer && layer.fill != null && outlineOf(layer).contains(point) && opacityAt(layer.fill, boxOf(layer), point) * layer.opacity > 0.0) return null
+            if (layer is Layer.Shape && layer.fill != null && outlineOf(layer).contains(point) && opacityAt(layer.fill, boxOf(layer), point) * layer.opacity > 0.0) return null
             continue
         }
-        val panel = layer as? ShapeLayer ?: return null
+        val panel = layer as? Layer.Shape ?: return null
         val color = flatColor(panel.fill, tokens)?.takeIf { panel.opacity >= 1.0 } ?: return null
-        return (if (panel.slot == "background") "the ground" else objectOf(nameOf(panel))) to color
+        val name = if (panel.slot == "background") "the ground" else objectOf(nameOf(panel))
+
+        return Ground(name, color)
     }
     val color = background?.let { resolveColor(it, tokens) }?.takeIf { it.alpha == 255 } ?: return null
-    return "the ground" to color
+
+    return Ground(name = "the ground", color = color)
 }
 
 /**
@@ -157,10 +159,10 @@ internal fun buttonMeasures(
     tokens: BrandTokens
 ): List<ButtonMeasure> =
     document.layers.withIndex().mapNotNull { (index, layer) ->
-        if (layer !is CtaLayer || !layer.visible || layer.opacity < 1.0) return@mapNotNull null
+        if (layer !is Layer.Cta || !layer.visible || layer.opacity < 1.0) return@mapNotNull null
         val stroke = layer.stroke
         if (stroke != null && stroke.width > 0.0 && resolveColor(stroke.color, tokens).alpha > 0) return@mapNotNull null
-        val role = (layer.fill as? SolidFill)?.color?.removePrefix("brand:") ?: return@mapNotNull null
+        val role = (layer.fill as? Fill.Solid)?.color?.removePrefix("brand:") ?: return@mapNotNull null
         val color = flatColor(layer.fill, tokens) ?: return@mapNotNull null
         val before = document.layers.subList(0, index)
         val center = Point2D.Double(layer.x + layer.width / 2, layer.y + layer.height / 2)
@@ -175,13 +177,13 @@ internal fun buttonMeasures(
  * before).
  */
 private fun groundSideOf(
-    button: CtaLayer,
+    button: Layer.Cta,
     before: List<Layer>,
     center: Point2D,
     background: ColorRef?,
     tokens: BrandTokens
-): Pair<String, Color>? {
-    val onPicture = before.any { it is ImageLayer && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(center) }
+): Ground? {
+    val onPicture = before.any { it is Layer.Image && it.visible && (maskOutline(it) ?: outlineOf(it)).contains(center) }
     if (!onPicture) return null
     val inset = min(button.width, button.height) / 5
     val sides = listOf(
@@ -246,7 +248,7 @@ private fun areaOf(area: ShapeArea): Double {
  * renderer draws it ([lineOutline]), that lies inside the panel shrunk inward by half the stroke's width and inside
  * [artboard], over the width of the stroke. A line lying on the panel's edge counts for nothing.
  */
-private fun strokeInside(line: ShapeLayer, panel: Shape, artboard: Rectangle2D): Double {
+private fun strokeInside(line: Layer.Shape, panel: Shape, artboard: Rectangle2D): Double {
     val width = checkNotNull(line.stroke).width
     val interior = ShapeArea(panel).apply { subtract(ShapeArea(BasicStroke(width.toFloat()).createStrokedShape(panel))) }
     val inside = ShapeArea(lineOutline(line)).apply { intersect(interior); intersect(ShapeArea(artboard)) }
@@ -270,17 +272,17 @@ internal fun wordsLineMeasures(
     tokens: BrandTokens
 ): List<WordsLineMeasure> {
     val layers = document.layers
-    val words = layers.filter { it is TextLayer && it.visible && it.slot in wordSlots && it.width > 0.0 && it.height > 0.0 }
-    if (words.isEmpty() || layers.none { it is ShapeLayer && it.visible && isLine(it) }) return emptyList()
+    val words = layers.filter { it is Layer.Text && it.visible && it.slot in wordSlots && it.width > 0.0 && it.height > 0.0 }
+    if (words.isEmpty() || layers.none { it is Layer.Shape && it.visible && isLine(it) }) return emptyList()
     val artboard = artboardOf(document)
     val bounds = Rectangle2D.Double(artboard.x, artboard.y, artboard.width, artboard.height)
     val cell = min(artboard.width, artboard.height) / GRID
     return layers.withIndex().flatMap { (index, panel) ->
-        if (panel !is ShapeLayer || !panel.visible || panel.slot == "background" || flatColor(panel.fill, tokens) == null || panel.opacity < 1.0) return@flatMap emptyList()
+        if (panel !is Layer.Shape || !panel.visible || panel.slot == "background" || flatColor(panel.fill, tokens) == null || panel.opacity < 1.0) return@flatMap emptyList()
         val outline = outlineOf(panel)
         if (outline.contains(bounds)) return@flatMap emptyList()
         if (!words.all { outline.contains(it.x + it.width / 2, it.y + it.height / 2) }) return@flatMap emptyList()
-        layers.asSequence().drop(index + 1).filterIsInstance<ShapeLayer>().filter { it.visible && isLine(it) }.groupBy { nameOf(it) }.mapNotNull { (name, parts) ->
+        layers.asSequence().drop(index + 1).filterIsInstance<Layer.Shape>().filter { it.visible && isLine(it) }.groupBy { nameOf(it) }.mapNotNull { (name, parts) ->
             parts.sumOf { strokeInside(it, outline, bounds) }.takeIf { it > 0.0 }?.let { WordsLineMeasure(shape, where, name, nameOf(panel), it / cell) }
         }.toList()
     }
@@ -299,7 +301,7 @@ internal fun wordsLineFinding(m: WordsLineMeasure): Finding? {
  * not a rectangle. The background and plain rectangles are color only.
  */
 private fun holdsMore(layer: Layer): Boolean = when (layer) {
-    is ImageLayer, is TextLayer, is CtaLayer, is LogoLayer, is BadgeLayer -> true
-    is ShapeLayer -> layer.slot != "background" && layer.shape != ShapeKind.RECT
+    is Layer.Image, is Layer.Text, is Layer.Cta, is Layer.Logo, is Layer.Badge -> true
+    is Layer.Shape -> layer.slot != "background" && layer.shape != ShapeKind.RECT
     else -> false
 }

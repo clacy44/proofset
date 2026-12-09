@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.render
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.BadgeShape
 import io.github.clacy44.creative.pipeline.document.style.CtaIcon
 import io.github.clacy44.creative.pipeline.document.style.HAlign
@@ -63,7 +63,7 @@ class RendererTextTest {
 
     @Test
     fun `the CTA hug size matches the width the contract's example has`() {
-        val layer = b5Document().layers.filterIsInstance<CtaLayer>().single()
+        val layer = b5Document().layers.filterIsInstance<Layer.Cta>().single()
         val ctx = migasolContext()
         val (width, height) = ctaHugSize(layer, ctx)
         val content = measureLayer(layer, ctx).text!!.lineWidths.single()

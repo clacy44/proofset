@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan.concept
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.template.migasol
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.model.FillRole
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
@@ -377,7 +377,7 @@ class PlanConceptTest {
 
     private val arch = conceptsFor(1, PictureKind.PACK_SHOT, migasol.tokens).single()
 
-    private fun goodArch(): LayoutPlan = (decodePlan(recordedGood()) as PlanOk).value
+    private fun goodArch(): LayoutPlan = (decodePlan(recordedGood()) as PlanResult.Ok).value
 
     private fun recordedGood(): String {
         val reply = (object {}.javaClass.getResourceAsStream("/layout-answers/$GOOD_ARCH.json") ?: error("no recorded answer $GOOD_ARCH")).use { String(it.readAllBytes(), Charsets.UTF_8) }

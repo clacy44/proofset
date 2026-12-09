@@ -1,15 +1,9 @@
 package io.github.clacy44.creative.studio.design.look
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -21,7 +15,7 @@ import io.github.clacy44.creative.pipeline.render.renderDocument
 import io.github.clacy44.creative.pipeline.render.text.FontRegistry
 import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
@@ -114,17 +108,17 @@ internal fun sentWordsOf(brief: PlanBrief): SentWords = SentWords(
  */
 internal fun standIns(document: CreativeDocument, sent: SentWords, heroAsset: String): CreativeDocument = document.copy(layers = document.layers.map { layer ->
     val hidden = when (layer) {
-        is LogoLayer -> true
-        is ImageLayer -> layer.asset != heroAsset
-        is TextLayer -> !sent.sent(layer.text)
-        is CtaLayer -> !sent.sent(layer.text)
-        is BadgeLayer -> !layer.lines.all { sent.sentBadge(it) }
+        is Layer.Logo -> true
+        is Layer.Image -> layer.asset != heroAsset
+        is Layer.Text -> !sent.sent(layer.text)
+        is Layer.Cta -> !sent.sent(layer.text)
+        is Layer.Badge -> !layer.lines.all { sent.sentBadge(it) }
         else -> false
     }
     if (hidden) grayBox(layer) else layer
 })
 
-private fun grayBox(layer: Layer) = ShapeLayer(
+private fun grayBox(layer: Layer) = Layer.Shape(
     id = layer.id,
     name = "stand-in",
     groupId = layer.groupId,
@@ -136,7 +130,7 @@ private fun grayBox(layer: Layer) = ShapeLayer(
     opacity = 1.0,
     visible = layer.visible,
     shape = ShapeKind.RECT,
-    fill = SolidFill(STAND_IN_COLOR)
+    fill = Fill.Solid(STAND_IN_COLOR)
 )
 
 /**
@@ -182,7 +176,7 @@ internal suspend fun lookRendersOf(
     val only = ImageSource { ref -> if (ref == heroAsset) images.image(ref) else null }
     val renderContext = RenderContext(tokens, fonts, only, Locale.forLanguageTag(content.locale))
     lookFormats().mapIndexed { i, format ->
-        val built = (buildDocument(template, format, content.copy(hero = heroAsset), tokens, fonts) as? Built)?.document
+        val built = (buildDocument(template, format, content.copy(hero = heroAsset), tokens, fonts) as? BuildResult.Built)?.document
             ?: throw IllegalStateException("the design could not be built at ${format.id}")
         val drawn = standIns(normalize(built, renderContext), sent, heroAsset)
         val scale = MAX_PROMPT_PICTURE_SIDE.toDouble() / max(format.width, format.height)

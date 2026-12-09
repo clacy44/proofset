@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.production
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.approvalOf
 import io.github.clacy44.creative.studio.build
@@ -148,7 +148,7 @@ class ThreeLanguagesTest {
             val headline = app.documents
                 .read(summer, key)!!
                 .layers
-                .filterIsInstance<TextLayer>()
+                .filterIsInstance<Layer.Text>()
                 .first { it.id == "headline" }
                 .text
             assertEquals(headlines.getValue(key.locale), headline, "the headline of $key")

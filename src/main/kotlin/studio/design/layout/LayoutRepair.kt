@@ -208,8 +208,8 @@ class LayoutRepair(
             attempt,
             prompt,
             calls.answerOf(mended),
-            guard?.first ?: judged.outcome,
-            guard?.second?.let { listOf(it) } ?: judged.problems,
+            guard?.word ?: judged.outcome,
+            guard?.sentence?.let { listOf(it) } ?: judged.problems,
             mended.schemaDropped,
             mended.facts.schemaRefusal,
             "lookRepair",
@@ -220,25 +220,49 @@ class LayoutRepair(
         val accepted = judged.accepted
         val proof = judged.proof
         if (accepted == null || proof == null) return kept("refused")
-        if (guard != null) return kept(guard.first)
+        if (guard != null) return kept(guard.word)
         looked(jobContext, index, LOOK_MENDED, found)
         return ToSave(accepted, proof, attempt, LayoutLookRecord(LOOK_MENDED, faults, model = model), judged.mends)
     }
+
+    /** The reason a mended layout is not used: its [word], and the [sentence] the answer file keeps. */
+    private data class MendGuard(
+        val word: String,
+        val sentence: String
+    )
 
     /**
      * Why a mended layout that passed every check is still not used, as the word of the reason and the sentence the
      * answer file keeps, or null when it may replace the one that passed: it is the same layout, or it changes the
      * family or a shape that was not named, or it leaves out or squeezes more than the one that passed.
      */
-    private fun guardOf(passed: ToSave, judged: Judged, named: List<AspectClass>): Pair<String, String>? {
+    private fun guardOf(passed: ToSave, judged: Judged, named: List<AspectClass>): MendGuard? {
         val accepted = judged.accepted ?: return null
         val proof = judged.proof ?: return null
-        if (planDigest(accepted.plan) == planDigest(passed.accepted.plan)) return "same" to "The mended layout was the same as the one that passed."
+        if (planDigest(accepted.plan) == planDigest(passed.accepted.plan)) {
+            return MendGuard(
+                word = "same",
+                sentence = "The mended layout was the same as the one that passed."
+            )
+        }
+
         val changed = planShapes.filter { it !in named }.filter { shape ->
             accepted.plan.layouts[shape]?.let { encodeShape(it) } != passed.accepted.plan.layouts[shape]?.let { encodeShape(it) }
         }.map { it.word } + listOfNotNull("type".takeIf { accepted.plan.type != passed.accepted.plan.type })
-        if (changed.isNotEmpty()) return "changedOthers" to "The mended layout changed shapes that were not named: ${wordsOf(changed)}."
-        if (proof.dropped > passed.proof.dropped || proof.squeezed > passed.proof.squeezed) return "worse" to "The mended layout leaves out or squeezes more than the one that passed."
+        if (changed.isNotEmpty()) {
+            return MendGuard(
+                word = "changedOthers",
+                sentence = "The mended layout changed shapes that were not named: ${wordsOf(changed)}."
+            )
+        }
+
+        if (proof.dropped > passed.proof.dropped || proof.squeezed > passed.proof.squeezed) {
+            return MendGuard(
+                word = "worse",
+                sentence = "The mended layout leaves out or squeezes more than the one that passed."
+            )
+        }
+
         return null
     }
 

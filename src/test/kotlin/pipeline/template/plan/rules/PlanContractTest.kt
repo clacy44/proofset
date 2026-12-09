@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan.rules
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.migasol
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
@@ -17,6 +17,7 @@ import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMarkSl
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
 import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
 import io.github.clacy44.creative.pipeline.template.plan.concept.conceptsFor
+import io.github.clacy44.creative.pipeline.template.plan.mend.CorrectedPlan
 import io.github.clacy44.creative.pipeline.template.plan.mend.mendPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
@@ -90,7 +91,7 @@ class PlanContractTest {
         assertEquals(marks + leans, planShapes.flatMap { shape -> checkNotNull(markedPlan.layouts[shape]).panels.map { it.shape } }.filter { it in marks + leans })
         val text = encodePlan(markedPlan)
         assertTrue("\"typeSet\":\"poster\"" in text.replace(" ", "").replace("\n", ""), "the type set is written")
-        val read = assertIs<PlanOk<LayoutPlan>>(decodePlan(text)).value
+        val read = assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(text)).value
         assertEquals(markedPlan, read)
         assertEquals(emptyList(), checkPlan(read))
         val withMarks = compiled(read)
@@ -131,7 +132,7 @@ class PlanContractTest {
 
     @Test
     fun `a plan that passes is not corrected, every type set fits the example campaign, the concepts are given type sets and the version is 14`() {
-        assertEquals(basePlan to emptyList(), mendPlan(basePlan))
+        assertEquals(CorrectedPlan(plan = basePlan, mends = emptyList()), mendPlan(basePlan))
         assertEquals(18, PROMPT_VERSION)
         assertEquals(TypeSet.entries, fittingTypeSets(checkNotNull(builtInTemplate("arch")), proofCampaignOf(migasol)))
         // The concepts are no longer classic: each candidate is given a type set of its own (the first slice that gives

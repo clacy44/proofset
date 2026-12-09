@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.document.style.TextAccent
@@ -20,12 +20,12 @@ import kotlin.test.assertTrue
 class RendererAccentTest {
     private val words = "Make mornings golden"
 
-    private fun layer(width: Double, accent: TextAccent?, stroke: Stroke? = null): TextLayer =
+    private fun layer(width: Double, accent: TextAccent?, stroke: Stroke? = null): Layer.Text =
         textLayer("headline", words, 20.0, 20.0, width, 420.0, 64.0, weight = 800, stroke = stroke).copy(
             accent = accent
         )
 
-    private fun render(layer: TextLayer): RenderedDocument =
+    private fun render(layer: Layer.Text): RenderedDocument =
         renderDocument(doc((layer.x + layer.width + 20).toInt(), 480, layer, background = "#FFFFFF"), migasolContext())
 
     private fun isRed(c: Color) = c.red > 150 && c.green < 80 && c.blue < 80
@@ -36,7 +36,7 @@ class RendererAccentTest {
      * How many pixels in the band of line [index] (from 0.7 em above its baseline to the baseline, across the layer)
      * satisfy [test].
      */
-    private fun inBand(rendered: RenderedDocument, layer: TextLayer, index: Int, test: (Color) -> Boolean): Int {
+    private fun inBand(rendered: RenderedDocument, layer: Layer.Text, index: Int, test: (Color) -> Boolean): Int {
         val text = rendered.metrics.getValue(layer.id).text!!
         val baseline = text.baselines[index]
         val top = (baseline - 0.7 * text.fontSize).toInt()
@@ -45,7 +45,7 @@ class RendererAccentTest {
         return count
     }
 
-    private fun linesOf(rendered: RenderedDocument, layer: TextLayer) = rendered.metrics.getValue(layer.id).text!!.lines
+    private fun linesOf(rendered: RenderedDocument, layer: Layer.Text) = rendered.metrics.getValue(layer.id).text!!.lines
 
     @Test
     fun `the last line of a headline on several lines is drawn in the accent color and every other line in the text color`() {

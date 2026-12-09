@@ -13,8 +13,7 @@ import io.github.clacy44.creative.studio.asset.routes.MAX_ASSET_NAME
 import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
-import io.github.clacy44.creative.studio.picture.cutout.CutOut
-import io.github.clacy44.creative.studio.picture.cutout.NotCut
+import io.github.clacy44.creative.studio.picture.cutout.CutOutcome
 import io.github.clacy44.creative.studio.picture.cutout.cutOutOriginal
 import io.github.clacy44.creative.studio.picture.cutout.cutoutPicture
 import io.github.clacy44.creative.studio.picture.cutout.derivedProvenance
@@ -126,9 +125,9 @@ fun Route.pictureRoutes(app: StudioApp) {
  * Removes the background of the original of [source]; a picture the studio cannot cut out is a 422 with the sentence
  * that says why.
  */
-private fun keyed(app: StudioApp, source: Asset): CutOut = when (val outcome = cutOutOriginal(app.assets.readOriginal(source))) {
-    is CutOut -> outcome
-    is NotCut -> throw cannotCutOut(outcome.sentence)
+private fun keyed(app: StudioApp, source: Asset): CutOutcome.CutOut = when (val outcome = cutOutOriginal(app.assets.readOriginal(source))) {
+    is CutOutcome.CutOut -> outcome
+    is CutOutcome.NotCut -> throw cannotCutOut(outcome.sentence)
 }
 
 /** [name] with [CUT_OUT_SUFFIX], at most [MAX_ASSET_NAME] characters: the name gives way, never the suffix. */

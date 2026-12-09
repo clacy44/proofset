@@ -8,7 +8,7 @@ import io.github.clacy44.creative.pipeline.generate.gemini.GeminiLayoutWriter
 import io.github.clacy44.creative.pipeline.generate.gemini.GeminiSubjectLocator
 import io.github.clacy44.creative.pipeline.generate.gemini.LAYOUT_CALL_TIMEOUT
 import io.github.clacy44.creative.pipeline.generate.placeholder.PlaceholderImageGenerator
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
@@ -211,7 +211,7 @@ class SceneLocationTest {
 
     @Test
     fun `a plan that cuts the located product at the answer's own focus is saved with a focus that does not, and the answer's own text is kept`() {
-        val own = (decodePlan(answerText("real-2026-12-06-color-frame")) as PlanOk).value
+        val own = (decodePlan(answerText("real-2026-12-06-color-frame")) as PlanResult.Ok).value
         val cutting = own.withShape(AspectClass.PORTRAIT) { it.copy(picture = checkNotNull(it.picture).copy(focus = PictureFocus.TOP, zoom = 130)) }
         val text = encodePlan(cutting)
         val locate = seededLocate()

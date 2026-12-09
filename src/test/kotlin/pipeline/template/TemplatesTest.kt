@@ -1,12 +1,8 @@
 package io.github.clacy44.creative.pipeline.template
 
 import io.github.clacy44.creative.pipeline.check.document.turnedBounds
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.decodeDocument
 import io.github.clacy44.creative.pipeline.document.encodeDocument
 import io.github.clacy44.creative.pipeline.document.validateDocument
@@ -17,8 +13,7 @@ import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.measureLayer
-import io.github.clacy44.creative.pipeline.template.layout.Built
-import io.github.clacy44.creative.pipeline.template.layout.Failed
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.LayoutFailure
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
@@ -74,8 +69,8 @@ class TemplatesTest {
         for (template in templates) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) for (product in brand.products) {
             val where = "${template.id} ${format.id} ${brand.id} $locale ${product.id}"
             when (val result = buildDocument(template, format, brand.content(product, locale), brand.tokens, exampleFonts)) {
-                is Failed -> failures += result.failure
-                is Built -> {
+                is BuildResult.Failed -> failures += result.failure
+                is BuildResult.Built -> {
                     built++
                     problems += checkDocument(where, result.document, brand.context(locale))
                     result.document.origin!!.let { origin ->
@@ -109,7 +104,7 @@ class TemplatesTest {
             if (layer.slot != null && layer.id != layer.slot) add("$where: layer ${layer.id} has slot ${layer.slot}")
             val box = Box(layer.x, layer.y, layer.width, layer.height)
             when (layer) {
-                is TextLayer -> {
+                is Layer.Text -> {
                     val m = measureLayer(layer, renderContext)
                     // Descenders of the last line may sit about 0.07 em below the box at line height 0.98.
                     val slack = 0.1 * layer.fontSize + 0.5
@@ -125,14 +120,14 @@ class TemplatesTest {
                         "$where: text ${layer.id} is below its own minimum"
                     )
                 }
-                is CtaLayer -> {
+                is Layer.Cta -> {
                     if (!inside(box, safe, 0.5)) add("$where: CTA box $box leaves the safe area $safe")
                     val t = measureLayer(layer, renderContext).text!!
                     if (t.overflow || t.fontFallback || t.missingGlyphs) add(
                         "$where: CTA label does not fit or cannot be drawn: $t"
                     )
                 }
-                is LogoLayer -> {
+                is Layer.Logo -> {
                     if (!inside(box, safe, 0.5)) add("$where: logo box $box leaves the safe area $safe")
                     // The brand check's minimum: the larger of 5 percent of the short side and 20 px
                     // (check/DocumentChecks.kt logoMinSize).
@@ -144,7 +139,7 @@ class TemplatesTest {
                 }
                 // A badge carries words, so it belongs inside the safe area like any text: its drawn bounds, turned as
                 // it is, and its box.
-                is BadgeLayer -> {
+                is Layer.Badge -> {
                     val drawn = turnedBounds(
                         measureLayer(layer, renderContext).bounds,
                         layer
@@ -190,7 +185,7 @@ class TemplatesTest {
         val offenders = mutableListOf<String>()
         for (template in templates) for (format in formats) for (brand in exampleBrands) for (locale in exampleLocales) for (product in productsOf(brand)) {
             val tokens = tokensOf(brand)
-            val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as Built).document
+            val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as BuildResult.Built).document
             val ctx = RenderContext(tokens, exampleFonts, brand.images, Locale.forLanguageTag(locale))
             offenders += overlapProblems(doc, ctx, format).map {
                 "$label${template.id} ${format.id} ${brand.id} $locale ${product.id}: $it"
@@ -210,7 +205,7 @@ class TemplatesTest {
                 val product = brand.products.first()
                 val tokens = tokensOf(brand)
                 val where = "[${pairing.name}] ${template.id} ${format.id} ${brand.id} $locale ${product.id}"
-                val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as? Built)?.document
+                val doc = (buildDocument(template, format, brand.content(product, locale), tokens, exampleFonts) as? BuildResult.Built)?.document
                     ?: run { problems += "$where: does not build"; null } ?: continue
                 built++
                 problems += checkDocument(
@@ -235,8 +230,8 @@ class TemplatesTest {
         for (template in templates) for (format in formats) {
             val aspect = heroWindowAspect(template, format)
             val brand = migasol
-            val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), brand.tokens, exampleFonts) as Built).document
-            val hero = doc.layers.filterIsInstance<ImageLayer>().singleOrNull()
+            val doc = (buildDocument(template, format, brand.content(brand.products[0], "en"), brand.tokens, exampleFonts) as BuildResult.Built).document
+            val hero = doc.layers.filterIsInstance<Layer.Image>().singleOrNull()
             assertNotNull(aspect, "${template.id} ${format.id}")
             assertNotNull(hero, "${template.id} ${format.id}")
             assertEquals(aspect, hero.width / hero.height, 1e-9, "${template.id} ${format.id}")
@@ -248,8 +243,8 @@ class TemplatesTest {
         val brand = migasol
         val content = brand.content(brand.products[0], "en", withHero = false)
         for (template in templates) {
-            val doc = (buildDocument(template, formats.first(), content, brand.tokens, exampleFonts) as Built).document
-            assertTrue(doc.layers.none { it is ImageLayer }, template.id)
+            val doc = (buildDocument(template, formats.first(), content, brand.tokens, exampleFonts) as BuildResult.Built).document
+            assertTrue(doc.layers.none { it is Layer.Image }, template.id)
             assertEquals("no hero image yet", doc.origin!!.dropped.single { it.slot == "hero" }.reason, template.id)
         }
     }
@@ -264,7 +259,7 @@ class TemplatesTest {
             legal = null,
             badge = emptyList()
         )
-        val doc = (buildDocument(templates.first(), formats.first(), content, brand.tokens, exampleFonts) as Built).document
+        val doc = (buildDocument(templates.first(), formats.first(), content, brand.tokens, exampleFonts) as BuildResult.Built).document
         assertEquals(listOf("headline"), doc.layers.filter { it.slot in setOf("eyebrow", "headline", "subheadline", "cta", "legal", "badge") }.map { it.id })
         assertTrue(doc.origin!!.dropped.isEmpty())
     }
@@ -277,7 +272,7 @@ class TemplatesTest {
             .copy(headline = "Supercalifragilisticexpialidocious ".repeat(6))
         val format = formats.first { it.id == "mobile-banner" }
         val result = buildDocument(templates.first(), format, content, brand.tokens, exampleFonts)
-        val failure = (result as Failed).failure
+        val failure = (result as BuildResult.Failed).failure
         assertEquals("headline", failure.slot)
         assertEquals("mobile-banner", failure.formatId)
         assertTrue(failure.reason.isNotBlank())

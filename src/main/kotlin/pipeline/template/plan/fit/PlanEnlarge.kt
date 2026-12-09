@@ -8,7 +8,7 @@ import io.github.clacy44.creative.pipeline.template.CreativeContent
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.mend.mendPictures
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
@@ -139,7 +139,7 @@ internal fun enlargedWindow(
  */
 internal fun acceptedOrNull(plan: LayoutPlan, like: AcceptedPlan): AcceptedPlan? {
     if (checkPlan(plan).isNotEmpty()) return null
-    return (compilePlan(plan, like.template.id) as? PlanOk)?.let { AcceptedPlan(plan, it.value) }
+    return (compilePlan(plan, like.template.id) as? PlanResult.Ok)?.let { AcceptedPlan(plan, it.value) }
 }
 
 /**

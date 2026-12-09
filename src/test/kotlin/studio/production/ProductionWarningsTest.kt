@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.production
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.job.model.JobStatus
@@ -79,7 +79,7 @@ class ProductionWarningsTest {
         val warnings = job.events.filter { it.type == "warning" }.map { it.message }
         assertTrue(warnings.none { it.startsWith("There is no call to action or legal line") }, warnings.toString())
         val doc = app.documents.read(summer, DocKey(product, "social-square", "en"))!!
-        val cta = doc.layers.filterIsInstance<CtaLayer>().single()
+        val cta = doc.layers.filterIsInstance<Layer.Cta>().single()
         assertEquals(brandCopy.getValue("en").cta, cta.text)
         // And the campaign itself was not given the brand's words.
         assertEquals(emptyMap(), app.campaigns.require(summer).copy)

@@ -18,6 +18,7 @@ import io.github.clacy44.creative.pipeline.template.plan.fill.WordsMeter
 import io.github.clacy44.creative.pipeline.template.plan.fill.airyProblems
 import io.github.clacy44.creative.pipeline.template.plan.fill.fillPlan
 import io.github.clacy44.creative.pipeline.template.plan.fill.smallHeadlineProblems
+import io.github.clacy44.creative.pipeline.template.plan.mend.CorrectedPlan
 import io.github.clacy44.creative.pipeline.template.plan.mend.Mend
 import io.github.clacy44.creative.pipeline.template.plan.mend.MendedPlan
 import io.github.clacy44.creative.pipeline.template.plan.mend.mendPictures
@@ -158,7 +159,7 @@ internal class Kept(
 
 /** The studio's corrections and the fill, which the judging calls: a test may put its own in their place. */
 internal class Corrections(
-    val plan: (LayoutPlan) -> Pair<LayoutPlan, List<Mend>> = ::mendPlan,
+    val plan: (LayoutPlan) -> CorrectedPlan = ::mendPlan,
     val pictures: (AcceptedPlan, List<Format>, CreativeContent, BrandTokens, FontRegistry, List<LabeledFacts>) -> MendedPlan? = ::mendPictures,
     val fill: (AcceptedPlan, WordsMeter?) -> FilledPlan = ::fillPlan,
     val airy: (LayoutPlan) -> List<String> = ::airyProblems,

@@ -8,7 +8,7 @@ import io.github.clacy44.creative.pipeline.template.plan.model.Role
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.MAX_OPACITY
-import io.github.clacy44.creative.pipeline.template.plan.rules.UnderProblem
+import io.github.clacy44.creative.pipeline.template.plan.rules.Under
 import io.github.clacy44.creative.pipeline.template.plan.rules.panelAreaLimits
 import io.github.clacy44.creative.pipeline.template.plan.rules.underArea
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
@@ -58,4 +58,4 @@ internal fun cells(count: Int) = if (count == 1) "1 cell" else "$count cells"
  * see-through panel).
  */
 internal fun underFaults(shape: AspectClass, layout: ShapeLayout): Set<String> =
-    wordAreas(layout).filter { underArea(shape.word, it.what, layout, it.area) is UnderProblem }.map { it.what }.toSet()
+    wordAreas(layout).filter { underArea(shape.word, it.what, layout, it.area) is Under.Problem }.map { it.what }.toSet()

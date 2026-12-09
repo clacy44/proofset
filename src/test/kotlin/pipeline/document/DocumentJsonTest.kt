@@ -6,11 +6,9 @@ import io.github.clacy44.creative.pipeline.document.style.Crop
 import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.Mask
 import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.document.style.TextFit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,7 +33,7 @@ private fun text(
     text: String = "Hello",
     color: ColorRef = "#112233"
 ) =
-    TextLayer(
+    Layer.Text(
         id = id,
         name = id,
         x = 0.0,
@@ -51,10 +49,10 @@ private fun text(
 private fun shape(
     id: String = "s",
     kind: ShapeKind = ShapeKind.RECT,
-    fill: Fill? = SolidFill("brand:primary"),
+    fill: Fill? = Fill.Solid("brand:primary"),
     points: List<Point> = emptyList()
 ) =
-    ShapeLayer(
+    Layer.Shape(
         id = id,
         name = id,
         x = 0.0,
@@ -183,7 +181,7 @@ class DocumentJsonTest {
 
     @Test
     fun `an image layer without a shadow is written with no shadow field, and one with a shadow keeps it through a round trip`() {
-        fun picture(shadow: Shadow? = null) = ImageLayer(
+        fun picture(shadow: Shadow? = null) = Layer.Image(
             id = "product",
             name = "Product",
             x = 0.0,
@@ -193,7 +191,7 @@ class DocumentJsonTest {
             asset = "a",
             shadow = shadow
         )
-        fun written(layer: ImageLayer) = documentJson
+        fun written(layer: Layer.Image) = documentJson
             .parseToJsonElement(encodeDocument(doc(layer)))
             .jsonObject["layers"]!!
             .jsonArray[0]
@@ -219,7 +217,7 @@ class DocumentJsonTest {
 
     @Test
     fun `an image layer's shadow is checked as a text layer's is`() {
-        fun picture(shadow: Shadow) = ImageLayer(
+        fun picture(shadow: Shadow) = Layer.Image(
             id = "product",
             name = "Product",
             x = 0.0,
@@ -236,7 +234,7 @@ class DocumentJsonTest {
 
     @Test
     fun `the arch shape and mask are written as arch`() {
-        val arch = decodeDocument(encodeDocument(doc(shape(kind = ShapeKind.ARCH), ImageLayer(
+        val arch = decodeDocument(encodeDocument(doc(shape(kind = ShapeKind.ARCH), Layer.Image(
             id = "hero",
             name = "Hero",
             x = 0.0,
@@ -246,8 +244,8 @@ class DocumentJsonTest {
             asset = "a",
             mask = Mask(ShapeKind.ARCH)
         ))))
-        assertEquals(ShapeKind.ARCH, (arch.layers[0] as ShapeLayer).shape)
-        assertEquals(ShapeKind.ARCH, (arch.layers[1] as ImageLayer).mask!!.shape)
+        assertEquals(ShapeKind.ARCH, (arch.layers[0] as Layer.Shape).shape)
+        assertEquals(ShapeKind.ARCH, (arch.layers[1] as Layer.Image).mask!!.shape)
         assertTrue("\"arch\"" in encodeDocument(arch))
     }
 
@@ -270,7 +268,7 @@ class DocumentJsonTest {
 
     @Test
     fun `a document with a group round trips`() {
-        val g = GroupLayer(id = "g", name = "Group", x = 0.0, y = 0.0, width = 100.0, height = 40.0)
+        val g = Layer.Group(id = "g", name = "Group", x = 0.0, y = 0.0, width = 100.0, height = 40.0)
         val member = text("m").copy(groupId = "g")
         val d = doc(g, member)
         assertEquals(d, decodeDocument(encodeDocument(d)))
@@ -308,7 +306,7 @@ class DocumentJsonTest {
 
     @Test
     fun `group members must follow the group without a gap`() {
-        val g = GroupLayer(id = "g", name = "G", x = 0.0, y = 0.0, width = 10.0, height = 10.0)
+        val g = Layer.Group(id = "g", name = "G", x = 0.0, y = 0.0, width = 10.0, height = 10.0)
         assertRejected(doc(text("m").copy(groupId = "g"), g), "not next to the other members")
         assertRejected(
             doc(g, text("m1").copy(groupId = "g"), text("other"), text("m2").copy(groupId = "g")),
@@ -322,7 +320,7 @@ class DocumentJsonTest {
 
     @Test
     fun `groups do not nest`() {
-        val outer = GroupLayer(id = "o", name = "O", x = 0.0, y = 0.0, width = 10.0, height = 10.0)
+        val outer = Layer.Group(id = "o", name = "O", x = 0.0, y = 0.0, width = 10.0, height = 10.0)
         assertRejected(doc(outer, outer.copy(id = "i", groupId = "o")), "must not be inside another group")
     }
 
@@ -358,7 +356,7 @@ class DocumentJsonTest {
     fun `text and badge lengths are enforced`() {
         assertRejected(doc(text(text = "")), "text must be 1 to 500")
         assertRejected(doc(text(text = "x".repeat(501))), "text must be 1 to 500")
-        val badge = BadgeLayer(
+        val badge = Layer.Badge(
             id = "b",
             name = "b",
             x = 0.0,
@@ -370,12 +368,12 @@ class DocumentJsonTest {
             font = FontRef("Inter"),
             fontSize = 10.0,
             textColor = "#000000",
-            fill = SolidFill("#FFFFFF")
+            fill = Fill.Solid("#FFFFFF")
         )
         assertRejected(doc(badge.copy(lines = emptyList())), "1 to 3 lines")
         assertRejected(doc(badge.copy(lines = listOf("a", "b", "c", "d"))), "1 to 3 lines")
         assertRejected(doc(badge.copy(lines = listOf("x".repeat(25)))), "badge line 1 must be 1 to 24")
-        val cta = CtaLayer(
+        val cta = Layer.Cta(
             id = "c",
             name = "c",
             x = 0.0,
@@ -407,7 +405,7 @@ class DocumentJsonTest {
 
     @Test
     fun `crop, fit and letter spacing ranges are enforced`() {
-        val image = ImageLayer(id = "i", name = "i", x = 0.0, y = 0.0, width = 10.0, height = 10.0, asset = "a")
+        val image = Layer.Image(id = "i", name = "i", x = 0.0, y = 0.0, width = 10.0, height = 10.0, asset = "a")
         assertRejected(doc(image.copy(crop = Crop(zoom = 0.5))), "crop zoom")
         assertRejected(doc(image.copy(crop = Crop(zoom = 9.0))), "crop zoom")
         assertRejected(doc(image.copy(crop = Crop(focusX = 1.2))), "crop focusX")
@@ -419,11 +417,11 @@ class DocumentJsonTest {
     @Test
     fun `a gradient needs two to eight ascending stops`() {
         val stop = { o: Double -> GradientStop(o, "#000000") }
-        assertRejected(doc(shape(fill = LinearFill(90.0, listOf(stop(0.0))))), "2 to 8 stops")
-        assertRejected(doc(shape(fill = LinearFill(90.0, List(9) { stop(it / 10.0) }))), "2 to 8 stops")
-        assertRejected(doc(shape(fill = LinearFill(90.0, listOf(stop(0.8), stop(0.2))))), "must ascend")
-        assertRejected(doc(shape(fill = LinearFill(90.0, listOf(stop(0.0), stop(1.5))))), "offset")
-        assertEquals(emptyList(), problems(doc(shape(fill = LinearFill(90.0, listOf(stop(0.0), stop(1.0)))))))
+        assertRejected(doc(shape(fill = Fill.Linear(90.0, listOf(stop(0.0))))), "2 to 8 stops")
+        assertRejected(doc(shape(fill = Fill.Linear(90.0, List(9) { stop(it / 10.0) }))), "2 to 8 stops")
+        assertRejected(doc(shape(fill = Fill.Linear(90.0, listOf(stop(0.8), stop(0.2))))), "must ascend")
+        assertRejected(doc(shape(fill = Fill.Linear(90.0, listOf(stop(0.0), stop(1.5))))), "offset")
+        assertEquals(emptyList(), problems(doc(shape(fill = Fill.Linear(90.0, listOf(stop(0.0), stop(1.0)))))))
     }
 
     @Test

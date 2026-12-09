@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.prompt
 
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodeShape
 import io.github.clacy44.creative.pipeline.template.plan.concept.planTypeWord
@@ -29,8 +28,8 @@ val examplePlanText: String by lazy {
 /** The example plan, decoded; the tests prove it passes every check and the proof. */
 val examplePlan: LayoutPlan by lazy {
     when (val decoded = decodePlan(examplePlanText)) {
-        is PlanOk -> decoded.value
-        is PlanRefused -> error("the example plan cannot be read: ${decoded.problems.joinToString(" ")}")
+        is PlanResult.Ok -> decoded.value
+        is PlanResult.Refused -> error("the example plan cannot be read: ${decoded.problems.joinToString(" ")}")
     }
 }
 

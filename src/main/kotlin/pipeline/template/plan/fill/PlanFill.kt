@@ -146,19 +146,41 @@ private fun runWords(what: String, run: IntRange): String = if (run.first == run
 /** True when this area holds the whole of [other]. */
 internal fun Area.holdsAll(other: Area) = x <= other.x && y <= other.y && right >= other.right && bottom >= other.bottom
 
+/** An [area] one cell larger, and the [strip] of cells it takes. */
+internal data class AreaStep(
+    val larger: Area,
+    val strip: Area
+)
+
 /**
  * [area] one cell larger on the side that faces [other], and the strip of cells it takes, when the two stand in line
  * (they share columns, or rows) with two cells or more between them; null otherwise, which is when they meet within one
  * cell or do not face each other.
  */
-internal fun stepToward(area: Area, other: Area): Pair<Area, Area>? {
+internal fun stepToward(area: Area, other: Area): AreaStep? {
     val sharesColumns = area.x < other.right && other.x < area.right
     val sharesRows = area.y < other.bottom && other.y < area.bottom
     return when {
-        sharesColumns && other.y - area.bottom >= 2 -> area.copy(h = area.h + 1) to Area(area.x, area.bottom, area.w, 1)
-        sharesColumns && area.y - other.bottom >= 2 -> area.copy(y = area.y - 1, h = area.h + 1) to Area(area.x, area.y - 1, area.w, 1)
-        sharesRows && other.x - area.right >= 2 -> area.copy(w = area.w + 1) to Area(area.right, area.y, 1, area.h)
-        sharesRows && area.x - other.right >= 2 -> area.copy(x = area.x - 1, w = area.w + 1) to Area(area.x - 1, area.y, 1, area.h)
+        sharesColumns && other.y - area.bottom >= 2 -> AreaStep(
+            area.copy(h = area.h + 1),
+            Area(area.x, area.bottom, area.w, 1)
+        )
+
+        sharesColumns && area.y - other.bottom >= 2 -> AreaStep(
+            area.copy(y = area.y - 1, h = area.h + 1),
+            Area(area.x, area.y - 1, area.w, 1)
+        )
+
+        sharesRows && other.x - area.right >= 2 -> AreaStep(
+            area.copy(w = area.w + 1),
+            Area(area.right, area.y, 1, area.h)
+        )
+
+        sharesRows && area.x - other.right >= 2 -> AreaStep(
+            area.copy(x = area.x - 1, w = area.w + 1),
+            Area(area.x - 1, area.y, 1, area.h)
+        )
+
         else -> null
     }
 }

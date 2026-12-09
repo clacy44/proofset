@@ -15,7 +15,7 @@ import io.github.clacy44.creative.pipeline.template.layout.layoutFormatOf
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
 import io.github.clacy44.creative.pipeline.template.plan.compiler.planText
@@ -604,7 +604,7 @@ class PlanFitTest {
 
     // ---- the answers of the first live batch, judged again ----
 
-    private fun answer(file: String) = assertIs<PlanOk<AcceptedPlan>>(
+    private fun answer(file: String) = assertIs<PlanResult.Ok<AcceptedPlan>>(
         acceptPlan(planText(PLAN_FOLDER + file + ".json"), "made-live-batch")
     ).value
 

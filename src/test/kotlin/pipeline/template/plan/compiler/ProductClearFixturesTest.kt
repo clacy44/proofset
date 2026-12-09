@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -9,12 +8,11 @@ import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.draw.shapePath
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.exampleLocales
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.fit.fitPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Frac
@@ -50,7 +48,7 @@ class ProductClearFixturesTest {
 
     private fun accepted(name: String): AcceptedPlan {
         val result = acceptPlan(Files.readString(Path.of("src/test/resources/product-clear/$name.json")), "fixture-$name")
-        return assertIs<PlanOk<AcceptedPlan>>(result, name + (if (result is PlanRefused) ": " + result.problems.joinToString(" | ") else "")).value
+        return assertIs<PlanResult.Ok<AcceptedPlan>>(result, name + (if (result is PlanResult.Refused) ": " + result.problems.joinToString(" | ") else "")).value
     }
 
     @Test
@@ -116,19 +114,19 @@ class ProductClearFixturesTest {
         for ((name, wanted) in shapes) {
             val template = accepted(name).template
             for (example in splitExamples) for (format in builtInFormats().filter { aspectClassOf(it) in wanted }) {
-                val built = assertIs<Built>(
+                val built = assertIs<BuildResult.Built>(
                     buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts),
                     "$name ${format.id}"
                 )
-                val product = built.document.layers.filterIsInstance<ImageLayer>().first { it.slot == "product" }
-                val window = built.document.layers.filterIsInstance<ImageLayer>().first { it.slot == "backdrop" }
+                val product = built.document.layers.filterIsInstance<Layer.Image>().first { it.slot == "product" }
+                val window = built.document.layers.filterIsInstance<Layer.Image>().first { it.slot == "backdrop" }
                 val shorter = min(min(window.x + window.width, format.width.toDouble()) - max(window.x, 0.0), min(window.y + window.height, format.height.toDouble()) - max(window.y, 0.0))
                 assertTrue(max(product.width, product.height) >= 0.40 * shorter - 0.5, "$name ${format.id} ${example.brand.id}/${example.product.id}: the product is ${product.width} x ${product.height} in a window whose shorter side is $shorter")
                 assertNotNull(product.asset)
                 // The product was set in the clear part, not left where it stood: no shape drawn over the picture that
                 // hides what is under it meets it.
                 val box = Area(Rectangle2D.Double(product.x, product.y, product.width, product.height))
-                built.document.layers.filterIsInstance<ShapeLayer>().filter { it.fill != null && it.opacity >= MIN_COVER_OPACITY / 100.0 && it.slot?.startsWith("panel") == true }.forEach { panel ->
+                built.document.layers.filterIsInstance<Layer.Shape>().filter { it.fill != null && it.opacity >= MIN_COVER_OPACITY / 100.0 && it.slot?.startsWith("panel") == true }.forEach { panel ->
                     val outline = Area(shapePath(panel.shape, Box(panel.x, panel.y, panel.width, panel.height), panel.cornerRadius, panel.points))
                     assertTrue(Area(box).apply { intersect(outline) }.isEmpty, "$name ${format.id} ${example.brand.id}/${example.product.id}: ${panel.slot} meets the product")
                 }

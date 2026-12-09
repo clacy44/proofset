@@ -1,10 +1,8 @@
 package io.github.clacy44.creative.studio.document
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.overlapProblems
 import io.github.clacy44.creative.studio.StudioApp
 import io.github.clacy44.creative.studio.build
@@ -110,8 +108,8 @@ class StaleBoxesTest {
     private fun CreativeDocument.layer(slot: String): Layer? = layers.firstOrNull { it.slot == slot }
 
     private fun Layer.words(): String? = when (this) {
-        is TextLayer -> text
-        is CtaLayer -> text
+        is Layer.Text -> text
+        is Layer.Cta -> text
         else -> null
     }
 
@@ -156,12 +154,12 @@ class StaleBoxesTest {
         for (key in keys) {
             // The words are written past the save, as a file kept before the save laid the column out again holds them.
             val built = app.stored(key)
-            val headline = built.layer("headline") as TextLayer
+            val headline = built.layer("headline") as Layer.Text
             val written = built.copy(layers = built.layers.map { if (it.slot == "headline") headline.copy(text = longer, overrides = headline.overrides + "text") else it })
             app.documents.write(summer, key, written, built.revision)
             val c = app.campaigns.require(summer)
             for (design in designs) {
-                val previewed = app.rebuiltDocument(c, key, app.stored(key), design, allowCandidate = true) as Built
+                val previewed = app.rebuiltDocument(c, key, app.stored(key), design, allowCandidate = true) as BuildResult.Built
                 assertEquals(longer, previewed.document.layer("headline")!!.words(), "$design $key previewed")
                 assertEquals(
                     emptyList(),

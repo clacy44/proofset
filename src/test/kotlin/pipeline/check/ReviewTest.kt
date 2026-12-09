@@ -1,9 +1,7 @@
 package io.github.clacy44.creative.pipeline.check
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.template.migasol
 import kotlin.test.Test
@@ -32,7 +30,7 @@ private val everyCheck = listOf(
 )
 
 private fun withHeadline(document: CreativeDocument, text: String) =
-    document.copy(layers = document.layers.map { if (it.id == "headline") (it as TextLayer).copy(text = text) else it })
+    document.copy(layers = document.layers.map { if (it.id == "headline") (it as Layer.Text).copy(text = text) else it })
 
 class ReviewTest {
     @Test
@@ -119,7 +117,7 @@ class ReviewTest {
             CreativeFacts(placeholderAssets = setOf("hero/hot-cake-mix"))
         ).of("placeholder_image").single()
         assertEquals("The hero is a stand-in: replace it before approving.", standIn.message)
-        val another = built.document.copy(layers = built.document.layers.map { if (it.id == "hero") (it as ImageLayer).copy(slot = null, name = "Side photo") else it })
+        val another = built.document.copy(layers = built.document.layers.map { if (it.id == "hero") (it as Layer.Image).copy(slot = null, name = "Side photo") else it })
         val named = review(another, built.renderContext, migasol.kit, CreativeFacts(placeholderAssets = setOf("hero/hot-cake-mix"))).of("placeholder_image").single()
         assertEquals("\"Side photo\" is a stand-in: replace it before approving.", named.message)
         val real = review(built.document, built.renderContext, migasol.kit).of("placeholder_image").single()
@@ -149,7 +147,7 @@ class ReviewTest {
         val logo = built.document.layers.single { it.id == "logo" }
         val onLogo = built.document.copy(
             layers = built.document.layers.map {
-                if (it.id == "headline") (it as TextLayer).copy(x = logo.x, y = logo.y, width = logo.width, height = logo.height, fit = null, fontSize = 80.0) else it
+                if (it.id == "headline") (it as Layer.Text).copy(x = logo.x, y = logo.y, width = logo.width, height = logo.height, fit = null, fontSize = 80.0) else it
             }
         )
         val failed = review(onLogo, built.renderContext, migasol.kit).of("logo_present").single()
@@ -181,16 +179,16 @@ class ReviewTest {
         val logo = built.document.layers.single { it.id == "logo" }
         val onLogo = built.document.copy(
             layers = built.document.layers.map {
-                if (it.id == "headline") (it as TextLayer).copy(x = logo.x, y = logo.y, width = logo.width, height = logo.height, fit = null, fontSize = 80.0) else it
+                if (it.id == "headline") (it as Layer.Text).copy(x = logo.x, y = logo.y, width = logo.width, height = logo.height, fit = null, fontSize = 80.0) else it
             }
         )
         assertEquals(Status.BLOCKING, review(onLogo, built.renderContext, migasol.kit).of("logo_present").single().status)
         val turned = built.document.copy(
-            layers = built.document.layers.map { if (it.id == "logo") (it as LogoLayer).copy(rotation = 10.0) else it }
+            layers = built.document.layers.map { if (it.id == "logo") (it as Layer.Logo).copy(rotation = 10.0) else it }
         )
         assertEquals(Status.NOT_CHECKED, review(turned, built.renderContext, migasol.kit).of("logo_present").single().status)
         val faded = built.document.copy(
-            layers = built.document.layers.map { if (it.id == "logo") (it as LogoLayer).copy(opacity = 0.5) else it }
+            layers = built.document.layers.map { if (it.id == "logo") (it as Layer.Logo).copy(opacity = 0.5) else it }
         )
         assertEquals(Status.NOT_CHECKED, review(faded, built.renderContext, migasol.kit).of("logo_present").single().status)
     }

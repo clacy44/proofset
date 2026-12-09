@@ -26,7 +26,7 @@ class OverridesAccentTest {
         text: String = "Make mornings golden",
         accent: TextAccent? = null,
         overrides: Set<String> = emptySet()
-    ) = TextLayer(
+    ) = Layer.Text(
         id = "headline",
         name = "headline",
         slot = "headline",
@@ -42,7 +42,7 @@ class OverridesAccentTest {
         overrides = overrides
     )
 
-    private fun document(templateId: String, layer: TextLayer, removed: Set<String> = emptySet()) =
+    private fun document(templateId: String, layer: Layer.Text, removed: Set<String> = emptySet()) =
         CreativeDocument(
             artboard = artboard,
             layers = listOf(layer),
@@ -51,7 +51,7 @@ class OverridesAccentTest {
             revision = 2
         )
 
-    private fun CreativeDocument.headline() = layers.single { it.id == "headline" } as TextLayer
+    private fun CreativeDocument.headline() = layers.single { it.id == "headline" } as Layer.Text
 
     private fun isRed(c: Color) = c.red > 150 && c.green < 80 && c.blue < 80
 

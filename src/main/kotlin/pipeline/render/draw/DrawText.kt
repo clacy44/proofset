@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.pipeline.render.draw
 
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.VAlign
@@ -96,7 +96,7 @@ internal fun inkBounds(laid: LaidOutText, placement: Placement, spread: Double):
  * The text of a text layer set in its box: at fontSize, or, when the layer has a fit, at the largest size from
  * fit.maxSize down to fit.minSize that wraps within the allowed lines and the box height.
  */
-internal fun planText(layer: TextLayer, renderContext: RenderContext): LayerPlan {
+internal fun planText(layer: Layer.Text, renderContext: RenderContext): LayerPlan {
     val box = layerBox(layer)
     val resolved = renderContext.fonts.resolve(layer.font, renderContext.tokens)
     val text = applyTransform(layer.text, layer.transform, renderContext.locale)
@@ -165,7 +165,7 @@ internal fun accentLineIndex(widths: List<Double>, line: AccentLine): Int? {
 private fun chooseLayout(
     text: String,
     font: Font,
-    layer: TextLayer,
+    layer: Layer.Text,
     box: Box,
     allowed: Int?,
     locale: Locale

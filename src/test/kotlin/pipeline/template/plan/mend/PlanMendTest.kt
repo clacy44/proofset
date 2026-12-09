@@ -6,7 +6,7 @@ import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.galleryBrands
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
@@ -80,7 +80,7 @@ private fun answerPlan(name: String): LayoutPlan {
         .jsonObject
         .getValue("answer")
         .jsonPrimitive.content
-    return assertIs<PlanOk<LayoutPlan>>(decodePlan(text), name).value
+    return assertIs<PlanResult.Ok<LayoutPlan>>(decodePlan(text), name).value
 }
 
 /** The number of cells [first] and [second] have in common. */
@@ -117,8 +117,8 @@ class PlanMendTest {
         }
         val plan = answerPlan("mend-accepted")
         assertEquals(emptyList(), checkPlan(plan))
-        assertSame(plan, mendPlan(plan).first)
-        assertEquals(emptyList(), mendPlan(plan).second)
+        assertSame(plan, mendPlan(plan).plan)
+        assertEquals(emptyList(), mendPlan(plan).mends)
     }
 
     @Test
@@ -133,7 +133,7 @@ class PlanMendTest {
         assertTrue(files.size >= 20, "the stored plans were found: ${files.size}")
         var judged = 0
         for (file in files) {
-            val plan = (decodePlan(planText(file)) as? PlanOk<LayoutPlan>)?.value ?: continue
+            val plan = (decodePlan(planText(file)) as? PlanResult.Ok<LayoutPlan>)?.value ?: continue
             if (checkPlan(plan).isNotEmpty()) continue
             judged++
             val (mended, mends) = mendPlan(plan)
@@ -154,7 +154,7 @@ class PlanMendTest {
         }
         var changed = 0
         for ((name, plan) in plans) {
-            val mended = mendPlan(plan).first
+            val mended = mendPlan(plan).plan
             for (shape in planShapes) {
                 val before = checkNotNull(plan.layouts[shape])
                 val after = checkNotNull(mended.layouts[shape])
@@ -183,7 +183,7 @@ class PlanMendTest {
     fun `a correction adds nothing and removes nothing, so the panels the windows and the words keep their kinds and their number`() {
         for (name in recorded) {
             val plan = answerPlan(name)
-            val mended = mendPlan(plan).first
+            val mended = mendPlan(plan).plan
             assertEquals(plan.type, mended.type, name)
             assertEquals(plan.typeSet, mended.typeSet, name)
             assertEquals(plan.headlineAccent, mended.headlineAccent, name)
@@ -207,7 +207,7 @@ class PlanMendTest {
     @Test
     fun `a plan that has been corrected needs no further correction`() {
         for (name in recorded) {
-            val once = mendPlan(answerPlan(name)).first
+            val once = mendPlan(answerPlan(name)).plan
             val (twice, mends) = mendPlan(once)
             assertSame(once, twice, name)
             assertEquals(emptyList(), mends, name)
@@ -216,7 +216,7 @@ class PlanMendTest {
 
     @Test
     fun `every correction says in one sentence which shape it was made in and what was changed`() {
-        for (name in recorded) for (mend in mendPlan(answerPlan(name)).second) {
+        for (name in recorded) for (mend in mendPlan(answerPlan(name)).mends) {
             assertTrue(
                 mend.sentence.isNotBlank() && "\n" !in mend.sentence && mend.sentence.endsWith("."),
                 "$name: ${mend.sentence}"
@@ -255,7 +255,7 @@ class PlanMendTest {
         assertEquals(emptyList(), checkPlan(mended))
         assertEquals(listOf(MendKind.NAME), mends.map { it.kind })
         val word = basePlan.copy(name = "A".repeat(40))
-        assertEquals("A".repeat(MAX_NAME_LENGTH), mendPlan(word).first.name)
+        assertEquals("A".repeat(MAX_NAME_LENGTH), mendPlan(word).plan.name)
         assertEquals(
             "Fresh",
             cutAtWord("Fresh & Tasty Things To Eat Every Day Now", 12),
@@ -267,8 +267,8 @@ class PlanMendTest {
     @Test
     fun `a name and an idea that are within the limits are left alone, whatever else is wrong with the plan`() {
         val plan = answerPlan("mend-crossing-trim-one-cell")
-        assertEquals(plan.name, mendPlan(plan).first.name)
-        assertEquals(plan.idea, mendPlan(plan).first.idea)
+        assertEquals(plan.name, mendPlan(plan).plan.name)
+        assertEquals(plan.idea, mendPlan(plan).plan.idea)
     }
 
     // The button.
@@ -295,7 +295,7 @@ class PlanMendTest {
         val onAccent = layout.copy(background = Role.ACCENT, button = layout.button.copy(color = FillRole.ACCENT))
         assertEquals(
             FillRole.PRIMARY,
-            mendPlan(basePlan.withShape(AspectClass.SQUARE) { onAccent }).first.layouts.square.button.color
+            mendPlan(basePlan.withShape(AspectClass.SQUARE) { onAccent }).plan.layouts.square.button.color
         )
     }
 
@@ -303,7 +303,7 @@ class PlanMendTest {
     fun `a button that does not sit on its own color is left as it is`() {
         val layout = basePlan.layouts.square.copy(background = Role.SURFACE, panels = emptyList(), picture = null)
         val plan = basePlan.withShape(AspectClass.SQUARE) { layout }
-        assertSame(plan, mendPlan(plan).first)
+        assertSame(plan, mendPlan(plan).plan)
     }
 
     // The crossings.
@@ -395,7 +395,7 @@ class PlanMendTest {
         assertSame(deep, mended)
         assertEquals(emptyList(), mends)
         val twice = plan.withShape(AspectClass.TALL) { layout -> layout.copy(panels = layout.panels.mapIndexed { i, panel -> if (i == 1) panel.copy(area = Area(4, 0, 8, 6)) else panel }) }
-        assertEquals(listOf(MendKind.DECOR_CROSSES_WORDS), mendPlan(twice).second.map { it.kind }, "two cells is still corrected")
+        assertEquals(listOf(MendKind.DECOR_CROSSES_WORDS), mendPlan(twice).mends.map { it.kind }, "two cells is still corrected")
     }
 
     @Test

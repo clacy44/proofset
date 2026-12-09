@@ -57,13 +57,15 @@ internal const val MAX_MEND_CELLS = 2
  * half of it; a button drawn in the color it sits on is drawn in the other color. The same plan and no corrections
  * when it has no such fault. The caller runs every check again on the plan returned.
  */
-fun mendPlan(plan: LayoutPlan): Pair<LayoutPlan, List<Mend>> {
+fun mendPlan(plan: LayoutPlan): CorrectedPlan {
     val (named, nameMends) = mendNames(plan)
     val shapes = planShapes.map { shape -> shape to mendShape(named, shape) }
     val mends = nameMends + shapes.flatMap { it.second.mends }
-    if (mends.isEmpty()) return plan to emptyList()
+    if (mends.isEmpty()) return CorrectedPlan(plan = plan, mends = emptyList())
+
     val layouts = shapes.fold(named.layouts) { layouts, (shape, made) -> layouts.with(shape, made.layout) }
-    return named.copy(layouts = layouts) to mends
+
+    return CorrectedPlan(named.copy(layouts = layouts), mends)
 }
 
 /**
@@ -102,14 +104,15 @@ fun mendPictures(
 // The names.
 
 /** [plan] with a name or idea that is too long cut at a word, and the corrections. */
-private fun mendNames(plan: LayoutPlan): Pair<LayoutPlan, List<Mend>> {
+private fun mendNames(plan: LayoutPlan): CorrectedPlan {
     val name = plan.name.takeIf { it.length > MAX_NAME_LENGTH }?.let { cutAtWord(it, MAX_NAME_LENGTH) }
     val idea = plan.idea.takeIf { it.length > MAX_IDEA_LENGTH }?.let { cutAtWord(it, MAX_IDEA_LENGTH) }
     val mends = listOfNotNull(
         name?.let { Mend(null, MendKind.NAME, "The name had ${plan.name.length} characters; it is cut at a word to \"$it\", which has ${it.length}.") },
         idea?.let { Mend(null, MendKind.NAME, "The idea had ${plan.idea.length} characters; it is cut at a word to ${it.length}.") }
     )
-    return plan.copy(name = name ?: plan.name, idea = idea ?: plan.idea) to mends
+
+    return CorrectedPlan(plan.copy(name = name ?: plan.name, idea = idea ?: plan.idea), mends)
 }
 
 /**

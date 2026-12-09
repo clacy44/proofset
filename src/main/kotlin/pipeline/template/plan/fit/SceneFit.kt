@@ -64,6 +64,12 @@ internal fun sceneProductShown(
     }
 }
 
+/** The [focus] word and the [zoom], in percent, a picture is cropped with. */
+internal data class FocusZoom(
+    val focus: PictureFocus,
+    val zoom: Int
+)
+
 /**
  * The pair for a scene's window: a scene is worth its surroundings, so the zoom is never raised. The answer's own pair
  * is kept when the located product of every one of [scenes] is whole (with [SCENE_BOX_MARGIN] added on every side of
@@ -74,12 +80,12 @@ internal fun sceneProductShown(
 internal fun sceneFit(
     windows: List<HeroWindow>,
     scenes: List<LabeledFacts>,
-    own: Pair<PictureFocus, Int>
-): Pair<PictureFocus, Int>? {
+    own: FocusZoom
+): FocusZoom? {
     if (windows.isEmpty() || scenes.isEmpty()) return null
     val padded = paddedScenes(scenes)
-    val lower = generateSequence(own.second - (if (own.second % FIT_ZOOM_STEP == 0) FIT_ZOOM_STEP else own.second % FIT_ZOOM_STEP)) { it - FIT_ZOOM_STEP }.takeWhile { it >= MIN_ZOOM }
-    val zooms = listOf(own.second) + lower
-    val focuses = nearestFocuses(own.first)
-    return zooms.firstNotNullOfOrNull { zoom -> focuses.firstOrNull { focus -> sceneProductShown(windows, scenes, padded, focus, zoom) }?.let { it to zoom } }
+    val lower = generateSequence(own.zoom - (if (own.zoom % FIT_ZOOM_STEP == 0) FIT_ZOOM_STEP else own.zoom % FIT_ZOOM_STEP)) { it - FIT_ZOOM_STEP }.takeWhile { it >= MIN_ZOOM }
+    val zooms = listOf(own.zoom) + lower
+    val focuses = nearestFocuses(own.focus)
+    return zooms.firstNotNullOfOrNull { zoom -> focuses.firstOrNull { focus -> sceneProductShown(windows, scenes, padded, focus, zoom) }?.let { FocusZoom(it, zoom) } }
 }

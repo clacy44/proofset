@@ -10,7 +10,6 @@ import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.ImageFit
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.Mask
 import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
@@ -368,7 +367,7 @@ internal fun galleryDocument(): CreativeDocument {
         340.0,
         84.0,
         30.0,
-        LinearFill(0.0, listOf(GradientStop(0.0, "brand:accent"), GradientStop(1.0, "brand:secondary"))),
+        Fill.Linear(0.0, listOf(GradientStop(0.0, "brand:accent"), GradientStop(1.0, "brand:secondary"))),
         "#FFFFFF",
         42.0,
         icon = CtaIcon.ARROW
@@ -451,7 +450,7 @@ internal fun galleryDocument(): CreativeDocument {
     )
     caption(1000.0, y + 250.0, 440.0, "ribbon")
     layers += badgeLayer("badge-pill", BadgeShape.PILL, listOf("Only", "today"), 1600.0, y + 20.0, 400.0, 160.0, 70.0,
-        LinearFill(0.0, listOf(GradientStop(0.0, "brand:accent"), GradientStop(1.0, "brand:secondary"))), "#FFFFFF")
+        Fill.Linear(0.0, listOf(GradientStop(0.0, "brand:accent"), GradientStop(1.0, "brand:secondary"))), "#FFFFFF")
     caption(1600.0, y + 250.0, 440.0, "pill, gradient fill")
     layers += badgeLayer(
         "badge-three",
@@ -472,8 +471,8 @@ internal fun galleryDocument(): CreativeDocument {
     // ---- Shapes ----
     heading(y, "Shapes: fills and strokes")
     y += 82.0
-    val gradient = LinearFill(135.0, listOf(GradientStop(0.0, "brand:accent"), GradientStop(1.0, "brand:secondary")))
-    val vertical = LinearFill(
+    val gradient = Fill.Linear(135.0, listOf(GradientStop(0.0, "brand:accent"), GradientStop(1.0, "brand:secondary")))
+    val vertical = Fill.Linear(
         90.0,
         listOf(
             GradientStop(0.0, "brand:surface"),

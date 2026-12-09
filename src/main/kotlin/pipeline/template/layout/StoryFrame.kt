@@ -1,18 +1,10 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
 import io.github.clacy44.creative.pipeline.document.Artboard
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Insets
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -82,11 +74,11 @@ internal fun buildInVirtualFrame(
 ): BuildResult {
     val virtual = checkNotNull(virtualFormatOf(format)) { "a format with no safe area of its own has no virtual frame" }
     return when (val built = buildDocument(template, virtual, content, tokens, fonts)) {
-        is Failed -> built
-        is Built -> {
+        is BuildResult.Failed -> built
+        is BuildResult.Built -> {
             val s = checkNotNull(format.safeArea)
             val layers = built.document.layers.flatMap { bled(it, s.top, virtual.height.toDouble(), format.height.toDouble()) }
-            Built(built.document.copy(artboard = Artboard(format.width, format.height, built.document.artboard.background, Insets(s.top, s.right, s.bottom, s.left)), layers = layers))
+            BuildResult.Built(built.document.copy(artboard = Artboard(format.width, format.height, built.document.artboard.background, Insets(s.top, s.right, s.bottom, s.left)), layers = layers))
         }
     }
 }
@@ -106,17 +98,17 @@ internal fun buildInVirtualFrame(
  * a ring, an arch, a masked window, a single photograph and the product are only moved.
  */
 private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double): List<Layer> {
-    if (layer is ShapeLayer && layer.id == "background") return listOf(layer.copy(y = 0.0, height = frame))
+    if (layer is Layer.Shape && layer.id == "background") return listOf(layer.copy(y = 0.0, height = frame))
     val moved = layer.movedDown(top)
     val onTop = layer.y <= EDGE_TOLERANCE
     val onBottom = layer.y + layer.height >= virtualHeight - EDGE_TOLERANCE
     val y0 = if (onTop) 0.0 else moved.y
     val y1 = if (onBottom) frame else moved.y + moved.height
     return when (moved) {
-        is ImageLayer if moved.slot == "backdrop" && moved.mask == null -> listOf(moved.copy(y = y0, height = y1 - y0))
-        is ShapeLayer if moved.shape == ShapeKind.RECT && moved.fill is SolidFill && moved.stroke == null -> listOf(moved.copy(y = y0, height = y1 - y0))
-        is ShapeLayer if moved.shape == ShapeKind.RECT && moved.fill is LinearFill && moved.stroke == null -> listOf(moved) + fadeTails(moved, onTop, onBottom, frame)
-        is ShapeLayer if moved.shape == ShapeKind.POLYGON && moved.fill is SolidFill && moved.points.isNotEmpty() -> polygonBleeds(moved, onTop, onBottom, frame) + moved
+        is Layer.Image if moved.slot == "backdrop" && moved.mask == null -> listOf(moved.copy(y = y0, height = y1 - y0))
+        is Layer.Shape if moved.shape == ShapeKind.RECT && moved.fill is Fill.Solid && moved.stroke == null -> listOf(moved.copy(y = y0, height = y1 - y0))
+        is Layer.Shape if moved.shape == ShapeKind.RECT && moved.fill is Fill.Linear && moved.stroke == null -> listOf(moved) + fadeTails(moved, onTop, onBottom, frame)
+        is Layer.Shape if moved.shape == ShapeKind.POLYGON && moved.fill is Fill.Solid && moved.points.isNotEmpty() -> polygonBleeds(moved, onTop, onBottom, frame) + moved
         else -> listOf(moved)
     }
 }
@@ -127,8 +119,8 @@ private fun bled(layer: Layer, top: Double, virtualHeight: Double, frame: Double
  * top, from the virtual bottom ([onBottom]) down to [frame]. A fill at another angle, or a stop with no opacity at that
  * end, adds nothing.
  */
-private fun fadeTails(fade: ShapeLayer, onTop: Boolean, onBottom: Boolean, frame: Double): List<Layer> = buildList {
-    val fill = fade.fill as LinearFill
+private fun fadeTails(fade: Layer.Shape, onTop: Boolean, onBottom: Boolean, frame: Double): List<Layer> = buildList {
+    val fill = fade.fill as Fill.Linear
     val down = abs(fill.angle - 90.0) < 1.0
     if (!down && abs(fill.angle - 270.0) >= 1.0) return@buildList
     val stops = fill.stops.sortedBy { it.offset }
@@ -138,9 +130,9 @@ private fun fadeTails(fade: ShapeLayer, onTop: Boolean, onBottom: Boolean, frame
         val to = if (atTop) fade.y else frame
         if (to - from <= EDGE_TOLERANCE || stop.opacity * fade.opacity <= 0.0) return
         val suffix = if (atTop) "-bleed-top" else "-bleed-bottom"
-        add(ShapeLayer(
+        add(Layer.Shape(
             id = fade.id + suffix, name = fade.name + (if (atTop) " (top bleed)" else " (bottom bleed)"), slot = fade.slot?.plus(suffix), x = fade.x, y = from, width = fade.width, height = to - from,
-            opacity = fade.opacity * stop.opacity, shape = ShapeKind.RECT, fill = SolidFill(stop.color)
+            opacity = fade.opacity * stop.opacity, shape = ShapeKind.RECT, fill = Fill.Solid(stop.color)
         ))
     }
     if (onTop) tail(true)
@@ -151,8 +143,8 @@ private fun fadeTails(fade: ShapeLayer, onTop: Boolean, onBottom: Boolean, frame
  * The rectangles that carry a polygon's straight edge on the virtual top (when [onTop]) or bottom ([onBottom]) out to
  * the frame's edge, in the polygon's fill, before the polygon.
  */
-private fun polygonBleeds(polygon: ShapeLayer, onTop: Boolean, onBottom: Boolean, frame: Double): List<Layer> = buildList {
-    fun edge(atTop: Boolean): ShapeLayer? {
+private fun polygonBleeds(polygon: Layer.Shape, onTop: Boolean, onBottom: Boolean, frame: Double): List<Layer> = buildList {
+    fun edge(atTop: Boolean): Layer.Shape? {
         val ends = polygon.points.filter { if (atTop) it.y <= EDGE_SHARE else it.y >= 1.0 - EDGE_SHARE }
         if (ends.size < 2) return null
         val left = polygon.x + ends.minOf { it.x } * polygon.width
@@ -162,7 +154,7 @@ private fun polygonBleeds(polygon: ShapeLayer, onTop: Boolean, onBottom: Boolean
         val to = if (atTop) polygon.y else frame
         if (to - from <= EDGE_TOLERANCE) return null
         val suffix = if (atTop) "-bleed-top" else "-bleed-bottom"
-        return ShapeLayer(
+        return Layer.Shape(
             id = polygon.id + suffix, name = polygon.name + (if (atTop) " (top bleed)" else " (bottom bleed)"), slot = polygon.slot?.plus(suffix), x = left, y = from, width = right - left, height = to - from,
             opacity = polygon.opacity, shape = ShapeKind.RECT, fill = polygon.fill
         )
@@ -172,11 +164,11 @@ private fun polygonBleeds(polygon: ShapeLayer, onTop: Boolean, onBottom: Boolean
 }
 
 private fun Layer.movedDown(dy: Double): Layer = when (this) {
-    is TextLayer -> copy(y = y + dy)
-    is ShapeLayer -> copy(y = y + dy)
-    is ImageLayer -> copy(y = y + dy)
-    is LogoLayer -> copy(y = y + dy)
-    is CtaLayer -> copy(y = y + dy)
-    is BadgeLayer -> copy(y = y + dy)
-    is GroupLayer -> copy(y = y + dy)
+    is Layer.Text -> copy(y = y + dy)
+    is Layer.Shape -> copy(y = y + dy)
+    is Layer.Image -> copy(y = y + dy)
+    is Layer.Logo -> copy(y = y + dy)
+    is Layer.Cta -> copy(y = y + dy)
+    is Layer.Badge -> copy(y = y + dy)
+    is Layer.Group -> copy(y = y + dy)
 }

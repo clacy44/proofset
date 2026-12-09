@@ -2,7 +2,7 @@ package io.github.clacy44.creative.pipeline.template.plan.fill
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compilePlan
 import io.github.clacy44.creative.pipeline.template.plan.mend.with
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
@@ -155,7 +155,7 @@ internal fun referenceCopy(
         button = layout.button.copy(straddle = false)
     )
     val plan = accepted.plan.copy(layouts = accepted.plan.layouts.with(shape, bare))
-    return (compilePlan(plan, accepted.template.id) as? PlanOk)?.let { AcceptedPlan(plan, it.value) }
+    return (compilePlan(plan, accepted.template.id) as? PlanResult.Ok)?.let { AcceptedPlan(plan, it.value) }
 }
 
 /**

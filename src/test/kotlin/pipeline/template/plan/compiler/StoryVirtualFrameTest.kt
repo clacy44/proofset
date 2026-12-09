@@ -1,15 +1,9 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
+import io.github.clacy44.creative.pipeline.document.Layer
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -18,7 +12,7 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.layout.virtualFormatOf
@@ -67,11 +61,11 @@ class StoryVirtualFrameTest {
     private fun builds(): List<Triple<String, CreativeDocument, CreativeDocument>> = buildList {
         for ((name, plan) in plans) for (brand in exampleBrands) for ((locale, copy) in proofCampaignOf(brand).copy) {
             val template = compiled(plan)
-            val real = assertIs<Built>(
+            val real = assertIs<BuildResult.Built>(
                 buildDocument(template, story, copy, brand.tokens, exampleFonts),
                 "$name ${brand.id} $locale story"
             ).document
-            val own = assertIs<Built>(
+            val own = assertIs<BuildResult.Built>(
                 buildDocument(template, virtual, copy, brand.tokens, exampleFonts),
                 "$name ${brand.id} $locale virtual"
             ).document
@@ -105,7 +99,7 @@ class StoryVirtualFrameTest {
     fun `every word, button, badge and logo lies in the story's safe rectangle`() {
         var checked = 0
         for ((name, real, _) in builds()) for (layer in real.layers) {
-            if (layer !is TextLayer && layer !is CtaLayer && layer !is BadgeLayer && layer !is LogoLayer) continue
+            if (layer !is Layer.Text && layer !is Layer.Cta && layer !is Layer.Badge && layer !is Layer.Logo) continue
             checked++
             assertTrue(
                 layer.x >= side - tolerance && layer.x + layer.width <= 1080 - side + tolerance,
@@ -130,7 +124,7 @@ class StoryVirtualFrameTest {
             val byId = real.layers.associateBy { it.id }
             for (v in own.layers) {
                 if (v.id == "background") {
-                    val ground = assertIs<ShapeLayer>(byId.getValue("background"))
+                    val ground = assertIs<Layer.Shape>(byId.getValue("background"))
                     assertEquals(0.0, ground.y, 1e-9, name)
                     assertEquals(1920.0, ground.height, 1e-9, name)
                     continue
@@ -147,16 +141,16 @@ class StoryVirtualFrameTest {
                 } else {
                     bled++
                     assertTrue(onTop || onBottom, "$name ${v.id} grew without touching the virtual top or bottom")
-                    assertTrue(r is ShapeLayer, "$name ${v.id} only a rectangle bleeds")
+                    assertTrue(r is Layer.Shape, "$name ${v.id} only a rectangle bleeds")
                     if (onTop) assertEquals(0.0, r.y, 1e-9, "$name ${v.id} reaches the top")
                     if (onBottom) assertEquals(1920.0, r.y + r.height, 1e-9, "$name ${v.id} reaches the bottom")
                 }
-                if (v is ShapeLayer && v.shape != ShapeKind.RECT && v.shape != ShapeKind.POLYGON) assertFalse(grew, "$name ${v.id} an ellipse, ring or arch does not bleed")
-                if (v is ImageLayer) assertFalse(grew, "$name ${v.id} a picture is only moved: a window that grows would take a taller crop of its photograph and cut the product")
+                if (v is Layer.Shape && v.shape != ShapeKind.RECT && v.shape != ShapeKind.POLYGON) assertFalse(grew, "$name ${v.id} an ellipse, ring or arch does not bleed")
+                if (v is Layer.Image) assertFalse(grew, "$name ${v.id} a picture is only moved: a window that grows would take a taller crop of its photograph and cut the product")
             }
             // What a polygon's edge on the virtual boundary adds is a rectangle spanning it, out to the real edge.
             for (extra in real.layers.filter { it.id.endsWith("-bleed-top") || it.id.endsWith("-bleed-bottom") }) {
-                val rect = assertIs<ShapeLayer>(extra)
+                val rect = assertIs<Layer.Shape>(extra)
                 assertEquals(ShapeKind.RECT, rect.shape, name)
                 assertTrue(rect.y == 0.0 || rect.y + rect.height == 1920.0, "$name ${rect.id} reaches the real edge")
                 bled++
@@ -173,11 +167,11 @@ class StoryVirtualFrameTest {
         for ((name, plan) in plans) for (example in splitExamples) for (locale in proofCampaignOf(example.brand).copy.keys) {
             val template = compiled(plan)
             val content = example.content(locale)
-            val real = assertIs<Built>(
+            val real = assertIs<BuildResult.Built>(
                 buildDocument(template, story, content, example.brand.tokens, exampleFonts),
                 "$name ${example.brand.id}/${example.product.id} $locale story"
             ).document
-            val own = assertIs<Built>(
+            val own = assertIs<BuildResult.Built>(
                 buildDocument(template, virtual, content, example.brand.tokens, exampleFonts),
                 "$name ${example.brand.id}/${example.product.id} $locale virtual"
             ).document
@@ -192,11 +186,11 @@ class StoryVirtualFrameTest {
         var maskedKept = 0
         var products = 0
         for ((name, real, own) in splitBuilds()) {
-            val backdrop = own.layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "backdrop" }
-            val product = own.layers.filterIsInstance<ImageLayer>().firstOrNull { it.slot == "product" }
+            val backdrop = own.layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "backdrop" }
+            val product = own.layers.filterIsInstance<Layer.Image>().firstOrNull { it.slot == "product" }
             if (backdrop == null || product == null) continue
-            val r = real.layers.filterIsInstance<ImageLayer>().first { it.slot == "backdrop" }
-            val p = real.layers.filterIsInstance<ImageLayer>().first { it.slot == "product" }
+            val r = real.layers.filterIsInstance<Layer.Image>().first { it.slot == "backdrop" }
+            val p = real.layers.filterIsInstance<Layer.Image>().first { it.slot == "product" }
             assertEquals(product.x, p.x, 1e-9, "$name product x")
             assertEquals(product.y + top, p.y, 1e-9, "$name product y is the virtual one moved down")
             assertEquals(product.width, p.width, 1e-9, "$name product width")
@@ -242,13 +236,13 @@ class StoryVirtualFrameTest {
         val both = buildList {
             for (brand in exampleBrands) for ((locale, copy) in proofCampaignOf(brand).copy) {
                 val template = compiled(faded)
-                val real = assertIs<Built>(buildDocument(template, story, copy, brand.tokens, exampleFonts)).document
-                val own = assertIs<Built>(buildDocument(template, virtual, copy, brand.tokens, exampleFonts)).document
+                val real = assertIs<BuildResult.Built>(buildDocument(template, story, copy, brand.tokens, exampleFonts)).document
+                val own = assertIs<BuildResult.Built>(buildDocument(template, virtual, copy, brand.tokens, exampleFonts)).document
                 add(Triple("faded ${brand.id} $locale", real, own))
             }
         }
-        for ((name, real, own) in both) for (v in own.layers.filterIsInstance<ShapeLayer>()) {
-            val fill = v.fill as? LinearFill ?: continue
+        for ((name, real, own) in both) for (v in own.layers.filterIsInstance<Layer.Shape>()) {
+            val fill = v.fill as? Fill.Linear ?: continue
             if (v.shape != ShapeKind.RECT || v.stroke != null || (abs(fill.angle - 90.0) >= 1.0 && abs(fill.angle - 270.0) >= 1.0)) continue
             val moved = real.layers.first { it.id == v.id }
             assertEquals(v.y + top, moved.y, 1e-9, "$name ${v.id} the fade itself is only moved")
@@ -259,10 +253,10 @@ class StoryVirtualFrameTest {
                 val stop = if (down) stops.first() else stops.last()
                 val tail = real.layers.firstOrNull { it.id == v.id + "-bleed-top" }
                 if (stop.opacity > 0.0) {
-                    val t = assertIs<ShapeLayer>(assertNotNull(tail, "$name ${v.id} has a tail at the top"))
+                    val t = assertIs<Layer.Shape>(assertNotNull(tail, "$name ${v.id} has a tail at the top"))
                     assertEquals(0.0, t.y, 1e-9)
                     assertEquals(moved.y, t.y + t.height, 1e-9)
-                    assertEquals(SolidFill(stop.color), t.fill)
+                    assertEquals(Fill.Solid(stop.color), t.fill)
                     tails++
                 }
             }
@@ -270,10 +264,10 @@ class StoryVirtualFrameTest {
                 val stop = if (down) stops.last() else stops.first()
                 val tail = real.layers.firstOrNull { it.id == v.id + "-bleed-bottom" }
                 if (stop.opacity > 0.0) {
-                    val t = assertIs<ShapeLayer>(assertNotNull(tail, "$name ${v.id} has a tail at the bottom"))
+                    val t = assertIs<Layer.Shape>(assertNotNull(tail, "$name ${v.id} has a tail at the bottom"))
                     assertEquals(moved.y + moved.height, t.y, 1e-9)
                     assertEquals(1920.0, t.y + t.height, 1e-9)
-                    assertEquals(SolidFill(stop.color), t.fill)
+                    assertEquals(Fill.Solid(stop.color), t.fill)
                     tails++
                 }
             }
@@ -287,8 +281,8 @@ class StoryVirtualFrameTest {
     @Test
     fun `a circle keeps its width equal to its height at the story`() {
         var circles = 0
-        for ((name, real, own) in builds()) for (v in own.layers.filterIsInstance<ShapeLayer>().filter { it.shape == ShapeKind.ELLIPSE && abs(it.width - it.height) < 0.5 }) {
-            val r = assertIs<ShapeLayer>(real.layers.first { it.id == v.id }, name)
+        for ((name, real, own) in builds()) for (v in own.layers.filterIsInstance<Layer.Shape>().filter { it.shape == ShapeKind.ELLIPSE && abs(it.width - it.height) < 0.5 }) {
+            val r = assertIs<Layer.Shape>(real.layers.first { it.id == v.id }, name)
             assertEquals(r.width, r.height, 0.5, "$name ${v.id}")
             circles++
         }
@@ -301,7 +295,7 @@ class StoryVirtualFrameTest {
             val template: Template = checkNotNull(builtInTemplate(family))
             assertFalse(template.virtualFrame, family)
             for (brand in exampleBrands) {
-                val built = assertIs<Built>(
+                val built = assertIs<BuildResult.Built>(
                     buildDocument(
                         template,
                         story,

@@ -2,12 +2,8 @@ package io.github.clacy44.creative.pipeline.check.document
 
 import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.Status
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.GroupLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.render.RenderContext
 import io.github.clacy44.creative.pipeline.render.RenderedDocument
 
@@ -24,15 +20,15 @@ internal class CheckInput(
     val background: RenderedDocument,
     val renderContext: RenderContext,
 ) {
-    private val groups = document.layers.filterIsInstance<GroupLayer>().associateBy { it.id }
+    private val groups = document.layers.filterIsInstance<Layer.Group>().associateBy { it.id }
 
     /** The layers that are drawn: visible themselves and in a visible group, and not fully transparent; groups are not layers to draw. */
     val shown: List<Layer> = document.layers.filter { layer ->
         val group = layer.groupId?.let { groups[it] }
-        layer !is GroupLayer && layer.visible && group?.visible != false && layer.opacity * (group?.opacity ?: 1.0) > 0.0
+        layer !is Layer.Group && layer.visible && group?.visible != false && layer.opacity * (group?.opacity ?: 1.0) > 0.0
     }
 
-    val copyLayers: List<Layer> = shown.filter { it is TextLayer || it is CtaLayer || it is BadgeLayer }
+    val copyLayers: List<Layer> = shown.filter { it is Layer.Text || it is Layer.Cta || it is Layer.Badge }
 
     fun metrics(layer: Layer) = rendered.metrics[layer.id]
 

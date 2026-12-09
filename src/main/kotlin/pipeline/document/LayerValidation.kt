@@ -4,10 +4,8 @@ import io.github.clacy44.creative.pipeline.document.style.ColorRef
 import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.FontRef
 import io.github.clacy44.creative.pipeline.document.style.ImageTone
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.Shadow
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.document.style.SolidFill
 import io.github.clacy44.creative.pipeline.document.style.Stroke
 import io.github.clacy44.creative.pipeline.document.style.ToneMode
 
@@ -55,8 +53,8 @@ private fun MutableList<String>.checkShadow(where: String, shadow: Shadow?) {
 private fun MutableList<String>.checkFill(where: String, fill: Fill?) {
     when (fill) {
         null -> {}
-        is SolidFill -> checkColor("$where fill", fill.color)
-        is LinearFill -> {
+        is Fill.Solid -> checkColor("$where fill", fill.color)
+        is Fill.Linear -> {
             if (fill.stops.size !in 2..8) add("$where: a gradient needs 2 to 8 stops, but has ${fill.stops.size}")
             if (!fill.angle.isFinite()) add("$where: gradient angle must be a number")
             fill.stops.forEachIndexed { i, stop ->
@@ -104,7 +102,7 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
         add("$w: rotation must be above -180 and at most 180 degrees, but is ${layer.rotation}")
     }
     when (layer) {
-        is TextLayer -> {
+        is Layer.Text -> {
             checkLength(w, "text", layer.text, 500)
             checkFont(w, layer.font)
             positive(w, "fontSize", layer.fontSize)
@@ -125,13 +123,13 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkStroke("$w outline", layer.outline)
             layer.accent?.let { checkColor("$w accent", it.color) }
         }
-        is ShapeLayer -> {
+        is Layer.Shape -> {
             nonNegative(w, "cornerRadius", layer.cornerRadius)
             checkPoints(w, layer.shape, layer.points)
             checkFill(w, layer.fill)
             checkStroke(w, layer.stroke)
         }
-        is ImageLayer -> {
+        is Layer.Image -> {
             if (layer.asset.isBlank()) add("$w: asset must not be blank")
             range(w, "crop focusX", layer.crop.focusX, 0.0, 1.0)
             range(w, "crop focusY", layer.crop.focusY, 0.0, 1.0)
@@ -144,8 +142,8 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkShadow(w, layer.shadow)
             checkTone(w, layer.tone)
         }
-        is LogoLayer -> if (layer.asset != null && layer.asset.isBlank()) add("$w: asset must not be blank when set")
-        is CtaLayer -> {
+        is Layer.Logo -> if (layer.asset != null && layer.asset.isBlank()) add("$w: asset must not be blank when set")
+        is Layer.Cta -> {
             checkLength(w, "text", layer.text, 40, oneLine = true)
             checkFont(w, layer.font)
             positive(w, "fontSize", layer.fontSize)
@@ -158,7 +156,7 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             range(w, "letterSpacing", layer.letterSpacing, -0.1, 0.5)
             checkShadow(w, layer.shadow)
         }
-        is BadgeLayer -> {
+        is Layer.Badge -> {
             if (layer.lines.size !in 1..3) add("$w: a badge has 1 to 3 lines, but has ${layer.lines.size}")
             layer.lines.forEachIndexed { i, line -> checkLength(w, "badge line ${i + 1}", line, 24) }
             checkFont(w, layer.font)
@@ -167,6 +165,6 @@ internal fun MutableList<String>.checkLayer(layer: Layer) {
             checkFill(w, layer.fill)
             checkStroke(w, layer.stroke)
         }
-        is GroupLayer -> {}
+        is Layer.Group -> {}
     }
 }

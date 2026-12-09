@@ -1,7 +1,7 @@
 package io.github.clacy44.creative.pipeline.template.layout
 
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
@@ -54,7 +54,7 @@ fun buildDocument(
     val shape = aspectClassOf(format.width, format.height)
     val layout = template.layouts[shape]
     val picture = layout?.bannerPicture
-    if (first !is Built || layout == null || picture == null) return first
+    if (first !is BuildResult.Built || layout == null || picture == null) return first
     // A banner of a made design asks for a larger picture (BannerShare.kt). The share is decided for this copy and
     // locale against the headline the build above gave it: the widest share, from the largest the layout names down, at
     // which the headline is as large, and no slot is left out or squeezed that the build above kept, so the same copy
@@ -65,7 +65,7 @@ fun buildDocument(
     val floor = (first.document.headlineSize() ?: return first) * BANNER_HEADLINE_KEEP
     for (share in bannerShares(picture, family)) {
         val tried = buildWithRetries(template, format, content, tokens, fonts, share)
-        if (tried is Built && tried.document.headlineSize()?.let { it >= floor - HEADLINE_TOLERANCE } == true && tried.document.leavesNoMoreThan(first.document)) return tried
+        if (tried is BuildResult.Built && tried.document.headlineSize()?.let { it >= floor - HEADLINE_TOLERANCE } == true && tried.document.leavesNoMoreThan(first.document)) return tried
     }
     return first
 }
@@ -87,7 +87,7 @@ internal const val BANNER_HEADLINE_KEEP = 0.85
 private const val HEADLINE_TOLERANCE = 0.01
 
 private fun CreativeDocument.headlineSize(): Double? = layers
-    .filterIsInstance<TextLayer>()
+    .filterIsInstance<Layer.Text>()
     .firstOrNull { it.slot == "headline" }
     ?.fontSize
 
@@ -120,7 +120,7 @@ private fun buildWithRetries(
 ): BuildResult {
     val builder = LayoutBuilder(template, format, content, tokens, fonts, bannerShare = bannerShare)
     val first = builder.run()
-    if (first !is Failed || !builder.logoWidened) return first
+    if (first !is BuildResult.Failed || !builder.logoWidened) return first
     val raised = LayoutBuilder(
         template,
         format,
@@ -130,7 +130,7 @@ private fun buildWithRetries(
         raiseWidenedLogo = true,
         bannerShare = bannerShare
     ).run()
-    if (raised is Built) return raised
+    if (raised is BuildResult.Built) return raised
     val beside = LayoutBuilder(
         template,
         format,
@@ -140,7 +140,7 @@ private fun buildWithRetries(
         besideWidenedLogo = true,
         bannerShare = bannerShare
     ).run()
-    if (beside is Built) return beside
+    if (beside is BuildResult.Built) return beside
     if (format.height >= LOW_STRIP_HEIGHT || aspectClassOf(format.width, format.height) != AspectClass.STRIP) return first
     val low = LayoutBuilder(
         template,
@@ -152,7 +152,7 @@ private fun buildWithRetries(
         lowStripFloor = true,
         bannerShare = bannerShare
     ).run()
-    if (low is Built) return low
+    if (low is BuildResult.Built) return low
     val lowBeside = LayoutBuilder(
         template,
         format,
@@ -163,5 +163,5 @@ private fun buildWithRetries(
         lowStripFloor = true,
         bannerShare = bannerShare
     ).run()
-    return lowBeside as? Built ?: first
+    return lowBeside as? BuildResult.Built ?: first
 }

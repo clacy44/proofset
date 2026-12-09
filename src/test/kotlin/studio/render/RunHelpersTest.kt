@@ -1,11 +1,9 @@
 package io.github.clacy44.creative.studio.render
 
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.HAlign
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.studio.document.newDocument
 import io.github.clacy44.creative.studio.document.normalize
 import io.github.clacy44.creative.studio.document.store.DocKey
@@ -46,13 +44,13 @@ class RunHelpersTest {
     fun `a hugging button keeps the edge its anchor names, and normalizing twice changes nothing more`() = runBlocking {
         val app = realApp(dir)
         val campaign = app.campaigns.require("migasol-golden-mornings")
-        val built = app.newDocument(campaign, DocKey("hot-cake-mix", "social-square", "en")) as Built
+        val built = app.newDocument(campaign, DocKey("hot-cake-mix", "social-square", "en")) as BuildResult.Built
         val ctx = app.renderContexts.forBrand("migasol").context("en")
-        val cta = built.document.layers.filterIsInstance<CtaLayer>().single()
+        val cta = built.document.layers.filterIsInstance<Layer.Cta>().single()
         for (anchor in HAlign.entries) {
             val wide = cta.copy(anchor = anchor, width = cta.width + 100)
             val fixed = normalize(built.document.copy(layers = built.document.layers.map { if (it.id == cta.id) wide else it }), ctx)
-                .layers.filterIsInstance<CtaLayer>().single()
+                .layers.filterIsInstance<Layer.Cta>().single()
             assertTrue(
                 abs(fixed.width - cta.width) < 0.01,
                 "$anchor: width ${fixed.width} should be the label's ${cta.width}"
@@ -78,15 +76,15 @@ class RunHelpersTest {
     fun `a group's box is the union of its members, and a group without members keeps its box`() = runBlocking {
         val app = realApp(dir)
         val ctx = app.renderContexts.forBrand("migasol").context("en")
-        val base = (app.newDocument(app.campaigns.require("migasol-golden-mornings"), DocKey("hot-cake-mix", "social-square", "en")) as Built).document
+        val base = (app.newDocument(app.campaigns.require("migasol-golden-mornings"), DocKey("hot-cake-mix", "social-square", "en")) as BuildResult.Built).document
         fun box(id: String, x: Double, y: Double, w: Double, h: Double, group: String?) =
-            ShapeLayer(id = id, name = id, x = x, y = y, width = w, height = h, shape = ShapeKind.RECT, groupId = group)
-        val group = GroupLayer(id = "g", name = "g", x = 0.0, y = 0.0, width = 1.0, height = 1.0)
-        val empty = GroupLayer(id = "e", name = "e", x = 7.0, y = 8.0, width = 9.0, height = 10.0)
+            Layer.Shape(id = id, name = id, x = x, y = y, width = w, height = h, shape = ShapeKind.RECT, groupId = group)
+        val group = Layer.Group(id = "g", name = "g", x = 0.0, y = 0.0, width = 1.0, height = 1.0)
+        val empty = Layer.Group(id = "e", name = "e", x = 7.0, y = 8.0, width = 9.0, height = 10.0)
         val doc = base.copy(
             layers = listOf(group, box("a", 10.0, 20.0, 30.0, 40.0, "g"), box("b", -5.0, 100.0, 20.0, 20.0, "g"), empty)
         )
-        val fixed = normalize(doc, ctx).layers.filterIsInstance<GroupLayer>().associateBy { it.id }
+        val fixed = normalize(doc, ctx).layers.filterIsInstance<Layer.Group>().associateBy { it.id }
         assertEquals(
             listOf(-5.0, 20.0, 45.0, 100.0),
             fixed.getValue("g").let { listOf(it.x, it.y, it.width, it.height) }

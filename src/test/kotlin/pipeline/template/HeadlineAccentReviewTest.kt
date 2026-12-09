@@ -4,13 +4,13 @@ import io.github.clacy44.creative.pipeline.check.CheckOutcome
 import io.github.clacy44.creative.pipeline.check.of
 import io.github.clacy44.creative.pipeline.check.review
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.TextLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.AccentLine
 import io.github.clacy44.creative.pipeline.document.style.TextAccent
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.render.RenderContext
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import java.awt.Color
 import java.util.Locale
@@ -37,10 +37,10 @@ private fun reviewFormat(): Format = builtInFormats().first { it.width == 1080 &
 
 private fun buildFor(template: Template): CreativeDocument {
     val content = campaignContent(migasol, CopyVariant.STUDIO, briefOf(migasol).products.first(), "en")
-    return (buildDocument(template, reviewFormat(), content, migasol.tokens, exampleFonts) as Built).document
+    return (buildDocument(template, reviewFormat(), content, migasol.tokens, exampleFonts) as BuildResult.Built).document
 }
 
-private fun headlineOfBuilt(document: CreativeDocument) = document.layers.filterIsInstance<TextLayer>().single { it.slot == "headline" }
+private fun headlineOfBuilt(document: CreativeDocument) = document.layers.filterIsInstance<Layer.Text>().single { it.slot == "headline" }
 
 private fun contrastOutcomes(document: CreativeDocument): List<CheckOutcome> {
     val ctx = RenderContext(

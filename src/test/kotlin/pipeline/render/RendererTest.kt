@@ -1,10 +1,10 @@
 package io.github.clacy44.creative.pipeline.render
 
-import io.github.clacy44.creative.pipeline.document.GroupLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.Crop
+import io.github.clacy44.creative.pipeline.document.style.Fill
 import io.github.clacy44.creative.pipeline.document.style.GradientStop
 import io.github.clacy44.creative.pipeline.document.style.ImageFit
-import io.github.clacy44.creative.pipeline.document.style.LinearFill
 import io.github.clacy44.creative.pipeline.document.style.Mask
 import io.github.clacy44.creative.pipeline.document.style.ShapeKind
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -12,7 +12,7 @@ import io.github.clacy44.creative.pipeline.template.ExampleBrand
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.larkwell
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import java.awt.Color
@@ -188,7 +188,7 @@ class RendererTest {
 
     @Test
     fun `gradients run at their angle and the artboard background fills first`() {
-        val horizontal = LinearFill(0.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
+        val horizontal = Fill.Linear(0.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
         val image = renderDocument(
             doc(200, 100, shapeLayer("g", ShapeKind.RECT, 0.0, 0.0, 200.0, 100.0, horizontal), background = "#FF00FF"),
             ctx()
@@ -196,7 +196,7 @@ class RendererTest {
         assertTrue(image.rgbAt(2, 50).red < 10)
         assertTrue(image.rgbAt(197, 50).red > 245)
         assertTrue(abs(image.rgbAt(100, 50).red - 127) < 6)
-        val vertical = LinearFill(90.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
+        val vertical = Fill.Linear(90.0, listOf(GradientStop(0.0, "#000000"), GradientStop(1.0, "#FFFFFF")))
         val v = renderDocument(doc(100, 200, shapeLayer("g", ShapeKind.RECT, 0.0, 0.0, 100.0, 200.0, vertical)), ctx()).image
         assertTrue(v.rgbAt(50, 2).red < 10 && v.rgbAt(50, 197).red > 245)
         val bare = renderDocument(doc(10, 10, background = "#FF00FF"), ctx()).image
@@ -207,7 +207,7 @@ class RendererTest {
     @Test
     fun `group layers and transparent artboards behave`() {
         assertEquals(0, renderDocument(doc(20, 20), ctx()).image.alphaAt(5, 5))
-        val g: GroupLayer = groupLayer("g", 0.0, 0.0, 10.0, 10.0)
+        val g: Layer.Group = groupLayer("g", 0.0, 0.0, 10.0, 10.0)
         assertNull(renderLayer(g, ctx(), 1.0))
         assertEquals(Box(0.0, 0.0, 10.0, 10.0), measureLayer(g, ctx()).bounds)
     }
@@ -223,7 +223,7 @@ class RendererTest {
         (buildDocument(
             builtInTemplate(template)!!, builtInFormats().single { it.id == formatId },
             brand.content(brand.products[0], "en"), brand.tokens, exampleFonts
-        ) as Built).document to RenderContext(
+        ) as BuildResult.Built).document to RenderContext(
             brand.tokens,
             exampleFonts,
             { ref -> if (ref == "hero/${brand.products[0].id}" && hero != null) hero else brand.images.image(ref) },

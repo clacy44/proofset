@@ -1,7 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,7 +20,7 @@ import kotlinx.serialization.json.JsonPrimitive
 class PlanDecodeSentencesTest {
     private val compact = Json.parseToJsonElement(planText(goodPlanFiles.first())).toString()
 
-    private fun sentence(text: String): String = assertIs<PlanRefused>(decodePlan(text), text.take(60))
+    private fun sentence(text: String): String = assertIs<PlanResult.Refused>(decodePlan(text), text.take(60))
         .problems
         .single()
 
@@ -55,7 +54,7 @@ class PlanDecodeSentencesTest {
     @Test
     fun `the same key in different objects is not a key given twice`() {
         assertTrue(compact.split("\"area\":").size > 3)
-        assertIs<PlanOk<*>>(decodePlan(compact))
+        assertIs<PlanResult.Ok<*>>(decodePlan(compact))
     }
 
     @Test
@@ -107,7 +106,7 @@ class PlanDecodeSentencesTest {
                 value.take(12)
             )
         }
-        assertIs<PlanOk<*>>(decodePlan(compact.replaceFirst("\"zoom\":100", "\"zoom\":-0")))
+        assertIs<PlanResult.Ok<*>>(decodePlan(compact.replaceFirst("\"zoom\":100", "\"zoom\":-0")))
     }
 
     @Test
@@ -196,7 +195,7 @@ class PlanDecodeSentencesTest {
         cases += compact.replaceFirst("\"type\":\"diagonal\"", "\"type\":\"Diagonal\"")
         for (text in cases) {
             val result = decodePlan(text)
-            if (result is PlanRefused) for (problem in result.problems) {
+            if (result is PlanResult.Refused) for (problem in result.problems) {
                 assertTrue(problem.startsWith("Not valid layout data: "), problem)
                 assertTrue(problem.length < 400 && '\n' !in problem, problem)
                 for (internal in listOf("io.github", "kotlinx", "PlanType", "LayoutPlan", "Exception", "serial", "element with name", "at path")) assertTrue(internal !in problem, problem)

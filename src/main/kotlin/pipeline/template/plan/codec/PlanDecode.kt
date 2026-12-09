@@ -8,12 +8,12 @@ import kotlinx.serialization.json.Json
 const val MAX_PLAN_TEXT = 24_000
 
 /** The outcome of a step that turns its input into a value or into sentences saying why not. */
-sealed interface PlanResult<out T>
+sealed interface PlanResult<out T> {
+    class Ok<out T>(val value: T) : PlanResult<T>
 
-class PlanOk<out T>(val value: T) : PlanResult<T>
-
-/** [problems] are sentences a person may read, in the order the checks found them. */
-class PlanRefused(val problems: List<String>) : PlanResult<Nothing>
+    /** [problems] are sentences a person may read, in the order the checks found them. */
+    class Refused(val problems: List<String>) : PlanResult<Nothing>
+}
 
 private val planJson = Json {
     ignoreUnknownKeys = false
@@ -33,16 +33,16 @@ private val fence = Regex("^```[A-Za-z]*[ \\t]*\\r?\\n(.*?)\\r?\\n?```$", RegexO
  */
 fun decodePlan(text: String): PlanResult<LayoutPlan> {
     if (text.length > MAX_PLAN_TEXT) {
-        return PlanRefused(listOf("The answer has ${text.length} characters; at most $MAX_PLAN_TEXT are read."))
+        return PlanResult.Refused(listOf("The answer has ${text.length} characters; at most $MAX_PLAN_TEXT are read."))
     }
     val body = text.trim().let { trimmed -> fence.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed }
-    strictProblem(body)?.let { return PlanRefused(listOf(it)) }
+    strictProblem(body)?.let { return PlanResult.Refused(listOf(it)) }
     return try {
-        PlanOk(planJson.decodeFromString(LayoutPlan.serializer(), body))
+        PlanResult.Ok(planJson.decodeFromString(LayoutPlan.serializer(), body))
     } catch (_: IllegalArgumentException) {
         // The strict pass has refused every fault it knows; this is for a fault of the text that it has no sentence
         // for.
-        PlanRefused(listOf(notLayoutData("the text does not fit the layout format")))
+        PlanResult.Refused(listOf(notLayoutData("the text does not fit the layout format")))
     }
 }
 

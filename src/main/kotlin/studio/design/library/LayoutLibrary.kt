@@ -2,8 +2,7 @@ package io.github.clacy44.creative.studio.design.library
 
 import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanRefused
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.prompt.PROMPT_VERSION
 import io.github.clacy44.creative.pipeline.template.plan.proof.PlanProof
@@ -234,8 +233,8 @@ class LayoutLibrary(private val app: StudioApp) {
         requireRoom()
         val id = app.layouts.newId()
         val accepted = when (val gated = gateLayout(plan.toString(), id, app.secretValues())) {
-            is PlanOk -> gated.value
-            is PlanRefused -> throw layoutRefused(gated.problems.map(::clean))
+            is PlanResult.Ok -> gated.value
+            is PlanResult.Refused -> throw layoutRefused(gated.problems.map(::clean))
         }
         val proof = prove(accepted, context)
         if (!proof.passed) throw layoutRefused(proof.problems.map(::clean))

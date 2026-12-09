@@ -1,6 +1,6 @@
 package io.github.clacy44.creative.studio.picture
 
-import io.github.clacy44.creative.pipeline.document.ImageLayer
+import io.github.clacy44.creative.pipeline.document.Layer
 import io.github.clacy44.creative.pipeline.document.style.LogoVariant
 import io.github.clacy44.creative.pipeline.generate.GeneratorName
 import io.github.clacy44.creative.pipeline.generate.ImageGenerationException
@@ -360,7 +360,7 @@ class HeroGenerationTest {
         fun heroOf(text: String) = app.documents
             .read(GOLDEN, DocKey.parse(text)!!)!!
             .layers
-            .filterIsInstance<ImageLayer>()
+            .filterIsInstance<Layer.Image>()
             .single { it.slot == "hero" }
             .asset
         val before = keys.associateWith { heroOf(it) }

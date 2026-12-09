@@ -163,7 +163,14 @@ private fun dependentsDetails(dependents: List<Dependent>): JsonObject = buildJs
     put("dependents", studioJson.encodeToJsonElement(ListSerializer(Dependent.serializer()), dependents))
 }
 
-private suspend fun ApplicationCall.receiveUpload(): Triple<ByteArray, String?, String?> {
+/** The "file" part of an upload with the name it came with, and the text of its "meta" field. */
+private data class UploadedFile(
+    val bytes: ByteArray,
+    val fileName: String?,
+    val meta: String?
+)
+
+private suspend fun ApplicationCall.receiveUpload(): UploadedFile {
     if (!request.contentType().match(ContentType.MultiPart.FormData)) throw badRequest(
         "An upload is a multipart/form-data request with a \"file\" part and a \"meta\" field."
     )
@@ -191,7 +198,9 @@ private suspend fun ApplicationCall.receiveUpload(): Triple<ByteArray, String?, 
         throw e
     }
     if ((meta?.length ?: 0) > MAX_JSON_BODY_BYTES) throw tooLarge("The \"meta\" field is larger than 2 MB.")
-    return Triple(bytes ?: throw badRequest("The upload has no \"file\" part."), fileName, meta)
+    val file = bytes ?: throw badRequest("The upload has no \"file\" part.")
+
+    return UploadedFile(file, fileName, meta)
 }
 
 /** G.2 asset endpoints. */

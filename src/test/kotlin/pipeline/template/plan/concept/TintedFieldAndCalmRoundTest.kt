@@ -9,7 +9,7 @@ import io.github.clacy44.creative.pipeline.template.localesOf
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.AcceptedPlan
 import io.github.clacy44.creative.pipeline.template.plan.acceptPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.compiler.planText
 import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
@@ -106,7 +106,7 @@ class TintedFieldAndCalmRoundTest {
     fun `each is accepted by every check of the plan, and proved for every product of both example brands in every language, with campaign and limit copy`() = runBlocking {
         var proved = 0
         for (id in listOf("tinted-field", "calm-round")) {
-            val accepted = assertIs<PlanOk<AcceptedPlan>>(
+            val accepted = assertIs<PlanResult.Ok<AcceptedPlan>>(
                 acceptPlan(planText("src/main/resources/layouts/systems/$id.json"), "system-$id"),
                 id
             ).value

@@ -1,10 +1,6 @@
 package io.github.clacy44.creative.pipeline.template.plan.compiler
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.format.aspectClassOf
 import io.github.clacy44.creative.pipeline.format.builtInFormats
@@ -14,7 +10,7 @@ import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.exampleBrands
 import io.github.clacy44.creative.pipeline.template.exampleFonts
 import io.github.clacy44.creative.pipeline.template.exampleLocales
-import io.github.clacy44.creative.pipeline.template.layout.Built
+import io.github.clacy44.creative.pipeline.template.layout.BuildResult
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.layout.isBannerSlot
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
@@ -52,7 +48,7 @@ class BannerYieldTest {
             checkNotNull(builtInPlan("arch")).copy(banners = PlanBanners(BannerDevices(wide), BannerDevices(strip)))
         )
 
-    private fun build(template: Template, size: Int, split: Boolean) = assertIs<Built>(
+    private fun build(template: Template, size: Int, split: Boolean) = assertIs<BuildResult.Built>(
         buildDocument(
             template, bannerSizes[size],
             if (split) splitExamples.first().content("en") else exampleBrands.first().let { it.content(it.products.first(), exampleLocales.first()) },
@@ -60,9 +56,9 @@ class BannerYieldTest {
         )
     ).document
 
-    private fun List<Layer>.devices() = filterIsInstance<ShapeLayer>().filter { isBannerSlot(it.slot) }
+    private fun List<Layer>.devices() = filterIsInstance<Layer.Shape>().filter { isBannerSlot(it.slot) }
 
-    private fun outline(layer: ShapeLayer) = shapePath(
+    private fun outline(layer: Layer.Shape) = shapePath(
         layer.shape,
         Box(layer.x, layer.y, layer.width, layer.height),
         layer.cornerRadius,
@@ -106,7 +102,7 @@ class BannerYieldTest {
         val example = splitExamples.first()
         var kept = 0
         for (format in bannerSizes) {
-            fun slots(template: Template) = assertIs<Built>(
+            fun slots(template: Template) = assertIs<BuildResult.Built>(
                 buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)
             ).document.layers.devices().map { it.slot }
             assertEquals(slots(alone), slots(withBoth), format.id)
@@ -124,10 +120,10 @@ class BannerYieldTest {
         for (id in systemPlanIds) {
             val template = compiled(checkNotNull(systemPlan(id)), "system-$id")
             for (example in splitExamples) for (format in bannerSizes) {
-                val document = assertIs<Built>(
+                val document = assertIs<BuildResult.Built>(
                     buildDocument(template, format, example.content("en"), example.brand.tokens, exampleFonts)
                 ).document
-                val boxes = document.layers.filter { it is CtaLayer || (it is ImageLayer && it.slot == "product") || (it is BadgeLayer && it.rotation == 0.0) }
+                val boxes = document.layers.filter { it is Layer.Cta || (it is Layer.Image && it.slot == "product") || (it is Layer.Badge && it.rotation == 0.0) }
                     .map { Rectangle2D.Double(it.x, it.y, it.width, it.height) }
                 for (device in document.layers.devices()) {
                     val area = OutlineArea(outline(device))
@@ -149,7 +145,7 @@ class BannerYieldTest {
     fun `the shapes of the plan's own five shapes are not banner devices and are never left out by the banner rule`() {
         val square = builtInFormats().first { aspectClassOf(it) == AspectClass.SQUARE }
         val brand = exampleBrands.first()
-        fun panels(plan: LayoutPlan) = assertIs<Built>(
+        fun panels(plan: LayoutPlan) = assertIs<BuildResult.Built>(
             buildDocument(
                 compiled(plan),
                 square,
@@ -159,7 +155,7 @@ class BannerYieldTest {
             )
         )
             .document.layers.asSequence()
-            .filterIsInstance<ShapeLayer>()
+            .filterIsInstance<Layer.Shape>()
             .filter { it.slot?.startsWith("panel-") == true }
             .map { it.slot }
             .toList()

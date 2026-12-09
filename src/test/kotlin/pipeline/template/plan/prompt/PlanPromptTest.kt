@@ -3,7 +3,7 @@ package io.github.clacy44.creative.pipeline.template.plan.prompt
 import io.github.clacy44.creative.pipeline.format.builtInFormats
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.codec.PlanOk
+import io.github.clacy44.creative.pipeline.template.plan.codec.PlanResult
 import io.github.clacy44.creative.pipeline.template.plan.codec.decodePlan
 import io.github.clacy44.creative.pipeline.template.plan.codec.encodePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
@@ -179,7 +179,7 @@ class PlanPromptTest {
 
     @Test
     fun `a revision's plan is the studio's own text of it, so a layout read back and written again is asked about the same way`() {
-        val decoded = (decodePlan(encodePlan(examplePlan)) as PlanOk).value
+        val decoded = (decodePlan(encodePlan(examplePlan)) as PlanResult.Ok).value
         assertEquals(
             planUserPrompt(brief(direction = "x", revises = encodePlan(examplePlan), concept = null)),
             planUserPrompt(brief(direction = "x", revises = encodePlan(decoded), concept = null))
@@ -573,7 +573,7 @@ class PlanPromptTest {
             assertTrue(lines[0].startsWith("{\"name\":\"${plan.name}\",\"idea\":\"") && lines[0].endsWith(",\"type\":\"${planTypeWord(plan.type)}\",\"layouts\":{"), lines[0])
             assertEquals(planShapes.map { it.name.lowercase() }, lines.drop(1).map { it.substringAfter("\"").substringBefore("\"") })
             assertTrue(lines.drop(1).dropLast(1).all { it.endsWith("},") } && lines.last().endsWith("}}}"), text)
-            assertEquals(plan, (decodePlan(text) as PlanOk).value)
+            assertEquals(plan, (decodePlan(text) as PlanResult.Ok).value)
             assertTrue(
                 text.length < encodePlan(plan).length + 40,
                 "compact text is no longer than the plan as the studio writes it"
@@ -778,9 +778,9 @@ class PlanPromptTest {
         val set = examplePlan.copy(typeSet = TypeSet.KICKER, headlineAccent = HeadlineAccent.LAST_LINE)
         val text = compactPlanText(set)
         assertTrue(text.trimEnd().endsWith("},\"headlineAccent\":\"lastLine\",\"typeSet\":\"kicker\"}"), text)
-        assertEquals(set, (decodePlan(text) as PlanOk).value)
+        assertEquals(set, (decodePlan(text) as PlanResult.Ok).value)
         assertFalse("typeSet" in compactPlanText(examplePlan.copy(headlineAccent = HeadlineAccent.NONE)))
-        assertEquals(set, (decodePlan(encodePlan(set)) as PlanOk).value, "the studio's own text of it says the same")
+        assertEquals(set, (decodePlan(encodePlan(set)) as PlanResult.Ok).value, "the studio's own text of it says the same")
     }
 
     @Test

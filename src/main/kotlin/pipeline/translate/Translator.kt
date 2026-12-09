@@ -40,16 +40,16 @@ data class TranslationRequest(
 )
 
 /**
- * What came of one field: the [lines] a model wrote that passed every check, or the [FieldFailed.problem] that says why
+ * What came of one field: the [lines] a model wrote that passed every check, or the [FieldOutcome.Failed.problem] that says why
  * they were left out.
  */
-sealed interface FieldOutcome
+sealed interface FieldOutcome {
+    /** The words of one field that passed the checks: one line, or the lines of a badge. */
+    data class Written(val lines: List<String>) : FieldOutcome
 
-/** The words of one field that passed the checks: one line, or the lines of a badge. */
-data class FieldWritten(val lines: List<String>) : FieldOutcome
-
-/** A field that failed a check: nothing of it is kept, and [problem] says why in one plain sentence. */
-data class FieldFailed(val problem: String) : FieldOutcome
+    /** A field that failed a check: nothing of it is kept, and [problem] says why in one plain sentence. */
+    data class Failed(val problem: String) : FieldOutcome
+}
 
 /**
  * What asking a translator came to. Every case holds what was measured: [elapsed] is the time the call took, and
@@ -58,56 +58,56 @@ data class FieldFailed(val problem: String) : FieldOutcome
 sealed interface TranslationResult {
     val elapsed: Duration
     val facts: LayoutCallFacts
+
+    /**
+     * The model wrote the words; [fields] has one outcome for each field that was asked for, in the order of [CopyField].
+     */
+    data class Written(
+        val fields: Map<CopyField, FieldOutcome>,
+        override val elapsed: Duration,
+        override val facts: LayoutCallFacts = LayoutCallFacts()
+    ) : TranslationResult
+
+    /**
+     * The model would not write these words; [reason] is its own short sentence, as one line with its links removed, or
+     * null when it gave none.
+     */
+    data class Declined(
+        val reason: String?,
+        override val elapsed: Duration,
+        override val facts: LayoutCallFacts = LayoutCallFacts()
+    ) : TranslationResult
+
+    /** The answer was cut off, empty, not JSON, or not in the shape that was asked for; [sentence] says which. */
+    data class Unusable(
+        val sentence: String,
+        override val elapsed: Duration,
+        override val facts: LayoutCallFacts = LayoutCallFacts()
+    ) : TranslationResult
+
+    /** The provider answered HTTP 429, so the account is limited and nothing more is sent. */
+    data class RateLimited(
+        override val elapsed: Duration,
+        override val facts: LayoutCallFacts = LayoutCallFacts()
+    ) : TranslationResult
+
+    /** The provider did not answer within [limit]. */
+    data class TimedOut(
+        val limit: Duration,
+        override val elapsed: Duration,
+        override val facts: LayoutCallFacts = LayoutCallFacts()
+    ) : TranslationResult
+
+    /**
+     * The call failed (no reply, a status that is not 200 or 429); [sentence] is the provider's status line, never its own
+     * text.
+     */
+    data class Failed(
+        val sentence: String,
+        override val elapsed: Duration,
+        override val facts: LayoutCallFacts = LayoutCallFacts()
+    ) : TranslationResult
 }
-
-/**
- * The model wrote the words; [fields] has one outcome for each field that was asked for, in the order of [CopyField].
- */
-data class TranslationWritten(
-    val fields: Map<CopyField, FieldOutcome>,
-    override val elapsed: Duration,
-    override val facts: LayoutCallFacts = LayoutCallFacts()
-) : TranslationResult
-
-/**
- * The model would not write these words; [reason] is its own short sentence, as one line with its links removed, or
- * null when it gave none.
- */
-data class TranslationDeclined(
-    val reason: String?,
-    override val elapsed: Duration,
-    override val facts: LayoutCallFacts = LayoutCallFacts()
-) : TranslationResult
-
-/** The answer was cut off, empty, not JSON, or not in the shape that was asked for; [sentence] says which. */
-data class TranslationUnusable(
-    val sentence: String,
-    override val elapsed: Duration,
-    override val facts: LayoutCallFacts = LayoutCallFacts()
-) : TranslationResult
-
-/** The provider answered HTTP 429, so the account is limited and nothing more is sent. */
-data class TranslationRateLimited(
-    override val elapsed: Duration,
-    override val facts: LayoutCallFacts = LayoutCallFacts()
-) : TranslationResult
-
-/** The provider did not answer within [limit]. */
-data class TranslationTimedOut(
-    val limit: Duration,
-    override val elapsed: Duration,
-    override val facts: LayoutCallFacts = LayoutCallFacts()
-) : TranslationResult
-
-/**
- * The call failed (no reply, a status that is not 200 or 429); [sentence] is the provider's status line, never its own
- * text.
- */
-data class TranslationFailed(
-    val sentence: String,
-    override val elapsed: Duration,
-    override val facts: LayoutCallFacts = LayoutCallFacts()
-) : TranslationResult
 
 /**
  * The seam between the studio and any provider that writes a campaign's words in another language, so a provider is one

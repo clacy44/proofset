@@ -40,9 +40,9 @@ class TranslationAnswerTest {
     fun `an answer in shape gives each asked field its lines, in the order of the fields`() {
         val read = fields("""{"badge": ["Nuevo", "Ya en tiendas"], "cta": "Busca tu tienda", "headline": "Dale un toque dorado a tus mañanas"}""")
         assertEquals(listOf(CopyField.HEADLINE, CopyField.CTA, CopyField.BADGE), read.keys.toList())
-        assertEquals(FieldWritten(listOf("Dale un toque dorado a tus mañanas")), read.getValue(CopyField.HEADLINE))
-        assertEquals(FieldWritten(listOf("Busca tu tienda")), read.getValue(CopyField.CTA))
-        assertEquals(FieldWritten(listOf("Nuevo", "Ya en tiendas")), read.getValue(CopyField.BADGE))
+        assertEquals(FieldOutcome.Written(listOf("Dale un toque dorado a tus mañanas")), read.getValue(CopyField.HEADLINE))
+        assertEquals(FieldOutcome.Written(listOf("Busca tu tienda")), read.getValue(CopyField.CTA))
+        assertEquals(FieldOutcome.Written(listOf("Nuevo", "Ya en tiendas")), read.getValue(CopyField.BADGE))
     }
 
     @Test
@@ -85,23 +85,23 @@ class TranslationAnswerTest {
     @Test
     fun `a field the answer leaves out fails alone and the others are kept`() {
         val read = fields("""{"headline": "Hola", "badge": ["Nuevo"]}""")
-        assertEquals(FieldWritten(listOf("Hola")), read.getValue(CopyField.HEADLINE))
-        assertEquals(FieldFailed("The answer had nothing for this field."), read.getValue(CopyField.CTA))
-        assertEquals(FieldWritten(listOf("Nuevo")), read.getValue(CopyField.BADGE))
+        assertEquals(FieldOutcome.Written(listOf("Hola")), read.getValue(CopyField.HEADLINE))
+        assertEquals(FieldOutcome.Failed("The answer had nothing for this field."), read.getValue(CopyField.CTA))
+        assertEquals(FieldOutcome.Written(listOf("Nuevo")), read.getValue(CopyField.BADGE))
     }
 
     @Test
     fun `a value that is not text, or a badge that is not a list of text, fails its field`() {
         val read = fields("""{"headline": 7, "cta": ["Ir"], "badge": "Nuevo"}""")
-        assertEquals(FieldFailed("It was not text."), read.getValue(CopyField.HEADLINE))
-        assertEquals(FieldFailed("It was not text."), read.getValue(CopyField.CTA))
-        assertEquals(FieldFailed("It was not a list of lines."), read.getValue(CopyField.BADGE))
+        assertEquals(FieldOutcome.Failed("It was not text."), read.getValue(CopyField.HEADLINE))
+        assertEquals(FieldOutcome.Failed("It was not text."), read.getValue(CopyField.CTA))
+        assertEquals(FieldOutcome.Failed("It was not a list of lines."), read.getValue(CopyField.BADGE))
         assertEquals(
-            FieldFailed("It was not a list of lines."),
+            FieldOutcome.Failed("It was not a list of lines."),
             fields("""{"headline": "Hola", "cta": "Ir", "badge": ["Uno", 2]}""").getValue(CopyField.BADGE)
         )
         assertEquals(
-            FieldFailed("It was not text."),
+            FieldOutcome.Failed("It was not text."),
             fields("""{"headline": null, "cta": "Ir", "badge": ["Uno"]}""").getValue(CopyField.HEADLINE)
         )
     }
@@ -109,10 +109,10 @@ class TranslationAnswerTest {
     @Test
     fun `an empty field fails, and blank lines of a badge are left out`() {
         val read = fields("""{"headline": "   ", "cta": "Ir", "badge": ["", "  Nuevo  ", " "]}""")
-        assertEquals(FieldFailed("It was empty."), read.getValue(CopyField.HEADLINE))
-        assertEquals(FieldWritten(listOf("Nuevo")), read.getValue(CopyField.BADGE))
+        assertEquals(FieldOutcome.Failed("It was empty."), read.getValue(CopyField.HEADLINE))
+        assertEquals(FieldOutcome.Written(listOf("Nuevo")), read.getValue(CopyField.BADGE))
         assertEquals(
-            FieldFailed("It was empty."),
+            FieldOutcome.Failed("It was empty."),
             fields("""{"headline": "Hola", "cta": "Ir", "badge": []}""").getValue(CopyField.BADGE)
         )
     }
@@ -121,13 +121,13 @@ class TranslationAnswerTest {
     fun `a line over its limit fails with its length and the limit, at the limit it passes`() {
         val atLimit = "a".repeat(CopyField.HEADLINE.limit)
         assertEquals(
-            FieldWritten(listOf(atLimit)),
+            FieldOutcome.Written(listOf(atLimit)),
             fields("""{"headline": "${atLimit}", "cta": "Ir", "badge": ["Uno"]}""").getValue(CopyField.HEADLINE)
         )
         val over = "a".repeat(CopyField.HEADLINE.limit + 1)
-        assertEquals(FieldFailed("It had 41 characters, and the limit is 40."), fields("""{"headline": "${over}", "cta": "Ir", "badge": ["Uno"]}""").getValue(CopyField.HEADLINE))
+        assertEquals(FieldOutcome.Failed("It had 41 characters, and the limit is 40."), fields("""{"headline": "${over}", "cta": "Ir", "badge": ["Uno"]}""").getValue(CopyField.HEADLINE))
         val cta = fields("""{"headline": "Hola", "cta": "Encuentra tu tienda más cercana", "badge": ["Uno"]}""").getValue(CopyField.CTA)
-        assertEquals(FieldFailed("It had 31 characters, and the limit is 18."), cta)
+        assertEquals(FieldOutcome.Failed("It had 31 characters, and the limit is 18."), cta)
     }
 
     @Test
@@ -135,18 +135,18 @@ class TranslationAnswerTest {
         val four = fields("""{"headline": "Hola", "cta": "Ir", "badge": ["a", "b", "c", "d"]}""").getValue(
             CopyField.BADGE
         )
-        assertEquals(FieldFailed("It had 4 lines, and at most 3 fit."), four)
+        assertEquals(FieldOutcome.Failed("It had 4 lines, and at most 3 fit."), four)
         val long = fields("""{"headline": "Hola", "cta": "Ir", "badge": ["Nuevo", "${"x".repeat(25)}"]}""").getValue(
             CopyField.BADGE
         )
-        assertEquals(FieldFailed("It had 25 characters, and the limit is 24."), long)
+        assertEquals(FieldOutcome.Failed("It had 25 characters, and the limit is 24."), long)
     }
 
     @Test
     fun `a line break or a control character inside a line fails its field`() {
         val read = fields("{\"headline\": \"Hola\\nmundo\", \"cta\": \"Ir\\u0007\", \"badge\": [\"Uno\"]}")
-        assertEquals(FieldFailed("It ran over more than one line."), read.getValue(CopyField.HEADLINE))
-        assertEquals(FieldFailed("It held a control character."), read.getValue(CopyField.CTA))
+        assertEquals(FieldOutcome.Failed("It ran over more than one line."), read.getValue(CopyField.HEADLINE))
+        assertEquals(FieldOutcome.Failed("It held a control character."), read.getValue(CopyField.CTA))
     }
 
     @Test
@@ -156,19 +156,19 @@ class TranslationAnswerTest {
             CopyField.CTA to listOf("Find a store")
         )
         assertEquals(
-            FieldWritten(listOf("MigaSol dora tus mañanas")),
+            FieldOutcome.Written(listOf("MigaSol dora tus mañanas")),
             fields("""{"headline": "MigaSol dora tus mañanas", "cta": "Ir"}""", named).getValue(CopyField.HEADLINE)
         )
         assertEquals(
-            FieldWritten(listOf("migasol dora tus mañanas")),
+            FieldOutcome.Written(listOf("migasol dora tus mañanas")),
             fields("""{"headline": "migasol dora tus mañanas", "cta": "Ir"}""", named).getValue(CopyField.HEADLINE)
         )
         val changed = fields("""{"headline": "Miga Sol dora tus mañanas", "cta": "Ir"}""", named)
         assertEquals(
-            FieldFailed("It changed the name \"MigaSol\", which has to stay as it is."),
+            FieldOutcome.Failed("It changed the name \"MigaSol\", which has to stay as it is."),
             changed.getValue(CopyField.HEADLINE)
         )
-        assertTrue(changed.getValue(CopyField.CTA) is FieldWritten, "the call to action never held the name")
+        assertTrue(changed.getValue(CopyField.CTA) is FieldOutcome.Written, "the call to action never held the name")
     }
 
     @Test
@@ -180,16 +180,16 @@ class TranslationAnswerTest {
         )
         val read = fields("""{"headline": "Un OFERTÓN de mañana", "cta": "Ir a ofertónica"}""", avoiding)
         assertEquals(
-            FieldFailed("It used \"ofertón\", which the brand kit asks to avoid."),
+            FieldOutcome.Failed("It used \"ofertón\", which the brand kit asks to avoid."),
             read.getValue(CopyField.HEADLINE)
         )
-        assertEquals(FieldWritten(listOf("Ir a ofertónica")), read.getValue(CopyField.CTA))
+        assertEquals(FieldOutcome.Written(listOf("Ir a ofertónica")), read.getValue(CopyField.CTA))
         assertEquals(
-            FieldWritten(listOf("The best dealer")),
+            FieldOutcome.Written(listOf("The best dealer")),
             fields("""{"headline": "The best dealer", "cta": "Ir"}""", avoiding).getValue(CopyField.HEADLINE)
         )
         assertEquals(
-            FieldFailed("It used \"best deal\", which the brand kit asks to avoid."),
+            FieldOutcome.Failed("It used \"best deal\", which the brand kit asks to avoid."),
             fields("""{"headline": "Our best deal, now", "cta": "Ir"}""", avoiding).getValue(CopyField.HEADLINE)
         )
     }

@@ -1,14 +1,7 @@
 package io.github.clacy44.creative.pipeline.render
 
-import io.github.clacy44.creative.pipeline.document.BadgeLayer
 import io.github.clacy44.creative.pipeline.document.CreativeDocument
-import io.github.clacy44.creative.pipeline.document.CtaLayer
-import io.github.clacy44.creative.pipeline.document.GroupLayer
-import io.github.clacy44.creative.pipeline.document.ImageLayer
 import io.github.clacy44.creative.pipeline.document.Layer
-import io.github.clacy44.creative.pipeline.document.LogoLayer
-import io.github.clacy44.creative.pipeline.document.ShapeLayer
-import io.github.clacy44.creative.pipeline.document.TextLayer
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
 import io.github.clacy44.creative.pipeline.render.draw.ctaHugSize
@@ -56,13 +49,13 @@ fun renderDocument(
         g.fillRect(0, 0, image.width, image.height)
     }
     g.scale(scale, scale)
-    val groups = document.layers.filterIsInstance<GroupLayer>().associateBy { it.id }
+    val groups = document.layers.filterIsInstance<Layer.Group>().associateBy { it.id }
     val metrics = LinkedHashMap<String, LayerMetrics>()
     for (layer in document.layers) {
         if (layer.id in hide) continue
         val plan = planLayer(layer, renderContext)
         metrics[layer.id] = plan.metrics
-        if (layer is GroupLayer) continue
+        if (layer is Layer.Group) continue
         val group = layer.groupId?.let { groups[it] }
         if (!layer.visible || group?.visible == false || group?.id in hide) continue
         val opacity = layer.opacity * (group?.opacity ?: 1.0)
@@ -96,7 +89,7 @@ class RenderedDocument(
  * covers.
  */
 fun renderLayer(layer: Layer, renderContext: RenderContext, scale: Double): LayerSprite? {
-    if (layer is GroupLayer) return null
+    if (layer is Layer.Group) return null
     val plan = planLayer(layer, renderContext)
     return LayerSprite(spriteImage(plan, scale), plan.metrics)
 }
@@ -110,11 +103,11 @@ class LayerSprite(
 fun measureLayer(layer: Layer, renderContext: RenderContext): LayerMetrics = planLayer(layer, renderContext).metrics
 
 internal fun planLayer(layer: Layer, renderContext: RenderContext): LayerPlan = when (layer) {
-    is TextLayer -> planText(layer, renderContext)
-    is ShapeLayer -> planShape(layer, renderContext)
-    is ImageLayer -> planImage(layer, renderContext)
-    is LogoLayer -> planLogo(layer, renderContext)
-    is CtaLayer -> planCta(layer, renderContext)
-    is BadgeLayer -> planBadge(layer, renderContext)
-    is GroupLayer -> LayerPlan(metricsFor(layer, layerBox(layer), null), null) { _, _ -> }
+    is Layer.Text -> planText(layer, renderContext)
+    is Layer.Shape -> planShape(layer, renderContext)
+    is Layer.Image -> planImage(layer, renderContext)
+    is Layer.Logo -> planLogo(layer, renderContext)
+    is Layer.Cta -> planCta(layer, renderContext)
+    is Layer.Badge -> planBadge(layer, renderContext)
+    is Layer.Group -> LayerPlan(metricsFor(layer, layerBox(layer), null), null) { _, _ -> }
 }

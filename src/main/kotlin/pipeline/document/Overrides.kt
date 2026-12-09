@@ -126,7 +126,7 @@ private fun isRemoved(slot: String?, removed: Set<String>): Boolean = slot in re
 
 /** The index of the last layer of the group that the layer at [index] belongs to, or [index] when it is in none. */
 private fun endOfGroup(layers: List<Layer>, index: Int): Int {
-    val group = layers[index].groupId ?: (layers[index] as? GroupLayer)?.id ?: return index
+    val group = layers[index].groupId ?: (layers[index] as? Layer.Group)?.id ?: return index
     var end = index
     while (end + 1 < layers.size && layers[end + 1].groupId == group) end++
     return end
@@ -181,7 +181,7 @@ private fun ownInGroup(layers: List<Layer>, group: Layer, slots: Set<String>): M
         val slot = layer.slot
         if (slot != null) {
             if (slot in slots) anchor = slot
-        } else if (layer !is GroupLayer) own.getOrPut(anchor) { mutableListOf() } += layer
+        } else if (layer !is Layer.Group) own.getOrPut(anchor) { mutableListOf() } += layer
     }
     return own
 }
@@ -223,15 +223,15 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
     val carried = fresh.layers.mapNotNull { layer ->
         val slot = layer.slot ?: return@mapNotNull null
         when {
-            slot in current.removedSlots && layer is ShapeLayer -> layer.also { restored += slot }
+            slot in current.removedSlots && layer is Layer.Shape -> layer.also { restored += slot }
             isRemoved(slot, current.removedSlots) -> null
-            else -> currentBySlot[slot]?.let { carryOver(layer, it, if (keepAll) null else if (layer is ShapeLayer) contentOverrides else contentOverrides + "visible") } ?: layer
+            else -> currentBySlot[slot]?.let { carryOver(layer, it, if (keepAll) null else if (layer is Layer.Shape) contentOverrides else contentOverrides + "visible") } ?: layer
         }
     }
     val slots = carried.mapNotNull { it.slot }.toSet()
 
     // Which groups stay: whole in the run of their slot layers, or as layers of the person alone.
-    val groups = layers.filter { it is GroupLayer && it.slot == null }.associateBy { it.id }
+    val groups = layers.filter { it is Layer.Group && it.slot == null }.associateBy { it.id }
     val kept = mutableMapOf<String, KeptGroup>()
     val aloneGroups = mutableSetOf<String>()
     for (group in groups.values) {
@@ -250,7 +250,7 @@ private fun switchRebuild(fresh: CreativeDocument, current: CreativeDocument, ke
         val slot = layer.slot
         when {
             slot != null -> standInAnchor(slot, slots)?.let { anchor = it }
-            layer is GroupLayer -> if (layer.id in aloneGroups) blocks += OwnBlock(index, anchor, listOf(layer) + layers.filter { it.slot == null && it !is GroupLayer && it.groupId == layer.id })
+            layer is Layer.Group -> if (layer.id in aloneGroups) blocks += OwnBlock(index, anchor, listOf(layer) + layers.filter { it.slot == null && it !is Layer.Group && it.groupId == layer.id })
             layer.groupId?.let { it in groups } == true -> {} // goes with its group
             else -> blocks += OwnBlock(index, anchor, listOf(if (layer.groupId == null) layer else withProperties(layer, "groupId" to null)))
         }
@@ -296,13 +296,13 @@ private fun renameOwn(layers: List<Layer>, taken: Set<String>): List<Layer> {
  * member goes. A last guard: the placement above already keeps every group whole.
  */
 private fun withoutBrokenGroups(layers: List<Layer>): List<Layer> {
-    val groups = layers.filterIsInstance<GroupLayer>().map { it.id }.toSet()
+    val groups = layers.filterIsInstance<Layer.Group>().map { it.id }.toSet()
     val out = mutableListOf<Layer>()
     for (layer in layers) {
         val id = layer.groupId
-        val fits = id == null || (layer !is GroupLayer && id in groups && out.lastOrNull()?.let { it.id == id || it.groupId == id } == true)
+        val fits = id == null || (layer !is Layer.Group && id in groups && out.lastOrNull()?.let { it.id == id || it.groupId == id } == true)
         out += if (fits) layer else withProperties(layer, "groupId" to null)
     }
     val used = out.mapNotNull { it.groupId }.toSet()
-    return out.filter { it !is GroupLayer || it.id in used }
+    return out.filter { it !is Layer.Group || it.id in used }
 }
