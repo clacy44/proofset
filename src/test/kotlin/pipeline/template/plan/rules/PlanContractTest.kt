@@ -131,7 +131,7 @@ class PlanContractTest {
     }
 
     @Test
-    fun `a plan that passes is not corrected, every type set fits the example campaign, the concepts are given type sets and the version is 14`() {
+    fun `a plan that passes is not corrected, every type set fits the example campaign, the concepts are given type sets and the version is 18`() {
         assertEquals(CorrectedPlan(plan = basePlan, mends = emptyList()), mendPlan(basePlan))
         assertEquals(18, PROMPT_VERSION)
         assertEquals(TypeSet.entries, fittingTypeSets(checkNotNull(builtInTemplate("arch")), proofCampaignOf(migasol)))
