@@ -27,7 +27,6 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.sliverMeasures
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.math.max
 
 /** The most of the product's width or height a window may leave out of view. */
 const val PICTURE_MAX_CUT = 0.02

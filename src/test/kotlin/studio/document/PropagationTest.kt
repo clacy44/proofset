@@ -39,6 +39,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -133,7 +135,7 @@ class PropagationTest {
         )
         assertEquals("Mi propio botón", client.doc(SQUARE_ES).document().layer("cta").str("text"))
         val campaignFile = app.workspace.root.resolve("campaigns/$GOLDEN/campaign.json")
-        val campaignBefore = Files.readAllBytes(campaignFile)
+        val campaignBefore = withContext(Dispatchers.IO) { Files.readAllBytes(campaignFile) }
         val spanishRevision = client.doc(SQUARE_ES).document().long("revision")
 
         val brand = client.getJson("/api/brands/migasol")
@@ -168,7 +170,7 @@ class PropagationTest {
             "and comes out the same, so it is not saved again"
         )
         assertTrue(
-            campaignBefore.contentEquals(Files.readAllBytes(campaignFile)),
+            campaignBefore.contentEquals(withContext(Dispatchers.IO) { Files.readAllBytes(campaignFile) }),
             "campaign.json is byte for byte what it was"
         )
         // A save that changes no default text rebuilds nothing.

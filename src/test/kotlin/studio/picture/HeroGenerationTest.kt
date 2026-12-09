@@ -28,7 +28,6 @@ import io.github.clacy44.creative.studio.asset.model.Provenance
 import io.github.clacy44.creative.studio.asset.store.AssetDraft
 import io.github.clacy44.creative.studio.build
 import io.github.clacy44.creative.studio.campaign.model.ProductMedia
-import io.github.clacy44.creative.studio.design.layout.events
 import io.github.clacy44.creative.studio.document.store.DocKey
 import io.github.clacy44.creative.studio.getJson
 import io.github.clacy44.creative.studio.job.model.Job
@@ -70,8 +69,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -502,7 +503,7 @@ class HeroGenerationTest {
         val app = providerApp(dir) { provider }
         application { studioModule(app) }
         // A kit whose logo is all green: the cut-out may not be asked for on green, which green ink would be taken for.
-        Files.write(app.assets.originalPath(app.kitLogo()), productOn(key, key))
+        withContext(Dispatchers.IO) { Files.write(app.assets.originalPath(app.kitLogo()), productOn(key, key)) }
         val c = app.campaigns.require(GOLDEN)
         app.campaigns.write(c.copy(media = c.media + ("hot-cake-mix" to ProductMedia())))
         val preview = client

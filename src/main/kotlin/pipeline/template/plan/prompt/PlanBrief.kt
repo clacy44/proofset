@@ -2,7 +2,6 @@ package io.github.clacy44.creative.pipeline.template.plan.prompt
 
 import io.github.clacy44.creative.pipeline.format.Format
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
-import io.github.clacy44.creative.pipeline.template.plan.compiler.number
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
 
 /** A product the campaign is for. */

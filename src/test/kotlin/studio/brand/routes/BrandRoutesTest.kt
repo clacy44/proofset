@@ -60,6 +60,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -127,7 +129,7 @@ class BrandRoutesTest {
     @Test
     fun `a kit that cannot get the default font is refused 422 in words that name no folder of this machine`() = testApplication {
         val emptyExamples = dir.resolve("no-examples-here")
-        Files.createDirectories(emptyExamples)
+        withContext(Dispatchers.IO) { Files.createDirectories(emptyExamples) }
         val app = testApp(dir, examples = emptyExamples)
         application { studioModule(app) }
         val logo = client.uploadLogo("newbrand")
@@ -291,12 +293,12 @@ class BrandRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val current = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
-        val before = Files.readString(app.brands.brandFile("larkwell"))
+        val before = withContext(Dispatchers.IO) { Files.readString(app.brands.brandFile("larkwell")) }
         val body = studioJson.encodeToString(
             UpdateBrandRequest(0, current.brand.copy(accentColor = "orange"), current.meta)
         )
         assertError(client.putJson("/api/brands/larkwell", body), HttpStatusCode.UnprocessableEntity, "invalid")
-        assertEquals(before, Files.readString(app.brands.brandFile("larkwell")))
+        assertEquals(before, withContext(Dispatchers.IO) { Files.readString(app.brands.brandFile("larkwell")) })
         assertEquals(0L, app.brands.readMeta("larkwell")!!.revision)
         assertFalse(Files.exists(app.brands.dir("larkwell").resolve("brand.candidate.json")))
         assertError(
@@ -323,7 +325,7 @@ class BrandRoutesTest {
         assertTrue(client.getText("/api/templates?campaignId=$GOLDEN").contains(id), "it is a choice for a campaign")
 
         val current = studioJson.decodeFromString<BrandView>(client.getText("/api/brands/larkwell"))
-        val before = Files.readString(app.brands.brandFile("larkwell"))
+        val before = withContext(Dispatchers.IO) { Files.readString(app.brands.brandFile("larkwell")) }
         val body = studioJson.encodeToString(UpdateBrandRequest(0, current.brand.copy(template = id), current.meta))
         val refused = assertError(
             client.putJson("/api/brands/larkwell", body),
@@ -332,7 +334,7 @@ class BrandRoutesTest {
         )
         val problems = refused["details"]!!.jsonObject["problems"]!!.jsonArray.map { it.jsonPrimitive.content }
         assertEquals(listOf("template \"$id\" is not one of: ${builtInTemplateIds.joinToString()}"), problems)
-        assertEquals(before, Files.readString(app.brands.brandFile("larkwell")))
+        assertEquals(before, withContext(Dispatchers.IO) { Files.readString(app.brands.brandFile("larkwell")) })
         assertEquals(0L, app.brands.readMeta("larkwell")!!.revision)
 
         // A new kit is refused the same way.
@@ -392,7 +394,7 @@ class BrandRoutesTest {
         g.color = Color(0x0000FF)
         g.fillRect(50, 0, 50, 50)
         g.dispose()
-        val png = ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
+        val png = withContext(Dispatchers.IO) { ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray() }
         val asset = studioJson.decodeFromString<Asset>(client.upload(png, "two.png", uploadMeta()).bodyAsText())
         val response = client.get("/api/brands/larkwell/palette-suggestion?assetId=${asset.id}")
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
@@ -416,7 +418,7 @@ class BrandRoutesTest {
             "bad_request"
         )
         assertError(client.get("/api/brands/larkwell/palette-suggestion"), HttpStatusCode.BadRequest, "bad_request")
-        val clearImage = ByteArrayOutputStream().also { ImageIO.write(BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB), "png", it) }.toByteArray()
+        val clearImage = withContext(Dispatchers.IO) { ByteArrayOutputStream().also { ImageIO.write(BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB), "png", it) }.toByteArray() }
         val clear = studioJson.decodeFromString<Asset>(client.upload(clearImage, "clear.png", uploadMeta()).bodyAsText())
         assertError(client.get("/api/brands/larkwell/palette-suggestion?assetId=${clear.id}"), HttpStatusCode.UnprocessableEntity, "invalid")
     }
@@ -604,15 +606,19 @@ class BrandRoutesTest {
         application { studioModule(app) }
         reviewedAndApproved(app)
         val view = client.brandView("larkwell")
-        val brandBefore = Files.readAllBytes(app.brands.brandFile("larkwell"))
-        val kitBefore = Files.readAllBytes(app.brands.dir("larkwell").resolve("kit.json"))
+        val (brandBefore, kitBefore) = withContext(Dispatchers.IO) {
+            Files.readAllBytes(app.brands.brandFile("larkwell")) to Files.readAllBytes(app.brands.dir("larkwell").resolve("kit.json"))
+        }
         assertEquals(HttpStatusCode.OK, client.saveKit("larkwell", view).status)
+        val (brandAfter, kitAfter) = withContext(Dispatchers.IO) {
+            Files.readAllBytes(app.brands.brandFile("larkwell")) to Files.readAllBytes(app.brands.dir("larkwell").resolve("kit.json"))
+        }
         assertTrue(
-            brandBefore.contentEquals(Files.readAllBytes(app.brands.brandFile("larkwell"))),
+            brandBefore.contentEquals(brandAfter),
             "brand.json is the same bytes"
         )
         assertTrue(
-            kitBefore.contentEquals(Files.readAllBytes(app.brands.dir("larkwell").resolve("kit.json"))),
+            kitBefore.contentEquals(kitAfter),
             "kit.json is the same bytes"
         )
         assertEquals(
@@ -747,7 +753,7 @@ class BrandRoutesTest {
         val notAPicture = studioJson.decodeFromString<Asset>(
             client.upload(pngBytes(120, 60), "x.png", uploadMeta(brandId = "newbrand", kind = "logo")).bodyAsText()
         )
-        Files.write(app.assets.originalPath(notAPicture), byteArrayOf(1, 2, 3))
+        withContext(Dispatchers.IO) { Files.write(app.assets.originalPath(notAPicture), byteArrayOf(1, 2, 3)) }
         val unreadable = assertError(
             client.postJson("/api/brands", create("newbrand", input(), meta("newbrand", notAPicture.id))),
             HttpStatusCode.UnprocessableEntity,

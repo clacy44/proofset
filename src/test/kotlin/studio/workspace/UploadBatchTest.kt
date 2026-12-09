@@ -8,6 +8,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -20,8 +23,8 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.io.TempDir
 
-private const val WAIT_LIMIT_MS = 10_000L
-private const val STILL_WAITING_MS = 500L
+private val WAIT_LIMIT = 10.seconds
+private val STILL_WAITING = 500.milliseconds
 
 /** What a batch of uploads does to the coroutine that feeds it. */
 class UploadBatchTest {
@@ -43,9 +46,9 @@ class UploadBatchTest {
         try {
             assertTrue(withContext(Dispatchers.IO) { store.entered.await(60, TimeUnit.SECONDS) }, "no write began")
             // Room is for two queued writes, and the first is held, so the caller waits in its third write.
-            assertEquals(42, withTimeout(WAIT_LIMIT_MS) { async(single) { 42 }.await() })
+            assertEquals(42, withTimeout(WAIT_LIMIT) { async(single) { 42 }.await() })
             caller.cancel()
-            withTimeout(WAIT_LIMIT_MS) { caller.join() }
+            withTimeout(WAIT_LIMIT) { caller.join() }
             assertTrue(caller.isCancelled)
         } finally {
             store.release.countDown()
@@ -69,16 +72,24 @@ class UploadBatchTest {
                     awaitCancellation()
                 } finally {
                     // True only when abandon came back normally and after the held write was let go.
-                    val returned = runCatching { batch.abandon() }.isSuccess
+                    val returned = try {
+                        batch.abandon()
+                        true
+                    } catch (e: CancellationException) {
+                        outcome.complete(false)
+                        throw e
+                    } catch (_: Throwable) {
+                        false
+                    }
                     outcome.complete(returned && store.release.count == 0L)
                 }
             }
             owner.cancel()
             // The write is still held, so abandon must still be waiting for it: an abandon that came back would have
             // completed the outcome by now.
-            assertNull(withTimeoutOrNull(STILL_WAITING_MS) { outcome.await() }, "abandon came back with the write held")
+            assertNull(withTimeoutOrNull(STILL_WAITING) { outcome.await() }, "abandon came back with the write held")
             store.release.countDown()
-            assertTrue(withTimeout(WAIT_LIMIT_MS) { outcome.await() }, "abandon came back before the write ended")
+            assertTrue(withTimeout(WAIT_LIMIT) { outcome.await() }, "abandon came back before the write ended")
             assertTrue(Files.exists(file(workspace, 0)), "the write that began did not finish")
         } finally {
             store.release.countDown()

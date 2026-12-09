@@ -5,8 +5,6 @@ import io.github.clacy44.creative.pipeline.template.FillSpec
 import io.github.clacy44.creative.pipeline.template.ShapeSpec
 import io.github.clacy44.creative.pipeline.template.plan.compiler.brand
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.round4
-import io.github.clacy44.creative.pipeline.template.plan.compiler.line
-import io.github.clacy44.creative.pipeline.template.plan.compiler.number
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.Panel
 import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape

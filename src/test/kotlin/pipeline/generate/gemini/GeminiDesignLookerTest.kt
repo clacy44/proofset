@@ -1,6 +1,5 @@
 package io.github.clacy44.creative.pipeline.generate.gemini
 
-import com.sun.net.httpserver.HttpServer
 import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.HttpReply
 import io.github.clacy44.creative.pipeline.generate.LayoutCallFacts
@@ -17,7 +16,6 @@ import io.github.clacy44.creative.pipeline.generate.TEST_KEY
 import io.github.clacy44.creative.pipeline.generate.geminiLayoutRequestBody
 import io.github.clacy44.creative.pipeline.generate.geminiLookRequestBody
 import io.github.clacy44.creative.pipeline.generate.lookFaultOf
-import java.net.InetSocketAddress
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
@@ -61,7 +59,7 @@ class GeminiDesignLookerTest {
 
     private class Script(private vararg val replies: HttpReply) {
         val bodies = mutableListOf<String>()
-        suspend fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
+        fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
     }
 
     private fun look(
@@ -370,7 +368,7 @@ class GeminiDesignLookerTest {
     @Test
     fun `a call that outlasts the limit is a failed call, and a server error is told by its status line and none of its text`() {
         val slow = Script(HttpReply(200, "{}"))
-        val limited = GeminiDesignLooker("m", timeout = 1.seconds, client = FakeProvider.of { delay(5_000); slow.send(it) }.textClient())
+        val limited = GeminiDesignLooker("m", timeout = 1.seconds, client = FakeProvider.of { delay(5.seconds); slow.send(it) }.textClient())
         assertEquals("Gemini did not answer in 1 s", assertIs<LookFailed>(runBlocking { limited.look(pictures, sizes) }).sentence)
         val broken = GeminiDesignLooker("m", client = FakeProvider.replying(HttpReply(500, "secret detail " + encoded[0])).textClient())
         val failed = assertIs<LookFailed>(runBlocking { broken.look(pictures, sizes) })

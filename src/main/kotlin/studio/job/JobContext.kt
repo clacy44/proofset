@@ -7,7 +7,6 @@ import io.github.clacy44.creative.studio.job.model.JobEvent
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.serverLog
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonObject
 
 /**

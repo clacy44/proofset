@@ -31,7 +31,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -139,7 +141,7 @@ class LayoutReuseTest {
         application { studioModule(app) }
         val source = client.acceptedDesign(GOLDEN)
         app.wroteBy(source, "gemini", "gemini-test-model")
-        val sourceFile = Files.readAllBytes(app.workspace.resolve("layouts", "$source.json"))
+        val sourceFile = withContext(Dispatchers.IO) { Files.readAllBytes(app.workspace.resolve("layouts", "$source.json")) }
         val response = client.take(summer, source)
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val view = response.bodyAsText().obj()
@@ -160,7 +162,7 @@ class LayoutReuseTest {
         assertEquals(LayoutStatus.ACCEPTED, stored.status)
         assertEquals(app.layouts.peek(source)!!.plan, stored.plan, "the plan is the one that was taken")
         assertTrue(
-            Files.readAllBytes(app.workspace.resolve("layouts", "$source.json")).contentEquals(sourceFile),
+            withContext(Dispatchers.IO) { Files.readAllBytes(app.workspace.resolve("layouts", "$source.json")) }.contentEquals(sourceFile),
             "the design it was taken from is as it was"
         )
         // It is on the catalog of the campaign's brand, and the campaign may use it.

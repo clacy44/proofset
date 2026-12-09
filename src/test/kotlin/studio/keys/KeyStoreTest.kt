@@ -24,7 +24,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.io.TempDir
 
 class KeyStoreTest {
@@ -104,7 +104,7 @@ class KeyStoreTest {
         val store = store("A=1\n")
         val keys = (1..12).map { "test-key-number-$it-test-key-number" }
         keys.map { key -> async(Dispatchers.Default) { store.save(ProviderKey.GEMINI, key) } }.awaitAll()
-        val lines = Files.readAllLines(file).filter { it.startsWith(gemini) }
+        val lines = withContext(Dispatchers.IO) { Files.readAllLines(file) }.filter { it.startsWith(gemini) }
         assertEquals(1, lines.size)
         assertEquals(store.current()[gemini], lines.single().substringAfter("="))
         assertEquals(keys.toSet(), store.held().toSet())
@@ -205,7 +205,7 @@ class KeyStoreTest {
         })
         runBlocking {
             val job = launch(Dispatchers.Default) { change(store) }
-            assertTrue(replaced.await(10, TimeUnit.SECONDS), "the file was replaced")
+            assertTrue(withContext(Dispatchers.IO) { replaced.await(10, TimeUnit.SECONDS) }, "the file was replaced")
             job.cancel()
             release.countDown()
             job.join()

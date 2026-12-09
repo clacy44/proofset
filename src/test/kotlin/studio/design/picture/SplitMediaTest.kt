@@ -32,7 +32,6 @@ import io.github.clacy44.creative.studio.design.layout.addCustomSize
 import io.github.clacy44.creative.studio.design.layout.layoutContext
 import io.github.clacy44.creative.studio.job.model.JobStatus
 import io.github.clacy44.creative.studio.obj
-import io.github.clacy44.creative.studio.picture.cutout.cutoutPicture
 import io.github.clacy44.creative.studio.pngBytes
 import io.github.clacy44.creative.studio.postJson
 import io.github.clacy44.creative.studio.production.FakeGenerator

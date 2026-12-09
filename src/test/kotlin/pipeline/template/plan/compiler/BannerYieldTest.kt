@@ -43,9 +43,9 @@ import kotlin.test.assertTrue
 class BannerYieldTest {
     private val bannerSizes = builtInFormats().filter { aspectClassOf(it) == AspectClass.WIDE || aspectClassOf(it) == AspectClass.STRIP }
 
-    private fun panel(shape: PanelShape, area: Area) = Panel(shape, area, Role.ACCENT, 100, false)
+    private fun panel(area: Area) = Panel(PanelShape.RECT, area, Role.ACCENT, 100, false)
 
-    private val everywhere = panel(PanelShape.RECT, Area(0, 0, 12, 12))
+    private val everywhere = panel(Area(0, 0, 12, 12))
 
     private fun template(wide: List<Panel>, strip: List<Panel> = wide): Template =
         compiled(

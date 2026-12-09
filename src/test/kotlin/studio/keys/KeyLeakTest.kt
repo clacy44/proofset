@@ -68,7 +68,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -212,7 +214,7 @@ class KeyLeakTest {
         assertTrue(gemini.calls.get() > 0, "the provider was asked, so the failure path ran")
         val shown = client.getText("/api/jobs/${job.id}")
         assertClean(app, shown, job.error.orEmpty(), job.events.joinToString("\n") { it.message + " " + it.data })
-        val reports = Files.walk(app.workspace.root).use { p -> p.filter { it.fileName.toString().let { n -> n == "report.json" || n == "report.html" } }.toList() }
+        val reports = withContext(Dispatchers.IO) { Files.walk(app.workspace.root).use { p -> p.filter { it.fileName.toString().let { n -> n == "report.json" || n == "report.html" } }.toList() } }
         assertEquals(emptyList(), reports, "the run's own files (report, pictures) are no longer written, so no file of the workspace can hold what they held")
     }
 
@@ -224,14 +226,14 @@ class KeyLeakTest {
         val text = client.getText("/api/providers")
         assertFalse(text.contains("AIzaSy") || text.contains("quoted") || text.contains(bad), text)
         assertFalse(text.contains("sk-proj"), text)
-        val providers = studioJson.parseToJsonElement(text) as kotlinx.serialization.json.JsonArray
-        val gemini = providers.map { it as kotlinx.serialization.json.JsonObject }.first { it.str("id") == "gemini" }
+        val providers = studioJson.parseToJsonElement(text) as JsonArray
+        val gemini = providers.map { it as JsonObject }.first { it.str("id") == "gemini" }
         assertEquals("false", gemini.getValue("available").toString())
         assertTrue(gemini.str("note").startsWith("Not available"), gemini.str("note"))
         assertEquals(
             "true",
             providers
-                .map { it as kotlinx.serialization.json.JsonObject }
+                .map { it as JsonObject }
                 .first { it.str("id") == "openai" }
                 .getValue("available")
                 .toString()
@@ -252,7 +254,7 @@ class KeyLeakTest {
      * The text every place a layout job can leave a trace holds: the job as shown, its error, its events, and the files
      * of the workspace, answers included.
      */
-    private fun assertLayoutJobClean(app: StudioApp, shown: String, job: io.github.clacy44.creative.studio.job.model.Job) {
+    private fun assertLayoutJobClean(app: StudioApp, shown: String, job: Job) {
         assertClean(
             app,
             shown,
@@ -280,7 +282,7 @@ class KeyLeakTest {
         assertEquals(emptyList(), app.layouts.ids(), name)
         val files = answerFiles(app)
         assertEquals(1, files.size, name)
-        val answer = Files.readString(files.single())
+        val answer = withContext(Dispatchers.IO) { Files.readString(files.single()) }
         assertTrue(answer.contains("[key removed]"), "$name: the answer file says that something was removed: $answer")
         assertFalse(answer.contains(secret), name)
         assertFalse(client.getText("/api/layouts").contains(secret), name)
@@ -327,7 +329,7 @@ class KeyLeakTest {
         assertTrue("[link removed]" in kept, kept)
         assertTrue(kept.length <= 300 && kept.none { it.isISOControl() }, kept)
         assertLayoutJobClean(app, client.getText("/api/jobs/${job.id}"), job)
-        val answer = studioJson.parseToJsonElement(Files.readString(answerFiles(app).single())) as kotlinx.serialization.json.JsonObject
+        val answer = studioJson.parseToJsonElement(Files.readString(answerFiles(app).single())) as JsonObject
         assertEquals(kept, answer.str("schemaRefusal"))
         assertEquals("jsonOnly", answer.str("schemaMode"))
         assertEquals(emptyList(), filesHolding(app, "generativelanguage.example"))
@@ -360,7 +362,7 @@ class KeyLeakTest {
         val scripted = ScriptedGemini { _, input, _ -> recordedFor(input, "good-split-window") }
         val app = layoutApp(dir, scripted, key = secret)
         application { studioModule(app) }
-        for (direction in listOf("use $secret please", "like $shaped", "$secret")) {
+        for (direction in listOf("use $secret please", "like $shaped", secret)) {
             val refused = assertError(
                 client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":1,\"direction\":\"$direction\"}"), HttpStatusCode.BadRequest, "bad_request"
             )
@@ -369,8 +371,12 @@ class KeyLeakTest {
         }
         assertEquals(0, scripted.calls.get(), "nothing was asked")
         assertEquals(emptyList(), app.layouts.ids())
-        assertFalse(Files.exists(app.workspace.root.resolve("layouts")) && Files.list(app.workspace.root.resolve("layouts")).use { it.findAny().isPresent }, "no layout file and no answer file")
-        assertFalse(Files.exists(app.workspace.root.resolve("jobs")) && Files.list(app.workspace.root.resolve("jobs")).use { it.findAny().isPresent }, "no job file")
+        val (anyLayoutFile, anyJobFile) = withContext(Dispatchers.IO) {
+            (Files.exists(app.workspace.root.resolve("layouts")) && Files.list(app.workspace.root.resolve("layouts")).use { it.findAny().isPresent }) to
+                (Files.exists(app.workspace.root.resolve("jobs")) && Files.list(app.workspace.root.resolve("jobs")).use { it.findAny().isPresent })
+        }
+        assertFalse(anyLayoutFile, "no layout file and no answer file")
+        assertFalse(anyJobFile, "no job file")
         // A direction that holds no key is taken.
         assertEquals(
             HttpStatusCode.Accepted,
@@ -419,7 +425,7 @@ class KeyLeakTest {
         val app = layoutApp(dir, scripted, key = secret)
         application { studioModule(app) }
         val phrase = "a-picture-led-edge-to-edge-composition-with-a-calm-panel-and-a-quiet-corner"
-        assertTrue(phrase.length > 32 && phrase.none { it.isDigit() })
+        assertTrue(phrase.none { it.isDigit() })
         assertEquals(
             HttpStatusCode.Accepted,
             client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"count\":1,\"direction\":\"$phrase\"}").status
@@ -464,7 +470,7 @@ class KeyLeakTest {
         }
         val done = app.awaitJob(job.id)
         assertEquals(JobStatus.FAILED, done.status)
-        val file = Files.readString(app.workspace.root.resolve("jobs/${job.id}.json"))
+        val file = withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("jobs/${job.id}.json")) }
         val shown = client.getText("/api/jobs/${job.id}")
         val replay = client.getText("/api/jobs/${job.id}/events")
         for ((where, text) in listOf("the job file" to file, "the job as shown" to shown, "the replay of its events" to replay)) {
@@ -546,7 +552,7 @@ class KeyLeakTest {
         )
         val sourceId = imported.bodyAsText().obj().str("id")
         val jobsBefore = app.jobs.forCampaign(GOLDEN).map { it.id }
-        for (direction in listOf("use $secret please", "like $shaped", "$secret")) {
+        for (direction in listOf("use $secret please", "like $shaped", secret)) {
             val refused = assertError(
                 client.postJson("/api/campaigns/$GOLDEN/layouts/generate", "{\"fromLayoutId\":\"$sourceId\",\"direction\":\"$direction\"}"), HttpStatusCode.BadRequest, "bad_request"
             )
@@ -567,7 +573,7 @@ class KeyLeakTest {
         assertEquals(1, scripted.calls.get(), "an answer that repeats a key is not sent back in a repair")
         assertLayoutJobClean(app, client.getText("/api/jobs/${job.id}"), job)
         assertEquals(listOf(sourceId), app.layouts.ids())
-        val answer = Files.readString(answerFiles(app).single())
+        val answer = withContext(Dispatchers.IO) { Files.readString(answerFiles(app).single()) }
         assertTrue(answer.contains("THE LAYOUT TO REVISE"), "the answer file holds the request, with the source plan")
         assertTrue(answer.contains("[key removed]"), answer)
         assertFalse(answer.contains(secret))
@@ -606,7 +612,7 @@ class KeyLeakTest {
             job,
             scripted
         )
-        assertTrue(answerFiles(app).isNotEmpty() && answerFiles(app).all { !Files.readString(it).contains(secret) })
+        assertTrue(answerFiles(app).isNotEmpty() && withContext(Dispatchers.IO) { answerFiles(app).all { !Files.readString(it).contains(secret) } })
         assertEquals(emptyList(), app.layouts.ids())
     }
 
@@ -711,7 +717,7 @@ class KeyLeakTest {
         // The design was stored while the key was not configured: its idea holds the value that the studio now has as
         // its key.
         val before = layoutApp(dir, ScriptedGemini { _, _, _ -> error("no provider is called here") }, key = null)
-        val storedId = runBlocking {
+        val storedId = run {
             val idea = JsonPrimitive("A picture window on one side and $secret on the panel with the words.")
             val id = before.layoutLibrary
                 .import(GOLDEN, ImportLayoutRequest(JsonObject(recordedPlan("good-split-window") + ("idea" to idea))))
@@ -776,7 +782,7 @@ class KeyLeakTest {
         assertEquals(listOf(sentence), job.events("layoutRefused").single().problems())
         assertEquals(emptyList(), app.layouts.ids(), "no design is stored")
         assertLayoutJobClean(app, client.getText("/api/jobs/${job.id}"), job)
-        val file = Files.readString(answerFiles(app).single())
+        val file = withContext(Dispatchers.IO) { Files.readString(answerFiles(app).single()) }
         assertTrue(file.contains("[key removed]"), "the answer file says that something was removed")
         val shown = listOf(
             client.getText("/api/jobs/${job.id}"),
@@ -890,9 +896,9 @@ class KeyLeakTest {
         note(client.get("/api/providers"))
         for (text in answers) assertNoPiece(text, "an answer or a job", KEY_ONE, KEY_TWO)
         assertTrue(answers.any { it.contains("[key removed]") }, "what was removed is marked")
-        for (file in Files.walk(app.workspace.root).use { s -> s.filter { Files.isRegularFile(it) }.toList() }) {
+        for (file in withContext(Dispatchers.IO) { Files.walk(app.workspace.root).use { s -> s.filter { Files.isRegularFile(it) }.toList() } }) {
             assertNoPiece(
-                String(Files.readAllBytes(file), Charsets.ISO_8859_1),
+                String(withContext(Dispatchers.IO) { Files.readAllBytes(file) }, Charsets.ISO_8859_1),
                 "the workspace file ${app.workspace.root.relativize(file)}",
                 KEY_ONE,
                 KEY_TWO
@@ -901,7 +907,7 @@ class KeyLeakTest {
         assertNoPiece(logs.text, "the log", KEY_ONE, KEY_TWO)
         assertFalse(studio.settingsFile.startsWith(app.workspace.root), "the settings file is outside the workspace")
         assertNoPiece(
-            String(Files.readAllBytes(studio.settingsFile), Charsets.ISO_8859_1),
+            String(withContext(Dispatchers.IO) { Files.readAllBytes(studio.settingsFile) }, Charsets.ISO_8859_1),
             "the settings file once the keys are removed",
             KEY_ONE,
             KEY_TWO

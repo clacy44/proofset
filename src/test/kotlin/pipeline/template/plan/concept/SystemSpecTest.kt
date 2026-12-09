@@ -19,12 +19,14 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 
+private const val FLASH_SCRIPT = "/layouts/systems/flash-script.json"
+
 /** The axes of a design system, derived from its plan file and nothing else (PlanSystem.kt). */
 class SystemSpecTest {
     private fun spec(id: String) = systemSpecs.single { it.id == id }
 
-    private fun resource(path: String): String =
-        (LayoutPlan::class.java.getResourceAsStream(path) ?: error("no resource $path")).use { String(it.readAllBytes(), Charsets.UTF_8) }
+    private fun resource(): String =
+        (LayoutPlan::class.java.getResourceAsStream(FLASH_SCRIPT) ?: error("no resource $FLASH_SCRIPT")).use { String(it.readAllBytes(), Charsets.UTF_8) }
 
     @Test
     fun `the systems are those of systemPlanIds, in its order, each over its own plan`() {
@@ -95,7 +97,7 @@ class SystemSpecTest {
     fun `a file read through readSystemPlans derives its axes with no change to the code`() {
         // A flash script plan with its brush turned into a triangle, its band into an outline triangle and its type set
         // into the poster: a new system in a new file.
-        val text = resource("/layouts/systems/flash-script.json")
+        val text = resource()
             .replace("\"brush\"", "\"triangle\"")
             .replace("\"bandUp\"", "\"triangleOutline\"")
             .replace("\"script\"", "\"poster\"")

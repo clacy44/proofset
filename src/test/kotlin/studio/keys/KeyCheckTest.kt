@@ -214,7 +214,7 @@ class KeyCheckTest {
         val none = KeyStore(KeyFile(dir.resolve("settings/.env")), emptyMap()) { _, _ -> KeyReply(200, listed = true) }
         assertEquals(
             "no_key",
-            assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.let { it.code }
+            assertFailsWith<ApiException> { checkKey(none, ProviderKey.OPENAI, emptyList()) }.code
         )
         assertEquals(
             "There is no OpenAI key to check. Save one first.",

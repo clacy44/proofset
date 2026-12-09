@@ -1,9 +1,5 @@
 package io.github.clacy44.creative.pipeline.translate
 
-import io.github.clacy44.creative.pipeline.translate.CopyField
-import io.github.clacy44.creative.pipeline.translate.FieldFailed
-import io.github.clacy44.creative.pipeline.translate.FieldWritten
-import io.github.clacy44.creative.pipeline.translate.TranslationRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

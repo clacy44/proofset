@@ -65,8 +65,11 @@ class KitReadTest {
         // Every change under the workspace, however short-lived, is seen by the watch on the kit's folder (a snapshot
         // file beside brand.json was one).
         val kitFolder = app.workspace.resolve("brands", "migasol")
-        val watch = kitFolder.fileSystem.newWatchService()
-        kitFolder.register(watch, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE)
+        val watch = withContext(Dispatchers.IO) {
+            kitFolder.fileSystem.newWatchService().also {
+                kitFolder.register(it, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE)
+            }
+        }
         val paths = listOf(
             "/api/brands/migasol",
             "/api/brands",
@@ -85,7 +88,7 @@ class KitReadTest {
             key.pollEvents().forEach { seen += "${it.kind()} ${it.context()}" }
             key.reset()
         }
-        watch.close()
+        withContext(Dispatchers.IO) { watch.close() }
         assertEquals(emptyList(), seen, "nothing was created, changed or removed in the kit's folder")
         assertEquals(before, tree(app.workspace.root), "and no file of the workspace differs after the reads")
     }

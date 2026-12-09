@@ -12,7 +12,6 @@ import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.serializer
 
 /**
  * Where the example plan is kept: a resource that is itself proved by the tests. The model is no longer shown it in the

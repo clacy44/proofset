@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -16,7 +17,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.io.TempDir
 
-private const val WAIT_LIMIT_MS = 10_000L
+private val WAIT_LIMIT = 10.seconds
 
 /** A brand kit that has to be loaded waits for the decode gate without holding the thread that asked. */
 class RenderContextThreadTest {
@@ -43,10 +44,10 @@ class RenderContextThreadTest {
             // One thread for the load and for the probe: if the load blocked it, the probe could never run.
             val single = Dispatchers.Default.limitedParallelism(1)
             val loading = async(single) { app.renderContexts.forBrand("migasol") }
-            assertEquals(42, withTimeout(WAIT_LIMIT_MS) { async(single) { 42 }.await() })
+            assertEquals(42, withTimeout(WAIT_LIMIT) { async(single) { 42 }.await() })
             release.countDown()
             holders.awaitAll()
-            assertEquals("migasol", withTimeout(60_000) { loading.await() }.brandId)
+            assertEquals("migasol", withTimeout(60.seconds) { loading.await() }.brandId)
         } finally {
             release.countDown()
         }

@@ -37,6 +37,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -121,7 +123,7 @@ class DesignRoutesTest {
                 .trim('"') }
         )
         assertError(client.create("odd-one", ",'designMode':'robot'"), HttpStatusCode.BadRequest, "bad_request")
-        val file = Files.readString(app.workspace.root.resolve("campaigns/model-one/campaign.json"))
+        val file = withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/model-one/campaign.json")) }
         assertTrue("\"designMode\": \"ai\"" in file && "\"designDirection\": \"warm and calm\"" in file, file)
     }
 
@@ -130,12 +132,14 @@ class DesignRoutesTest {
         val app = app()
         application { studioModule(app) }
         val path = app.workspace.root.resolve("campaigns/$GOLDEN/campaign.json")
-        val stored = studioJson.parseToJsonElement(Files.readString(path)).jsonObject
+        val stored = studioJson.parseToJsonElement(withContext(Dispatchers.IO) { Files.readString(path) }).jsonObject
         assertEquals("standard", stored.str("designMode"))
-        Files.writeString(
-            path,
-            studioJson.encodeToString(JsonObject.serializer(), JsonObject(stored - "designMode" - "designDirection"))
-        )
+        withContext(Dispatchers.IO) {
+            Files.writeString(
+                path,
+                studioJson.encodeToString(JsonObject.serializer(), JsonObject(stored - "designMode" - "designDirection"))
+            )
+        }
         assertEquals(DesignMode.STANDARD, app.campaigns.require(GOLDEN).designMode)
         assertEquals("standard", client.campaignOf(GOLDEN).str("designMode"))
         assertEquals("standard", client.design().str("mode"))
@@ -382,7 +386,7 @@ class DesignRoutesTest {
         assertEquals("Hand Made", unreadable.str("name"))
         assertEquals(staleLayoutProblem("the campaign it was made for no longer exists"), unreadable.str("problem"))
         assertEquals("design", client.design().str("next"), "a design that cannot be used is asked for again")
-        Files.delete(app.workspace.root.resolve("layouts/$id.json"))
+        withContext(Dispatchers.IO) { Files.delete(app.workspace.root.resolve("layouts/$id.json")) }
         val missing = client.design().getValue("current").jsonObject
         assertEquals("missing", missing.str("source"))
         assertEquals("A design", missing.str("name"))

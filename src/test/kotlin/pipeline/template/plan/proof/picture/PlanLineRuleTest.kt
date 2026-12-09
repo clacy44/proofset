@@ -9,7 +9,6 @@ import io.github.clacy44.creative.pipeline.render.shapeLayer
 import io.github.clacy44.creative.pipeline.template.Template
 import io.github.clacy44.creative.pipeline.template.larkwell
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
-import io.github.clacy44.creative.pipeline.template.plan.compiler.box
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
 import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
 import io.github.clacy44.creative.pipeline.template.plan.model.Area

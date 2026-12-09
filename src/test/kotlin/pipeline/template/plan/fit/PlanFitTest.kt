@@ -44,7 +44,6 @@ import io.github.clacy44.creative.pipeline.template.plan.proof.picture.located
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.locatedAt
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measurePicture
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measurePictureRules
-import io.github.clacy44.creative.pipeline.template.plan.proof.picture.measured
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.pictureProblems
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.sizeFloor
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.windowGuides
@@ -140,7 +139,7 @@ class PlanFitTest {
      * What the cover math gives on paper for [area] of each square size: the pairs that keep the product whole and
      * clear, and the least share it is drawn at.
      */
-    private fun worked(area: Area, own: Pair<PictureFocus, Int>, margin: Double): Pair<PictureFocus, Int>? {
+    private fun worked(area: Area, own: Pair<PictureFocus, Int>): Pair<PictureFocus, Int>? {
         val subject = assertNotNull(photo.subject)
         val pw = photo.width.toDouble()
         val ph = photo.height.toDouble()
@@ -167,7 +166,7 @@ class PlanFitTest {
                     (top - window.y) / window.height,
                     (window.y + window.height - bottom) / window.height
                 )
-                if (gaps.min() < margin - 1e-9) null else max((right - left) / w, (bottom - top) / h)
+                if (gaps.min() < PICTURE_FIT_MARGIN - 1e-9) null else max((right - left) / w, (bottom - top) / h)
             }
             if (sizes.any { it == null }) null else Triple(focus, zoom, sizes.filterNotNull().min())
         }
@@ -188,7 +187,7 @@ class PlanFitTest {
     fun `for a plain window the fit picks the pair that the cover math draws largest with 7 percent clear, and the pair is the one the rules measure as whole and clear`() {
         val own = PictureFocus.CENTER to MIN_ZOOM
         val accepted = squareWith(Picture(plainWindow, PictureMask.NONE, own.first, own.second))
-        val expected = assertNotNull(worked(plainWindow, own, PICTURE_FIT_MARGIN))
+        val expected = assertNotNull(worked(plainWindow, own))
         val fitted = fit(accepted)
         assertEquals(listOf(AspectClass.SQUARE), fitted.shapes.filter { it == AspectClass.SQUARE })
         val picture = pictureOf(fitted.accepted)

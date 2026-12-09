@@ -7,7 +7,6 @@ import io.github.clacy44.creative.pipeline.generate.LayoutText
 import io.github.clacy44.creative.pipeline.generate.ProviderFailure
 import io.github.clacy44.creative.pipeline.generate.providerFailure
 import java.io.IOException
-import java.io.InputStream
 import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -15,14 +14,13 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
@@ -49,7 +47,7 @@ class LayoutReplyLimitTest {
         started.createContext("/") { exchange ->
             try {
                 handler(exchange)
-            } catch (e: IOException) {
+            } catch (_: IOException) {
                 // The client went away, which is what it does when it has read as much as it will.
             } finally {
                 exchange.close()
@@ -76,7 +74,7 @@ class LayoutReplyLimitTest {
             val chunk = ByteArray(16 * 1024) { 'x'.code.toByte() }
             repeat(128) { exchange.responseBody.write(chunk) }
         }
-        val e = assertFailsWith<ImageGenerationException> { runBlocking { withTimeout(30_000) { writerFor(url).write("the rules", "the request") } } }
+        val e = assertFailsWith<ImageGenerationException> { runBlocking { withTimeout(30.seconds) { writerFor(url).write("the rules", "the request") } } }
         assertEquals("Gemini sent a reply that was too large", failureOf(e).summary)
         assertEquals("Gemini sent a reply of more than 512 KB, which is not read", e.message)
     }
@@ -90,7 +88,7 @@ class LayoutReplyLimitTest {
             exchange.responseBody.flush()
             over.await(60, TimeUnit.SECONDS)
         }
-        val e = assertFailsWith<ImageGenerationException> { runBlocking { withTimeout(15_000) { writerFor(url).write("the rules", "the request") } } }
+        val e = assertFailsWith<ImageGenerationException> { runBlocking { withTimeout(15.seconds) { writerFor(url).write("the rules", "the request") } } }
         assertEquals("Gemini sent a reply that was too large", failureOf(e).summary)
     }
 

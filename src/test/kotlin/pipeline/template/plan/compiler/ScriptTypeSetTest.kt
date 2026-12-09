@@ -70,7 +70,7 @@ class ScriptTypeSetTest {
     }
 
     /** The campaign of the example brand set in Inter, which draws Cyrillic, with this headline in every language. */
-    private fun campaignWith(headline: String): ProofCampaign {
+    private fun campaignWith(): ProofCampaign {
         val base = proofCampaignOf(larkwell)
         val tokens: BrandTokens = larkwell.under(Pairing("Inter", FontRef("Inter", 600), FontRef("Inter", 400)))
         return ProofCampaign(
@@ -78,7 +78,7 @@ class ScriptTypeSetTest {
             base.fonts,
             base.locales,
             base.customFormats,
-            base.copy.mapValues { (_, copy) -> copy.copy(headline = headline) }
+            base.copy.mapValues { (_, copy) -> copy.copy(headline = "Привет, лето") }
         )
     }
 
@@ -90,7 +90,7 @@ class ScriptTypeSetTest {
             emptyList(),
             proveTemplate(typedTemplate(diagonal, TypeSet.SCRIPT), spanish).problems.filter { "no glyph" in it }
         )
-        val russian = campaignWith("Привет, лето")
+        val russian = campaignWith()
         assertEquals(
             emptyList(),
             proveTemplate(diagonal, russian).problems.filter { "no glyph" in it },
@@ -106,7 +106,7 @@ class ScriptTypeSetTest {
     @Test
     fun `a campaign whose words the script face cannot draw is not offered the script set, and falls back to the brand's own face`() {
         val diagonal = checkNotNull(builtInTemplate("diagonal"))
-        val sets = fittingTypeSets(diagonal, campaignWith("Привет, лето"))
+        val sets = fittingTypeSets(diagonal, campaignWith())
         assertFalse(TypeSet.SCRIPT in sets, sets.toString())
         assertTrue(TypeSet.CLASSIC in sets)
         assertTrue(TypeSet.SCRIPT in fittingTypeSets(diagonal, proofCampaignOf(migasol)), "the example words are drawn")

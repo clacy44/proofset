@@ -122,9 +122,9 @@ internal val Throwable.noReply: Boolean
 
 /** The blocks of the answer: those of the model_output steps (a thought is not the answer). */
 internal val Interaction.output: List<Content>
-    get() = steps().orElse(emptyList()).asSequence()
+    get() = steps().getOrNull().orEmpty().asSequence()
         .filterIsInstance<ModelOutputStep>()
-        .flatMap { it.content().orElse(emptyList()) }
+        .flatMap { it.content().getOrNull().orEmpty() }
         .toList()
 
 private val Interaction.text: String
@@ -132,7 +132,7 @@ private val Interaction.text: String
 
 /** The status trimmed and in lower case; the SDK refuses a reply with none. */
 private val Interaction.statusWord: String
-    get() = status().map { it.value().trim().lowercase() }.orElse("")
+    get() = status().map { it.value().trim().lowercase() }.getOrNull().orEmpty()
 
 /** The status word and the usage counts exactly as sent: a negative count is left out. */
 private val Interaction.facts: LayoutCallFacts

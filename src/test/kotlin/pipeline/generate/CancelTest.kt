@@ -11,6 +11,7 @@ import io.github.clacy44.creative.pipeline.model.AspectRatio
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
@@ -35,14 +36,14 @@ class CancelTest {
         HoldingServer().use { server ->
             val job = launch(Dispatchers.Default) { call(server.baseUrl) }
             assertTrue(server.awaitRequests(1, 30.seconds), "the request arrived")
-            delay(200)
+            delay(200.milliseconds)
             val cancelled = TimeSource.Monotonic.markNow()
             job.cancelAndJoin()
             assertTrue(cancelled.elapsedNow() < 2.seconds, "the cancel ended the call: " + cancelled.elapsedNow())
             assertTrue(server.awaitLetGo(1, 5.seconds), "the connection was closed")
             // The join above proves the cancel; this wait only shows a retry, which comes after the SDK's first wait
             // (about half a second for OpenAI, 2 s for the Gemini text client).
-            delay(2_500)
+            delay(2_500.milliseconds)
             assertEquals(1, server.requests, "no request was sent after the cancel")
         }
     }
@@ -66,20 +67,20 @@ class CancelTest {
 
     private suspend fun FakeProvider.awaitReceived(count: Int) {
         withTimeout(30.seconds) {
-            while (received.size < count) delay(10)
+            while (received.size < count) delay(10.milliseconds)
         }
     }
 
     private fun cancelledWhileWaitingForTheNextTry(provider: FakeProvider, call: suspend () -> Unit) = runBlocking {
         val job = launch(Dispatchers.Default) { call() }
         provider.awaitReceived(1)
-        delay(500)
+        delay(500.milliseconds)
         assertTrue(job.isActive, "the call is waiting for its next try")
         assertEquals(1, provider.received.size, "the control: no second request has been sent yet")
         val cancelled = TimeSource.Monotonic.markNow()
         job.cancelAndJoin()
         assertTrue(cancelled.elapsedNow() < 2.seconds, "the cancel ended the wait, it was " + cancelled.elapsedNow())
-        delay(1_000)
+        delay(1.seconds)
         assertEquals(1, provider.received.size, "no request was sent after the cancel")
     }
 
@@ -113,7 +114,7 @@ class CancelTest {
         }
 
     private fun slowThenQuick(reply: HttpReply) = FakeProvider.of { body ->
-        delay(if ("SLOW" in body) 20_000 else 1_500)
+        delay(if ("SLOW" in body) 20.seconds else 1_500.milliseconds)
         reply
     }
 

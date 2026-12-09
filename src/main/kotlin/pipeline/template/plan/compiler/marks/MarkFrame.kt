@@ -6,9 +6,7 @@ import io.github.clacy44.creative.pipeline.template.BoxSpec
 import io.github.clacy44.creative.pipeline.template.LengthTerm
 import io.github.clacy44.creative.pipeline.template.LengthUnit
 import io.github.clacy44.creative.pipeline.template.parseLength
-import io.github.clacy44.creative.pipeline.template.plan.compiler.box
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
-import io.github.clacy44.creative.pipeline.template.plan.compiler.line
 import io.github.clacy44.creative.pipeline.template.plan.compiler.number
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.PanelShape

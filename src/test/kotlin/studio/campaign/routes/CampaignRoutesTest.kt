@@ -57,6 +57,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
@@ -144,7 +146,7 @@ class CampaignRoutesTest {
         assertFalse(v.campaign.seeded)
         assertEquals("diagonal", v.campaign.templateId) // the brand's template
         assertEquals(app.formats.presets().filter { it.inDefaultSet }.map { it.id }, v.campaign.formatIds)
-        val brief = parseBrief(Files.readString(app.workspace.root.resolve("campaigns/spring-sale/brief.json")))
+        val brief = parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/spring-sale/brief.json")) })
         assertEquals("spring-sale", brief.campaignId)
         assertEquals("Test everything", brief.message)
         assertEquals(listOf("alpha", "beta"), brief.products.map { it.id })
@@ -352,7 +354,7 @@ class CampaignRoutesTest {
         assertTrue(next.updatedAt >= current.updatedAt)
         assertEquals(
             "Refresh everything",
-            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh/brief.json"))).message
+            parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/summer-refresh/brief.json")) }).message
         )
         assertEquals(1, saved.size)
         assertEquals(0L, saved[0].first!!.revision)
@@ -394,7 +396,7 @@ class CampaignRoutesTest {
             studioJson.encodeToString(UpdateCampaignRequest(0, broken))
         )
         assertEquals(CampaignStatus.DRAFT, view(response.bodyAsText()).status)
-        val onDisk = parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh/brief.json")))
+        val onDisk = parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/summer-refresh/brief.json")) })
         assertEquals(loadBrief(Path.of("examples/larkwell/brief.json")).audience, onDisk.audience)
     }
 
@@ -459,7 +461,7 @@ class CampaignRoutesTest {
         assertEquals(emptyMap(), app.reviews.approvals("summer-refresh-b"))
         assertEquals(
             "summer-refresh-b",
-            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/summer-refresh-b/brief.json"))).campaignId
+            parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/summer-refresh-b/brief.json")) }).campaignId
         )
         assertEquals(
             key.toString(),
@@ -512,7 +514,7 @@ class CampaignRoutesTest {
     fun `import reads a pipeline brief, fills in the brand's defaults and 422s with the pipeline's problems`() = testApplication {
         val app = seededApp(dir)
         application { studioModule(app) }
-        val brief = Files.readString(Path.of("examples/migasol/brief.json"))
+        val brief = withContext(Dispatchers.IO) { Files.readString(Path.of("examples/migasol/brief.json")) }
         val response = client.postJson("/api/campaigns/import?brandId=migasol", brief)
         assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
         val c = view(response.bodyAsText()).campaign
@@ -523,7 +525,7 @@ class CampaignRoutesTest {
         assertEquals(2, c.brief.products.size)
         assertEquals(
             "buenas-mananas",
-            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas/brief.json"))).campaignId
+            parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas/brief.json")) }).campaignId
         )
         val taken = assertError(
             client.postJson("/api/campaigns/import?brandId=migasol", brief),
@@ -540,7 +542,7 @@ class CampaignRoutesTest {
         assertEquals("buenas-mananas-2", view(renamed.bodyAsText()).campaign.id)
         assertEquals(
             "buenas-mananas-2",
-            parseBrief(Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas-2/brief.json"))).campaignId
+            parseBrief(withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("campaigns/buenas-mananas-2/brief.json")) }).campaignId
         )
         val again = assertError(
             client.postJson("/api/campaigns/import?brandId=migasol", brief),
@@ -574,8 +576,7 @@ class CampaignRoutesTest {
         val app = seededApp(dir)
         application { studioModule(app) }
         val longId = "a".repeat(64)
-        val brief = Files
-            .readString(Path.of("examples/migasol/brief.json"))
+        val brief = withContext(Dispatchers.IO) { Files.readString(Path.of("examples/migasol/brief.json")) }
             .replace("\"buenas-mananas\"", "\"$longId\"")
         assertEquals(HttpStatusCode.Created, client.postJson("/api/campaigns/import?brandId=migasol", brief).status)
         val taken = assertError(

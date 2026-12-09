@@ -66,8 +66,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
@@ -262,18 +263,22 @@ class SceneLocationTest {
             files.map { it.fileName.toString() }.sorted()
         )
         val can = studioJson.parseToJsonElement(
-            Files.readString(
-                app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[0].bytes) + ".json")
-            )
+            withContext(Dispatchers.IO) {
+                Files.readString(
+                    app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[0].bytes) + ".json")
+                )
+            }
         ).jsonObject
         assertEquals(setOf("outcome", "box", "provider", "model", "date"), can.keys)
         assertEquals("found", can.str("outcome"))
         assertEquals(listOf(320, 415, 755, 585), can.getValue("box").jsonArray.map { it.jsonPrimitive.content.toInt() })
         assertEquals("gemini", can.str("provider"))
         val bar = studioJson.parseToJsonElement(
-            Files.readString(
-                app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[1].bytes) + ".json")
-            )
+            withContext(Dispatchers.IO) {
+                Files.readString(
+                    app.workspace.root.resolve("layouts/subjects/" + photographDigest(sent[1].bytes) + ".json")
+                )
+            }
         ).jsonObject
         assertEquals(setOf("outcome", "provider", "model", "date"), bar.keys)
         assertEquals("notFound", bar.str("outcome"))
@@ -501,14 +506,13 @@ class SceneLocationTest {
     }
 
     private fun productionApp(
-        folder: String,
         scripted: ScriptedGemini,
         locate: ScriptedGemini,
         builtWriters: AtomicInteger,
         builtLocators: AtomicInteger
     ): StudioApp {
         val app = StudioApp(
-            StudioConfig(dir.resolve(folder), DEFAULT_PORT, null, photographExamples),
+            StudioConfig(dir.resolve("workspace"), DEFAULT_PORT, null, photographExamples),
             mapOf("GEMINI_API_KEY" to FAKE_KEY),
             // recorded before systems (prompt 12 and earlier)
             designSystems = emptyList(),
@@ -535,7 +539,7 @@ class SceneLocationTest {
         val locate = ScriptedGemini { _, _, _ -> locateNotFound() }
         val writers = AtomicInteger()
         val locators = AtomicInteger()
-        val app = productionApp("workspace", scripted, locate, writers, locators)
+        val app = productionApp(scripted, locate, writers, locators)
         application { studioModule(app) }
         for (design in listOf(null, "keep", "auto")) {
             val body = if (design == null) placeholderBody() else placeholderBody("\"design\":\"$design\"")
@@ -596,7 +600,7 @@ class SceneLocationTest {
         val locate = syrupBox()
         val writers = AtomicInteger()
         val locators = AtomicInteger()
-        val app = productionApp("workspace", scripted, locate, writers, locators)
+        val app = productionApp(scripted, locate, writers, locators)
         application { studioModule(app) }
         app.asAi(GOLDEN)
         val job = app.awaitJob(client.startedProduction(GOLDEN))
@@ -628,11 +632,13 @@ class SceneLocationTest {
         assertEquals(2, assets.size)
         val keptFiles = listOf("jobs", "layouts").flatMap { folder ->
             val root = app.workspace.root.resolve(folder)
-            if (Files.isDirectory(root)) Files.walk(root).use { walk -> walk.filter { Files.isRegularFile(it) }.toList() } else emptyList()
+            withContext(Dispatchers.IO) {
+                if (Files.isDirectory(root)) Files.walk(root).use { walk -> walk.filter { Files.isRegularFile(it) }.toList() } else emptyList()
+            }
         }
         assertTrue(keptFiles.size >= 5, keptFiles.toString())
         val kept = buildList {
-            keptFiles.mapTo(this) { it.toString() to Files.readString(it) }
+            addAll(withContext(Dispatchers.IO) { keptFiles.map { it.toString() to Files.readString(it) } })
             add("the job" to studioJson.encodeToString(Job.serializer(), job))
         }
         val forbidden = buildList {
@@ -703,7 +709,7 @@ class SceneLocationTest {
         val job = app.awaitJob(client.startLayouts(LARKWELL, "{\"count\":1}"))
         assertEquals(JobStatus.FAILED, job.status)
         assertEquals(
-            Files.readString(Path.of("src/test/resources/layout-prompts/user-located-scene.txt")),
+            withContext(Dispatchers.IO) { Files.readString(Path.of("src/test/resources/layout-prompts/user-located-scene.txt")) },
             scripted.inputs.first()
         )
     }

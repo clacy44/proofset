@@ -17,8 +17,6 @@ import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.max
-import kotlin.math.min
 
 /** What the studio found in the photograph, as one sentence for the request. */
 fun pictureFactSentence(facts: PictureFacts): String {

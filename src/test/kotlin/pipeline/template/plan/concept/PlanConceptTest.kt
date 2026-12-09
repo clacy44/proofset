@@ -27,6 +27,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
+private const val GOOD_ARCH = "good-arch-golden"
+
 class PlanConceptTest {
     private fun families(kind: PictureKind?, count: Int = 4) = conceptsFor(count, kind, migasol.tokens).map { planTypeWord(it.family) to it.wordsOn }
 
@@ -375,10 +377,10 @@ class PlanConceptTest {
 
     private val arch = conceptsFor(1, PictureKind.PACK_SHOT, migasol.tokens).single()
 
-    private fun goodArch(): LayoutPlan = (decodePlan(recordedGood("good-arch-golden")) as PlanOk).value
+    private fun goodArch(): LayoutPlan = (decodePlan(recordedGood()) as PlanOk).value
 
-    private fun recordedGood(name: String): String {
-        val reply = (object {}.javaClass.getResourceAsStream("/layout-answers/$name.json") ?: error("no recorded answer $name")).use { String(it.readAllBytes(), Charsets.UTF_8) }
+    private fun recordedGood(): String {
+        val reply = (object {}.javaClass.getResourceAsStream("/layout-answers/$GOOD_ARCH.json") ?: error("no recorded answer $GOOD_ARCH")).use { String(it.readAllBytes(), Charsets.UTF_8) }
         val step = Json.parseToJsonElement(reply).jsonObject.getValue("steps").jsonArray.first().jsonObject
         return step.getValue("content").jsonArray.first().jsonObject.getValue("text").jsonPrimitive.content
     }

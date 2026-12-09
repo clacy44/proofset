@@ -49,8 +49,8 @@ class PlanStraddleTest {
 
     private fun inside(a: Area, b: Area) = b.x <= a.x && b.y <= a.y && b.x + b.w >= a.x + a.w && b.y + b.h >= a.y + a.h
 
-    private fun problemsWith(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout): List<String> = checkPlan(
-        calm.withShape(shape, change)
+    private fun problemsWith(change: (ShapeLayout) -> ShapeLayout): List<String> = checkPlan(
+        calm.withShape(AspectClass.SQUARE, change)
     )
 
     @Test
@@ -80,26 +80,26 @@ class PlanStraddleTest {
     @Test
     fun `a straddling button wholly inside the picture is refused with the sentence that says so`() {
         val picture = checkNotNull(calm.layouts.square.picture).area
-        val refused = problemsWith(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(maxOf(picture.x, 0) + 1, picture.y + 1, 2, 2))) }
+        val refused = problemsWith { it.copy(button = it.button.copy(area = Area(maxOf(picture.x, 0) + 1, picture.y + 1, 2, 2))) }
         assertTrue(refused.any { it.endsWith("button: it straddles the picture and lies wholly inside it; move its area so that part of it lies beyond the picture's edge") }, refused.toString())
     }
 
     @Test
     fun `a straddling button wholly on the ground is refused with the sentence that says so`() {
-        val refused = problemsWith(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = Area(0, 10, 3, 2))) }
+        val refused = problemsWith { it.copy(button = it.button.copy(area = Area(0, 10, 3, 2))) }
         assertTrue(refused.any { it.endsWith("button: it straddles the picture and lies wholly on the ground; move its area so that it shares cells with the picture") }, refused.toString())
     }
 
     @Test
     fun `a straddling button needs an area of its own and a picture to straddle, and a circle needs an area`() {
-        val noArea = problemsWith(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = null)) }
+        val noArea = problemsWith { it.copy(button = it.button.copy(area = null)) }
         assertTrue(
             noArea.any { it.endsWith("button: a straddling button needs an area of its own; give it one") },
             noArea.toString()
         )
-        val noPicture = problemsWith(AspectClass.SQUARE) { it.copy(picture = null) }
+        val noPicture = problemsWith { it.copy(picture = null) }
         assertTrue(noPicture.any { it.endsWith("button: it straddles the picture, and this shape has none; write straddle false") }, noPicture.toString())
-        val plainCircle = problemsWith(AspectClass.SQUARE) { it.copy(button = it.button.copy(area = null, straddle = false)) }
+        val plainCircle = problemsWith { it.copy(button = it.button.copy(area = null, straddle = false)) }
         assertTrue(plainCircle.any { it.endsWith("button: a circle needs an area of its own; give it one") }, plainCircle.toString())
     }
 

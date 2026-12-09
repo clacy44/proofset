@@ -43,7 +43,6 @@ import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.planFamilyIds
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
-import io.github.clacy44.creative.pipeline.template.plan.rules.pictureProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import java.awt.Color
 import java.awt.Graphics2D

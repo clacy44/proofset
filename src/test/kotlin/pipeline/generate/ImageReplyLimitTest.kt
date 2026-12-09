@@ -84,7 +84,7 @@ class ImageReplyLimitTest {
                 assertFailsWith<SocketTimeoutException> { generator.generate("a prompt", AspectRatio.SQUARE) }
                 assertTrue(started.elapsedNow() < 20.seconds, "the call ended at its limit: " + started.elapsedNow())
                 assertTrue(server.awaitLetGo(1, 5.seconds), "the connection was closed")
-                delay(500)
+                delay(500.milliseconds)
                 assertEquals(1, server.requests, "a call that timed out is not sent again")
             }
         }

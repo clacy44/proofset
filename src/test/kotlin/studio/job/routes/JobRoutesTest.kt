@@ -47,8 +47,10 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -188,7 +190,7 @@ class JobRoutesTest {
             !body.contains("secret.json") && !body.contains(dir.fileName.toString()),
             "no part of the path reaches the client"
         )
-        val file = Files.readString(dir.resolve("workspace").resolve("jobs").resolve("${job.id}.json"))
+        val file = withContext(Dispatchers.IO) { Files.readString(dir.resolve("workspace").resolve("jobs").resolve("${job.id}.json")) }
         assertTrue(!file.contains("secret.json"), "nor the job file")
         // A message a job writes about itself is cleaned of this machine's folders as well.
         val said = app.jobRunner.submit(JobKind.PRODUCE, campaign, request) { it.emit("warning", "Could not write $where/campaigns/x"); null }

@@ -284,7 +284,7 @@ class LayoutRoutesTest {
         assertTrue(problems.isNotEmpty() && problems.all { it.startsWith("Custom 250 x 250 ") }, problems.toString())
         assertTrue(problems.first().contains("cta: the button label needs"), problems.first())
         assertEquals(emptyList(), files(app))
-        assertFalse(Files.exists(app.workspace.root.resolve("layouts")) && Files.list(app.workspace.root.resolve("layouts")).use { it.findAny().isPresent }, "no layout file")
+        assertFalse(withContext(Dispatchers.IO) { Files.exists(app.workspace.root.resolve("layouts")) && Files.list(app.workspace.root.resolve("layouts")).use { it.findAny().isPresent } }, "no layout file")
 
         // The control: a plan that fits that size is stored, and the plan that was refused is stored for the campaign
         // without the size.
@@ -320,12 +320,12 @@ class LayoutRoutesTest {
         client.build(GOLDEN, listOf("hot-cake-mix/social-square/es-MX"), "missing")
         assertEquals(HttpStatusCode.OK, client.get("$preview&templateId=$id&scale=0.25").status)
         val file = app.workspace.root.resolve("layouts/$id.json")
-        val original = Files.readString(file)
+        val original = withContext(Dispatchers.IO) { Files.readString(file) }
         assertTrue(original.contains("\"zoom\""))
         client.build(GOLDEN, listOf("hot-cake-mix/social-square/es-MX"), "missing")
 
         // Changed by hand to a plan the rules refuse: the cache is not kept past the change.
-        Files.writeString(file, original.replace(Regex("\"zoom\"\\s*:\\s*100"), "\"zoom\":9999"))
+        withContext(Dispatchers.IO) { Files.writeString(file, original.replace(Regex("\"zoom\"\\s*:\\s*100"), "\"zoom\":9999")) }
         val changed = assertError(
             client.get("$preview&templateId=$id&scale=0.25"),
             HttpStatusCode.UnprocessableEntity,
@@ -349,19 +349,19 @@ class LayoutRoutesTest {
         )
 
         // Damaged: not JSON at all.
-        Files.writeString(file, "{ this is not json")
+        withContext(Dispatchers.IO) { Files.writeString(file, "{ this is not json") }
         assertTrue(
             client.getJson("/api/layouts").getValue("items").jsonArray.single().jsonObject.containsKey("problem")
         )
         assertEquals(HttpStatusCode.UnprocessableEntity, client.postJson("/api/layouts/$id/accept", "").status)
 
         // Put back as it was, it reads again.
-        Files.writeString(file, original)
+        withContext(Dispatchers.IO) { Files.writeString(file, original) }
         assertEquals(HttpStatusCode.OK, client.get("$preview&templateId=$id&scale=0.25").status)
 
         // Copied under another id: the file's name must be its own id.
         val other = "made-bbbbbbbb"
-        Files.writeString(app.workspace.root.resolve("layouts/$other.json"), original)
+        withContext(Dispatchers.IO) { Files.writeString(app.workspace.root.resolve("layouts/$other.json"), original) }
         val copied = client.getJson("/api/layouts").getValue("items").jsonArray.map { it.jsonObject }.first { it.str("id") == other }
         assertTrue(copied.containsKey("problem"), copied.toString())
         assertError(client.get("$preview&templateId=$other"), HttpStatusCode.UnprocessableEntity, "invalid")
@@ -422,7 +422,7 @@ class LayoutRoutesTest {
         val id = "made-huge0001"
         val empty = madeLayoutFile(id, "accepted", "{}", name = "")
         writeLayoutFile(app, id, madeLayoutFile(id, "accepted", "{}", name = "N".repeat(70_000 - empty.length)))
-        assertEquals(70_000L, Files.size(app.workspace.root.resolve("layouts/$id.json")))
+        assertEquals(70_000L, withContext(Dispatchers.IO) { Files.size(app.workspace.root.resolve("layouts/$id.json")) })
         val response = client.get("/api/layouts")
         assertEquals(HttpStatusCode.OK, response.status)
         val body = response.bodyAsText()
@@ -527,14 +527,14 @@ class LayoutRoutesTest {
         // one that was checked is refused.
         app.layouts.reprover = null
         val file = app.workspace.root.resolve("layouts/$id.json")
-        val original = Files.readString(file)
+        val original = withContext(Dispatchers.IO) { Files.readString(file) }
         assertTrue(original.contains("\"templateDigest\""), "an imported layout keeps the digest of what was proved")
         val edge = Regex("\"color\"\\s*:\\s*\"accent\"\\s*,\\s*\"opacity\"\\s*:\\s*(100)").find(original) ?: error("no accent panel at opacity 100")
         val changed = original.replaceRange(edge.groups[1]!!.range, "90")
         assertNotEquals(original, changed, "one panel's opacity was changed from 100 to 90")
         val plan = studioJson.parseToJsonElement(changed).jsonObject.getValue("plan").toString()
         assertTrue(acceptPlan(plan, id) is PlanOk, "the rules still accept the changed plan")
-        Files.writeString(file, changed)
+        withContext(Dispatchers.IO) { Files.writeString(file, changed) }
         val refused = assertError(
             client.get("$preview&templateId=$id&scale=0.25"),
             HttpStatusCode.UnprocessableEntity,
@@ -549,7 +549,7 @@ class LayoutRoutesTest {
             "There is no template \"$id\".",
             assertError(client.useTemplate(id), HttpStatusCode.BadRequest, "bad_request").str("message")
         )
-        Files.writeString(file, original)
+        withContext(Dispatchers.IO) { Files.writeString(file, original) }
         assertEquals(
             HttpStatusCode.OK,
             client.get("$preview&templateId=$id&scale=0.25").status,

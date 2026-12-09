@@ -3,7 +3,6 @@ package io.github.clacy44.creative.pipeline.generate.gemini
 import io.github.clacy44.creative.pipeline.generate.FakeProvider
 import io.github.clacy44.creative.pipeline.generate.HoldingServer
 import io.github.clacy44.creative.pipeline.generate.HttpReply
-import io.github.clacy44.creative.pipeline.generate.providerError
 import io.github.clacy44.creative.pipeline.translate.CopyField
 import io.github.clacy44.creative.pipeline.translate.FieldFailed
 import io.github.clacy44.creative.pipeline.translate.FieldWritten
@@ -72,7 +71,7 @@ class GeminiTranslatorTest {
         val clock: TestTimeSource = TestTimeSource()
     ) {
         val bodies = mutableListOf<String>()
-        suspend fun send(body: String): HttpReply {
+        fun send(body: String): HttpReply {
             clock += takes
             return replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
         }

@@ -63,7 +63,7 @@ class GeminiLayoutWriterTest {
 
     private class Script(private vararg val replies: HttpReply) {
         val bodies = mutableListOf<String>()
-        suspend fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
+        fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
     }
 
     private fun write(script: Script, timeout: Duration = LAYOUT_CALL_TIMEOUT): LayoutReply = runBlocking {
@@ -462,7 +462,7 @@ class GeminiLayoutWriterTest {
         // A time-out after the schema was dropped says so too.
         val replies = AtomicInteger()
         val slow = GeminiLayoutWriter("some-model", timeout = 5.seconds, client = FakeProvider.of {
-            if (replies.incrementAndGet() == 1) HttpReply(400, resource("http-400-schema-too-complex")) else { delay(30_000); reply("{}") }
+            if (replies.incrementAndGet() == 1) HttpReply(400, resource("http-400-schema-too-complex")) else { delay(30.seconds); reply("{}") }
         }.textClient())
         val e = assertFailsWith<ImageGenerationException> { runBlocking { slow.write("the rules", "the request") } }
         assertIs<SchemaDroppedFailure>(e)

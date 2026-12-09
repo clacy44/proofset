@@ -4,7 +4,6 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.layout.layoutClassOf
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.decorPromptLines
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
-import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.cells
 import io.github.clacy44.creative.pipeline.template.plan.concept.PlanConcept
 import io.github.clacy44.creative.pipeline.template.plan.concept.groundIsChecked
 import io.github.clacy44.creative.pipeline.template.plan.concept.groundSentence
@@ -221,11 +220,6 @@ private fun shapeWords(): String = PanelShape.entries.joinToString { "\"" + it.w
  */
 private inline fun <reified T : Enum<T>> words(): String =
     serializer<T>().descriptor.let { d -> (0 until d.elementsCount).joinToString { "\"" + d.getElementName(it) + "\"" } }
-
-private fun luminance(color: Color): Double {
-    fun channel(value: Int): Double = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
-    return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
-}
 
 private fun describe(color: Color): String {
     val hex = "#%02X%02X%02X".format(color.red, color.green, color.blue)

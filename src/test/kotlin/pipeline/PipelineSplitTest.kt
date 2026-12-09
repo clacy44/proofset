@@ -33,7 +33,7 @@ private class CountingGenerator : ImageGenerator {
 
     override suspend fun generate(prompt: String, ratio: AspectRatio, reference: ReferenceImage?): ByteArray {
         shapes += ratio
-        return withContext(Dispatchers.Default) {
+        return withContext(Dispatchers.IO) {
             ByteArrayOutputStream()
                 .also { ImageIO.write(BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB), "png", it) }
                 .toByteArray()

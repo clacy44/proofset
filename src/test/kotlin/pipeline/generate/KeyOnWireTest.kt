@@ -22,6 +22,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
+private const val KEY_HEADER = "x-goog-api-key"
+
 /**
  * The key of a provider is sent in one header of each request and is nowhere else in it: not in the address, not in
  * the body, not in another header, and not in the name of a header. Each client is tried against a server of this
@@ -31,10 +33,10 @@ class KeyOnWireTest {
     private val gemini = HttpReply(200, """{"status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"{}"},{"type":"image","data":"AQID","mime_type":"image/jpeg"}]}]}""")
     private val openAi = HttpReply(200, """{"created":1,"data":[{"b64_json":"AQID"}]}""")
 
-    private fun assertKeyInOneHeader(request: Received, header: String, value: String) {
-        assertEquals(listOf(value), request.header(header), "the key is the value of $header")
+    private fun assertKeyInOneHeader(request: Received) {
+        assertEquals(listOf(TEST_KEY), request.header(KEY_HEADER), "the key is the value of $KEY_HEADER")
         val places = request.everything.filter { TEST_KEY in it }
-        assertEquals(listOf(value), places, "the key is in no other place of the request: address, body, other headers, header names")
+        assertEquals(listOf(TEST_KEY), places, "the key is in no other place of the request: address, body, other headers, header names")
         assertEquals(1, request.headers.filter { (_, values) -> values.any { TEST_KEY in it } }.size)
         assertTrue(request.body.isNotEmpty() || request.method == "GET", "the control: the body that was searched is the request")
     }
@@ -60,7 +62,7 @@ class KeyOnWireTest {
         for (call in calls) {
             val provider = FakeProvider.replying(gemini)
             runBlocking { call(provider.baseUrl) }
-            assertKeyInOneHeader(provider.received.single(), "x-goog-api-key", TEST_KEY)
+            assertKeyInOneHeader(provider.received.single())
         }
     }
 
@@ -68,7 +70,7 @@ class KeyOnWireTest {
     fun `the Gemini image generator sends the key in x-goog-api-key and nowhere else`() {
         val provider = FakeProvider.replying(gemini)
         runBlocking { geminiImageGenerator(TEST_KEY, "m", provider.baseUrl).generate("a prompt", AspectRatio.SQUARE) }
-        assertKeyInOneHeader(provider.received.single(), "x-goog-api-key", TEST_KEY)
+        assertKeyInOneHeader(provider.received.single())
     }
 
     @Test
@@ -85,7 +87,7 @@ class KeyOnWireTest {
     fun `the key checks send the key in one header and nowhere else`() {
         val listing = FakeProvider.replying(HttpReply(200, """{"models":[{"name":"models/a"}]}"""))
         assertTrue(runBlocking { probeGeminiKey(TEST_KEY, listing.baseUrl) }.listed)
-        assertKeyInOneHeader(listing.received.single(), "x-goog-api-key", TEST_KEY)
+        assertKeyInOneHeader(listing.received.single())
         assertEquals("GET", listing.received.single().method)
         val models = FakeProvider.replying(HttpReply(200, """{"object":"list","data":[]}"""))
         assertTrue(runBlocking { probeOpenAiKey(TEST_KEY, models.baseUrl + "/v1") }.listed)
@@ -160,7 +162,7 @@ class KeyOnWireTest {
         val provider = FakeProvider.replying(HttpReply(503, "busy"), HttpReply(503, "busy"), gemini)
         runBlocking { geminiImageGenerator(TEST_KEY, "m", provider.baseUrl).generate("a prompt", AspectRatio.SQUARE) }
         assertEquals(3, provider.received.size)
-        for (request in provider.received) assertKeyInOneHeader(request, "x-goog-api-key", TEST_KEY)
+        for (request in provider.received) assertKeyInOneHeader(request)
         val openAiProvider = FakeProvider.replying(HttpReply(503, "busy"), HttpReply(503, "busy"), openAi)
         runBlocking { openAiImageGenerator(TEST_KEY, "m", openAiProvider.baseUrl + "/v1").generate("a prompt", AspectRatio.SQUARE, null) }
         assertEquals(3, openAiProvider.received.size)

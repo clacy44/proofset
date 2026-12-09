@@ -19,9 +19,11 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.io.TempDir
 
 /** S5: however many requests decode pictures at once, at most two decodes are in flight in the whole process. */
@@ -71,7 +73,7 @@ class ImageGateTest {
         application { studioModule(app) }
         val asset = app.assets.all().first()
         val path = app.assets.thumbnailPath(asset)
-        Files.delete(path)
+        withContext(Dispatchers.IO) { Files.delete(path) }
         ImageGate.resetPeak()
         val answers = coroutineScope { (1..4)
             .map { async { client.get("/api/assets/${asset.id}/thumbnail") } }
@@ -81,7 +83,7 @@ class ImageGateTest {
             val bytes = answer.readRawBytes()
             assertEquals(listOf(0xFF.toByte(), 0xD8.toByte()), bytes.take(2))
             assertTrue(
-                ImageIO.read(ByteArrayInputStream(bytes)) != null,
+                withContext(Dispatchers.IO) { ImageIO.read(ByteArrayInputStream(bytes)) } != null,
                 "a JPEG that can be read"
             )
             bytes.size
@@ -89,10 +91,12 @@ class ImageGateTest {
         assertEquals(1, sizes.toSet().size, "the same picture every time")
         assertTrue(ImageGate.peak in 1..ImageGate.LIMIT)
         assertTrue(Files.isRegularFile(path))
-        val left = Files.list(path.parent).use { s -> s
-            .map { it.fileName.toString() }
-            .filter { it.endsWith(".part") }
-            .toList() }
+        val left = withContext(Dispatchers.IO) {
+            Files.list(path.parent).use { s -> s
+                .map { it.fileName.toString() }
+                .filter { it.endsWith(".part") }
+                .toList() }
+        }
         assertEquals(emptyList(), left)
     }
 }

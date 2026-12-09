@@ -42,7 +42,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -172,13 +174,15 @@ class ExporterTest {
         val folder = app.workspace.exportDir(GOLDEN, exportId)
         assertEquals(
             items.map { it.str("file").substringBefore('/') }.toSet() + setOf("manifest.json", "$GOLDEN-$exportId.zip", "export.json"),
-            Files.list(folder).use { s -> s.map { it.fileName.toString() }.toList().toSet() }
+            withContext(Dispatchers.IO) { Files.list(folder).use { s -> s.map { it.fileName.toString() }.toList().toSet() } }
         )
-        val onDisk = Files.walk(folder).use { s -> s
-            .filter { Files.isRegularFile(it) }
-            .map { folder.relativize(it).joinToString("/") }
-            .toList()
-            .toSet() }
+        val onDisk = withContext(Dispatchers.IO) {
+            Files.walk(folder).use { s -> s
+                .filter { Files.isRegularFile(it) }
+                .map { folder.relativize(it).joinToString("/") }
+                .toList()
+                .toSet() }
+        }
         assertEquals(
             items.map { it.str("file") }.toSet() + setOf("manifest.json", "$GOLDEN-$exportId.zip", "export.json"),
             onDisk
@@ -189,7 +193,7 @@ class ExporterTest {
             files.keys.filter { '/' !in it }.toSet(),
             "only the manifest is at the root of the ZIP"
         )
-        val manifest = Files.readString(folder.resolve("manifest.json")).obj()
+        val manifest = withContext(Dispatchers.IO) { Files.readString(folder.resolve("manifest.json")) }.obj()
         assertEquals(
             items.map { it.str("file") },
             manifest.getValue("items").jsonArray.map { it.jsonObject.str("file") },
@@ -393,10 +397,10 @@ class ExporterTest {
         assertTrue(done in 1..59, "stopped between creatives after $done of 60")
         assertEquals("[]", client.get("/api/campaigns/summer-refresh/exports").bodyAsText())
         val folder = app.workspace.resolve("campaigns", "summer-refresh", "exports")
-        val left = if (Files.isDirectory(folder)) Files.walk(folder).use { s -> s.filter { Files.isRegularFile(it) }.map { it.fileName.toString() }.toList() } else emptyList()
+        val left = withContext(Dispatchers.IO) { if (Files.isDirectory(folder)) Files.walk(folder).use { s -> s.filter { Files.isRegularFile(it) }.map { it.fileName.toString() }.toList() } else emptyList() }
         assertEquals(emptyList(), left, "no image, ZIP, manifest or record is left behind")
         assertTrue(
-            !Files.isDirectory(folder) || Files.walk(folder).use { s -> s.noneMatch { it != folder } },
+            withContext(Dispatchers.IO) { !Files.isDirectory(folder) || Files.walk(folder).use { s -> s.noneMatch { it != folder } } },
             "no product or ratio folder is left behind"
         )
     }

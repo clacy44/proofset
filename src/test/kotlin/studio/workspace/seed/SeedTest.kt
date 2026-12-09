@@ -248,8 +248,8 @@ class SeedTest {
     }
 
     /** The number of pixels in the box whose alpha is neither 0 nor 255: the see-through ones. */
-    private fun seeThroughPixels(image: BufferedImage, x: Int, y: Int, width: Int, height: Int): Int =
-        (y until y + height).sumOf { row -> (x until x + width).count { column -> (image.getRGB(column, row) ushr 24) in 1..254 } }
+    private fun seeThroughPixels(image: BufferedImage, width: Int, height: Int): Int =
+        (0 until height).sumOf { row -> (0 until width).count { column -> (image.getRGB(column, row) ushr 24) in 1..254 } }
 
     private fun visiblePixels(image: BufferedImage): Int = (0 until image.height).sumOf { row -> (0 until image.width).count { column -> (image.getRGB(column, row) ushr 24) > 0 } }
 
@@ -295,10 +295,10 @@ class SeedTest {
                 facts.x + visibleX to facts.y + visibleY,
                 "${product.productId}: the cut-out is placed where it stood"
             )
-            val inStaged = seeThroughPixels(staged, 0, 0, staged.width, staged.height)
+            val inStaged = seeThroughPixels(staged, staged.width, staged.height)
             assertEquals(
                 inStaged,
-                seeThroughPixels(kept, 0, 0, kept.width, kept.height),
+                seeThroughPixels(kept, kept.width, kept.height),
                 "${product.productId}: every see-through pixel of the whole staged canvas is kept"
             )
             assertEquals(

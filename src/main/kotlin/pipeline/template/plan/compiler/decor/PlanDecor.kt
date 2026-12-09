@@ -12,7 +12,6 @@ import io.github.clacy44.creative.pipeline.template.StrokeSpec
 import io.github.clacy44.creative.pipeline.template.plan.compiler.RING_WIDTH
 import io.github.clacy44.creative.pipeline.template.plan.compiler.box
 import io.github.clacy44.creative.pipeline.template.plan.compiler.brand
-import io.github.clacy44.creative.pipeline.template.plan.compiler.line
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.MAX_LAYOUT_SHAPES
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.bannerMarkShapes
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMark

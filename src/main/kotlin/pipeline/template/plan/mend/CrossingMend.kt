@@ -2,7 +2,6 @@ package io.github.clacy44.creative.pipeline.template.plan.mend
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.bandProblem
-import io.github.clacy44.creative.pipeline.template.plan.compiler.number
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.Panel
 import io.github.clacy44.creative.pipeline.template.plan.model.ShapeLayout

@@ -22,6 +22,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.io.TempDir
 
 class KeyS3Test {
@@ -61,9 +63,9 @@ class KeyS3Test {
             KEY_ONE,
             KEY_TWO
         )
-        for (file in Files.walk(app.workspace.root).use { s -> s.filter { Files.isRegularFile(it) }.toList() }) {
+        for (file in withContext(Dispatchers.IO) { Files.walk(app.workspace.root).use { s -> s.filter { Files.isRegularFile(it) }.toList() } }) {
             assertNoPiece(
-                String(Files.readAllBytes(file), Charsets.ISO_8859_1),
+                String(withContext(Dispatchers.IO) { Files.readAllBytes(file) }, Charsets.ISO_8859_1),
                 "the working copy file $file",
                 KEY_ONE,
                 KEY_TWO

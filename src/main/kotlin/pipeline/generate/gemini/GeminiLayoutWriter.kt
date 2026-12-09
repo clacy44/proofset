@@ -8,6 +8,7 @@ import io.github.clacy44.creative.pipeline.generate.LayoutReply
 import io.github.clacy44.creative.pipeline.generate.LayoutText
 import io.github.clacy44.creative.pipeline.generate.LayoutWriter
 import io.github.clacy44.creative.pipeline.generate.PromptPicture
+import io.github.clacy44.creative.pipeline.generate.ProviderFailure
 import io.github.clacy44.creative.pipeline.generate.SchemaDroppedFailure
 import io.github.clacy44.creative.pipeline.generate.asQuotedLine
 import io.github.clacy44.creative.pipeline.generate.providerError

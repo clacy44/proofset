@@ -59,14 +59,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -241,10 +242,10 @@ class DesignLookTest {
      * One job of the designer run to its end on a studio whose looker is [looker], with the real writer over a scripted
      * provider that never looks.
      */
-    private fun runWith(looker: DesignLooker, folder: String): Run {
+    private fun runWith(looker: DesignLooker): Run {
         val script = LookScript()
         val app = StudioApp(
-            StudioConfig(dir.resolve(folder).resolve("w"), DEFAULT_PORT, null, photographExamples),
+            StudioConfig(dir.resolve("throws").resolve("w"), DEFAULT_PORT, null, photographExamples),
             mapOf("GEMINI_API_KEY" to FAKE_KEY, LAYOUT_LOOK_SETTING to "on"),
             // recorded before systems (prompt 12 and earlier)
             designSystems = emptyList(),
@@ -399,7 +400,7 @@ class DesignLookTest {
         val made = layoutFileOf(app, job.events("layoutSaved").single().data!!.str("layoutId"))
         assertNull(made.provenance.look)
         assertFalse(
-            "\"look\"" in Files.readString(app.workspace.root.resolve("layouts/${made.id}.json")),
+            "\"look\"" in withContext(Dispatchers.IO) { Files.readString(app.workspace.root.resolve("layouts/${made.id}.json")) },
             "the file has no look field at all"
         )
     }
@@ -1000,7 +1001,7 @@ class DesignLookTest {
         val control = "log capture control"
         val r = try {
             serverLog.error(control)
-            runWith(looker, "throws")
+            runWith(looker)
         } finally {
             logs.detach()
         }

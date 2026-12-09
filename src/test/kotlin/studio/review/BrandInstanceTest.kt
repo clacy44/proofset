@@ -31,6 +31,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -67,8 +69,7 @@ class BrandInstanceTest {
         val started = client.postJson(exports, "{\"selection\":\"$selection\"}")
         assertEquals(HttpStatusCode.Accepted, started.status, started.bodyAsText())
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))
-        val manifest = Files
-            .readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json"))
+        val manifest = withContext(Dispatchers.IO) { Files.readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json")) }
             .obj()
         return manifest.getValue("items").jsonArray.single().jsonObject
     }

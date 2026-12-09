@@ -28,8 +28,6 @@ data class HttpReply(
     val unsized: Boolean = false
 ) {
     val noReply: Boolean get() = status == 0
-    val rateLimited: Boolean get() = status == 429
-    val serverError: Boolean get() = status >= 500
 }
 
 /** A scripted provider: the one POST body it is sent, answered with its reply. */

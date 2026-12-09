@@ -208,7 +208,7 @@ class CatalogRoutesTest {
 
     // ---- the bundled font files
 
-    private fun resourceBytes(family: String, weight: Int): ByteArray = bundledFontFile(family, weight)!!
+    private fun resourceBytes(): ByteArray = bundledFontFile("Outfit", 700)!!
 
     @Test
     fun `every bundled face is served as its own file, with a validator and a day of caching, and a repeat that names the validator is a 304`() = testApplication {
@@ -241,7 +241,7 @@ class CatalogRoutesTest {
         val other = client.get("/api/fonts/Outfit/700") { header(HttpHeaders.IfNoneMatch, "\"0000000000000000\"") }
         assertEquals(HttpStatusCode.OK, other.status)
         assertEquals(HttpStatusCode.OK, client.get("/api/fonts/outfit/700").status)
-        assertTrue(resourceBytes("Outfit", 700).contentEquals(client.get("/api/fonts/outfit/700").bodyAsBytes()))
+        assertTrue(resourceBytes().contentEquals(client.get("/api/fonts/outfit/700").bodyAsBytes()))
     }
 
     @Test

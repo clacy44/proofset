@@ -61,7 +61,7 @@ class GeminiSubjectLocatorTest {
 
     private class Script(private vararg val replies: HttpReply) {
         val bodies = mutableListOf<String>()
-        suspend fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
+        fun send(body: String): HttpReply = replies[minOf(bodies.size, replies.size - 1)].also { bodies += body }
     }
 
     private fun locate(

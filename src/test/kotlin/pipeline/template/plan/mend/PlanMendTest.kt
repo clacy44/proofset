@@ -51,6 +51,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 private const val PACK_SHOT_FILE = "examples/migasol/assets/hot-cake-mix/reference.png"
+private val WINDOW_SHAPE = AspectClass.SQUARE
 private const val WORKED_ARCH = "src/main/resources/layouts/worked/arch.json"
 private const val LIVE_ARCH = "src/test/resources/layout-live-batch/live-batch-arch-product-too-small-in-tall-and-portrait.json"
 private const val LIVE_ORBIT = "src/test/resources/layout-live-batch/live-batch-orbit-product-too-small-in-tall-portrait-and-square.json"
@@ -524,9 +525,9 @@ class PlanMendTest {
 
     private val worked: LayoutPlan by lazy { readPlan(WORKED_ARCH) }
 
-    private fun withWindow(shape: AspectClass, area: Area): LayoutPlan = worked.withShape(shape) { it.copy(picture = checkNotNull(it.picture).copy(area = area)) }
+    private fun withWindow(area: Area): LayoutPlan = worked.withShape(WINDOW_SHAPE) { it.copy(picture = checkNotNull(it.picture).copy(area = area)) }
 
-    private fun assertGrew(plan: LayoutPlan, shape: AspectClass, kind: MendKind, faults: Set<Kind>) {
+    private fun assertGrew(plan: LayoutPlan, kind: MendKind, faults: Set<Kind>) {
         val accepted = fitted(plan)
         assertEquals(emptyList(), checkPlan(plan))
         assertEquals(
@@ -535,19 +536,19 @@ class PlanMendTest {
             "the window is refused for exactly these faults"
         )
         val made = assertNotNull(mendPictures(accepted))
-        val before = checkNotNull(accepted.plan.layouts[shape]?.picture).area
-        val layout = checkNotNull(made.accepted.plan.layouts[shape])
+        val before = checkNotNull(accepted.plan.layouts[WINDOW_SHAPE]?.picture).area
+        val layout = checkNotNull(made.accepted.plan.layouts[WINDOW_SHAPE])
         val after = checkNotNull(layout.picture).area
         assertTrue(after.holds(before) && after != before, "the window grew: $before to $after")
         for (room in listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)) assertEquals(cellsShared(before, room), cellsShared(after, room), "the window took no cell of the words or the badge")
         assertEquals(emptyList(), findings(made.accepted).map { it.sentence })
         assertEquals(emptyList(), checkPlan(made.accepted.plan))
-        assertEquals(listOf(kind to shape), made.mends.map { it.kind to it.shape })
+        assertEquals(listOf(kind to WINDOW_SHAPE), made.mends.map { it.kind to it.shape })
         assertTrue(
             "${before.w} by ${before.h} cells to ${after.w} by ${after.h}" in made.mends.single().sentence,
             made.mends.single().sentence
         )
-        for (other in planShapes - shape) assertEquals(
+        for (other in planShapes - WINDOW_SHAPE) assertEquals(
             accepted.plan.layouts[other],
             made.accepted.plan.layouts[other],
             "${other.word} is as it was"
@@ -557,8 +558,7 @@ class PlanMendTest {
     @Test
     fun `a window that cuts the product grows on the side the fault names, to the first size that shows it whole`() {
         assertGrew(
-            withWindow(AspectClass.SQUARE, Area(7, 2, 2, 8)),
-            AspectClass.SQUARE,
+            withWindow(Area(7, 2, 2, 8)),
             MendKind.WINDOW_CUT,
             setOf(Kind.CUT)
         )
@@ -567,8 +567,7 @@ class PlanMendTest {
     @Test
     fun `a window that leaves the product too near its edge grows on the side that edge is on`() {
         assertGrew(
-            withWindow(AspectClass.SQUARE, Area(7, 2, 3, 9)),
-            AspectClass.SQUARE,
+            withWindow(Area(7, 2, 3, 9)),
             MendKind.WINDOW_MARGIN,
             setOf(Kind.MARGIN)
         )
@@ -590,7 +589,7 @@ class PlanMendTest {
 
     @Test
     fun `a window that is cut and under the floor in different shapes is mended shape by shape, and the call that stays leaves it alone`() {
-        val mixed = withWindow(AspectClass.SQUARE, Area(7, 2, 2, 8)).withShape(AspectClass.TALL) { layout ->
+        val mixed = withWindow(Area(7, 2, 2, 8)).withShape(AspectClass.TALL) { layout ->
             layout.copy(picture = checkNotNull(layout.picture).let { it.copy(area = Area(it.area.x + 2, it.area.y + 2, it.area.w - 4, it.area.h - 4)) })
         }
         val accepted = fitted(mixed)

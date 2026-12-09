@@ -109,14 +109,18 @@ private fun flat(width: Int, height: Int, color: Color) = BufferedImage(width, h
     image.createGraphics().apply { this.color = color; fillRect(0, 0, width, height); dispose() }
 }
 
-private fun transparentWithBlock(width: Int, height: Int, color: Color) = BufferedImage(
-    width,
-    height,
+private const val BLOCK_WIDTH = 100
+
+private const val BLOCK_HEIGHT = 175
+
+private fun transparentWithBlock() = BufferedImage(
+    BLOCK_WIDTH,
+    BLOCK_HEIGHT,
     BufferedImage.TYPE_INT_ARGB
 ).also { image ->
     image.createGraphics().apply {
-        this.color = color
-        fillRect(width / 5, height / 5, width - 2 * (width / 5), height - 2 * (height / 5))
+        this.color = Color.RED
+        fillRect(BLOCK_WIDTH / 5, BLOCK_HEIGHT / 5, BLOCK_WIDTH - 2 * (BLOCK_WIDTH / 5), BLOCK_HEIGHT - 2 * (BLOCK_HEIGHT / 5))
         dispose()
     }
 }
@@ -387,7 +391,7 @@ class ProductSplitTest {
         val product = doc.layer("product") as ImageLayer
         val images = ImageSource { ref ->
             when (ref) {
-                cut.asset -> transparentWithBlock(100, 175, Color.RED)
+                cut.asset -> transparentWithBlock()
                 SPLIT_BACKDROP -> flat(1000, 1000, Color(0x20, 0x80, 0x40))
                 else -> null
             }

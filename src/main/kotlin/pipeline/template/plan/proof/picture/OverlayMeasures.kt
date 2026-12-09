@@ -16,8 +16,6 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.contrastRatio
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
-import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.point
-import io.github.clacy44.creative.pipeline.template.plan.compiler.line
 import io.github.clacy44.creative.pipeline.template.plan.rules.GRID
 import io.github.clacy44.creative.pipeline.template.plan.rules.word
 import java.awt.BasicStroke

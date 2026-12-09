@@ -2,7 +2,6 @@ package io.github.clacy44.creative.pipeline.template.plan.proof.picture
 
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.draw.reduceTo
-import io.github.clacy44.creative.pipeline.template.plan.compiler.box
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import java.awt.Color
 import java.awt.image.BufferedImage

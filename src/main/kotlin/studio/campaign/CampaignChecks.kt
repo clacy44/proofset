@@ -10,7 +10,6 @@ import io.github.clacy44.creative.studio.api.parameterProblem
 import io.github.clacy44.creative.studio.api.requireLocale
 import io.github.clacy44.creative.studio.api.requireSlug
 import io.github.clacy44.creative.studio.api.slugProblem
-import io.github.clacy44.creative.studio.brand.routes.key
 import io.github.clacy44.creative.studio.campaign.model.Campaign
 import io.github.clacy44.creative.studio.campaign.routes.requireBrand
 import io.github.clacy44.creative.studio.design.layout.DirectionFault

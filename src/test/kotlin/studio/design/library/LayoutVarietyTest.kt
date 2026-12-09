@@ -99,9 +99,9 @@ class LayoutVarietyTest {
         fill = noFill, airy = noAiry, smallHeadline = noSmallHeadline
     )
 
-    private fun answerFile(app: StudioApp, job: Job, index: Int, attempt: Int): JsonObject =
+    private fun answerFile(app: StudioApp, job: Job): JsonObject =
         studioJson.parseToJsonElement(
-            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-$index-$attempt.json"))
+            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-1-1.json"))
         ).jsonObject
 
     @Test
@@ -140,7 +140,7 @@ class LayoutVarietyTest {
         // at its first call.
         val found = app.layouts.lookup(saved.data.getValue("layoutId").jsonPrimitive.content) as LayoutLookup.Found
         assertEquals(Area(4, 8, 5, 4), checkNotNull(found.accepted.plan.layouts.tall.picture).area)
-        assertEquals("accepted", answerFile(app, job, 1, 1).getValue("outcome").jsonPrimitive.content)
+        assertEquals("accepted", answerFile(app, job).getValue("outcome").jsonPrimitive.content)
         assertEquals(1, job.events("layoutSaved").size)
     }
 
@@ -256,7 +256,7 @@ class LayoutVarietyTest {
             refusal.problems().asSequence().filter { sentence in it }.map { it.substringBefore(" ") }.sorted().toList(),
             refusal.problems().toString()
         )
-        assertEquals("refusedByConcept", answerFile(app, job, 1, 1).getValue("outcome").jsonPrimitive.content)
+        assertEquals("refusedByConcept", answerFile(app, job).getValue("outcome").jsonPrimitive.content)
         assertTrue(scripted.inputs[1].contains(sentence), "the repair says why")
         assertTrue(job.events("layoutSaved").isEmpty())
     }

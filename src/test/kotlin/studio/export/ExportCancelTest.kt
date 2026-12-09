@@ -83,7 +83,7 @@ class ExportCancelTest {
                 assertEquals(REFUSAL, job.error)
                 assertEquals(emptyList(), app.exports.list(GOLDEN))
                 val exports = app.workspace.resolve("campaigns", GOLDEN, "exports")
-                assertTrue(!Files.isDirectory(exports) || Files.list(exports).use { it.findAny().isEmpty })
+                assertTrue(withContext(Dispatchers.IO) { !Files.isDirectory(exports) || Files.list(exports).use { it.findAny().isEmpty } })
             } finally {
                 store.release.countDown()
             }

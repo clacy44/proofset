@@ -16,7 +16,9 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.io.TempDir
 
 class StudioRenderContextTest {
@@ -101,7 +103,7 @@ class StudioRenderContextTest {
         val app = realApp(dir)
         val gone = assertFailsWith<ApiException> { app.renderContexts.forBrand("nobody") }
         assertEquals(HttpStatusCode.Conflict to "brand_kit_missing", gone.status to gone.code)
-        Files.delete(app.brands.fontFile("larkwell"))
+        withContext(Dispatchers.IO) { Files.delete(app.brands.fontFile("larkwell")) }
         val error = assertFailsWith<ApiException> { app.renderContexts.forBrand("larkwell") }
         assertEquals(HttpStatusCode.UnprocessableEntity, error.status)
         assertTrue(error.details.toString().contains("font"), error.details.toString())

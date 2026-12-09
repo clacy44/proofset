@@ -17,7 +17,6 @@ import io.github.clacy44.creative.pipeline.template.plan.model.Picture
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureFocus
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureKind
 import io.github.clacy44.creative.pipeline.template.plan.model.PictureMask
-import io.github.clacy44.creative.pipeline.template.plan.rules.pictureProblems
 import java.awt.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals

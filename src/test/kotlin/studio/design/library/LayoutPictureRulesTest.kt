@@ -40,6 +40,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -64,9 +66,9 @@ class LayoutPictureRulesTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun answerFile(app: StudioApp, job: Job, index: Int, attempt: Int): JsonObject =
+    private fun answerFile(app: StudioApp, job: Job, index: Int): JsonObject =
         studioJson.parseToJsonElement(
-            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-$index-$attempt.json"))
+            Files.readString(app.workspace.root.resolve("layouts/answers/${job.id}-$index-1.json"))
         ).jsonObject
 
     private fun answerText(file: String): String = Json
@@ -172,7 +174,7 @@ class LayoutPictureRulesTest {
                     "$file: every answer that compiles is proved to the end, also one refused for its picture"
                 )
                 assertTrue(job.events("layoutSaved").isEmpty(), file)
-                assertEquals("refusedByPicture", answerFile(app, job, 1, 1).str("outcome"), file)
+                assertEquals("refusedByPicture", answerFile(app, job, 1).str("outcome"), file)
                 val told = shownFaults(refusals.first().problems().map { Fault(shapeOfSentence(it), it) }).map { it.sentence }
                 assertTrue(told.isNotEmpty() && sentences.all { it in told }, "$file: the repair tells the sentences of the picture rules: $told")
                 told.forEach { reason -> assertTrue(". $reason" in scripted.inputs[1], "$file: the repair says: $reason") }
@@ -226,7 +228,7 @@ class LayoutPictureRulesTest {
         assertFalse(problems.any { "picture: opaque panels over it cover" in it }, "the rule 6 sentence is mended away: $problems")
         assertEquals("tall picture (Half-page 300x600): the product is cut at the bottom (20% of its height is out of view); make the window taller", problems.first())
         assertTrue(problems.all { " picture (" in it }, "only sentences of the picture stage are left: $problems")
-        assertEquals("refusedByPicture", answerFile(app, job, 1, 1).str("outcome"))
+        assertEquals("refusedByPicture", answerFile(app, job, 1).str("outcome"))
         val mended = job.events("layoutMended").first()
         assertEquals(listOf("skyscraper" to "decorOverPicture"), mended.data!!.getValue("mends").jsonArray.map { it.jsonObject.let { mend -> mend.str("shape") to mend.str("kind") } })
     }
@@ -261,8 +263,8 @@ class LayoutPictureRulesTest {
             problems.any { it.startsWith("tall picture (Half-page 300x600): the product is cut at the bottom") },
             "the picture sentence of the other stage: $problems"
         )
-        assertEquals("refusedByRules", answerFile(app, job, 1, 1).str("outcome"))
-        assertEquals(problems, answerFile(app, job, 1, 1).getValue("problems").jsonArray.map { it.jsonPrimitive.content }, "the answer file holds the same sentences")
+        assertEquals("refusedByRules", answerFile(app, job, 1).str("outcome"))
+        assertEquals(problems, answerFile(app, job, 1).getValue("problems").jsonArray.map { it.jsonPrimitive.content }, "the answer file holds the same sentences")
         assertTrue("Each shape named above keeps every product whole only when" in scripted.inputs[1], scripted.inputs[1])
         assertTrue("tall: a window keeps all of the product in view when its width in cells divided by its height in cells is between" in scripted.inputs[1], "the range of the shape that is cut")
     }
@@ -289,10 +291,10 @@ class LayoutPictureRulesTest {
             "tall picture (Half-page 300x600): the product is cut at the bottom" in problems.joinToString("\n"),
             "the picture sentence of the other stage: $problems"
         )
-        assertEquals("refusedByConcept", answerFile(app, job, 1, 1).str("outcome"))
+        assertEquals("refusedByConcept", answerFile(app, job, 1).str("outcome"))
         assertEquals(
             problems,
-            answerFile(app, job, 1, 1).getValue("problems").jsonArray.map { it.jsonPrimitive.content },
+            answerFile(app, job, 1).getValue("problems").jsonArray.map { it.jsonPrimitive.content },
             "the answer file holds the same sentences"
         )
     }
@@ -326,7 +328,7 @@ class LayoutPictureRulesTest {
             List(4) { "picture" },
             job.events("layoutRefused").map { it.data!!.getValue("stage").jsonPrimitive.content }
         )
-        assertEquals(0, answerFile(app, job, 1, 1).getValue("pictures").jsonArray.size)
+        assertEquals(0, answerFile(app, job, 1).getValue("pictures").jsonArray.size)
     }
 
     @Test
@@ -458,15 +460,15 @@ class LayoutPictureRulesTest {
         assertTrue(diagonal.filter { " thin shows between " in it }.all { it.endsWith("; a slantUp or slantDown slants only its top edge: for a block that lies above the photograph use cornerTopLeft or cornerTopRight instead, and for one below it lay the slant, or a cornerBottomLeft or cornerBottomRight, inside the photograph's last rows") }, diagonal.toString())
 
         // The answer file keeps the model's text as it was written, and says which shapes the studio fitted.
-        val arch = answerFile(app, job, 1, 1)
+        val arch = answerFile(app, job, 1)
         assertEquals(liveBatchText(liveBatch.getValue(1)).trim(), arch.str("answer").trim())
         assertEquals(
             listOf("skyscraper", "tall", "portrait", "square", "landscape"),
             arch.getValue("fitted").jsonArray.map { it.jsonPrimitive.content }
         )
         assertEquals("accepted", arch.str("outcome"))
-        assertEquals("accepted", answerFile(app, job, 3, 1).str("outcome"))
-        assertEquals(5, answerFile(app, job, 3, 1).getValue("fitted").jsonArray.size)
+        assertEquals("accepted", answerFile(app, job, 3).str("outcome"))
+        assertEquals(5, answerFile(app, job, 3).getValue("fitted").jsonArray.size)
 
         // The arch answer is saved at its first request, so it has no repair. The diagonal answer's repair names the
         // two shapes with a thin strip (tall, portrait); its four panels over the product were put behind the picture
@@ -507,7 +509,7 @@ class LayoutPictureRulesTest {
         // is: five lines added, "The smallest window ..." one for each shape, and the last line of the first picture,
         // "The studio sets zoom and focus itself ...".
         assertEquals(
-            Files.readString(Path.of("src/test/resources/layout-prompts/pictures-golden.txt")),
+            withContext(Dispatchers.IO) { Files.readString(Path.of("src/test/resources/layout-prompts/pictures-golden.txt")) },
             picturesOf(scripted.inputs.single())
         )
     }

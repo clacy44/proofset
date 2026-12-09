@@ -9,7 +9,6 @@ import io.github.clacy44.creative.pipeline.generate.gemini.geminiLocateRequest
 import io.github.clacy44.creative.pipeline.generate.gemini.geminiLookRequest
 import io.github.clacy44.creative.pipeline.generate.openai.openAiRequest
 import io.github.clacy44.creative.pipeline.model.AspectRatio
-import kotlinx.coroutines.future.await
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

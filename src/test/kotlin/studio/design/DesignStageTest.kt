@@ -63,9 +63,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -759,7 +761,7 @@ class DesignStageTest {
         app.asAi(GOLDEN)
         val first = app.awaitJob(client.startedProduction(GOLDEN))
         val gone = first.designBlock().str("templateId")
-        Files.delete(app.workspace.root.resolve("layouts/$gone.json"))
+        withContext(Dispatchers.IO) { Files.delete(app.workspace.root.resolve("layouts/$gone.json")) }
         // The round is not this test's subject: with the finished jobs removed, the second request is asked the first
         // round's concepts again.
         app.jobs.removeFinished(GOLDEN)
@@ -804,17 +806,19 @@ class DesignStageTest {
         val app = designApp(dir, scripted)
         application { studioModule(app) }
         val id = app.layouts.newId()
-        Files.createDirectories(app.workspace.root.resolve("layouts"))
-        Files.writeString(
-            app.workspace.root.resolve("layouts/$id.json"),
-            madeLayoutFile(
-                id,
-                "accepted",
-                recordedText("good-split-window"),
-                name = "Hand Made",
-                templateDigest = "0".repeat(64)
-            ).replace("migasol-golden-mornings", "gone-campaign")
-        )
+        withContext(Dispatchers.IO) {
+            Files.createDirectories(app.workspace.root.resolve("layouts"))
+            Files.writeString(
+                app.workspace.root.resolve("layouts/$id.json"),
+                madeLayoutFile(
+                    id,
+                    "accepted",
+                    recordedText("good-split-window"),
+                    name = "Hand Made",
+                    templateDigest = "0".repeat(64)
+                ).replace("migasol-golden-mornings", "gone-campaign")
+            )
+        }
         app.asAi(GOLDEN)
         app.campaigns.write(app.campaigns.require(GOLDEN).copy(templateId = id))
         val job = app.awaitJob(client.startedProduction(GOLDEN))

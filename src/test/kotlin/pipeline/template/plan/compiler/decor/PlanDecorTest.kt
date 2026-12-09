@@ -19,7 +19,6 @@ import io.github.clacy44.creative.pipeline.template.plan.compiler.FRAME_WIDTH
 import io.github.clacy44.creative.pipeline.template.plan.compiler.RING_WIDTH
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
-import io.github.clacy44.creative.pipeline.template.plan.compiler.number
 import io.github.clacy44.creative.pipeline.template.plan.compiler.proofCampaignOf
 import io.github.clacy44.creative.pipeline.template.plan.compiler.readPlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
@@ -262,14 +261,14 @@ class PlanDecorTest {
      * The angle to the horizontal, in degrees, of the first edge of the first polygon of the built document (from the
      * point at the left to the one at the right).
      */
-    private fun angleOf(plan: LayoutPlan, format: Format, from: Int, to: Int): Double {
+    private fun angleOf(plan: LayoutPlan, format: Format, from: Int): Double {
         val template = compiled(plan)
         val built = assertIs<Built>(
             buildDocument(template, format, proofCampaignOf(migasol).copy.getValue("en"), migasol.tokens, exampleFonts)
         )
         val layer = built.document.layers.filterIsInstance<ShapeLayer>().first { it.slot == "panel-1" }
         val a = layer.points[from]
-        val b = layer.points[to]
+        val b = layer.points[1]
         return Math.toDegrees(atan2((a.y - b.y) * layer.height, (b.x - a.x) * layer.width))
     }
 
@@ -283,9 +282,9 @@ class PlanDecorTest {
             // The design's angle is the one of the nominal artboard (nominalAspect: the width over the height of the
             // shape's first preset), built as a size of its own with no safe area.
             val first = builtInFormats().first { aspectClassOf(it) == shape }
-            val nominal = angleOf(plan, customFormat(first.width, first.height), 0, 1)
+            val nominal = angleOf(plan, customFormat(first.width, first.height), 0)
             assertEquals(18.0, nominal, 0.5, "${shape.word} nominal format ${first.name}")
-            val spread = formats.map { it.name to angleOf(plan, it, 0, 1) }
+            val spread = formats.map { it.name to angleOf(plan, it, 0) }
             println("ANGLE SPREAD ${shape.word} (area 6 by $rows): " + spread.joinToString { "${it.first} ${"%.2f".format(it.second)}" })
         }
     }
@@ -301,7 +300,7 @@ class PlanDecorTest {
             // The long edge runs from the point on the top edge to the point on the left edge; every area here is wide
             // enough for the angle (r is at most 1).
             assertTrue(r <= 1.0, "${shape.word}: r=$r")
-            assertEquals(18.0, angleOf(plan, nominal, 2, 1), 0.5, shape.word)
+            assertEquals(18.0, angleOf(plan, nominal, 2), 0.5, shape.word)
         }
     }
 

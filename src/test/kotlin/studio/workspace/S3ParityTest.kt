@@ -58,12 +58,13 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -111,8 +112,8 @@ class S3ParityTest {
      * [appOn] with a Gemini key and a layout writer over [gemini], so that a request for layouts is accepted and
      * nothing calls out.
      */
-    private fun appWithLayoutsOn(folder: String, gemini: ScriptedGemini): StudioApp {
-        val root = dir.resolve(folder)
+    private fun appWithLayoutsOn(gemini: ScriptedGemini): StudioApp {
+        val root = dir.resolve("w1")
         val ws = openWorkspace(
             root,
             mapOf(S3_BUCKET_SETTING to "my-bucket", S3_PREFIX_SETTING to PREFIX),
@@ -277,7 +278,7 @@ class S3ParityTest {
         firstStart(app)
         application { studioModule(app) }
         val view = client.builtSquare()
-        val before = Files.readAllBytes(app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX"))
+        val before = withContext(Dispatchers.IO) { Files.readAllBytes(app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX")) }
         val filesBefore = filesUnder(app.workspace.root)
         bucket.refusing = { operation, _ -> if (operation == "put") offline else null }
         val refused = client.save(
@@ -291,7 +292,7 @@ class S3ParityTest {
         assertEquals(offline.message, error.str("message"))
         assertContentEquals(
             before,
-            Files.readAllBytes(app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX"))
+            withContext(Dispatchers.IO) { Files.readAllBytes(app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX")) }
         )
         val filesAfter = filesUnder(app.workspace.root)
         assertEquals(filesBefore.keys.sorted(), filesAfter.keys.sorted(), "no file was added, not even a temporary one")
@@ -352,7 +353,7 @@ class S3ParityTest {
 
     @Test
     fun `a job whose last save the bucket refuses is read as failed with the store's sentence at once, frees its campaign, and is saved when the bucket answers again`() = testApplication {
-        val app = appWithLayoutsOn("w1", ScriptedGemini { _, _, _ -> HttpReply(500, "{}") })
+        val app = appWithLayoutsOn(ScriptedGemini { _, _, _ -> HttpReply(500, "{}") })
         firstStart(app)
         application { studioModule(app) }
         val sentence = "There is no valid AWS sign-in. Sign in again (run aws login) and try again."

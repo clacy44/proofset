@@ -11,8 +11,6 @@ import io.github.clacy44.creative.pipeline.template.layout.turned
 import io.github.clacy44.creative.pipeline.template.plan.compiler.box
 import io.github.clacy44.creative.pipeline.template.plan.compiler.brand
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.round4
-import io.github.clacy44.creative.pipeline.template.plan.compiler.line
-import io.github.clacy44.creative.pipeline.template.plan.compiler.number
 import io.github.clacy44.creative.pipeline.template.plan.model.Area
 import io.github.clacy44.creative.pipeline.template.plan.model.Badge
 import io.github.clacy44.creative.pipeline.template.plan.model.BadgeStyle

@@ -17,7 +17,6 @@ import io.github.clacy44.creative.pipeline.template.plan.model.TypeSet
 import io.github.clacy44.creative.pipeline.template.plan.rules.DesignOnFile
 import io.github.clacy44.creative.pipeline.template.plan.rules.checkPlan
 import io.github.clacy44.creative.pipeline.template.plan.rules.fittedFor
-import io.github.clacy44.creative.pipeline.template.plan.rules.pictureProblems
 import io.github.clacy44.creative.pipeline.template.plan.rules.ruleSentences
 import io.github.clacy44.creative.pipeline.template.plan.systemPlan
 import io.github.clacy44.creative.pipeline.template.plan.systemPlanIds

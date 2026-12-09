@@ -13,9 +13,11 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.io.TempDir
 
 /** A missing thumbnail is made by one request and read by the others, however many ask at once. */
@@ -32,7 +34,7 @@ class ThumbnailMakerTest {
         val failures = mutableListOf<String>()
         var made = 0
         for (round in 1..30) {
-            Files.delete(path)
+            withContext(Dispatchers.IO) { Files.delete(path) }
             ImageGate.resetPeak()
             val answers = coroutineScope { (1..8)
                 .map { async { client.get("/api/assets/${asset.id}/thumbnail") } }
@@ -42,7 +44,7 @@ class ThumbnailMakerTest {
             answers.filter { it.status == HttpStatusCode.OK }.forEach {
                 val bytes = it.readRawBytes()
                 if (bytes.take(2) != listOf(0xFF.toByte(), 0xD8.toByte()) ||
-                    ImageIO.read(ByteArrayInputStream(bytes)) == null
+                    withContext(Dispatchers.IO) { ImageIO.read(ByteArrayInputStream(bytes)) } == null
                 ) {
                     failures += "round $round: not a JPEG"
                 }
@@ -53,10 +55,12 @@ class ThumbnailMakerTest {
         }
         assertEquals(emptyList(), failures, "${failures.size} of 30 rounds failed")
         assertEquals(30, made, "in every round the decode gate saw one maker, not several")
-        val left = Files.list(path.parent).use { s -> s
-            .map { it.fileName.toString() }
-            .filter { it.endsWith(".part") }
-            .toList() }
+        val left = withContext(Dispatchers.IO) {
+            Files.list(path.parent).use { s -> s
+                .map { it.fileName.toString() }
+                .filter { it.endsWith(".part") }
+                .toList() }
+        }
         assertEquals(emptyList(), left)
     }
 }

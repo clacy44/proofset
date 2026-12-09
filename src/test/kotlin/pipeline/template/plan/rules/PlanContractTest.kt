@@ -34,6 +34,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
+private const val FREE_WINDOW_COLS = 4
+
+private const val FREE_WINDOW_ROWS = 4
+
 /**
  * The contract the type sets, the texture marks and the corrections are built on: the new words are read, checked and
  * compiled, and a plan that does not use them is as it was.
@@ -53,12 +57,12 @@ class PlanContractTest {
     private val leans = listOf(PanelShape.LEAN_RIGHT, PanelShape.LEAN_LEFT)
 
     /**
-     * The first window of [cols] by [rows] cells that shares no cell with the words, the legal line, the button or the
+     * The first window of [FREE_WINDOW_COLS] by [FREE_WINDOW_ROWS] cells that shares no cell with the words, the legal line, the button or the
      * badge of [layout].
      */
-    private fun freeWindow(layout: ShapeLayout, cols: Int, rows: Int): Area {
+    private fun freeWindow(layout: ShapeLayout): Area {
         val taken = listOfNotNull(layout.text.area, layout.legal.area, layout.button.area, layout.badge?.area)
-        return (0..GRID - rows).flatMap { y -> (0..GRID - cols).map { x -> Area(x, y, cols, rows) } }.first { window -> taken.none { it.shares(window) } }
+        return (0..GRID - FREE_WINDOW_ROWS).flatMap { y -> (0..GRID - FREE_WINDOW_COLS).map { x -> Area(x, y, FREE_WINDOW_COLS, FREE_WINDOW_ROWS) } }.first { window -> taken.none { it.shares(window) } }
     }
 
     /**
@@ -67,9 +71,8 @@ class PlanContractTest {
      */
     private val markedPlan: LayoutPlan by lazy {
         val shapes = planShapes
-        var plan = basePlan.copy(typeSet = TypeSet.POSTER)
-        marks.chunked(2).forEachIndexed { i, pair ->
-            plan = plan.withShape(shapes[i]) { layout ->
+        val plan = marks.chunked(2).foldIndexed(basePlan.copy(typeSet = TypeSet.POSTER)) { i, changed, pair ->
+            changed.withShape(shapes[i]) { layout ->
                 val picture = checkNotNull(layout.picture).area
                 layout.copy(panels = layout.panels + listOfNotNull(
                     Panel(pair[0], layout.text.area, Role.ACCENT, 100, false),
@@ -78,7 +81,7 @@ class PlanContractTest {
             }
         }
         plan.withShape(AspectClass.LANDSCAPE) { layout ->
-            layout.copy(panels = layout.panels + leans.mapIndexed { i, word -> Panel(word, freeWindow(layout, 4, 4).let { if (i == 0) it else it.copy(x = 8) }, Role.ACCENT, 100, false) })
+            layout.copy(panels = layout.panels + leans.mapIndexed { i, word -> Panel(word, freeWindow(layout).let { if (i == 0) it else it.copy(x = 8) }, Role.ACCENT, 100, false) })
         }
     }
 

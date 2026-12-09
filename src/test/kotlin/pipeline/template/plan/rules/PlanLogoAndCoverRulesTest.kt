@@ -2,7 +2,6 @@ package io.github.clacy44.creative.pipeline.template.plan.rules
 
 import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
-import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
 import io.github.clacy44.creative.pipeline.template.plan.compiler.goodPlanFiles
 import io.github.clacy44.creative.pipeline.template.plan.compiler.readPlan
 import io.github.clacy44.creative.pipeline.template.plan.compiler.withShape
@@ -26,8 +25,8 @@ import kotlin.test.assertTrue
  * hold.
  */
 class PlanLogoAndCoverRulesTest {
-    private fun problems(shape: AspectClass, change: (ShapeLayout) -> ShapeLayout) = checkPlan(
-        basePlan.withShape(shape, change)
+    private fun problems(change: (ShapeLayout) -> ShapeLayout) = checkPlan(
+        basePlan.withShape(AspectClass.SQUARE, change)
     )
 
     private fun logoSentences(problems: List<String>) = problems.filter { " and logo: " in it }
@@ -36,7 +35,7 @@ class PlanLogoAndCoverRulesTest {
 
     @Test
     fun `a text area that ends in the last row of the bottom logo is refused with the cells the logo takes`() {
-        val sentences = logoSentences(problems(AspectClass.SQUARE) { it.copy(text = it.text.copy(area = Area(0, 3, 5, 9)), logo = PlanLogo(LogoCorner.BOTTOM_LEFT, LogoSize.LARGE)) })
+        val sentences = logoSentences(problems { it.copy(text = it.text.copy(area = Area(0, 3, 5, 9)), logo = PlanLogo(LogoCorner.BOTTOM_LEFT, LogoSize.LARGE)) })
         assertEquals(
             listOf(
                 "square text area and logo: the logo reaches the last row of the area, so the words would have no room under it; " +
@@ -48,7 +47,7 @@ class PlanLogoAndCoverRulesTest {
 
     @Test
     fun `a button area of its own that ends in the last row of the logo is refused, and a button that sits in the text column is not`() {
-        val base = problems(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.TOP_RIGHT, LogoSize.REGULAR), badge = null, button = it.button.copy(area = Area(9, 0, 3, 1))) }
+        val base = problems { it.copy(logo = PlanLogo(LogoCorner.TOP_RIGHT, LogoSize.REGULAR), badge = null, button = it.button.copy(area = Area(9, 0, 3, 1))) }
         assertEquals(
             listOf(
                 "square button area and logo: the logo reaches the last row of the area, so the words would have no room under it; " +
@@ -59,7 +58,7 @@ class PlanLogoAndCoverRulesTest {
         assertEquals(
             emptyList(),
             logoSentences(
-                problems(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.TOP_RIGHT, LogoSize.REGULAR)) }
+                problems { it.copy(logo = PlanLogo(LogoCorner.TOP_RIGHT, LogoSize.REGULAR)) }
             )
         )
     }
@@ -68,13 +67,13 @@ class PlanLogoAndCoverRulesTest {
     fun `a text area that reaches below the logo's last row, or lies off its cells, is not refused for the logo`() {
         // The edge-to-edge example has its landscape text one row into the top left logo and running on below it.
         for (file in goodPlanFiles) assertEquals(emptyList(), logoSentences(checkPlan(readPlan(file))), file)
-        assertEquals(emptyList(), logoSentences(problems(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.TOP_LEFT, LogoSize.LARGE), text = it.text.copy(area = Area(0, 1, 6, 8))) }))
-        assertEquals(emptyList(), logoSentences(problems(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.BOTTOM_RIGHT, LogoSize.REGULAR)) }))
+        assertEquals(emptyList(), logoSentences(problems { it.copy(logo = PlanLogo(LogoCorner.TOP_LEFT, LogoSize.LARGE), text = it.text.copy(area = Area(0, 1, 6, 8))) }))
+        assertEquals(emptyList(), logoSentences(problems { it.copy(logo = PlanLogo(LogoCorner.BOTTOM_RIGHT, LogoSize.REGULAR)) }))
     }
 
     @Test
     fun `the legal area may lie under the logo, as the engine leaves an optional legal line out`() {
-        val sentences = problems(AspectClass.SQUARE) { it.copy(logo = PlanLogo(LogoCorner.BOTTOM_LEFT, LogoSize.LARGE)) }
+        val sentences = problems { it.copy(logo = PlanLogo(LogoCorner.BOTTOM_LEFT, LogoSize.LARGE)) }
         assertEquals(emptyList(), sentences)
     }
 
@@ -107,7 +106,7 @@ class PlanLogoAndCoverRulesTest {
 
     // The picture.
 
-    private fun overAllOfPicture(opacity: Int, picture: Area = Area(6, 0, 6, 12)) = problems(AspectClass.SQUARE) {
+    private fun overAllOfPicture(opacity: Int, picture: Area = Area(6, 0, 6, 12)) = problems {
         it.copy(panels = it.panels + Panel(PanelShape.RECT, picture, Role.PRIMARY, opacity, true))
     }
 

@@ -93,7 +93,7 @@ suspend fun StudioApp.awaitJob(jobId: String, seconds: Long = 300): Job = withTi
 
 /** Waits until the job has an event of [type], and returns the first. */
 suspend fun StudioApp.awaitEvent(jobId: String, type: String, seconds: Long = 60): JobEvent = withTimeout(
-    seconds * 1000
+    seconds.seconds
 ) {
     var found: JobEvent? = null
     while (found == null) {

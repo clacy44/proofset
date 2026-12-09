@@ -25,14 +25,18 @@ class FakeProviderMemoryTest {
         }
     }
 
+    /** A provider that answers one request and is then left to be collected: only the weak reference to it is kept. */
+    private fun postedAndDropped(): WeakReference<FakeProvider> {
+        val dropped = FakeProvider.replying(HttpReply(200, "{}"))
+        assertEquals(200, post(dropped.baseUrl, ByteArray(10)))
+        return WeakReference(dropped)
+    }
+
     @Test
     fun `a provider that its test has dropped is collected after later ones, and a recent one still answers`() {
-        var dropped: FakeProvider? = FakeProvider.replying(HttpReply(200, "{}"))
-        val gone = WeakReference(dropped)
+        val gone = postedAndDropped()
         val kept = FakeProvider.replying(HttpReply(200, "{}"))
-        assertEquals(200, post(dropped!!.baseUrl, ByteArray(10)))
         assertEquals(200, post(kept.baseUrl, ByteArray(10)))
-        dropped = null
         // Older providers are forgotten as new ones are made; the kept ones are the most recent.
         val later = List(40) { FakeProvider.replying(HttpReply(200, "{}")) }
         repeat(100) {

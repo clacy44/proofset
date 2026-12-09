@@ -297,9 +297,9 @@ class PlanAxesTest {
 
     private fun conceptOfFamily(family: PlanType, ground: PlanGround?) = conceptOf(null, ground).copy(family = family)
 
-    private fun answerPlan(name: String): LayoutPlan {
+    private fun answerPlan(): LayoutPlan {
         val text = Json
-            .parseToJsonElement(planText("src/test/resources/layout-answers/$name.json"))
+            .parseToJsonElement(planText("src/test/resources/layout-answers/real-2026-12-06-color-frame.json"))
             .jsonObject
             .getValue("answer")
             .jsonPrimitive.content
@@ -363,7 +363,7 @@ class PlanAxesTest {
 
     @Test
     fun `the recorded real full-bleed answer is not refused under a full-bleed concept with the faded, tinted or split ground`() {
-        val plan = answerPlan("real-2026-12-06-color-frame")
+        val plan = answerPlan()
         assertEquals(PlanType.FULLBLEED, plan.type)
         for (ground in listOf(PlanGround.FADED, PlanGround.TINTED, PlanGround.SPLIT)) assertEquals(
             emptyList(),

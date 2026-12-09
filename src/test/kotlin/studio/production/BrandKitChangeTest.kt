@@ -61,9 +61,9 @@ class BrandKitChangeTest {
         assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
     }
 
-    private fun typography(display: String, displayWeight: Int, text: String, textWeight: Int): JsonObject = JsonObject(
+    private fun typography(text: String, textWeight: Int): JsonObject = JsonObject(
         mapOf(
-            "display" to JsonObject(mapOf("family" to JsonPrimitive(display), "weight" to JsonPrimitive(displayWeight))),
+            "display" to JsonObject(mapOf("family" to JsonPrimitive("Oswald"), "weight" to JsonPrimitive(700))),
             "text" to JsonObject(mapOf("family" to JsonPrimitive(text), "weight" to JsonPrimitive(textWeight)))
         )
     )
@@ -121,7 +121,7 @@ class BrandKitChangeTest {
 
         // Oswald has no weight 800 and Inter's text weight is another: the weights written into the creative move with
         // the kit's faces.
-        client.changeKit { it.with("typography" to typography("Oswald", 700, "Inter", 600)) }
+        client.changeKit { it.with("typography" to typography("Inter", 600)) }
 
         val after = client.getJson(SQUARE_ES_PATH).document()
         assertEquals(
@@ -165,7 +165,7 @@ class BrandKitChangeTest {
         )
         assertEquals(listOf("text"), client.getJson(SQUARE_ES_PATH).document().layer("headline").strings("overrides"))
 
-        client.changeKit { it.with("typography" to typography("Oswald", 700, "Oswald", 500)) }
+        client.changeKit { it.with("typography" to typography("Oswald", 500)) }
 
         val headline = client.getJson(SQUARE_ES_PATH).document().layer("headline")
         assertEquals("Mi propio titular", headline.str("text"), "the edited text is kept")
@@ -184,7 +184,7 @@ class BrandKitChangeTest {
         client.changeKit { it.with("imageStyle" to JsonPrimitive("a different style of photograph")) }
         assertEquals(1L, app.documents.read(GOLDEN, square)!!.revision)
         assertEquals(emptyList(), looks)
-        client.changeKit { it.with("typography" to typography("Oswald", 700, "Inter", 600)) }
+        client.changeKit { it.with("typography" to typography("Inter", 600)) }
         assertEquals(2L, app.documents.read(GOLDEN, square)!!.revision)
         assertEquals(listOf("migasol"), looks)
     }

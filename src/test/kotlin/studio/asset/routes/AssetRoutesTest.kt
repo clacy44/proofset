@@ -51,7 +51,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -86,7 +88,7 @@ class AssetRoutesTest {
             "unsupported_media"
         )
         assertTrue(app.assets.all().isEmpty())
-        assertFalse(Files.exists(app.workspace.root.resolve("assets")) && Files.list(app.workspace.root.resolve("assets")).use { it.findAny().isPresent })
+        assertFalse(withContext(Dispatchers.IO) { Files.exists(app.workspace.root.resolve("assets")) && Files.list(app.workspace.root.resolve("assets")).use { it.findAny().isPresent } })
     }
 
     @Test
@@ -256,13 +258,13 @@ class AssetRoutesTest {
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("image/jpeg", response.contentType()?.withoutParameters()?.toString())
         assertEquals("public, max-age=31536000, immutable", response.headers[HttpHeaders.CacheControl])
-        val image = ImageIO.read(ByteArrayInputStream(response.bodyAsBytes()))
+        val image = withContext(Dispatchers.IO) { ImageIO.read(ByteArrayInputStream(response.bodyAsBytes())) }
         assertEquals(320, image.width)
         assertEquals(160, image.height)
         val small = client.uploadOk(pngBytes(100, 60), "small.png")
-        val smallImage = ImageIO.read(
-            ByteArrayInputStream(client.get("/api/assets/${small.id}/thumbnail").bodyAsBytes())
-        )
+        val smallImage = withContext(Dispatchers.IO) {
+            ImageIO.read(ByteArrayInputStream(client.get("/api/assets/${small.id}/thumbnail").bodyAsBytes()))
+        }
         assertEquals(100, smallImage.width, "a small picture is not enlarged")
     }
 
@@ -270,7 +272,7 @@ class AssetRoutesTest {
     fun `a transparent picture's thumbnail shows a checkerboard, not black`() = testApplication {
         application { studioModule(testApp(dir)) }
         val asset = client.uploadOk(transparentPng(100, 100), "mark.png")
-        val image = ImageIO.read(ByteArrayInputStream(client.get("/api/assets/${asset.id}/thumbnail").bodyAsBytes()))
+        val image = withContext(Dispatchers.IO) { ImageIO.read(ByteArrayInputStream(client.get("/api/assets/${asset.id}/thumbnail").bodyAsBytes())) }
         val corner = image.getRGB(1, 1) and 0xFFFFFF
         assertTrue(corner > 0xB0B0B0, "corner pixel was #${corner.toString(16)}")
     }
@@ -439,7 +441,7 @@ class AssetRoutesTest {
         assertEquals("pack copy", copy.name)
         assertEquals(asset.file.sha256, copy.file.sha256)
         assertEquals(asset.tags, copy.tags)
-        assertTrue(png.contentEquals(Files.readAllBytes(app.workspace.root.resolve("assets/${copy.id}/original.png"))))
+        assertTrue(png.contentEquals(withContext(Dispatchers.IO) { Files.readAllBytes(app.workspace.root.resolve("assets/${copy.id}/original.png")) }))
         assertEquals(2, app.assets.all().size)
     }
 
@@ -660,7 +662,7 @@ class AssetRoutesTest {
         val app = testApp(dir)
         application { studioModule(app) }
         val asset = client.uploadOk(pngBytes(500, 400), "a.png")
-        Files.delete(app.assets.thumbnailPath(asset))
+        withContext(Dispatchers.IO) { Files.delete(app.assets.thumbnailPath(asset)) }
         assertEquals(HttpStatusCode.OK, client.get("/api/assets/${asset.id}/thumbnail").status)
         assertTrue(Files.isRegularFile(app.assets.thumbnailPath(asset)))
     }

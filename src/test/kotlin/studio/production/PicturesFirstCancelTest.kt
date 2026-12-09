@@ -25,8 +25,10 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
@@ -148,7 +150,7 @@ class PicturesFirstCancelTest {
             second.events("heroResolved").first { it.field("productId") == PACK_SHOT_PRODUCT }.field("source")
         )
         assertEquals(
-            Files.readString(Path.of("src/test/resources/layout-prompts/pictures-golden.txt")),
+            withContext(Dispatchers.IO) { Files.readString(Path.of("src/test/resources/layout-prompts/pictures-golden.txt")) },
             picturesSection(scripted.inputs[asked])
         )
     }

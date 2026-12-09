@@ -34,7 +34,7 @@ class RequestTimeoutTest {
             }
             assertTrue(started.elapsedNow() < 30.seconds, "the call did not wait for the server")
             assertTrue(server.awaitLetGo(1, 5.seconds), "the connection was closed")
-            delay(1_000)
+            delay(1.seconds)
             assertEquals(1, server.requests, "a request that timed out is not sent again")
         }
     }
@@ -51,7 +51,7 @@ class RequestTimeoutTest {
                 val e = assertFailsWith<SocketTimeoutException> { generator.generate("a prompt", AspectRatio.SQUARE) }
                 assertTrue(started.elapsedNow() < 30.seconds, "the call did not wait for the server")
                 assertTrue(server.awaitLetGo(1, 5.seconds), "the connection was closed")
-                delay(1_500)
+                delay(1_500.milliseconds)
                 assertEquals(1, server.requests, "a request that timed out is not sent again")
                 assertEquals("openai did not answer in time.", providerFailureMessage(generator, e))
             }

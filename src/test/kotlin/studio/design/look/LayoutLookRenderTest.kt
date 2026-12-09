@@ -207,8 +207,9 @@ class LayoutLookRenderTest {
         val asked = ConcurrentHashMap.newKeySet<String>()
         val recording = ImageSource { ref -> asked += ref; w.images.image(ref) }
         w.render(w.base.copy(badge = listOf("NEW")), images = recording)
+        val expected = setOf(w.hero.assetId)
         assertEquals(
-            setOf(w.hero.assetId),
+            expected,
             asked.toSet(),
             "the logo, and every other picture, are gray boxes: never read"
         )

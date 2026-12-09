@@ -61,13 +61,13 @@ class ExportHardeningTest {
         assertTrue("Exporting 3 creatives." in messages, messages.toString())
         assertTrue(messages.none { it.startsWith("Drawing") }, messages.toString())
         val dir = app.workspace.exportDir(GOLDEN, job.result!!.str("exportId"))
-        val names = Files.list(dir).use { s -> s.map { it.fileName.toString() }.toList() }
+        val names = withContext(Dispatchers.IO) { Files.list(dir).use { s -> s.map { it.fileName.toString() }.toList() } }
         assertTrue("manifest.json" in names && "export.json" in names, names.toString())
         assertTrue(
             names.none { it.endsWith(".tmp") || it.contains("tmp") },
             "no temporary file is left beside the manifest: $names"
         )
-        assertEquals(3, Files.readString(dir.resolve("manifest.json")).obj().getValue("items").jsonArray.size)
+        assertEquals(3, withContext(Dispatchers.IO) { Files.readString(dir.resolve("manifest.json")) }.obj().getValue("items").jsonArray.size)
     }
 
     @Test
@@ -106,14 +106,18 @@ class ExportHardeningTest {
         val done = app.awaitJob(client.postJson(exports, "{\"selection\":\"all\"}").bodyAsText().obj().str("jobId"))
         val kept = app.workspace.exportDir(GOLDEN, done.result!!.str("exportId"))
         val unfinished = app.workspace.exportDir(GOLDEN, "exp_aaaaaaaaaaaa")
-        Files.createDirectories(unfinished)
-        Files.writeString(unfinished.resolve("half-written.png"), "x")
+        withContext(Dispatchers.IO) {
+            Files.createDirectories(unfinished)
+            Files.writeString(unfinished.resolve("half-written.png"), "x")
+        }
         assertEquals(listOf("$GOLDEN/exp_aaaaaaaaaaaa"), app.exports.removeIncomplete())
         assertFalse(Files.exists(unfinished))
         assertTrue(Files.isRegularFile(kept.resolve("export.json")))
         // And a new start does it by itself.
-        Files.createDirectories(unfinished)
-        Files.writeString(unfinished.resolve("half-written.png"), "x")
+        withContext(Dispatchers.IO) {
+            Files.createDirectories(unfinished)
+            Files.writeString(unfinished.resolve("half-written.png"), "x")
+        }
         realApp(dir)
         assertFalse(Files.exists(unfinished), "starting the studio removed it")
         assertTrue(Files.isRegularFile(kept.resolve("export.json")))
@@ -137,8 +141,7 @@ class ExportHardeningTest {
         val job = app.awaitJob(client.postJson(exports, "{\"selection\":\"approved\"}").bodyAsText().obj().str("jobId"))
         app.exporter.beforeDrawing = {}
         assertEquals(before + 1, app.brands.readMeta("migasol")!!.revision, "the brand kit did move during the export")
-        val manifest = Files
-            .readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json"))
+        val manifest = withContext(Dispatchers.IO) { Files.readString(app.workspace.exportDir(GOLDEN, job.result!!.str("exportId")).resolve("manifest.json")) }
             .obj()
         val item = manifest.getValue("items").jsonArray.single().jsonObject
         assertEquals("true", item.getValue("approved").toString())
@@ -149,8 +152,7 @@ class ExportHardeningTest {
         )
         // Exporting everything now says the creative is not approved: the approval is for the older kit.
         val all = app.awaitJob(client.postJson(exports, "{\"selection\":\"all\"}").bodyAsText().obj().str("jobId"))
-        val now = Files
-            .readString(app.workspace.exportDir(GOLDEN, all.result!!.str("exportId")).resolve("manifest.json"))
+        val now = withContext(Dispatchers.IO) { Files.readString(app.workspace.exportDir(GOLDEN, all.result!!.str("exportId")).resolve("manifest.json")) }
             .obj()
             .getValue("items")
             .jsonArray
@@ -199,14 +201,13 @@ class ExportHardeningTest {
         saving.join()
         val job = app.awaitJob(started.bodyAsText().obj().str("jobId"))
         val folder = app.workspace.exportDir(GOLDEN, job.result!!.str("exportId"))
-        val item = Files
-            .readString(folder.resolve("manifest.json"))
+        val item = withContext(Dispatchers.IO) { Files.readString(folder.resolve("manifest.json")) }
             .obj()
             .getValue("items")
             .jsonArray
             .single()
             .jsonObject
-        val bytes = Files.readAllBytes(folder.resolve(item.str("file")))
+        val bytes = withContext(Dispatchers.IO) { Files.readAllBytes(folder.resolve(item.str("file"))) }
         val revision = item.getValue("brandRevision").toString().toLong()
         if (item.getValue("approved").toString() == "true") {
             assertEquals(before, revision, "an approval counts only for the kit it covers")

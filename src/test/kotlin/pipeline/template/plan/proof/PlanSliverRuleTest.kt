@@ -21,7 +21,6 @@ import io.github.clacy44.creative.pipeline.template.layout.Built
 import io.github.clacy44.creative.pipeline.template.layout.buildDocument
 import io.github.clacy44.creative.pipeline.template.migasol
 import io.github.clacy44.creative.pipeline.template.plan.compiler.basePlan
-import io.github.clacy44.creative.pipeline.template.plan.compiler.brand
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
 import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMark
@@ -62,6 +61,8 @@ import org.junit.jupiter.api.Tag
 private const val CUT_PHRASE = " of it is on the artboard; "
 
 private const val NEEDLE_PLAN = "live-run-needle-and-cut-band"
+
+private const val CORNER_ROWS = 2
 
 /**
  * The recorded answer that was refused for its diagonal panels and carries the same needle: it is on file because it
@@ -249,14 +250,14 @@ class PlanSliverRuleTest {
 
     private val tokens = migasol.tokens
 
-    private fun background(color: String) = shapeLayer(
+    private fun background() = shapeLayer(
         "background",
         ShapeKind.RECT,
         0.0,
         0.0,
         200.0,
         200.0,
-        fill = solid(color)
+        fill = solid("#112233")
     ).copy(slot = "background")
 
     private fun regions(vararg layers: Layer): List<Region> = regionMap(
@@ -267,7 +268,7 @@ class PlanSliverRuleTest {
 
     @Test
     fun `two touching fills of one color that are both opaque are one region, and a fill of another color, or not fully opaque, is a region of its own`() {
-        val ground = background("#112233")
+        val ground = background()
         val same = shapeLayer("panel-1", ShapeKind.RECT, 0.0, 100.0, 120.0, 100.0, fill = solid("#112233"))
         assertEquals(
             listOf("the background"),
@@ -307,7 +308,7 @@ class PlanSliverRuleTest {
             Crop(),
             emptyList()
         )
-        val found = regionMap(doc(200, 200, background("#112233"), photograph, over), window, tokens).single { it.what == "the photograph" }
+        val found = regionMap(doc(200, 200, background(), photograph, over), window, tokens).single { it.what == "the photograph" }
         assertEquals(2000, found.points, "10 rows of 200 points")
         assertEquals(0.05, found.thickness, 0.006, "a strip 10 points thick on an artboard 200 points on a side")
         assertEquals(listOf("the background", "panel 1"), found.between)
@@ -379,7 +380,7 @@ class PlanSliverRuleTest {
 
     @Test
     fun `a thin stripe that is a panel's own shape gives no strip sentence, and the same strip left between two panels does`() {
-        val ground = background("#112233")
+        val ground = background()
         val stripe = shapeLayer("panel-1", ShapeKind.RECT, 0.0, 90.0, 200.0, 4.0, fill = solid("#445566"))
         assertEquals(emptyList(), strips(ground, stripe), "a stripe 4 px thick and 200 px long is a design")
         val above = shapeLayer("panel-1", ShapeKind.RECT, 0.0, 0.0, 200.0, 90.0, fill = solid("#445566"))
@@ -392,7 +393,7 @@ class PlanSliverRuleTest {
 
     @Test
     fun `a thin leftover that is under two cells long gives no strip sentence, and one that is two cells long does`() {
-        val ground = background("#112233")
+        val ground = background()
         val main = shapeLayer("panel-1", ShapeKind.RECT, 0.0, 0.0, 196.0, 200.0, fill = solid("#445566"))
         fun notch(from: Double) = shapeLayer(
             "panel-2",
@@ -424,7 +425,7 @@ class PlanSliverRuleTest {
             Crop(),
             emptyList()
         )
-        val found = regionMap(doc(200, 200, background("#112233"), photograph, over), window, tokens).single { it.what == "the photograph" }
+        val found = regionMap(doc(200, 200, background(), photograph, over), window, tokens).single { it.what == "the photograph" }
         assertEquals(
             12.0,
             found.length,
@@ -569,16 +570,16 @@ class PlanSliverRuleTest {
     )
 
     /**
-     * The plan with, in tall and portrait, the slantUp panels replaced by one [shape] over the photograph's first rows,
-     * [rows] high and as wide as the artboard, in the block's color.
+     * The plan with, in tall and portrait, the slantUp panels replaced by one [PanelShape.CORNER_TOP_LEFT] over the photograph's first rows,
+     * [CORNER_ROWS] high and as wide as the artboard, in the block's color.
      */
-    private fun withCornerOverFirstRows(shape: PanelShape, rows: Int): LayoutPlan = listOf(
+    private fun withCornerOverFirstRows(): LayoutPlan = listOf(
         AspectClass.TALL,
         AspectClass.PORTRAIT
     ).fold(liveRunPlan(oneRowSlantPlan)) { changed, size ->
         changed.withShape(size) { layout ->
             val first = checkNotNull(layout.picture).area.y
-            val corner = Panel(shape, Area(0, first, 12, rows), Role.PRIMARY, 100, true)
+            val corner = Panel(PanelShape.CORNER_TOP_LEFT, Area(0, first, 12, CORNER_ROWS), Role.PRIMARY, 100, true)
             layout.copy(panels = listOf(corner) + layout.panels.filter { it.shape != PanelShape.SLANT_UP })
         }
     }
@@ -619,7 +620,7 @@ class PlanSliverRuleTest {
 
     @Test
     fun `the same plan with one cornerTopLeft in the block's color over the photograph's first rows in place of the slantUp panels gives no picture-rule sentence in tall and portrait`() {
-        val mended = withCornerOverFirstRows(PanelShape.CORNER_TOP_LEFT, 2)
+        val mended = withCornerOverFirstRows()
         assertEquals(emptyList(), checkPlan(mended))
         assertEquals(
             listOf(PanelShape.CORNER_TOP_LEFT, PanelShape.BAND_UP),
@@ -633,7 +634,7 @@ class PlanSliverRuleTest {
 
     @Test
     fun `a thin strip beside a slantUp or slantDown says which edge they slant, and one beside a polygon that is not a slant, or a rect, does not`() {
-        val ground = background("#112233")
+        val ground = background()
         val below = shapeLayer("panel-2", ShapeKind.RECT, 0.0, 94.0, 200.0, 106.0, fill = solid("#665544"))
         fun above(points: List<Point>) = shapeLayer(
             "panel-1",
@@ -715,7 +716,7 @@ class PlanSliverRuleTest {
 
     @Test
     fun `the small shapes of a mark are left out of the map, so an enclosed pocket that they leave is no strip, and the same pocket left by panels is`() {
-        val ground = background("#112233")
+        val ground = background()
         val byPanels = sliverFindings(
             sliverMeasures(
                 doc(200, 200, ground, *pocket { "panel-$it" }.toTypedArray()),
@@ -752,7 +753,7 @@ class PlanSliverRuleTest {
 
     @Test
     fun `a real strip is still found when a mark lies beside it, and a mark over it does not hide it`() {
-        val ground = background("#112233")
+        val ground = background()
         val walls = pocket { "panel-$it" }
         val hatch = (0 until 5).map { block("panel-9-m${it + 1}", 100.0 + it * 15, 20.0, 6.0, 60.0, "#778899") }
         val beside = sliverFindings(

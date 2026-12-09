@@ -32,7 +32,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
@@ -50,7 +49,7 @@ class KeyChangeDuringJobTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun key(value: String) = """{"key":"$value"}"""
+    private fun key() = """{"key":"$KEY_TWO"}"""
 
     /**
      * A studio over the real renderer and the examples, whose Gemini key is saved to its own settings file, whose
@@ -89,7 +88,7 @@ class KeyChangeDuringJobTest {
         )
         assertEquals(listOf(KEY_ONE), recorder.lookers, "so is the looker")
         assertEquals(listOf<String?>(KEY_ONE), recorder.generators)
-        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key(KEY_TWO)).status)
+        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key()).status)
         gate.complete(Unit)
         val job = app.awaitJob(first)
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)
@@ -124,7 +123,7 @@ class KeyChangeDuringJobTest {
         val first = client.postJson("/api/campaigns/$GOLDEN/generations", request)
         assertEquals(HttpStatusCode.Accepted, first.status, first.bodyAsText())
         assertEquals(listOf<String?>(KEY_ONE), studio.recorder.generators)
-        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key(KEY_TWO)).status)
+        assertEquals(HttpStatusCode.OK, client.putJson("/api/settings/keys/gemini", key()).status)
         gate.complete(Unit)
         val job = app.awaitJob(first.bodyAsText().obj().str("jobId"))
         assertEquals(JobStatus.SUCCEEDED, job.status, job.error)

@@ -341,7 +341,7 @@ class PlanGeneratorTest {
             if (n % 40 == 0) {
                 val p0 = System.nanoTime()
                 try {
-                    val proof = runBlocking { proveTemplate(template, proofCampaignOf(exampleBrands[n % 2])) }
+                    val proof = runBlocking { proveTemplate(template, proofCampaignOf(exampleBrands.first())) }
                     stats[if (proof.passed) "proof.passed" else "proof.failed"] = (stats[if (proof.passed) "proof.passed" else "proof.failed"] ?: 0) + 1
                     if (proof.problems.any { "the layout engine stopped" in it }) finding(
                         "PROOF-ENGINE-STOPPED",

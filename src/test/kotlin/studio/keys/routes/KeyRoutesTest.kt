@@ -55,7 +55,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.serialization.json.JsonArray
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
@@ -139,14 +140,14 @@ class KeyRoutesTest {
         assertEquals(listOf(KEY_ONE), studio.recorder.writers)
         app.translatorFor()
         assertEquals(listOf(KEY_ONE), studio.recorder.translators)
-        assertEquals("GEMINI_API_KEY=$KEY_ONE\n", Files.readString(settings))
+        assertEquals("GEMINI_API_KEY=$KEY_ONE\n", withContext(Dispatchers.IO) { Files.readString(settings) })
         client.putJson("/api/settings/keys/gemini", body(KEY_TWO)).ok()
         app.generatorFor(null)
         assertEquals(listOf(KEY_ONE, KEY_TWO), studio.recorder.generators.filterNotNull())
         client.delete("/api/settings/keys/gemini").ok().let { assertFalse(it["configured"]!!.jsonPrimitive.boolean) }
         assertFalse(app.hasRealProvider())
         assertTrue(client.get("/api/providers").bodyAsText().contains("\"id\":\"gemini\",\"available\":false"))
-        assertEquals("", Files.readString(settings))
+        assertEquals("", withContext(Dispatchers.IO) { Files.readString(settings) })
         assertEquals(
             setOf(KEY_ONE, KEY_TWO),
             app.secretValues().toSet(),
@@ -210,7 +211,7 @@ class KeyRoutesTest {
             """{"key":"$KEY_ONE","extra":"$KEY_TWO"}""",
             """{"Key":"$KEY_ONE"}""",
             """{"$KEY_ONE": "$KEY_TWO"}""",
-            """$KEY_ONE""",
+            KEY_ONE,
             "",
             "null",
             """["$KEY_ONE"]"""
@@ -386,10 +387,12 @@ class KeyRoutesTest {
         return KeyedStudio(app, store, settingsFile, KeyRecorder(), CopyOnWriteArrayList())
     }
 
-    private fun lockedUnder(label: String, settingsFile: Path) = testApplication {
+    private fun lockedUnder(label: String, settingsFile: Path) {
         val web = Files.createDirectories(dir.resolve("web"))
         val examples = Files.createDirectories(dir.resolve("examples-copy"))
-        assertLocked(label, studioWith(settingsFile, web, examples))
+        testApplication {
+            assertLocked(label, studioWith(settingsFile, web, examples))
+        }
     }
 
     /**
@@ -489,7 +492,7 @@ class KeyRoutesTest {
         assertContentEquals(before, bytes())
         assertNull(studio.store.current()["GEMINI_API_KEY"])
         assertNoPiece(logs.text, "the log", KEY_ONE)
-        assertEquals(emptyList(), Files.list(settings.parent).use { s -> s.map { it.fileName.toString() }.toList().filter { it.endsWith(".tmp") } })
+        assertEquals(emptyList(), withContext(Dispatchers.IO) { Files.list(settings.parent).use { s -> s.map { it.fileName.toString() }.toList().filter { it.endsWith(".tmp") } } })
     }
 
     @Test
@@ -497,7 +500,7 @@ class KeyRoutesTest {
         val studio = keyedStudio(dir, settingsFile = settingsFileWith(settings, "A=1\n"))
         application { studioModule(studio.app) }
         val broken = byteArrayOf(0x41, 0x3d, 0xff.toByte(), 0xfe.toByte(), 0x0a)
-        Files.write(settings, broken)
+        withContext(Dispatchers.IO) { Files.write(settings, broken) }
         val e = assertError(client.putJson("/api/settings/keys/gemini", body(KEY_ONE)), HttpStatusCode.Conflict, "settings_file_unreadable")
         assertEquals("Proofset's settings file is not plain text it can change safely, so nothing was written. Fix or remove the file, then try again.", e.str("message"))
         assertContentEquals(broken, bytes())

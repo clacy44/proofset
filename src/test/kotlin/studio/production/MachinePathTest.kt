@@ -26,6 +26,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.io.TempDir
 
@@ -92,42 +94,42 @@ class MachinePathTest {
         assertEquals(200, client.build(GOLDEN, listOf(SQUARE_ES)).status.value)
         val kit = app.workspace.resolve("brands", "migasol")
         val font = kit.resolve("fonts").resolve("brand.ttf")
-        val saved = Files.readAllBytes(font)
+        val saved = withContext(Dispatchers.IO) { Files.readAllBytes(font) }
         val problems = mutableListOf<String>()
         // A missing font file.
-        Files.delete(font)
+        withContext(Dispatchers.IO) { Files.delete(font) }
         for (url in listOf("/api/brands/migasol", "/api/brands")) problems += client.see(url)
         app.renderContexts.invalidate("migasol")
         problems += client.see("$SQUARE_ES_PATH/render.png")
         problems += client.seePost("/api/campaigns/$GOLDEN/produce")
-        Files.write(font, saved)
+        withContext(Dispatchers.IO) { Files.write(font, saved) }
         // A missing logo file: the original of the kit's logo asset.
         val logo = app.assets.all().first { it.kind == AssetKind.LOGO && it.brandId == "migasol" }
         val original = app.assets.originalPath(logo)
-        val logoBytes = Files.readAllBytes(original)
-        Files.delete(original)
+        val logoBytes = withContext(Dispatchers.IO) { Files.readAllBytes(original).also { Files.delete(original) } }
         app.renderContexts.invalidate("migasol")
         problems += client.see("/api/brands/migasol")
         problems += client.see("$SQUARE_ES_PATH/render.png")
         problems += client.see("/api/assets/${logo.id}/original")
-        Files.delete(app.assets.thumbnailPath(logo))
+        withContext(Dispatchers.IO) { Files.delete(app.assets.thumbnailPath(logo)) }
         problems += client.see("/api/assets/${logo.id}/thumbnail")
         // An unreadable picture: the original is not a picture, and the thumbnail has to be made again from it.
-        Files.write(original, "this is not a picture".toByteArray())
+        withContext(Dispatchers.IO) { Files.write(original, "this is not a picture".toByteArray()) }
         problems += client.see("/api/assets/${logo.id}/thumbnail")
         problems += client.see("/api/brands/migasol")
-        Files.write(original, logoBytes)
+        withContext(Dispatchers.IO) { Files.write(original, logoBytes) }
         // A kit that cannot load at all: brand.json is not JSON, then not a kit.
         val brandFile = kit.resolve("brand.json")
-        val brandText = Files.readString(brandFile)
-        Files.writeString(brandFile, "{ not json")
+        val brandText = withContext(Dispatchers.IO) { Files.readString(brandFile).also { Files.writeString(brandFile, "{ not json") } }
         app.renderContexts.invalidate("migasol")
         problems += client.see("/api/brands/migasol")
         problems += client.see("$SQUARE_ES_PATH/render.png")
-        Files.writeString(
-            brandFile,
-            brandText.replace(Regex("\"logo\"\\s*:\\s*\"[^\"]*\""), "\"logo\": \"../nowhere/logo.png\"")
-        )
+        withContext(Dispatchers.IO) {
+            Files.writeString(
+                brandFile,
+                brandText.replace(Regex("\"logo\"\\s*:\\s*\"[^\"]*\""), "\"logo\": \"../nowhere/logo.png\"")
+            )
+        }
         app.renderContexts.invalidate("migasol")
         problems += client.see("/api/brands/migasol")
         assertClean(app)
@@ -147,21 +149,19 @@ class MachinePathTest {
         assertEquals(200, client.build(GOLDEN, listOf(SQUARE_ES)).status.value)
         // A stored creative that is damaged.
         val doc = app.workspace.documentFile(GOLDEN, "hot-cake-mix", "social-square", "es-MX")
-        val good = Files.readString(doc)
-        Files.writeString(doc, good.take(good.length / 2))
+        val good = withContext(Dispatchers.IO) { Files.readString(doc).also { Files.writeString(doc, it.take(it.length / 2)) } }
         client.see(SQUARE_ES_PATH)
         client.see("$SQUARE_ES_PATH/render.png")
         client.seePost("$SQUARE_ES_PATH/review")
-        Files.writeString(doc, good)
+        withContext(Dispatchers.IO) { Files.writeString(doc, good) }
         // An export with the kit's font gone: the creatives cannot be drawn, and the job says so.
         val font = app.workspace.resolve("brands", "migasol", "fonts", "brand.ttf")
-        val saved = Files.readAllBytes(font)
-        Files.delete(font)
+        val saved = withContext(Dispatchers.IO) { Files.readAllBytes(font).also { Files.delete(font) } }
         app.renderContexts.invalidate("migasol")
         val exportStart = client.seePost("/api/campaigns/$GOLDEN/exports", "{\"selection\":\"all\"}")
         val jobs = mutableListOf<String>()
         ignoringFailure { jobs += jobText(app.awaitJob(exportStart.obj().str("jobId"))) }
-        Files.write(font, saved)
+        withContext(Dispatchers.IO) { Files.write(font, saved) }
         app.renderContexts.invalidate("migasol")
         // A production run whose provider fails with a message that names the workspace.
         val c = app.campaigns.require("summer-refresh")

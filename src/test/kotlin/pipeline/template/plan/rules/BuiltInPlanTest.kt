@@ -12,9 +12,7 @@ import io.github.clacy44.creative.pipeline.template.builtInTemplate
 import io.github.clacy44.creative.pipeline.template.layout.frameOf
 import io.github.clacy44.creative.pipeline.template.plan.assertOwnWithPicture
 import io.github.clacy44.creative.pipeline.template.plan.builtInPlan
-import io.github.clacy44.creative.pipeline.template.plan.compiler.box
 import io.github.clacy44.creative.pipeline.template.plan.compiler.compiled
-import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.word
 import io.github.clacy44.creative.pipeline.template.plan.model.LayoutPlan
 import io.github.clacy44.creative.pipeline.template.plan.model.planShapes
 import io.github.clacy44.creative.pipeline.template.plan.planFamilyIds

@@ -30,8 +30,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.io.TempDir
 import org.slf4j.Logger
@@ -66,16 +68,18 @@ class ClientGoneTest {
         try {
             runBlocking {
                 val port = server.engine.resolvedConnectors().first().port
-                val started = HttpClient.newHttpClient().send(
-                    HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/campaigns/$GOLDEN/generations"))
-                        .header("X-Studio-Request", "1").header("Content-Type", "application/json")
-                        .POST(
-                            HttpRequest.BodyPublishers.ofString(
-                                "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}"
-                            )
-                        ).build(),
-                    HttpResponse.BodyHandlers.ofString()
-                )
+                val started = withContext(Dispatchers.IO) {
+                    HttpClient.newHttpClient().send(
+                        HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/campaigns/$GOLDEN/generations"))
+                            .header("X-Studio-Request", "1").header("Content-Type", "application/json")
+                            .POST(
+                                HttpRequest.BodyPublishers.ofString(
+                                    "{\"productId\":\"hot-cake-mix\",\"shape\":\"1:1\",\"count\":2,\"provider\":\"gemini\"}"
+                                )
+                            ).build(),
+                        HttpResponse.BodyHandlers.ofString()
+                    )
+                }
                 assertEquals(202, started.statusCode(), started.body())
                 val jobId = Regex("\"jobId\"\\s*:\\s*\"([^\"]+)\"").find(started.body())!!.groupValues[1]
 
@@ -86,15 +90,17 @@ class ClientGoneTest {
                 withTimeout(30.seconds) {
                     while (goneIn.readLine()?.startsWith("event:") != true) { /* headers and the retry line */ }
                 }
-                gone.setSoLinger(true, 0)
-                gone.close()
+                withContext(Dispatchers.IO) {
+                    gone.setSoLinger(true, 0)
+                    gone.close()
+                }
 
                 // The second one reads to the end of the stream.
                 val text = StringBuilder()
                 withTimeout(60.seconds) {
                     while (true) { val line = staysIn.readLine() ?: break; text.appendLine(line); if (line.startsWith("event: end")) break }
                 }
-                stays.close()
+                withContext(Dispatchers.IO) { stays.close() }
                 assertTrue(text.contains("event: providerCall"), text.toString())
                 assertTrue(text.contains("event: end"), "the second subscriber was sent the end of the stream")
                 assertEquals(JobStatus.SUCCEEDED, app.awaitJob(jobId).status, "the job is unaffected")

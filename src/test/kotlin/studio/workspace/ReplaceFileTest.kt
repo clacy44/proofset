@@ -13,6 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import org.junit.jupiter.api.io.TempDir
 
 /**
@@ -56,7 +58,7 @@ class ReplaceFileTest {
 
     @Test
     fun `the default patience is at least a second, because a reader can lose the processor while it holds its handle on a loaded machine`() {
-        assertTrue(REPLACE_PATIENCE_MS >= 1_000, "the default patience is $REPLACE_PATIENCE_MS ms")
+        assertTrue(REPLACE_PATIENCE_MS.milliseconds >= 1.seconds, "the default patience is $REPLACE_PATIENCE_MS ms")
     }
 
     @Test

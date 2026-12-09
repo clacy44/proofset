@@ -10,7 +10,6 @@ import io.github.clacy44.creative.pipeline.format.AspectClass
 import io.github.clacy44.creative.pipeline.render.Box
 import io.github.clacy44.creative.pipeline.render.color.BrandTokens
 import io.github.clacy44.creative.pipeline.render.color.resolveColor
-import io.github.clacy44.creative.pipeline.template.plan.compiler.decor.point
 import io.github.clacy44.creative.pipeline.template.plan.compiler.marks.isMarkSlot
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.Finding
 import io.github.clacy44.creative.pipeline.template.plan.proof.picture.HeroWindow

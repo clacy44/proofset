@@ -10,6 +10,8 @@ import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
@@ -65,7 +67,7 @@ class StaleConnectionTest {
             repeat(3) {
                 assertTrue(probeOpenAiKey(TEST_KEY, server.baseUrl + "/v1").listed, "check number ${it + 1}")
                 // Time for the server's close to reach the client, so that a connection kept would be known dead.
-                delay(300)
+                delay(300.milliseconds)
             }
             assertEquals(3, server.requests.get())
         }
